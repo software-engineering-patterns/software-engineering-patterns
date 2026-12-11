@@ -1,0 +1,832 @@
+slug	title	category	kind	sources
+abstract-factory	Abstract Factory	object-oriented-design	pattern	GoF
+builder	Builder	object-oriented-design	pattern	GoF
+factory-method	Factory Method	object-oriented-design	pattern	GoF
+prototype	Prototype	object-oriented-design	pattern	GoF
+singleton	Singleton	object-oriented-design	pattern	GoF
+adapter	Adapter	object-oriented-design	pattern	GoF
+bridge	Bridge	object-oriented-design	pattern	GoF
+composite	Composite	object-oriented-design	pattern	GoF
+decorator	Decorator	object-oriented-design	pattern	GoF
+facade	Facade	object-oriented-design	pattern	GoF
+flyweight	Flyweight	object-oriented-design	pattern	GoF
+proxy	Proxy	object-oriented-design	pattern	GoF
+chain-of-responsibility	Chain of Responsibility	object-oriented-design	pattern	GoF
+command	Command	object-oriented-design	pattern	GoF
+interpreter	Interpreter	object-oriented-design	pattern	GoF
+iterator	Iterator	object-oriented-design	pattern	GoF
+mediator	Mediator	object-oriented-design	pattern	GoF
+memento	Memento	object-oriented-design	pattern	GoF
+observer	Observer	object-oriented-design	pattern	GoF
+state	State	object-oriented-design	pattern	GoF
+strategy	Strategy	object-oriented-design	pattern	GoF
+template-method	Template Method	object-oriented-design	pattern	GoF
+visitor	Visitor	object-oriented-design	pattern	GoF
+object-pool	Object Pool	object-oriented-design	pattern	Grand; Kircher-Jain POSA3
+lazy-initialization	Lazy Initialization	object-oriented-design	pattern	Wikipedia
+multiton	Multiton	object-oriented-design	pattern	Wikipedia
+dependency-injection	Dependency Injection	object-oriented-design	pattern	Fowler 2004; Seemann
+inversion-of-control	Inversion of Control	object-oriented-design	pattern	Fowler 2005; Johnson-Foote 1988
+service-locator	Service Locator	object-oriented-design	pattern	Fowler 2004; POSA
+null-object	Null Object	object-oriented-design	pattern	Woolf PLoPD3
+type-object	Type Object	object-oriented-design	pattern	Johnson-Woolf PLoPD3; Nystrom
+extension-object	Extension Object	object-oriented-design	pattern	Gamma PLoPD3
+role-object	Role Object	object-oriented-design	pattern	Baumer-Riehle PLoPD4
+mixin	Mixin	object-oriented-design	pattern	Bracha-Cook 1990
+marker-interface	Marker Interface	object-oriented-design	pattern	Bloch Effective Java
+delegation	Delegation	object-oriented-design	pattern	Lieberman 1986
+fluent-interface	Fluent Interface	object-oriented-design	pattern	Fowler-Evans 2005
+private-class-data	Private Class Data	object-oriented-design	pattern	Wikipedia
+servant	Servant	object-oriented-design	pattern	Pree
+double-dispatch	Double Dispatch	object-oriented-design	pattern	Ingalls 1986
+resource-acquisition-is-initialization	Resource Acquisition Is Initialization	object-oriented-design	pattern	Stroustrup
+immutable-object	Immutable Object	object-oriented-design	pattern	Bloch Effective Java; Goetz
+finite-state-machine	Finite-State Machine	object-oriented-design	pattern	Harel 1987; Wikipedia
+module	Module	object-oriented-design	pattern	Osmani Learning JavaScript Design Patterns
+interceptor	Interceptor	object-oriented-design	pattern	POSA2
+wrapper-facade	Wrapper Facade	object-oriented-design	pattern	POSA2
+component-configurator	Component Configurator	object-oriented-design	pattern	POSA2
+extension-interface	Extension Interface	object-oriented-design	pattern	POSA2
+plugin	Plugin	object-oriented-design	pattern	PoEAA
+specification	Specification	object-oriented-design	pattern	Evans-Fowler 1997; DDD
+information-expert	Information Expert	grasp	pattern	Larman Applying UML and Patterns
+creator	Creator	grasp	pattern	Larman
+controller-grasp	Controller	grasp	pattern	Larman
+low-coupling	Low Coupling	grasp	pattern	Larman; Stevens-Myers-Constantine 1974
+high-cohesion	High Cohesion	grasp	pattern	Larman; Stevens-Myers-Constantine 1974
+polymorphism-grasp	Polymorphism	grasp	pattern	Larman
+pure-fabrication	Pure Fabrication	grasp	pattern	Larman
+indirection	Indirection	grasp	pattern	Larman
+protected-variations	Protected Variations	grasp	pattern	Larman; Cockburn 1996
+single-responsibility-principle	Single Responsibility Principle	principles	principle	Martin Agile Software Development
+open-closed-principle	Open-Closed Principle	principles	principle	Meyer OOSC; Martin
+liskov-substitution-principle	Liskov Substitution Principle	principles	principle	Liskov-Wing 1994
+interface-segregation-principle	Interface Segregation Principle	principles	principle	Martin
+dependency-inversion-principle	Dependency Inversion Principle	principles	principle	Martin
+dont-repeat-yourself	Don't Repeat Yourself	principles	principle	Hunt-Thomas Pragmatic Programmer
+keep-it-simple	Keep It Simple	principles	principle	Wikipedia KISS
+you-arent-gonna-need-it	You Aren't Gonna Need It	principles	principle	Beck XP Explained; Fowler
+law-of-demeter	Law of Demeter	principles	principle	Lieberherr-Holland 1989
+separation-of-concerns	Separation of Concerns	principles	principle	Dijkstra 1974
+information-hiding	Information Hiding	principles	principle	Parnas 1972
+composition-over-inheritance	Composition over Inheritance	principles	principle	GoF; Bloch
+tell-dont-ask	Tell, Don't Ask	principles	principle	Hunt-Thomas; Fowler
+command-query-separation	Command-Query Separation	principles	principle	Meyer OOSC
+principle-of-least-astonishment	Principle of Least Astonishment	principles	principle	Wikipedia
+robustness-principle	Robustness Principle	principles	principle	Postel RFC 761; RFC 9413
+fail-fast	Fail Fast	principles	principle	Shore 2004 IEEE Software
+hollywood-principle	Hollywood Principle	principles	principle	Sweet 1985
+convention-over-configuration	Convention over Configuration	principles	principle	Hansson; Wikipedia
+worse-is-better	Worse Is Better	principles	principle	Gabriel 1989
+boy-scout-rule	Boy Scout Rule	principles	principle	Martin Clean Code
+rule-of-three	Rule of Three	principles	principle	Roberts; Fowler Refactoring
+acyclic-dependencies-principle	Acyclic Dependencies Principle	principles	principle	Martin
+stable-dependencies-principle	Stable Dependencies Principle	principles	principle	Martin
+stable-abstractions-principle	Stable Abstractions Principle	principles	principle	Martin
+reuse-release-equivalence-principle	Reuse-Release Equivalence Principle	principles	principle	Martin
+common-closure-principle	Common Closure Principle	principles	principle	Martin
+common-reuse-principle	Common Reuse Principle	principles	principle	Martin
+design-by-contract	Design by Contract	principles	principle	Meyer OOSC
+galls-law	Gall's Law	principles	principle	Gall Systemantics
+layered-architecture	Layered Architecture	architecture	pattern	POSA1; Richards-Ford Fundamentals of Software Architecture
+client-server-architecture	Client-Server Architecture	architecture	pattern	Wikipedia; Bass-Clements-Kazman
+peer-to-peer-architecture	Peer-to-Peer Architecture	architecture	pattern	Wikipedia
+pipes-and-filters	Pipes and Filters	architecture	pattern	POSA1; EIP; Azure
+blackboard	Blackboard	architecture	pattern	POSA1
+broker	Broker	architecture	pattern	POSA1
+presentation-abstraction-control	Presentation-Abstraction-Control	architecture	pattern	POSA1; Coutaz 1987
+microkernel-architecture	Microkernel Architecture	architecture	pattern	POSA1; Richards-Ford
+reflection-architecture	Reflection	architecture	pattern	POSA1
+hexagonal-architecture	Hexagonal Architecture	architecture	pattern	Cockburn 2005
+onion-architecture	Onion Architecture	architecture	pattern	Palermo 2008
+clean-architecture	Clean Architecture	architecture	pattern	Martin Clean Architecture
+event-driven-architecture	Event-Driven Architecture	architecture	pattern	Richards-Ford; Fowler 2017
+service-oriented-architecture	Service-Oriented Architecture	architecture	pattern	Erl SOA Design Patterns
+microservice-architecture	Microservice Architecture	architecture	pattern	Lewis-Fowler 2014; Newman Building Microservices
+modular-monolith	Modular Monolith	architecture	pattern	Newman Monolith to Microservices; Richardson
+monolithic-architecture	Monolithic Architecture	architecture	pattern	Richardson Microservices Patterns
+serverless-architecture	Serverless Architecture	architecture	pattern	Roberts on martinfowler.com; Azure
+space-based-architecture	Space-Based Architecture	architecture	pattern	Richards-Ford
+shared-nothing-architecture	Shared-Nothing Architecture	architecture	pattern	Stonebraker 1986
+cell-based-architecture	Cell-Based Architecture	architecture	pattern	AWS Well-Architected; Brooker
+vertical-slice-architecture	Vertical Slice Architecture	architecture	pattern	Bogard 2018
+self-contained-systems	Self-Contained Systems	architecture	pattern	scs-architecture.org
+entity-component-system	Entity Component System	architecture	pattern	Nystrom; Wikipedia
+rules-engine	Rules Engine	architecture	pattern	Fowler 2009 bliki
+command-query-responsibility-segregation	Command Query Responsibility Segregation	architecture	pattern	Young 2010; Fowler 2011; Azure
+event-sourcing	Event Sourcing	architecture	pattern	Fowler 2005; Young; Azure
+multitenancy	Multitenancy	architecture	pattern	Azure multitenant guidance; Wikipedia
+reactive-systems	Reactive Systems	architecture	pattern	Reactive Manifesto; Kuhn-Hanafee-Allen Reactive Design Patterns
+strangler-fig-application	Strangler Fig Application	architecture	pattern	Fowler 2004; Azure
+transaction-script	Transaction Script	enterprise-application	pattern	PoEAA
+domain-model	Domain Model	enterprise-application	pattern	PoEAA
+table-module	Table Module	enterprise-application	pattern	PoEAA
+service-layer	Service Layer	enterprise-application	pattern	PoEAA
+table-data-gateway	Table Data Gateway	enterprise-application	pattern	PoEAA
+row-data-gateway	Row Data Gateway	enterprise-application	pattern	PoEAA
+active-record	Active Record	enterprise-application	pattern	PoEAA
+data-mapper	Data Mapper	enterprise-application	pattern	PoEAA
+unit-of-work	Unit of Work	enterprise-application	pattern	PoEAA
+identity-map	Identity Map	enterprise-application	pattern	PoEAA
+lazy-load	Lazy Load	enterprise-application	pattern	PoEAA
+identity-field	Identity Field	enterprise-application	pattern	PoEAA
+foreign-key-mapping	Foreign Key Mapping	enterprise-application	pattern	PoEAA
+association-table-mapping	Association Table Mapping	enterprise-application	pattern	PoEAA
+dependent-mapping	Dependent Mapping	enterprise-application	pattern	PoEAA
+embedded-value	Embedded Value	enterprise-application	pattern	PoEAA
+serialized-lob	Serialized LOB	enterprise-application	pattern	PoEAA
+single-table-inheritance	Single Table Inheritance	enterprise-application	pattern	PoEAA
+class-table-inheritance	Class Table Inheritance	enterprise-application	pattern	PoEAA
+concrete-table-inheritance	Concrete Table Inheritance	enterprise-application	pattern	PoEAA
+metadata-mapping	Metadata Mapping	enterprise-application	pattern	PoEAA
+query-object	Query Object	enterprise-application	pattern	PoEAA
+repository	Repository	enterprise-application	pattern	PoEAA; DDD
+page-controller	Page Controller	enterprise-application	pattern	PoEAA
+front-controller	Front Controller	enterprise-application	pattern	PoEAA; Alur Core J2EE Patterns
+application-controller	Application Controller	enterprise-application	pattern	PoEAA
+template-view	Template View	enterprise-application	pattern	PoEAA
+transform-view	Transform View	enterprise-application	pattern	PoEAA
+two-step-view	Two Step View	enterprise-application	pattern	PoEAA
+remote-facade	Remote Facade	enterprise-application	pattern	PoEAA
+data-transfer-object	Data Transfer Object	enterprise-application	pattern	PoEAA; Alur
+client-session-state	Client Session State	enterprise-application	pattern	PoEAA
+server-session-state	Server Session State	enterprise-application	pattern	PoEAA
+database-session-state	Database Session State	enterprise-application	pattern	PoEAA
+gateway	Gateway	enterprise-application	pattern	PoEAA
+mapper	Mapper	enterprise-application	pattern	PoEAA
+layer-supertype	Layer Supertype	enterprise-application	pattern	PoEAA
+separated-interface	Separated Interface	enterprise-application	pattern	PoEAA
+registry	Registry	enterprise-application	pattern	PoEAA
+value-object	Value Object	enterprise-application	pattern	PoEAA; DDD
+money	Money	enterprise-application	pattern	PoEAA
+special-case	Special Case	enterprise-application	pattern	PoEAA
+service-stub	Service Stub	enterprise-application	pattern	PoEAA
+record-set	Record Set	enterprise-application	pattern	PoEAA
+optimistic-offline-lock	Optimistic Offline Lock	enterprise-application	pattern	PoEAA
+pessimistic-offline-lock	Pessimistic Offline Lock	enterprise-application	pattern	PoEAA
+coarse-grained-lock	Coarse-Grained Lock	enterprise-application	pattern	PoEAA
+implicit-lock	Implicit Lock	enterprise-application	pattern	PoEAA
+file-transfer	File Transfer	enterprise-integration	pattern	EIP
+shared-database	Shared Database	enterprise-integration	pattern	EIP; Richardson
+remote-procedure-invocation	Remote Procedure Invocation	enterprise-integration	pattern	EIP
+messaging	Messaging	enterprise-integration	pattern	EIP
+message-channel	Message Channel	enterprise-integration	pattern	EIP
+message	Message	enterprise-integration	pattern	EIP
+message-router	Message Router	enterprise-integration	pattern	EIP
+message-translator	Message Translator	enterprise-integration	pattern	EIP
+message-endpoint	Message Endpoint	enterprise-integration	pattern	EIP
+point-to-point-channel	Point-to-Point Channel	enterprise-integration	pattern	EIP
+publish-subscribe-channel	Publish-Subscribe Channel	enterprise-integration	pattern	EIP; Azure Publisher-Subscriber
+datatype-channel	Datatype Channel	enterprise-integration	pattern	EIP
+invalid-message-channel	Invalid Message Channel	enterprise-integration	pattern	EIP
+dead-letter-channel	Dead Letter Channel	enterprise-integration	pattern	EIP
+guaranteed-delivery	Guaranteed Delivery	enterprise-integration	pattern	EIP
+channel-adapter	Channel Adapter	enterprise-integration	pattern	EIP
+messaging-bridge	Messaging Bridge	enterprise-integration	pattern	EIP; Azure
+message-bus	Message Bus	enterprise-integration	pattern	EIP
+command-message	Command Message	enterprise-integration	pattern	EIP
+document-message	Document Message	enterprise-integration	pattern	EIP
+event-message	Event Message	enterprise-integration	pattern	EIP
+request-reply	Request-Reply	enterprise-integration	pattern	EIP
+return-address	Return Address	enterprise-integration	pattern	EIP
+correlation-identifier	Correlation Identifier	enterprise-integration	pattern	EIP; Richardson
+message-sequence	Message Sequence	enterprise-integration	pattern	EIP
+message-expiration	Message Expiration	enterprise-integration	pattern	EIP
+format-indicator	Format Indicator	enterprise-integration	pattern	EIP
+content-based-router	Content-Based Router	enterprise-integration	pattern	EIP
+message-filter	Message Filter	enterprise-integration	pattern	EIP
+dynamic-router	Dynamic Router	enterprise-integration	pattern	EIP
+recipient-list	Recipient List	enterprise-integration	pattern	EIP
+splitter	Splitter	enterprise-integration	pattern	EIP
+aggregator	Aggregator	enterprise-integration	pattern	EIP
+resequencer	Resequencer	enterprise-integration	pattern	EIP
+composed-message-processor	Composed Message Processor	enterprise-integration	pattern	EIP
+scatter-gather	Scatter-Gather	enterprise-integration	pattern	EIP
+routing-slip	Routing Slip	enterprise-integration	pattern	EIP
+process-manager	Process Manager	enterprise-integration	pattern	EIP
+message-broker	Message Broker	enterprise-integration	pattern	EIP
+envelope-wrapper	Envelope Wrapper	enterprise-integration	pattern	EIP
+content-enricher	Content Enricher	enterprise-integration	pattern	EIP
+content-filter	Content Filter	enterprise-integration	pattern	EIP
+claim-check	Claim Check	enterprise-integration	pattern	EIP; Azure
+normalizer	Normalizer	enterprise-integration	pattern	EIP
+canonical-data-model	Canonical Data Model	enterprise-integration	pattern	EIP
+messaging-gateway	Messaging Gateway	enterprise-integration	pattern	EIP
+messaging-mapper	Messaging Mapper	enterprise-integration	pattern	EIP
+transactional-client	Transactional Client	enterprise-integration	pattern	EIP
+polling-consumer	Polling Consumer	enterprise-integration	pattern	EIP
+event-driven-consumer	Event-Driven Consumer	enterprise-integration	pattern	EIP
+competing-consumers	Competing Consumers	enterprise-integration	pattern	EIP; Azure
+message-dispatcher	Message Dispatcher	enterprise-integration	pattern	EIP
+selective-consumer	Selective Consumer	enterprise-integration	pattern	EIP
+durable-subscriber	Durable Subscriber	enterprise-integration	pattern	EIP
+idempotent-receiver	Idempotent Receiver	enterprise-integration	pattern	EIP; Richardson Idempotent Consumer
+service-activator	Service Activator	enterprise-integration	pattern	EIP
+control-bus	Control Bus	enterprise-integration	pattern	EIP
+detour	Detour	enterprise-integration	pattern	EIP
+wire-tap	Wire Tap	enterprise-integration	pattern	EIP
+message-history	Message History	enterprise-integration	pattern	EIP
+message-store	Message Store	enterprise-integration	pattern	EIP
+smart-proxy	Smart Proxy	enterprise-integration	pattern	EIP
+test-message	Test Message	enterprise-integration	pattern	EIP
+channel-purger	Channel Purger	enterprise-integration	pattern	EIP
+write-ahead-log	Write-Ahead Log	distributed-systems	pattern	Joshi Patterns of Distributed Systems
+segmented-log	Segmented Log	distributed-systems	pattern	Joshi
+low-water-mark	Low-Water Mark	distributed-systems	pattern	Joshi
+high-water-mark	High-Water Mark	distributed-systems	pattern	Joshi
+leader-and-followers	Leader and Followers	distributed-systems	pattern	Joshi
+leader-election	Leader Election	distributed-systems	pattern	Azure; Joshi
+heartbeat	Heartbeat	distributed-systems	pattern	Joshi
+quorum	Quorum	distributed-systems	pattern	Joshi; Gifford 1979
+generation-clock	Generation Clock	distributed-systems	pattern	Joshi
+lamport-clock	Lamport Clock	distributed-systems	pattern	Lamport 1978; Joshi
+hybrid-logical-clock	Hybrid Logical Clock	distributed-systems	pattern	Kulkarni et al 2014; Joshi
+version-vector	Version Vector	distributed-systems	pattern	Joshi; Parker et al 1983
+gossip-dissemination	Gossip Dissemination	distributed-systems	pattern	Joshi; Demers et al 1987
+consistent-hashing	Consistent Hashing	distributed-systems	pattern	Karger et al 1997
+two-phase-commit	Two-Phase Commit	distributed-systems	pattern	Gray 1978; Joshi
+replicated-log	Replicated Log	distributed-systems	pattern	Joshi; Ongaro-Ousterhout Raft
+paxos	Paxos	distributed-systems	pattern	Lamport 1998; Joshi
+single-socket-channel	Single-Socket Channel	distributed-systems	pattern	Joshi
+request-pipeline	Request Pipeline	distributed-systems	pattern	Joshi
+request-batch	Request Batch	distributed-systems	pattern	Joshi
+singular-update-queue	Singular Update Queue	distributed-systems	pattern	Joshi
+request-waiting-list	Request Waiting List	distributed-systems	pattern	Joshi
+follower-reads	Follower Reads	distributed-systems	pattern	Joshi
+versioned-value	Versioned Value	distributed-systems	pattern	Joshi
+fixed-partitions	Fixed Partitions	distributed-systems	pattern	Joshi
+key-range-partitions	Key-Range Partitions	distributed-systems	pattern	Joshi
+lease	Lease	distributed-systems	pattern	Gray-Cheriton 1989; Joshi
+state-watch	State Watch	distributed-systems	pattern	Joshi
+clock-bound-wait	Clock-Bound Wait	distributed-systems	pattern	Joshi
+emergent-leader	Emergent Leader	distributed-systems	pattern	Joshi
+primary-replica-replication	Primary-Replica Replication	distributed-systems	pattern	Kleppmann DDIA
+multi-leader-replication	Multi-Leader Replication	distributed-systems	pattern	Kleppmann DDIA
+leaderless-replication	Leaderless Replication	distributed-systems	pattern	Kleppmann DDIA; DeCandia Dynamo 2007
+conflict-free-replicated-data-type	Conflict-Free Replicated Data Type	distributed-systems	pattern	Shapiro et al 2011
+distributed-lock	Distributed Lock	distributed-systems	pattern	Kleppmann 2016; Burrows Chubby 2006
+fencing-token	Fencing Token	distributed-systems	pattern	Kleppmann DDIA
+saga	Saga	distributed-systems	pattern	Garcia-Molina-Salem 1987; Richardson; Azure
+transactional-outbox	Transactional Outbox	distributed-systems	pattern	Richardson
+transactional-inbox	Transactional Inbox	distributed-systems	pattern	Richardson; microservices.io
+event-carried-state-transfer	Event-Carried State Transfer	distributed-systems	pattern	Fowler 2017
+circuit-breaker	Circuit Breaker	resilience	pattern	Nygard Release It!; Fowler 2014; Azure
+retry	Retry	resilience	pattern	Azure; Nygard
+exponential-backoff-with-jitter	Exponential Backoff with Jitter	resilience	pattern	Brooker AWS Builders Library
+timeout	Timeout	resilience	pattern	Nygard Release It!
+bulkhead	Bulkhead	resilience	pattern	Nygard; Azure
+rate-limiting	Rate Limiting	resilience	pattern	Azure; Stripe engineering
+throttling	Throttling	resilience	pattern	Azure
+load-shedding	Load Shedding	resilience	pattern	AWS Builders Library; Google SRE
+backpressure	Backpressure	resilience	pattern	Reactive Manifesto; Kuhn
+fallback	Fallback	resilience	pattern	Nygard; Hystrix
+graceful-degradation	Graceful Degradation	resilience	pattern	Google SRE
+health-endpoint-monitoring	Health Endpoint Monitoring	resilience	pattern	Azure; Richardson
+compensating-transaction	Compensating Transaction	resilience	pattern	Azure; Garcia-Molina 1987
+hedged-requests	Hedged Requests	resilience	pattern	Dean-Barroso The Tail at Scale 2013
+deadline-propagation	Deadline Propagation	resilience	pattern	gRPC docs; Google SRE
+request-coalescing	Request Coalescing	resilience	pattern	Wikipedia Cache stampede
+steady-state	Steady State	resilience	pattern	Nygard Release It!
+handshaking	Handshaking	resilience	pattern	Nygard Release It!
+let-it-crash	Let It Crash	resilience	pattern	Armstrong 2003 thesis
+supervisor-tree	Supervisor Tree	resilience	pattern	Armstrong; Erlang OTP
+watchdog-timer	Watchdog Timer	resilience	pattern	Wikipedia
+queue-based-load-leveling	Queue-Based Load Leveling	resilience	pattern	Azure
+static-stability	Static Stability	resilience	pattern	AWS Builders Library
+shuffle-sharding	Shuffle Sharding	resilience	pattern	AWS Builders Library
+failover	Failover	resilience	pattern	Wikipedia; Azure
+idempotency-key	Idempotency Key	resilience	pattern	Stripe API; IETF draft Idempotency-Key header
+ambassador	Ambassador	cloud	pattern	Azure; Burns Designing Distributed Systems
+sidecar	Sidecar	cloud	pattern	Azure; Burns
+adapter-container	Adapter Container	cloud	pattern	Burns Designing Distributed Systems
+asynchronous-request-reply	Asynchronous Request-Reply	cloud	pattern	Azure
+backends-for-frontends	Backends for Frontends	cloud	pattern	Newman 2015; Azure
+cache-aside	Cache-Aside	cloud	pattern	Azure
+choreography	Choreography	cloud	pattern	Azure; Richardson
+orchestration	Orchestration	cloud	pattern	Azure; Richardson
+compute-resource-consolidation	Compute Resource Consolidation	cloud	pattern	Azure
+deployment-stamps	Deployment Stamps	cloud	pattern	Azure
+externalized-configuration	Externalized Configuration	cloud	pattern	Azure External Configuration Store; Richardson
+federated-identity	Federated Identity	cloud	pattern	Azure
+gatekeeper	Gatekeeper	cloud	pattern	Azure
+gateway-aggregation	Gateway Aggregation	cloud	pattern	Azure
+gateway-offloading	Gateway Offloading	cloud	pattern	Azure
+gateway-routing	Gateway Routing	cloud	pattern	Azure
+geode	Geode	cloud	pattern	Azure
+index-table	Index Table	cloud	pattern	Azure
+materialized-view	Materialized View	cloud	pattern	Azure; Kleppmann
+priority-queue	Priority Queue	cloud	pattern	Azure
+quarantine	Quarantine	cloud	pattern	Azure
+scheduler-agent-supervisor	Scheduler Agent Supervisor	cloud	pattern	Azure
+sequential-convoy	Sequential Convoy	cloud	pattern	Azure
+sharding	Sharding	cloud	pattern	Azure; Kleppmann
+static-content-hosting	Static Content Hosting	cloud	pattern	Azure
+valet-key	Valet Key	cloud	pattern	Azure
+autoscaling	Autoscaling	cloud	pattern	Azure guidance
+service-mesh	Service Mesh	cloud	pattern	Morgan Buoyant 2017; Istio docs
+twelve-factor-app	Twelve-Factor App	cloud	pattern	Wiggins 12factor.net
+database-per-service	Database per Service	microservices	pattern	Richardson
+api-gateway	API Gateway	microservices	pattern	Richardson; Azure
+service-registry	Service Registry	microservices	pattern	Richardson
+client-side-discovery	Client-Side Discovery	microservices	pattern	Richardson
+server-side-discovery	Server-Side Discovery	microservices	pattern	Richardson
+self-registration	Self Registration	microservices	pattern	Richardson
+third-party-registration	Third-Party Registration	microservices	pattern	Richardson
+decompose-by-business-capability	Decompose by Business Capability	microservices	pattern	Richardson
+decompose-by-subdomain	Decompose by Subdomain	microservices	pattern	Richardson; DDD
+service-per-team	Service per Team	microservices	pattern	Richardson
+transaction-log-tailing	Transaction Log Tailing	microservices	pattern	Richardson
+polling-publisher	Polling Publisher	microservices	pattern	Richardson
+api-composition	API Composition	microservices	pattern	Richardson
+microservice-chassis	Microservice Chassis	microservices	pattern	Richardson
+service-template	Service Template	microservices	pattern	Richardson
+access-token	Access Token	microservices	pattern	Richardson
+single-service-per-host	Single Service per Host	microservices	pattern	Richardson
+service-per-container	Service per Container	microservices	pattern	Richardson
+branch-by-abstraction	Branch by Abstraction	microservices	pattern	Hammant 2007; Fowler
+parallel-run	Parallel Run	microservices	pattern	Newman Monolith to Microservices
+tolerant-reader	Tolerant Reader	microservices	pattern	Fowler 2011; Daigneau Service Design Patterns
+consumer-driven-contracts	Consumer-Driven Contracts	microservices	pattern	Robinson 2006 on martinfowler.com
+anti-corruption-layer	Anti-Corruption Layer	microservices	pattern	DDD; Azure
+active-object	Active Object	concurrency	pattern	POSA2; Lavender-Schmidt 1996
+monitor-object	Monitor Object	concurrency	pattern	POSA2; Hoare 1974
+half-sync-half-async	Half-Sync/Half-Async	concurrency	pattern	POSA2
+leader-followers-concurrency	Leader/Followers	concurrency	pattern	POSA2
+thread-local-storage	Thread-Local Storage	concurrency	pattern	POSA2 Thread-Specific Storage
+reactor	Reactor	concurrency	pattern	POSA2; Schmidt 1995
+proactor	Proactor	concurrency	pattern	POSA2
+acceptor-connector	Acceptor-Connector	concurrency	pattern	POSA2
+asynchronous-completion-token	Asynchronous Completion Token	concurrency	pattern	POSA2
+scoped-locking	Scoped Locking	concurrency	pattern	POSA2
+strategized-locking	Strategized Locking	concurrency	pattern	POSA2
+thread-safe-interface	Thread-Safe Interface	concurrency	pattern	POSA2
+double-checked-locking	Double-Checked Locking	concurrency	pattern	POSA2; Meyers-Alexandrescu 2004
+read-write-lock	Read-Write Lock	concurrency	pattern	Wikipedia; Goetz Java Concurrency in Practice
+balking	Balking	concurrency	pattern	Grand Patterns in Java
+guarded-suspension	Guarded Suspension	concurrency	pattern	Lea Concurrent Programming in Java
+producer-consumer	Producer-Consumer	concurrency	pattern	Dijkstra; Goetz
+thread-pool	Thread Pool	concurrency	pattern	Goetz
+future-and-promise	Future and Promise	concurrency	pattern	Liskov-Shrira 1988; Wikipedia
+actor-model	Actor Model	concurrency	pattern	Hewitt 1973; Agha 1986
+communicating-sequential-processes	Communicating Sequential Processes	concurrency	pattern	Hoare 1978
+fork-join	Fork-Join	concurrency	pattern	Lea 2000
+work-stealing	Work Stealing	concurrency	pattern	Blumofe-Leiserson 1999
+barrier	Barrier	concurrency	pattern	Wikipedia
+copy-on-write	Copy-on-Write	concurrency	pattern	Wikipedia
+event-loop	Event Loop	concurrency	pattern	Wikipedia; Node.js docs
+structured-concurrency	Structured Concurrency	concurrency	pattern	Sústrik 2016; Smith 2018
+software-transactional-memory	Software Transactional Memory	concurrency	pattern	Shavit-Touitou 1995; Harris et al 2005
+ring-buffer	Ring Buffer	concurrency	pattern	Thompson et al LMAX Disruptor 2011
+optimistic-concurrency-control	Optimistic Concurrency Control	concurrency	pattern	Kung-Robinson 1981
+pure-function	Pure Function	functional	pattern	Wikipedia
+higher-order-function	Higher-Order Function	functional	pattern	Wikipedia; SICP
+function-composition	Function Composition	functional	pattern	Wikipedia
+currying	Currying	functional	pattern	Wikipedia
+partial-application	Partial Application	functional	pattern	Wikipedia
+closure	Closure	functional	pattern	Wikipedia; SICP
+functor	Functor	functional	pattern	Wadler; Wikipedia
+applicative-functor	Applicative Functor	functional	pattern	McBride-Paterson 2008
+monad	Monad	functional	pattern	Moggi 1991; Wadler 1992
+monoid	Monoid	functional	pattern	Wikipedia; Yorgey Typeclassopedia
+option-type	Option Type	functional	pattern	Wikipedia
+result-type	Result Type	functional	pattern	Wikipedia; Rust book
+railway-oriented-programming	Railway-Oriented Programming	functional	pattern	Wlaschin 2014
+lens	Lens	functional	pattern	Foster et al 2007; Kmett
+algebraic-data-type	Algebraic Data Type	functional	pattern	Wikipedia
+memoization	Memoization	functional	pattern	Michie 1968
+lazy-evaluation	Lazy Evaluation	functional	pattern	Hughes 1989 Why Functional Programming Matters
+continuation-passing-style	Continuation-Passing Style	functional	pattern	Wikipedia; Appel
+free-monad	Free Monad	functional	pattern	Swierstra 2008
+tagless-final	Tagless Final	functional	pattern	Carette-Kiselyov-Shan 2009
+functional-core-imperative-shell	Functional Core, Imperative Shell	functional	pattern	Bernhardt 2012
+make-illegal-states-unrepresentable	Make Illegal States Unrepresentable	functional	pattern	Minsky 2010
+parse-dont-validate	Parse, Don't Validate	functional	pattern	King 2019
+typestate	Typestate	functional	pattern	Strom-Yemini 1986
+branded-type	Branded Type	functional	pattern	TypeScript community; Wikipedia Newtype
+smart-constructor	Smart Constructor	functional	pattern	Haskell wiki
+fold	Fold	functional	pattern	Hutton 1999; Wikipedia
+trampoline	Trampoline	functional	pattern	Wikipedia
+point-free-style	Point-Free Style	functional	pattern	Wikipedia Tacit programming
+parser-combinator	Parser Combinator	functional	pattern	Hutton-Meijer 1996
+reducer	Reducer	functional	pattern	Redux docs; Wikipedia Fold
+read-through-cache	Read-Through Cache	data	pattern	AWS caching best practices
+write-through-cache	Write-Through Cache	data	pattern	Wikipedia Cache
+write-behind-cache	Write-Behind Cache	data	pattern	Wikipedia Cache
+denormalization	Denormalization	data	pattern	Wikipedia
+polyglot-persistence	Polyglot Persistence	data	pattern	Sadalage-Fowler NoSQL Distilled
+change-data-capture	Change Data Capture	data	pattern	Kleppmann DDIA
+snapshot-event-sourcing	Snapshot	data	pattern	Event Sourcing literature; Young
+soft-delete	Soft Delete	data	pattern	Wikipedia
+temporal-table	Temporal Table	data	pattern	SQL:2011; Snodgrass
+bitemporal-data	Bitemporal Data	data	pattern	Snodgrass; Fowler 2021
+slowly-changing-dimension	Slowly Changing Dimension	data	pattern	Kimball Data Warehouse Toolkit
+star-schema	Star Schema	data	pattern	Kimball
+snowflake-schema	Snowflake Schema	data	pattern	Kimball; Wikipedia
+data-vault	Data Vault	data	pattern	Linstedt
+data-lake	Data Lake	data	pattern	Dixon 2010; Wikipedia
+data-lakehouse	Data Lakehouse	data	pattern	Armbrust et al CIDR 2021
+medallion-architecture	Medallion Architecture	data	pattern	Databricks docs
+lambda-architecture	Lambda Architecture	data	pattern	Marz-Warren Big Data
+kappa-architecture	Kappa Architecture	data	pattern	Kreps 2014
+data-mesh	Data Mesh	data	pattern	Dehghani Data Mesh
+extract-transform-load	Extract, Transform, Load	data	pattern	Kimball
+extract-load-transform	Extract, Load, Transform	data	pattern	Wikipedia
+mapreduce	MapReduce	data	pattern	Dean-Ghemawat 2004
+stream-processing	Stream Processing	data	pattern	Kleppmann DDIA; Akidau Streaming Systems
+windowing-stream-processing	Windowing	data	pattern	Akidau Streaming Systems
+watermark-stream-processing	Watermark	data	pattern	Akidau Streaming Systems
+entity-attribute-value-model	Entity-Attribute-Value Model	data	pattern	Wikipedia; Karwin SQL Antipatterns
+adjacency-list	Adjacency List	data	pattern	Celko Trees and Hierarchies in SQL
+closure-table	Closure Table	data	pattern	Karwin SQL Antipatterns
+nested-set-model	Nested Set Model	data	pattern	Celko
+materialized-path	Materialized Path	data	pattern	Celko; Karwin
+single-table-design	Single-Table Design	data	pattern	DeBrie The DynamoDB Book
+expand-and-contract	Expand and Contract	data	pattern	Sato on martinfowler.com Parallel Change; Ambler-Sadalage Refactoring Databases
+versioned-database-migrations	Versioned Database Migrations	data	pattern	Ambler-Sadalage Refactoring Databases
+connection-pool	Connection Pool	data	pattern	Wikipedia; Goetz
+ubiquitous-language	Ubiquitous Language	domain-driven-design	pattern	DDD
+bounded-context	Bounded Context	domain-driven-design	pattern	DDD; Vernon
+context-map	Context Map	domain-driven-design	pattern	DDD; Vernon
+entity	Entity	domain-driven-design	pattern	DDD
+aggregate	Aggregate	domain-driven-design	pattern	DDD; Vernon Effective Aggregate Design
+domain-service	Domain Service	domain-driven-design	pattern	DDD
+application-service	Application Service	domain-driven-design	pattern	Vernon Implementing DDD
+domain-event	Domain Event	domain-driven-design	pattern	DDD; Vernon; Fowler
+factory	Factory	domain-driven-design	pattern	DDD
+module-domain-driven-design	Module	domain-driven-design	pattern	DDD
+shared-kernel	Shared Kernel	domain-driven-design	pattern	DDD
+customer-supplier	Customer-Supplier	domain-driven-design	pattern	DDD
+conformist	Conformist	domain-driven-design	pattern	DDD
+open-host-service	Open Host Service	domain-driven-design	pattern	DDD
+published-language	Published Language	domain-driven-design	pattern	DDD
+separate-ways	Separate Ways	domain-driven-design	pattern	DDD
+partnership	Partnership	domain-driven-design	pattern	DDD Reference 2015
+core-domain	Core Domain	domain-driven-design	pattern	DDD
+generic-subdomain	Generic Subdomain	domain-driven-design	pattern	DDD
+supporting-subdomain	Supporting Subdomain	domain-driven-design	pattern	Vernon
+intention-revealing-interface	Intention-Revealing Interface	domain-driven-design	pattern	DDD
+event-storming	Event Storming	domain-driven-design	pattern	Brandolini Introducing EventStorming
+defense-in-depth	Defense in Depth	security	pattern	NIST SP 800-53; Wikipedia
+principle-of-least-privilege	Principle of Least Privilege	security	pattern	Saltzer-Schroeder 1975
+fail-safe-defaults	Fail-Safe Defaults	security	pattern	Saltzer-Schroeder 1975
+complete-mediation	Complete Mediation	security	pattern	Saltzer-Schroeder 1975
+economy-of-mechanism	Economy of Mechanism	security	pattern	Saltzer-Schroeder 1975
+open-design	Open Design	security	pattern	Saltzer-Schroeder 1975; Kerckhoffs
+separation-of-privilege	Separation of Privilege	security	pattern	Saltzer-Schroeder 1975
+least-common-mechanism	Least Common Mechanism	security	pattern	Saltzer-Schroeder 1975
+psychological-acceptability	Psychological Acceptability	security	pattern	Saltzer-Schroeder 1975
+zero-trust-architecture	Zero Trust Architecture	security	pattern	NIST SP 800-207
+secure-by-default	Secure by Default	security	pattern	CISA Secure by Design 2023
+single-sign-on	Single Sign-On	security	pattern	Wikipedia; OpenID Connect
+delegated-authorization	Delegated Authorization	security	pattern	OAuth 2.0 RFC 6749
+role-based-access-control	Role-Based Access Control	security	pattern	Ferraiolo-Kuhn 1992; NIST
+attribute-based-access-control	Attribute-Based Access Control	security	pattern	NIST SP 800-162
+relationship-based-access-control	Relationship-Based Access Control	security	pattern	Zanzibar paper Pang et al 2019
+policy-enforcement-point	Policy Enforcement Point	security	pattern	XACML; NIST SP 800-162
+capability-based-security	Capability-Based Security	security	pattern	Dennis-Van Horn 1966; Miller
+api-key	API Key	security	pattern	OWASP API Security
+multi-factor-authentication	Multi-Factor Authentication	security	pattern	NIST SP 800-63B
+salted-password-hashing	Salted Password Hashing	security	pattern	OWASP Password Storage Cheat Sheet
+mutual-tls	Mutual TLS	security	pattern	RFC 8705
+secrets-management	Secrets Management	security	pattern	OWASP Secrets Management Cheat Sheet
+envelope-encryption	Envelope Encryption	security	pattern	AWS KMS docs; Google Cloud KMS docs
+tokenization-data-security	Tokenization	security	pattern	PCI DSS
+input-validation	Input Validation	security	pattern	OWASP
+output-encoding	Output Encoding	security	pattern	OWASP XSS Prevention Cheat Sheet
+parameterized-query	Parameterized Query	security	pattern	OWASP SQL Injection Prevention
+sandbox	Sandbox	security	pattern	Wikipedia; Goldberg et al 1996
+privilege-separation	Privilege Separation	security	pattern	Provos-Friedl-Honeyman 2003
+threat-modeling	Threat Modeling	security	pattern	Shostack Threat Modeling; STRIDE
+audit-trail	Audit Trail	security	pattern	NIST SP 800-92
+arrange-act-assert	Arrange-Act-Assert	testing	pattern	Wake 2001
+given-when-then	Given-When-Then	testing	pattern	North 2006 BDD
+four-phase-test	Four-Phase Test	testing	pattern	Meszaros xUnit Test Patterns
+test-double	Test Double	testing	pattern	Meszaros
+mock-object	Mock Object	testing	pattern	Mackinnon-Freeman-Craig 2000; Meszaros
+test-stub	Test Stub	testing	pattern	Meszaros
+fake-object	Fake Object	testing	pattern	Meszaros
+test-spy	Test Spy	testing	pattern	Meszaros
+dummy-object	Dummy Object	testing	pattern	Meszaros
+fresh-fixture	Fresh Fixture	testing	pattern	Meszaros
+shared-fixture	Shared Fixture	testing	pattern	Meszaros
+object-mother	Object Mother	testing	pattern	Schuh-Punke 2001; Fowler
+test-data-builder	Test Data Builder	testing	pattern	Freeman-Pryce GOOS
+custom-assertion	Custom Assertion	testing	pattern	Meszaros
+parameterized-test	Parameterized Test	testing	pattern	Meszaros; Go table-driven tests
+page-object	Page Object	testing	pattern	Fowler 2013; Selenium docs
+screenplay-pattern	Screenplay Pattern	testing	pattern	Marcano-Palmer; Serenity docs
+humble-object	Humble Object	testing	pattern	Meszaros
+seam	Seam	testing	pattern	Feathers Working Effectively with Legacy Code
+sprout-method	Sprout Method	testing	pattern	Feathers
+wrap-method	Wrap Method	testing	pattern	Feathers
+characterization-test	Characterization Test	testing	pattern	Feathers
+approval-testing	Approval Testing	testing	pattern	Falco; approvaltests.com
+property-based-testing	Property-Based Testing	testing	pattern	Claessen-Hughes QuickCheck 2000
+mutation-testing	Mutation Testing	testing	pattern	DeMillo-Lipton-Sayward 1978
+fuzz-testing	Fuzz Testing	testing	pattern	Miller 1990
+test-pyramid	Test Pyramid	testing	pattern	Cohn Succeeding with Agile; Vocke
+test-driven-development	Test-Driven Development	testing	pattern	Beck TDD by Example
+behavior-driven-development	Behavior-Driven Development	testing	pattern	North 2006
+hermetic-test	Hermetic Test	testing	pattern	Google Testing Blog; Winters et al Software Engineering at Google
+service-virtualization	Service Virtualization	testing	pattern	Wikipedia
+smoke-test	Smoke Test	testing	pattern	Wikipedia
+chaos-engineering	Chaos Engineering	testing	pattern	Basiri et al 2016; principlesofchaos.org
+model-view-controller	Model-View-Controller	user-interface	pattern	Reenskaug 1979; POSA1
+model-view-presenter	Model-View-Presenter	user-interface	pattern	Potel 1996; Fowler
+model-view-viewmodel	Model-View-ViewModel	user-interface	pattern	Gossman 2005
+model-view-update	Model-View-Update	user-interface	pattern	Elm Architecture guide
+presentation-model	Presentation Model	user-interface	pattern	Fowler 2004
+passive-view	Passive View	user-interface	pattern	Fowler 2006
+flux	Flux	user-interface	pattern	Meta Flux docs
+container-presentational-components	Container-Presentational Components	user-interface	pattern	Abramov 2015
+higher-order-component	Higher-Order Component	user-interface	pattern	React docs
+render-props	Render Props	user-interface	pattern	React docs
+compound-components	Compound Components	user-interface	pattern	Dodds; patterns.dev
+provider	Provider	user-interface	pattern	patterns.dev; React Context docs
+micro-frontends	Micro-Frontends	user-interface	pattern	Jackson on martinfowler.com 2019
+islands-architecture	Islands Architecture	user-interface	pattern	Miller 2020; patterns.dev
+server-side-rendering	Server-Side Rendering	user-interface	pattern	patterns.dev; web.dev
+static-site-generation	Static Site Generation	user-interface	pattern	patterns.dev
+progressive-enhancement	Progressive Enhancement	user-interface	pattern	Champeon 2003
+optimistic-ui	Optimistic UI	user-interface	pattern	patterns.dev; Apollo docs
+skeleton-screen	Skeleton Screen	user-interface	pattern	Wroblewski 2013
+virtualized-list	Virtualized List	user-interface	pattern	patterns.dev List virtualization
+debounce-and-throttle	Debounce and Throttle	user-interface	pattern	Wikipedia; Lodash docs
+app-shell	App Shell	user-interface	pattern	web.dev Google
+atomic-design	Atomic Design	user-interface	pattern	Frost Atomic Design
+signals	Signals	user-interface	pattern	Solid docs; TC39 Signals proposal
+resource-oriented-design	Resource-Oriented Design	api-design	pattern	Fielding 2000; Google API Design Guide
+hateoas	HATEOAS	api-design	pattern	Fielding 2000; Richardson Maturity Model
+pagination	Pagination	api-design	pattern	Google AIP-158; Zalando REST guidelines
+api-versioning	API Versioning	api-design	pattern	Google AIP-185; Microsoft REST API Guidelines
+long-running-operation	Long-Running Operation	api-design	pattern	Google AIP-151
+webhook	Webhook	api-design	pattern	Lindsay 2007; Standard Webhooks spec
+batch-request	Batch Request	api-design	pattern	Google AIP-231
+partial-response	Partial Response	api-design	pattern	Google AIP-157
+conditional-request	Conditional Request	api-design	pattern	RFC 9110
+problem-details	Problem Details	api-design	pattern	RFC 9457
+content-negotiation	Content Negotiation	api-design	pattern	RFC 9110
+api-deprecation	API Deprecation	api-design	pattern	RFC 8594 Sunset header; RFC 9745
+schema-federation	Schema Federation	api-design	pattern	Apollo Federation docs
+api-first-design	API-First Design	api-design	pattern	OpenAPI Initiative; Zalando guidelines
+continuous-integration	Continuous Integration	devops	pattern	Fowler 2006; Beck XP
+continuous-delivery	Continuous Delivery	devops	pattern	Humble-Farley Continuous Delivery
+continuous-deployment	Continuous Deployment	devops	pattern	Fitz 2009; Humble-Farley
+deployment-pipeline	Deployment Pipeline	devops	pattern	Humble-Farley
+trunk-based-development	Trunk-Based Development	devops	pattern	Hammant trunkbaseddevelopment.com
+feature-toggle	Feature Toggle	devops	pattern	Hodgson on martinfowler.com 2017
+blue-green-deployment	Blue-Green Deployment	devops	pattern	Fowler 2010; Humble-Farley
+canary-release	Canary Release	devops	pattern	Sato on martinfowler.com 2014
+dark-launch	Dark Launch	devops	pattern	Wikipedia; Facebook engineering
+traffic-mirroring	Traffic Mirroring	devops	pattern	Istio docs; Envoy docs
+rolling-deployment	Rolling Deployment	devops	pattern	Kubernetes docs
+a-b-testing	A/B Testing	devops	pattern	Kohavi-Tang-Xu Trustworthy Online Controlled Experiments
+infrastructure-as-code	Infrastructure as Code	devops	pattern	Morris Infrastructure as Code
+immutable-infrastructure	Immutable Infrastructure	devops	pattern	Fowler PhoenixServer; Morris
+phoenix-server	Phoenix Server	devops	pattern	Fowler 2012
+gitops	GitOps	devops	pattern	OpenGitOps principles; Weaveworks 2017
+policy-as-code	Policy as Code	devops	pattern	Open Policy Agent docs
+build-once-deploy-many	Build Once, Deploy Many	devops	pattern	Humble-Farley
+semantic-versioning	Semantic Versioning	devops	pattern	semver.org
+monorepo	Monorepo	devops	pattern	Potvin-Levenberg 2016; Winters et al
+distributed-tracing	Distributed Tracing	devops	pattern	Sigelman et al Dapper 2010; OpenTelemetry
+log-aggregation	Log Aggregation	devops	pattern	Richardson
+structured-logging	Structured Logging	devops	pattern	OpenTelemetry logs data model
+application-metrics	Application Metrics	devops	pattern	Richardson; Prometheus docs
+exception-tracking	Exception Tracking	devops	pattern	Richardson
+synthetic-monitoring	Synthetic Monitoring	devops	pattern	Wikipedia
+service-level-objective	Service Level Objective	devops	pattern	Beyer et al Site Reliability Engineering
+error-budget	Error Budget	devops	pattern	Beyer et al SRE
+golden-signals	Golden Signals	devops	pattern	Beyer et al SRE
+runbook	Runbook	devops	pattern	Beyer et al SRE Workbook
+blameless-postmortem	Blameless Postmortem	devops	pattern	Allspaw 2012; Beyer et al SRE
+incident-command	Incident Command	devops	pattern	FEMA ICS; PagerDuty Incident Response
+game-day	Game Day	devops	pattern	Robbins et al ACM Queue 2012
+docs-as-code	Docs as Code	devops	pattern	Gentle Write the Docs
+conways-law	Conway's Law	organizational	pattern	Conway 1968
+inverse-conway-maneuver	Inverse Conway Maneuver	organizational	pattern	Thoughtworks Radar 2015; Skelton-Pais
+stream-aligned-team	Stream-Aligned Team	organizational	pattern	Skelton-Pais Team Topologies
+platform-team	Platform Team	organizational	pattern	Skelton-Pais
+enabling-team	Enabling Team	organizational	pattern	Skelton-Pais
+complicated-subsystem-team	Complicated-Subsystem Team	organizational	pattern	Skelton-Pais
+two-pizza-team	Two-Pizza Team	organizational	pattern	Bezos via Amazon
+feature-team	Feature Team	organizational	pattern	Larman-Vodde Scaling Lean & Agile
+cross-functional-team	Cross-Functional Team	organizational	pattern	Wikipedia
+pair-programming	Pair Programming	organizational	pattern	Beck XP; Williams-Kessler
+mob-programming	Mob Programming	organizational	pattern	Zuill
+code-review	Code Review	organizational	pattern	Fagan 1976; Bacchelli-Bird 2013
+collective-code-ownership	Collective Code Ownership	organizational	pattern	Beck XP
+architect-also-implements	Architect Also Implements	organizational	pattern	Coplien-Harrison Organizational Patterns
+architecture-decision-record	Architecture Decision Record	organizational	pattern	Nygard 2011
+request-for-comments-process	Request for Comments Process	organizational	pattern	RFC 2026; Oxide RFD
+architecture-fitness-function	Architecture Fitness Function	organizational	pattern	Ford-Parsons-Kua Building Evolutionary Architectures
+walking-skeleton	Walking Skeleton	organizational	pattern	Cockburn Crystal Clear
+tracer-bullet	Tracer Bullet	organizational	pattern	Hunt-Thomas Pragmatic Programmer
+spike	Spike	organizational	pattern	Beck XP
+minimum-viable-product	Minimum Viable Product	organizational	pattern	Ries The Lean Startup
+timeboxing	Timeboxing	organizational	pattern	Wikipedia; Scrum Guide
+work-in-progress-limit	Work-in-Progress Limit	organizational	pattern	Anderson Kanban
+definition-of-done	Definition of Done	organizational	pattern	Scrum Guide
+user-story	User Story	organizational	pattern	Cohn User Stories Applied
+retrospective	Retrospective	organizational	pattern	Kerth Project Retrospectives; Derby-Larsen
+daily-stand-up	Daily Stand-Up	organizational	pattern	Scrum Guide
+sustainable-pace	Sustainable Pace	organizational	pattern	Beck XP
+inner-source	Inner Source	organizational	pattern	O'Reilly 2000; InnerSource Commons
+golden-path	Golden Path	organizational	pattern	Spotify engineering 2020
+community-of-practice	Community of Practice	organizational	pattern	Wenger 1998
+dogfooding	Dogfooding	organizational	pattern	Wikipedia
+developer-experience-survey	Developer Experience Survey	organizational	pattern	Forsgren et al SPACE 2021
+augmented-llm	Augmented LLM	ai-and-ml	pattern	Anthropic Building Effective Agents 2024
+prompt-chaining	Prompt Chaining	ai-and-ml	pattern	Anthropic Building Effective Agents
+llm-routing	LLM Routing	ai-and-ml	pattern	Anthropic Building Effective Agents
+sectioning-and-voting	Sectioning and Voting	ai-and-ml	pattern	Anthropic Building Effective Agents
+orchestrator-workers	Orchestrator-Workers	ai-and-ml	pattern	Anthropic Building Effective Agents
+evaluator-optimizer	Evaluator-Optimizer	ai-and-ml	pattern	Anthropic Building Effective Agents
+autonomous-agent	Autonomous Agent	ai-and-ml	pattern	Anthropic Building Effective Agents; Yao et al ReAct 2022
+react	ReAct	ai-and-ml	pattern	Yao et al 2022
+tool-use	Tool Use	ai-and-ml	pattern	Schick et al Toolformer 2023; Anthropic docs
+retrieval-augmented-generation	Retrieval-Augmented Generation	ai-and-ml	pattern	Lewis et al 2020
+agentic-retrieval	Agentic Retrieval	ai-and-ml	pattern	Asai et al Self-RAG 2023
+reflection-agent	Reflection	ai-and-ml	pattern	Shinn et al Reflexion 2023
+human-in-the-loop	Human-in-the-Loop	ai-and-ml	pattern	Wikipedia; Anthropic docs
+guardrails	Guardrails	ai-and-ml	pattern	NIST AI RMF; OWASP LLM Top 10
+llm-as-a-judge	LLM-as-a-Judge	ai-and-ml	pattern	Zheng et al 2023
+few-shot-prompting	Few-Shot Prompting	ai-and-ml	pattern	Brown et al 2020
+chain-of-thought-prompting	Chain-of-Thought Prompting	ai-and-ml	pattern	Wei et al 2022
+structured-output	Structured Output	ai-and-ml	pattern	Anthropic and OpenAI docs; JSON Schema
+semantic-caching	Semantic Caching	ai-and-ml	pattern	Bang GPTCache 2023
+agent-memory	Agent Memory	ai-and-ml	pattern	Packer et al MemGPT 2023
+context-window-management	Context Window Management	ai-and-ml	pattern	Anthropic context engineering docs
+embeddings	Embeddings	ai-and-ml	pattern	Lakshmanan-Robinson-Munn ML Design Patterns
+feature-store	Feature Store	ai-and-ml	pattern	Lakshmanan et al; Uber Michelangelo 2017
+hashed-feature	Hashed Feature	ai-and-ml	pattern	Lakshmanan et al
+feature-cross	Feature Cross	ai-and-ml	pattern	Lakshmanan et al
+transform-ml	Transform	ai-and-ml	pattern	Lakshmanan et al
+checkpoints	Checkpoints	ai-and-ml	pattern	Lakshmanan et al
+transfer-learning	Transfer Learning	ai-and-ml	pattern	Lakshmanan et al; Pan-Yang 2010
+ensembles	Ensembles	ai-and-ml	pattern	Lakshmanan et al; Dietterich 2000
+cascade	Cascade	ai-and-ml	pattern	Lakshmanan et al
+rebalancing	Rebalancing	ai-and-ml	pattern	Lakshmanan et al
+reframing	Reframing	ai-and-ml	pattern	Lakshmanan et al
+two-phase-predictions	Two-Phase Predictions	ai-and-ml	pattern	Lakshmanan et al
+stateless-serving-function	Stateless Serving Function	ai-and-ml	pattern	Lakshmanan et al
+batch-serving	Batch Serving	ai-and-ml	pattern	Lakshmanan et al
+continued-model-evaluation	Continued Model Evaluation	ai-and-ml	pattern	Lakshmanan et al
+model-versioning	Model Versioning	ai-and-ml	pattern	Lakshmanan et al
+ml-pipeline	ML Pipeline	ai-and-ml	pattern	Lakshmanan et al Workflow Pipeline; Sculley et al 2015
+big-ball-of-mud	Big Ball of Mud	anti-patterns	anti-pattern	Foote-Yoder 1997
+god-object	God Object	anti-patterns	anti-pattern	Brown et al AntiPatterns The Blob; Riel
+spaghetti-code	Spaghetti Code	anti-patterns	anti-pattern	Brown et al AntiPatterns
+lava-flow	Lava Flow	anti-patterns	anti-pattern	Brown et al
+golden-hammer	Golden Hammer	anti-patterns	anti-pattern	Brown et al; Maslow
+boat-anchor	Boat Anchor	anti-patterns	anti-pattern	Brown et al
+poltergeist	Poltergeist	anti-patterns	anti-pattern	Brown et al
+functional-decomposition-anti-pattern	Functional Decomposition	anti-patterns	anti-pattern	Brown et al
+stovepipe-system	Stovepipe System	anti-patterns	anti-pattern	Brown et al
+vendor-lock-in	Vendor Lock-In	anti-patterns	anti-pattern	Brown et al
+analysis-paralysis	Analysis Paralysis	anti-patterns	anti-pattern	Brown et al
+design-by-committee	Design by Committee	anti-patterns	anti-pattern	Brown et al
+mushroom-management	Mushroom Management	anti-patterns	anti-pattern	Brown et al
+death-march	Death March	anti-patterns	anti-pattern	Yourdon Death March
+cargo-cult-programming	Cargo Cult Programming	anti-patterns	anti-pattern	Feynman 1974; Wikipedia
+copy-and-paste-programming	Copy-and-Paste Programming	anti-patterns	anti-pattern	Brown et al Cut-and-Paste
+reinventing-the-wheel	Reinventing the Wheel	anti-patterns	anti-pattern	Brown et al
+not-invented-here	Not Invented Here	anti-patterns	anti-pattern	Wikipedia
+hard-coding	Hard Coding	anti-patterns	anti-pattern	Wikipedia
+inner-platform-effect	Inner-Platform Effect	anti-patterns	anti-pattern	Wikipedia; Daily WTF 2006
+anemic-domain-model	Anemic Domain Model	anti-patterns	anti-pattern	Fowler 2003
+sequential-coupling	Sequential Coupling	anti-patterns	anti-pattern	Wikipedia
+yo-yo-problem	Yo-yo Problem	anti-patterns	anti-pattern	Taenzer-Ganti-Podar 1989
+circular-dependency	Circular Dependency	anti-patterns	anti-pattern	Martin Acyclic Dependencies; Lakos
+distributed-monolith	Distributed Monolith	anti-patterns	anti-pattern	Newman; Richardson
+nanoservices	Nanoservices	anti-patterns	anti-pattern	Wikipedia; Arnon Rotem-Gal-Oz
+big-bang-rewrite	Big Bang Rewrite	anti-patterns	anti-pattern	Spolsky 2000 Things You Should Never Do; Fowler
+long-lived-feature-branch	Long-Lived Feature Branch	anti-patterns	anti-pattern	Fowler Patterns for Managing Source Code Branches
+big-design-up-front	Big Design Up Front	anti-patterns	anti-pattern	Beck XP; Wikipedia
+premature-optimization	Premature Optimization	anti-patterns	anti-pattern	Knuth 1974
+gold-plating	Gold Plating	anti-patterns	anti-pattern	Wikipedia; PMBOK
+second-system-effect	Second-System Effect	anti-patterns	anti-pattern	Brooks Mythical Man-Month
+bikeshedding	Bikeshedding	anti-patterns	anti-pattern	Parkinson 1957
+adding-people-to-a-late-project	Adding People to a Late Project	anti-patterns	anti-pattern	Brooks Mythical Man-Month
+hero-developer	Hero Developer	anti-patterns	anti-pattern	Kim et al The Phoenix Project; Wikipedia Bus factor
+snowflake-server	Snowflake Server	anti-patterns	anti-pattern	Fowler 2012
+leaky-abstraction	Leaky Abstraction	anti-patterns	anti-pattern	Spolsky 2002
+dependency-hell	Dependency Hell	anti-patterns	anti-pattern	Wikipedia
+callback-hell	Callback Hell	anti-patterns	anti-pattern	callbackhell.com; Wikipedia
+busy-waiting	Busy Waiting	anti-patterns	anti-pattern	Wikipedia
+error-hiding	Error Hiding	anti-patterns	anti-pattern	Wikipedia
+exceptions-as-control-flow	Exceptions as Control Flow	anti-patterns	anti-pattern	Bloch Effective Java
+stringly-typed	Stringly Typed	anti-patterns	anti-pattern	Atwood 2012
+magic-pushbutton	Magic Pushbutton	anti-patterns	anti-pattern	Wikipedia
+n-1-query-problem	N+1 Query Problem	anti-patterns	anti-pattern	Karwin; Rails guides
+busy-database	Busy Database	anti-patterns	anti-pattern	Azure performance antipatterns
+busy-front-end	Busy Front End	anti-patterns	anti-pattern	Azure performance antipatterns
+chatty-i-o	Chatty I/O	anti-patterns	anti-pattern	Azure performance antipatterns
+extraneous-fetching	Extraneous Fetching	anti-patterns	anti-pattern	Azure performance antipatterns
+improper-instantiation	Improper Instantiation	anti-patterns	anti-pattern	Azure performance antipatterns
+monolithic-persistence	Monolithic Persistence	anti-patterns	anti-pattern	Azure performance antipatterns
+no-caching	No Caching	anti-patterns	anti-pattern	Azure performance antipatterns
+noisy-neighbor	Noisy Neighbor	anti-patterns	anti-pattern	Azure performance antipatterns
+retry-storm	Retry Storm	anti-patterns	anti-pattern	Azure performance antipatterns
+synchronous-i-o	Synchronous I/O	anti-patterns	anti-pattern	Azure performance antipatterns
+ice-cream-cone	Ice Cream Cone	anti-patterns	anti-pattern	Scott 2012; Vocke Practical Test Pyramid
+flaky-test	Flaky Test	anti-patterns	anti-pattern	Luo et al 2014; Google Testing Blog
+fragile-test	Fragile Test	anti-patterns	anti-pattern	Meszaros xUnit Test Patterns
+shared-mutable-state	Shared Mutable State	anti-patterns	anti-pattern	Goetz Java Concurrency in Practice
+mysterious-name	Mysterious Name	code-smells	code-smell	Fowler Refactoring 2nd ed
+duplicated-code	Duplicated Code	code-smells	code-smell	Fowler Refactoring
+long-function	Long Function	code-smells	code-smell	Fowler Refactoring
+long-parameter-list	Long Parameter List	code-smells	code-smell	Fowler Refactoring
+global-data	Global Data	code-smells	code-smell	Fowler Refactoring
+mutable-data	Mutable Data	code-smells	code-smell	Fowler Refactoring
+divergent-change	Divergent Change	code-smells	code-smell	Fowler Refactoring
+shotgun-surgery	Shotgun Surgery	code-smells	code-smell	Fowler Refactoring
+feature-envy	Feature Envy	code-smells	code-smell	Fowler Refactoring
+data-clumps	Data Clumps	code-smells	code-smell	Fowler Refactoring
+primitive-obsession	Primitive Obsession	code-smells	code-smell	Fowler Refactoring
+repeated-switches	Repeated Switches	code-smells	code-smell	Fowler Refactoring
+loops-code-smell	Loops	code-smells	code-smell	Fowler Refactoring
+lazy-element	Lazy Element	code-smells	code-smell	Fowler Refactoring
+speculative-generality	Speculative Generality	code-smells	code-smell	Fowler Refactoring
+temporary-field	Temporary Field	code-smells	code-smell	Fowler Refactoring
+message-chains	Message Chains	code-smells	code-smell	Fowler Refactoring
+middle-man	Middle Man	code-smells	code-smell	Fowler Refactoring
+insider-trading	Insider Trading	code-smells	code-smell	Fowler Refactoring
+large-class	Large Class	code-smells	code-smell	Fowler Refactoring
+alternative-classes-with-different-interfaces	Alternative Classes with Different Interfaces	code-smells	code-smell	Fowler Refactoring
+data-class	Data Class	code-smells	code-smell	Fowler Refactoring
+refused-bequest	Refused Bequest	code-smells	code-smell	Fowler Refactoring
+comments-code-smell	Comments	code-smells	code-smell	Fowler Refactoring
+dead-code	Dead Code	code-smells	code-smell	Fowler Refactoring; Wake Refactoring Workbook
+magic-number	Magic Number	code-smells	code-smell	Wikipedia; McConnell Code Complete
+flag-argument	Flag Argument	code-smells	code-smell	Fowler 2011 bliki; Martin Clean Code
+arrow-code	Arrow Code	code-smells	code-smell	Atwood 2006
+parallel-inheritance-hierarchies	Parallel Inheritance Hierarchies	code-smells	code-smell	Fowler Refactoring 1st ed
+combinatorial-explosion	Combinatorial Explosion	code-smells	code-smell	Wake Refactoring Workbook
+conditional-complexity	Conditional Complexity	code-smells	code-smell	Kerievsky Refactoring to Patterns
+extract-function	Extract Function	refactorings	refactoring	Fowler Refactoring 2nd ed
+inline-function	Inline Function	refactorings	refactoring	Fowler
+extract-variable	Extract Variable	refactorings	refactoring	Fowler
+inline-variable	Inline Variable	refactorings	refactoring	Fowler
+change-function-declaration	Change Function Declaration	refactorings	refactoring	Fowler
+encapsulate-variable	Encapsulate Variable	refactorings	refactoring	Fowler
+rename-variable	Rename Variable	refactorings	refactoring	Fowler
+introduce-parameter-object	Introduce Parameter Object	refactorings	refactoring	Fowler
+combine-functions-into-class	Combine Functions into Class	refactorings	refactoring	Fowler
+combine-functions-into-transform	Combine Functions into Transform	refactorings	refactoring	Fowler
+split-phase	Split Phase	refactorings	refactoring	Fowler
+encapsulate-record	Encapsulate Record	refactorings	refactoring	Fowler
+encapsulate-collection	Encapsulate Collection	refactorings	refactoring	Fowler
+replace-primitive-with-object	Replace Primitive with Object	refactorings	refactoring	Fowler
+replace-temp-with-query	Replace Temp with Query	refactorings	refactoring	Fowler
+extract-class	Extract Class	refactorings	refactoring	Fowler
+inline-class	Inline Class	refactorings	refactoring	Fowler
+hide-delegate	Hide Delegate	refactorings	refactoring	Fowler
+remove-middle-man	Remove Middle Man	refactorings	refactoring	Fowler
+substitute-algorithm	Substitute Algorithm	refactorings	refactoring	Fowler
+move-function	Move Function	refactorings	refactoring	Fowler
+move-field	Move Field	refactorings	refactoring	Fowler
+move-statements-into-function	Move Statements into Function	refactorings	refactoring	Fowler
+move-statements-to-callers	Move Statements to Callers	refactorings	refactoring	Fowler
+replace-inline-code-with-function-call	Replace Inline Code with Function Call	refactorings	refactoring	Fowler
+slide-statements	Slide Statements	refactorings	refactoring	Fowler
+split-loop	Split Loop	refactorings	refactoring	Fowler
+replace-loop-with-pipeline	Replace Loop with Pipeline	refactorings	refactoring	Fowler
+remove-dead-code	Remove Dead Code	refactorings	refactoring	Fowler
+split-variable	Split Variable	refactorings	refactoring	Fowler
+rename-field	Rename Field	refactorings	refactoring	Fowler
+replace-derived-variable-with-query	Replace Derived Variable with Query	refactorings	refactoring	Fowler
+change-reference-to-value	Change Reference to Value	refactorings	refactoring	Fowler
+change-value-to-reference	Change Value to Reference	refactorings	refactoring	Fowler
+decompose-conditional	Decompose Conditional	refactorings	refactoring	Fowler
+consolidate-conditional-expression	Consolidate Conditional Expression	refactorings	refactoring	Fowler
+replace-nested-conditional-with-guard-clauses	Replace Nested Conditional with Guard Clauses	refactorings	refactoring	Fowler
+replace-conditional-with-polymorphism	Replace Conditional with Polymorphism	refactorings	refactoring	Fowler
+introduce-special-case	Introduce Special Case	refactorings	refactoring	Fowler
+introduce-assertion	Introduce Assertion	refactorings	refactoring	Fowler
+separate-query-from-modifier	Separate Query from Modifier	refactorings	refactoring	Fowler
+parameterize-function	Parameterize Function	refactorings	refactoring	Fowler
+remove-flag-argument	Remove Flag Argument	refactorings	refactoring	Fowler
+preserve-whole-object	Preserve Whole Object	refactorings	refactoring	Fowler
+replace-parameter-with-query	Replace Parameter with Query	refactorings	refactoring	Fowler
+replace-query-with-parameter	Replace Query with Parameter	refactorings	refactoring	Fowler
+remove-setting-method	Remove Setting Method	refactorings	refactoring	Fowler
+replace-constructor-with-factory-function	Replace Constructor with Factory Function	refactorings	refactoring	Fowler
+replace-function-with-command	Replace Function with Command	refactorings	refactoring	Fowler
+replace-command-with-function	Replace Command with Function	refactorings	refactoring	Fowler
+pull-up-method	Pull Up Method	refactorings	refactoring	Fowler
+pull-up-field	Pull Up Field	refactorings	refactoring	Fowler
+pull-up-constructor-body	Pull Up Constructor Body	refactorings	refactoring	Fowler
+push-down-method	Push Down Method	refactorings	refactoring	Fowler
+push-down-field	Push Down Field	refactorings	refactoring	Fowler
+replace-type-code-with-subclasses	Replace Type Code with Subclasses	refactorings	refactoring	Fowler
+remove-subclass	Remove Subclass	refactorings	refactoring	Fowler
+extract-superclass	Extract Superclass	refactorings	refactoring	Fowler
+collapse-hierarchy	Collapse Hierarchy	refactorings	refactoring	Fowler
+replace-subclass-with-delegate	Replace Subclass with Delegate	refactorings	refactoring	Fowler
+replace-superclass-with-delegate	Replace Superclass with Delegate	refactorings	refactoring	Fowler
+replace-magic-literal	Replace Magic Literal	refactorings	refactoring	Fowler
+replace-error-code-with-exception	Replace Error Code with Exception	refactorings	refactoring	Fowler 1st ed
+introduce-null-object	Introduce Null Object	refactorings	refactoring	Fowler 1st ed; Kerievsky
+replace-conditional-logic-with-strategy	Replace Conditional Logic with Strategy	refactorings	refactoring	Kerievsky Refactoring to Patterns
+move-accumulation-to-collecting-parameter	Move Accumulation to Collecting Parameter	refactorings	refactoring	Kerievsky
