@@ -251,6 +251,6 @@ function registerLoyaltyConsumer(bus: EventBus, processed: ProcessedEvents, ledg
 - Gregor Hohpe 和 Bobby Woolf，*Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions*，Addison-Wesley，2003 年。<https://www.enterpriseintegrationpatterns.com/>
 - Martin Kleppmann，*Designing Data-Intensive Applications*，O'Reilly Media，2017 年。第 11 章，“Stream Processing”。<https://dataintensive.net/>
 - Microsoft，“Event-driven architecture style”，Azure Architecture Center。<https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven>
-- Chris Richardson，*Microservices Patterns*，Manning，2018 年。讲解了领域事件、事务性发件箱和 Saga。<https://www.manning.com/books/microservices-patterns>
+- Chris Richardson，*Microservices Patterns*，Manning，2018 年。讲解了领域事件、事务发件箱和 Saga。<https://www.manning.com/books/microservices-patterns>
 - Jonas Bonér、Dave Farley、Roland Kuhn 和 Martin Thompson，“The Reactive Manifesto”，2014 年。<https://www.reactivemanifesto.org/>
 - Wikipedia，“Event-driven architecture”。<https://en.wikipedia.org/wiki/Event-driven_architecture>

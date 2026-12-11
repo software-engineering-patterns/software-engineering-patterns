@@ -289,7 +289,7 @@ const stopReceiving = await new OrderPlacedReceiver(broker, inventory, console).
 - Spring Integration 参考文档，“Message Endpoints”。<https://docs.spring.io/spring-integration/reference/endpoint.html>
 - Spring Integration 参考文档，“Messaging Gateways”。<https://docs.spring.io/spring-integration/reference/gateway.html>
 - Jakarta EE，“Jakarta Messaging”规范。<https://jakarta.ee/specifications/messaging/>
-- Chris Richardson，*Microservices Patterns*，Manning，2018 年。第 3 章讲述了基于消息传递的进程间通信以及事务性发件箱。
+- Chris Richardson，*Microservices Patterns*，Manning，2018 年。第 3 章讲述了基于消息传递的进程间通信以及事务发件箱。
 - Chris Richardson，“Pattern: Messaging”，microservices.io。<https://microservices.io/patterns/communication-style/messaging.html>
 - CloudEvents 规范。<https://cloudevents.io/>
 - Wikipedia，“Message-oriented middleware”。<https://en.wikipedia.org/wiki/Message-oriented_middleware>
