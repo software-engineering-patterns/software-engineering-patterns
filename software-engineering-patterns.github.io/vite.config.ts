@@ -26,7 +26,9 @@ export default defineConfig({
       extensions: ['.svelte', '.md'],
       preprocess: [vitePreprocess(), mdsvex(mdsvexOptions)],
       adapter: adapter({ pages: 'build', assets: 'build', fallback: '404.html', strict: true }),
-      prerender: { handleHttpError: 'fail', handleMissingId: 'ignore' }
+      // PRERENDER_LENIENT=1 reports broken links as warnings instead of failing,
+      // for previewing a locale that is only partly translated.
+      prerender: { handleHttpError: process.env.PRERENDER_LENIENT ? 'warn' : 'fail', handleMissingId: 'ignore' }
     })
   ]
 });

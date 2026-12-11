@@ -2,6 +2,8 @@
 	import { page } from '$app/state';
 	import { targetFromSearch, search, type IndexEntry, type SearchResult } from '#lib/search.js';
 	import type { Snippet } from 'svelte';
+	import { ui, fill } from '#lib/i18n.js';
+	import { LOCALE_CODES, DEFAULT_LOCALE } from '#lib/locales.js';
 
 	let { children }: { children?: Snippet } = $props();
 
@@ -11,6 +13,15 @@
 	let indexPromise: Promise<IndexEntry[]> | null = null;
 
 	const onHome = $derived(page.url.pathname === '/');
+	// Search lives at /?q=; the language comes from the browser, and results
+	// in that locale are listed first.
+	let locale = $state(DEFAULT_LOCALE);
+	$effect(() => {
+		const langs = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase());
+		locale = LOCALE_CODES.find((c) => langs.some((l) => l === c || (l.startsWith(c.split('-')[0]) && c !== DEFAULT_LOCALE))) ?? DEFAULT_LOCALE;
+	});
+	let t = $derived(ui(locale));
+	const inLocale = (url: string) => url.startsWith(`/${locale}/`);
 
 	// Client-only: the home page is prerendered, so the query is read here.
 	$effect(() => {
@@ -30,7 +41,7 @@
 		});
 		indexPromise.then(
 			(index) => {
-				if (q === target) results = search(index, q);
+				if (q === target) results = search(index, q).sort((a, b) => Number(inLocale(b.url)) - Number(inLocale(a.url)));
 			},
 			() => {
 				indexPromise = null;
@@ -42,16 +53,16 @@
 </script>
 
 {#if target}
-	<section class="site-search-results" aria-live="polite" aria-label="Search results">
-		<h1>Search: {target}</h1>
+	<section class="site-search-results" aria-live="polite" aria-label={t.search.ariaLabel}>
+		<h1>{fill(t.search.heading, { query: target })}</h1>
 		{#if failed}
-			<p>The search index could not be loaded.</p>
+			<p>{t.search.failed}</p>
 		{:else if results === null}
-			<p>Searching…</p>
+			<p>{t.search.searching}</p>
 		{:else if results.length === 0}
-			<p>No results for “{target}”. <a href="/">Back to the home page</a></p>
+			<p>{fill(t.search.none, { query: target })} <a href="/">{t.search.back}</a></p>
 		{:else}
-			<p>{results.length}{results.length === 50 ? '+' : ''} result{results.length === 1 ? '' : 's'}</p>
+			<p>{fill(results.length === 1 ? t.search.one : t.search.many, { count: `${results.length}${results.length === 50 ? '+' : ''}` })}</p>
 			<ol>
 				{#each results as r (r.url)}
 					<li>
@@ -66,4 +77,3 @@
 {:else}
 	{@render children?.()}
 {/if}
-

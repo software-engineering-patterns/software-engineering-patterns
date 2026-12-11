@@ -1,0 +1,28 @@
+en	zh
+Summary	概要
+Intent	意图
+Problem	问题
+Context and forces	背景与制约因素
+Solution	解决方案
+Structure	结构
+Example	示例
+When to use	何时使用
+When to not use	何时不使用
+Trade-offs	权衡
+Related patterns	相关模式
+References and further reading	参考文献与延伸阅读
+Statement	表述
+Origin	起源
+Explanation	解释
+Applying the principle	应用该原则
+Misapplication and limits	误用与局限
+Symptoms	症状
+Causes	成因
+Consequences	后果
+Refactored solution	重构后的方案
+Why it hurts	危害
+Refactorings that help	有效的重构手法
+Motivation	动机
+Mechanics	做法
+Implementation notes	实现要点
+Known uses	已知应用

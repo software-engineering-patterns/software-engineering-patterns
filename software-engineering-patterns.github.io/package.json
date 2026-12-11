@@ -6,7 +6,7 @@
   "description": "Software Engineering Patterns: published website (SvelteKit and Lily Design System)",
   "scripts": {
     "dev": "node scripts/sync-content.mjs && node scripts/generate-manifest.mjs && vite dev",
-    "build": "node scripts/sync-content.mjs && node scripts/generate-manifest.mjs && node scripts/generate-llms.mjs static && vite build && node scripts/build-search-index.mjs build en-us && node scripts/generate-sitemap.mjs build && node scripts/build-locale-sitemaps.mjs build",
+    "build": "node scripts/sync-content.mjs && node scripts/generate-manifest.mjs && node scripts/generate-llms.mjs static && vite build && node scripts/build-search-index.mjs build all && node scripts/generate-sitemap.mjs build && node scripts/build-locale-sitemaps.mjs build",
     "preview": "vite preview",
     "check": "node scripts/sync-content.mjs && node scripts/generate-manifest.mjs && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "content": "node scripts/sync-content.mjs && node scripts/generate-manifest.mjs",

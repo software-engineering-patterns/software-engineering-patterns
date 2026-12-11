@@ -16,6 +16,7 @@ Read every file in [spec/](spec/index.md) before working. The spec wins.
 - `spec/patterns.tsv`: the catalog. `spec/categories.tsv`: category titles, descriptions, and order.
 - `software-engineering-patterns.github.io/`: the SvelteKit site; content is copied in from `locales/`.
 - `bin/validate.mjs` (`make validate`): checks every entry against the spec.
+- `locales/zh-cn/模式/<slug>/`: the Chinese translation, with translated slugs; see [spec/locale/index.md](spec/locale/index.md). `bin/translate.mjs` and `bin/validate-locale.mjs` support translating. Translate serially, not with subagents.
 - `bin/publish` and `make publish`: validate, build, and push the static site to the `software-engineering-patterns.github.io` repository. Publishing is outward-facing: only run it when asked.
 
 ## Website
@@ -32,3 +33,4 @@ Read every file in [spec/](spec/index.md) before working. The spec wins.
 2. TypeScript examples.
 3. Real references only; link Wikipedia on first mention.
 4. No em-dashes. American English in `en-us`.
+5. Translations keep code blocks byte-identical to en-us; pages correspond by `.locale-peer-id`, not slug.

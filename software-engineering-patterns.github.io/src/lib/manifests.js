@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE } from './locales.js';
 /**
  * @typedef {object} Entry
  * @property {string} slug
+ * @property {string} peer
  * @property {string} title
  * @property {string} category
  * @property {string} kind
@@ -23,6 +24,7 @@ import { DEFAULT_LOCALE } from './locales.js';
 /**
  * @typedef {object} Manifest
  * @property {string} locale
+ * @property {string} patternsDir
  * @property {Category[]} categories
  * @property {string[]} order
  * @property {Record<string, Entry>} entries
@@ -55,4 +57,16 @@ export function entriesOfKind(manifest, kind) {
 /** @param {Manifest} manifest @param {string} slug */
 export function categoryOf(manifest, slug) {
   return manifest.categories.find((c) => c.slug === slug);
+}
+
+/**
+ * The slug of the same entry in another locale, matched by .locale-peer-id.
+ * @param {string} fromLocale @param {string} slug @param {string} toLocale
+ * @returns {string | null}
+ */
+export function peerSlug(fromLocale, slug, toLocale) {
+  const peer = getManifest(fromLocale).entries[slug]?.peer;
+  if (!peer) return null;
+  const target = getManifest(toLocale);
+  return target.order.find((s) => target.entries[s].peer === peer) ?? null;
 }

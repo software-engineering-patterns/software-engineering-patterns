@@ -1014,3 +1014,16 @@ details.faq-item p { margin-top: 0.75rem; }
 .hero .hero-tagline {
   color: var(--color-primary-content);
 }
+
+/* The hero's "Translations" line: one link per language. */
+.hero .hero-translations {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+  color: inherit;
+  opacity: 0.95;
+}
+.hero .hero-translations a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

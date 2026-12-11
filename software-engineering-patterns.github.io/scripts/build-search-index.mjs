@@ -65,14 +65,14 @@ for (const file of walk(BUILD)) {
 }
 
 const locales = new Set(pages.map((p) => p.locale).filter(Boolean));
-// argv[3]: a locale slug to index, or 'none' when the unprefixed pages are the default locale.
+// argv[3]: a locale slug to index, 'all' for every locale, or 'none' when the unprefixed pages are the default locale.
 const defaultLocale =
 	process.argv[3] === 'none' ? null : (process.argv[3] ?? DEFAULTS.find((l) => locales.has(l)) ?? null);
 const entries = pages
-	.filter((p) => !p.locale || p.locale === defaultLocale)
+	.filter((p) => process.argv[3] === 'all' || !p.locale || p.locale === defaultLocale)
 	.map((p) => ({ u: p.url, t: p.title, h: p.headings.join(' | '), x: p.text }))
 	.filter((e) => e.t || e.x)
 	.sort((a, b) => (a.u < b.u ? -1 : 1));
 
 writeFileSync(join(BUILD, 'search-index.json'), JSON.stringify(entries));
-console.log(`search index: ${entries.length} pages (default locale: ${defaultLocale ?? 'none'}), ${locales.size} locales skipped/merged`);
+console.log(`search index: ${entries.length} pages (${process.argv[3] === 'all' ? `all ${locales.size} locales` : `default locale: ${defaultLocale ?? 'none'}`})`);

@@ -22,7 +22,8 @@ const en = {
     browse: 'Browse all patterns',
     categories: 'Categories',
     kinds: 'Kinds of entry',
-    about: 'About this site'
+    about: 'About this site',
+    translations: 'Translations: '
   },
   kinds: {
     pattern: { one: 'Pattern', many: 'Patterns', text: 'Named solutions to recurring problems in a context.' },
@@ -39,6 +40,17 @@ const en = {
     allKinds: 'All kinds',
     noMatches: 'No entries match this filter.',
     entries: 'entries'
+  },
+  kindPage: { count: '{count} entries.' },
+  search: {
+    ariaLabel: 'Search results',
+    heading: 'Search: {query}',
+    failed: 'The search index could not be loaded.',
+    searching: 'Searching…',
+    none: 'No results for “{query}”.',
+    back: 'Back to the home page',
+    one: '{count} result',
+    many: '{count} results'
   },
   entry: {
     category: 'Category',
@@ -85,8 +97,86 @@ const en = {
   }
 };
 
+const zh = {
+  skipToContent: '跳到主要内容',
+  brand: '软件工程模式',
+  brandAria: '软件工程模式首页',
+  nav: { home: '首页', patterns: '模式', categories: '类别', kinds: '条目类型', github: 'GitHub', ariaLabel: '主导航' },
+  home: {
+    eyebrow: '{categories} 个类别，共 {count} 个条目',
+    headline: '软件工程模式',
+    intro: '模式、原则、反模式、代码异味和重构手法，每页讲解一个，配有 TypeScript 示例、何时使用与何时不使用的指导，以及参考文献。',
+    browse: '浏览全部模式',
+    categories: '类别',
+    kinds: '条目类型',
+    about: '关于本站',
+    translations: '其他语言：'
+  },
+  kinds: {
+    pattern: { one: '模式', many: '模式', text: '针对特定背景下反复出现的问题、有名字的解决方案。' },
+    principle: { one: '原则', many: '原则', text: '适用于许多设计的通用指导方针。' },
+    'anti-pattern': { one: '反模式', many: '反模式', text: '看似诱人、实则适得其反的问题应对方式。' },
+    'code-smell': { one: '代码异味', many: '代码异味', text: '暗示更深层设计问题的表面症状。' },
+    refactoring: { one: '重构', many: '重构', text: '对现有代码进行的、保持行为不变的小步改进。' }
+  },
+  list: {
+    title: '全部模式',
+    intro: '目录中的全部条目，按类别分组。输入文字可按名称、别名或概要筛选。',
+    filterPlaceholder: '筛选条目…',
+    filterAriaLabel: '筛选条目',
+    allKinds: '全部类型',
+    noMatches: '没有符合筛选条件的条目。',
+    entries: '个条目'
+  },
+  kindPage: { count: '共 {count} 个条目。' },
+  search: {
+    ariaLabel: '搜索结果',
+    heading: '搜索：{query}',
+    failed: '无法加载搜索索引。',
+    searching: '正在搜索…',
+    none: '没有找到与“{query}”相关的结果。',
+    back: '返回首页',
+    one: '{count} 条结果',
+    many: '{count} 条结果'
+  },
+  entry: { category: '类别', kind: '类型', alsoKnownAs: '别名', editOnGitHub: '在 GitHub 上编辑本页' },
+  sidebar: { ariaLabel: '类别', filterPlaceholder: '筛选本类别…', filterAriaLabel: '筛选本类别中的条目' },
+  pager: { ariaLabel: '条目导航' },
+  breadcrumb: { ariaLabel: '导航路径' },
+  pickerBar: {
+    link: '链接',
+    search: '搜索',
+    searchInput: '搜索本站',
+    searchSubmit: '搜索',
+    theme: '主题',
+    locale: '语言',
+    textSize: '文字大小',
+    share: '分享',
+    copyLink: '复制链接',
+    copied: '已复制'
+  },
+  pickerLinks: {
+    home: '首页',
+    source: 'GitHub 上的源代码',
+    issues: '报告问题',
+    llms: '供 AI 智能体使用的索引（llms.txt）',
+    designPatterns: '设计模式（维基百科）',
+    architecturalPatterns: '架构模式（维基百科）',
+    antiPatterns: '反模式（维基百科）'
+  },
+  footer: {
+    byline: '由 {author} 主持。',
+    authorLabel: 'Joel Parker Henderson',
+    about: '一部软件工程模式百科，发布于 {org} 组织之下。',
+    orgLinkLabel: 'software-engineering-patterns',
+    sourceLabel: '源代码',
+    patternsLabel: '全部模式',
+    llmsLabel: 'llms.txt'
+  }
+};
+
 /** @type {Record<string, object>} */
-const OVERRIDES = {};
+const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh };
 
 /** @param {any} base @param {any} override */
 function deepMerge(base, override) {

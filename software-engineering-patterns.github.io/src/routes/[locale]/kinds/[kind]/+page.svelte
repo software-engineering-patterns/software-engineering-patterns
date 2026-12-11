@@ -1,7 +1,7 @@
 <script>
   import { page } from '$app/state';
   import { localePrefix } from '#lib/locales.js';
-  import { ui } from '#lib/i18n.js';
+  import { ui, fill } from '#lib/i18n.js';
   import Breadcrumb from '#lib/Breadcrumb.svelte';
   import EntryList from '#lib/EntryList.svelte';
 
@@ -22,7 +22,7 @@
 
 <div class="prose">
   <h1>{k.many}</h1>
-  <p>{k.text} {data.count} {t.list.entries}.</p>
+  <p>{k.text} {fill(t.kindPage.count, { count: data.count })}</p>
 </div>
 
 {#each data.groups as group (group.category.slug)}

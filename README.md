@@ -13,7 +13,8 @@ Start with the [home page](locales/en-us/index.md) or the [list of all patterns]
 
 - `locales/en-us/patterns/<slug>/index.md`: one entry per directory, with a `README.md` symlink and a `.locale-peer-id` that links translations of the same entry.
 - `spec/`: the catalog (`patterns.tsv`), categories (`categories.tsv`), and the writing conventions every entry follows.
-- `bin/`: the validator, the index generator, and the publish script.
+- `locales/zh-cn/`: the Simplified Chinese translation (in progress), with Chinese directory names and slugs. See [spec/locale/index.md](spec/locale/index.md).
+- `bin/`: the validators, the index generator, the translation helper, and the publish script.
 - `software-engineering-patterns.github.io/`: the website, built with SvelteKit, mdsvex, and the Lily Design System. It copies the content from `locales/` when it builds.
 
 ## Tasks

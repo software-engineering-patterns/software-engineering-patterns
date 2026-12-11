@@ -1,7 +1,7 @@
 <script>
   import { page } from '$app/state';
   import { getManifest, KINDS, entriesOfKind } from '#lib/manifests.js';
-  import { localePrefix } from '#lib/locales.js';
+  import { localePrefix, translationLinks } from '#lib/locales.js';
   import { ui, fill } from '#lib/i18n.js';
 
   let { data } = $props();
@@ -19,6 +19,9 @@
   <p class="hero-eyebrow">{fill(t.home.eyebrow, { count: manifest.order.length, categories: manifest.categories.length })}</p>
   <h1>{t.home.headline}</h1>
   <p class="hero-tagline">{t.home.intro}</p>
+  <p class="hero-translations">
+    {t.home.translations}{#each translationLinks() as link, i (link.code)}{i ? ', ' : ''}<a href="/{link.code}/" hreflang={link.code}>{link.endonym}</a>{/each}
+  </p>
   <div class="button-row">
     <a class="button button-primary" href="{prefix}/patterns/">{t.home.browse}</a>
     <a class="button button-secondary" href="{prefix}/categories/">{t.nav.categories}</a>

@@ -7,6 +7,7 @@
   import { localePrefix } from '#lib/locales.js';
   import { ui } from '#lib/i18n.js';
   import { renderMermaid } from '#lib/mermaid.js';
+  import { getManifest } from '#lib/manifests.js';
 
   let { data } = $props();
   let prefix = $derived(localePrefix(page.params.locale));
@@ -44,7 +45,7 @@
 <data.content />
 
 <p class="entry-edit">
-  <a href="{REPO}/blob/main/locales/{page.params.locale}/patterns/{data.entry.slug}/index.md">{t.entry.editOnGitHub}</a>
+  <a href="{REPO}/blob/main/locales/{page.params.locale}/{getManifest(page.params.locale).patternsDir}/{data.entry.slug}/index.md">{t.entry.editOnGitHub}</a>
 </p>
 
 <Pager prev={data.prev} next={data.next} label={data.category?.title ?? ''} />

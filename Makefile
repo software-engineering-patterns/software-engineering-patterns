@@ -9,10 +9,11 @@ SITE := software-engineering-patterns.github.io
 help: ## List the tasks
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-10s %s\n", $$1, $$2}'
 
-validate: ## Validate every entry in locales/en-us/patterns/
+validate: ## Validate every entry in locales/en-us/patterns/ and every translated entry
 	node bin/validate.mjs
+	node bin/validate-locale.mjs zh-cn
 
-index: ## Regenerate locales/en-us/patterns/index.md
+index: ## Regenerate each locale's patterns/index.md
 	node bin/generate-index.mjs
 
 install: ## Install the website dependencies

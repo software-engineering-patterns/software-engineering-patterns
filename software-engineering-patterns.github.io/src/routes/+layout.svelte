@@ -7,7 +7,7 @@
   // keep every prerendered page small.
   import { browser } from '$app/env';
   import Sidebar from '#lib/Sidebar.svelte';
-  import { getManifest } from '#lib/manifests.js';
+  import { getManifest, peerSlug } from '#lib/manifests.js';
   import { LOCALE_CODES, LOCALE_LABELS, DEFAULT_LOCALE, localePrefix } from '#lib/locales.js';
   import { ui } from '#lib/i18n.js';
 
@@ -22,6 +22,13 @@
   function onLocaleChange(nextLocale) {
     if (nextLocale === currentLocale) return;
     if (page.url.pathname === '/' && page.url.search) return;
+    // On an entry page, go to the same entry in the other locale (matched by
+    // .locale-peer-id, since slugs differ per locale), or to its list.
+    if (currentSlug) {
+      const slug = peerSlug(currentLocale, currentSlug, nextLocale);
+      goto(slug ? `${localePrefix(nextLocale)}/patterns/${slug}/` : `${localePrefix(nextLocale)}/patterns/`);
+      return;
+    }
     const currentPrefix = localePrefix(currentLocale);
     const remainder =
       currentPrefix && page.url.pathname.startsWith(currentPrefix)
@@ -48,7 +55,8 @@
     { href: `${prefix}/kinds/`, label: t.nav.kinds }
   ]);
 
-  let pathname = $derived(page.url.pathname);
+  // Decoded, because slugs may be in any script (中文, العربية, ...).
+  let pathname = $derived(decodeURI(page.url.pathname));
   let pathAfterLocale = $derived(prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) || '/' : pathname);
   let currentSlug = $derived(
     /^\/patterns\/[^/]+\/$/.test(pathAfterLocale) ? pathAfterLocale.split('/').filter(Boolean).pop() ?? null : null
