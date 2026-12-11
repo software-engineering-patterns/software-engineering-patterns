@@ -1,0 +1,25 @@
+slug	title	description
+object-oriented-design	Object-Oriented Design	The classic creational, structural, and behavioral design patterns for composing objects and classes.
+grasp	GRASP	General Responsibility Assignment Software Patterns: guidelines for deciding which object should do what.
+principles	Principles	Design principles such as SOLID, DRY, and YAGNI that guide decisions when no specific pattern applies.
+architecture	Software Architecture	Large-scale structures for whole systems, such as layers, hexagonal architecture, and pipes and filters.
+enterprise-application	Enterprise Application Architecture	Patterns for business applications: domain logic, data source mapping, sessions, and web presentation.
+enterprise-integration	Enterprise Integration	Messaging patterns for connecting applications through channels, routers, translators, and endpoints.
+distributed-systems	Distributed Systems	Patterns for replication, consensus, partitioning, and coordination across machines that fail independently.
+resilience	Resilience	Patterns that keep a system working when its dependencies are slow, overloaded, or failing.
+cloud	Cloud Design	Patterns for building, scaling, and operating applications on elastic cloud infrastructure.
+microservices	Microservices	Patterns for decomposing, deploying, and running a system as many small, independently deployable services.
+concurrency	Concurrency	Patterns for safe and efficient work across threads, tasks, locks, and asynchronous events.
+functional	Functional Programming	Patterns built on pure functions, immutable data, composition, and algebraic types.
+data	Data	Patterns for storing, moving, versioning, and querying data, from schemas to streams.
+domain-driven-design	Domain-Driven Design	Strategic and tactical patterns for modeling complex business domains in code.
+security	Security	Patterns for authentication, authorization, secrets, input handling, and defense in depth.
+testing	Testing	Patterns for writing tests that are fast, reliable, readable, and worth maintaining.
+user-interface	User Interface	Patterns for structuring interactive applications and separating presentation from logic.
+api-design	API Design	Patterns for designing, evolving, and operating application programming interfaces.
+devops	DevOps and Delivery	Patterns for building, releasing, deploying, and observing software continuously and safely.
+organizational	Organizational	Patterns for teams, communication, and ways of working that shape how software gets built.
+ai-and-ml	AI and Machine Learning	Patterns for data preparation, model training, serving, and building applications with language models.
+anti-patterns	Anti-Patterns	Common responses to recurring problems that look reasonable but cause more harm than good.
+code-smells	Code Smells	Surface symptoms in code that often point to a deeper design problem worth investigating.
+refactorings	Refactorings	Small, behavior-preserving transformations that improve the design of existing code.

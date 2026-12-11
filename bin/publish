@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Builds the website and publishes it to GitHub Pages.
+#
+# GitHub Pages serves https://software-engineering-patterns.github.io only
+# from a repository with exactly that name:
+#   software-engineering-patterns/software-engineering-patterns.github.io
+# This script validates the content in locales/, regenerates the patterns
+# index, builds the SvelteKit site in software-engineering-patterns.github.io/
+# (which copies the content in), then pushes the static build/ output to the
+# publish branch of that repository. In that repository's Settings > Pages,
+# choose "Deploy from a branch" with the same branch and "/ (root)".
+#
+# Environment:
+#   PUBLISH_REMOTE  git remote URL (default: the SSH URL of the repository above)
+#   PUBLISH_BRANCH  branch to publish to (default: gh-pages)
+#   DRY_RUN=1       build and commit in a temporary clone, but do not push
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+site="$root/software-engineering-patterns.github.io"
+remote="${PUBLISH_REMOTE:-git@github.com:software-engineering-patterns/software-engineering-patterns.github.io.git}"
+branch="${PUBLISH_BRANCH:-gh-pages}"
+
+cd "$root"
+echo "==> Validating content"
+node bin/validate.mjs
+echo "==> Generating the patterns index"
+node bin/generate-index.mjs
+
+echo "==> Building the site"
+(cd "$site" && pnpm install --frozen-lockfile && pnpm run build)
+
+sha="$(git rev-parse --short HEAD)"
+if ! git diff --quiet HEAD -- locales "$site" 2>/dev/null; then sha="$sha-dirty"; fi
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+echo "==> Preparing $remote ($branch)"
+if git ls-remote --exit-code --heads "$remote" "$branch" >/dev/null 2>&1; then
+  git clone --quiet --depth 1 --branch "$branch" "$remote" "$work/pages"
+else
+  git init --quiet -b "$branch" "$work/pages"
+  git -C "$work/pages" remote add origin "$remote"
+fi
+
+cd "$work/pages"
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+cp -R "$site/build/." .
+touch .nojekyll
+git add -A
+if git diff --cached --quiet; then
+  echo "Nothing to publish: the build matches what is already on $branch."
+  exit 0
+fi
+git commit --quiet -m "Publish $sha"
+
+if [ "${DRY_RUN:-}" = "1" ]; then
+  echo "DRY_RUN=1: committed locally in $work/pages, not pushed."
+  git --no-pager log --oneline -1
+  exit 0
+fi
+
+git push --quiet origin "HEAD:$branch"
+echo "Published $sha to $remote ($branch)."
+echo "Site: https://software-engineering-patterns.github.io/"

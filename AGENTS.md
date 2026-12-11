@@ -12,9 +12,19 @@ Read every file in [spec/](spec/index.md) before working. The spec wins.
 
 - `locales/en-us/patterns/<slug>/index.md` + `README.md` symlink + `.locale-peer-id`: one entry each.
 - `locales/en-us/index.md`: the locale home page.
-- `spec/patterns.tsv`: the catalog.
+- `locales/en-us/patterns/index.md`: generated list of every entry; run `make index` (`bin/generate-index.mjs`) after adding or renaming entries.
+- `spec/patterns.tsv`: the catalog. `spec/categories.tsv`: category titles, descriptions, and order.
 - `software-engineering-patterns.github.io/`: the SvelteKit site; content is copied in from `locales/`.
-- `bin/publish` and `make publish`: build and publish the site.
+- `bin/validate.mjs` (`make validate`): checks every entry against the spec.
+- `bin/publish` and `make publish`: validate, build, and push the static site to the `software-engineering-patterns.github.io` repository. Publishing is outward-facing: only run it when asked.
+
+## Website
+
+- `make install`, then `make dev` to work on the site, `make build` to build it into `software-engineering-patterns.github.io/build/`.
+- `scripts/sync-content.mjs` copies `locales/<locale>/patterns/<slug>/index.md` to `src/content/<locale>/patterns/<slug>.md` (git-ignored). Never edit `src/content/`.
+- `scripts/generate-manifest.mjs` reads front matter into `src/lib/manifest/<locale>.json` (git-ignored), which drives navigation, lists, and prerendering.
+- Markdown goes through mdsvex. The remark plugins in `scripts/` turn Mermaid fences into diagrams rendered in the browser, escape `<`, `>`, `{`, and `}` in prose so Svelte does not parse them, and add heading ids.
+- Links between entries are relative (`../slug/`), so they work both on GitHub and on the site.
 
 ## Golden rules
 

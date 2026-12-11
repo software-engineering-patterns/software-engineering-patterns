@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://software-engineering-patterns.github.io/sitemap.xml
