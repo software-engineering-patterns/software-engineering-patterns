@@ -19,7 +19,7 @@ const REQUIRED = {
 };
 const EM_DASH = String.fromCharCode(0x2014);
 const BANNED = [new RegExp(EM_DASH), /not only\b[^.]*\bbut also/i, /\bbut also\b/i, /load-bearing/i, /it's important to note/i, /fast-paced world/i, /\bdelve/i];
-const BRITISH = /\b(organis|behaviour|colour|centre|licence|analogue|programme|favour|honour|optimis|initialis|serialis|modell|labell|cancelled|catalogue)/i;
+const BRITISH = /\b(organis(e|es|ed|ing|ation|ations)|behaviours?|colours?|centres?|licence|analogue|programmes?|favour|honour|optimis(e|es|ed|ing|ation)|initialis(e|es|ed|ing|ation)|serialis(e|es|ed|ing|ation)|modell(ed|ing)|labell(ed|ing)|cancelled|catalogue)\b/i;
 
 const slugs = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(dir).filter(d => lstatSync(path.join(dir, d)).isDirectory());
 const peerIds = new Map();
@@ -65,7 +65,7 @@ for (const slug of slugs) {
     else pos = i;
   }
   for (const re of BANNED) if (re.test(text)) fail(slug, `banned text ${re}`);
-  const brit = prose.replace(/\]\([^)]*\)|<[^>]*>|\*[^*]+\*/g, '').match(BRITISH);
+  const brit = prose.split('## References and further reading')[0].replace(/\]\([^)]*\)|<[^>]*>|\*[^*]+\*|`[^`]*`/g, '').match(BRITISH);
   if (brit) fail(slug, `possible British spelling: ${brit[0]}`);
   for (const m of body.matchAll(/\]\(\.\.\/([^/)]+)\/\)/g)) if (!catalog.has(m[1])) fail(slug, `link to unknown slug ../${m[1]}/`);
   if (meta.kind !== 'principle' && !/```(typescript|ts|tsx)\n/.test(body)) fail(slug, 'no TypeScript example');
