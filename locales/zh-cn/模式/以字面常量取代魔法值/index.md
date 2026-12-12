@@ -5,7 +5,7 @@ category: refactorings
 kind: refactoring
 summary: 用一个命名良好的常量（或者一组有类型的常量）取代代码中一个未加解释的数字或字符串，为它命名，使读者看到它的含义，而修改只发生在一个地方。
 aliases:
-  - 以字面常量取代魔法数
+  - 以字面常量取代魔法值
   - 以符号常量取代魔法数
   - Replace Magic Number with Symbolic Constant
   - Replace Magic Number
@@ -28,7 +28,7 @@ related:
 
 ## 概要
 
-以字面常量取代魔法数取出代码中一个含义并不明显的字面值，例如 `14`、`0.0725` 或 `"PD"`，并用一个说出这个值是做什么用的具名[常量](https://en.wikipedia.org/wiki/Constant_(computer_programming))取代它。在 Martin Fowler 的 *Refactoring* 第 1 版中，这一手法被称为 Replace Magic Number with Symbolic Constant（以符号常量取代魔法数）；第 2 版把它重新命名为 Replace Magic Literal，因为字符串、日期和状态码会造成与数字同样的麻烦。它是[魔法数字](../魔法数字/)异味的标准疗法，也是你能做的最廉价的重构之一。
+以字面常量取代魔法值取出代码中一个含义并不明显的字面值，例如 `14`、`0.0725` 或 `"PD"`，并用一个说出这个值是做什么用的具名[常量](https://en.wikipedia.org/wiki/Constant_(computer_programming))取代它。在 Martin Fowler 的 *Refactoring* 第 1 版中，这一手法被称为 Replace Magic Number with Symbolic Constant（以符号常量取代魔法数）；第 2 版把它重新命名为 Replace Magic Literal，因为字符串、日期和状态码会造成与数字同样的麻烦。它是[魔法数字](../魔法数字/)异味的标准疗法，也是你能做的最廉价的重构之一。
 
 ## 动机
 
@@ -218,7 +218,7 @@ console.log(result); // { status: "OVD", feeCents: 1949 }
 
 ## 参考文献与延伸阅读
 
-- Martin Fowler，*Refactoring: Improving the Design of Existing Code*，第 2 版，Addison-Wesley，2018 年。包含以字面常量取代魔法数，以及只有当字面值的含义并不明显时才应用它的建议。<https://martinfowler.com/books/refactoring.html>
+- Martin Fowler，*Refactoring: Improving the Design of Existing Code*，第 2 版，Addison-Wesley，2018 年。包含以字面常量取代魔法值，以及只有当字面值的含义并不明显时才应用它的建议。<https://martinfowler.com/books/refactoring.html>
 - Martin Fowler，“Replace Magic Literal”，Refactoring 目录，refactoring.com。<https://refactoring.com/catalog/replaceMagicLiteral.html>
 - Martin Fowler，*Refactoring: Improving the Design of Existing Code*，第 1 版（与 Kent Beck、John Brant、William Opdyke 和 Don Roberts 合著），Addison-Wesley，1999 年。最初的 Replace Magic Number with Symbolic Constant。
 - Steve McConnell，*Code Complete*，第 2 版，Microsoft Press，2004 年。第 12 章“Fundamental Data Types”讨论了如何避免魔法数和魔法字符串。
