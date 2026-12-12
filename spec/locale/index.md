@@ -75,5 +75,5 @@ entry to its en-us page, so every published link works.
 | Code | Status |
 | --- | --- |
 | en-us | Source, complete |
-| zh-cn | In progress |
-| zh-001 | Copy of zh-cn, made when zh-cn is complete |
+| zh-cn | Complete |
+| zh-001 | Copy of zh-cn, complete |

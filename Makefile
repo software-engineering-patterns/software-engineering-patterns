@@ -12,6 +12,7 @@ help: ## List the tasks
 validate: ## Validate every entry in locales/en-us/patterns/ and every translated entry
 	node bin/validate.mjs
 	node bin/validate-locale.mjs zh-cn
+	node bin/validate-locale.mjs zh-001
 
 index: ## Regenerate each locale's patterns/index.md
 	node bin/generate-index.mjs
