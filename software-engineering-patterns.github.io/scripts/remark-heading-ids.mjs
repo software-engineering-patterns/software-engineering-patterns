@@ -14,7 +14,7 @@ export function remarkHeadingIds() {
       let id = textOf(node)
         .toLowerCase()
         .replace(/&[a-z#0-9]+;/g, '')
-        .replace(/[^\p{L}\p{N}\s-]/gu, '')
+        .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, '')
         .trim()
         .replace(/\s+/g, '-');
       const n = seen.get(id) ?? 0;

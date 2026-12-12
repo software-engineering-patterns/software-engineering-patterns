@@ -11,7 +11,7 @@ import { parseFrontMatter } from './front-matter.mjs';
 import { readLocales, patternsPath, slugMap, sourceCatalog, categories, specLocale, SOURCE_LOCALE, localeInfo, root } from './locales.mjs';
 
 // GitHub's heading anchor: lowercase, punctuation removed, spaces to hyphens.
-const anchor = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+const anchor = (title) => title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 
 const STRINGS = {
   'en-us': {
@@ -29,6 +29,14 @@ const STRINGS = {
     kind: { 'anti-pattern': '反模式', 'code-smell': '代码异味', principle: '原则', refactoring: '重构' },
     wrap: (k) => `（${k}）`,
     sep: '：'
+  },
+  hi: {
+    title: 'पैटर्न',
+    intro: (n, c) => `यह पूरा कैटलॉग है: ${c} श्रेणियों में ${n} प्रविष्टियाँ। हर प्रविष्टि एक पैटर्न, सिद्धांत, एंटी-पैटर्न, कोड स्मेल या रीफ़ैक्टरिंग है, और हर एक का अपना पृष्ठ है, जिसमें व्याख्या, एक TypeScript उदाहरण, यह मार्गदर्शन कि इसका उपयोग कब करें और कब न करें, और संदर्भ हैं।`,
+    categories: 'श्रेणियाँ',
+    kind: { 'anti-pattern': 'एंटी-पैटर्न', 'code-smell': 'कोड स्मेल', principle: 'सिद्धांत', refactoring: 'रीफ़ैक्टरिंग' },
+    wrap: (k) => ` (${k})`,
+    sep: ': '
   }
 };
 

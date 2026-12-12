@@ -27,8 +27,12 @@ const REQUIRED = {
   refactoring: ['Summary', 'Motivation', 'Mechanics', 'Example', 'When to use', 'When to not use', 'Related patterns', 'References and further reading'],
 };
 const EM_DASH = String.fromCharCode(0x2014);
-const hasCjk = (s) => /\p{Script=Han}/u.test(s);
-const countCjk = (s) => (s.match(/\p{Script=Han}/gu) ?? []).length;
+// The script each language is written in, and how much of it a translated
+// paragraph needs: Han is counted per character, other scripts per word.
+const SCRIPTS = { zh: { re: /\p{Script=Han}/gu, per: 'char' }, hi: { re: /[\p{Script=Devanagari}]+/gu, per: 'word' } };
+const script = SCRIPTS[locale.split('-')[0]] ?? SCRIPTS.zh;
+const hasCjk = (s) => (s.match(script.re) ?? []).length > 0;
+const countCjk = (s) => (s.match(script.re) ?? []).length;
 
 const map = slugMap(locale);
 const heads = headings(locale);
@@ -85,7 +89,7 @@ for (const row of catalog.filter((r) => !only.length || only.includes(r.slug))) 
     if (/^\s*(#|⟦|<)/.test(para)) continue;
     const plain = para.replace(/`[^`]*`/g, '').replace(/\]\([^)]*\)/g, ']').replace(/<[^>]*>/g, '').replace(/\*[^*]+\*/g, '');
     const words = (plain.match(/[A-Za-z]{2,}/g) ?? []).length;
-    if (words >= 12 && countCjk(plain) < words / 2) fail(t.slug, `untranslated text: "${para.trim().slice(0, 80)}"`);
+    if (words >= 12 && countCjk(plain) < (script.per === 'char' ? words / 2 : words)) fail(t.slug, `untranslated text: "${para.trim().slice(0, 80)}"`);
   }
 }
 console.log(`${locale}: ${checked} entries checked, ${missing} not translated yet, ${errors} problems`);

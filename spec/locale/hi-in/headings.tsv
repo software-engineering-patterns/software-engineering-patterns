@@ -1,0 +1,28 @@
+en	hi
+Summary	सारांश
+Intent	उद्देश्य
+Problem	समस्या
+Context and forces	संदर्भ और प्रभावी कारक
+Solution	समाधान
+Structure	संरचना
+Example	उदाहरण
+When to use	कब उपयोग करें
+When to not use	कब उपयोग न करें
+Trade-offs	लाभ-हानि
+Related patterns	संबंधित पैटर्न
+References and further reading	संदर्भ और आगे पढ़ने के लिए
+Statement	कथन
+Origin	उत्पत्ति
+Explanation	व्याख्या
+Applying the principle	सिद्धांत को लागू करना
+Misapplication and limits	गलत उपयोग और सीमाएँ
+Symptoms	लक्षण
+Causes	कारण
+Consequences	परिणाम
+Refactored solution	रीफ़ैक्टर किया गया समाधान
+Why it hurts	यह नुकसानदेह क्यों है
+Refactorings that help	मददगार रीफ़ैक्टरिंग
+Motivation	प्रेरणा
+Mechanics	प्रक्रिया
+Implementation notes	कार्यान्वयन संबंधी टिप्पणियाँ
+Known uses	ज्ञात उपयोग

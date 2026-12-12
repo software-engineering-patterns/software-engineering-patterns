@@ -175,8 +175,86 @@ const zh = {
   }
 };
 
+const hi = {
+  skipToContent: 'मुख्य सामग्री पर जाएँ',
+  brand: 'सॉफ़्टवेयर इंजीनियरिंग पैटर्न',
+  brandAria: 'सॉफ़्टवेयर इंजीनियरिंग पैटर्न मुखपृष्ठ',
+  nav: { home: 'मुखपृष्ठ', patterns: 'पैटर्न', categories: 'श्रेणियाँ', kinds: 'प्रविष्टि के प्रकार', github: 'GitHub', ariaLabel: 'मुख्य' },
+  home: {
+    eyebrow: '{categories} श्रेणियों में {count} प्रविष्टियाँ',
+    headline: 'सॉफ़्टवेयर इंजीनियरिंग पैटर्न',
+    intro: 'पैटर्न, सिद्धांत, एंटी-पैटर्न, कोड स्मेल और रीफ़ैक्टरिंग, हर पृष्ठ पर एक, TypeScript उदाहरणों के साथ, यह मार्गदर्शन कि हर एक का उपयोग कब करें और कब न करें, और संदर्भों के साथ।',
+    browse: 'सभी पैटर्न देखें',
+    categories: 'श्रेणियाँ',
+    kinds: 'प्रविष्टि के प्रकार',
+    about: 'इस साइट के बारे में',
+    translations: 'अनुवाद: '
+  },
+  kinds: {
+    pattern: { one: 'पैटर्न', many: 'पैटर्न', text: 'किसी संदर्भ में बार-बार आने वाली समस्याओं के नामित समाधान।' },
+    principle: { one: 'सिद्धांत', many: 'सिद्धांत', text: 'व्यापक दिशानिर्देश जो कई डिज़ाइनों पर लागू होते हैं।' },
+    'anti-pattern': { one: 'एंटी-पैटर्न', many: 'एंटी-पैटर्न', text: 'किसी समस्या के लुभावने जवाब जो उलटे पड़ते हैं।' },
+    'code-smell': { one: 'कोड स्मेल', many: 'कोड स्मेल', text: 'सतही लक्षण जो किसी गहरी डिज़ाइन समस्या का संकेत देते हैं।' },
+    refactoring: { one: 'रीफ़ैक्टरिंग', many: 'रीफ़ैक्टरिंग', text: 'मौजूदा कोड में छोटे, व्यवहार को बनाए रखने वाले सुधार।' }
+  },
+  list: {
+    title: 'सभी पैटर्न',
+    intro: 'कैटलॉग की हर प्रविष्टि, श्रेणी के अनुसार समूहित। नाम, उपनाम या सारांश से छाँटने के लिए टाइप करें।',
+    filterPlaceholder: 'प्रविष्टियाँ छाँटें…',
+    filterAriaLabel: 'प्रविष्टियाँ छाँटें',
+    allKinds: 'सभी प्रकार',
+    noMatches: 'छँटाई से कोई प्रविष्टि मेल नहीं खाती।',
+    entries: 'प्रविष्टियाँ'
+  },
+  kindPage: { count: '{count} प्रविष्टियाँ।' },
+  search: {
+    ariaLabel: 'खोज परिणाम',
+    heading: 'खोज: {query}',
+    failed: 'खोज इंडेक्स लोड नहीं हो सका।',
+    searching: 'खोज रहे हैं…',
+    none: '“{query}” के लिए कोई परिणाम नहीं मिला।',
+    back: 'मुखपृष्ठ पर वापस जाएँ',
+    one: '{count} परिणाम',
+    many: '{count} परिणाम'
+  },
+  entry: { category: 'श्रेणी', kind: 'प्रकार', alsoKnownAs: 'अन्य नाम', editOnGitHub: 'इस पृष्ठ को GitHub पर संपादित करें' },
+  sidebar: { ariaLabel: 'श्रेणी', filterPlaceholder: 'इस श्रेणी को छाँटें…', filterAriaLabel: 'इस श्रेणी की प्रविष्टियाँ छाँटें' },
+  pager: { ariaLabel: 'प्रविष्टि नेविगेशन' },
+  breadcrumb: { ariaLabel: 'ब्रेडक्रंब' },
+  pickerBar: {
+    link: 'लिंक',
+    search: 'खोज',
+    searchInput: 'इस साइट में खोजें',
+    searchSubmit: 'खोजें',
+    theme: 'थीम',
+    locale: 'भाषा',
+    textSize: 'टेक्स्ट का आकार',
+    share: 'साझा करें',
+    copyLink: 'लिंक कॉपी करें',
+    copied: 'कॉपी हो गया'
+  },
+  pickerLinks: {
+    home: 'मुखपृष्ठ',
+    source: 'GitHub पर सोर्स कोड',
+    issues: 'समस्या की रिपोर्ट करें',
+    llms: 'AI एजेंटों के लिए इंडेक्स (llms.txt)',
+    designPatterns: 'डिज़ाइन पैटर्न (विकिपीडिया)',
+    architecturalPatterns: 'आर्किटेक्चरल पैटर्न (विकिपीडिया)',
+    antiPatterns: 'एंटी-पैटर्न (विकिपीडिया)'
+  },
+  footer: {
+    byline: '{author} द्वारा संचालित।',
+    authorLabel: 'Joel Parker Henderson',
+    about: 'सॉफ़्टवेयर इंजीनियरिंग पैटर्न का एक विश्वकोश, {org} संगठन के अंतर्गत प्रकाशित।',
+    orgLinkLabel: 'software-engineering-patterns',
+    sourceLabel: 'सोर्स कोड',
+    patternsLabel: 'सभी पैटर्न',
+    llmsLabel: 'llms.txt'
+  }
+};
+
 /** @type {Record<string, object>} */
-const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh };
+const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh, 'hi-in': hi, 'hi-001': hi };
 
 /** @param {any} base @param {any} override */
 function deepMerge(base, override) {

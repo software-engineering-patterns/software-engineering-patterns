@@ -7,21 +7,27 @@
 export const LOCALE_LABELS = {
   'en-us': 'English (US)',
   'zh-cn': '中文（中国）',
-  'zh-001': '中文（全球）'
+  'zh-001': '中文（全球）',
+  'hi-in': 'हिन्दी (भारत)',
+  'hi-001': 'हिन्दी (विश्व)'
 };
 
 /** Each locale's name for its own language, for the "Translations" line. @type {Record<string, string>} */
 export const LOCALE_ENDONYMS = {
   'en-us': 'English',
   'zh-cn': '中文',
-  'zh-001': '中文'
+  'zh-001': '中文',
+  'hi-in': 'हिन्दी',
+  'hi-001': 'हिन्दी'
 };
 
 /** The HTML lang attribute for each locale. @type {Record<string, string>} */
 export const LOCALE_LANG = {
   'en-us': 'en-US',
   'zh-cn': 'zh-CN',
-  'zh-001': 'zh'
+  'zh-001': 'zh',
+  'hi-in': 'hi-IN',
+  'hi-001': 'hi'
 };
 
 /** @param {string} code */
