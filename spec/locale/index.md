@@ -66,6 +66,8 @@ Conventions for translated pages:
 - No em-dashes.
 - zh-cn: Simplified Chinese, full-width punctuation, “” quotation marks, a
   space between Chinese and Latin text or numbers.
+- hi-in: Hindi in Devanagari, “।” as the full stop, “” quotation marks;
+  English technical terms may stay in Latin script in running text.
 
 While a locale is only partly translated, the site links an untranslated
 entry to its en-us page, so every published link works.
@@ -77,3 +79,5 @@ entry to its en-us page, so every published link works.
 | en-us | Source, complete |
 | zh-cn | Complete |
 | zh-001 | Copy of zh-cn, complete |
+| hi-in | Complete |
+| hi-001 | Copy of hi-in, complete |

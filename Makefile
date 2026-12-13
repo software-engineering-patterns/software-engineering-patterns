@@ -13,6 +13,8 @@ validate: ## Validate every entry in locales/en-us/patterns/ and every translate
 	node bin/validate.mjs
 	node bin/validate-locale.mjs zh-cn
 	node bin/validate-locale.mjs zh-001
+	node bin/validate-locale.mjs hi-in
+	node bin/validate-locale.mjs hi-001
 
 index: ## Regenerate each locale's patterns/index.md
 	node bin/generate-index.mjs

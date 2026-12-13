@@ -35,7 +35,7 @@ export function localeLabel(code) {
   return LOCALE_LABELS[code] ?? code;
 }
 
-const SERVED_LOCALE_CODES = ['en-us', 'zh-cn', 'zh-001'];
+const SERVED_LOCALE_CODES = ['en-us', 'zh-cn', 'zh-001', 'hi-in', 'hi-001'];
 
 export const LOCALES = SERVED_LOCALE_CODES.map((code) => ({ code, label: localeLabel(code) }));
 export const DEFAULT_LOCALE = 'en-us';
