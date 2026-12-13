@@ -1,0 +1,832 @@
+en_slug	slug	title
+abstract-factory	المصنع-المجرد	المصنع المجرد
+builder	الباني	الباني
+factory-method	طريقة-المصنع	طريقة المصنع
+prototype	النموذج-الأولي	النموذج الأولي
+singleton	المفرد	المفرد
+adapter	المحوّل	المحوّل
+bridge	الجسر	الجسر
+composite	المركّب	المركّب
+decorator	المزخرف	المزخرف
+facade	الواجهة	الواجهة
+flyweight	وزن-الذبابة	وزن الذبابة
+proxy	الوكيل	الوكيل
+chain-of-responsibility	سلسلة-المسؤولية	سلسلة المسؤولية
+command	الأمر	الأمر
+interpreter	المفسّر	المفسّر
+iterator	المكرّر	المكرّر
+mediator	الوسيط	الوسيط
+memento	التذكار	التذكار
+observer	المراقب	المراقب
+state	الحالة	الحالة
+strategy	الاستراتيجية	الاستراتيجية
+template-method	طريقة-القالب	طريقة القالب
+visitor	الزائر	الزائر
+object-pool	مجمّع-الكائنات	مجمّع الكائنات
+lazy-initialization	التهيئة-الكسولة	التهيئة الكسولة
+multiton	متعدد-النسخ	متعدد النسخ
+dependency-injection	حقن-التبعيات	حقن التبعيات
+inversion-of-control	عكس-التحكم	عكس التحكم
+service-locator	محدّد-موقع-الخدمات	محدّد موقع الخدمات
+null-object	الكائن-الفارغ	الكائن الفارغ
+type-object	كائن-النوع	كائن النوع
+extension-object	كائن-الامتداد	كائن الامتداد
+role-object	كائن-الدور	كائن الدور
+mixin	المزيج	المزيج
+marker-interface	واجهة-العلامة	واجهة العلامة
+delegation	التفويض	التفويض
+fluent-interface	الواجهة-الانسيابية	الواجهة الانسيابية
+private-class-data	بيانات-الصنف-الخاصة	بيانات الصنف الخاصة
+servant	الخادم	الخادم
+double-dispatch	الإرسال-المزدوج	الإرسال المزدوج
+resource-acquisition-is-initialization	اكتساب-المورد-هو-التهيئة	اكتساب المورد هو التهيئة
+immutable-object	الكائن-غير-القابل-للتغيير	الكائن غير القابل للتغيير
+finite-state-machine	آلة-الحالات-المحدودة	آلة الحالات المحدودة
+module	الوحدة-النمطية	الوحدة النمطية
+interceptor	المعترض	المعترض
+wrapper-facade	واجهة-الغلاف	واجهة الغلاف
+component-configurator	مُهيِّئ-المكوّنات	مُهيِّئ المكوّنات
+extension-interface	واجهة-الامتداد	واجهة الامتداد
+plugin	الإضافة	الإضافة
+specification	المواصفة	المواصفة
+information-expert	خبير-المعلومات	خبير المعلومات
+creator	المنشئ	المنشئ
+controller-grasp	المتحكم	المتحكم
+low-coupling	الاقتران-المنخفض	الاقتران المنخفض
+high-cohesion	التماسك-العالي	التماسك العالي
+polymorphism-grasp	تعدد-الأشكال	تعدد الأشكال
+pure-fabrication	الاصطناع-الخالص	الاصطناع الخالص
+indirection	اللاتوجيه-المباشر	اللاتوجيه المباشر
+protected-variations	التغيرات-المحمية	التغيرات المحمية
+single-responsibility-principle	مبدأ-المسؤولية-الواحدة	مبدأ المسؤولية الواحدة
+open-closed-principle	مبدأ-المفتوح-المغلق	مبدأ المفتوح المغلق
+liskov-substitution-principle	مبدأ-استبدال-ليسكوف	مبدأ استبدال ليسكوف
+interface-segregation-principle	مبدأ-فصل-الواجهات	مبدأ فصل الواجهات
+dependency-inversion-principle	مبدأ-عكس-التبعية	مبدأ عكس التبعية
+dont-repeat-yourself	لا-تكرر-نفسك	لا تكرر نفسك
+keep-it-simple	أبقها-بسيطة	أبقها بسيطة
+you-arent-gonna-need-it	لن-تحتاج-إليه	لن تحتاج إليه
+law-of-demeter	قانون-ديميتر	قانون ديميتر
+separation-of-concerns	فصل-الاهتمامات	فصل الاهتمامات
+information-hiding	إخفاء-المعلومات	إخفاء المعلومات
+composition-over-inheritance	التركيب-بدلًا-من-الوراثة	التركيب بدلًا من الوراثة
+tell-dont-ask	أخبر-ولا-تسأل	أخبر ولا تسأل
+command-query-separation	فصل-الأوامر-عن-الاستعلامات	فصل الأوامر عن الاستعلامات
+principle-of-least-astonishment	مبدأ-أقل-مفاجأة	مبدأ أقل مفاجأة
+robustness-principle	مبدأ-المتانة	مبدأ المتانة
+fail-fast	الفشل-السريع	الفشل السريع
+hollywood-principle	مبدأ-هوليوود	مبدأ هوليوود
+convention-over-configuration	العرف-بدلًا-من-التهيئة	العرف بدلًا من التهيئة
+worse-is-better	الأسوأ-هو-الأفضل	الأسوأ هو الأفضل
+boy-scout-rule	قاعدة-الكشافة	قاعدة الكشافة
+rule-of-three	قاعدة-الثلاثة	قاعدة الثلاثة
+acyclic-dependencies-principle	مبدأ-التبعيات-اللادورية	مبدأ التبعيات اللادورية
+stable-dependencies-principle	مبدأ-التبعيات-المستقرة	مبدأ التبعيات المستقرة
+stable-abstractions-principle	مبدأ-التجريدات-المستقرة	مبدأ التجريدات المستقرة
+reuse-release-equivalence-principle	مبدأ-تكافؤ-إعادة-الاستخدام-والإصدار	مبدأ تكافؤ إعادة الاستخدام والإصدار
+common-closure-principle	مبدأ-الإغلاق-المشترك	مبدأ الإغلاق المشترك
+common-reuse-principle	مبدأ-إعادة-الاستخدام-المشترك	مبدأ إعادة الاستخدام المشترك
+design-by-contract	التصميم-بالعقد	التصميم بالعقد
+galls-law	قانون-غال	قانون غال
+layered-architecture	المعمارية-الطبقية	المعمارية الطبقية
+client-server-architecture	معمارية-العميل-والخادم	معمارية العميل والخادم
+peer-to-peer-architecture	معمارية-النظير-للنظير	معمارية النظير للنظير
+pipes-and-filters	الأنابيب-والمرشحات	الأنابيب والمرشحات
+blackboard	السبورة	السبورة
+broker	السمسار	السمسار
+presentation-abstraction-control	العرض-والتجريد-والتحكم	العرض والتجريد والتحكم
+microkernel-architecture	معمارية-النواة-المصغرة	معمارية النواة المصغرة
+reflection-architecture	الانعكاس	الانعكاس
+hexagonal-architecture	المعمارية-السداسية	المعمارية السداسية
+onion-architecture	معمارية-البصلة	معمارية البصلة
+clean-architecture	المعمارية-النظيفة	المعمارية النظيفة
+event-driven-architecture	المعمارية-الموجهة-بالأحداث	المعمارية الموجهة بالأحداث
+service-oriented-architecture	المعمارية-الموجهة-بالخدمات	المعمارية الموجهة بالخدمات
+microservice-architecture	معمارية-الخدمات-المصغرة	معمارية الخدمات المصغرة
+modular-monolith	الكتلة-الأحادية-المعيارية	الكتلة الأحادية المعيارية
+monolithic-architecture	المعمارية-الأحادية	المعمارية الأحادية
+serverless-architecture	المعمارية-عديمة-الخوادم	المعمارية عديمة الخوادم
+space-based-architecture	المعمارية-القائمة-على-الفضاء	المعمارية القائمة على الفضاء
+shared-nothing-architecture	معمارية-عدم-المشاركة	معمارية عدم المشاركة
+cell-based-architecture	المعمارية-القائمة-على-الخلايا	المعمارية القائمة على الخلايا
+vertical-slice-architecture	معمارية-الشرائح-العمودية	معمارية الشرائح العمودية
+self-contained-systems	الأنظمة-المكتفية-ذاتيًا	الأنظمة المكتفية ذاتيًا
+entity-component-system	نظام-الكيان-والمكوّن	نظام الكيان والمكوّن
+rules-engine	محرك-القواعد	محرك القواعد
+command-query-responsibility-segregation	فصل-مسؤولية-الأوامر-والاستعلامات	فصل مسؤولية الأوامر والاستعلامات
+event-sourcing	مصادر-الأحداث	مصادر الأحداث
+multitenancy	تعدد-المستأجرين	تعدد المستأجرين
+reactive-systems	الأنظمة-التفاعلية	الأنظمة التفاعلية
+strangler-fig-application	تطبيق-شجرة-التين-الخانقة	تطبيق شجرة التين الخانقة
+transaction-script	نص-المعاملة	نص المعاملة
+domain-model	نموذج-النطاق	نموذج النطاق
+table-module	وحدة-الجدول	وحدة الجدول
+service-layer	طبقة-الخدمة	طبقة الخدمة
+table-data-gateway	بوابة-بيانات-الجدول	بوابة بيانات الجدول
+row-data-gateway	بوابة-بيانات-الصف	بوابة بيانات الصف
+active-record	السجل-النشط	السجل النشط
+data-mapper	مُخطِّط-البيانات	مُخطِّط البيانات
+unit-of-work	وحدة-العمل	وحدة العمل
+identity-map	خريطة-الهوية	خريطة الهوية
+lazy-load	التحميل-الكسول	التحميل الكسول
+identity-field	حقل-الهوية	حقل الهوية
+foreign-key-mapping	تخطيط-المفتاح-الأجنبي	تخطيط المفتاح الأجنبي
+association-table-mapping	تخطيط-جدول-الارتباط	تخطيط جدول الارتباط
+dependent-mapping	التخطيط-التابع	التخطيط التابع
+embedded-value	القيمة-المضمّنة	القيمة المضمّنة
+serialized-lob	الكائن-الكبير-المتسلسل	الكائن الكبير المتسلسل
+single-table-inheritance	وراثة-الجدول-الواحد	وراثة الجدول الواحد
+class-table-inheritance	وراثة-جدول-الصنف	وراثة جدول الصنف
+concrete-table-inheritance	وراثة-الجدول-الملموس	وراثة الجدول الملموس
+metadata-mapping	تخطيط-البيانات-الوصفية	تخطيط البيانات الوصفية
+query-object	كائن-الاستعلام	كائن الاستعلام
+repository	المستودع	المستودع
+page-controller	متحكم-الصفحة	متحكم الصفحة
+front-controller	المتحكم-الأمامي	المتحكم الأمامي
+application-controller	متحكم-التطبيق	متحكم التطبيق
+template-view	عرض-القالب	عرض القالب
+transform-view	عرض-التحويل	عرض التحويل
+two-step-view	العرض-على-مرحلتين	العرض على مرحلتين
+remote-facade	الواجهة-البعيدة	الواجهة البعيدة
+data-transfer-object	كائن-نقل-البيانات	كائن نقل البيانات
+client-session-state	حالة-الجلسة-لدى-العميل	حالة الجلسة لدى العميل
+server-session-state	حالة-الجلسة-لدى-الخادم	حالة الجلسة لدى الخادم
+database-session-state	حالة-الجلسة-في-قاعدة-البيانات	حالة الجلسة في قاعدة البيانات
+gateway	البوابة	البوابة
+mapper	المُخطِّط	المُخطِّط
+layer-supertype	النوع-الأعلى-للطبقة	النوع الأعلى للطبقة
+separated-interface	الواجهة-المنفصلة	الواجهة المنفصلة
+registry	السجل	السجل
+value-object	كائن-القيمة	كائن القيمة
+money	المال	المال
+special-case	الحالة-الخاصة	الحالة الخاصة
+service-stub	بديل-الخدمة	بديل الخدمة
+record-set	مجموعة-السجلات	مجموعة السجلات
+optimistic-offline-lock	القفل-المتفائل-دون-اتصال	القفل المتفائل دون اتصال
+pessimistic-offline-lock	القفل-المتشائم-دون-اتصال	القفل المتشائم دون اتصال
+coarse-grained-lock	القفل-الخشن	القفل الخشن
+implicit-lock	القفل-الضمني	القفل الضمني
+file-transfer	نقل-الملفات	نقل الملفات
+shared-database	قاعدة-البيانات-المشتركة	قاعدة البيانات المشتركة
+remote-procedure-invocation	استدعاء-الإجراء-البعيد	استدعاء الإجراء البعيد
+messaging	المراسلة	المراسلة
+message-channel	قناة-الرسائل	قناة الرسائل
+message	الرسالة	الرسالة
+message-router	موجّه-الرسائل	موجّه الرسائل
+message-translator	مترجم-الرسائل	مترجم الرسائل
+message-endpoint	نقطة-نهاية-الرسائل	نقطة نهاية الرسائل
+point-to-point-channel	قناة-من-نقطة-إلى-نقطة	قناة من نقطة إلى نقطة
+publish-subscribe-channel	قناة-النشر-والاشتراك	قناة النشر والاشتراك
+datatype-channel	قناة-نوع-البيانات	قناة نوع البيانات
+invalid-message-channel	قناة-الرسائل-غير-الصالحة	قناة الرسائل غير الصالحة
+dead-letter-channel	قناة-الرسائل-الميتة	قناة الرسائل الميتة
+guaranteed-delivery	التسليم-المضمون	التسليم المضمون
+channel-adapter	محوّل-القناة	محوّل القناة
+messaging-bridge	جسر-المراسلة	جسر المراسلة
+message-bus	ناقل-الرسائل	ناقل الرسائل
+command-message	رسالة-الأمر	رسالة الأمر
+document-message	رسالة-المستند	رسالة المستند
+event-message	رسالة-الحدث	رسالة الحدث
+request-reply	الطلب-والرد	الطلب والرد
+return-address	عنوان-الرد	عنوان الرد
+correlation-identifier	معرّف-الارتباط	معرّف الارتباط
+message-sequence	تسلسل-الرسائل	تسلسل الرسائل
+message-expiration	انتهاء-صلاحية-الرسالة	انتهاء صلاحية الرسالة
+format-indicator	مؤشر-التنسيق	مؤشر التنسيق
+content-based-router	الموجّه-القائم-على-المحتوى	الموجّه القائم على المحتوى
+message-filter	مرشح-الرسائل	مرشح الرسائل
+dynamic-router	الموجّه-الديناميكي	الموجّه الديناميكي
+recipient-list	قائمة-المستلمين	قائمة المستلمين
+splitter	المُقسِّم	المُقسِّم
+aggregator	المُجمِّع	المُجمِّع
+resequencer	مُعيد-الترتيب	مُعيد الترتيب
+composed-message-processor	معالج-الرسائل-المركّب	معالج الرسائل المركّب
+scatter-gather	التوزيع-والتجميع	التوزيع والتجميع
+routing-slip	قسيمة-التوجيه	قسيمة التوجيه
+process-manager	مدير-العمليات	مدير العمليات
+message-broker	وسيط-الرسائل	وسيط الرسائل
+envelope-wrapper	غلاف-المظروف	غلاف المظروف
+content-enricher	مُثري-المحتوى	مُثري المحتوى
+content-filter	مرشح-المحتوى	مرشح المحتوى
+claim-check	إيصال-الاستلام	إيصال الاستلام
+normalizer	المُطبِّع	المُطبِّع
+canonical-data-model	نموذج-البيانات-القياسي	نموذج البيانات القياسي
+messaging-gateway	بوابة-المراسلة	بوابة المراسلة
+messaging-mapper	مُخطِّط-المراسلة	مُخطِّط المراسلة
+transactional-client	العميل-المعاملاتي	العميل المعاملاتي
+polling-consumer	المستهلك-بالاستطلاع	المستهلك بالاستطلاع
+event-driven-consumer	المستهلك-الموجّه-بالأحداث	المستهلك الموجّه بالأحداث
+competing-consumers	المستهلكون-المتنافسون	المستهلكون المتنافسون
+message-dispatcher	مُرسِل-الرسائل	مُرسِل الرسائل
+selective-consumer	المستهلك-الانتقائي	المستهلك الانتقائي
+durable-subscriber	المشترك-الدائم	المشترك الدائم
+idempotent-receiver	المستقبِل-متساوي-القوى	المستقبِل متساوي القوى
+service-activator	مُنشِّط-الخدمة	مُنشِّط الخدمة
+control-bus	ناقل-التحكم	ناقل التحكم
+detour	التحويلة	التحويلة
+wire-tap	التنصت-على-السلك	التنصت على السلك
+message-history	تاريخ-الرسالة	تاريخ الرسالة
+message-store	مخزن-الرسائل	مخزن الرسائل
+smart-proxy	الوكيل-الذكي	الوكيل الذكي
+test-message	رسالة-الاختبار	رسالة الاختبار
+channel-purger	منظّف-القناة	منظّف القناة
+write-ahead-log	سجل-الكتابة-المسبقة	سجل الكتابة المسبقة
+segmented-log	السجل-المقطّع	السجل المقطّع
+low-water-mark	علامة-الحد-الأدنى	علامة الحد الأدنى
+high-water-mark	علامة-الحد-الأعلى	علامة الحد الأعلى
+leader-and-followers	القائد-والأتباع	القائد والأتباع
+leader-election	انتخاب-القائد	انتخاب القائد
+heartbeat	نبضة-القلب	نبضة القلب
+quorum	النصاب	النصاب
+generation-clock	ساعة-الجيل	ساعة الجيل
+lamport-clock	ساعة-لامبورت	ساعة لامبورت
+hybrid-logical-clock	الساعة-المنطقية-الهجينة	الساعة المنطقية الهجينة
+version-vector	متجه-الإصدارات	متجه الإصدارات
+gossip-dissemination	نشر-الشائعات	نشر الشائعات
+consistent-hashing	التجزئة-المتسقة	التجزئة المتسقة
+two-phase-commit	الإيداع-على-مرحلتين	الإيداع على مرحلتين
+replicated-log	السجل-المنسوخ	السجل المنسوخ
+paxos	باكسوس	باكسوس
+single-socket-channel	قناة-المقبس-الواحد	قناة المقبس الواحد
+request-pipeline	خط-أنابيب-الطلبات	خط أنابيب الطلبات
+request-batch	دفعة-الطلبات	دفعة الطلبات
+singular-update-queue	طابور-التحديث-الأحادي	طابور التحديث الأحادي
+request-waiting-list	قائمة-انتظار-الطلبات	قائمة انتظار الطلبات
+follower-reads	القراءة-من-الأتباع	القراءة من الأتباع
+versioned-value	القيمة-ذات-الإصدار	القيمة ذات الإصدار
+fixed-partitions	الأقسام-الثابتة	الأقسام الثابتة
+key-range-partitions	أقسام-نطاقات-المفاتيح	أقسام نطاقات المفاتيح
+lease	عقد-الإيجار	عقد الإيجار
+state-watch	مراقبة-الحالة	مراقبة الحالة
+clock-bound-wait	الانتظار-المقيّد-بالساعة	الانتظار المقيّد بالساعة
+emergent-leader	القائد-الناشئ	القائد الناشئ
+primary-replica-replication	النسخ-المتماثل-الأساسي-والنسخة	النسخ المتماثل الأساسي والنسخة
+multi-leader-replication	النسخ-المتماثل-متعدد-القادة	النسخ المتماثل متعدد القادة
+leaderless-replication	النسخ-المتماثل-دون-قائد	النسخ المتماثل دون قائد
+conflict-free-replicated-data-type	نوع-البيانات-المنسوخ-الخالي-من-التعارض	نوع البيانات المنسوخ الخالي من التعارض
+distributed-lock	القفل-الموزع	القفل الموزع
+fencing-token	رمز-التسييج	رمز التسييج
+saga	الملحمة	الملحمة
+transactional-outbox	صندوق-الصادر-المعاملاتي	صندوق الصادر المعاملاتي
+transactional-inbox	صندوق-الوارد-المعاملاتي	صندوق الوارد المعاملاتي
+event-carried-state-transfer	نقل-الحالة-المحمولة-بالأحداث	نقل الحالة المحمولة بالأحداث
+circuit-breaker	قاطع-الدائرة	قاطع الدائرة
+retry	إعادة-المحاولة	إعادة المحاولة
+exponential-backoff-with-jitter	التراجع-الأسي-مع-الارتعاش	التراجع الأسي مع الارتعاش
+timeout	المهلة	المهلة
+bulkhead	الحاجز-المانع	الحاجز المانع
+rate-limiting	تحديد-المعدل	تحديد المعدل
+throttling	الخنق	الخنق
+load-shedding	التخلص-من-الحمل	التخلص من الحمل
+backpressure	الضغط-العكسي	الضغط العكسي
+fallback	البديل-الاحتياطي	البديل الاحتياطي
+graceful-degradation	التدهور-الرشيق	التدهور الرشيق
+health-endpoint-monitoring	مراقبة-نقطة-نهاية-الصحة	مراقبة نقطة نهاية الصحة
+compensating-transaction	المعاملة-التعويضية	المعاملة التعويضية
+hedged-requests	الطلبات-المتحوّطة	الطلبات المتحوّطة
+deadline-propagation	نشر-المواعيد-النهائية	نشر المواعيد النهائية
+request-coalescing	دمج-الطلبات	دمج الطلبات
+steady-state	الحالة-المستقرة	الحالة المستقرة
+handshaking	المصافحة	المصافحة
+let-it-crash	دعه-ينهار	دعه ينهار
+supervisor-tree	شجرة-المشرفين	شجرة المشرفين
+watchdog-timer	مؤقت-المراقبة	مؤقت المراقبة
+queue-based-load-leveling	موازنة-الحمل-عبر-الطوابير	موازنة الحمل عبر الطوابير
+static-stability	الاستقرار-الساكن	الاستقرار الساكن
+shuffle-sharding	التجزئة-المخلوطة	التجزئة المخلوطة
+failover	تجاوز-الفشل	تجاوز الفشل
+idempotency-key	مفتاح-عدم-التكرار	مفتاح عدم التكرار
+ambassador	السفير	السفير
+sidecar	الحاوية-الجانبية	الحاوية الجانبية
+adapter-container	حاوية-المحوّل	حاوية المحوّل
+asynchronous-request-reply	الطلب-والرد-غير-المتزامن	الطلب والرد غير المتزامن
+backends-for-frontends	واجهات-خلفية-للواجهات-الأمامية	واجهات خلفية للواجهات الأمامية
+cache-aside	التخزين-المؤقت-الجانبي	التخزين المؤقت الجانبي
+choreography	تصميم-الرقصات	تصميم الرقصات
+orchestration	التنسيق-المركزي	التنسيق المركزي
+compute-resource-consolidation	دمج-موارد-الحوسبة	دمج موارد الحوسبة
+deployment-stamps	طوابع-النشر	طوابع النشر
+externalized-configuration	التهيئة-الخارجية	التهيئة الخارجية
+federated-identity	الهوية-الموحدة	الهوية الموحدة
+gatekeeper	حارس-البوابة	حارس البوابة
+gateway-aggregation	التجميع-في-البوابة	التجميع في البوابة
+gateway-offloading	التفريغ-إلى-البوابة	التفريغ إلى البوابة
+gateway-routing	التوجيه-في-البوابة	التوجيه في البوابة
+geode	الجيود	الجيود
+index-table	جدول-الفهرس	جدول الفهرس
+materialized-view	العرض-المجسّد	العرض المجسّد
+priority-queue	طابور-الأولوية	طابور الأولوية
+quarantine	الحجر-الصحي	الحجر الصحي
+scheduler-agent-supervisor	الجدولة-والوكيل-والمشرف	الجدولة والوكيل والمشرف
+sequential-convoy	القافلة-المتسلسلة	القافلة المتسلسلة
+sharding	التقسيم-الأفقي	التقسيم الأفقي
+static-content-hosting	استضافة-المحتوى-الثابت	استضافة المحتوى الثابت
+valet-key	مفتاح-الخادم	مفتاح الخادم
+autoscaling	التوسع-التلقائي	التوسع التلقائي
+service-mesh	شبكة-الخدمات	شبكة الخدمات
+twelve-factor-app	تطبيق-العوامل-الاثني-عشر	تطبيق العوامل الاثني عشر
+database-per-service	قاعدة-بيانات-لكل-خدمة	قاعدة بيانات لكل خدمة
+api-gateway	بوابة-واجهة-برمجة-التطبيقات	بوابة واجهة برمجة التطبيقات
+service-registry	سجل-الخدمات	سجل الخدمات
+client-side-discovery	الاكتشاف-من-جانب-العميل	الاكتشاف من جانب العميل
+server-side-discovery	الاكتشاف-من-جانب-الخادم	الاكتشاف من جانب الخادم
+self-registration	التسجيل-الذاتي	التسجيل الذاتي
+third-party-registration	التسجيل-بطرف-ثالث	التسجيل بطرف ثالث
+decompose-by-business-capability	التقسيم-حسب-القدرة-التجارية	التقسيم حسب القدرة التجارية
+decompose-by-subdomain	التقسيم-حسب-النطاق-الفرعي	التقسيم حسب النطاق الفرعي
+service-per-team	خدمة-لكل-فريق	خدمة لكل فريق
+transaction-log-tailing	تتبع-سجل-المعاملات	تتبع سجل المعاملات
+polling-publisher	الناشر-بالاستطلاع	الناشر بالاستطلاع
+api-composition	تركيب-واجهات-برمجة-التطبيقات	تركيب واجهات برمجة التطبيقات
+microservice-chassis	هيكل-الخدمات-المصغرة	هيكل الخدمات المصغرة
+service-template	قالب-الخدمة	قالب الخدمة
+access-token	رمز-الوصول	رمز الوصول
+single-service-per-host	خدمة-واحدة-لكل-مضيف	خدمة واحدة لكل مضيف
+service-per-container	خدمة-لكل-حاوية	خدمة لكل حاوية
+branch-by-abstraction	التفرع-بالتجريد	التفرع بالتجريد
+parallel-run	التشغيل-المتوازي	التشغيل المتوازي
+tolerant-reader	القارئ-المتسامح	القارئ المتسامح
+consumer-driven-contracts	العقود-الموجهة-من-المستهلك	العقود الموجهة من المستهلك
+anti-corruption-layer	طبقة-مكافحة-الفساد	طبقة مكافحة الفساد
+active-object	الكائن-النشط	الكائن النشط
+monitor-object	كائن-المراقب	كائن المراقب
+half-sync-half-async	نصف-متزامن-نصف-غير-متزامن	نصف متزامن/نصف غير متزامن
+leader-followers-concurrency	القائد-الأتباع	القائد/الأتباع
+thread-local-storage	التخزين-المحلي-للخيط	التخزين المحلي للخيط
+reactor	المفاعل	المفاعل
+proactor	المبادر	المبادر
+acceptor-connector	المستقبِل-والموصِّل	المستقبِل والموصِّل
+asynchronous-completion-token	رمز-الإكمال-غير-المتزامن	رمز الإكمال غير المتزامن
+scoped-locking	القفل-المحدود-النطاق	القفل المحدود النطاق
+strategized-locking	القفل-الاستراتيجي	القفل الاستراتيجي
+thread-safe-interface	الواجهة-الآمنة-للخيوط	الواجهة الآمنة للخيوط
+double-checked-locking	القفل-مزدوج-الفحص	القفل مزدوج الفحص
+read-write-lock	قفل-القراءة-والكتابة	قفل القراءة والكتابة
+balking	التراجع-الفوري	التراجع الفوري
+guarded-suspension	التعليق-المحروس	التعليق المحروس
+producer-consumer	المنتج-والمستهلك	المنتج والمستهلك
+thread-pool	مجمّع-الخيوط	مجمّع الخيوط
+future-and-promise	المستقبل-والوعد	المستقبل والوعد
+actor-model	نموذج-الممثلين	نموذج الممثلين
+communicating-sequential-processes	العمليات-التسلسلية-المتواصلة	العمليات التسلسلية المتواصلة
+fork-join	التفرع-والضم	التفرع والضم
+work-stealing	سرقة-العمل	سرقة العمل
+barrier	الحاجز	الحاجز
+copy-on-write	النسخ-عند-الكتابة	النسخ عند الكتابة
+event-loop	حلقة-الأحداث	حلقة الأحداث
+structured-concurrency	التزامن-المهيكل	التزامن المهيكل
+software-transactional-memory	الذاكرة-المعاملاتية-البرمجية	الذاكرة المعاملاتية البرمجية
+ring-buffer	المخزن-الحلقي	المخزن الحلقي
+optimistic-concurrency-control	التحكم-المتفائل-في-التزامن	التحكم المتفائل في التزامن
+pure-function	الدالة-النقية	الدالة النقية
+higher-order-function	الدالة-عالية-الرتبة	الدالة عالية الرتبة
+function-composition	تركيب-الدوال	تركيب الدوال
+currying	الكاري	الكاري
+partial-application	التطبيق-الجزئي	التطبيق الجزئي
+closure	الإغلاق	الإغلاق
+functor	الدالّي	الدالّي
+applicative-functor	الدالّي-التطبيقي	الدالّي التطبيقي
+monad	الموناد	الموناد
+monoid	المونويد	المونويد
+option-type	نوع-الخيار	نوع الخيار
+result-type	نوع-النتيجة	نوع النتيجة
+railway-oriented-programming	البرمجة-الموجهة-بالسكك	البرمجة الموجهة بالسكك
+lens	العدسة	العدسة
+algebraic-data-type	نوع-البيانات-الجبري	نوع البيانات الجبري
+memoization	التذكّر	التذكّر
+lazy-evaluation	التقييم-الكسول	التقييم الكسول
+continuation-passing-style	أسلوب-تمرير-الاستمرارية	أسلوب تمرير الاستمرارية
+free-monad	الموناد-الحر	الموناد الحر
+tagless-final	النهائي-دون-وسوم	النهائي دون وسوم
+functional-core-imperative-shell	نواة-وظيفية-غلاف-أمري	نواة وظيفية، غلاف أمري
+make-illegal-states-unrepresentable	اجعل-الحالات-غير-القانونية-غير-قابلة-للتمثيل	اجعل الحالات غير القانونية غير قابلة للتمثيل
+parse-dont-validate	حلّل-لا-تتحقق	حلّل، لا تتحقق
+typestate	حالة-النوع	حالة النوع
+branded-type	النوع-الموسوم	النوع الموسوم
+smart-constructor	المُنشئ-الذكي	المُنشئ الذكي
+fold	الطي	الطي
+trampoline	الترامبولين	الترامبولين
+point-free-style	أسلوب-عدم-ذكر-الوسائط	أسلوب عدم ذكر الوسائط
+parser-combinator	مُركِّب-المحللات	مُركِّب المحللات
+reducer	المُختزِل	المُختزِل
+read-through-cache	التخزين-المؤقت-بالقراءة-عبره	التخزين المؤقت بالقراءة عبره
+write-through-cache	التخزين-المؤقت-بالكتابة-عبره	التخزين المؤقت بالكتابة عبره
+write-behind-cache	التخزين-المؤقت-بالكتابة-المؤجلة	التخزين المؤقت بالكتابة المؤجلة
+denormalization	إلغاء-التطبيع	إلغاء التطبيع
+polyglot-persistence	الاستمرارية-متعددة-اللغات	الاستمرارية متعددة اللغات
+change-data-capture	التقاط-تغيّر-البيانات	التقاط تغيّر البيانات
+snapshot-event-sourcing	اللقطة	اللقطة
+soft-delete	الحذف-الناعم	الحذف الناعم
+temporal-table	الجدول-الزمني	الجدول الزمني
+bitemporal-data	البيانات-ثنائية-الزمن	البيانات ثنائية الزمن
+slowly-changing-dimension	البُعد-بطيء-التغير	البُعد بطيء التغير
+star-schema	المخطط-النجمي	المخطط النجمي
+snowflake-schema	مخطط-ندفة-الثلج	مخطط ندفة الثلج
+data-vault	قبو-البيانات	قبو البيانات
+data-lake	بحيرة-البيانات	بحيرة البيانات
+data-lakehouse	مستودع-بحيرة-البيانات	مستودع بحيرة البيانات
+medallion-architecture	معمارية-الميداليات	معمارية الميداليات
+lambda-architecture	معمارية-لامدا	معمارية لامدا
+kappa-architecture	معمارية-كابا	معمارية كابا
+data-mesh	شبكة-البيانات	شبكة البيانات
+extract-transform-load	الاستخراج-والتحويل-والتحميل	الاستخراج والتحويل والتحميل
+extract-load-transform	الاستخراج-والتحميل-والتحويل	الاستخراج والتحميل والتحويل
+mapreduce	الخريطة-والاختزال	الخريطة والاختزال
+stream-processing	معالجة-التدفقات	معالجة التدفقات
+windowing-stream-processing	النوافذ-الزمنية	النوافذ الزمنية
+watermark-stream-processing	العلامة-المائية	العلامة المائية
+entity-attribute-value-model	نموذج-الكيان-والسمة-والقيمة	نموذج الكيان والسمة والقيمة
+adjacency-list	قائمة-التجاور	قائمة التجاور
+closure-table	جدول-الإغلاق	جدول الإغلاق
+nested-set-model	نموذج-المجموعات-المتداخلة	نموذج المجموعات المتداخلة
+materialized-path	المسار-المجسّد	المسار المجسّد
+single-table-design	تصميم-الجدول-الواحد	تصميم الجدول الواحد
+expand-and-contract	التوسيع-والتقليص	التوسيع والتقليص
+versioned-database-migrations	ترحيلات-قاعدة-البيانات-ذات-الإصدارات	ترحيلات قاعدة البيانات ذات الإصدارات
+connection-pool	مجمّع-الاتصالات	مجمّع الاتصالات
+ubiquitous-language	اللغة-المشتركة	اللغة المشتركة
+bounded-context	السياق-المحدود	السياق المحدود
+context-map	خريطة-السياقات	خريطة السياقات
+entity	الكيان	الكيان
+aggregate	التجميعة	التجميعة
+domain-service	خدمة-النطاق	خدمة النطاق
+application-service	خدمة-التطبيق	خدمة التطبيق
+domain-event	حدث-النطاق	حدث النطاق
+factory	المصنع	المصنع
+module-domain-driven-design	الوحدة-النمطية-ddd	الوحدة النمطية (DDD)
+shared-kernel	النواة-المشتركة	النواة المشتركة
+customer-supplier	العميل-والمورّد	العميل والمورّد
+conformist	الممتثل	الممتثل
+open-host-service	خدمة-المضيف-المفتوح	خدمة المضيف المفتوح
+published-language	اللغة-المنشورة	اللغة المنشورة
+separate-ways	الطرق-المنفصلة	الطرق المنفصلة
+partnership	الشراكة	الشراكة
+core-domain	النطاق-الأساسي	النطاق الأساسي
+generic-subdomain	النطاق-الفرعي-العام	النطاق الفرعي العام
+supporting-subdomain	النطاق-الفرعي-الداعم	النطاق الفرعي الداعم
+intention-revealing-interface	الواجهة-الكاشفة-عن-النية	الواجهة الكاشفة عن النية
+event-storming	عصف-الأحداث	عصف الأحداث
+defense-in-depth	الدفاع-المتعمق	الدفاع المتعمق
+principle-of-least-privilege	مبدأ-أقل-الامتيازات	مبدأ أقل الامتيازات
+fail-safe-defaults	الإعدادات-الافتراضية-الآمنة-عند-الفشل	الإعدادات الافتراضية الآمنة عند الفشل
+complete-mediation	الوساطة-الكاملة	الوساطة الكاملة
+economy-of-mechanism	اقتصاد-الآلية	اقتصاد الآلية
+open-design	التصميم-المفتوح	التصميم المفتوح
+separation-of-privilege	فصل-الامتيازات	فصل الامتيازات
+least-common-mechanism	أقل-آلية-مشتركة	أقل آلية مشتركة
+psychological-acceptability	القبول-النفسي	القبول النفسي
+zero-trust-architecture	معمارية-انعدام-الثقة	معمارية انعدام الثقة
+secure-by-default	آمن-افتراضيًا	آمن افتراضيًا
+single-sign-on	تسجيل-الدخول-الموحد	تسجيل الدخول الموحد
+delegated-authorization	التفويض-المفوَّض	التفويض المفوَّض
+role-based-access-control	التحكم-في-الوصول-القائم-على-الأدوار	التحكم في الوصول القائم على الأدوار
+attribute-based-access-control	التحكم-في-الوصول-القائم-على-السمات	التحكم في الوصول القائم على السمات
+relationship-based-access-control	التحكم-في-الوصول-القائم-على-العلاقات	التحكم في الوصول القائم على العلاقات
+policy-enforcement-point	نقطة-إنفاذ-السياسات	نقطة إنفاذ السياسات
+capability-based-security	الأمان-القائم-على-القدرات	الأمان القائم على القدرات
+api-key	مفتاح-واجهة-برمجة-التطبيقات	مفتاح واجهة برمجة التطبيقات
+multi-factor-authentication	المصادقة-متعددة-العوامل	المصادقة متعددة العوامل
+salted-password-hashing	تجزئة-كلمات-المرور-المملّحة	تجزئة كلمات المرور المملّحة
+mutual-tls	tls-المتبادل	TLS المتبادل
+secrets-management	إدارة-الأسرار	إدارة الأسرار
+envelope-encryption	تشفير-المظروف	تشفير المظروف
+tokenization-data-security	الترميز-بالرموز	الترميز بالرموز
+input-validation	التحقق-من-المدخلات	التحقق من المدخلات
+output-encoding	ترميز-المخرجات	ترميز المخرجات
+parameterized-query	الاستعلام-ذو-المعاملات	الاستعلام ذو المعاملات
+sandbox	صندوق-الرمل	صندوق الرمل
+privilege-separation	فصل-الامتيازات-بين-العمليات	فصل الامتيازات بين العمليات
+threat-modeling	نمذجة-التهديدات	نمذجة التهديدات
+audit-trail	مسار-التدقيق	مسار التدقيق
+arrange-act-assert	الترتيب-والتنفيذ-والتأكيد	الترتيب والتنفيذ والتأكيد
+given-when-then	بافتراض-ثم-عندما-ثم	بافتراض ثم عندما ثم
+four-phase-test	الاختبار-رباعي-المراحل	الاختبار رباعي المراحل
+test-double	بديل-الاختبار	بديل الاختبار
+mock-object	الكائن-الوهمي	الكائن الوهمي
+test-stub	بديل-الاختبار-الثابت	بديل الاختبار الثابت
+fake-object	الكائن-المزيّف	الكائن المزيّف
+test-spy	جاسوس-الاختبار	جاسوس الاختبار
+dummy-object	الكائن-الصوري	الكائن الصوري
+fresh-fixture	التجهيزة-الجديدة	التجهيزة الجديدة
+shared-fixture	التجهيزة-المشتركة	التجهيزة المشتركة
+object-mother	الكائن-الأم	الكائن الأم
+test-data-builder	باني-بيانات-الاختبار	باني بيانات الاختبار
+custom-assertion	التأكيد-المخصص	التأكيد المخصص
+parameterized-test	الاختبار-ذو-المعاملات	الاختبار ذو المعاملات
+page-object	كائن-الصفحة	كائن الصفحة
+screenplay-pattern	نمط-السيناريو	نمط السيناريو
+humble-object	الكائن-المتواضع	الكائن المتواضع
+seam	نقطة-الفصل	نقطة الفصل
+sprout-method	طريقة-البرعم	طريقة البرعم
+wrap-method	طريقة-الالتفاف	طريقة الالتفاف
+characterization-test	اختبار-التوصيف	اختبار التوصيف
+approval-testing	اختبار-الموافقة	اختبار الموافقة
+property-based-testing	الاختبار-القائم-على-الخصائص	الاختبار القائم على الخصائص
+mutation-testing	اختبار-الطفرات	اختبار الطفرات
+fuzz-testing	اختبار-التشويش	اختبار التشويش
+test-pyramid	هرم-الاختبار	هرم الاختبار
+test-driven-development	التطوير-الموجه-بالاختبار	التطوير الموجه بالاختبار
+behavior-driven-development	التطوير-الموجه-بالسلوك	التطوير الموجه بالسلوك
+hermetic-test	الاختبار-المحكم-الإغلاق	الاختبار المحكم الإغلاق
+service-virtualization	محاكاة-الخدمات	محاكاة الخدمات
+smoke-test	اختبار-الدخان	اختبار الدخان
+chaos-engineering	هندسة-الفوضى	هندسة الفوضى
+model-view-controller	النموذج-والعرض-والمتحكم	النموذج والعرض والمتحكم
+model-view-presenter	النموذج-والعرض-والمقدِّم	النموذج والعرض والمقدِّم
+model-view-viewmodel	النموذج-والعرض-ونموذج-العرض	النموذج والعرض ونموذج العرض
+model-view-update	النموذج-والعرض-والتحديث	النموذج والعرض والتحديث
+presentation-model	نموذج-العرض-التقديمي	نموذج العرض التقديمي
+passive-view	العرض-السلبي	العرض السلبي
+flux	فلَكس	فلَكس
+container-presentational-components	مكوّنات-الحاوية-والعرض	مكوّنات الحاوية والعرض
+higher-order-component	المكوّن-عالي-الرتبة	المكوّن عالي الرتبة
+render-props	خصائص-العرض	خصائص العرض
+compound-components	المكوّنات-المركّبة	المكوّنات المركّبة
+provider	المزوّد	المزوّد
+micro-frontends	الواجهات-الأمامية-المصغرة	الواجهات الأمامية المصغرة
+islands-architecture	معمارية-الجزر	معمارية الجزر
+server-side-rendering	العرض-من-جانب-الخادم	العرض من جانب الخادم
+static-site-generation	توليد-المواقع-الثابتة	توليد المواقع الثابتة
+progressive-enhancement	التحسين-التدريجي	التحسين التدريجي
+optimistic-ui	واجهة-المستخدم-المتفائلة	واجهة المستخدم المتفائلة
+skeleton-screen	شاشة-الهيكل-العظمي	شاشة الهيكل العظمي
+virtualized-list	القائمة-الافتراضية	القائمة الافتراضية
+debounce-and-throttle	التأخير-والخنق	التأخير والخنق
+app-shell	غلاف-التطبيق	غلاف التطبيق
+atomic-design	التصميم-الذري	التصميم الذري
+signals	الإشارات	الإشارات
+resource-oriented-design	التصميم-الموجه-بالموارد	التصميم الموجه بالموارد
+hateoas	hateoas	HATEOAS
+pagination	ترقيم-الصفحات	ترقيم الصفحات
+api-versioning	إصدارات-واجهة-برمجة-التطبيقات	إصدارات واجهة برمجة التطبيقات
+long-running-operation	العملية-طويلة-الأمد	العملية طويلة الأمد
+webhook	خطاف-الويب	خطاف الويب
+batch-request	الطلب-المجمّع	الطلب المجمّع
+partial-response	الاستجابة-الجزئية	الاستجابة الجزئية
+conditional-request	الطلب-الشرطي	الطلب الشرطي
+problem-details	تفاصيل-المشكلة	تفاصيل المشكلة
+content-negotiation	التفاوض-على-المحتوى	التفاوض على المحتوى
+api-deprecation	إيقاف-واجهة-برمجة-التطبيقات	إيقاف واجهة برمجة التطبيقات
+schema-federation	اتحاد-المخططات	اتحاد المخططات
+api-first-design	التصميم-بأولوية-واجهة-برمجة-التطبيقات	التصميم بأولوية واجهة برمجة التطبيقات
+continuous-integration	التكامل-المستمر	التكامل المستمر
+continuous-delivery	التسليم-المستمر	التسليم المستمر
+continuous-deployment	النشر-المستمر	النشر المستمر
+deployment-pipeline	خط-أنابيب-النشر	خط أنابيب النشر
+trunk-based-development	التطوير-القائم-على-الجذع	التطوير القائم على الجذع
+feature-toggle	مفتاح-الميزة	مفتاح الميزة
+blue-green-deployment	النشر-الأزرق-والأخضر	النشر الأزرق والأخضر
+canary-release	إصدار-الكناري	إصدار الكناري
+dark-launch	الإطلاق-المظلم	الإطلاق المظلم
+traffic-mirroring	عكس-حركة-المرور	عكس حركة المرور
+rolling-deployment	النشر-المتدحرج	النشر المتدحرج
+a-b-testing	اختبار-a-b	اختبار A/B
+infrastructure-as-code	البنية-التحتية-كشيفرة	البنية التحتية كشيفرة
+immutable-infrastructure	البنية-التحتية-غير-القابلة-للتغيير	البنية التحتية غير القابلة للتغيير
+phoenix-server	خادم-العنقاء	خادم العنقاء
+gitops	gitops	GitOps
+policy-as-code	السياسة-كشيفرة	السياسة كشيفرة
+build-once-deploy-many	ابنِ-مرة-انشر-مرات	ابنِ مرة، انشر مرات
+semantic-versioning	الإصدار-الدلالي	الإصدار الدلالي
+monorepo	المستودع-الأحادي	المستودع الأحادي
+distributed-tracing	التتبع-الموزع	التتبع الموزع
+log-aggregation	تجميع-السجلات	تجميع السجلات
+structured-logging	التسجيل-المهيكل	التسجيل المهيكل
+application-metrics	مقاييس-التطبيق	مقاييس التطبيق
+exception-tracking	تتبع-الاستثناءات	تتبع الاستثناءات
+synthetic-monitoring	المراقبة-الاصطناعية	المراقبة الاصطناعية
+service-level-objective	هدف-مستوى-الخدمة	هدف مستوى الخدمة
+error-budget	ميزانية-الأخطاء	ميزانية الأخطاء
+golden-signals	الإشارات-الذهبية	الإشارات الذهبية
+runbook	دليل-التشغيل	دليل التشغيل
+blameless-postmortem	المراجعة-اللاحقة-دون-لوم	المراجعة اللاحقة دون لوم
+incident-command	قيادة-الحوادث	قيادة الحوادث
+game-day	يوم-المحاكاة	يوم المحاكاة
+docs-as-code	التوثيق-كشيفرة	التوثيق كشيفرة
+conways-law	قانون-كونواي	قانون كونواي
+inverse-conway-maneuver	مناورة-كونواي-العكسية	مناورة كونواي العكسية
+stream-aligned-team	الفريق-المتوافق-مع-التدفق	الفريق المتوافق مع التدفق
+platform-team	فريق-المنصة	فريق المنصة
+enabling-team	الفريق-التمكيني	الفريق التمكيني
+complicated-subsystem-team	فريق-النظام-الفرعي-المعقد	فريق النظام الفرعي المعقد
+two-pizza-team	فريق-البيتزتين	فريق البيتزتين
+feature-team	فريق-الميزة	فريق الميزة
+cross-functional-team	الفريق-متعدد-الوظائف	الفريق متعدد الوظائف
+pair-programming	البرمجة-الثنائية	البرمجة الثنائية
+mob-programming	البرمجة-الجماعية	البرمجة الجماعية
+code-review	مراجعة-الشيفرة	مراجعة الشيفرة
+collective-code-ownership	الملكية-الجماعية-للشيفرة	الملكية الجماعية للشيفرة
+architect-also-implements	المعماري-يُنفّذ-أيضًا	المعماري يُنفّذ أيضًا
+architecture-decision-record	سجل-القرارات-المعمارية	سجل القرارات المعمارية
+request-for-comments-process	عملية-طلب-التعليقات	عملية طلب التعليقات
+architecture-fitness-function	دالة-اللياقة-المعمارية	دالة اللياقة المعمارية
+walking-skeleton	الهيكل-العظمي-الماشي	الهيكل العظمي الماشي
+tracer-bullet	الرصاصة-الكاشفة	الرصاصة الكاشفة
+spike	الاستكشاف-السريع	الاستكشاف السريع
+minimum-viable-product	المنتج-الأدنى-القابل-للتطبيق	المنتج الأدنى القابل للتطبيق
+timeboxing	تحديد-الوقت	تحديد الوقت
+work-in-progress-limit	حد-العمل-الجاري	حد العمل الجاري
+definition-of-done	تعريف-الإنجاز	تعريف الإنجاز
+user-story	قصة-المستخدم	قصة المستخدم
+retrospective	الاجتماع-الاسترجاعي	الاجتماع الاسترجاعي
+daily-stand-up	الاجتماع-اليومي-القصير	الاجتماع اليومي القصير
+sustainable-pace	الوتيرة-المستدامة	الوتيرة المستدامة
+inner-source	المصدر-الداخلي	المصدر الداخلي
+golden-path	المسار-الذهبي	المسار الذهبي
+community-of-practice	مجتمع-الممارسة	مجتمع الممارسة
+dogfooding	تجربة-المنتج-ذاتيًا	تجربة المنتج ذاتيًا
+developer-experience-survey	استبيان-تجربة-المطورين	استبيان تجربة المطورين
+augmented-llm	نموذج-اللغة-الكبير-المعزَّز	نموذج اللغة الكبير المعزَّز
+prompt-chaining	تسلسل-المطالبات	تسلسل المطالبات
+llm-routing	توجيه-نماذج-اللغة-الكبيرة	توجيه نماذج اللغة الكبيرة
+sectioning-and-voting	التقسيم-والتصويت	التقسيم والتصويت
+orchestrator-workers	المنسّق-والعمّال	المنسّق والعمّال
+evaluator-optimizer	المقيِّم-والمحسِّن	المقيِّم والمحسِّن
+autonomous-agent	الوكيل-المستقل	الوكيل المستقل
+react	react	ReAct
+tool-use	استخدام-الأدوات	استخدام الأدوات
+retrieval-augmented-generation	التوليد-المعزَّز-بالاسترجاع	التوليد المعزَّز بالاسترجاع
+agentic-retrieval	الاسترجاع-الوكيلي	الاسترجاع الوكيلي
+reflection-agent	التأمل-الوكيل	التأمل (الوكيل)
+human-in-the-loop	الإنسان-في-الحلقة	الإنسان في الحلقة
+guardrails	الحواجز-الواقية	الحواجز الواقية
+llm-as-a-judge	نموذج-اللغة-الكبير-حَكَمًا	نموذج اللغة الكبير حَكَمًا
+few-shot-prompting	المطالبة-بأمثلة-قليلة	المطالبة بأمثلة قليلة
+chain-of-thought-prompting	المطالبة-بسلسلة-التفكير	المطالبة بسلسلة التفكير
+structured-output	المخرجات-المهيكلة	المخرجات المهيكلة
+semantic-caching	التخزين-المؤقت-الدلالي	التخزين المؤقت الدلالي
+agent-memory	ذاكرة-الوكيل	ذاكرة الوكيل
+context-window-management	إدارة-نافذة-السياق	إدارة نافذة السياق
+embeddings	التضمينات	التضمينات
+feature-store	مخزن-الميزات	مخزن الميزات
+hashed-feature	الميزة-المجزّأة	الميزة المجزّأة
+feature-cross	تقاطع-الميزات	تقاطع الميزات
+transform-ml	التحويل-ml	التحويل (ML)
+checkpoints	نقاط-الحفظ	نقاط الحفظ
+transfer-learning	التعلم-بالنقل	التعلم بالنقل
+ensembles	المجموعات-التجميعية	المجموعات التجميعية
+cascade	التتالي	التتالي
+rebalancing	إعادة-الموازنة	إعادة الموازنة
+reframing	إعادة-الصياغة	إعادة الصياغة
+two-phase-predictions	التنبؤات-على-مرحلتين	التنبؤات على مرحلتين
+stateless-serving-function	دالة-الخدمة-عديمة-الحالة	دالة الخدمة عديمة الحالة
+batch-serving	الخدمة-على-دفعات	الخدمة على دفعات
+continued-model-evaluation	التقييم-المستمر-للنموذج	التقييم المستمر للنموذج
+model-versioning	إصدارات-النماذج	إصدارات النماذج
+ml-pipeline	خط-أنابيب-تعلم-الآلة	خط أنابيب تعلم الآلة
+big-ball-of-mud	كرة-الطين-الكبيرة	كرة الطين الكبيرة
+god-object	كائن-الإله	كائن الإله
+spaghetti-code	شيفرة-السباغيتي	شيفرة السباغيتي
+lava-flow	تدفق-الحمم	تدفق الحمم
+golden-hammer	المطرقة-الذهبية	المطرقة الذهبية
+boat-anchor	مرساة-القارب	مرساة القارب
+poltergeist	الروح-الشريرة	الروح الشريرة
+functional-decomposition-anti-pattern	التفكيك-الوظيفي	التفكيك الوظيفي
+stovepipe-system	نظام-المدخنة	نظام المدخنة
+vendor-lock-in	الارتهان-للمورّد	الارتهان للمورّد
+analysis-paralysis	شلل-التحليل	شلل التحليل
+design-by-committee	التصميم-باللجنة	التصميم باللجنة
+mushroom-management	إدارة-الفطر	إدارة الفطر
+death-march	مسيرة-الموت	مسيرة الموت
+cargo-cult-programming	برمجة-عبادة-الشحنات	برمجة عبادة الشحنات
+copy-and-paste-programming	برمجة-النسخ-واللصق	برمجة النسخ واللصق
+reinventing-the-wheel	إعادة-اختراع-العجلة	إعادة اختراع العجلة
+not-invented-here	لم-يُخترع-هنا	لم يُخترع هنا
+hard-coding	الترميز-الثابت	الترميز الثابت
+inner-platform-effect	تأثير-المنصة-الداخلية	تأثير المنصة الداخلية
+anemic-domain-model	نموذج-النطاق-الهزيل	نموذج النطاق الهزيل
+sequential-coupling	الاقتران-التسلسلي	الاقتران التسلسلي
+yo-yo-problem	مشكلة-اليويو	مشكلة اليويو
+circular-dependency	التبعية-الدائرية	التبعية الدائرية
+distributed-monolith	الكتلة-الأحادية-الموزعة	الكتلة الأحادية الموزعة
+nanoservices	الخدمات-النانوية	الخدمات النانوية
+big-bang-rewrite	إعادة-الكتابة-الشاملة	إعادة الكتابة الشاملة
+long-lived-feature-branch	فرع-الميزة-طويل-العمر	فرع الميزة طويل العمر
+big-design-up-front	التصميم-الشامل-المسبق	التصميم الشامل المسبق
+premature-optimization	التحسين-المبكر	التحسين المبكر
+gold-plating	الطلاء-بالذهب	الطلاء بالذهب
+second-system-effect	تأثير-النظام-الثاني	تأثير النظام الثاني
+bikeshedding	جدال-سقيفة-الدراجات	جدال سقيفة الدراجات
+adding-people-to-a-late-project	إضافة-أشخاص-إلى-مشروع-متأخر	إضافة أشخاص إلى مشروع متأخر
+hero-developer	المطوّر-البطل	المطوّر البطل
+snowflake-server	خادم-ندفة-الثلج	خادم ندفة الثلج
+leaky-abstraction	التجريد-المتسرب	التجريد المتسرب
+dependency-hell	جحيم-التبعيات	جحيم التبعيات
+callback-hell	جحيم-الاستدعاءات-الراجعة	جحيم الاستدعاءات الراجعة
+busy-waiting	الانتظار-المشغول	الانتظار المشغول
+error-hiding	إخفاء-الأخطاء	إخفاء الأخطاء
+exceptions-as-control-flow	الاستثناءات-كتحكم-في-التدفق	الاستثناءات كتحكم في التدفق
+stringly-typed	الأنواع-النصية	الأنواع النصية
+magic-pushbutton	الزر-السحري	الزر السحري
+n-1-query-problem	مشكلة-استعلامات-n+1	مشكلة استعلامات N+1
+busy-database	قاعدة-البيانات-المشغولة	قاعدة البيانات المشغولة
+busy-front-end	الواجهة-الأمامية-المشغولة	الواجهة الأمامية المشغولة
+chatty-i-o	الإدخال-والإخراج-الثرثار	الإدخال والإخراج الثرثار
+extraneous-fetching	الجلب-الزائد	الجلب الزائد
+improper-instantiation	الإنشاء-غير-السليم	الإنشاء غير السليم
+monolithic-persistence	الاستمرارية-الأحادية	الاستمرارية الأحادية
+no-caching	غياب-التخزين-المؤقت	غياب التخزين المؤقت
+noisy-neighbor	الجار-المزعج	الجار المزعج
+retry-storm	عاصفة-إعادة-المحاولة	عاصفة إعادة المحاولة
+synchronous-i-o	الإدخال-والإخراج-المتزامن	الإدخال والإخراج المتزامن
+ice-cream-cone	مخروط-الآيس-كريم	مخروط الآيس كريم
+flaky-test	الاختبار-المتقلب	الاختبار المتقلب
+fragile-test	الاختبار-الهش	الاختبار الهش
+shared-mutable-state	الحالة-المشتركة-القابلة-للتغيير	الحالة المشتركة القابلة للتغيير
+mysterious-name	الاسم-الغامض	الاسم الغامض
+duplicated-code	الشيفرة-المكررة	الشيفرة المكررة
+long-function	الدالة-الطويلة	الدالة الطويلة
+long-parameter-list	قائمة-المعاملات-الطويلة	قائمة المعاملات الطويلة
+global-data	البيانات-العامة	البيانات العامة
+mutable-data	البيانات-القابلة-للتغيير	البيانات القابلة للتغيير
+divergent-change	التغيير-المتشعب	التغيير المتشعب
+shotgun-surgery	جراحة-البندقية	جراحة البندقية
+feature-envy	حسد-الميزات	حسد الميزات
+data-clumps	كتل-البيانات	كتل البيانات
+primitive-obsession	هوس-الأنواع-البدائية	هوس الأنواع البدائية
+repeated-switches	التبديلات-المتكررة	التبديلات المتكررة
+loops-code-smell	الحلقات	الحلقات
+lazy-element	العنصر-الكسول	العنصر الكسول
+speculative-generality	العمومية-التخمينية	العمومية التخمينية
+temporary-field	الحقل-المؤقت	الحقل المؤقت
+message-chains	سلاسل-الرسائل	سلاسل الرسائل
+middle-man	الرجل-الوسيط	الرجل الوسيط
+insider-trading	التداول-من-الداخل	التداول من الداخل
+large-class	الصنف-الكبير	الصنف الكبير
+alternative-classes-with-different-interfaces	أصناف-بديلة-بواجهات-مختلفة	أصناف بديلة بواجهات مختلفة
+data-class	صنف-البيانات	صنف البيانات
+refused-bequest	الإرث-المرفوض	الإرث المرفوض
+comments-code-smell	التعليقات	التعليقات
+dead-code	الشيفرة-الميتة	الشيفرة الميتة
+magic-number	الرقم-السحري	الرقم السحري
+flag-argument	وسيطة-العلم	وسيطة العلم
+arrow-code	شيفرة-السهم	شيفرة السهم
+parallel-inheritance-hierarchies	هرميات-الوراثة-المتوازية	هرميات الوراثة المتوازية
+combinatorial-explosion	الانفجار-التوافقي	الانفجار التوافقي
+conditional-complexity	التعقيد-الشرطي	التعقيد الشرطي
+extract-function	استخراج-دالة	استخراج دالة
+inline-function	تضمين-دالة	تضمين دالة
+extract-variable	استخراج-متغير	استخراج متغير
+inline-variable	تضمين-متغير	تضمين متغير
+change-function-declaration	تغيير-تصريح-الدالة	تغيير تصريح الدالة
+encapsulate-variable	تغليف-المتغير	تغليف المتغير
+rename-variable	إعادة-تسمية-المتغير	إعادة تسمية المتغير
+introduce-parameter-object	إدخال-كائن-معاملات	إدخال كائن معاملات
+combine-functions-into-class	دمج-الدوال-في-صنف	دمج الدوال في صنف
+combine-functions-into-transform	دمج-الدوال-في-تحويل	دمج الدوال في تحويل
+split-phase	تقسيم-المرحلة	تقسيم المرحلة
+encapsulate-record	تغليف-السجل	تغليف السجل
+encapsulate-collection	تغليف-المجموعة	تغليف المجموعة
+replace-primitive-with-object	استبدال-النوع-البدائي-بكائن	استبدال النوع البدائي بكائن
+replace-temp-with-query	استبدال-المتغير-المؤقت-باستعلام	استبدال المتغير المؤقت باستعلام
+extract-class	استخراج-صنف	استخراج صنف
+inline-class	تضمين-صنف	تضمين صنف
+hide-delegate	إخفاء-المفوَّض	إخفاء المفوَّض
+remove-middle-man	إزالة-الرجل-الوسيط	إزالة الرجل الوسيط
+substitute-algorithm	استبدال-الخوارزمية	استبدال الخوارزمية
+move-function	نقل-دالة	نقل دالة
+move-field	نقل-حقل	نقل حقل
+move-statements-into-function	نقل-التعليمات-إلى-الدالة	نقل التعليمات إلى الدالة
+move-statements-to-callers	نقل-التعليمات-إلى-المستدعين	نقل التعليمات إلى المستدعين
+replace-inline-code-with-function-call	استبدال-الشيفرة-المضمّنة-باستدعاء-دالة	استبدال الشيفرة المضمّنة باستدعاء دالة
+slide-statements	إزاحة-التعليمات	إزاحة التعليمات
+split-loop	تقسيم-الحلقة	تقسيم الحلقة
+replace-loop-with-pipeline	استبدال-الحلقة-بخط-أنابيب	استبدال الحلقة بخط أنابيب
+remove-dead-code	إزالة-الشيفرة-الميتة	إزالة الشيفرة الميتة
+split-variable	تقسيم-المتغير	تقسيم المتغير
+rename-field	إعادة-تسمية-الحقل	إعادة تسمية الحقل
+replace-derived-variable-with-query	استبدال-المتغير-المشتق-باستعلام	استبدال المتغير المشتق باستعلام
+change-reference-to-value	تحويل-المرجع-إلى-قيمة	تحويل المرجع إلى قيمة
+change-value-to-reference	تحويل-القيمة-إلى-مرجع	تحويل القيمة إلى مرجع
+decompose-conditional	تفكيك-الشرط	تفكيك الشرط
+consolidate-conditional-expression	توحيد-التعبير-الشرطي	توحيد التعبير الشرطي
+replace-nested-conditional-with-guard-clauses	استبدال-الشرط-المتداخل-بعبارات-الحراسة	استبدال الشرط المتداخل بعبارات الحراسة
+replace-conditional-with-polymorphism	استبدال-الشرط-بتعدد-الأشكال	استبدال الشرط بتعدد الأشكال
+introduce-special-case	إدخال-حالة-خاصة	إدخال حالة خاصة
+introduce-assertion	إدخال-تأكيد	إدخال تأكيد
+separate-query-from-modifier	فصل-الاستعلام-عن-المعدِّل	فصل الاستعلام عن المعدِّل
+parameterize-function	إضافة-معاملات-إلى-الدالة	إضافة معاملات إلى الدالة
+remove-flag-argument	إزالة-وسيطة-العلم	إزالة وسيطة العلم
+preserve-whole-object	الحفاظ-على-الكائن-الكامل	الحفاظ على الكائن الكامل
+replace-parameter-with-query	استبدال-المعامل-باستعلام	استبدال المعامل باستعلام
+replace-query-with-parameter	استبدال-الاستعلام-بمعامل	استبدال الاستعلام بمعامل
+remove-setting-method	إزالة-طريقة-التعيين	إزالة طريقة التعيين
+replace-constructor-with-factory-function	استبدال-المُنشئ-بدالة-مصنع	استبدال المُنشئ بدالة مصنع
+replace-function-with-command	استبدال-الدالة-بأمر	استبدال الدالة بأمر
+replace-command-with-function	استبدال-الأمر-بدالة	استبدال الأمر بدالة
+pull-up-method	رفع-الطريقة	رفع الطريقة
+pull-up-field	رفع-الحقل	رفع الحقل
+pull-up-constructor-body	رفع-جسم-المُنشئ	رفع جسم المُنشئ
+push-down-method	إنزال-الطريقة	إنزال الطريقة
+push-down-field	إنزال-الحقل	إنزال الحقل
+replace-type-code-with-subclasses	استبدال-رمز-النوع-بأصناف-فرعية	استبدال رمز النوع بأصناف فرعية
+remove-subclass	إزالة-الصنف-الفرعي	إزالة الصنف الفرعي
+extract-superclass	استخراج-صنف-أعلى	استخراج صنف أعلى
+collapse-hierarchy	طي-الهرمية	طي الهرمية
+replace-subclass-with-delegate	استبدال-الصنف-الفرعي-بمفوَّض	استبدال الصنف الفرعي بمفوَّض
+replace-superclass-with-delegate	استبدال-الصنف-الأعلى-بمفوَّض	استبدال الصنف الأعلى بمفوَّض
+replace-magic-literal	استبدال-القيمة-الحرفية-السحرية	استبدال القيمة الحرفية السحرية
+replace-error-code-with-exception	استبدال-رمز-الخطأ-باستثناء	استبدال رمز الخطأ باستثناء
+introduce-null-object	إدخال-كائن-فارغ	إدخال كائن فارغ
+replace-conditional-logic-with-strategy	استبدال-المنطق-الشرطي-باستراتيجية	استبدال المنطق الشرطي باستراتيجية
+move-accumulation-to-collecting-parameter	نقل-التراكم-إلى-معامل-تجميع	نقل التراكم إلى معامل تجميع

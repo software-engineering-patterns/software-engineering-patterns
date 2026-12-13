@@ -253,8 +253,86 @@ const hi = {
   }
 };
 
+const ar = {
+  skipToContent: 'انتقل إلى المحتوى الرئيسي',
+  brand: 'أنماط هندسة البرمجيات',
+  brandAria: 'الصفحة الرئيسية لأنماط هندسة البرمجيات',
+  nav: { home: 'الرئيسية', patterns: 'الأنماط', categories: 'الفئات', kinds: 'أنواع المدخلات', github: 'GitHub', ariaLabel: 'رئيسي' },
+  home: {
+    eyebrow: '{count} مدخلًا في {categories} فئة',
+    headline: 'أنماط هندسة البرمجيات',
+    intro: 'أنماط ومبادئ وأنماط مضادة وروائح شيفرة وعمليات إعادة هيكلة، كلٌّ منها في صفحة، مع أمثلة بلغة TypeScript، وإرشادات حول متى تستخدم كلًّا منها ومتى لا تستخدمه، ومراجع.',
+    browse: 'تصفّح كل الأنماط',
+    categories: 'الفئات',
+    kinds: 'أنواع المدخلات',
+    about: 'عن هذا الموقع',
+    translations: 'الترجمات: '
+  },
+  kinds: {
+    pattern: { one: 'نمط', many: 'أنماط', text: 'حلول مسمّاة لمشكلات تتكرر في سياق معيّن.' },
+    principle: { one: 'مبدأ', many: 'مبادئ', text: 'إرشادات عامة تنطبق على تصميمات كثيرة.' },
+    'anti-pattern': { one: 'نمط مضاد', many: 'أنماط مضادة', text: 'إجابات مغرية عن مشكلة تأتي بنتائج عكسية.' },
+    'code-smell': { one: 'رائحة شيفرة', many: 'روائح الشيفرة', text: 'أعراض سطحية تشير إلى مشكلة تصميم أعمق.' },
+    refactoring: { one: 'إعادة هيكلة', many: 'عمليات إعادة الهيكلة', text: 'تحسينات صغيرة تحافظ على سلوك الشيفرة الموجودة.' }
+  },
+  list: {
+    title: 'كل الأنماط',
+    intro: 'كل مدخل في الفهرس، مجمّعًا حسب الفئة. اكتب للتصفية بالاسم أو الاسم البديل أو الملخص.',
+    filterPlaceholder: 'صفِّ المدخلات…',
+    filterAriaLabel: 'تصفية المدخلات',
+    allKinds: 'كل الأنواع',
+    noMatches: 'لا توجد مدخلات تطابق التصفية.',
+    entries: 'مدخلات'
+  },
+  kindPage: { count: '{count} مدخلًا.' },
+  search: {
+    ariaLabel: 'نتائج البحث',
+    heading: 'البحث: {query}',
+    failed: 'تعذّر تحميل فهرس البحث.',
+    searching: 'جارٍ البحث…',
+    none: 'لا توجد نتائج لـ«{query}».',
+    back: 'العودة إلى الرئيسية',
+    one: 'نتيجة واحدة',
+    many: '{count} نتيجة'
+  },
+  entry: { category: 'الفئة', kind: 'النوع', alsoKnownAs: 'أسماء أخرى', editOnGitHub: 'حرّر هذه الصفحة على GitHub' },
+  sidebar: { ariaLabel: 'الفئة', filterPlaceholder: 'صفِّ هذه الفئة…', filterAriaLabel: 'تصفية مدخلات هذه الفئة' },
+  pager: { ariaLabel: 'التنقل بين المدخلات' },
+  breadcrumb: { ariaLabel: 'مسار التنقل' },
+  pickerBar: {
+    link: 'روابط',
+    search: 'بحث',
+    searchInput: 'ابحث في هذا الموقع',
+    searchSubmit: 'ابحث',
+    theme: 'السمة',
+    locale: 'اللغة',
+    textSize: 'حجم النص',
+    share: 'مشاركة',
+    copyLink: 'نسخ الرابط',
+    copied: 'تم النسخ'
+  },
+  pickerLinks: {
+    home: 'الرئيسية',
+    source: 'الشيفرة المصدرية على GitHub',
+    issues: 'الإبلاغ عن مشكلة',
+    llms: 'فهرس لوكلاء الذكاء الاصطناعي (llms.txt)',
+    designPatterns: 'أنماط التصميم (ويكيبيديا)',
+    architecturalPatterns: 'الأنماط المعمارية (ويكيبيديا)',
+    antiPatterns: 'الأنماط المضادة (ويكيبيديا)'
+  },
+  footer: {
+    byline: 'يشرف عليه {author}.',
+    authorLabel: 'Joel Parker Henderson',
+    about: 'موسوعة لأنماط هندسة البرمجيات، منشورة ضمن منظمة {org}.',
+    orgLinkLabel: 'software-engineering-patterns',
+    sourceLabel: 'الشيفرة المصدرية',
+    patternsLabel: 'كل الأنماط',
+    llmsLabel: 'llms.txt'
+  }
+};
+
 /** @type {Record<string, object>} */
-const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh, 'hi-in': hi, 'hi-001': hi };
+const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh, 'hi-in': hi, 'hi-001': hi, 'ar-eg': ar, 'ar-001': ar };
 
 /** @param {any} base @param {any} override */
 function deepMerge(base, override) {

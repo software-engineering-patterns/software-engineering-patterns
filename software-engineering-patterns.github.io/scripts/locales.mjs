@@ -9,7 +9,9 @@ export const LOCALE_LABELS = {
   'zh-cn': '中文（中国）',
   'zh-001': '中文（全球）',
   'hi-in': 'हिन्दी (भारत)',
-  'hi-001': 'हिन्दी (विश्व)'
+  'hi-001': 'हिन्दी (विश्व)',
+  'ar-eg': 'العربية (مصر)',
+  'ar-001': 'العربية (العالم)'
 };
 
 /** Each locale's name for its own language, for the "Translations" line. @type {Record<string, string>} */
@@ -18,7 +20,9 @@ export const LOCALE_ENDONYMS = {
   'zh-cn': '中文',
   'zh-001': '中文',
   'hi-in': 'हिन्दी',
-  'hi-001': 'हिन्दी'
+  'hi-001': 'हिन्दी',
+  'ar-eg': 'العربية',
+  'ar-001': 'العربية'
 };
 
 /** The HTML lang attribute for each locale. @type {Record<string, string>} */
@@ -27,8 +31,13 @@ export const LOCALE_LANG = {
   'zh-cn': 'zh-CN',
   'zh-001': 'zh',
   'hi-in': 'hi-IN',
-  'hi-001': 'hi'
+  'hi-001': 'hi',
+  'ar-eg': 'ar-EG',
+  'ar-001': 'ar'
 };
+
+/** Right-to-left locales, which get <html dir="rtl">. */
+export const RTL_LOCALES = ['ar-eg', 'ar-001'];
 
 /** @param {string} code */
 export function localeLabel(code) {

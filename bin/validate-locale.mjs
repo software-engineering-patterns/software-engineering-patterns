@@ -29,7 +29,7 @@ const REQUIRED = {
 const EM_DASH = String.fromCharCode(0x2014);
 // The script each language is written in, and how much of it a translated
 // paragraph needs: Han is counted per character, other scripts per word.
-const SCRIPTS = { zh: { re: /\p{Script=Han}/gu, per: 'char' }, hi: { re: /[\p{Script=Devanagari}]+/gu, per: 'word' } };
+const SCRIPTS = { zh: { re: /\p{Script=Han}/gu, per: 'char' }, hi: { re: /[\p{Script=Devanagari}]+/gu, per: 'word' }, ar: { re: /[\p{Script=Arabic}]+/gu, per: 'word' } };
 const script = SCRIPTS[locale.split('-')[0]] ?? SCRIPTS.zh;
 const hasCjk = (s) => (s.match(script.re) ?? []).length > 0;
 const countCjk = (s) => (s.match(script.re) ?? []).length;

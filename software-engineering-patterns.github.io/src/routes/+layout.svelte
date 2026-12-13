@@ -8,7 +8,7 @@
   import { browser } from '$app/env';
   import Sidebar from '#lib/Sidebar.svelte';
   import { getManifest, peerSlug } from '#lib/manifests.js';
-  import { LOCALE_CODES, LOCALE_LABELS, DEFAULT_LOCALE, localePrefix } from '#lib/locales.js';
+  import { LOCALE_CODES, LOCALE_LABELS, LOCALE_LANG, RTL_LOCALES, DEFAULT_LOCALE, localePrefix } from '#lib/locales.js';
   import { ui } from '#lib/i18n.js';
 
   let { children } = $props();
@@ -17,6 +17,15 @@
   let prefix = $derived(localePrefix(currentLocale));
   let t = $derived(ui(page.params.locale));
   let manifest = $derived(getManifest(currentLocale));
+
+  // Keep <html lang> and dir in step with the locale after client-side
+  // navigation; hooks.server.js sets them for the prerendered page.
+  $effect(() => {
+    const root = document.documentElement;
+    root.lang = LOCALE_LANG[currentLocale] ?? LOCALE_LANG[DEFAULT_LOCALE];
+    if (RTL_LOCALES.includes(currentLocale)) root.dir = 'rtl';
+    else root.removeAttribute('dir');
+  });
 
   /** @param {string} nextLocale */
   function onLocaleChange(nextLocale) {

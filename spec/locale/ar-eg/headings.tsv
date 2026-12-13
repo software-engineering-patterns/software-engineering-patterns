@@ -1,0 +1,28 @@
+en	ar
+Summary	ملخص
+Intent	الغرض
+Problem	المشكلة
+Context and forces	السياق والقوى المؤثرة
+Solution	الحل
+Structure	البنية
+Example	مثال
+When to use	متى تستخدمه
+When to not use	متى لا تستخدمه
+Trade-offs	المفاضلات
+Related patterns	أنماط ذات صلة
+References and further reading	المراجع وقراءات إضافية
+Statement	النص
+Origin	الأصل
+Explanation	الشرح
+Applying the principle	تطبيق المبدأ
+Misapplication and limits	سوء التطبيق والحدود
+Symptoms	الأعراض
+Causes	الأسباب
+Consequences	العواقب
+Refactored solution	الحل بعد إعادة الهيكلة
+Why it hurts	لماذا يضر
+Refactorings that help	عمليات إعادة الهيكلة المفيدة
+Motivation	الدافع
+Mechanics	الخطوات
+Implementation notes	ملاحظات التنفيذ
+Known uses	استخدامات معروفة
