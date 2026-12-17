@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 15 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 20 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (15)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (20)
 
 ## Diseño orientado a objetos
 
@@ -25,3 +25,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Cadena de responsabilidad](cadena-de-responsabilidad/): Pasa una solicitud a lo largo de una cadena de objetos manejadores hasta que uno de ellos la resuelve, para que el emisor nunca necesite saber qué manejador va a actuar.
 - [Comando](comando/): Convierte una solicitud en un objeto que lleva todo lo necesario para realizarla, para que puedas encolarla, registrarla, reintentarla o deshacerla como cualquier otro dato.
 - [Intérprete](intérprete/): Representa la gramática de un lenguaje pequeño como una jerarquía de clases y evalúa oraciones de ese lenguaje recorriendo un árbol de esos objetos.
+- [Iterador](iterador/): Da acceso secuencial a los elementos de una colección a través de un objeto cursor separado, sin exponer cómo los almacena la colección.
+- [Mediador](mediador/): Dirige las interacciones entre un grupo de objetos a través de un objeto coordinador, para que los objetos dejen de referirse unos a otros directamente.
+- [Memento](memento/): Captura el estado interno de un objeto en una instantánea opaca que otro objeto puede guardar y devolver después, para restaurar el estado sin romper el encapsulamiento.
+- [Observador](observador/): Permite que un objeto anuncie sus cambios a cualquier número de objetos interesados mediante una interfaz de suscripción, para que quien anuncia nunca necesite saber quién escucha ni qué hace con la noticia.
+- [Estado](estado/): Permite que un objeto cambie su comportamiento cuando cambia su estado interno delegando en un objeto de estado, para que las reglas de cada estado vivan juntas en lugar de estar dispersas en condicionales.
