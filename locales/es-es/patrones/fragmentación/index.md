@@ -232,7 +232,7 @@ Dos decisiones de este diseño rinden frutos después. El número de cubetas es 
 | Los tenants ruidosos pueden aislarse en fragmentos dedicados | Las restricciones de unicidad y las secuencias deben ser globales o rediseñarse |
 | Los datos pueden colocarse cerca de las personas usuarias o dentro de las jurisdicciones requeridas | Más bases de datos que supervisar, parchar, asegurar y pagar |
 
-La tensión central está entre la independencia y la cohesión. Entre más pueda cada fragmento atender solicitudes por su cuenta, mejor escala la fragmentación y mejor contiene los fallos. Entre más abarquen tus consultas e invariantes varios fragmentos, más pagas en latencia de distribución, coordinación distribuida y complejidad operativa. La clave de fragmentación es donde resuelves esto: elígela para que las operaciones que más te importan, y las transacciones que deben ser atómicas, se queden todas dentro de un solo fragmento. Espera que el trabajo que no encaja, como la analítica y la búsqueda global, se mueva a almacenes derivados separados.
+La tensión central está entre la independencia y la cohesión. Cuanto más pueda cada fragmento atender solicitudes por su cuenta, mejor escala la fragmentación y mejor contiene los fallos. Cuanto más abarquen tus consultas e invariantes varios fragmentos, más pagas en latencia de distribución, coordinación distribuida y complejidad operativa. La clave de fragmentación es donde resuelves esto: elígela para que las operaciones que más te importan, y las transacciones que deben ser atómicas, se queden todas dentro de un solo fragmento. Espera que el trabajo que no encaja, como la analítica y la búsqueda global, se mueva a almacenes derivados separados.
 
 ## Notas de implementación
 

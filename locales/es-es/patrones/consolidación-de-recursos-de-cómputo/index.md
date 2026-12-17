@@ -74,7 +74,7 @@ Los participantes son:
 - **Proceso host o entorno de ejecución**: arranca los componentes, le da a cada uno su parte de los recursos, aísla los fallos y los apaga limpiamente.
 - **Gobierno de recursos**: límites por componente (topes de concurrencia, solicitudes y límites de memoria o CPU) para que un componente no pueda dejar sin recursos a los demás.
 
-La consolidación ocurre en varios niveles. Puedes ejecutar varios procesos o contenedores en una máquina virtual, varios pods en un nodo (lo que Kubernetes hace mediante bin packing), varias funciones en una function app, varias apps web en un plan de App Service o varios tipos de procesos dentro de un proceso worker. Entre más fino el compartir, más alta la densidad y más débil el aislamiento.
+La consolidación ocurre en varios niveles. Puedes ejecutar varios procesos o contenedores en una máquina virtual, varios pods en un nodo (lo que Kubernetes hace mediante bin packing), varias funciones en una function app, varias apps web en un plan de App Service o varios tipos de procesos dentro de un proceso worker. Cuanto más fino el compartir, más alta la densidad y más débil el aislamiento.
 
 ## Estructura
 

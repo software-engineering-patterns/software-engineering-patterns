@@ -242,7 +242,7 @@ Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reinte
 | Los cerrojos del broker y sus tiempos de espera gestionan las caídas de los consumidores | Requiere funcionalidades del broker que no todas las colas tienen |
 | Una unidad clara de paralelismo para la planificación de capacidad | Elegir la clave es una decisión de diseño difícil de cambiar después |
 
-La tensión central está entre el orden y el rendimiento. Entre más fina la clave, más paralelismo obtienes, pero más débil es la garantía de orden: usar como clave el ID del pedido ordena los eventos dentro de un pedido pero no entre dos pedidos del mismo cliente. Entre más gruesa la clave, más fuerte el orden, y más tráfico se forma detrás de un solo cerrojo. Elige el grupo más pequeño de cuyo orden interno dependa tu lógica de negocio, mide las claves más ocupadas y mantén corto el tiempo de procesamiento por mensaje, porque en un convoy ese tiempo fija directamente el límite de velocidad de cada grupo.
+La tensión central está entre el orden y el rendimiento. Cuanto más fina la clave, más paralelismo obtienes, pero más débil es la garantía de orden: usar como clave el ID del pedido ordena los eventos dentro de un pedido pero no entre dos pedidos del mismo cliente. Cuanto más gruesa la clave, más fuerte el orden, y más tráfico se forma detrás de un solo cerrojo. Elige el grupo más pequeño de cuyo orden interno dependa tu lógica de negocio, mide las claves más ocupadas y mantén corto el tiempo de procesamiento por mensaje, porque en un convoy ese tiempo fija directamente el límite de velocidad de cada grupo.
 
 ## Notas de implementación
 

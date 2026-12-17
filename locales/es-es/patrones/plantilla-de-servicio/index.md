@@ -227,7 +227,7 @@ La tensión central está entre un buen comienzo y la alineación continua. Una 
 - **Genera también lo que rodea al servicio.** Crear el repositorio, el pipeline y la entrada en el catálogo en la misma acción elimina los pasos manuales más propensos a errores.
 - **Ofrece actualizaciones, con cuidado.** Herramientas como Cruft (construida sobre Cookiecutter) pueden aplicar los cambios de la plantilla a proyectos existentes como parches. Trata esto como una comodidad, no como una garantía de alineación.
 - **No lo confundas con el patrón de la Banda de los Cuatro.** Una plantilla de servicio es un esqueleto de proyecto. El [Método plantilla](../método-plantilla/) es un patrón orientado a objetos para variar los pasos de un algoritmo y no tiene relación.
-- **Apóyate en la [Convención sobre configuración](../convención-sobre-configuración/).** Entre menos archivos necesite la plantilla, menos hay que pueda derivar.
+- **Apóyate en la [Convención sobre configuración](../convención-sobre-configuración/).** Cuantos menos archivos necesite la plantilla, menos hay que pueda derivar.
 
 ## Usos conocidos
 

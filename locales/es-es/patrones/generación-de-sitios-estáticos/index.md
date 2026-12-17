@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La generación de sitios estáticos (SSG, por static site generation) mueve el dibujado del momento de la petición en el momento del build. Un paso de build obtiene el contenido, ejecuta tus plantillas o componentes y escribe un archivo HTML completo para cada URL. En producción, una CDN o un servidor web simple entrega esos archivos, así que una vista de página no cuesta código de aplicación ni consultas a la base de datos.
+La generación de sitios estáticos (SSG, por static site generation) mueve el dibujado del momento de la petición al momento del build. Un paso de build obtiene el contenido, ejecuta tus plantillas o componentes y escribe un archivo HTML completo para cada URL. En producción, una CDN o un servidor web simple entrega esos archivos, así que una vista de página no cuesta código de aplicación ni consultas a la base de datos.
 
 ## También conocido como
 
