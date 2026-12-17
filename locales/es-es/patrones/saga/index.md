@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una saga divide una transacción de negocio en una secuencia de transacciones locales, cada una confirmada por un solo servicio contra su propia base de datos. Si un paso falla, la saga ejecuta transacciones compensatorias para los pasos que ya se confirmaron, en orden inverso, para que el sistema termine en un estado consistente sin retener nunca un candado entre servicios. Cambias la atomicidad instantánea de todo o nada de una transacción distribuida por [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) y lógica explícita para deshacer.
+Una saga divide una transacción de negocio en una secuencia de transacciones locales, cada una confirmada por un solo servicio contra su propia base de datos. Si un paso falla, la saga ejecuta transacciones compensatorias para los pasos que ya se confirmaron, en orden inverso, para que el sistema termine en un estado consistente sin retener nunca un cerrojo entre servicios. Cambias la atomicidad instantánea de todo o nada de una transacción distribuida por [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) y lógica explícita para deshacer.
 
 ## También conocido como
 
@@ -38,20 +38,20 @@ Transacción de larga duración (long-running transaction), transacción de larg
 
 ## Intención
 
-Mantener los datos consistentes entre varios servicios, cada uno dueño de su propia base de datos, para una operación de negocio que debe completarse en su totalidad o deshacerse semánticamente, sin usar un candado distribuido ni un protocolo de confirmación global.
+Mantener los datos consistentes entre varios servicios, cada uno dueño de su propia base de datos, para una operación de negocio que debe completarse en su totalidad o deshacerse semánticamente, sin usar un cerrojo distribuido ni un protocolo de confirmación global.
 
 ## Problema
 
 Imagina una tienda en línea dividida en un servicio de pedidos, un servicio de inventario, un servicio de pagos y un servicio de envíos, cada uno con su propia base de datos (consulta [Base de datos por servicio](../base-de-datos-por-servicio/)). Hacer un pedido tiene que hacer cuatro cosas: crear el pedido, reservar existencias, cobrar a la tarjeta del cliente y reservar una paquetería. En un monolito con una base de datos relacional, envolverías las cuatro escrituras en una transacción [ACID](https://en.wikipedia.org/wiki/ACID) y dejarías que la base de datos revirtiera todo si fallaba la reserva de la paquetería.
 
-Con cuatro bases de datos, no hay una sola transacción en la cual envolverlas. La respuesta de libro de texto es la [Confirmación en dos fases](../confirmación-en-dos-fases/) (2PC), pero aquí encaja mal. El proveedor de pagos es una API HTTP de terceros que nunca se unirá a tu coordinador de transacciones. Tu broker de mensajes y tu almacén de inventario NoSQL quizá no admitan el protocolo XA en absoluto. Y 2PC retiene candados en cada participante hasta que vota el más lento, así que un servicio lento bloquea las filas de existencias y de pagos para todos los demás.
+Con cuatro bases de datos, no hay una sola transacción en la cual envolverlas. La respuesta de libro de texto es la [Confirmación en dos fases](../confirmación-en-dos-fases/) (2PC), pero aquí encaja mal. El proveedor de pagos es una API HTTP de terceros que nunca se unirá a tu coordinador de transacciones. Tu broker de mensajes y tu almacén de inventario NoSQL quizá no admitan el protocolo XA en absoluto. Y 2PC retiene cerrojos en cada participante hasta que vota el más lento, así que un servicio lento bloquea las filas de existencias y de pagos para todos los demás.
 
 Sin algo de disciplina, los fallos dejan un desorden. La tarjeta se cobra, la reserva de la paquetería falla, y ahora un cliente pagó por existencias que siguen reservadas y un pedido que nunca se enviará. Alguien tiene que notarlo, reembolsar el cargo y liberar las existencias. Una saga convierte a ese «alguien» en una parte diseñada y probada del sistema en lugar de un ticket de soporte.
 
 ## Contexto y fuerzas
 
 - **Cada servicio es dueño de sus datos.** Ningún servicio puede escribir directamente en las tablas de otro, así que la atomicidad entre servicios tiene que construirse con mensajes o llamadas.
-- **Los candados globales no escalan.** Retener candados entre servicios durante una llamada remota daña la disponibilidad y el rendimiento, y algunos participantes (APIs externas) no pueden retener candados en absoluto.
+- **Los cerrojos globales no escalan.** Retener cerrojos entre servicios durante una llamada remota daña la disponibilidad y el rendimiento, y algunos participantes (APIs externas) no pueden retener cerrojos en absoluto.
 - **Algunos pasos no pueden revertirse.** Un correo enviado o una tarjeta cobrada quedan hechos. Lo mejor que puedes hacer es deshacerlos semánticamente: un correo de seguimiento, un reembolso.
 - **Las operaciones de negocio a menudo tardan mucho.** Esperar una revisión antifraude, una aprobación humana o un almacén puede tardar minutos o días, mucho más de lo que cualquier transacción de base de datos debería permanecer abierta.
 - **Los fallos ocurren a medio camino.** El proceso que ejecuta el flujo de trabajo puede caerse entre pasos, así que el progreso debe registrarse de forma durable y el flujo de trabajo debe reanudarse.
@@ -280,7 +280,7 @@ En producción no ejecutarías esto solo en memoria. Se llamaría a los particip
 
 - Una operación de negocio debe actualizar datos de los que son dueños dos o más servicios, y cada servicio tiene su propia base de datos.
 - Uno o más participantes no pueden formar parte de una transacción distribuida: APIs de terceros, brokers de mensajes o almacenes NoSQL sin soporte para XA.
-- La operación puede tardar de segundos a días (aprobaciones, revisiones antifraude, preparación de pedidos en almacén), así que retener candados durante toda su duración es imposible.
+- La operación puede tardar de segundos a días (aprobaciones, revisiones antifraude, preparación de pedidos en almacén), así que retener cerrojos durante toda su duración es imposible.
 - Cada paso que podría necesitar deshacerse tiene una reversión significativa a nivel de negocio: liberar, cancelar, reembolsar, acreditar.
 - Puedes tolerar, y diseñar la experiencia de usuario en torno a, estados intermedios como «pendiente» o «en proceso».
 
@@ -296,13 +296,13 @@ En producción no ejecutarías esto solo en memoria. Se llamaría a los particip
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Sin candados distribuidos, así que los servicios siguen disponibles e independientes | Sin aislamiento: otras transacciones ven los estados intermedios |
+| Sin cerrojos distribuidos, así que los servicios siguen disponibles e independientes | Sin aislamiento: otras transacciones ven los estados intermedios |
 | Funciona con participantes que no pueden unirse a 2PC, como las APIs externas | Cada paso compensable necesita una compensación escrita a mano y probada |
 | Admite procesos de negocio de larga duración, de minutos o días | La compensación es semántica, no exacta: un reembolso no es un cargo que nunca se hizo |
 | El progreso es explícito y observable en el registro de la saga | Más piezas móviles: un coordinador o una cadena de eventos, un registro, procesos de recuperación |
 | La gestión de fallos se vuelve una parte diseñada del dominio | Depurar una saga coreografiada significa correlacionar eventos entre servicios |
 
-La tensión central está entre la autonomía y el aislamiento. Las sagas le compran a cada servicio la libertad de confirmar de forma local y seguir adelante, y la pagan con la «I» de ACID. Entre el primer paso y el último, el mundo puede ver un pedido reservado pero no pagado, y una saga concurrente puede actuar en función de ese estado. Trata esto como un problema de diseño, no como un error. Usa contramedidas como los candados semánticos (una bandera de «pendiente» que otras operaciones respetan), las actualizaciones conmutativas, volver a leer los valores antes del pivote y ordenar los pasos para que el trabajo más arriesgado ocurra antes de que se confirme cualquier cosa visible.
+La tensión central está entre la autonomía y el aislamiento. Las sagas le compran a cada servicio la libertad de confirmar de forma local y seguir adelante, y la pagan con la «I» de ACID. Entre el primer paso y el último, el mundo puede ver un pedido reservado pero no pagado, y una saga concurrente puede actuar en función de ese estado. Trata esto como un problema de diseño, no como un error. Usa contramedidas como los cerrojos semánticos (una bandera de «pendiente» que otras operaciones respetan), las actualizaciones conmutativas, volver a leer los valores antes del pivote y ordenar los pasos para que el trabajo más arriesgado ocurra antes de que se confirme cualquier cosa visible.
 
 ## Notas de implementación
 
@@ -326,7 +326,7 @@ La tensión central está entre la autonomía y el aislamiento. Las sagas le com
 ## Patrones relacionados
 
 - [Transacción compensatoria](../transacción-compensatoria/): la acción para deshacer un solo paso; las sagas componen muchas de ellas.
-- [Confirmación en dos fases](../confirmación-en-dos-fases/): la alternativa atómica y con candados que las sagas reemplazan cuando los participantes son autónomos.
+- [Confirmación en dos fases](../confirmación-en-dos-fases/): la alternativa atómica y con cerrojos que las sagas reemplazan cuando los participantes son autónomos.
 - [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): permite que cada paso de la saga confirme su estado y su mensaje saliente de forma atómica.
 - [Bandeja de entrada transaccional](../bandeja-de-entrada-transaccional/): hace que los participantes estén a salvo de los comandos de la saga que se vuelven a entregar.
 - [Orquestación](../orquestación/): estilo de coordinación central para las sagas.

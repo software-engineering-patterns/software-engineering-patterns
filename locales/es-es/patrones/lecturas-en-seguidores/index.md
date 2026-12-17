@@ -196,7 +196,7 @@ En el seguidor, `read` compara `minIndex` con su índice aplicado. Si va atrasad
 
 ## Cuándo no usarlo
 
-- Las lecturas deben ser linealizables, como revisar un saldo antes de autorizar un pago o adquirir un candado, y no tienes un mecanismo de ReadIndex ni de arrendamiento. Lee del líder.
+- Las lecturas deben ser linealizables, como revisar un saldo antes de autorizar un pago o adquirir un cerrojo, y no tienes un mecanismo de ReadIndex ni de arrendamiento. Lee del líder.
 - El volumen de escrituras es alto en relación con las lecturas, así que los seguidores rara vez están al día y la mayoría de las lecturas terminan redirigidas igualmente.
 - La aplicación no puede llevar un token de sesión, y aun así las personas usuarias esperan ver sus propios cambios de inmediato.
 - Necesitas una forma de datos distinta para las lecturas, no solo más copias. Eso pide la [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/) con un modelo de lectura separado o una [Vista materializada](../vista-materializada/).

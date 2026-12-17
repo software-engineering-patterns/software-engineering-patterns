@@ -204,7 +204,7 @@ Tres detalles importan. Los límites por llamada (300 ms y 600 ms) vienen del pe
 ## Cuándo usarlo
 
 - Cada llamada de red: HTTP, gRPC, consultas a bases de datos, búsquedas en caché, publicaciones en brokers de mensajes, búsquedas DNS.
-- La obtención de recursos compartidos escasos: tomar conexiones del pool, candados, semáforos.
+- La obtención de recursos compartidos escasos: tomar conexiones del pool, cerrojos, semáforos.
 - La espera de operaciones de cara a la persona usuaria con una promesa de latencia conocida, como el render de una página o un objetivo de nivel de servicio de una API.
 - Solicitudes repartidas (fan-out) donde una rama lenta de otro modo retrasaría toda la respuesta.
 - Procesos en segundo plano que llaman a terceros, para que un proveedor colgado no congele un worker para siempre.
@@ -243,7 +243,7 @@ La tensión central está entre darle suficiente tiempo a una dependencia lenta 
 
 - gRPC exige que los clientes piensen en plazos; una llamada sin uno espera indefinidamente, y la documentación de gRPC recomienda fijar siempre uno.
 - El TimeLimiter de Resilience4j y la estrategia de tiempo de espera de Polly envuelven las llamadas con límites de tiempo en Java y .NET.
-- Las configuraciones `statement_timeout` y `lock_timeout` de PostgreSQL abortan las consultas y las esperas de candados que tardan demasiado.
+- Las configuraciones `statement_timeout` y `lock_timeout` de PostgreSQL abortan las consultas y las esperas de cerrojos que tardan demasiado.
 - Envoy y otros proxies aplican tiempos de espera de solicitud por ruta y tiempos de espera de inactividad.
 - Netflix Hystrix envolvía cada llamada a una dependencia en un tiempo de espera de forma predeterminada.
 

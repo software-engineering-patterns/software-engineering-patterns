@@ -43,15 +43,15 @@ Gestionar un gran número de actividades concurrentes que mayormente esperan en 
 
 ## Problema
 
-Supón que operas una pasarela de API para una tienda en línea. Cada solicitud hace tres llamadas a servicios de backend y pasa el 95 por ciento de su vida esperando la red. Con un hilo del sistema operativo por solicitud, 10 000 personas comprando al mismo tiempo significan 10 000 hilos, cada uno con su propia pila (a menudo 1 MB reservado por defecto), y cada uno necesita que el kernel lo planifique. La memoria se acaba, los cambios de contexto se comen la CPU, y cada pieza de estado compartido, como una caché o un pool de conexiones, necesita candados. Este es el «problema C10K» que Dan Kegel describió en 1999.
+Supón que operas una pasarela de API para una tienda en línea. Cada solicitud hace tres llamadas a servicios de backend y pasa el 95 por ciento de su vida esperando la red. Con un hilo del sistema operativo por solicitud, 10 000 personas comprando al mismo tiempo significan 10 000 hilos, cada uno con su propia pila (a menudo 1 MB reservado por defecto), y cada uno necesita que el kernel lo planifique. La memoria se acaba, los cambios de contexto se comen la CPU, y cada pieza de estado compartido, como una caché o un pool de conexiones, necesita cerrojos. Este es el «problema C10K» que Dan Kegel describió en 1999.
 
-Los hilos no están haciendo nada la mayor parte del tiempo. Existen solo para recordar dónde estaba cada solicitud cuando empezó a esperar. Si pudieras guardar ese «dónde estaba» en un objeto pequeño en lugar de en toda una pila de hilo, y hacer que un hilo reaccione cada vez que termine cualquiera de las 10 000 esperas, necesitarías mucha menos memoria y ningún candado.
+Los hilos no están haciendo nada la mayor parte del tiempo. Existen solo para recordar dónde estaba cada solicitud cuando empezó a esperar. Si pudieras guardar ese «dónde estaba» en un objeto pequeño en lugar de en toda una pila de hilo, y hacer que un hilo reaccione cada vez que termine cualquiera de las 10 000 esperas, necesitarías mucha menos memoria y ningún cerrojo.
 
 ## Contexto y fuerzas
 
 - **La mayor parte del trabajo es esperar.** Los servicios de red, las interfaces de usuario y los servidores de archivos pasan mucho más tiempo esperando la entrada y la salida (E/S) que calculando.
 - **Los hilos son caros.** Cada uno cuesta memoria de pila, contabilidad del kernel y cambios de contexto, y el número que puedes crear tiene un límite.
-- **El estado compartido es difícil de proteger.** Los hilos con desalojo pueden intercalarse en cualquier lugar, así que cada variable compartida necesita sincronización y cada candado invita al [interbloqueo](https://en.wikipedia.org/wiki/Deadlock).
+- **El estado compartido es difícil de proteger.** Los hilos con desalojo pueden intercalarse en cualquier lugar, así que cada variable compartida necesita sincronización y cada cerrojo invita al [interbloqueo](https://en.wikipedia.org/wiki/Deadlock).
 - **Los sistemas operativos ofrecen notificación de disponibilidad.** Llamadas como `epoll`, `kqueue` y los I/O completion ports permiten que un hilo espere en miles de fuentes a la vez.
 - **La latencia debe mantenerse baja para todos.** Un manejador lento retrasa a cada otra actividad que comparte el hilo.
 - **El código debería mantenerse legible.** Dividir la lógica en callbacks la dispersa; las promesas y `async`/`await` existen para volver a juntarla.
@@ -174,7 +174,7 @@ loop.run();
 // 900000 ms: hold on 12B expired
 ```
 
-Fíjate en que `holds` es un `Map` simple sin candados. Cada tarea se ejecuta sola, así que leer y luego borrar en `paymentReceived` no puede interrumpirse.
+Fíjate en que `holds` es un `Map` simple sin cerrojos. Cada tarea se ejecuta sola, así que leer y luego borrar en `paymentReceived` no puede interrumpirse.
 
 El segundo ejemplo es código cotidiano de Node.js que respeta el bucle. Ponerle precio a un catálogo grande es trabajo de CPU, así que la función le cede el control al bucle entre pedazos, dejando pasar las revisiones de salud y las otras solicitudes. Un histograma de retraso indica cuánto esperaron las tareas por el bucle, la mejor métrica individual para saber si se está rompiendo la regla.
 
@@ -218,7 +218,7 @@ setInterval(() => {
 - Servidores cuyas solicitudes mayormente esperan la red, las bases de datos u otros servicios: pasarelas de API, proxies, servidores de chat y de notificaciones.
 - Interfaces de usuario, donde un hilo debe ser dueño de los widgets y reaccionar a la entrada, los temporizadores y las solicitudes de redibujado.
 - Programas que necesitan muchos temporizadores, conexiones o suscripciones concurrentes pero poco cómputo paralelo.
-- Código que se beneficia de un estado compartido simple: cachés, tablas de sesiones en memoria y contadores sin candados.
+- Código que se beneficia de un estado compartido simple: cachés, tablas de sesiones en memoria y contadores sin cerrojos.
 - Sistemas embebidos y con recursos limitados donde los hilos escasean o no están disponibles.
 
 ## Cuándo no usarlo
@@ -235,7 +235,7 @@ setInterval(() => {
 | Gestiona decenas de miles de esperas concurrentes con poca memoria | Un manejador bloqueante o lento detiene todo |
 | No hay carreras de datos entre los manejadores del mismo bucle | Usa un núcleo por bucle; el paralelismo necesita más procesos o workers |
 | El orden predecible dentro de un bucle facilita razonar y probar | La lógica se divide en cada punto de espera, incluso con `async`/`await` |
-| No hay candados, así que no hay interbloqueos causados por candados | Los invariantes todavía pueden romperse a través de los puntos `await` |
+| No hay cerrojos, así que no hay interbloqueos causados por cerrojos | Los invariantes todavía pueden romperse a través de los puntos `await` |
 | Es muy barato crear una actividad concurrente nueva | Las colas sin límite esconden la sobrecarga hasta que se acaba la memoria |
 
 La tensión central está entre la simplicidad y el aislamiento. Un bucle de eventos te da concurrencia sin hilos, lo que elimina toda una clase de errores, pero cada actividad comparte un mismo destino: el manejador más lento fija la latencia para todos. Conservas el beneficio solo con disciplina: manejadores cortos, APIs no bloqueantes en todas partes, el trabajo de CPU descargado y el retraso del bucle medido en producción. Recuerda también que «de un solo hilo» no significa «atómico a través de los awaits». Una revisión de saldo, un `await` y luego un cargo todavía pueden intercalarse con el cargo de otra solicitud.

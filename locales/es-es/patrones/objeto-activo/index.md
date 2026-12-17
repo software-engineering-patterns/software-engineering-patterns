@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un objeto activo separa llamar a un método de ejecutarlo. Un proxy convierte cada llamada en un objeto de solicitud, lo pone en una cola y de inmediato le entrega a quien llama un futuro. Un planificador que se ejecuta en el propio hilo de control del objeto toma las solicitudes de la cola y las ejecuta una a la vez contra la implementación real, así que la implementación nunca necesita un candado.
+Un objeto activo separa llamar a un método de ejecutarlo. Un proxy convierte cada llamada en un objeto de solicitud, lo pone en una cola y de inmediato le entrega a quien llama un futuro. Un planificador que se ejecuta en el propio hilo de control del objeto toma las solicitudes de la cola y las ejecuta una a la vez contra la implementación real, así que la implementación nunca necesita un cerrojo.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Imagina el servicio de inventario de una tienda en línea. El checkout, el mostr
 
 En un entorno de ejecución multihilo, dos checkouts pueden leer «quedan 3 unidades» en el mismo momento y vender 2 cada uno. En Node.js podrías pensar que el hilo único te protege, pero no: cada operación espera la escritura en la base de datos, y mientras espera, otra operación se ejecuta y lee la cantidad antigua. De cualquier forma tienes una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition).
 
-La corrección obvia es un candado alrededor de cada método. Eso funciona hasta que los métodos se ponen interesantes. Una reserva de un artículo agotado debería esperar al proceso de reabastecimiento en lugar de fallar. Quienes llaman en el camino de la solicitud no deberían bloquearse mientras la base de datos está lenta. Y cada método nuevo es un lugar más donde alguien puede olvidar tomar el candado, o tomar dos candados en el orden equivocado.
+La corrección obvia es un cerrojo alrededor de cada método. Eso funciona hasta que los métodos se ponen interesantes. Una reserva de un artículo agotado debería esperar al proceso de reabastecimiento en lugar de fallar. Quienes llaman en el camino de la solicitud no deberían bloquearse mientras la base de datos está lenta. Y cada método nuevo es un lugar más donde alguien puede olvidar tomar el cerrojo, o tomar dos cerrojos en el orden equivocado.
 
 Lo que quieres es que el inventario se comporte como un solo empleado detrás de un mostrador: todos dejan una papeleta de solicitud y reciben una entrada de reclamo, y el empleado va resolviendo las papeletas en el orden que él elija.
 
@@ -313,12 +313,12 @@ El sirviente espera una escritura de 20 ms a la mitad de `reserve`, que es justo
 - Muchos de quienes llaman invocan operaciones sobre un componente con estado, y quieres que el código del componente se escriba como si fuera de un solo hilo.
 - Quienes llaman deberían recibir un futuro en lugar de bloquearse, por ejemplo, un hilo de UI que debe mantenerse con capacidad de respuesta o un manejador de solicitudes con su propio tiempo de espera.
 - Algunas operaciones tienen precondiciones que pueden volverse verdaderas después, y quieres que esperen sin bloquear otras operaciones.
-- Quieres controlar el orden de ejecución con una política (prioridad, equidad, plazo) en lugar de con quien tomó primero el candado.
+- Quieres controlar el orden de ejecución con una política (prioridad, equidad, plazo) en lugar de con quien tomó primero el cerrojo.
 - El objeto envuelve un recurso que solo debe tocarse desde un hilo, como un toolkit de UI, un dispositivo de hardware o una biblioteca cliente que no es segura para hilos.
 
 ## Cuándo no usarlo
 
-- Las operaciones son cortas y la contención es baja. Un [Objeto monitor](../objeto-monitor/) o un candado simple cuestan mucho menos que una cola y un cambio de contexto por llamada.
+- Las operaciones son cortas y la contención es baja. Un [Objeto monitor](../objeto-monitor/) o un cerrojo simple cuestan mucho menos que una cola y un cambio de contexto por llamada.
 - Quienes llaman necesitan el resultado de inmediato y igualmente esperarían el futuro en la siguiente línea; añadiste latencia y no ganaste nada.
 - El trabajo está limitado por CPU y es paralelizable. Un objeto activo ejecuta una solicitud a la vez; usa un [Pool de hilos](../pool-de-hilos/) o la [Bifurcación-unión](../bifurcación-unión/) en su lugar.
 - Necesitas muchos componentes independientes que serialicen cada uno su propio estado y se envíen mensajes entre sí. Eso es el [Modelo de actores](../modelo-de-actores/), con su supervisión y su direccionamiento, en lugar de un objeto activo construido a mano.
@@ -328,7 +328,7 @@ El sirviente espera una escritura de 20 ms a la mitad de `reserve`, que es justo
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El código del sirviente no necesita candados y es fácil de razonar | Cada llamada paga la asignación, el encolado y un salto de hilo o de tarea |
+| El código del sirviente no necesita cerrojos y es fácil de razonar | Cada llamada paga la asignación, el encolado y un salto de hilo o de tarea |
 | Quienes llaman nunca se bloquean en el sirviente | Los resultados llegan después; quienes llaman deben gestionar futuros y errores de forma asíncrona |
 | Las guardas permiten que las llamadas esperen precondiciones sin bloquear a otras | Una guarda que nunca se vuelve verdadera deja una solicitud encolada para siempre a menos que añadas plazos |
 | El planificador puede aplicar políticas de orden | Un solo planificador es un techo de rendimiento y un punto único de contención |
@@ -354,7 +354,7 @@ La tensión central está entre la simplicidad dentro del objeto y el coste en s
 
 ## Patrones relacionados
 
-- [Objeto monitor](../objeto-monitor/): la alternativa síncrona. Quienes llaman ejecutan el método en su propio hilo bajo un candado en lugar de entregárselo al hilo del objeto.
+- [Objeto monitor](../objeto-monitor/): la alternativa síncrona. Quienes llaman ejecutan el método en su propio hilo bajo un cerrojo en lugar de entregárselo al hilo del objeto.
 - [Futuro y promesa](../futuro-y-promesa/): el asa del resultado que devuelve cada método de un objeto activo.
 - [Comando](../comando/): la solicitud de método es un objeto comando con una guarda.
 - [Proxy](../proxy/): la mitad del patrón de cara al cliente.

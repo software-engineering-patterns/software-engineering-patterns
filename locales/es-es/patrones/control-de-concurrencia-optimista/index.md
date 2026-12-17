@@ -3,7 +3,7 @@ title: Control de concurrencia optimista
 slug: control-de-concurrencia-optimista
 category: concurrency
 kind: pattern
-summary: Deja que las transacciones avancen sin candados, luego revisa al confirmar que nada de lo que leyeron haya cambiado, y reintenta o rechaza las que entran en conflicto.
+summary: Deja que las transacciones avancen sin cerrojos, luego revisa al confirmar que nada de lo que leyeron haya cambiado, y reintenta o rechaza las que entran en conflicto.
 aliases:
   - OCC
   - Bloqueo optimista
@@ -34,7 +34,7 @@ El control de concurrencia optimista (OCC, por sus siglas en inglés) supone que
 
 ## También conocido como
 
-OCC, bloqueo optimista (optimistic locking, aunque no se retiene ningún candado) y concurrencia optimista. En las APIs HTTP la misma idea aparece como solicitudes condicionales con etiquetas de entidad (ETags).
+OCC, bloqueo optimista (optimistic locking, aunque no se retiene ningún cerrojo) y concurrencia optimista. En las APIs HTTP la misma idea aparece como solicitudes condicionales con etiquetas de entidad (ETags).
 
 ## Intención
 
@@ -44,16 +44,16 @@ Evitar las actualizaciones perdidas y las escrituras inconsistentes sin hacer qu
 
 Un servicio de inventario guarda una fila por producto: unidades en existencia, unidades reservadas, etcétera. Dos solicitudes de checkout por los últimos tres teclados llegan con unos milisegundos de diferencia. Cada una lee la fila, ve tres disponibles, reserva dos y escribe de vuelta `reserved = 2`. Ambas tienen éxito. El almacén ahora tiene cuatro unidades prometidas y tres en el estante. Esto es una [actualización perdida](https://en.wikipedia.org/wiki/Lost_update): la segunda escritura sobrescribió en silencio a la primera, basándose en datos que ya estaban desactualizados.
 
-La corrección obvia es un candado: `SELECT ... FOR UPDATE`, o un mutex alrededor de leer, modificar y escribir. Funciona, pero cada checkout de un producto popular ahora se forma detrás de los demás, el tiempo de espera por candados aparece en la latencia de cola, y una solicitud que muere mientras tiene un candado detiene a todos hasta un tiempo de espera. La mayor parte del tiempo, dos checkouts tocan productos distintos, así que toda esa espera no compra nada.
+La corrección obvia es un cerrojo: `SELECT ... FOR UPDATE`, o un mutex alrededor de leer, modificar y escribir. Funciona, pero cada checkout de un producto popular ahora se forma detrás de los demás, el tiempo de espera por cerrojos aparece en la latencia de cola, y una solicitud que muere mientras tiene un cerrojo detiene a todos hasta un tiempo de espera. La mayor parte del tiempo, dos checkouts tocan productos distintos, así que toda esa espera no compra nada.
 
-El mismo problema aparece con las personas. Una persona de soporte abre el formulario de dirección de un cliente, va por un café y guarda veinte minutos después, sobrescribiendo una corrección que el cliente hizo mientras tanto. No puedes retener un candado de base de datos durante veinte minutos.
+El mismo problema aparece con las personas. Una persona de soporte abre el formulario de dirección de un cliente, va por un café y guarda veinte minutos después, sobrescribiendo una corrección que el cliente hizo mientras tanto. No puedes retener un cerrojo de base de datos durante veinte minutos.
 
 ## Contexto y fuerzas
 
 - **Los conflictos son poco comunes.** La mayoría de las transacciones concurrentes tocan registros distintos.
-- **Esperar es costoso.** Los candados añaden latencia, reducen el rendimiento y arriesgan el [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) y los candados atascados.
+- **Esperar es costoso.** Los cerrojos añaden latencia, reducen el rendimiento y arriesgan el [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) y los cerrojos atascados.
 - **Las actualizaciones perdidas son inaceptables.** Las sobrescrituras silenciosas corrompen inventarios, saldos y documentos.
-- **Cierto trabajo abarca periodos largos.** Las ediciones de las personas usuarias y los flujos de varias solicitudes no pueden retener candados.
+- **Cierto trabajo abarca periodos largos.** Las ediciones de las personas usuarias y los flujos de varias solicitudes no pueden retener cerrojos.
 - **El retrabajo debe ser costeable.** Una transacción abortada rehace sus lecturas y su cómputo, lo que está bien si eso es barato y no tiene efectos secundarios.
 - **Quienes llaman necesitan una señal clara.** Un conflicto debería distinguirse de otros errores para poder reintentarlo o mostrárselo a una persona usuaria.
 
@@ -201,7 +201,7 @@ Un manejador de producción también distinguiría «no existe ese cliente» (40
 ## Cuándo usarlo
 
 - Los conflictos son raros en relación con el número de transacciones, como en la mayoría de los registros de negocio, los perfiles de usuario, los documentos y la configuración.
-- El trabajo abarca el tiempo que una persona usuaria se toma para pensar o varias solicitudes, donde retener candados es imposible.
+- El trabajo abarca el tiempo que una persona usuaria se toma para pensar o varias solicitudes, donde retener cerrojos es imposible.
 - Quieres que los lectores nunca se bloqueen, y que los escritores se bloqueen solo brevemente en la escritura condicional atómica de la base de datos.
 - El almacén ofrece una escritura condicional o comparar e intercambiar: `WHERE version = ?` de SQL, las expresiones de condición de DynamoDB, las versiones de etcd y ZooKeeper, `If-Match` de HTTP.
 - Una nueva ejecución es barata y no tiene efectos secundarios externos.
@@ -218,7 +218,7 @@ Un manejador de producción también distinguiría «no existe ese cliente» (40
 
 | Ventajas | Desventajas |
 | --- | --- |
-| No se retienen candados durante el trabajo, así que no hay esperas por candados ni interbloqueos | Las transacciones en conflicto se abortan y rehacen su trabajo |
+| No se retienen cerrojos durante el trabajo, así que no hay esperas por cerrojos ni interbloqueos | Las transacciones en conflicto se abortan y rehacen su trabajo |
 | Alto rendimiento cuando los conflictos son raros | El rendimiento se desploma bajo una contención alta |
 | Funciona a través de solicitudes y del tiempo para pensar de las personas usuarias | Cada escritor debe respetar la revisión de versión, o no sirve de nada |
 | Simple de implementar con una columna de versión | Los conflictos deben gestionarse: reintentar, fusionar o mostrárselos a la persona usuaria |

@@ -38,7 +38,7 @@ CRDT. Shapiro y sus colegas distinguen dos estilos: los tipos de datos replicado
 
 ## Intención
 
-Permitir que cualquier réplica acepte escrituras en cualquier momento, incluso sin conexión, y garantizar que todas las réplicas converjan al mismo valor correcto sin candados, consenso ni gestores de conflictos específicos de la aplicación.
+Permitir que cualquier réplica acepte escrituras en cualquier momento, incluso sin conexión, y garantizar que todas las réplicas converjan al mismo valor correcto sin cerrojos, consenso ni gestores de conflictos específicos de la aplicación.
 
 ## Problema
 

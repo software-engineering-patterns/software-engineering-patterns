@@ -42,7 +42,7 @@ Mantener ocupado a cada worker con tareas creadas de forma dinámica y de tamañ
 
 Un equipo de búsqueda tiene que reindexar un catálogo de productos después de un cambio de esquema. El catálogo es un árbol de categorías: «Hogar» contiene «Cocina», que contiene «Electrodomésticos pequeños», que contiene «Teteras», y así sucesivamente, con productos en cada nivel. Algunas ramas son diminutas; «Electrónica» sola tiene el 40 % de los productos. Nadie conoce de antemano la forma del árbol; descubres los hijos solo al obtener la página de una categoría.
 
-El primer intento le entrega una categoría de nivel superior a cada uno de ocho workers. Siete terminan en minutos, y el worker de «Electrónica» se ejecuta durante una hora. El segundo intento pone cada tarea en una sola cola compartida de la que extraen todos los workers. El equilibrio ahora es bueno, pero cada categoría obtenida mete docenas de tareas nuevas, y la cola compartida se vuelve el objeto más caliente del programa: en un entorno de ejecución multihilo cada inserción y extracción compite por el mismo candado o atómico, y la cola crece a lo ancho, reteniendo en memoria cientos de miles de tareas de productos pendientes a la vez.
+El primer intento le entrega una categoría de nivel superior a cada uno de ocho workers. Siete terminan en minutos, y el worker de «Electrónica» se ejecuta durante una hora. El segundo intento pone cada tarea en una sola cola compartida de la que extraen todos los workers. El equilibrio ahora es bueno, pero cada categoría obtenida mete docenas de tareas nuevas, y la cola compartida se vuelve el objeto más caliente del programa: en un entorno de ejecución multihilo cada inserción y extracción compite por el mismo cerrojo o atómico, y la cola crece a lo ancho, reteniendo en memoria cientos de miles de tareas de productos pendientes a la vez.
 
 El trabajo necesita equilibrio dinámico como el de la cola compartida, sin la cola compartida.
 
@@ -96,7 +96,7 @@ Los workers 1 y 2 están ocupados, cada uno avanzando en profundidad en el fondo
 
 ## Ejemplo
 
-Este planificador aplica la política a un rastreo asíncrono. En un solo hilo de JavaScript los «workers» son bucles asíncronos concurrentes, así que el ejemplo acota la E/S en curso al número de workers y muestra la disciplina de planificación (LIFO en la deque propia, robar la más antigua en FIFO, dormir y despertar, terminación) exactamente como la usa un entorno de ejecución multihilo. En un entorno de ejecución multihilo la deque necesitaría el algoritmo de Chase-Lev sin candados; aquí el bucle de eventos hace atómica cada operación.
+Este planificador aplica la política a un rastreo asíncrono. En un solo hilo de JavaScript los «workers» son bucles asíncronos concurrentes, así que el ejemplo acota la E/S en curso al número de workers y muestra la disciplina de planificación (LIFO en la deque propia, robar la más antigua en FIFO, dormir y despertar, terminación) exactamente como la usa un entorno de ejecución multihilo. En un entorno de ejecución multihilo la deque necesitaría el algoritmo de Chase-Lev sin cerrojos; aquí el bucle de eventos hace atómica cada operación.
 
 ```typescript
 export class WorkDeque<T> {
@@ -253,7 +253,7 @@ Cuatro raíces para ocho workers dejarían inactivos a la mitad de los workers c
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Equilibrio de carga automático para trabajo irregular y dinámico | Las deques concurrentes son sutiles; las versiones correctas sin candados necesitan un orden de memoria cuidadoso |
+| Equilibrio de carga automático para trabajo irregular y dinámico | Las deques concurrentes son sutiles; las versiones correctas sin cerrojos necesitan un orden de memoria cuidadoso |
 | Los dueños rara vez se sincronizan; la contención aparece solo cuando alguien está inactivo | El orden de ejecución no es determinista, lo que complica la depuración |
 | La ejecución local LIFO mantiene calientes las cachés y acotada la memoria | Las tareas robadas pierden localidad y pueden tocar memoria remota |
 | Demostrablemente eficiente para cómputos de bifurcación-unión | Los workers inactivos que giran en intentos de robo desperdician CPU a menos que se aparquen |
@@ -263,7 +263,7 @@ La tensión central está entre la localidad y el equilibrio. Ejecutar tus propi
 
 ## Notas de implementación
 
-- **Usa una deque probada.** La deque circular de Chase-Lev es el diseño estándar sin candados; las implementaciones correctas para modelos de memoria débiles son sutiles, así que prefiere una biblioteca o un entorno de ejecución en lugar de escribir la tuya.
+- **Usa una deque probada.** La deque circular de Chase-Lev es el diseño estándar sin cerrojos; las implementaciones correctas para modelos de memoria débiles son sutiles, así que prefiere una biblioteca o un entorno de ejecución en lugar de escribir la tuya.
 - **Estaciona a los workers inactivos.** Girar en robos fallidos quema CPU. Los planificadores reales intentan unas cuantas rondas de robo, luego duermen, y se les despierta cuando aparece trabajo nuevo, muy parecido a `sleepers` en el ejemplo.
 - **Detecta la terminación correctamente.** Cuenta las tareas encoladas más las que se están ejecutando, como hace `outstanding`, o usa un contador de fases. Revisar solo que todas las deques estén vacías pasa por alto las tareas que se están ejecutando y están por generar hijos.
 - **Roba la mitad, a veces.** Algunos entornos de ejecución roban la mitad de la deque de una víctima de una vez para reducir el número de robos en las cargas de trabajo planas.

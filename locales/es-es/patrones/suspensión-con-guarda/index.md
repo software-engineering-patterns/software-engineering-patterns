@@ -62,8 +62,8 @@ Lo que quieres es una forma limpia de decir «suspéndeme hasta que el estado de
 
 Envuelve los métodos que dependen del estado en un bucle de guarda atado a una condición que otros métodos señalan:
 
-1. Adquiere acceso exclusivo al estado (un candado en código con hilos; en JavaScript, una sección de código síncrona).
-2. **Mientras** la guarda sea falsa, suspéndete en la condición. La suspensión libera el candado para que otros puedan cambiar el estado.
+1. Adquiere acceso exclusivo al estado (un cerrojo en código con hilos; en JavaScript, una sección de código síncrona).
+2. **Mientras** la guarda sea falsa, suspéndete en la condición. La suspensión libera el cerrojo para que otros puedan cambiar el estado.
 3. Al despertar, reevalúa la guarda. Vuelve al bucle si todavía es falsa.
 4. Con la guarda verdadera y el acceso exclusivo todavía retenido, realiza la acción.
 5. Cualquier método que cambie el estado de una forma que podría volver verdadera una guarda notifica a quienes esperan en la condición.
@@ -215,7 +215,7 @@ Un webhook que llega antes de que la solicitud de checkout empiece a esperar no 
 - Quien llama no necesita esperar porque el trabajo en curso cubre su necesidad. Usa el [Desistimiento](../desistimiento/).
 - La condición es «este único resultado asíncrono está listo». Un [Futuro y promesa](../futuro-y-promesa/) es una especialización de una sola vez más simple de usar.
 - El estado vive en otro proceso o servicio y no puede notificarte. Usa la [Vigilancia de estado](../vigilancia-de-estado/) si el almacén admite vigilancias, o un sondeo explícito con retroceso; a través de HTTP, consulta [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/).
-- Esperar retendría un recurso escaso, como una transacción de base de datos, un candado que otras partes necesitan o un hilo de un pool pequeño. Suspenderse ahí invita al interbloqueo o a la inanición del pool.
+- Esperar retendría un recurso escaso, como una transacción de base de datos, un cerrojo que otras partes necesitan o un hilo de un pool pequeño. Suspenderse ahí invita al interbloqueo o a la inanición del pool.
 - La espera podría ser larga (minutos o más). Persiste el trabajo y reanúdalo desde un evento en lugar de mantener abierta una solicitud.
 
 ## Ventajas y desventajas
@@ -233,7 +233,7 @@ La tensión central está entre esperar de forma eficiente y esperar de forma se
 ## Notas de implementación
 
 - **Siempre usa un bucle.** Revisa la guarda en un bucle `while`, nunca en un `if`. `Object.wait` de Java y las variables de condición de POSIX permiten explícitamente los despertares espurios.
-- **Actúa de forma atómica con la revisión final.** En código con hilos, actúa mientras todavía tienes el candado. En un bucle de eventos, no hagas `await` entre la revisión final de la guarda y la acción; por eso el `when` del ejemplo recibe la acción como un callback. Resolver una promesa y actuar en la continuación de quien llama deja un hueco en el que otro que despierta puede actuar sobre el mismo estado.
+- **Actúa de forma atómica con la revisión final.** En código con hilos, actúa mientras todavía tienes el cerrojo. En un bucle de eventos, no hagas `await` entre la revisión final de la guarda y la acción; por eso el `when` del ejemplo recibe la acción como un callback. Resolver una promesa y actuar en la continuación de quien llama deja un hueco en el que otro que despierta puede actuar sobre el mismo estado.
 - **Notifica después de cada cambio relevante.** Cualquier método que podría volver verdadera alguna guarda debe notificar. Una notificación olvidada es la causa más común de los cuelgues.
 - **Prefiere `notifyAll` a menos que puedas demostrar lo contrario.** Un solo `notify` es seguro solo cuando todos los que esperan esperan la misma condición y cualquiera de ellos puede avanzar.
 - **Condiciones separadas para guardas separadas.** `Lock.newCondition()` de Java y `threading.Condition` de Python te permiten mantener separados a quienes esperan «no lleno» y «no vacío», que es como las colas acotadas evitan despertar a los productores por eventos de los consumidores.
@@ -251,7 +251,7 @@ La tensión central está entre esperar de forma eficiente y esperar de forma se
 ## Patrones relacionados
 
 - [Desistimiento](../desistimiento/): la misma guarda, la reacción opuesta: retornar de inmediato en lugar de esperar.
-- [Objeto monitor](../objeto-monitor/): aporta el candado y las variables de condición que usan los métodos con guarda.
+- [Objeto monitor](../objeto-monitor/): aporta el cerrojo y las variables de condición que usan los métodos con guarda.
 - [Productor-consumidor](../productor-consumidor/): un búfer acotado son dos suspensiones con guarda, «no lleno» para los productores y «no vacío» para los consumidores.
 - [Futuro y promesa](../futuro-y-promesa/): una suspensión con guarda de una sola vez sobre «el resultado está disponible».
 - [Tiempo de espera](../tiempo-de-espera/): cada suspensión necesita uno.

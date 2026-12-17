@@ -20,14 +20,14 @@ related:
   - interfaz-segura-para-hilos
   - suspensión-con-guarda
   - productor-consumidor
-  - candado-de-lectura-escritura
+  - cerrojo-de-lectura-escritura
   - desistimiento
 ---
 # Objeto monitor
 
 ## Resumen
 
-Un objeto monitor junta el estado compartido con el candado que lo protege y las condiciones sobre las que pueden esperar quienes llaman. Cada método público adquiere el candado del objeto al entrar y lo libera al salir, así que como máximo una persona que llama está dentro del objeto a la vez. Cuando quien llama no puede avanzar (el búfer está lleno, no hay ningún recurso libre), espera en una condición, lo que libera el candado hasta que otro método señale que el estado cambió.
+Un objeto monitor junta el estado compartido con el cerrojo que lo protege y las condiciones sobre las que pueden esperar quienes llaman. Cada método público adquiere el cerrojo del objeto al entrar y lo libera al salir, así que como máximo una persona que llama está dentro del objeto a la vez. Cuando quien llama no puede avanzar (el búfer está lleno, no hay ningún recurso libre), espera en una condición, lo que libera el cerrojo hasta que otro método señale que el estado cambió.
 
 ## También conocido como
 
@@ -43,14 +43,14 @@ Un centro de distribución tiene seis andenes de carga. Camiones de varios trans
 
 La primera versión mantenía un conjunto de andenes libres y lo revisaba en cada método. Bajo carga falló de dos formas. Dos camiones de vez en cuando obtenían el mismo andén, porque la asignación leía el conjunto de libres, esperaba la escritura de auditoría y solo entonces quitaba el andén; otra solicitud se ejecutaba en ese hueco. Y los camiones que llegaban cuando el patio estaba lleno recibían un error, así que la app que llamaba reintentaba cada pocos segundos, llenando los registros y dándoles a los camiones que llegaban después la oportunidad de brincarse la fila.
 
-Necesitas dos cosas: exclusión mutua, para que la revisión y la actualización ocurran como un solo paso, y una forma de que quien llama espere hasta que haya un andén libre sin dar vueltas. Repartir los candados entre quienes llaman («acuérdate de bloquear el patio antes de llamar a estos tres métodos») ya falló antes; la protección pertenece al objeto.
+Necesitas dos cosas: exclusión mutua, para que la revisión y la actualización ocurran como un solo paso, y una forma de que quien llama espere hasta que haya un andén libre sin dar vueltas. Repartir los cerrojos entre quienes llaman («acuérdate de bloquear el patio antes de llamar a estos tres métodos») ya falló antes; la protección pertenece al objeto.
 
 ## Contexto y fuerzas
 
 - **Muchos de quienes llaman, una pieza de estado compartido.** La corrección requiere que las transiciones de estado no se intercalen.
-- **Quienes llaman no deberían tener que saber de candados.** Si cada llamador debe bloquear correctamente, alguno no lo hará.
+- **Quienes llaman no deberían tener que saber de cerrojos.** Si cada llamador debe bloquear correctamente, alguno no lo hará.
 - **Algunos de quienes llaman deben esperar un cambio de estado** que otro causará, y deberían dormir en lugar de sondear.
-- **Esperar no debe retener el candado,** o nadie más puede hacer el cambio que se está esperando.
+- **Esperar no debe retener el cerrojo,** o nadie más puede hacer el cambio que se está esperando.
 - **El trabajo dentro de cada método es corto,** y quienes llaman están contentos de ejecutarlo en su propio hilo en lugar de delegarlo.
 
 ## Solución
@@ -58,11 +58,11 @@ Necesitas dos cosas: exclusión mutua, para que la revisión y la actualización
 Haz al objeto mismo responsable de la sincronización. Sus participantes son:
 
 - **Objeto monitor**: la clase con el estado compartido y los métodos públicos. Es pasivo; no tiene un hilo propio y se ejecuta en el hilo de quien lo invoque.
-- **Métodos sincronizados**: cada uno adquiere el candado del monitor al entrar y lo libera en cada camino de salida, incluidas las excepciones.
-- **Candado del monitor**: un candado de [exclusión mutua](https://en.wikipedia.org/wiki/Mutual_exclusion), uno por objeto, que serializa los métodos sincronizados.
-- **Condiciones del monitor**: [variables de condición](https://en.wikipedia.org/wiki/Condition_variable) atadas al candado. `wait()` libera de forma atómica el candado y suspende a quien llama; `signal()` despierta a uno de los que esperan y `broadcast()` los despierta a todos. Quien despierta vuelve a adquirir el candado antes de continuar.
+- **Métodos sincronizados**: cada uno adquiere el cerrojo del monitor al entrar y lo libera en cada camino de salida, incluidas las excepciones.
+- **Cerrojo del monitor**: un cerrojo de [exclusión mutua](https://en.wikipedia.org/wiki/Mutual_exclusion), uno por objeto, que serializa los métodos sincronizados.
+- **Condiciones del monitor**: [variables de condición](https://en.wikipedia.org/wiki/Condition_variable) atadas al cerrojo. `wait()` libera de forma atómica el cerrojo y suspende a quien llama; `signal()` despierta a uno de los que esperan y `broadcast()` los despierta a todos. Quien despierta vuelve a adquirir el cerrojo antes de continuar.
 
-Siempre espera en un bucle que vuelva a revisar la condición. La mayoría de los monitores reales siguen la semántica «Mesa»: una señal es una pista de que el estado pudo haber cambiado, y para cuando quien espera recupera el candado, otro pudo haberlo cambiado de nuevo. Los monitores originales de Hoare le pasaban el candado directamente a quien despertaba, lo que garantizaba que la condición todavía se cumplía, pero eso rara vez es lo que obtienes hoy.
+Siempre espera en un bucle que vuelva a revisar la condición. La mayoría de los monitores reales siguen la semántica «Mesa»: una señal es una pista de que el estado pudo haber cambiado, y para cuando quien espera recupera el cerrojo, otro pudo haberlo cambiado de nuevo. Los monitores originales de Hoare le pasaban el cerrojo directamente a quien despertaba, lo que garantizaba que la condición todavía se cumplía, pero eso rara vez es lo que obtienes hoy.
 
 ## Estructura
 
@@ -81,11 +81,11 @@ sequenceDiagram
     M-->>T1: dock 3 (unlock)
 ```
 
-El camión A entra al monitor, no encuentra un andén libre y espera en la condición `dockFreed`, lo que libera el candado. El camión B puede entonces entrar, liberar el andén 3 y señalar. Cuando el camión B sale, el camión A vuelve a adquirir el candado, vuelve a revisar la condición en su bucle, encuentra el andén 3 y lo devuelve. En ningún momento hay dos de quienes llaman dentro del monitor a la vez.
+El camión A entra al monitor, no encuentra un andén libre y espera en la condición `dockFreed`, lo que libera el cerrojo. El camión B puede entonces entrar, liberar el andén 3 y señalar. Cuando el camión B sale, el camión A vuelve a adquirir el cerrojo, vuelve a revisar la condición en su bucle, encuentra el andén 3 y lo devuelve. En ningún momento hay dos de quienes llaman dentro del monitor a la vez.
 
 ## Ejemplo
 
-JavaScript tiene un solo hilo por bucle de eventos, así que podrías esperar que los monitores sean innecesarios. Se necesitan en el momento en que un método espera algo en mitad de un cambio de estado, porque cualquier `await` deja que se ejecuten otros de quienes llaman. Este ejemplo construye un candado de monitor asíncrono y una condición, y luego los usa para implementar los andenes de carga.
+JavaScript tiene un solo hilo por bucle de eventos, así que podrías esperar que los monitores sean innecesarios. Se necesitan en el momento en que un método espera algo en mitad de un cambio de estado, porque cualquier `await` deja que se ejecuten otros de quienes llaman. Este ejemplo construye un cerrojo de monitor asíncrono y una condición, y luego los usa para implementar los andenes de carga.
 
 ```typescript
 class MonitorLock {
@@ -144,7 +144,7 @@ abstract class MonitorObject {
 }
 ```
 
-El auxiliar `synchronized` es el [Bloqueo con alcance](../bloqueo-con-alcance/): el bloque `finally` garantiza que el candado se libere en cada camino. Ahora el objeto monitor en sí:
+El auxiliar `synchronized` es el [Bloqueo con alcance](../bloqueo-con-alcance/): el bloque `finally` garantiza que el cerrojo se libere en cada camino. Ahora el objeto monitor en sí:
 
 ```typescript
 interface AuditLog {
@@ -244,40 +244,40 @@ Dos detalles importan. Primero, los bucles `while` alrededor de `wait()`: cuando
 - Varios hilos o llamadas asíncronas comparten una pieza pequeña de estado mutable, y cada operación es corta.
 - Las operaciones a veces deben esperar un cambio de estado causado por otro: un búfer acotado, un pool de recursos, una compuerta de tasa, un latch.
 - Quieres que la sincronización sea trabajo del objeto, para que quienes llaman no puedan olvidarla.
-- Quienes llaman pueden permitirse el lujo de ejecutar la operación en su propio hilo y esperar el candado; no necesitan un futuro.
+- Quienes llaman pueden permitirse el lujo de ejecutar la operación en su propio hilo y esperar el cerrojo; no necesitan un futuro.
 
 ## Cuándo no usarlo
 
-- Los métodos hacen trabajo largo o bloqueante. Retener el candado del monitor durante ese trabajo serializa a todos detrás del más lento; considera un [Objeto activo](../objeto-activo/) o reestructura para que la parte lenta ocurra fuera del candado.
-- Las lecturas superan por mucho a las escrituras. Un candado para todo desperdicia concurrencia; un [Candado de lectura-escritura](../candado-de-lectura-escritura/) o la [Copia en escritura](../copia-en-escritura/) encajan mejor.
-- Los métodos del objeto llaman a otros monitores mientras retienen su candado. Las llamadas anidadas a monitores son una fuente clásica de interbloqueos.
-- El estado vive en una base de datos o en otro proceso. Un monitor dentro del proceso no protege nada en cuanto ejecutas una segunda instancia; usa transacciones, el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) o un [Candado distribuido](../candado-distribuido/).
-- Quien encuentra el objeto en el estado equivocado debería rendirse en lugar de esperar. Eso es el [Desistimiento](../desistimiento/), que solo necesita el candado, no condiciones.
+- Los métodos hacen trabajo largo o bloqueante. Retener el cerrojo del monitor durante ese trabajo serializa a todos detrás del más lento; considera un [Objeto activo](../objeto-activo/) o reestructura para que la parte lenta ocurra fuera del cerrojo.
+- Las lecturas superan por mucho a las escrituras. Un cerrojo para todo desperdicia concurrencia; un [Cerrojo de lectura-escritura](../cerrojo-de-lectura-escritura/) o la [Copia en escritura](../copia-en-escritura/) encajan mejor.
+- Los métodos del objeto llaman a otros monitores mientras retienen su cerrojo. Las llamadas anidadas a monitores son una fuente clásica de interbloqueos.
+- El estado vive en una base de datos o en otro proceso. Un monitor dentro del proceso no protege nada en cuanto ejecutas una segunda instancia; usa transacciones, el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) o un [Cerrojo distribuido](../cerrojo-distribuido/).
+- Quien encuentra el objeto en el estado equivocado debería rendirse en lugar de esperar. Eso es el [Desistimiento](../desistimiento/), que solo necesita el cerrojo, no condiciones.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Quienes llaman obtienen seguridad para hilos sin escribir código de candados | Solo uno a la vez se ejecuta dentro del objeto, incluso para operaciones independientes |
+| Quienes llaman obtienen seguridad para hilos sin escribir código de cerrojos | Solo uno a la vez se ejecuta dentro del objeto, incluso para operaciones independientes |
 | Las variables de condición permiten que quienes llaman esperen sin sondear | Fácil de usar mal: esperar con `if` en lugar de `while`, señalar la condición equivocada, olvidar señalar |
-| Estilo de llamada síncrono; sin futuros ni callbacks | Retener el candado durante trabajo lento serializa a todos |
-| Simple de razonar: los invariantes se cumplen siempre que el candado esté libre | Las llamadas anidadas a monitores pueden causar interbloqueos |
-| Bajo coste extra comparado con entregarle el trabajo a otro hilo | La equidad depende del candado y del planificador; los que esperan pueden quedarse sin turno |
+| Estilo de llamada síncrono; sin futuros ni callbacks | Retener el cerrojo durante trabajo lento serializa a todos |
+| Simple de razonar: los invariantes se cumplen siempre que el cerrojo esté libre | Las llamadas anidadas a monitores pueden causar interbloqueos |
+| Bajo coste extra comparado con entregarle el trabajo a otro hilo | La equidad depende del cerrojo y del planificador; los que esperan pueden quedarse sin turno |
 
-La tensión central está entre la seguridad de grano grueso y la concurrencia. Un candado alrededor de todo el objeto hace fácil argumentar la corrección, porque cada método ve un estado consistente, pero significa que dos de quienes llaman que hacen cosas no relacionadas todavía se hacen fila entre sí. Empieza con un candado por objeto; divídelo solo cuando la medición muestre contención, y cuando lo hagas, escribe qué candado protege qué campo.
+La tensión central está entre la seguridad de grano grueso y la concurrencia. Un cerrojo alrededor de todo el objeto hace fácil argumentar la corrección, porque cada método ve un estado consistente, pero significa que dos de quienes llaman que hacen cosas no relacionadas todavía se hacen fila entre sí. Empieza con un cerrojo por objeto; divídelo solo cuando la medición muestre contención, y cuando lo hagas, escribe qué cerrojo protege qué campo.
 
 ## Notas de implementación
 
 - **Siempre vuelve a revisar en un bucle.** Los despertares espurios (consulta [despertar espurio](https://en.wikipedia.org/wiki/Spurious_wakeup)) y las carreras perdidas hacen de `if (!ready) wait()` un error en la mayoría de los entornos de ejecución.
-- **Señala después de cambiar el estado, mientras retienes el candado.** Señalar antes del cambio, o fuera del candado, abre ventanas donde quien espera despierta, ve el estado antiguo y vuelve a dormir para siempre.
+- **Señala después de cambiar el estado, mientras retienes el cerrojo.** Señalar antes del cambio, o fuera del cerrojo, abre ventanas donde quien espera despierta, ve el estado antiguo y vuelve a dormir para siempre.
 - **Prefiere `signal` cuando exactamente uno de los que esperan puede avanzar,** y `broadcast` cuando el cambio podría dejar avanzar a varios o cuando distintos de los que esperan aguardan predicados distintos sobre la misma condición.
-- **No llames a código desconocido mientras retienes el candado.** Un callback de un listener que vuelve a llamar al monitor se interbloqueará con un candado no reentrante y corromperá los invariantes con uno reentrante. El patrón [Interfaz segura para hilos](../interfaz-segura-para-hilos/) separa los métodos públicos con candado de los internos sin candado para evitar el interbloqueo consigo mismo.
-- **En JavaScript,** el candado importa solo a través de `await`. Si un método no tiene ningún `await` entre leer y escribir el estado, ya es atómico en el bucle de eventos.
+- **No llames a código desconocido mientras retienes el cerrojo.** Un callback de un listener que vuelve a llamar al monitor se interbloqueará con un cerrojo no reentrante y corromperá los invariantes con uno reentrante. El patrón [Interfaz segura para hilos](../interfaz-segura-para-hilos/) separa los métodos públicos con cerrojo de los internos sin cerrojo para evitar el interbloqueo consigo mismo.
+- **En JavaScript,** el cerrojo importa solo a través de `await`. Si un método no tiene ningún `await` entre leer y escribir el estado, ya es atómico en el bucle de eventos.
 - **Prueba con intercalados deliberados.** Inyecta un `AuditLog` lento para ensanchar las ventanas de carrera, y afirma los invariantes (ningún andén asignado dos veces) después de miles de ejecuciones aleatorias.
 
 ## Usos conocidos
 
-- Java integra los monitores en cada objeto: los métodos `synchronized` toman el candado intrínseco del objeto, y `wait`, `notify` y `notifyAll` actúan sobre su única condición. `java.util.concurrent.locks.ReentrantLock` con `Condition` da varias condiciones con nombre.
+- Java integra los monitores en cada objeto: los métodos `synchronized` toman el cerrojo intrínseco del objeto, y `wait`, `notify` y `notifyAll` actúan sobre su única condición. `java.util.concurrent.locks.ReentrantLock` con `Condition` da varias condiciones con nombre.
 - C# ofrece la sentencia `lock` y la clase `System.Threading.Monitor` con `Wait`, `Pulse` y `PulseAll`.
 - Los hilos POSIX proporcionan `pthread_mutex_t` y `pthread_cond_t`, los bloques de construcción de los objetos monitor en C y C++.
 - Concurrent Pascal, diseñado por Per Brinch Hansen, fue el primer lenguaje con monitores como construcción integrada.
@@ -285,13 +285,13 @@ La tensión central está entre la seguridad de grano grueso y la concurrencia. 
 
 ## Patrones relacionados
 
-- [Objeto activo](../objeto-activo/): la alternativa asíncrona; el objeto ejecuta las llamadas en su propio hilo y devuelve futuros, en lugar de ejecutarlas en el hilo de quien llama bajo un candado.
-- [Bloqueo con alcance](../bloqueo-con-alcance/): asegura que el candado del monitor se libere en cada camino de salida.
+- [Objeto activo](../objeto-activo/): la alternativa asíncrona; el objeto ejecuta las llamadas en su propio hilo y devuelve futuros, en lugar de ejecutarlas en el hilo de quien llama bajo un cerrojo.
+- [Bloqueo con alcance](../bloqueo-con-alcance/): asegura que el cerrojo del monitor se libere en cada camino de salida.
 - [Interfaz segura para hilos](../interfaz-segura-para-hilos/): evita el interbloqueo consigo mismo cuando los métodos del monitor se llaman entre sí.
 - [Suspensión con guarda](../suspensión-con-guarda/): la parte de «esperar hasta que se cumpla una condición» de un monitor, como patrón propio.
 - [Desistimiento](../desistimiento/): retorna de inmediato cuando el estado es el equivocado, en lugar de esperar.
 - [Productor-consumidor](../productor-consumidor/): un búfer acotado es el objeto monitor de libro de texto.
-- [Candado de lectura-escritura](../candado-de-lectura-escritura/): relaja la regla de uno a la vez para los lectores.
+- [Cerrojo de lectura-escritura](../cerrojo-de-lectura-escritura/): relaja la regla de uno a la vez para los lectores.
 
 ## Referencias y lecturas adicionales
 

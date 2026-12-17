@@ -43,7 +43,7 @@ Reducir el tiempo transcurrido de un cómputo grande y divisible ejecutando en p
 
 Cada noche, una empresa de pagos concilia el libro mayor del día anterior: unos 20 millones de asientos de cargos, reembolsos y comisiones de 40 000 comercios. El proceso calcula el volumen bruto, los reembolsos y las comisiones por comercio y los compara con el archivo de liquidación del banco. Escrito como un solo bucle tarda 40 minutos en un núcleo, mientras los otros 15 núcleos de la máquina de lotes están ociosos. La ventana de liquidación es de 30 minutos.
 
-La corrección obvia es cortar el libro mayor en 16 pedazos iguales, uno por núcleo. Eso ayuda, pero menos de lo esperado: los pedazos no son igual de caros (algunos contienen conversiones de moneda, algunos comercios tienen cantidades patológicas de reembolsos diminutos), así que unos cuantos pedazos terminan tarde y el resto de la máquina los espera. Mientras tanto, alguien sugiere compartir un `Map` global de totales entre los hilos, lo que trae candados, contención y el riesgo de una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) en el código más sensible al dinero que tiene la empresa.
+La corrección obvia es cortar el libro mayor en 16 pedazos iguales, uno por núcleo. Eso ayuda, pero menos de lo esperado: los pedazos no son igual de caros (algunos contienen conversiones de moneda, algunos comercios tienen cantidades patológicas de reembolsos diminutos), así que unos cuantos pedazos terminan tarde y el resto de la máquina los espera. Mientras tanto, alguien sugiere compartir un `Map` global de totales entre los hilos, lo que trae cerrojos, contención y el riesgo de una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) en el código más sensible al dinero que tiene la empresa.
 
 Lo que el proceso necesita es una forma de dividir el trabajo en piezas lo bastante pequeñas para equilibrarse, que cada pieza produzca su propio resultado parcial sin escrituras compartidas y combinar los resultados parciales de una forma que dé exactamente la misma respuesta que el bucle secuencial.
 
@@ -54,7 +54,7 @@ Lo que el proceso necesita es una forma de dividir el trabajo en piezas lo basta
 - **La granularidad importa.** Cada tarea tiene un coste de creación, de planificación y (en algunos entornos de ejecución) de copiar los datos. Las tareas demasiado finas desperdician tiempo en ese coste; las demasiado gruesas dejan núcleos ociosos. Consulta la [granularidad](https://en.wikipedia.org/wiki/Granularity_(parallel_computing)).
 - **La carga es desigual.** Las piezas de datos del mismo tamaño rara vez son piezas de trabajo del mismo coste.
 - **Las partes secuenciales limitan la aceleración.** Dividir, fusionar y cargar la entrada suelen ser secuenciales, y la [ley de Amdahl](https://en.wikipedia.org/wiki/Amdahl%27s_law) pone un tope a la ganancia en consecuencia.
-- **Las escrituras compartidas destruyen el beneficio.** Los candados o los atómicos disputados dentro de la parte paralela convierten el código paralelo de nuevo en código serial con pasos extra.
+- **Las escrituras compartidas destruyen el beneficio.** Los cerrojos o los atómicos disputados dentro de la parte paralela convierten el código paralelo de nuevo en código serial con pasos extra.
 
 ## Solución
 
@@ -253,7 +253,7 @@ Las hojas superan en número a los workers (partir a la mitad 20 millones de asi
 | --- | --- |
 | Usa cada núcleo para un solo trabajo, a menudo con una aceleración casi lineal | Crear, planificar y copiar datos para las tareas añade coste |
 | Conserva la estructura y la legibilidad del algoritmo secuencial | Ajustar el umbral depende de la carga de trabajo y del hardware |
-| Los resultados parciales evitan las escrituras compartidas y los candados | Se requiere asociatividad para tener resultados correctos y deterministas |
+| Los resultados parciales evitan las escrituras compartidas y los cerrojos | Se requiere asociatividad para tener resultados correctos y deterministas |
 | Muchas tareas pequeñas equilibran automáticamente el trabajo desigual | La división, la fusión y la E/S secuenciales limitan la aceleración (ley de Amdahl) |
 | Los resultados deterministas facilitan probar contra la versión secuencial | Las excepciones y la cancelación a través de muchas subtareas requieren cuidado |
 

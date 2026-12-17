@@ -249,7 +249,7 @@ Repasa de nuevo los casos de caída del problema. Una caída antes de confirmar 
 | Ventajas | Desventajas |
 | --- | --- |
 | Elimina los resultados parciales dentro del alcance de la transacción | Menor rendimiento y mayor latencia que la mensajería no transaccional |
-| La recuperación ante caídas se reduce a la reentrega | Las transacciones largas retienen candados y retrasan la reentrega a otros consumidores |
+| La recuperación ante caídas se reduce a la reentrega | Las transacciones largas retienen cerrojos y retrasan la reentrega a otros consumidores |
 | Fronteras de unidad de trabajo claras y que pueden revisarse | Las transacciones locales al broker no cubren las escrituras en la base de datos |
 | Se combina de forma natural con la bandeja de salida y la de entrada para la consistencia con la base de datos | La confirmación en dos fases XA es compleja, lenta y a menudo no está disponible |
 | La admiten de forma nativa JMS, Kafka, Azure Service Bus y otros | Da una falsa sensación de seguridad cuando los efectos secundarios externos escapan de la transacción |
@@ -258,7 +258,7 @@ La tensión central está entre la atomicidad y el alcance. Cuanto más amplia h
 
 ## Notas de implementación
 
-- **Mantén cortas las transacciones.** Recibe, procesa, envía, confirma. No mantengas abierta una transacción mientras llamas a servicios externos lentos; eso alarga el tiempo de los candados y el retraso de la reentrega para todos los demás consumidores.
+- **Mantén cortas las transacciones.** Recibe, procesa, envía, confirma. No mantengas abierta una transacción mientras llamas a servicios externos lentos; eso alarga el tiempo de los cerrojos y el retraso de la reentrega para todos los demás consumidores.
 - **Acusa recibo después de confirmar**, nunca antes. Los modos de acuse de recibo automático anulan el patrón.
 - **Espera la reentrega.** Aun con transacciones, una caída entre la confirmación y el acuse de recibo, o una conmutación por error del broker, puede entregar un mensaje dos veces. Deduplica con una bandeja de entrada o un [Receptor idempotente](../receptor-idempotente/).
 - **Limita los mensajes envenenados.** Un mensaje que siempre falla se revertirá y volverá a entregarse para siempre. Configura un recuento máximo de entregas y un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).

@@ -19,7 +19,7 @@ related:
   - token-de-cercado
   - reloj-de-generación
   - latido
-  - candado-distribuido
+  - cerrojo-distribuido
   - líder-emergente
   - quórum
 ---
@@ -260,7 +260,7 @@ Dos capas protegen las facturas. La señal de aborto detiene a un líder que sab
 ## Cuándo no usarlo
 
 - El trabajo puede dividirse para que cada instancia gestione su propia parte de forma segura, por ejemplo, con [Consumidores en competencia](../consumidores-en-competencia/) sobre una cola. Sin coordinador no hay elección ni un único punto de lentitud.
-- Necesitas exclusión mutua de corta duración alrededor de una operación sobre un recurso, no un papel de larga duración. Usa un [Candado distribuido](../candado-distribuido/), que se construye con la misma mecánica de arrendamientos pero se libera después de cada operación.
+- Necesitas exclusión mutua de corta duración alrededor de una operación sobre un recurso, no un papel de larga duración. Usa un [Cerrojo distribuido](../cerrojo-distribuido/), que se construye con la misma mecánica de arrendamientos pero se libera después de cada operación.
 - La membresía ya está ordenada y es estable, y puedes derivar al líder sin votar, como «el miembro más antiguo del clúster». Eso es el [Líder emergente](../líder-emergente/).
 - Los duplicados son inofensivos o pueden volverse inofensivos con operaciones idempotentes. Ejecutar el trabajo en todas partes y deduplicar puede ser más simple.
 - No puedes ofrecer un árbitro consistente. Una elección sobre un almacén con consistencia eventual, o solo por tiempos de espera, puede elegir a dos líderes a la vez.
@@ -281,7 +281,7 @@ La tensión central está entre la velocidad de detección y las conmutaciones p
 
 - **El líder debe dejar su puesto según su propio reloj.** No esperes a que te lo digan. Lleva una fecha límite local a partir de cuando enviaste la solicitud de renovación, usando un reloj monotónico, y deja de trabajar cuando pase.
 - **Renueva muy dentro del arrendamiento.** Renovar cada tercio de la duración del arrendamiento tolera una o dos renovaciones fallidas.
-- **Pon cerco a cada efecto secundario.** Pasa la generación a las bases de datos y los servicios y haz que rechacen los valores más antiguos. El ensayo de Martin Kleppmann sobre los candados distribuidos muestra por qué los arrendamientos por sí solos no pueden garantizar la seguridad.
+- **Pon cerco a cada efecto secundario.** Pasa la generación a las bases de datos y los servicios y haz que rechacen los valores más antiguos. El ensayo de Martin Kleppmann sobre los cerrojos distribuidos muestra por qué los arrendamientos por sí solos no pueden garantizar la seguridad.
 - **Libera al apagar.** Borra o expira el arrendamiento durante el apagado ordenado para que un sucesor tome el control de inmediato y no después de un tiempo de espera.
 - **Observa en lugar de sondear donde puedas.** Los watches de ZooKeeper y la API de elección de etcd avisan a los seguidores en el momento en que desaparece la clave de un líder.
 - **Evita la estampida.** En ZooKeeper, cada candidato vigila solo el nodo inmediatamente anterior al suyo en la secuencia, en lugar de que todos vigilen al líder, para que un cambio de líder despierte a un proceso en lugar de a cientos.
@@ -293,7 +293,7 @@ La tensión central está entre la velocidad de detección y las conmutaciones p
 - etcd ofrece una API de elección en su paquete de concurrencia, construida sobre arrendamientos y revisiones.
 - Apache ZooKeeper documenta una receta de elección de líder que usa nodos secuenciales efímeros.
 - Los sistemas basados en Raft como etcd, HashiCorp Consul y CockroachDB eligen líderes por voto de mayoría en cada periodo.
-- El servicio de candados Chubby de Google se diseñó en gran parte para soportar la elección de líder en sistemas como Google File System y Bigtable.
+- El servicio de cerrojos Chubby de Google se diseñó en gran parte para soportar la elección de líder en sistemas como Google File System y Bigtable.
 - La guía del patrón Leader Election de Azure describe el uso de un arrendamiento de almacenamiento de blobs como mecanismo de exclusión mutua entre instancias de servicios en la nube.
 
 ## Patrones relacionados
@@ -303,7 +303,7 @@ La tensión central está entre la velocidad de detección y las conmutaciones p
 - [Token de cercado](../token-de-cercado/): el número de generación que vuelve inofensivos a los líderes obsoletos.
 - [Reloj de generación](../reloj-de-generación/): numera cada periodo de liderazgo para que gane el más nuevo.
 - [Latido](../latido/): cómo detectan los seguidores que el líder ya no está.
-- [Candado distribuido](../candado-distribuido/): exclusión mutua de corta duración construida sobre las mismas primitivas.
+- [Cerrojo distribuido](../cerrojo-distribuido/): exclusión mutua de corta duración construida sobre las mismas primitivas.
 - [Líder emergente](../líder-emergente/): deriva al líder a partir del orden de la membresía en lugar de ejecutar una elección.
 - [Quórum](../quórum/): el voto de mayoría que usan las elecciones basadas en consenso.
 

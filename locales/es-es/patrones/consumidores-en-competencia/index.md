@@ -63,7 +63,7 @@ El equipo necesita lanzar más máquinas al trabajo durante el pico y menos dura
 
 Crea varios consumidores sobre un solo canal punto a punto y deja que el sistema de mensajería decida qué consumidor recibe cada mensaje. Hohpe y Woolf lo resumen así: «Crea varios Competing Consumers sobre un solo canal para que los consumidores puedan procesar varios mensajes de forma concurrente».
 
-El canal hace la coordinación. Un consumidor que toma un mensaje lo retiene bajo un candado o un arrendamiento (llamado tiempo de visibilidad, peek-lock o entrega sin acuse de recibo según el broker). Si el consumidor acusa recibo, el mensaje se quita. Si el consumidor se cae o el arrendamiento expira, el mensaje queda disponible para otro consumidor. Los consumidores nunca hablan entre sí; solo compiten a través del canal.
+El canal hace la coordinación. Un consumidor que toma un mensaje lo retiene bajo un cerrojo o un arrendamiento (llamado tiempo de visibilidad, peek-lock o entrega sin acuse de recibo según el broker). Si el consumidor acusa recibo, el mensaje se quita. Si el consumidor se cae o el arrendamiento expira, el mensaje queda disponible para otro consumidor. Los consumidores nunca hablan entre sí; solo compiten a través del canal.
 
 Dos notas mantienen honesta la idea. Primero, solo funciona con semántica punto a punto: conecta varios consumidores a un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) y cada uno recibe su propia copia, lo que multiplica el trabajo en lugar de dividirlo. Segundo, la garantía es al menos una vez, no exactamente una vez: un consumidor puede terminar el trabajo y caerse antes de acusar recibo, y otro consumidor lo volverá a hacer.
 

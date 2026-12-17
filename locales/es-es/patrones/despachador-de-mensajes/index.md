@@ -174,7 +174,7 @@ const dispatcher = new MessageDispatcher(16)
 await subscribe("warehouse.order-events", (message) => dispatcher.dispatch(message));
 ```
 
-Vale la pena señalar dos decisiones de diseño. Los carriles dan orden por pedido sin un candado: cada mensaje del pedido 7781 se encadena al anterior, así que la cancelación no puede adelantar a la creación del pedido, mientras que el pedido 7782 avanza de forma independiente. Y el espacio se obtiene antes de que el mensaje se una a su carril, lo que mantiene acotada la memoria pero significa que un mensaje que espera detrás de un predecesor lento en su carril ocupa un espacio. Con muchas claves calientes, considera obtener el espacio dentro del carril, a costa de un encolamiento sin límite en memoria. Ninguna de las dos decisiones es gratis; elige aquella cuyo modo de fallo prefieras.
+Vale la pena señalar dos decisiones de diseño. Los carriles dan orden por pedido sin un cerrojo: cada mensaje del pedido 7781 se encadena al anterior, así que la cancelación no puede adelantar a la creación del pedido, mientras que el pedido 7782 avanza de forma independiente. Y el espacio se obtiene antes de que el mensaje se una a su carril, lo que mantiene acotada la memoria pero significa que un mensaje que espera detrás de un predecesor lento en su carril ocupa un espacio. Con muchas claves calientes, considera obtener el espacio dentro del carril, a costa de un encolamiento sin límite en memoria. Ninguna de las dos decisiones es gratis; elige aquella cuyo modo de fallo prefieras.
 
 ## Cuándo usarlo
 

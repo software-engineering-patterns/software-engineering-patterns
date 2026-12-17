@@ -3,7 +3,7 @@ title: Cola de actualización singular
 slug: cola-de-actualización-singular
 category: distributed-systems
 kind: pattern
-summary: Canaliza cada cambio a una pieza de estado a través de una cola que procesa un solo worker, para que las actualizaciones ocurran una a la vez, en orden, sin candados.
+summary: Canaliza cada cambio a una pieza de estado a través de una cola que procesa un solo worker, para que las actualizaciones ocurran una a la vez, en orden, sin cerrojos.
 aliases:
   - Cola de actualización de un solo hilo
   - Escritor único
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una cola de actualización singular serializa todos los cambios a algún estado poniéndolos en una cola que consume exactamente un worker. Muchos clientes pueden enviar actualizaciones de forma concurrente, pero el worker las aplica una tras otra, en el orden de envío, y completa el futuro de cada cliente cuando su actualización termina. Obtienes la seguridad de un candado y un orden predecible, sin bloquear a quienes llaman y sin contención de candados.
+Una cola de actualización singular serializa todos los cambios a algún estado poniéndolos en una cola que consume exactamente un worker. Muchos clientes pueden enviar actualizaciones de forma concurrente, pero el worker las aplica una tras otra, en el orden de envío, y completa el futuro de cada cliente cuando su actualización termina. Obtienes la seguridad de un cerrojo y un orden predecible, sin bloquear a quienes llaman y sin contención de cerrojos.
 
 ## También conocido como
 
@@ -45,7 +45,7 @@ Un servicio de monedero guarda en memoria los saldos de los clientes y hace dura
 
 El servicio se ejecuta en Node.js, que es de un solo hilo, así que el equipo supuso que no podía haber una condición de carrera. Hay una. El anexado al registro es asíncrono, y mientras un cargo espera su escritura a disco, el bucle de eventos ejecuta otro cargo para el mismo monedero. Ambos leen un saldo de 100, ambos deciden que un cargo de 80 está bien, ambos anexan, y el monedero termina en menos 60. En un servidor multihilo, el mismo error aparece sin ningún `await`, solo porque dos hilos se intercalan.
 
-La solución habitual es un candado por monedero. Los candados funcionan, pero traen sus propios problemas: quienes llaman se bloquean o deben encolarse por su cuenta, retener un candado durante la E/S a disco alarga la contención, dos candados tomados en distinto orden se interbloquean, y el orden en que quienes esperan adquieren el candado a menudo no está especificado. El registro, mientras tanto, necesita las entradas en un orden bien definido para que reproducirlo después de una caída reconstruya exactamente los mismos saldos.
+La solución habitual es un cerrojo por monedero. Los cerrojos funcionan, pero traen sus propios problemas: quienes llaman se bloquean o deben encolarse por su cuenta, retener un cerrojo durante la E/S a disco alarga la contención, dos cerrojos tomados en distinto orden se interbloquean, y el orden en que quienes esperan adquieren el cerrojo a menudo no está especificado. El registro, mientras tanto, necesita las entradas en un orden bien definido para que reproducirlo después de una caída reconstruya exactamente los mismos saldos.
 
 ## Contexto y fuerzas
 
@@ -53,7 +53,7 @@ La solución habitual es un candado por monedero. Los candados funcionan, pero t
 - **Las invariantes abarcan lecturas y escrituras.** «El saldo nunca es negativo» requiere que la revisión y la escritura ocurran sin nada más en medio.
 - **El orden debe ser determinista.** Un registro de escritura anticipada, una máquina de estados replicada o una pista de auditoría necesitan un solo orden total de las actualizaciones.
 - **Quienes llaman no deberían bloquearse.** En un bucle de eventos, bloquear detiene todo; en un pool de hilos, los hilos bloqueados son capacidad desperdiciada.
-- **Los candados son difíciles de hacer bien.** El orden de los candados, su granularidad y su alcance a través de fronteras asíncronas son fuentes clásicas de errores.
+- **Los cerrojos son difíciles de hacer bien.** El orden de los cerrojos, su granularidad y su alcance a través de fronteras asíncronas son fuentes clásicas de errores.
 - **Un worker es un techo de rendimiento.** El procesamiento secuencial limita el rendimiento a lo que puede hacer un worker, así que cada actualización debe ser corta, o la parte lenta debe agruparse en lotes.
 
 ## Solución
@@ -225,7 +225,7 @@ Los dos cargos compiten exactamente como en el problema, pero ahora no pueden in
 
 - Muchas solicitudes concurrentes modifican el mismo estado, y las invariantes implican leerlo y luego escribirlo.
 - Las actualizaciones deben aplicarse y registrarse en un solo orden determinista, como en un registro de escritura anticipada o una máquina de estados replicada.
-- Quieres evitar los candados de grano fino, en especial a través de E/S asíncrona, donde retener un candado es incómodo.
+- Quieres evitar los cerrojos de grano fino, en especial a través de E/S asíncrona, donde retener un cerrojo es incómodo.
 - Cada actualización es corta, o la parte lenta (un vaciado a disco, un envío por red) puede compartirse entre un grupo de actualizaciones.
 - Estás construyendo la gestión de metadatos de un clúster, un anexador de registros, una máquina de estados de consenso o un actor por entidad.
 
@@ -241,7 +241,7 @@ Los dos cargos compiten exactamente como en el problema, pero ahora no pueden in
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Sin candados, sin interbloqueos, sin actualizaciones perdidas en el estado protegido | El rendimiento está limitado por un worker |
+| Sin cerrojos, sin interbloqueos, sin actualizaciones perdidas en el estado protegido | El rendimiento está limitado por un worker |
 | Un solo orden determinista de las actualizaciones | Una actualización lenta retrasa cada actualización detrás de ella |
 | Quienes llaman no se bloquean y reciben un futuro | La profundidad de la cola añade latencia bajo carga; necesita límites y supervisión |
 | Punto natural para la confirmación en grupo y el agrupamiento en lotes | Un error en el worker afecta todo lo encolado detrás si no se gestiona por elemento |
@@ -251,7 +251,7 @@ La tensión central es la simplicidad y el orden contra el paralelismo. Un worke
 
 ## Notas de implementación
 
-- **Cola de actualización singular contra candados.** Un [Objeto monitor](../objeto-monitor/) protege el estado haciendo que quienes llaman esperen un candado. La cola protege el estado haciendo que quienes llaman entreguen el trabajo. La segunda evita los errores de orden de los candados y encaja con el código asíncrono.
+- **Cola de actualización singular contra cerrojos.** Un [Objeto monitor](../objeto-monitor/) protege el estado haciendo que quienes llaman esperen un cerrojo. La cola protege el estado haciendo que quienes llaman entreguen el trabajo. La segunda evita los errores de orden de los cerrojos y encaja con el código asíncrono.
 - **Cola de actualización singular contra el modelo de actores y el objeto activo.** Un actor del [Modelo de actores](../modelo-de-actores/) es una cola de actualización singular con una identidad y un buzón, escalada a millones de instancias. Un [Objeto activo](../objeto-activo/) pone la misma cola detrás de una interfaz de llamadas a métodos. Este patrón es el mecanismo mínimo en el que ambos se apoyan.
 - **Acota la cola.** Una cola sin límite oculta la sobrecarga hasta que se acaba la memoria. Rechaza con un error claro, o bloquea al productor, cuando la cola está llena.
 - **No esperes a otros nodos dentro del worker.** Si una actualización necesita respuestas de los seguidores, regístrala, devuelve el worker a la cola y aparca el futuro del cliente en una [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/). De otro modo, un seguidor lento detiene cada actualización.

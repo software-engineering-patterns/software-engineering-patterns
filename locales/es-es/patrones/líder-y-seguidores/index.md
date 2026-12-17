@@ -43,7 +43,7 @@ Darle a un sistema replicado exactamente un lugar donde se ordenan las actualiza
 
 Un clúster de gestión de pedidos se ejecuta en tres nodos para que uno pueda fallar sin una interrupción. Dos clientes intentan comprar la última unidad de una chaqueta de edición limitada en el mismo momento. La solicitud del cliente A llega al nodo 1; la del cliente B llega al nodo 3. Cada nodo revisa su copia local, ve que queda una unidad y acepta el pedido. Unos milisegundos después intercambian actualizaciones y descubren que la chaqueta se vendió dos veces.
 
-Podrías hacer que cada nodo le pregunte a cada uno de los demás antes de aceptar una escritura, pero eso multiplica los mensajes y no resuelve qué pasa cuando dos nodos preguntan al mismo tiempo. Podrías poner un servicio de candados al frente, pero entonces el propio servicio de candados necesita replicación y conmutación por error. Lo que el clúster necesita es que cada actualización pase por un punto que decide el orden, y que ese punto pueda reemplazarse cuando falla.
+Podrías hacer que cada nodo le pregunte a cada uno de los demás antes de aceptar una escritura, pero eso multiplica los mensajes y no resuelve qué pasa cuando dos nodos preguntan al mismo tiempo. Podrías poner un servicio de cerrojos al frente, pero entonces el propio servicio de cerrojos necesita replicación y conmutación por error. Lo que el clúster necesita es que cada actualización pase por un punto que decide el orden, y que ese punto pueda reemplazarse cuando falla.
 
 ## Contexto y fuerzas
 

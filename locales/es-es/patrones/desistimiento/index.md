@@ -224,7 +224,7 @@ La tensión central está entre la capacidad de respuesta y la completitud. El d
 - **Variante de volver a ejecutar una vez.** Si un disparador puede llegar con noticias que la sincronización en curso podría perderse (un cambio confirmado justo después de leer el cursor), activa una bandera `pendingRerun` al desistir con «already-running», y haz que la sincronización en curso dé una vuelta más si la bandera está activa. Esto colapsa cualquier número de disparadores durante una ejecución en exactamente una ejecución de seguimiento.
 - **Devuelve una razón.** Un booleano de «¿se ejecutó?» es mejor que nada; un código de razón es todavía mejor para los registros y las interfaces de usuario.
 - **Cuenta los desistimientos.** Exporta los recuentos de desistimientos por razón. Un recuento de «already-running» que sube de forma constante sin finalizaciones significa que una sincronización está colgada.
-- **Entre procesos, desiste sobre una bandera compartida.** Con varias instancias, una bandera en memoria solo evita el solape dentro de un proceso. Usa un arrendamiento o un [Candado distribuido](../candado-distribuido/) y desiste cuando no puedas adquirirlo.
+- **Entre procesos, desiste sobre una bandera compartida.** Con varias instancias, una bandera en memoria solo evita el solape dentro de un proceso. Usa un arrendamiento o un [Cerrojo distribuido](../cerrojo-distribuido/) y desiste cuando no puedas adquirirlo.
 - **Prueba las carreras.** Llama al método dos veces sin esperar la primera, y verifica que la segunda desiste y que el trabajo se ejecutó una vez.
 
 ## Usos conocidos

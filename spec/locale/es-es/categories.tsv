@@ -9,7 +9,7 @@ distributed-systems	Sistemas distribuidos	Patrones de replicación, consenso, pa
 resilience	Resiliencia	Patrones que mantienen un sistema funcionando cuando sus dependencias son lentas, están sobrecargadas o fallan.
 cloud	Diseño en la nube	Patrones para construir, escalar y operar aplicaciones sobre infraestructura elástica en la nube.
 microservices	Microservicios	Patrones para dividir, desplegar y operar un sistema como muchos servicios pequeños que se despliegan de forma independiente.
-concurrency	Concurrencia	Patrones para trabajar de forma segura y eficiente con hilos, tareas, candados y eventos asíncronos.
+concurrency	Concurrencia	Patrones para trabajar de forma segura y eficiente con hilos, tareas, cerrojos y eventos asíncronos.
 functional	Programación funcional	Patrones basados en funciones puras, datos inmutables, composición y tipos algebraicos.
 data	Datos	Patrones para almacenar, mover, versionar y consultar datos, desde los esquemas hasta los flujos.
 domain-driven-design	Diseño guiado por el dominio	Patrones estratégicos y tácticos para modelar dominios de negocio complejos en el código.

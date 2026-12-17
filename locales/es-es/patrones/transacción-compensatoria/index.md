@@ -45,7 +45,7 @@ Una tienda en línea registra un pedido en tres pasos, cada uno a cargo de un se
 
 Una tarde, el pago tiene éxito y las existencias quedan reservadas, pero el servicio de envíos rechaza la reserva porque la dirección de entrega está fuera del área de todos los mensajeros. El pedido no puede servirse. Sin embargo, a la tarjeta del cliente ya se le cobraron 84,00 $, y tres unidades de existencias están retenidas para un pedido que nunca se enviará.
 
-Una reversión de la base de datos no está disponible. En algunos casos el cargo se confirmó en un sistema distinto hace una hora, y ya aparece en la app bancaria del cliente. La transacción de inventario se cerró hace mucho. Una [confirmación en dos fases](https://en.wikipedia.org/wiki/Two-phase_commit_protocol) entre tres servicios y un proveedor de pagos externo no es realista: el proveedor no la admite, y retener candados entre servicios durante segundos o minutos paralizaría el rendimiento.
+Una reversión de la base de datos no está disponible. En algunos casos el cargo se confirmó en un sistema distinto hace una hora, y ya aparece en la app bancaria del cliente. La transacción de inventario se cerró hace mucho. Una [confirmación en dos fases](https://en.wikipedia.org/wiki/Two-phase_commit_protocol) entre tres servicios y un proveedor de pagos externo no es realista: el proveedor no la admite, y retener cerrojos entre servicios durante segundos o minutos paralizaría el rendimiento.
 
 Lo que la tienda necesita es una forma de decir, para cada paso que sí ocurrió, cuál es la acción de negocio opuesta, y una forma fiable de ejecutar esas acciones aunque el proceso se caiga a la mitad de la limpieza.
 
@@ -56,7 +56,7 @@ Lo que la tienda necesita es una forma de decir, para cada paso que sí ocurrió
 - **Deshacer no siempre es exacto.** Algunas acciones no pueden revertirse literalmente. Un correo enviado no puede «desenviarse»; un reembolso es una transacción nueva, no el borrado de la anterior; una reserva cancelada puede tener un cargo.
 - **La compensación también puede fallar.** La llamada de reembolso puede agotar su tiempo de espera. El proceso que ejecuta la compensación puede caerse.
 - **El orden importa.** Los pasos a menudo dependen de los anteriores, así que las reversiones normalmente se ejecutan en orden inverso.
-- **Las operaciones llevan tiempo.** Un proceso de negocio de larga duración puede abarcar minutos o días, mucho más de lo que debería retenerse cualquier candado.
+- **Las operaciones llevan tiempo.** Un proceso de negocio de larga duración puede abarcar minutos o días, mucho más de lo que debería retenerse cualquier cerrojo.
 
 ## Solución
 
@@ -78,7 +78,7 @@ Los participantes son:
 - **Manejadores de pasos**: los servicios que realizan las acciones de avance y las compensatorias.
 - **Compensaciones**: operaciones idempotentes y reintentables que revierten el efecto de negocio de cada paso.
 
-El trabajo avanza sin candados que abarquen pasos, lo que hace que el enfoque escale y lo que hace visibles los estados intermedios. Hector Garcia-Molina y Kenneth Salem formalizaron esta idea en su artículo de 1987 sobre las sagas: una transacción de larga duración se divide en una secuencia de transacciones más cortas, cada una emparejada con una transacción compensatoria. Hoy, la [Saga](../saga/) es el nombre de toda la secuencia y su coordinación; la transacción compensatoria es el mecanismo de reversión dentro de ella. Puedes usar la compensación sin un framework de sagas completo (por ejemplo, para deshacer un solo efecto secundario en una operación que por lo demás es local), y cada saga que puede fallar después de su primer paso depende de la compensación.
+El trabajo avanza sin cerrojos que abarquen pasos, lo que hace que el enfoque escale y lo que hace visibles los estados intermedios. Hector Garcia-Molina y Kenneth Salem formalizaron esta idea en su artículo de 1987 sobre las sagas: una transacción de larga duración se divide en una secuencia de transacciones más cortas, cada una emparejada con una transacción compensatoria. Hoy, la [Saga](../saga/) es el nombre de toda la secuencia y su coordinación; la transacción compensatoria es el mecanismo de reversión dentro de ella. Puedes usar la compensación sin un framework de sagas completo (por ejemplo, para deshacer un solo efecto secundario en una operación que por lo demás es local), y cada saga que puede fallar después de su primer paso depende de la compensación.
 
 ## Estructura
 
@@ -270,7 +270,7 @@ El flujo del problema ahora termina limpiamente: envíos rechaza la reserva, el 
 
 - Una operación de negocio abarca varios servicios, bases de datos o sistemas externos que no pueden unirse a una sola transacción atómica.
 - Cada paso tiene una reversión de negocio significativa: liberar, reembolsar, cancelar, abonar.
-- Retener candados a lo largo de todos los pasos sería demasiado lento, o imposible porque un participante es una API externa.
+- Retener cerrojos a lo largo de todos los pasos sería demasiado lento, o imposible porque un participante es una API externa.
 - La operación puede tolerar ser temporalmente inconsistente y visible en estados intermedios.
 - Necesitas un registro fiable de lo que pasó y de lo que se deshizo, para soporte y auditoría.
 
@@ -286,12 +286,12 @@ El flujo del problema ahora termina limpiamente: envíos rechaza la reserva, el 
 | Ventajas | Desventajas |
 | --- | --- |
 | Funciona entre servicios y sistemas externos sin un gestor de transacciones compartido | Solo consistencia eventual; otros pueden observar los estados intermedios y actuar sobre ellos |
-| Sin candados distribuidos retenidos por mucho tiempo, así que los pasos escalan de forma independiente | Cada paso necesita una compensación diseñada y probada, lo que más o menos duplica el trabajo |
+| Sin cerrojos distribuidos retenidos por mucho tiempo, así que los pasos escalan de forma independiente | Cada paso necesita una compensación diseñada y probada, lo que más o menos duplica el trabajo |
 | Las reversiones con significado de negocio se ajustan a las reglas del mundo real (reembolsos, cargos por cancelación) | Algunas acciones no tienen un verdadero inverso, o tienen efectos secundarios que permanecen |
 | El registro durable da un rastro de auditoría y recuperación ante caídas | Las compensaciones pueden fallar y necesitan reintentos, alertas y caminos de intervención manual |
 | Puede modelar procesos de larga duración que duran minutos o días | Las operaciones concurrentes sobre los mismos datos pueden entrar en conflicto con trabajo aplicado parcialmente |
 
-La tensión central está entre la autonomía y el aislamiento. Las transacciones compensatorias permiten que cada servicio confirme de forma independiente y siga trabajando sin candados globales, y el precio es que otras operaciones pueden ver, y depender de, un trabajo que después se deshace. Un producto podría mostrarse como agotado durante unos segundos por una reserva que está por liberarse. Reduce el daño ordenando los pasos con cuidado (primero los reversibles y los que probablemente fallen, al final los irreversibles), usando estados pendientes o tentativos que otros lectores puedan reconocer, y haciendo idempotente cada paso de avance y cada compensación.
+La tensión central está entre la autonomía y el aislamiento. Las transacciones compensatorias permiten que cada servicio confirme de forma independiente y siga trabajando sin cerrojos globales, y el precio es que otras operaciones pueden ver, y depender de, un trabajo que después se deshace. Un producto podría mostrarse como agotado durante unos segundos por una reserva que está por liberarse. Reduce el daño ordenando los pasos con cuidado (primero los reversibles y los que probablemente fallen, al final los irreversibles), usando estados pendientes o tentativos que otros lectores puedan reconocer, y haciendo idempotente cada paso de avance y cada compensación.
 
 ## Notas de implementación
 
@@ -300,7 +300,7 @@ La tensión central está entre la autonomía y el aislamiento. Las transaccione
 - **Gestiona la compensación de resultados desconocidos.** Si una llamada de avance agotó su tiempo de espera, no sabes si ocurrió. Las compensaciones deberían tolerar «no hay nada que deshacer», por ejemplo, el reembolso de un cargo que no existe.
 - **Pon al final los pasos pivote.** Identifica el paso después del cual la operación debe completarse (como capturar el pago o despachar la mercancía), y asegúrate de que todo lo que venga después solo pueda reintentarse, nunca compensarse.
 - **Planifica la resolución manual.** Algunas compensaciones fallarán de forma permanente. Envíalas a una cola que revisen las personas operadoras, con suficiente contexto en el registro para actuar.
-- **Considera los candados semánticos.** Marca los registros como pendientes (un pedido en estado `PENDING`, una reserva que expira) para que otras operaciones puedan distinguir el trabajo tentativo del final.
+- **Considera los cerrojos semánticos.** Marca los registros como pendientes (un pedido en estado `PENDING`, una reserva que expira) para que otras operaciones puedan distinguir el trabajo tentativo del final.
 - **Elige un estilo de coordinación.** Un coordinador central ([Orquestación](../orquestación/)) hace explícito y fácil de seguir el orden de compensación; los participantes dirigidos por eventos ([Coreografía](../coreografía/)) desacoplan los servicios pero reparten la lógica.
 
 ## Usos conocidos

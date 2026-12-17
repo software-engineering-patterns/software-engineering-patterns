@@ -3,7 +3,7 @@ title: Almacenamiento local de hilo
 slug: almacenamiento-local-de-hilo
 category: concurrency
 kind: pattern
-summary: Dale a cada hilo (o a cada cadena de llamadas asíncronas) su propia copia de una variable lógicamente global, alcanzada mediante un punto de acceso compartido, para que no necesite candados y nunca se filtre entre solicitudes concurrentes.
+summary: Dale a cada hilo (o a cada cadena de llamadas asíncronas) su propia copia de una variable lógicamente global, alcanzada mediante un punto de acceso compartido, para que no necesite cerrojos y nunca se filtre entre solicitudes concurrentes.
 aliases:
   - Almacenamiento específico de hilo
   - Almacenamiento local asíncrono
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El almacenamiento local de hilo permite que muchos hilos usen un nombre lógicamente global, como `currentRequest` o `errno`, mientras cada hilo en realidad lee y escribe su propia copia privada. Como ninguna copia se comparte, no se necesita ningún candado. En los entornos de ejecución asíncronos como Node.js, la misma idea se aplica a una cadena de llamadas asíncronas en lugar de a un hilo, y recibe nombres como almacenamiento local asíncrono o propagación de contexto.
+El almacenamiento local de hilo permite que muchos hilos usen un nombre lógicamente global, como `currentRequest` o `errno`, mientras cada hilo en realidad lee y escribe su propia copia privada. Como ninguna copia se comparte, no se necesita ningún cerrojo. En los entornos de ejecución asíncronos como Node.js, la misma idea se aplica a una cadena de llamadas asíncronas en lugar de a un hilo, y recibe nombres como almacenamiento local asíncrono o propagación de contexto.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ Almacenamiento específico de hilo (Thread-Specific Storage), el nombre que usa 
 
 ## Intención
 
-Permitir que varios hilos usen un punto de acceso lógicamente global para obtener un objeto que es local a cada hilo, sin incurrir en el coste de un candado en cada acceso y sin pasar el objeto por la firma de cada función.
+Permitir que varios hilos usen un punto de acceso lógicamente global para obtener un objeto que es local a cada hilo, sin incurrir en el coste de un cerrojo en cada acceso y sin pasar el objeto por la firma de cada función.
 
 ## Problema
 
@@ -54,7 +54,7 @@ Lo que quieres es algo que se lea como una variable global pero sea privado para
 - **Algunos datos son ambientales.** Los IDs de correlación, la persona usuaria actual, la configuración regional, un manejador de transacción y los spans de trazas son relevantes en todas partes y no le pertenecen a ninguna función en particular.
 - **Los parámetros explícitos son honestos pero ruidosos.** Hacen visibles las dependencias y también entierran el código de negocio bajo la fontanería.
 - **Las variables globales compartidas son cómodas pero inseguras** en cuanto hay más de una solicitud en vuelo.
-- **Los candados alrededor de una variable global compartida no ayudan.** El problema no son las escrituras a medias; es que cada solicitud necesita un valor distinto.
+- **Los cerrojos alrededor de una variable global compartida no ayudan.** El problema no son las escrituras a medias; es que cada solicitud necesita un valor distinto.
 - **El estado escondido daña la facilidad de prueba.** Todo lo que una función lee de forma implícita debe prepararse en cada prueba que la llama.
 
 ## Solución
@@ -66,7 +66,7 @@ Los participantes, como los describe POSA2, son:
 - **Proxy del objeto específico de hilo**: el único nombre global que usa el código de aplicación, como `requestContext.get()`. Busca el objeto del hilo que llama.
 - **Clave**: un identificador para esta variable local de hilo en particular, creado una sola vez.
 - **Fábrica de claves**: crea las claves y, en algunas implementaciones, registra funciones de limpieza.
-- **Conjunto de objetos específicos de hilo**: una tabla de la que es dueño cada hilo y que mapea las claves a los objetos de ese hilo. Como solo el hilo dueño toca su tabla, las búsquedas no necesitan candado.
+- **Conjunto de objetos específicos de hilo**: una tabla de la que es dueño cada hilo y que mapea las claves a los objetos de ese hilo. Como solo el hilo dueño toca su tabla, las búsquedas no necesitan cerrojo.
 - **Objeto específico de hilo**: el valor en sí, uno por hilo por clave.
 
 La mayoría de los lenguajes integran esto. C y C++ tienen `thread_local` y `pthread_key_create`, Java tiene `ThreadLocal<T>`, Rust tiene `thread_local!`, y .NET tiene `[ThreadStatic]` y `ThreadLocal<T>`.
@@ -214,7 +214,7 @@ Dos solicitudes para clínicas distintas pueden intercalarse en cada `await` de 
 ## Cuándo usarlo
 
 - Datos transversales con alcance de solicitud (IDs de correlación, spans de trazas, inquilino, configuración regional, la persona usuaria actual) se necesitan en lo profundo de la pila de llamadas por código que por lo demás no tiene nada que ver con ellos.
-- Una caché o un búfer por hilo evita la contención de candados en un camino crítico, por ejemplo, un generador de números aleatorios, un formateador de fechas o una arena de asignación por hilo.
+- Una caché o un búfer por hilo evita la contención de cerrojos en un camino crítico, por ejemplo, un generador de números aleatorios, un formateador de fechas o una arena de asignación por hilo.
 - Estás envolviendo una API heredada que devuelve resultados mediante una variable global, como el [errno](https://en.wikipedia.org/wiki/Errno.h) de C, y debes hacerla segura para hilos.
 - Un framework necesita atar un recurso, como una transacción de base de datos, a la unidad de trabajo actual para que las llamadas anidadas se unan a ella automáticamente.
 
@@ -230,7 +230,7 @@ Dos solicitudes para clínicas distintas pueden intercalarse en cada `await` de 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Sin candados: cada hilo o cadena de llamadas es dueño de su copia | Dependencia escondida: las funciones leen datos que no aparecen en su firma |
+| Sin cerrojos: cada hilo o cadena de llamadas es dueño de su copia | Dependencia escondida: las funciones leen datos que no aparecen en su firma |
 | Quita los parámetros de contexto de cientos de firmas | Las pruebas deben preparar el contexto, o el código falla a distancia |
 | Hace seguras para hilos las APIs heredadas basadas en variables globales | Los valores se filtran entre tareas cuando no se limpian los hilos de un pool |
 | Permite que los frameworks propaguen trazas y transacciones automáticamente | Las variantes asíncronas tienen un coste extra medible por operación asíncrona |
@@ -260,7 +260,7 @@ La tensión central está entre lo explícito y la comodidad. Cada valor que mue
 - [Singleton](../singleton/): una instancia para todo el proceso; el almacenamiento local de hilo da una instancia por hilo detrás de un punto de acceso global parecido.
 - [Objeto monitor](../objeto-monitor/): la respuesta opuesta al estado compartido, sincronizando el acceso a una sola copia en lugar de darle a cada hilo la suya.
 - [Pool de hilos](../pool-de-hilos/): la fuente principal de fugas locales de hilo, porque los hilos sobreviven a las tareas que fijan los valores.
-- [Copia en escritura](../copia-en-escritura/): otra forma de evitar los candados, compartiendo instantáneas inmutables.
+- [Copia en escritura](../copia-en-escritura/): otra forma de evitar los cerrojos, compartiendo instantáneas inmutables.
 - [Bloqueo con doble verificación](../bloqueo-con-doble-verificación/): POSA2 lo usa para crear cada clave específica de hilo exactamente una vez.
 - [Concurrencia estructurada](../concurrencia-estructurada/): los valores de contexto con alcance y heredados encajan de forma natural en los árboles de tareas.
 

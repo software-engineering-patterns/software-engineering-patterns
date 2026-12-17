@@ -38,7 +38,7 @@ CSP; «canales» (channels) en la charla cotidiana de programación. La comunida
 
 ## Intención
 
-Reemplazar los candados alrededor de los datos compartidos con comunicación explícita, para que cada pieza de código concurrente sea un bucle secuencial simple y cada interacción entre piezas sea visible como un envío o una recepción sobre un canal con nombre.
+Reemplazar los cerrojos alrededor de los datos compartidos con comunicación explícita, para que cada pieza de código concurrente sea un bucle secuencial simple y cada interacción entre piezas sea visible como un envío o una recepción sobre un canal con nombre.
 
 ## Problema
 
@@ -230,7 +230,7 @@ Mira lo que falta. No hay un contador «en curso», porque existen exactamente c
 - Cada pieza de estado tiene un dueño natural al que muchas partes no relacionadas deben dirigirse por nombre, como un carrito de compras por cliente. El [Modelo de actores](../modelo-de-actores/) encaja mejor.
 - El trabajo es una sola solicitud que se distribuye en unas cuantas llamadas y se une; los combinadores de [Futuro y promesa](../futuro-y-promesa/) son más simples que los canales.
 - La comunicación debe cruzar fronteras de proceso o de máquina con durabilidad. Usa un broker de mensajes; los canales en memoria lo pierden todo en una caída.
-- Los datos compartidos son una caché de mayormente lecturas o un contador. Un candado, un atómico o la [Copia en escritura](../copia-en-escritura/) son menos código que un proceso dueño del contador.
+- Los datos compartidos son una caché de mayormente lecturas o un contador. Un cerrojo, un atómico o la [Copia en escritura](../copia-en-escritura/) son menos código que un proceso dueño del contador.
 - El diseño necesita muchos canales con esperas entrelazadas complejas. Los canales sin búfer facilitan construir ciclos que se interbloquean.
 
 ## Ventajas y desventajas
@@ -240,10 +240,10 @@ Mira lo que falta. No hay un contador «en curso», porque existen exactamente c
 | Cada proceso es código secuencial fácil de leer y probar | Los ciclos de canales pueden interbloquearse, y el entorno de ejecución quizá solo lo detecte cuando todo se detiene |
 | Los canales acotados dan contrapresión sin maquinaria extra | Los búferes demasiado chicos serializan las etapas; los demasiado grandes esconden la sobrecarga |
 | Cerrar canales da un apagado limpio y en cascada | Los errores necesitan canales explícitos o una señal de cancelación compartida; no se propagan solos |
-| La distribución y la concentración no necesitan candados ni banderas de «tomado» | Fugas al estilo de las goroutines: un proceso bloqueado para siempre en un canal que nadie lee |
+| La distribución y la concentración no necesitan cerrojos ni banderas de «tomado» | Fugas al estilo de las goroutines: un proceso bloqueado para siempre en un canal que nadie lee |
 | El grafo de comunicación es explícito y puede analizarse formalmente | La elección sobre muchos canales (`select`) es difícil de implementar bien sin soporte del entorno de ejecución |
 
-La tensión central está entre la sincronización explícita y el acoplamiento oculto. CSP hace visible cada punto de coordinación como un envío o una recepción, lo que es un gran avance frente a los candados dispersos por las estructuras de datos. Esa explicitud también significa que un envío bloqueado es una espera real, y que un receptor olvidado es un cuelgue real. Mantén acíclicos los grafos cuando puedas, dale a cada canal exactamente un responsable de cerrarlo (el proceso o el código de cableado dueño de sus productores) y trata la cancelación como una entrada de primera clase de cada bucle.
+La tensión central está entre la sincronización explícita y el acoplamiento oculto. CSP hace visible cada punto de coordinación como un envío o una recepción, lo que es un gran avance frente a los cerrojos dispersos por las estructuras de datos. Esa explicitud también significa que un envío bloqueado es una espera real, y que un receptor olvidado es un cuelgue real. Mantén acíclicos los grafos cuando puedas, dale a cada canal exactamente un responsable de cerrarlo (el proceso o el código de cableado dueño de sus productores) y trata la cancelación como una entrada de primera clase de cada bucle.
 
 ## Notas de implementación
 

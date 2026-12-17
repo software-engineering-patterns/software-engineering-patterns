@@ -263,7 +263,7 @@ En producción, cada nodo ejecutaría `gossipOnce` en un intervalo de un segundo
 
 ## Cuándo no usarlo
 
-- Necesitas una decisión con consistencia fuerte, como quién tiene un candado o qué escritura gana. Usa en su lugar un núcleo basado en consenso como [Paxos](../paxos/) o un [Registro replicado](../registro-replicado/).
+- Necesitas una decisión con consistencia fuerte, como quién tiene un cerrojo o qué escritura gana. Usa en su lugar un núcleo basado en consenso como [Paxos](../paxos/) o un [Registro replicado](../registro-replicado/).
 - El clúster es pequeño (un puñado de nodos). Los mensajes directos del patrón [Latido](../latido/) hacia cada par son más simples e igual de baratos.
 - La carga es grande o cambia constantemente. Los chismes copian cada actualización a cada nodo, así que sirven para metadatos, no para datos masivos.
 - Los clientes necesitan una entrega garantizada y ordenada de eventos de negocio a suscriptores conocidos. Un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) en un broker da eso; los chismes dan una difusión probabilística y sin orden.

@@ -344,7 +344,7 @@ Unos cuantos detalles importan. La clave se genera antes del bucle, nunca dentro
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los clientes pueden reintentar solicitudes que cambian el estado sin miedo a los duplicados | Añade una escritura durable, y a menudo un candado, en cada solicitud protegida |
+| Los clientes pueden reintentar solicitudes que cambian el estado sin miedo a los duplicados | Añade una escritura durable, y a menudo un cerrojo, en cada solicitud protegida |
 | Los reintentos devuelven el resultado original, así que los clientes ven un solo resultado consistente | El almacenamiento crece con el tráfico y necesita una política de retención y limpieza |
 | Funciona para operaciones sin una clave natural de deduplicación | La corrección depende de que los clientes reutilicen bien las claves, lo que no puedes hacer cumplir |
 | Se compone de punta a punta cuando los servicios posteriores también aceptan claves | La atomicidad entre el registro de la clave y los efectos secundarios externos es difícil |
@@ -357,11 +357,11 @@ La tensión central está entre lo que el servidor puede hacer atómico y lo que
 - **Delimita las claves a quien llama.** La unicidad de las claves debería ser por cuenta o por credencial. Un espacio de nombres global permite que el error de un inquilino choque con la solicitud de otro.
 - **Toma la huella de la solicitud.** Guardar un hash del método, la ruta y el cuerpo detecta a los clientes que reutilizan una clave para una operación distinta. Devuelve 422 en lugar de repetir una respuesta que pertenece a una solicitud distinta.
 - **Decide qué resultados registrar.** Los éxitos y los errores deterministas del cliente (fallos de validación) son seguros de repetir. Los errores transitorios del servidor normalmente no: libera la clave para que un reintento se ejecute de nuevo.
-- **Gestiona las caídas a la mitad de la operación.** Un candado con expiración (`lockedUntil` en el ejemplo) permite que un reintento posterior tome el control de un intento cuyo proceso murió. El texto de Brandur Leach sobre las claves al estilo de Stripe va más allá con «fases atómicas» y puntos de recuperación, para que un intento reanudado se salte los pasos que ya se confirmaron.
+- **Gestiona las caídas a la mitad de la operación.** Un cerrojo con expiración (`lockedUntil` en el ejemplo) permite que un reintento posterior tome el control de un intento cuyo proceso murió. El texto de Brandur Leach sobre las claves al estilo de Stripe va más allá con «fases atómicas» y puntos de recuperación, para que un intento reanudado se salte los pasos que ya se confirmaron.
 - **Elige una ventana de retención.** Stripe documenta que las claves pueden podarse después de al menos 24 horas. Tu ventana debe exceder el horizonte de reintentos más largo de tus clientes, incluidas las colas móviles fuera de línea.
 - **Señala las repeticiones.** Algunas APIs añaden un encabezado de respuesta que indica un resultado repetido. Ayuda a depurar sin cambiar la lógica del cliente.
 - **No la confundas con el trazado.** Un [Identificador de correlación](../identificador-de-correlación/) une mensajes o líneas de registro relacionados y se espera que se repita a lo largo de muchos saltos; una clave de idempotencia identifica una operación lógica y cambia cada vez que la persona usuaria pretende una nueva.
-- **Prueba los caminos feos.** Simula una respuesta perdida después de la confirmación, dos solicitudes concurrentes con la misma clave, una clave reutilizada con un cuerpo distinto y una caída del proceso entre la llamada al proveedor y `complete`. Un reloj inyectable hace que la expiración del candado sea probable sin dormir.
+- **Prueba los caminos feos.** Simula una respuesta perdida después de la confirmación, dos solicitudes concurrentes con la misma clave, una clave reutilizada con un cuerpo distinto y una caída del proceso entre la llamada al proveedor y `complete`. Un reloj inyectable hace que la expiración del cerrojo sea probable sin dormir.
 
 ## Usos conocidos
 

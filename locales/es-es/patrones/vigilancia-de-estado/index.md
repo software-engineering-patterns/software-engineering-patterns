@@ -39,13 +39,13 @@ Vigilancia (watch), notificación de cambios (change notification) o listar y lu
 
 ## Intención
 
-Permitir que muchos clientes mantengan una vista al día del estado compartido del clúster, como la membresía, la configuración o los titulares de candados, enviándoles los cambios a medida que ocurren, sin perder cambios entre reconexiones y sin martillar al servidor con sondeos.
+Permitir que muchos clientes mantengan una vista al día del estado compartido del clúster, como la membresía, la configuración o los titulares de cerrojos, enviándoles los cambios a medida que ocurren, sin perder cambios entre reconexiones y sin martillar al servidor con sondeos.
 
 ## Problema
 
 Un servicio de pedidos necesita conocer el conjunto actual de instancias sanas del servicio de inventario. Cada instancia de inventario se registra en `/services/inventory/<instance-id>` en un almacén de coordinación, vinculada a un [Arrendamiento](../arrendamiento/) para que la entrada desaparezca cuando la instancia muera.
 
-La primera versión sondea: cada instancia del servicio de pedidos lee el prefijo completo cada dos segundos. Con 300 instancias de pedidos, el almacén responde 150 lecturas completas por segundo, cambie algo o no, y el servicio de pedidos todavía enruta hacia una instancia de inventario muerta hasta dos segundos después de que desaparece. Acorta el intervalo y la carga crece; alárgalo y crece la desactualización. Peor aún, los sondeos pueden perderse por completo los estados de vida corta, como un candado liberado y readquirido entre dos lecturas, lo que importa cuando un cliente quiere reaccionar a cada transición.
+La primera versión sondea: cada instancia del servicio de pedidos lee el prefijo completo cada dos segundos. Con 300 instancias de pedidos, el almacén responde 150 lecturas completas por segundo, cambie algo o no, y el servicio de pedidos todavía enruta hacia una instancia de inventario muerta hasta dos segundos después de que desaparece. Acorta el intervalo y la carga crece; alárgalo y crece la desactualización. Peor aún, los sondeos pueden perderse por completo los estados de vida corta, como un cerrojo liberado y readquirido entre dos lecturas, lo que importa cuando un cliente quiere reaccionar a cada transición.
 
 Quieres que el almacén les diga a los clientes qué cambió, en cuanto cambie, y quieres que eso siga siendo correcto cuando se caigan las conexiones, que se caerán.
 
@@ -264,8 +264,8 @@ La aplicación lee `inventory.snapshot()` en cada solicitud; nunca espera a la r
 
 ## Cuándo usarlo
 
-- Muchos clientes necesitan seguir un conjunto pequeño de estado compartido que cambia despacio: la membresía de servicios, la identidad del líder, la configuración, las banderas de funcionalidades, los titulares de candados.
-- Los clientes deben reaccionar pronto a los cambios, por ejemplo, para dejar de enrutar hacia una instancia muerta o para intentar tomar un candado en cuanto se libere.
+- Muchos clientes necesitan seguir un conjunto pequeño de estado compartido que cambia despacio: la membresía de servicios, la identidad del líder, la configuración, las banderas de funcionalidades, los titulares de cerrojos.
+- Los clientes deben reaccionar pronto a los cambios, por ejemplo, para dejar de enrutar hacia una instancia muerta o para intentar tomar un cerrojo en cuanto se libere.
 - Tu almacén de coordinación ya asigna revisiones a los cambios (etcd, ZooKeeper, el servidor de API de Kubernetes, Consul).
 - Sondear costaría demasiado con la frescura requerida, o se perdería los estados intermedios de vida corta.
 - Estás construyendo controladores que reconcilian el estado deseado y el real, y necesitan un flujo de cambios fiable para un subconjunto de claves.
@@ -306,7 +306,7 @@ La tensión central está entre la memoria del servidor y el coste de recuperaci
 - etcd proporciona una API de vigilancia sobre flujos gRPC con revisiones, vigilancias por prefijo, errores de compactación y notificaciones de progreso.
 - El servidor de API de Kubernetes expone la vigilancia en cada tipo de recurso usando `resourceVersion`; los informers de client-go implementan listar y luego vigilar con cachés locales.
 - Apache ZooKeeper admite vigilancias sobre znodes, que Hunt y sus colegas describen como centrales para construir recetas de coordinación sin sondeo.
-- Chubby de Google entrega notificaciones de eventos a los clientes por cambios en el contenido de los archivos, adquisición de candados y conmutación por error del maestro.
+- Chubby de Google entrega notificaciones de eventos a los clientes por cambios en el contenido de los archivos, adquisición de cerrojos y conmutación por error del maestro.
 - HashiCorp Consul admite consultas bloqueantes indexadas por un índice, una forma de long polling de la misma idea.
 
 ## Patrones relacionados

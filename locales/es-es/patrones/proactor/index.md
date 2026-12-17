@@ -41,14 +41,14 @@ Permitir que un programa atienda muchas operaciones de E/S concurrentes con poco
 
 Imagina un proceso nocturno en una empresa de pagos que importa archivos de facturas de socios regionales. Cada región deja un archivo CSV grande en un volumen compartido, y el importador tiene que analizar cada línea, sumar los importes y señalar las filas mal formadas. Algunos archivos son de unos cuantos kilobytes; el europeo es de varios gigabytes en un montaje de red lento.
 
-La primera versión lee cada archivo de forma síncrona, uno después del otro. Es simple y terriblemente lenta: la CPU está ocioso mientras el disco y la red trabajan, y un montaje lento detiene a todas las demás regiones. La segunda versión arranca un hilo por archivo. Eso ayuda, hasta que los socios se multiplican, el número de hilos sube a cientos, y los totales y las listas de errores compartidos necesitan candados que nadie probó bien.
+La primera versión lee cada archivo de forma síncrona, uno después del otro. Es simple y terriblemente lenta: la CPU está ocioso mientras el disco y la red trabajan, y un montaje lento detiene a todas las demás regiones. La segunda versión arranca un hilo por archivo. Eso ayuda, hasta que los socios se multiplican, el número de hilos sube a cientos, y los totales y las listas de errores compartidos necesitan cerrojos que nadie probó bien.
 
 Un [Reactor](../reactor/) es el siguiente paso habitual para los sockets: esperar a que un descriptor esté *listo* y luego leer de él sin bloquearse. Los archivos regulares no encajan en ese modelo. Los sistemas operativos típicamente presentan un archivo regular como siempre legible, así que una revisión de disponibilidad no te dice nada y la lectura todavía se bloquea en el disco. Lo que el importador realmente quiere es decir «lee los siguientes 64 KiB de este archivo en este búfer y avísame cuando termines», y luego seguir analizando el trozo que acaba de llegar. Eso es la [E/S asíncrona](https://en.wikipedia.org/wiki/Asynchronous_I/O), y el proactor es la estructura para construir una aplicación encima de ella.
 
 ## Contexto y fuerzas
 
 - **La E/S domina el tiempo de ejecución.** El programa pasa la mayor parte de su tiempo esperando discos, redes o dispositivos, no calculando.
-- **Los hilos no son gratis.** Cada hilo cuesta memoria para su pila, tiempo del planificador y el coste de los [cambios de contexto](https://en.wikipedia.org/wiki/Context_switch), y el estado compartido entre hilos necesita candados.
+- **Los hilos no son gratis.** Cada hilo cuesta memoria para su pila, tiempo del planificador y el coste de los [cambios de contexto](https://en.wikipedia.org/wiki/Context_switch), y el estado compartido entre hilos necesita cerrojos.
 - **La disponibilidad no siempre está disponible ni tiene sentido.** Los archivos regulares, algunos dispositivos y algunas plataformas ofrecen notificación de finalización pero ninguna notificación útil de disponibilidad.
 - **La plataforma puede ya hacer el trabajo.** Los I/O completion ports de Windows, io_uring de Linux y los pools de hilos de los entornos de ejecución pueden realizar operaciones en tu nombre e informar de los resultados.
 - **La lógica de la aplicación debería mantenerse secuencial donde se pueda.** El análisis, la validación y la contabilidad son más fáciles de escribir cuando solo se ejecuta un manejador a la vez.
@@ -256,7 +256,7 @@ for (const path of files) {
 await proactor.run();
 ```
 
-Tres archivos regionales se leen de forma concurrente, el disco y la red hacen su trabajo en paralelo, y aun así cada línea del código de análisis se ejecuta en un hilo, un manejador a la vez, sin candados. El archivo pequeño termina primero; el grande mantiene una sola lectura de 64 KiB en vuelo hasta terminar. Fíjate también en que el manejador decodifica el búfer antes de arrancar la siguiente lectura. Mientras una operación está en vuelo, su búfer le pertenece al procesador de operaciones, y tocarlo es una carrera de datos.
+Tres archivos regionales se leen de forma concurrente, el disco y la red hacen su trabajo en paralelo, y aun así cada línea del código de análisis se ejecuta en un hilo, un manejador a la vez, sin cerrojos. El archivo pequeño termina primero; el grande mantiene una sola lectura de 64 KiB en vuelo hasta terminar. Fíjate también en que el manejador decodifica el búfer antes de arrancar la siguiente lectura. Mientras una operación está en vuelo, su búfer le pertenece al procesador de operaciones, y tocarlo es una carrera de datos.
 
 ## Cuándo usarlo
 
@@ -279,7 +279,7 @@ Tres archivos regionales se leen de forma concurrente, el disco y la red hacen s
 | Ventajas | Desventajas |
 | --- | --- |
 | Alta concurrencia con pocos hilos, así que menos memoria y menos cambios de contexto | El flujo de control está invertido y dividido entre manejadores, lo que es más difícil de leer y depurar |
-| La lógica de la aplicación puede ejecutarse en un solo hilo y sin candados | Los búferes y los manejadores deben mantenerse vivos y sin tocar hasta que la operación termine |
+| La lógica de la aplicación puede ejecutarse en un solo hilo y sin cerrojos | Los búferes y los manejadores deben mantenerse vivos y sin tocar hasta que la operación termine |
 | Funciona para archivos regulares y dispositivos donde la disponibilidad no tiene sentido | La cancelación y los tiempos de espera son incómodos: una operación en vuelo puede terminar después de que te diste por vencido |
 | Desacopla el mecanismo de concurrencia del código de la aplicación | El soporte de los sistemas operativos varía, y la emulación sobre APIs de disponibilidad cuesta rendimiento |
 | Un solo despachador es un punto natural para métricas, orden y prioridades | Un manejador lento retrasa todas las demás finalizaciones detrás de él |
@@ -291,7 +291,7 @@ La tensión central está entre el rendimiento y la comprensibilidad. El proacto
 - **Cuida la propiedad de los búferes.** Un búfer que se pasa a una operación asíncrona no debe leerse, escribirse, liberarse ni reutilizarse hasta que llegue la finalización. Asigna uno por operación, o reutiliza uno solo después de que su manejador de finalización haya terminado con él, como hace el ejemplo.
 - **Identifica las finalizaciones de forma barata.** El evento de finalización debe llevar de vuelta al manejador y al estado correctos. El patrón [Token de finalización asíncrona](../token-de-finalización-asíncrona/) describe cómo: el iniciador pasa un valor opaco que el procesador devuelve sin tocar.
 - **Mantén cortos los manejadores.** El despachador ejecuta un manejador a la vez. Mueve el cálculo pesado a un pool de workers, y publica su resultado de vuelta como otra finalización. [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/) describe esa división.
-- **Decide el modelo de hilos.** Un hilo ejecutando el despachador te da manejadores sin candados. Varios hilos sacando de la misma completion port escalan mejor en máquinas multinúcleo, pero entonces los manejadores necesitan sincronización, y [Líder/seguidores](../líder-seguidores/) se vuelve relevante.
+- **Decide el modelo de hilos.** Un hilo ejecutando el despachador te da manejadores sin cerrojos. Varios hilos sacando de la misma completion port escalan mejor en máquinas multinúcleo, pero entonces los manejadores necesitan sincronización, y [Líder/seguidores](../líder-seguidores/) se vuelve relevante.
 - **Planifica para la cancelación.** Una operación cancelada todavía puede terminar, con un error o con datos. Los manejadores deben soportar llegar después de que su dueño se dio por vencido.
 - **La emulación es común.** Bibliotecas como libuv y Boost.Asio presentan una interfaz al estilo Proactor en todas partes, usando completion ports en Windows y APIs de disponibilidad más trabajo interno en otros sistemas.
 - **Prueba con un procesador falso.** Si el procesador de operaciones es una interfaz, las pruebas pueden terminar las operaciones en cualquier orden, incluido fuera de orden y con errores, sin tocar un disco real.

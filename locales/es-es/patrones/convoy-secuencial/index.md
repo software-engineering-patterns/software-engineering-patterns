@@ -62,14 +62,14 @@ Dale a cada mensaje una clave de categoría que identifique su grupo, y asegúra
 
 Hay dos formas comunes de imponerlo:
 
-- **Grupos gestionados por el broker (sesiones).** El broker sigue los grupos por sí mismo. Un consumidor pide «el siguiente grupo disponible», recibe un candado exclusivo y con tiempo limitado sobre él, y lee los mensajes de ese grupo en orden. Cuando el grupo está ocioso o el consumidor lo libera, otro consumidor puede tomarlo. Las sesiones de Azure Service Bus, los grupos de mensajes de Amazon SQS FIFO y las claves de ordenamiento de Google Cloud Pub/Sub funcionan así.
+- **Grupos gestionados por el broker (sesiones).** El broker sigue los grupos por sí mismo. Un consumidor pide «el siguiente grupo disponible», recibe un cerrojo exclusivo y con tiempo limitado sobre él, y lee los mensajes de ese grupo en orden. Cuando el grupo está ocioso o el consumidor lo libera, otro consumidor puede tomarlo. Las sesiones de Azure Service Bus, los grupos de mensajes de Amazon SQS FIFO y las claves de ordenamiento de Google Cloud Pub/Sub funcionan así.
 - **Asignación basada en particiones.** El productor aplica un hash a la clave hacia una de un número fijo de particiones, cada partición es un registro ordenado y cada partición se asigna a exactamente un consumidor a la vez. Apache Kafka y Azure Event Hubs funcionan así. El orden se mantiene por partición, y por lo tanto por clave, pero las claves no relacionadas que caen en la misma partición también se esperan entre sí.
 
 Los participantes son:
 
 - **Productor**: fija la clave de categoría en cada mensaje, por ejemplo, el ID del pedido.
 - **Broker o registro particionado**: preserva el orden dentro de cada grupo y concede acceso exclusivo a un consumidor a la vez.
-- **Consumidor**: adquiere un grupo, procesa sus mensajes uno por uno, liquida cada uno (completado o fallido) y renueva o libera el candado.
+- **Consumidor**: adquiere un grupo, procesa sus mensajes uno por uno, liquida cada uno (completado o fallido) y renueva o libera el cerrojo.
 - **Gestión de mensajes envenenados**: decide qué pasa con un mensaje que sigue fallando, porque bloquea el resto de su grupo.
 
 ## Estructura
@@ -86,7 +86,7 @@ flowchart LR
     C3 -->|in order| S
 ```
 
-Los mensajes de muchos pedidos están intercalados en una cola. El broker le entrega cada grupo a un solo consumidor a la vez. El consumidor 2 tiene dos grupos y procesa cada uno de forma secuencial, posiblemente intercalando entre ellos, mientras los consumidores 1 y 3 trabajan en paralelo en otros grupos. Si el consumidor 1 se cae, su candado sobre el grupo 1001 expira y otro consumidor reanuda ese grupo en el primer mensaje sin liquidar.
+Los mensajes de muchos pedidos están intercalados en una cola. El broker le entrega cada grupo a un solo consumidor a la vez. El consumidor 2 tiene dos grupos y procesa cada uno de forma secuencial, posiblemente intercalando entre ellos, mientras los consumidores 1 y 3 trabajan en paralelo en otros grupos. Si el consumidor 1 se cae, su cerrojo sobre el grupo 1001 expira y otro consumidor reanuda ese grupo en el primer mensaje sin liquidar.
 
 ## Ejemplo
 
@@ -214,7 +214,7 @@ const controller = new AbortController();
 void worker.run(controller.signal);
 ```
 
-Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reintentos de «el evento llegó demasiado pronto», ni candados alrededor del registro del pedido. El convoy le da acceso exclusivo y ordenado a cada pedido. Todavía tiene que ser idempotente, porque una caída entre procesar un mensaje y completarlo causa una nueva entrega, por eso el cobro lleva una clave de idempotencia y el paso de envío revisa la bandera `submitted`.
+Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reintentos de «el evento llegó demasiado pronto», ni cerrojos alrededor del registro del pedido. El convoy le da acceso exclusivo y ordenado a cada pedido. Todavía tiene que ser idempotente, porque una caída entre procesar un mensaje y completarlo causa una nueva entrega, por eso el cobro lleva una clave de idempotencia y el paso de envío revisa la bandera `submitted`.
 
 ## Cuándo usarlo
 
@@ -222,7 +222,7 @@ Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reinte
 - El orden importa dentro de cada entidad o grupo, pero no entre grupos.
 - Necesitas más rendimiento del que puede dar un solo consumidor, y hay muchos grupos activos en cualquier momento.
 - Tu broker admite sesiones, grupos de mensajes, claves de ordenamiento o particiones por clave.
-- Quieres evitar los candados distribuidos sobre cada entidad haciendo que la capa de mensajería conceda el acceso exclusivo en su lugar.
+- Quieres evitar los cerrojos distribuidos sobre cada entidad haciendo que la capa de mensajería conceda el acceso exclusivo en su lugar.
 
 ## Cuándo no usarlo
 
@@ -236,20 +236,20 @@ Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reinte
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Orden correcto por grupo sin candados a nivel de aplicación | El rendimiento por grupo está limitado a un mensaje a la vez |
+| Orden correcto por grupo sin cerrojos a nivel de aplicación | El rendimiento por grupo está limitado a un mensaje a la vez |
 | Escala entre grupos añadiendo consumidores | Un mensaje que falla bloquea cada mensaje posterior de su grupo |
 | Los manejadores se vuelven más simples: sin lógica de llegada anticipada ni de conflictos de versión | Las claves calientes crean rezagados que dominan la latencia |
-| Los candados del broker y sus tiempos de espera gestionan las caídas de los consumidores | Requiere funcionalidades del broker que no todas las colas tienen |
+| Los cerrojos del broker y sus tiempos de espera gestionan las caídas de los consumidores | Requiere funcionalidades del broker que no todas las colas tienen |
 | Una unidad clara de paralelismo para la planificación de capacidad | Elegir la clave es una decisión de diseño difícil de cambiar después |
 
-La tensión central está entre el orden y el rendimiento. Entre más fina la clave, más paralelismo obtienes, pero más débil es la garantía de orden: usar como clave el ID del pedido ordena los eventos dentro de un pedido pero no entre dos pedidos del mismo cliente. Entre más gruesa la clave, más fuerte el orden, y más tráfico se forma detrás de un solo candado. Elige el grupo más pequeño de cuyo orden interno dependa tu lógica de negocio, mide las claves más ocupadas y mantén corto el tiempo de procesamiento por mensaje, porque en un convoy ese tiempo fija directamente el límite de velocidad de cada grupo.
+La tensión central está entre el orden y el rendimiento. Entre más fina la clave, más paralelismo obtienes, pero más débil es la garantía de orden: usar como clave el ID del pedido ordena los eventos dentro de un pedido pero no entre dos pedidos del mismo cliente. Entre más gruesa la clave, más fuerte el orden, y más tráfico se forma detrás de un solo cerrojo. Elige el grupo más pequeño de cuyo orden interno dependa tu lógica de negocio, mide las claves más ocupadas y mantén corto el tiempo de procesamiento por mensaje, porque en un convoy ese tiempo fija directamente el límite de velocidad de cada grupo.
 
 ## Notas de implementación
 
 - **Elige la clave a partir de la invariante.** Pregunta qué mensajes corromperían el estado si se reordenaran. Ese conjunto define el grupo; cualquier cosa más grande desperdicia paralelismo.
 - **Gestiona los mensajes envenenados de forma explícita.** Decide si un mensaje que falla repetidamente se envía a mensajes muertos para que su grupo avance, como en el ejemplo, o si todo el grupo se aparca porque los mensajes posteriores dependen de él. Para los libros contables financieros, aparcar el grupo normalmente es más seguro. Consulta [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
-- **Mantén idempotentes los manejadores.** Las sesiones garantizan orden y exclusividad, no entrega exactamente una vez. Un candado puede expirar mientras un manejador lento todavía se ejecuta, y el siguiente consumidor verá el mismo mensaje otra vez. Consulta [Receptor idempotente](../receptor-idempotente/).
-- **Renueva o dimensiona los candados para el mensaje más lento.** Si el procesamiento puede superar la duración del candado de la sesión, renueva el candado o el broker le entregará el grupo a otro consumidor a medio vuelo.
+- **Mantén idempotentes los manejadores.** Las sesiones garantizan orden y exclusividad, no entrega exactamente una vez. Un cerrojo puede expirar mientras un manejador lento todavía se ejecuta, y el siguiente consumidor verá el mismo mensaje otra vez. Consulta [Receptor idempotente](../receptor-idempotente/).
+- **Renueva o dimensiona los cerrojos para el mensaje más lento.** Si el procesamiento puede superar la duración del cerrojo de la sesión, renueva el cerrojo o el broker le entregará el grupo a otro consumidor a medio vuelo.
 - **Libera los grupos ociosos.** Un consumidor que tiene una sesión sin mensajes deja a otros grupos sin el espacio de ese consumidor. El ejemplo retorna en cuanto una recepción agota su tiempo de espera.
 - **Cuidado con los convoyes basados en particiones durante el rebalanceo.** Cuando las particiones se mueven entre consumidores, el trabajo en vuelo puede procesarse dos veces. Confirma los offsets solo después de procesar.
 - **Prueba el orden ante fallos.** Inyecta caídas entre procesar y completar, y verifica que el estado final de cada entidad coincida con una reproducción secuencial de sus eventos.

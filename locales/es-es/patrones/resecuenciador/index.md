@@ -239,7 +239,7 @@ export async function handleWebhook(accountId: string, sequence: number, event: 
 setInterval(() => void accountResequencer.checkGaps().catch(console.error), 10_000);
 ```
 
-Esta versión en memoria supone que todos los eventos de una cuenta dada llegan a la misma instancia del proceso, por ejemplo mediante enrutamiento con afinidad o una cola particionada por cuenta, y que las llamadas de una clave se procesan una a la vez. De otro modo, dos copias concurrentes del mismo evento podrían pasar ambas la revisión de «siguiente esperado» mientras la primera entrega todavía está esperando; una cola por clave o un consumidor de partición te da esa serialización gratis. Con varias instancias y sin afinidad, moverías el estado por clave a un almacén compartido y pondrías un candado por clave, lo cual es una buena razón para preferir de entrada la entrega particionada.
+Esta versión en memoria supone que todos los eventos de una cuenta dada llegan a la misma instancia del proceso, por ejemplo mediante enrutamiento con afinidad o una cola particionada por cuenta, y que las llamadas de una clave se procesan una a la vez. De otro modo, dos copias concurrentes del mismo evento podrían pasar ambas la revisión de «siguiente esperado» mientras la primera entrega todavía está esperando; una cola por clave o un consumidor de partición te da esa serialización gratis. Con varias instancias y sin afinidad, moverías el estado por clave a un almacén compartido y pondrías un cerrojo por clave, lo cual es una buena razón para preferir de entrada la entrega particionada.
 
 ## Cuándo usarlo
 
@@ -264,7 +264,7 @@ Esta versión en memoria supone que todos los eventos de una cuenta dada llegan 
 | Mantiene simple la lógica sensible al orden más adelante | Con estado, con búferes que necesitan límites y persistencia |
 | Detecta de forma explícita los mensajes faltantes | La gestión de huecos es una decisión de negocio sin un valor predeterminado seguro |
 | Descarta duplicados y reintentos obsoletos como efecto secundario | Requiere números de secuencia sin huecos del productor |
-| Funciona por clave, así que los flujos no relacionados no se bloquean entre sí | Escalar horizontalmente necesita afinidad por clave o un estado compartido con candados |
+| Funciona por clave, así que los flujos no relacionados no se bloquean entre sí | Escalar horizontalmente necesita afinidad por clave o un estado compartido con cerrojos |
 
 La tensión central está entre el orden y la vitalidad. Un resecuenciador estricto nunca entrega fuera de orden, pero un solo mensaje perdido detiene su clave para siempre. Uno indulgente sigue fluyendo al saltar los huecos, a costa de entregar de vez en cuando un historial incompleto. La mayoría de los sistemas necesitan ambos, elegidos por flujo: detenerse y alertar para los libros contables financieros, saltar y registrar para la telemetría. Elijas lo que elijas, haz visibles los huecos como métricas y alertas, porque una detención silenciosa parece exactamente un día tranquilo.
 

@@ -233,7 +233,7 @@ Sé honesto sobre lo que garantiza este código. Las lecturas y escrituras por q
 ## Cuándo usarlo
 
 - Replicas datos entre dominios de fallo y quieres que las escrituras continúen cuando una minoría de las réplicas está caída.
-- Eliges un líder u otorgas un candado y debes garantizar que gane como mucho un candidato, incluso durante una partición.
+- Eliges un líder u otorgas un cerrojo y debes garantizar que gane como mucho un candidato, incluso durante una partición.
 - Confirmas entradas en un registro replicado y necesitas una regla para saber cuándo una entrada es durable.
 - Quieres ocultar la latencia de cola de una réplica lenta respondiendo en cuanto responde la mayoría más rápida.
 - Necesitas una consistencia ajustable por operación, intercambiando los tamaños de los quórums de lectura y escritura por latencia.

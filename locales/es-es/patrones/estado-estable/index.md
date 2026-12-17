@@ -64,7 +64,7 @@ Los acumuladores habituales y sus contrapartes:
 - **Registros de la base de datos**: purga o archiva por edad con un proceso propio de la aplicación, un índice TTL o un particionamiento que te permita eliminar rangos de tiempo completos de una vez.
 - **Archivos de registro**: rota por tamaño y edad, limita el uso total del disco y envía los registros fuera del host a un almacén central con su propia política de retención. Consulta [rotación de registros](https://en.wikipedia.org/wiki/Log_rotation).
 - **Cachés en memoria**: acótalas por número de entradas o tamaño en memoria, y dales a las entradas un tiempo de vida.
-- **Sesiones, tokens, candados y arrendamientos**: dale a cada uno una expiración, para que los abandonados desaparezcan solos.
+- **Sesiones, tokens, cerrojos y arrendamientos**: dale a cada uno una expiración, para que los abandonados desaparezcan solos.
 - **Archivos temporales y cargas**: límpialos en un bloque `finally` y ejecuta un barrendero para cualquier cosa que dejen atrás las caídas.
 - **Colas y colas de mensajes muertos**: fija la retención de mensajes, y alerta según la edad para que nada espere para siempre.
 
@@ -261,7 +261,7 @@ Los registros se gestionan fuera del código. El servicio escribe en la salida e
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El sistema puede ejecutarse indefinidamente sin limpieza manual | Los procesos de purga añaden carga y necesitan ajuste para evitar la contención de candados |
+| El sistema puede ejecutarse indefinidamente sin limpieza manual | Los procesos de purga añaden carga y necesitan ajuste para evitar la contención de cerrojos |
 | Elimina una clase de interrupciones de combustión lenta (discos llenos, crecimiento de memoria) | Borrar datos es irreversible; una regla equivocada pierde información |
 | Mantiene rápidas las consultas al mantener pequeñas las tablas | Las reglas de retención necesitan el acuerdo de las personas dueñas del negocio y de lo legal |
 | Reduce el acceso humano arriesgado a producción | Más procesos en segundo plano que supervisar, probar y mantener en ejecución |
@@ -275,7 +275,7 @@ La tensión central está entre conservar los datos y mantener sano el sistema. 
 - **Prefiere eliminar particiones para los datos de series de tiempo.** Particionar por día o por mes convierte la purga en eliminar una partición, lo que es casi instantáneo. El particionamiento declarativo de PostgreSQL lo admite directamente.
 - **Usa la expiración integrada donde exista.** Los índices TTL de MongoDB, `EXPIRE` de Redis y las reglas de ciclo de vida del almacenamiento de objetos reciclan datos sin procesos personalizados.
 - **Supervisa el reciclador, no solo el recurso.** Mide la edad de la fila más antigua y el recuento de elementos purgados por ejecución. De lo contrario, un conserje que deja de ejecutarse es invisible hasta que se llena el disco.
-- **Evita las ejecuciones solapadas.** Programa la siguiente ejecución después de que termine la anterior, como hace el ejemplo, y usa un candado distribuido o la [Elección de líder](../elección-de-líder/) si muchas instancias comparten una base de datos.
+- **Evita las ejecuciones solapadas.** Programa la siguiente ejecución después de que termine la anterior, como hace el ejemplo, y usa un cerrojo distribuido o la [Elección de líder](../elección-de-líder/) si muchas instancias comparten una base de datos.
 - **Acota cada estructura en memoria.** Los mapas usados como cachés, las colas de reintentos y los búferes por cliente necesitan límites. Un [Mamparo](../mamparo/) limita la concurrencia; el estado estable limita el crecimiento.
 - **Prueba viajando en el tiempo.** Inyecta un reloj en las cachés y ejecuta los procesos de purga contra una base de datos sembrada con filas «antiguas». Las pruebas de resistencia largas a ritmos acelerados también revelan el crecimiento.
 - **Distínguelo de la estabilidad estática.** La [Estabilidad estática](../estabilidad-estática/) significa que un sistema sigue funcionando cuando falla una dependencia, sin necesidad de cambiar; el estado estable significa que sigue funcionando a medida que pasa el tiempo, sin necesidad de que lo atiendan. Ambos reducen las sorpresas, a lo largo de ejes distintos.

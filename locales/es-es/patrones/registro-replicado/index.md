@@ -251,7 +251,7 @@ La revisión `termAt(majorityIndex) === this.term` es sutil y esencial: el artí
 
 ## Cuándo usarlo
 
-- Un almacén pequeño y crítico (configuración, metadatos, candados, asignaciones de trabajos, propiedad de particiones) debe sobrevivir a los fallos de servidores sin perder escrituras confirmadas.
+- Un almacén pequeño y crítico (configuración, metadatos, cerrojos, asignaciones de trabajos, propiedad de particiones) debe sobrevivir a los fallos de servidores sin perder escrituras confirmadas.
 - Todas las réplicas deben aplicar las actualizaciones en un solo orden acordado, y los clientes necesitan lecturas o escrituras [linealizables](https://en.wikipedia.org/wiki/Linearizability).
 - Puedes ejecutar tres o cinco servidores con enlaces fiables y de baja latencia, por ejemplo, dentro de una región.
 - Estás construyendo una base de datos o un broker donde cada partición necesita un líder tolerante a fallas y una historia durable y ordenada.
@@ -282,7 +282,7 @@ La tensión central está entre la consistencia y la disponibilidad, como la pla
 - **Persiste antes de confirmar.** Los seguidores deben vaciar las entradas (y los servidores deben vaciar su periodo actual y su voto) antes de responder, o una caída puede deshacer un voto o una confirmación.
 - **Usa una biblioteca.** Las bibliotecas maduras de Raft (raft de etcd, raft de HashiCorp, Apache Ratis) codifican años de correcciones. Escribe la tuya solo para aprender.
 - **Toma instantáneas y trunca.** Toma periódicamente una instantánea de la máquina de estados y descarta el registro anterior a ella; envía instantáneas a los seguidores que estén demasiado atrasados. Un [Registro segmentado](../registro-segmentado/) hace barato el truncado.
-- **Aplica en un solo hilo.** Una [Cola de actualización singular](../cola-de-actualización-singular/) mantiene la aplicación estrictamente ordenada sin candados.
+- **Aplica en un solo hilo.** Una [Cola de actualización singular](../cola-de-actualización-singular/) mantiene la aplicación estrictamente ordenada sin cerrojos.
 - **Agrupa y encadena.** Agrupa los comandos de los clientes en un solo anexado y mantén varios anexados en vuelo hacia cada seguidor para recuperar rendimiento.
 - **Las lecturas necesitan cuidado.** Leer del estado del líder puede devolver datos obsoletos si existe un líder más nuevo; usa revisiones de read-index o un [Arrendamiento](../arrendamiento/) del líder, o enruta las lecturas que toleran desactualización a las [Lecturas en seguidores](../lecturas-en-seguidores/).
 - **Cambia la membresía paso a paso.** Añadir o quitar servidores cambia lo que significa «mayoría»; usa el consenso conjunto del protocolo o su procedimiento de cambio de un solo servidor.

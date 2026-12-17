@@ -43,7 +43,7 @@ Asegurar que exactamente un receptor consuma cualquier mensaje dado, para que el
 
 Una tienda en línea envía solicitudes de captura de pago a un servicio de pagos. Cuando un pedido se envía, el servicio de preparación de pedidos publica «captura 84,20 $ del pedido 7781». Para gestionar el tráfico del Black Friday, el equipo de pagos ejecuta seis instancias de su trabajador de capturas.
 
-El primer diseño usó la función de difusión del broker, porque era lo que el equipo ya tenía para los eventos de pedidos. Cada instancia recibía cada solicitud de captura. Cada instancia revisaba la base de datos, veía que el pago todavía no estaba capturado y llamaba al proveedor de pagos. A varios clientes se les cobró dos veces antes de que alguien lo notara, y la «corrección» (un candado distribuido alrededor de cada captura) redujo el rendimiento al de una sola instancia.
+El primer diseño usó la función de difusión del broker, porque era lo que el equipo ya tenía para los eventos de pedidos. Cada instancia recibía cada solicitud de captura. Cada instancia revisaba la base de datos, veía que el pago todavía no estaba capturado y llamaba al proveedor de pagos. A varios clientes se les cobró dos veces antes de que alguien lo notara, y la «corrección» (un cerrojo distribuido alrededor de cada captura) redujo el rendimiento al de una sola instancia.
 
 El trabajo de una solicitud de captura debe ocurrir una vez. Quieres añadir trabajadores para ir más rápido, no para hacer el mismo trabajo más veces. El propio canal debería decidir quién hace el trabajo, y debería hacerlo exactamente una vez por mensaje.
 
@@ -60,7 +60,7 @@ El trabajo de una solicitud de captura debe ocurrir una vez. Quieres añadir tra
 
 Envía el mensaje por un canal punto a punto. El canal guarda los mensajes hasta que un receptor los toma y entrega cada mensaje a un solo receptor. Si hay varios receptores conectados, se convierten en [Consumidores en competencia](../consumidores-en-competencia/): el canal reparte los mensajes entre ellos, y cada mensaje se consume una vez.
 
-Para sobrevivir a los fallos de los receptores, los brokers combinan la entrega punto a punto con confirmaciones. Un receptor toma un mensaje, lo que lo oculta de los demás receptores por un tiempo (un arrendamiento, un candado o un tiempo de visibilidad). Si el receptor confirma antes de que expire el arrendamiento, el mensaje se elimina. Si se cae o el arrendamiento expira, el mensaje vuelve a estar disponible para otro receptor. Después de un número configurado de intentos fallidos, el broker mueve el mensaje a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
+Para sobrevivir a los fallos de los receptores, los brokers combinan la entrega punto a punto con confirmaciones. Un receptor toma un mensaje, lo que lo oculta de los demás receptores por un tiempo (un arrendamiento, un cerrojo o un tiempo de visibilidad). Si el receptor confirma antes de que expire el arrendamiento, el mensaje se elimina. Si se cae o el arrendamiento expira, el mensaje vuelve a estar disponible para otro receptor. Después de un número configurado de intentos fallidos, el broker mueve el mensaje a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
 
 Los participantes son:
 
@@ -209,7 +209,7 @@ La tensión central está entre «una vez» y «de forma fiable». El canal pued
 
 ## Notas de implementación
 
-- **Fija un arrendamiento más largo que el trabajo.** Si el procesamiento puede tardar más que el tiempo de visibilidad o la duración del candado, extiende el arrendamiento periódicamente, o un segundo receptor empezará el mismo mensaje.
+- **Fija un arrendamiento más largo que el trabajo.** Si el procesamiento puede tardar más que el tiempo de visibilidad o la duración del cerrojo, extiende el arrendamiento periódicamente, o un segundo receptor empezará el mismo mensaje.
 - **Limita los intentos de entrega.** Configura un número máximo de entregas y un canal de mensajes muertos, y alerta sobre la profundidad de la cola de mensajes muertos.
 - **Limita la concurrencia por receptor.** Los tamaños de prefetch o de lote demasiado grandes dejan sin trabajo a otros receptores y hacen más costosas las caídas.
 - **Usa los IDs de mensaje para detectar duplicados.** Donde el broker lo admita, un ID de mensaje determinista le permite descartar los reenvíos accidentales del emisor.

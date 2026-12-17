@@ -53,7 +53,7 @@ Hay un segundo problema, más sutil. Aunque nada sea lento, checkout no puede de
 ## Contexto y fuerzas
 
 - **Cada salto solo conoce su propio tiempo de espera.** Sin información extra, un servicio no puede saber si quien lo llama esperará 50 ms o 50 segundos.
-- **El trabajo abandonado es caro.** Las solicitudes cuyos solicitantes ya se fueron siguen consumiendo conexiones, CPU, candados y espacios en las colas.
+- **El trabajo abandonado es caro.** Las solicitudes cuyos solicitantes ya se fueron siguen consumiendo conexiones, CPU, cerrojos y espacios en las colas.
 - **Los reintentos necesitan un presupuesto.** Un reintento solo vale la pena si queda tiempo para que tenga éxito.
 - **Los relojes no coinciden.** Los relojes de las máquinas se desvían y pueden estar a segundos de distancia, así que enviar una marca de tiempo absoluta entre hosts es arriesgado.
 - **La red y el encolamiento llevan tiempo.** El tiempo en tránsito o esperando en la cola de un servidor cuenta contra el presupuesto, aunque el código receptor nunca lo ve.

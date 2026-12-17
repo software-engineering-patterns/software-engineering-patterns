@@ -255,7 +255,7 @@ La tensión central es la frescura contra la carga. Un TTL largo mantiene tranqu
 
 ## Notas de implementación
 
-- **Fusiona las cargas.** Sin eso, una caché de lectura directa tiene el mismo problema de [estampida de caché](https://en.wikipedia.org/wiki/Cache_stampede) que la caché lateral ingenua. Las cachés remotas pueden fusionar por proceso; para protección entre procesos, añade un candado corto o un comportamiento de «servir desactualizado mientras se revalida».
+- **Fusiona las cargas.** Sin eso, una caché de lectura directa tiene el mismo problema de [estampida de caché](https://en.wikipedia.org/wiki/Cache_stampede) que la caché lateral ingenua. Las cachés remotas pueden fusionar por proceso; para protección entre procesos, añade un cerrojo corto o un comportamiento de «servir desactualizado mientras se revalida».
 - **Decide qué hacer cuando falla el cargador.** Normalmente no deberías guardar el error en caché. Algunos sistemas sirven la entrada expirada como una [Alternativa de respaldo](../alternativa-de-respaldo/) cuando la fuente está caída, lo que a menudo es mejor que una página de error.
 - **Guarda «no encontrado» en caché, brevemente.** Las entradas negativas con un TTL corto defienden contra la enumeración y contra los errores que piden claves faltantes en un bucle.
 - **Versiona tus claves.** Pon una versión del esquema en la clave para que un despliegue que cambia la forma del valor no lea entradas antiguas.

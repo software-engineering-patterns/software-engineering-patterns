@@ -23,7 +23,7 @@ related:
   - confirmación-en-dos-fases
   - arrendamiento
   - token-de-cercado
-  - candado-distribuido
+  - cerrojo-distribuido
 ---
 # Paxos
 
@@ -249,7 +249,7 @@ En un despliegue real, indexarías el estado de los aceptadores por la fecha de 
 
 ## Cuándo usarlo
 
-- Un grupo de servidores debe ponerse de acuerdo sobre un hecho que no puede deshacerse: un líder, el dueño de un candado, una versión de configuración, la siguiente entrada de un registro.
+- Un grupo de servidores debe ponerse de acuerdo sobre un hecho que no puede deshacerse: un líder, el dueño de un cerrojo, una versión de configuración, la siguiente entrada de un registro.
 - La seguridad debe mantenerse ante retrasos arbitrarios de los mensajes y caídas de los servidores, y puedes ejecutar al menos tres aceptadores.
 - Estás construyendo un servicio de coordinación, un almacén de metadatos o una base de datos replicada, donde Multi-Paxos o un pariente ordena el registro.
 - Necesitas semántica de comparar y fijar sobre una sola clave entre réplicas, como en las transacciones ligeras.
@@ -286,7 +286,7 @@ La tensión central está entre la seguridad y la vida. Paxos nunca compromete l
 
 ## Usos conocidos
 
-- El servicio de candados Chubby de Google usa Multi-Paxos para replicar su base de datos, como se describe en el artículo de Burrows de 2006 y en «Paxos Made Live».
+- El servicio de cerrojos Chubby de Google usa Multi-Paxos para replicar su base de datos, como se describe en el artículo de Burrows de 2006 y en «Paxos Made Live».
 - Google Spanner replica cada división de datos con un grupo de Paxos.
 - Apache Cassandra implementa las transacciones ligeras (comparar y fijar) con un protocolo basado en Paxos.
 - Los monitores de Ceph usan Paxos para ponerse de acuerdo sobre el mapa del clúster.
@@ -301,7 +301,7 @@ La tensión central está entre la seguridad y la vida. Paxos nunca compromete l
 - [Confirmación en dos fases](../confirmación-en-dos-fases/): la confirmación atómica necesita unanimidad; Paxos necesita una mayoría. Paxos Commit los combina.
 - [Arrendamiento](../arrendamiento/): le da a un líder de Paxos un derecho con límite de tiempo para actuar solo, para lecturas rápidas y menos duelos.
 - [Token de cercado](../token-de-cercado/): la boleta elegida protege a los recursos posteriores de un proponente depuesto.
-- [Candado distribuido](../candado-distribuido/): una aplicación común cuya corrección depende del consenso por debajo.
+- [Cerrojo distribuido](../cerrojo-distribuido/): una aplicación común cuya corrección depende del consenso por debajo.
 
 ## Referencias y lecturas adicionales
 

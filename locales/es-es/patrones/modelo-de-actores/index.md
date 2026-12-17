@@ -35,7 +35,7 @@ Actores (Actors). Erlang y Elixir los llaman procesos, Microsoft Orleans llama a
 
 ## Intención
 
-Hacer segura la concurrencia reemplazando el [Estado mutable compartido](../estado-mutable-compartido/) y los candados con dueños de estado aislados y de un solo hilo que se comunican solo mediante mensajes, para que el sistema escale horizontalmente y contenga los fallos de forma natural.
+Hacer segura la concurrencia reemplazando el [Estado mutable compartido](../estado-mutable-compartido/) y los cerrojos con dueños de estado aislados y de un solo hilo que se comunican solo mediante mensajes, para que el sistema escale horizontalmente y contenga los fallos de forma natural.
 
 ## Problema
 
@@ -52,12 +52,12 @@ async function reserve(sku: string, quantity: number): Promise<boolean> {
 
 Dos solicitudes leen «quedan 3» en el mismo momento, ambas deciden que pueden proceder, y ambas escriben «quedan 2». La tienda ahora vendió cuatro teteras que no tiene. Esto es una [actualización perdida](https://en.wikipedia.org/wiki/Lost_update), y pasa incluso en Node.js de un solo hilo, porque cada `await` es un punto donde otra solicitud puede ejecutarse.
 
-Las correcciones habituales tienen costes. Un candado de fila de la base de datos serializa las solicitudes, pero retiene una conexión por cada solicitud en espera y se interbloquea cuando un pedido reserva dos SKUs en orden opuesto a otro. Un candado distribuido añade un viaje redondo por la red y un modo de fallo nuevo. Los reintentos optimistas se atascan justo bajo la contención que crea una venta relámpago. Y ninguno de ellos ayuda con el siguiente requisito: mantener en memoria las reservas de cada SKU por velocidad, repartidas entre varias máquinas, y sobrevivir a la caída de una de ellas.
+Las correcciones habituales tienen costes. Un cerrojo de fila de la base de datos serializa las solicitudes, pero retiene una conexión por cada solicitud en espera y se interbloquea cuando un pedido reserva dos SKUs en orden opuesto a otro. Un cerrojo distribuido añade un viaje redondo por la red y un modo de fallo nuevo. Los reintentos optimistas se atascan justo bajo la contención que crea una venta relámpago. Y ninguno de ellos ayuda con el siguiente requisito: mantener en memoria las reservas de cada SKU por velocidad, repartidas entre varias máquinas, y sobrevivir a la caída de una de ellas.
 
 ## Contexto y fuerzas
 
 - **El estado está caliente y disputado.** Un número pequeño de entidades (un SKU popular, una sala de chat, un lobby de juego, una cuenta bancaria) recibe la mayor parte del tráfico.
-- **Los candados se componen mal.** El código que toma dos candados puede interbloquearse, y el código que olvida uno corrompe los datos.
+- **Los cerrojos se componen mal.** El código que toma dos cerrojos puede interbloquearse, y el código que olvida uno corrompe los datos.
 - **El código secuencial es fácil de razonar.** Las personas desarrolladoras aciertan con «revisar, luego actuar» cuando nada más puede ejecutarse en medio.
 - **Los sistemas se quedan chicos en una sola máquina.** Quieres el mismo modelo sea que la otra parte esté en el mismo proceso o en otro nodo, lo que es la [transparencia de ubicación](https://en.wikipedia.org/wiki/Location_transparency).
 - **Los fallos deberían quedarse locales.** Un error disparado por el pedido de un cliente no debería tumbar el estado de todos los demás clientes.
@@ -71,7 +71,7 @@ Modela el sistema como una población de actores. Carl Hewitt, Peter Bishop y Ri
 2. Crear un número finito de actores nuevos.
 3. Decidir cómo procesará el siguiente mensaje, lo que en la práctica significa actualizar su estado privado.
 
-Todo lo demás se desprende de esa regla. El estado de un actor solo se alcanza a través de su buzón, y el actor procesa un mensaje a la vez, así que nunca hay un segundo hilo ni una segunda solicitud en curso dentro de él. La exclusión mutua viene de la estructura, no de los candados. Quienes envían no esperan: `tell` deja el mensaje en el buzón y retorna. Cuando se necesita una respuesta, la solicitud lleva una dirección de respuesta, y quien llama típicamente la envuelve en un futuro según el patrón [Futuro y promesa](../futuro-y-promesa/), con un auxiliar que a menudo se llama `ask`.
+Todo lo demás se desprende de esa regla. El estado de un actor solo se alcanza a través de su buzón, y el actor procesa un mensaje a la vez, así que nunca hay un segundo hilo ni una segunda solicitud en curso dentro de él. La exclusión mutua viene de la estructura, no de los cerrojos. Quienes envían no esperan: `tell` deja el mensaje en el buzón y retorna. Cuando se necesita una respuesta, la solicitud lleva una dirección de respuesta, y quien llama típicamente la envuelve en un futuro según el patrón [Futuro y promesa](../futuro-y-promesa/), con un auxiliar que a menudo se llama `ask`.
 
 Los participantes son:
 
@@ -246,7 +246,7 @@ class SkuInventory implements Actor<InventoryMessage> {
 }
 ```
 
-Cinco personas compran en carrera por tres teteras. No aparece ningún candado en ningún lado, y exactamente tres reservas tienen éxito:
+Cinco personas compran en carrera por tres teteras. No aparece ningún cerrojo en ningún lado, y exactamente tres reservas tienen éxito:
 
 ```typescript
 declare const journal: ReservationJournal;
@@ -272,7 +272,7 @@ La fábrica que se pasa a `spawn` también es el camino de recuperación: cuando
 ## Cuándo usarlo
 
 - Muchas entidades independientes (cuentas, carritos, dispositivos, sesiones de juego, salas de chat) reciben cada una un flujo de comandos y necesitan un estado consistente por entidad.
-- La contención se concentra en unas cuantas entidades calientes, y quieres serialización por entidad sin un candado global.
+- La contención se concentra en unas cuantas entidades calientes, y quieres serialización por entidad sin un cerrojo global.
 - El sistema debe escalar entre máquinas, y quieres el mismo modelo de programación en local y en remoto.
 - Los fallos deberían aislarse y recuperarse automáticamente reiniciando el componente afectado.
 - La carga de trabajo es guiada por eventos por naturaleza: los mensajes de personas usuarias, dispositivos u otros servicios disparan cambios de estado y más mensajes.
@@ -289,7 +289,7 @@ La fábrica que se pasa a `spawn` también es el camino de recuperación: cuando
 
 | Ventajas | Desventajas |
 | --- | --- |
-| No hay candados alrededor del estado del actor; las carreras sobre ese estado son imposibles por construcción | Cada actor es un punto de serialización y puede volverse un cuello de botella |
+| No hay cerrojos alrededor del estado del actor; las carreras sobre ese estado son imposibles por construcción | Cada actor es un punto de serialización y puede volverse un cuello de botella |
 | Un solo modelo desde un proceso hasta un clúster | Los flujos asíncronos son más difíciles de seguir y depurar que las pilas de llamadas |
 | Los fallos se contienen y los supervisores las recuperan | No hay consistencia global; los invariantes entre varios actores necesitan protocolos extra |
 | Encaja de forma natural con el estado por entidad, guardado en memoria por velocidad | Los buzones sin límite esconden la sobrecarga hasta que se acaba la memoria |

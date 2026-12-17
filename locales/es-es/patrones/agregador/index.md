@@ -269,7 +269,7 @@ Tres detalles importan más de lo que parece. El agregador aprende el tamaño es
 | --- | --- |
 | Restaura un solo resultado coherente después de un trabajo en paralelo o distribuido | Con estado: necesita un almacén durable, limpieza y planificación de capacidad |
 | Los consumidores posteriores nunca ven la división | Las reglas de completitud y los tiempos de espera son difíciles de hacer bien |
-| Admite políticas flexibles: todos, el primero, el mejor, por fecha límite | La concurrencia sobre el mismo grupo necesita candados o particionamiento |
+| Admite políticas flexibles: todos, el primero, el mejor, por fecha límite | La concurrencia sobre el mismo grupo necesita cerrojos o particionamiento |
 | La deduplicación y la gestión de las llegadas tardías viven en un solo lugar | Introduce latencia: el resultado espera a la parte más lenta |
 | La lógica de combinación es una función pura y fácil de probar | Los resultados parciales le pasan decisiones difíciles al negocio |
 

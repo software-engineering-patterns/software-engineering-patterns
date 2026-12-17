@@ -249,7 +249,7 @@ Tres detalles importan. La vida se mide con `performance.now()` en el coordinado
 - Un clúster debe notar los nodos caídos o particionados y reaccionar sin una persona: conmutación por error del líder, reasignación de particiones, reencolado de trabajos.
 - Los seguidores necesitan saber que su líder está vivo para poder iniciar una elección cuando no lo esté.
 - Un coordinador reparte trabajo de larga duración y debe recuperarlo de los workers que desaparecen.
-- Los clientes mantienen sesiones o candados en un servidor, y el servidor debe expirarlos cuando el cliente desaparece.
+- Los clientes mantienen sesiones o cerrojos en un servidor, y el servidor debe expirarlos cuando el cliente desaparece.
 - Las conexiones pasan por firewalls o balanceadores de carga que descartan los flujos inactivos, y un mensaje periódico mantiene abierto el camino.
 
 ## Cuándo no usarlo

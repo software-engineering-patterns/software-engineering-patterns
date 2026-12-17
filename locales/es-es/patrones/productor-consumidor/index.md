@@ -275,7 +275,7 @@ La tensión central es el tamaño del búfer. Un búfer pequeño mantiene baja l
 - [Consumidores en competencia](../consumidores-en-competencia/): la misma forma entre procesos, usando un broker de mensajes.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): una cola durable que protege a un servicio de los picos de carga.
 - [Tuberías y filtros](../tuberías-y-filtros/): encadena varias etapas de productor-consumidor en un pipeline.
-- [Búfer circular](../búfer-circular/): una implementación de búfer de tamaño fijo, a menudo sin candados.
+- [Búfer circular](../búfer-circular/): una implementación de búfer de tamaño fijo, a menudo sin cerrojos.
 - [Procesos secuenciales comunicantes](../procesos-secuenciales-comunicantes/): modela la concurrencia por completo como procesos que se comunican por canales.
 
 ## Referencias y lecturas adicionales

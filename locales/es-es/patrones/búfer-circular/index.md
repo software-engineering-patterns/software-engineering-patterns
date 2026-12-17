@@ -3,7 +3,7 @@ title: Búfer circular
 slug: búfer-circular
 category: concurrency
 kind: pattern
-summary: Guarda una cola acotada en un array fijo y preasignado cuyas posiciones de lectura y escritura dan la vuelta, para que los datos fluyan entre productores y consumidores sin asignaciones ni candados.
+summary: Guarda una cola acotada en un array fijo y preasignado cuyas posiciones de lectura y escritura dan la vuelta, para que los datos fluyan entre productores y consumidores sin asignaciones ni cerrojos.
 aliases:
   - Búfer cíclico
   - Cola circular
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un búfer circular es un array de tamaño fijo que se usa como cola. Una posición de escritura y una posición de lectura se persiguen alrededor del array, volviendo al inicio cuando llegan al final. Como la memoria se asigna una sola vez y cada posición tiene un solo dueño, un búfer circular pasa datos entre un productor y un consumidor sin asignaciones, sin basura y, en el caso de un solo productor y un solo consumidor, sin candados.
+Un búfer circular es un array de tamaño fijo que se usa como cola. Una posición de escritura y una posición de lectura se persiguen alrededor del array, volviendo al inicio cuando llegan al final. Como la memoria se asigna una sola vez y cada posición tiene un solo dueño, un búfer circular pasa datos entre un productor y un consumidor sin asignaciones, sin basura y, en el caso de un solo productor y un solo consumidor, sin cerrojos.
 
 ## También conocido como
 
@@ -44,16 +44,16 @@ Proporcionar un canal acotado de primero en entrar, primero en salir (FIFO) con 
 
 Una pasarela de trading recibe actualizaciones de precios de mercado del feed de una bolsa, hasta varios cientos de miles por segundo, y se las entrega a un motor de riesgo que se ejecuta en otro hilo. La primera implementación usa una cola de lista enlazada protegida por un mutex. Bajo carga, tres cosas salen mal.
 
-Cada actualización asigna un nodo de lista, así que el recolector de basura se ejecuta constantemente y causa pausas de decenas de milisegundos, una eternidad en el trading. El mutex se disputa en cada actualización, así que el productor y el consumidor pasan más tiempo pasándose el candado que trabajando. Y la cola no tiene límite: cuando el motor de riesgo se queda atrás durante una ráfaga, la cola crece hasta que al proceso se le acaba la memoria, mucho después de que los datos en ella dejaron de ser útiles.
+Cada actualización asigna un nodo de lista, así que el recolector de basura se ejecuta constantemente y causa pausas de decenas de milisegundos, una eternidad en el trading. El mutex se disputa en cada actualización, así que el productor y el consumidor pasan más tiempo pasándose el cerrojo que trabajando. Y la cola no tiene límite: cuando el motor de riesgo se queda atrás durante una ráfaga, la cola crece hasta que al proceso se le acaba la memoria, mucho después de que los datos en ella dejaron de ser útiles.
 
 La misma forma aparece en escenarios más pequeños. Un componente de métricas quiere «las últimas 1000 latencias de solicitudes» para un cálculo de percentiles. Un array que crece con `push` y se recorta con `shift` copia elementos en cada recorte, y una lista sin límite tiene fugas.
 
 ## Contexto y fuerzas
 
-- **El rendimiento y la latencia son ajustados.** Los costes por elemento, incluidas las asignaciones y los traspasos de candados, dominan a tasas altas.
+- **El rendimiento y la latencia son ajustados.** Los costes por elemento, incluidas las asignaciones y los traspasos de cerrojos, dominan a tasas altas.
 - **La memoria debe estar acotada.** Una cola que puede crecer sin límite convierte a un consumidor lento en una caída.
 - **Las tasas difieren en ráfagas.** Los productores y los consumidores corren más o menos a la misma tasa promedio pero no en el mismo instante, así que se necesita algo de almacenamiento en búfer.
-- **La contención es cara.** Los contadores y los candados compartidos hacen rebotar líneas de caché entre los núcleos del procesador, y el tráfico de [coherencia de caché](https://en.wikipedia.org/wiki/Cache_coherence) resultante frena a ambos lados.
+- **La contención es cara.** Los contadores y los cerrojos compartidos hacen rebotar líneas de caché entre los núcleos del procesador, y el tráfico de [coherencia de caché](https://en.wikipedia.org/wiki/Cache_coherence) resultante frena a ambos lados.
 - **El desbordamiento necesita una política.** Cuando el búfer está lleno, alguien debe decidir si esperar, descartar el elemento más nuevo o sobrescribir el más antiguo.
 - **El hardware premia el acceso secuencial.** Recorrer un array contiguo es mucho más amigable con las cachés y los precargadores que perseguir punteros de lista.
 
@@ -75,7 +75,7 @@ Los participantes son:
 - **Consumidor**: el único que escribe `tail` (en el caso de un solo consumidor).
 - **Política de desbordamiento**: bloquear, rechazar o sobrescribir la entrada más antigua.
 
-En el caso de un solo productor y un solo consumidor (SPSC), cada contador tiene exactamente un escritor, así que no se necesita candado. El productor escribe primero la casilla y luego publica el nuevo `head` con un almacenamiento de liberación; el consumidor lee `head` con una carga de adquisición antes de leer la casilla. Varios productores o consumidores necesitan un paso de reclamo atómico, como comparar e intercambiar sobre el contador, que es lo que hace el secuenciador multiproductor del LMAX Disruptor.
+En el caso de un solo productor y un solo consumidor (SPSC), cada contador tiene exactamente un escritor, así que no se necesita cerrojo. El productor escribe primero la casilla y luego publica el nuevo `head` con un almacenamiento de liberación; el consumidor lee `head` con una carga de adquisición antes de leer la casilla. Varios productores o consumidores necesitan un paso de reclamo atómico, como comparar e intercambiar sobre el contador, que es lo que hace el secuenciador multiproductor del LMAX Disruptor.
 
 Un búfer circular es una estructura de datos que implementa una cola acotada. Es el motor más común dentro de los diseños de [Productor-consumidor](../productor-consumidor/) en un solo proceso, mientras que la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) aplica la misma idea de almacenamiento en búfer entre servicios con un broker de mensajes durable.
 
@@ -154,7 +154,7 @@ export function latencyPercentile(p: number): number | undefined {
 
 Los números de JavaScript son enteros exactos hasta 2^53, así que los contadores simples de aquí no se desbordarán en la práctica.
 
-El segundo ejemplo es el caso del trading: un anillo SPSC sin candados en un `SharedArrayBuffer`, compartido entre el hilo principal que lee el feed de la bolsa y un hilo worker que ejecuta las revisiones de riesgo. Cada casilla es un registro fijo de cuatro números, así que no se asigna nada por cada cambio de precio. Los contadores son de 32 bits y dan la vuelta, lo que es seguro porque la diferencia `head - tail` se calcula con aritmética de 32 bits y la capacidad está muy por debajo de 2^31.
+El segundo ejemplo es el caso del trading: un anillo SPSC sin cerrojos en un `SharedArrayBuffer`, compartido entre el hilo principal que lee el feed de la bolsa y un hilo worker que ejecuta las revisiones de riesgo. Cada casilla es un registro fijo de cuatro números, así que no se asigna nada por cada cambio de precio. Los contadores son de 32 bits y dan la vuelta, lo que es seguro porque la diferencia `head - tail` se calcula con aritmética de 32 bits y la capacidad está muy por debajo de 2^31.
 
 ```typescript
 // tick-ring.ts
@@ -264,7 +264,7 @@ La política para el búfer lleno es una decisión de negocio. Para los datos de
 - La cola debe ser ilimitada o su tamaño es impredecible y cada elemento debe conservarse. Un búfer circular obliga a una decisión cuando está lleno.
 - Los elementos deben sobrevivir a una caída o compartirse entre procesos en máquinas distintas. Usa un registro durable o un broker de mensajes; consulta [Registro segmentado](../registro-segmentado/) y [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/).
 - Los elementos necesitan un orden por prioridad o una eliminación aleatoria. Un búfer circular es estrictamente FIFO.
-- El rendimiento es modesto y una cola concurrente de la biblioteca estándar ya cumple con tus necesidades. Un anillo sin candados hecho a mano es código sutil de mantener.
+- El rendimiento es modesto y una cola concurrente de la biblioteca estándar ya cumple con tus necesidades. Un anillo sin cerrojos hecho a mano es código sutil de mantener.
 - Muchos productores y muchos consumidores compiten por el mismo anillo. Sin un diseño cuidadoso de secuenciador, el paso de reclamo se vuelve el cuello de botella.
 
 ## Ventajas y desventajas
@@ -273,7 +273,7 @@ La política para el búfer lleno es una decisión de negocio. Para los datos de
 | --- | --- |
 | Inserción y extracción O(1) sin asignaciones después de la preparación | La capacidad fija debe elegirse de antemano |
 | La memoria acotada convierte la sobrecarga en una decisión explícita | Un búfer lleno obliga a bloquear, descartar o sobrescribir |
-| Sin candados en el caso SPSC | Las versiones con varios productores o varios consumidores son mucho más difíciles de hacer bien |
+| Sin cerrojos en el caso SPSC | Las versiones con varios productores o varios consumidores son mucho más difíciles de hacer bien |
 | Acceso secuencial amigable con la caché | Los errores de orden de memoria son sutiles y dependen de la plataforma |
 | Estructura de datos simple y bien entendida | Sobredimensionar desperdicia memoria y esconde a los consumidores lentos; subdimensionar descarta datos |
 
@@ -314,6 +314,6 @@ La tensión central está entre la capacidad y la honestidad. Un anillo más gra
 - Martin Fowler, «The LMAX Architecture», martinfowler.com, 2011. <https://martinfowler.com/articles/lmax.html>
 - Documentación del kernel de Linux, «Circular Buffers». <https://www.kernel.org/doc/html/latest/core-api/circular-buffers.html>
 - Leslie Lamport, «Specifying Concurrent Program Modules», *ACM Transactions on Programming Languages and Systems*, 5(2), 1983. Contiene la cola circular clásica de un solo productor y un solo consumidor.
-- Maurice Herlihy y Nir Shavit, *The Art of Multiprocessor Programming*, Morgan Kaufmann, 2008. Cubre las colas acotadas y sin candados.
+- Maurice Herlihy y Nir Shavit, *The Art of Multiprocessor Programming*, Morgan Kaufmann, 2008. Cubre las colas acotadas y sin cerrojos.
 - MDN Web Docs, «Atomics». <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics>
 - Wikipedia, «Circular buffer». <https://en.wikipedia.org/wiki/Circular_buffer>

@@ -44,7 +44,7 @@ Asegurar que, para cualquier clave dada, haya como mucho un cálculo caro o una 
 
 Una tienda en línea guarda en caché el precio y las existencias de cada producto durante 30 segundos. La página de inicio destaca un artículo de oferta relámpago, y 2000 solicitudes por segundo lo piden. Mientras la entrada está en caché, la base de datos nunca ve esas solicitudes.
 
-Luego la entrada expira. En los 80 ms que tarda consultar la base de datos y volver a llenar la caché, llegan unas 160 solicitudes, encuentran la caché vacía, y cada una consulta la base de datos por la misma fila. La base de datos, dimensionada para el goteo habitual de fallos de caché, de pronto tiene 160 consultas idénticas para la fila más caliente del sistema. Compiten por los mismos candados y páginas, así que cada una tarda más de 80 ms, lo que significa que llegan más solicitudes durante el hueco, lo que significa más consultas idénticas. Este bucle de retroalimentación es una clásica [manada atronadora](https://en.wikipedia.org/wiki/Thundering_herd_problem).
+Luego la entrada expira. En los 80 ms que tarda consultar la base de datos y volver a llenar la caché, llegan unas 160 solicitudes, encuentran la caché vacía, y cada una consulta la base de datos por la misma fila. La base de datos, dimensionada para el goteo habitual de fallos de caché, de pronto tiene 160 consultas idénticas para la fila más caliente del sistema. Compiten por los mismos cerrojos y páginas, así que cada una tarda más de 80 ms, lo que significa que llegan más solicitudes durante el hueco, lo que significa más consultas idénticas. Este bucle de retroalimentación es una clásica [manada atronadora](https://en.wikipedia.org/wiki/Thundering_herd_problem).
 
 Lo mismo pasa sin una caché. Un servicio que acaba de reiniciarse, un archivo de configuración que cada worker obtiene al arrancar, un token de autenticación que cada solicitud refresca cuando expira: siempre que muchos solicitantes concurrentes quieren el mismo resultado caro al mismo tiempo, hacer el trabajo una vez por solicitante es, en el mejor caso, un desperdicio y, en el peor, una interrupción.
 
@@ -74,7 +74,7 @@ Los participantes son:
 - **Función de clave**: asigna una identidad a una solicitud; dos solicitudes con la misma clave deben ser totalmente intercambiables.
 - **Cargador**: la operación cara, como una consulta a la base de datos o una llamada HTTP a un servicio de arriba.
 
-En un solo proceso, la tabla en vuelo es solo un mapa de promesas. En una flota de servidores, cada instancia fusiona a sus propios solicitantes, lo que ya reduce la carga de «número de solicitudes» a «número de instancias». Para un control más estricto, usa un candado distribuido o un arrendamiento en la caché compartida, como los leases de memcache de Facebook, para que solo una instancia de la flota vuelva a llenar una clave dada.
+En un solo proceso, la tabla en vuelo es solo un mapa de promesas. En una flota de servidores, cada instancia fusiona a sus propios solicitantes, lo que ya reduce la carga de «número de solicitudes» a «número de instancias». Para un control más estricto, usa un cerrojo distribuido o un arrendamiento en la caché compartida, como los leases de memcache de Facebook, para que solo una instancia de la flota vuelva a llenar una clave dada.
 
 ## Estructura
 
@@ -237,7 +237,7 @@ Vale la pena señalar tres decisiones. La clave incluye una versión (`price:v2`
 | La carga del backend escala con las claves distintas, no con los solicitantes concurrentes | Un fallo se entrega a cada solicitante en espera a la vez |
 | Evita las estampidas de caché y las manadas atronadoras | Un cargador lento hace lentos a todos los que esperan; un cuelgue bloquea a muchos |
 | Simple de implementar en un solo proceso | Las claves equivocadas filtran datos entre personas usuarias o devuelven respuestas equivocadas |
-| Reduce la latencia de cola para los que esperan durante los rellenados de la caché | La fusión en toda la flota necesita candados distribuidos o arrendamientos |
+| Reduce la latencia de cola para los que esperan durante los rellenados de la caché | La fusión en toda la flota necesita cerrojos distribuidos o arrendamientos |
 | Se compone limpiamente con cualquier estrategia de caché | Los resultados pueden estar un poco más desactualizados de lo que devolvería una llamada dedicada |
 
 La tensión central está entre compartir y aislar. Compartir un resultado en vuelo ahorra cantidades enormes de trabajo, pero ata el destino de muchos solicitantes a una sola operación. Si esa operación se cuelga, cada solicitante en espera se cuelga; si falla, cada uno falla. Protege la llamada compartida con un [Tiempo de espera](../tiempo-de-espera/) dentro del cargador, deja que cada solicitante haga cumplir su propio plazo fuera de la promesa compartida (como hace `raceAbort`) y decide a propósito si un fallo debería guardarse brevemente en caché o si el siguiente solicitante debería reintentarla.

@@ -274,7 +274,7 @@ La tensión central es que un reloj de generación es puramente reactivo. No pue
 
 - [Elección de líder](../elección-de-líder/): decide quién lidera; el reloj de generación les dice a todos qué elección fue la más reciente.
 - [Líder y seguidores](../líder-y-seguidores/): la estructura de replicación cuyos mensajes llevan la generación.
-- [Token de cercado](../token-de-cercado/): la misma idea aplicada en un recurso externo, normalmente emitida por un servicio de candados.
+- [Token de cercado](../token-de-cercado/): la misma idea aplicada en un recurso externo, normalmente emitida por un servicio de cerrojos.
 - [Arrendamiento](../arrendamiento/): acota cuánto tiempo puede actuar un líder sin confirmación; complementa el rechazo a posteriori de la generación.
 - [Latido](../latido/): los latidos del líder llevan la generación, que a menudo es como un líder obsoleto se entera de su reemplazo.
 - [Reloj de Lamport](../reloj-de-lamport/): un reloj lógico para todos los eventos en lugar de para los cambios de liderazgo.

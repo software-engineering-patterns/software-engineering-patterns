@@ -67,7 +67,7 @@ Los otros participantes son:
 
 - **Conjunto de descriptores**: las fuentes de eventos (sockets, un demultiplexor, un lector de tramas) en las que espera el líder.
 - **Manejador de eventos**: el código de aplicación que procesa un evento.
-- **Conjunto de hilos**: la sincronización que registra quién es el líder y deja que los seguidores esperen su promoción. Es en esencia un candado sobre el conjunto de descriptores que el líder libera en cuanto tiene un evento, en lugar de después de procesarlo.
+- **Conjunto de hilos**: la sincronización que registra quién es el líder y deja que los seguidores esperen su promoción. Es en esencia un cerrojo sobre el conjunto de descriptores que el líder libera en cuanto tiene un evento, en lugar de después de procesarlo.
 
 La jugada clave es el orden de las operaciones: detectar el evento, promover al siguiente líder y luego procesar. Promover antes de procesar es lo que permite que el siguiente evento se lea mientras este se procesa, y procesar en el mismo hilo es lo que elimina la cola.
 

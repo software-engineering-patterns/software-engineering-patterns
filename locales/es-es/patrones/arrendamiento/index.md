@@ -6,7 +6,7 @@ kind: pattern
 summary: Otorga a un nodo un derecho (propiedad, liderazgo, una copia en caché) que expira de forma automática después de un tiempo acotado a menos que quien lo tiene lo renueve, para que un titular caído o aislado nunca bloquee el sistema para siempre.
 aliases:
   - Arrendamiento con límite de tiempo
-  - Candado basado en arrendamiento
+  - Cerrojo basado en arrendamiento
   - Lease
   - Time-Bound Lease
   - Lease-Based Lock
@@ -16,7 +16,7 @@ tags:
   - leadership
   - distributed-systems
 related:
-  - candado-distribuido
+  - cerrojo-distribuido
   - token-de-cercado
   - latido
   - elección-de-líder
@@ -33,7 +33,7 @@ Un arrendamiento es una concesión con límite de tiempo. Un coordinador le da a
 
 ## También conocido como
 
-Arrendamiento con límite de tiempo (time-bound lease). Un candado construido sobre un arrendamiento a veces se llama candado basado en arrendamiento (lease-based lock); las sesiones de ZooKeeper y los leases de etcd son implementaciones de arrendamientos con otros nombres.
+Arrendamiento con límite de tiempo (time-bound lease). Un cerrojo construido sobre un arrendamiento a veces se llama cerrojo basado en arrendamiento (lease-based lock); las sesiones de ZooKeeper y los leases de etcd son implementaciones de arrendamientos con otros nombres.
 
 ## Intención
 
@@ -41,9 +41,9 @@ Darle a un nodo acceso exclusivo o privilegiado a un recurso durante un periodo 
 
 ## Problema
 
-Operas una flota de instancias idénticas de un planificador, y exactamente una de ellas debería ejecutar la corrida nocturna de facturación a la vez. Ejecutarla dos veces les cobra doble a los clientes; no ejecutarla significa que nadie recibe su factura. Un candado simple en un almacén compartido parece la respuesta: quien escriba primero `billing-run: owner=scheduler-2` gana.
+Operas una flota de instancias idénticas de un planificador, y exactamente una de ellas debería ejecutar la corrida nocturna de facturación a la vez. Ejecutarla dos veces les cobra doble a los clientes; no ejecutarla significa que nadie recibe su factura. Un cerrojo simple en un almacén compartido parece la respuesta: quien escriba primero `billing-run: owner=scheduler-2` gana.
 
-Luego un autoescalador termina `scheduler-2` a la mitad. Su fila de candado se queda ahí. Nadie más puede tomar el candado, porque hasta donde sabe el almacén, `scheduler-2` todavía lo tiene. A una persona operadora le llega una alerta a las 3 a. m. para borrar una fila a mano.
+Luego un autoescalador termina `scheduler-2` a la mitad. Su fila de cerrojo se queda ahí. Nadie más puede tomar el cerrojo, porque hasta donde sabe el almacén, `scheduler-2` todavía lo tiene. A una persona operadora le llega una alerta a las 3 a. m. para borrar una fila a mano.
 
 La dificultad de fondo es que en un sistema distribuido no puedes distinguir un nodo caído de uno lento o de uno aislado por una [partición de red](https://en.wikipedia.org/wiki/Network_partition). Cualquier mecanismo que espere a que el titular diga «ya terminé» esperará para siempre cuando el titular no pueda hablar. Necesitas una concesión que termine por sí sola.
 
@@ -268,7 +268,7 @@ En producción, el coordinador es remoto, así que `acquire` y `renew` se vuelve
 ## Cuándo usarlo
 
 - Exactamente un nodo debería desempeñar un rol a la vez (planificador, dueño de una partición, líder de un grupo), y los fallos deben recuperarse de forma automática.
-- Entregas un derecho que el titular podría nunca devolver porque puede caerse o volverse inalcanzable: candados, copias en caché, la propiedad de un rango.
+- Entregas un derecho que el titular podría nunca devolver porque puede caerse o volverse inalcanzable: cerrojos, copias en caché, la propiedad de un rango.
 - Una réplica necesita atender lecturas de forma local sin una ronda de consenso por lectura, y puedes acotar la desviación de los relojes (arrendamientos de líder, titulares de arrendamiento de rangos).
 - Los clientes registran estado efímero (registros de servicios, presencia) que debería desaparecer cuando el cliente desaparece.
 - Ya tienes un coordinador consistente como etcd, ZooKeeper, Consul o una base de datos con escrituras condicionales.
@@ -299,14 +299,14 @@ La tensión central es el TTL. Un TTL corto trae una conmutación por error ráp
 - **Arranca temprano el reloj del titular.** Registra la hora antes de enviar la solicitud, no cuando llega la respuesta. Así el retraso de la red juega a tu favor.
 - **Resta un margen por desviación.** La [desviación de los relojes](https://en.wikipedia.org/wiki/Clock_drift) entre máquinas suele ser pequeña, pero un margen de unos cuantos puntos porcentuales del TTL la cubre.
 - **Conmutación por error del coordinador.** Un nuevo líder del coordinador que no sabe cuándo se renovaron por última vez los arrendamientos existentes debe suponer que se acaban de renovar y darle a cada uno un TTL completo antes de hacerlo expirar. La descripción del patrón de Joshi señala esto; mantiene seguros los arrendamientos a través de los cambios de líder.
-- **Cerca los efectos secundarios.** Dale a cada concesión un ID estrictamente creciente (al estilo del [Reloj de generación](../reloj-de-generación/)) y haz que el almacenamiento rechace los IDs más bajos. El análisis de Martin Kleppmann sobre los candados distribuidos explica por qué esto es necesario.
+- **Cerca los efectos secundarios.** Dale a cada concesión un ID estrictamente creciente (al estilo del [Reloj de generación](../reloj-de-generación/)) y haz que el almacenamiento rechace los IDs más bajos. El análisis de Martin Kleppmann sobre los cerrojos distribuidos explica por qué esto es necesario.
 - **Deja que los contendientes vigilen.** En lugar de sondear, los contendientes pueden suscribirse a la clave del arrendamiento con la [Vigilancia de estado](../vigilancia-de-estado/) e intentar adquirirlo en cuanto se borre o expire.
 - **Prueba con un reloj inyectable.** El parámetro `now` del coordinador permite que las pruebas adelanten el tiempo y verifiquen la expiración sin dormir.
 
 ## Usos conocidos
 
 - Gray y Cheriton introdujeron los arrendamientos en 1989 para mantener consistentes los archivos cacheados en el sistema distribuido V.
-- El servicio de candados Chubby de Google otorga sesiones y candados con arrendamientos, y el maestro de Chubby en sí tiene un arrendamiento de maestro.
+- El servicio de cerrojos Chubby de Google otorga sesiones y cerrojos con arrendamientos, y el maestro de Chubby en sí tiene un arrendamiento de maestro.
 - etcd expone leases con TTL; las claves vinculadas a un lease se borran cuando expira, y la elección de líder basada en etcd se construye sobre ellos.
 - Las sesiones de Apache ZooKeeper se comportan como arrendamientos: los nodos efímeros desaparecen cuando la sesión agota su tiempo de espera.
 - Kubernetes usa objetos Lease del grupo de API `coordination.k8s.io` para los latidos de los nodos y para la elección de líder entre las réplicas de los controladores.
@@ -315,7 +315,7 @@ La tensión central es el TTL. Un TTL corto trae una conmutación por error ráp
 
 ## Patrones relacionados
 
-- [Candado distribuido](../candado-distribuido/): un candado es un uso de un arrendamiento; hacer que el candado tenga límite de tiempo es lo que le permite sobrevivir a un titular caído.
+- [Cerrojo distribuido](../cerrojo-distribuido/): un cerrojo es un uso de un arrendamiento; hacer que el cerrojo tenga límite de tiempo es lo que le permite sobrevivir a un titular caído.
 - [Token de cercado](../token-de-cercado/): protege los recursos de un titular cuyo arrendamiento expiró mientras estaba pausado.
 - [Latido](../latido/): informa de la vida sin otorgar autoridad; las renovaciones de un arrendamiento llevan ambas cosas.
 - [Elección de líder](../elección-de-líder/): el líder elegido a menudo tiene un arrendamiento que define por cuánto tiempo está garantizado su liderazgo.

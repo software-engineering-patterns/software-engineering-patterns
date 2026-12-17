@@ -315,7 +315,7 @@ La tensión central está entre la simplicidad y el tiempo ocioso. Una barrera f
 - [Robo de trabajo](../robo-de-trabajo/): equilibra el trabajo irregular de forma dinámica, la estrategia opuesta a hacer que todos esperen al más lento.
 - [Pool de hilos](../pool-de-hilos/): aporta los workers; ten cuidado de no ejecutar las partes de una barrera en un pool más pequeño que el número de partes, o la barrera nunca se dispara.
 - [Suspensión con guarda](../suspensión-con-guarda/): el patrón general de «esperar hasta que se cumpla una condición» que la barrera especializa.
-- [Objeto monitor](../objeto-monitor/): una forma común de implementar una barrera con un candado y una variable de condición.
+- [Objeto monitor](../objeto-monitor/): una forma común de implementar una barrera con un cerrojo y una variable de condición.
 - [Concurrencia estructurada](../concurrencia-estructurada/): grupos de tareas con alcance que terminan con una unión, el primo de una sola vez de una barrera.
 - [MapReduce](../mapreduce/): el shuffle entre map y reduce actúa como una barrera global a través de un clúster.
 

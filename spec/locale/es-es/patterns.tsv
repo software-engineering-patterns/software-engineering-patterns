@@ -264,7 +264,7 @@ primary-replica-replication	replicación-primario-réplica	Replicación primario
 multi-leader-replication	replicación-multilíder	Replicación multilíder
 leaderless-replication	replicación-sin-líder	Replicación sin líder
 conflict-free-replicated-data-type	tipo-de-datos-replicado-libre-de-conflictos	Tipo de datos replicado libre de conflictos
-distributed-lock	candado-distribuido	Candado distribuido
+distributed-lock	cerrojo-distribuido	Cerrojo distribuido
 fencing-token	token-de-cercado	Token de cercado
 saga	saga	Saga
 transactional-outbox	bandeja-de-salida-transaccional	Bandeja de salida transaccional
@@ -361,7 +361,7 @@ scoped-locking	bloqueo-con-alcance	Bloqueo con alcance
 strategized-locking	bloqueo-con-estrategia	Bloqueo con estrategia
 thread-safe-interface	interfaz-segura-para-hilos	Interfaz segura para hilos
 double-checked-locking	bloqueo-con-doble-verificación	Bloqueo con doble verificación
-read-write-lock	candado-de-lectura-escritura	Candado de lectura-escritura
+read-write-lock	cerrojo-de-lectura-escritura	Cerrojo de lectura-escritura
 balking	desistimiento	Desistimiento
 guarded-suspension	suspensión-con-guarda	Suspensión con guarda
 producer-consumer	productor-consumidor	Productor-consumidor

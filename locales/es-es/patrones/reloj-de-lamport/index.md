@@ -50,7 +50,7 @@ El segundo clic de la agente fue una consecuencia del primero: la agente vio la 
 
 - **Los relojes físicos se desfasan y saltan.** Incluso con NTP, un desfase de milisegundos a segundos es normal, y las correcciones pueden mover el tiempo hacia atrás.
 - **La causalidad fluye por los mensajes.** Si la información pasó del evento A al evento B, B debe ordenarse después de A.
-- **Muchos sistemas necesitan un solo orden.** Las réplicas que aplican escrituras, los registros que se fusionan y los candados que se otorgan necesitan que cada nodo coincida en una secuencia.
+- **Muchos sistemas necesitan un solo orden.** Las réplicas que aplican escrituras, los registros que se fusionan y los cerrojos que se otorgan necesitan que cada nodo coincida en una secuencia.
 - **La sobrecarga debe ser diminuta.** Se adjunta una marca de tiempo a cada mensaje y a cada valor guardado.
 - **Los eventos concurrentes existen.** Dos eventos sin flujo de información entre ellos no tienen un orden «verdadero»; cualquier orden es aceptable, siempre que todos elijan el mismo.
 

@@ -290,7 +290,7 @@ La tensión central es la eficiencia contra el aislamiento. Cada componente que 
 - **Instrumenta por componente.** Etiqueta los registros, las métricas y las trazas con el nombre del componente, para que la unidad consolidada no se vuelva una masa opaca.
 - **Planea un apagado ordenado.** Un reinicio de la unidad debe detener limpiamente cada componente, como hace `WorkerHost.stop()` con su señal de aborto.
 - **Revisa el agrupamiento.** Los perfiles cambian. Un proceso que era diminuto el año pasado puede ser ahora lo bastante grande para merecer su propia unidad. Revisa las decisiones de consolidación como parte de las revisiones de costes.
-- **Combina con el escalado automático con cuidado.** Si la unidad escala con la señal de un componente, asegúrate de que los demás puedan ejecutarse de forma segura como varias instancias (por ejemplo, los procesos programados necesitan un [Candado distribuido](../candado-distribuido/) o elección de líder para no ejecutarse dos veces).
+- **Combina con el escalado automático con cuidado.** Si la unidad escala con la señal de un componente, asegúrate de que los demás puedan ejecutarse de forma segura como varias instancias (por ejemplo, los procesos programados necesitan un [Cerrojo distribuido](../cerrojo-distribuido/) o elección de líder para no ejecutarse dos veces).
 
 ## Usos conocidos
 

@@ -22,7 +22,7 @@ related:
   - paxos
   - clave-de-idempotencia
   - tiempo-de-espera
-  - candado-distribuido
+  - cerrojo-distribuido
 ---
 # Confirmación en dos fases
 
@@ -51,7 +51,7 @@ Lo que quieres es una forma de llevar a cada participante a un estado en el que 
 - **Cada recurso hace cumplir su propia atomicidad.** Una base de datos puede revertir sus propios cambios, pero no sabe nada del estado de la otra base de datos.
 - **Cualquier participante puede vetar.** Una violación de restricción, un interbloqueo o un disco lleno pueden hacer que un participante no pueda confirmar.
 - **Los fallos ocurren entre los pasos.** Las caídas y las particiones de red pueden ocurrir después de que algunos participantes actuaron y antes de que otros lo hagan.
-- **Los candados son costosos.** Retener candados de fila mientras se espera a otros sistemas bloquea las transacciones concurrentes.
+- **Los cerrojos son costosos.** Retener cerrojos de fila mientras se espera a otros sistemas bloquea las transacciones concurrentes.
 - **La recuperación debe ser automática.** Después de una caída, un participante debe poder averiguar qué se decidió sin una persona.
 - **La disponibilidad compite con la consistencia.** Un protocolo que espera a cada participante deja de avanzar cuando cualquiera es inalcanzable.
 
@@ -59,11 +59,11 @@ Lo que quieres es una forma de llevar a cada participante a un estado en el que 
 
 Introduce un **coordinador** (también llamado gestor de transacciones) y divide la confirmación en dos fases.
 
-**Fase 1, preparación (votación).** El coordinador envía `prepare` a cada participante. Cada participante hace todo el trabajo que podría fallar: revisa las restricciones, adquiere los candados y escribe los cambios y un registro de «preparado» en su [Registro de escritura anticipada](../registro-de-escritura-anticipada/). Si eso tiene éxito, vota que sí, lo cual es una promesa: a partir de ahora confirmará si se le dice, incluso después de una caída. Si algo falla, vota que no y revierte.
+**Fase 1, preparación (votación).** El coordinador envía `prepare` a cada participante. Cada participante hace todo el trabajo que podría fallar: revisa las restricciones, adquiere los cerrojos y escribe los cambios y un registro de «preparado» en su [Registro de escritura anticipada](../registro-de-escritura-anticipada/). Si eso tiene éxito, vota que sí, lo cual es una promesa: a partir de ahora confirmará si se le dice, incluso después de una caída. Si algo falla, vota que no y revierte.
 
 **Decisión.** Si cada voto es sí, el coordinador registra de forma durable «confirmar» para esta transacción. Si algún voto es no, o un participante no responde dentro de un [Tiempo de espera](../tiempo-de-espera/), registra «abortar». Escribir este registro es el instante en que la transacción se confirma; todo lo anterior todavía puede deshacerse.
 
-**Fase 2, confirmación o aborto (finalización).** El coordinador envía la decisión a cada participante y la sigue reenviando hasta que cada uno la confirme. Los participantes aplican o descartan sus cambios preparados, liberan los candados y confirman. Cuando todos confirmaron, el coordinador puede olvidar la transacción.
+**Fase 2, confirmación o aborto (finalización).** El coordinador envía la decisión a cada participante y la sigue reenviando hasta que cada uno la confirme. Los participantes aplican o descartan sus cambios preparados, liberan los cerrojos y confirman. Cuando todos confirmaron, el coordinador puede olvidar la transacción.
 
 Los participantes son:
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Registro de transacciones**: registros durables de los estados preparados (en los participantes) y de las decisiones (en el coordinador).
 - **Aplicación**: inicia la transacción global, hace el trabajo contra cada participante y le pide al coordinador que confirme.
 
-El punto débil es la ventana después de que un participante vota que sí y antes de que se entere de la decisión. En esa ventana está **en duda**: no puede confirmar por su cuenta (otra persona pudo haber votado que no) y no puede abortar por su cuenta (el coordinador pudo haber registrado ya la confirmación). Si el coordinador está caído, el participante debe esperar, reteniendo sus candados. Por eso a 2PC se le llama un protocolo [bloqueante](https://en.wikipedia.org/wiki/Blocking_(computing)).
+El punto débil es la ventana después de que un participante vota que sí y antes de que se entere de la decisión. En esa ventana está **en duda**: no puede confirmar por su cuenta (otra persona pudo haber votado que no) y no puede abortar por su cuenta (el coordinador pudo haber registrado ya la confirmación). Si el coordinador está caído, el participante debe esperar, reteniendo sus cerrojos. Por eso a 2PC se le llama un protocolo [bloqueante](https://en.wikipedia.org/wiki/Blocking_(computing)).
 
 ## Estructura
 
@@ -240,14 +240,14 @@ Dos detalles sostienen la corrección. El coordinador escribe su decisión antes
 
 - Una sola operación de negocio debe actualizar varios recursos transaccionales de forma atómica, y un estado intermedio visible para otros es inaceptable.
 - Todos los participantes están bajo tu control, están cerca entre sí en una red fiable y admiten preparar, confirmar y abortar (bases de datos XA, transacciones preparadas de PostgreSQL, brokers transaccionales).
-- Las transacciones son cortas, así que retener candados durante los dos viajes de ida y vuelta es tolerable.
+- Las transacciones son cortas, así que retener cerrojos durante los dos viajes de ida y vuelta es tolerable.
 - Estás construyendo los internos de una base de datos distribuida, donde cada fragmento es a su vez un grupo replicado tolerante a fallos y el estado del coordinador también se replica.
 
 ## Cuándo no usarlo
 
 - Los participantes son servicios independientes de equipos distintos, o APIs de terceros. Rara vez admiten preparar, y acoplar su disponibilidad es un mal negocio. Usa una [Saga](../saga/) con pasos de [Transacción compensatoria](../transacción-compensatoria/).
 - Solo necesitas actualizar una base de datos y publicar un evento. Una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) te da atomicidad con una sola transacción local.
-- Las transacciones son de larga duración (minutos, aprobación humana). Retener candados tanto tiempo congela el sistema.
+- Las transacciones son de larga duración (minutos, aprobación humana). Retener cerrojos tanto tiempo congela el sistema.
 - La alta disponibilidad importa más que la consistencia inmediata. Un participante inalcanzable bloquea cada transacción de la que forma parte.
 - Necesitas que los nodos se pongan de acuerdo sobre un valor a pesar de los fallos, en lugar de que acepten un cambio por unanimidad. Eso es consenso, el trabajo de [Paxos](../paxos/).
 
@@ -255,7 +255,7 @@ Dos detalles sostienen la corrección. El coordinador escribe su decisión antes
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Atomicidad fuerte entre recursos independientes | Bloqueante: los participantes en duda retienen candados hasta que vuelve el coordinador |
+| Atomicidad fuerte entre recursos independientes | Bloqueante: los participantes en duda retienen cerrojos hasta que vuelve el coordinador |
 | El código de la aplicación parece de transacciones comunes | Al menos dos viajes de ida y vuelta y varias escrituras forzadas en el registro por confirmación |
 | Bien estandarizado (XA) y soportado por bases de datos maduras | El rendimiento lo limita el participante más lento |
 | Semántica de recuperación clara a partir de registros durables | La disponibilidad es el producto de la disponibilidad de cada participante |
@@ -268,7 +268,7 @@ La tensión central está entre la atomicidad y la disponibilidad. 2PC te da res
 - **Registra antes de enviar.** La decisión del coordinador debe ser durable antes de que cualquier participante la escuche. Los participantes deben registrar de forma durable «preparado» antes de votar que sí.
 - **Haz la fase 2 idempotente e implacable.** Las decisiones se reintentan hasta que se confirman; los participantes deben tratar una confirmación o un aborto repetido como una operación sin efecto. Un ID de transacción al estilo de la [Clave de idempotencia](../clave-de-idempotencia/) hace esto natural.
 - **Aborto presunto.** Si el coordinador no tiene registro de una transacción, la respuesta es abortar. Esta optimización, del sistema R*, le permite al coordinador omitir el registro de los abortos.
-- **Vigila las transacciones preparadas huérfanas.** Una transacción preparada cuyo coordinador desapareció retiene candados para siempre. Supervísalas (PostgreSQL las lista en `pg_prepared_xacts`) y ten un runbook.
+- **Vigila las transacciones preparadas huérfanas.** Una transacción preparada cuyo coordinador desapareció retiene cerrojos para siempre. Supervísalas (PostgreSQL las lista en `pg_prepared_xacts`) y ten un runbook.
 - **Evita los resultados heurísticos.** Algunos gestores de transacciones permiten que alguien que opera fuerce a una transacción en duda a confirmar o abortar. Eso rompe la atomicidad si la suposición es incorrecta; úsalo solo con pleno conocimiento del registro del coordinador.
 - **Haz al coordinador tolerante a fallos.** El coordinador es el único punto de bloqueo. Las bases de datos distribuidas replican su estado con consenso; Paxos Commit, de Gray y Lamport, elimina por completo la ventana de bloqueo.
 - **La confirmación en tres fases no es una solución en la práctica.** La [confirmación en tres fases](https://en.wikipedia.org/wiki/Three-phase_commit_protocol) evita el bloqueo solo bajo suposiciones (retrasos acotados, sin particiones) que las redes reales violan.
@@ -290,7 +290,7 @@ La tensión central está entre la atomicidad y la disponibilidad. 2PC te da res
 - [Paxos](../paxos/): el consenso tolera los fallos de una minoría; 2PC requiere unanimidad. Se combinan en Paxos Commit y en Spanner.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace seguros los mensajes reintentados de la fase 2.
 - [Tiempo de espera](../tiempo-de-espera/): convierte a un participante silencioso en un voto de abortar en la fase 1.
-- [Candado distribuido](../candado-distribuido/): los participantes preparados de hecho retienen candados en nombre de un coordinador remoto, con riesgos de vida similares.
+- [Cerrojo distribuido](../cerrojo-distribuido/): los participantes preparados de hecho retienen cerrojos en nombre de un coordinador remoto, con riesgos de vida similares.
 
 ## Referencias y lecturas adicionales
 

@@ -44,12 +44,12 @@ Detectar que un componente dejó de avanzar, sin depender de que ese componente 
 
 Una integración de almacén ejecuta un worker de Node.js que toma los pedidos pagados de una base de datos y los exporta, en lotes, al sistema de almacén de un tercero. Funciona durante semanas. Luego, un sábado, la API del almacén acepta una conexión TCP y nunca responde, y el cliente HTTP en uso no tiene un tiempo de espera de lectura. El `await` del worker nunca se resuelve. No hay excepción, no hay caída, no hay línea de registro. El proceso está activo, su memoria está plana, su CPU está inactiva, y un gestor de procesos que reinicia los procesos caídos no ve nada malo. Los pedidos dejan de enviarse hasta que un cliente se queja el lunes.
 
-La misma forma aparece en todas partes. Un bucle de firmware de un [sistema embebido](https://en.wikipedia.org/wiki/Embedded_system) se topa con un [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) entre dos interrupciones. Un consumidor se bloquea en un candado que retiene un hilo que murió. Un bucle cerrado sobre un registro malformado nunca termina. En cada caso, el componente no puede notificar su propio fallo, porque notificarlo requeriría justo el avance que perdió. Algo fuera del camino de código atascado tiene que notar el silencio.
+La misma forma aparece en todas partes. Un bucle de firmware de un [sistema embebido](https://en.wikipedia.org/wiki/Embedded_system) se topa con un [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) entre dos interrupciones. Un consumidor se bloquea en un cerrojo que retiene un hilo que murió. Un bucle cerrado sobre un registro malformado nunca termina. En cada caso, el componente no puede notificar su propio fallo, porque notificarlo requeriría justo el avance que perdió. Algo fuera del camino de código atascado tiene que notar el silencio.
 
 ## Contexto y fuerzas
 
 - **Los cuelgues son silenciosos.** Las caídas producen códigos de salida y stack traces; los cuelgues no producen nada. La supervisión basada en las terminaciones no puede verlos.
-- **Un componente atascado no puede diagnosticarse a sí mismo.** Cualquier revisión que se ejecute en el mismo hilo, bucle o candado que el código atascado también está atascada.
+- **Un componente atascado no puede diagnosticarse a sí mismo.** Cualquier revisión que se ejecute en el mismo hilo, bucle o cerrojo que el código atascado también está atascada.
 - **La recuperación debe ser incondicional.** Si el sistema está en un estado desconocido, la acción más segura normalmente es reiniciarlo a uno conocido, no una reparación ingeniosa.
 - **Los tiempos de espera no están en todos lados.** Deberías poner un [Tiempo de espera](../tiempo-de-espera/) en cada llamada remota, pero se te pasará uno, y una biblioteca ocultará otro. El vigilante es la red de seguridad bajo la red de seguridad.
 - **Las expiraciones falsas son costosas.** Reiniciar un componente sano que solo estaba lento descarta trabajo y puede causar sus propias interrupciones.
@@ -221,7 +221,7 @@ Si `exportToWarehouse` se cuelga para siempre, no llega ninguna patada y, 30 seg
 
 ## Cuándo usarlo
 
-- Un componente puede colgarse sin caerse: E/S bloqueante, candados, bibliotecas de terceros, bucles de firmware, consumidores de larga duración.
+- Un componente puede colgarse sin caerse: E/S bloqueante, cerrojos, bibliotecas de terceros, bucles de firmware, consumidores de larga duración.
 - Reiniciar el componente lo vuelve a un buen estado, y el trabajo en vuelo es seguro de rehacer (trabajos reclamados, operaciones [idempotentes](https://en.wikipedia.org/wiki/Idempotence)).
 - Nadie está vigilando en tiempo real: dispositivos desatendidos, sistemas por lotes nocturnos, instalaciones remotas.
 - Ya supervisas las terminaciones, y necesitas la mitad que falta: convertir los atascos silenciosos en terminaciones que el supervisor pueda ver.

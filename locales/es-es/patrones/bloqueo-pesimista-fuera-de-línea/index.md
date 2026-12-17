@@ -20,8 +20,8 @@ related:
   - bloqueo-de-grano-grueso
   - bloqueo-implícito
   - arrendamiento
-  - candado-distribuido
-  - candado-de-lectura-escritura
+  - cerrojo-distribuido
+  - cerrojo-de-lectura-escritura
   - estado-de-sesión-en-el-servidor
   - token-de-cercado
 ---
@@ -60,7 +60,7 @@ Los bloqueos de la base de datos no pueden ofrecer eso. Un bloqueo `SELECT ... F
 
 Introduce un gestor de bloqueos que registre qué sesión es dueña de qué elemento bloqueable, guardado en algún lugar que todos los servidores de aplicaciones puedan ver, normalmente una tabla en la misma base de datos. Antes de que una transacción de negocio cargue los datos que pretende editar, le pide un bloqueo al gestor. Si el bloqueo está libre, el gestor registra al dueño y la transacción de negocio continúa. Si otra sesión lo tiene, la solicitud falla de inmediato con un mensaje claro («La reclamación 81723 la está editando Priya desde las 14:05»). Cuando la transacción de negocio se confirma o se abandona, libera sus bloqueos.
 
-PoEAA describe tres tipos de bloqueo. Un **bloqueo exclusivo de escritura** se requiere solo para editar; cualquiera todavía puede leer. Un **bloqueo exclusivo de lectura** se requiere incluso para leer, para cuando ver datos desactualizados es dañino en sí mismo. Un **bloqueo de lectura/escritura** permite muchos lectores concurrentes o un escritor, como en un [Candado de lectura-escritura](../candado-de-lectura-escritura/). La mayoría de las aplicaciones eligen el bloqueo exclusivo de escritura: es el más simple y el menos restrictivo que aun así previene el trabajo perdido.
+PoEAA describe tres tipos de bloqueo. Un **bloqueo exclusivo de escritura** se requiere solo para editar; cualquiera todavía puede leer. Un **bloqueo exclusivo de lectura** se requiere incluso para leer, para cuando ver datos desactualizados es dañino en sí mismo. Un **bloqueo de lectura/escritura** permite muchos lectores concurrentes o un escritor, como en un [Cerrojo de lectura-escritura](../cerrojo-de-lectura-escritura/). La mayoría de las aplicaciones eligen el bloqueo exclusivo de escritura: es el más simple y el menos restrictivo que aun así previene el trabajo perdido.
 
 Fowler también enfatiza el protocolo: adquiere el bloqueo antes de cargar los datos (de lo contrario podrías cargar una versión que está a punto de cambiar), decide qué bloqueas (normalmente un ID, o un grupo mediante un [Bloqueo de grano grueso](../bloqueo-de-grano-grueso/)) y decide cuándo se liberan los bloqueos. Como las sesiones desaparecen, los bloqueos necesitan un tiempo de expiración, lo que en la práctica convierte cada bloqueo en un [Arrendamiento](../arrendamiento/).
 
@@ -268,7 +268,7 @@ Conecta `releaseAll(sessionId)` al cierre de sesión y a la expiración de la se
 - Todo el cambio cabe en una sola transacción corta de base de datos. Usa en su lugar los bloqueos de fila de la base de datos (`SELECT ... FOR UPDATE`) o el aislamiento.
 - Los datos son muy disputados y se comparten ampliamente, como el nivel de inventario de un producto editado desde muchos lugares. El bloqueo pesimista pondrá a todos en fila detrás de una sola persona editora.
 - Los clientes son anónimos, automatizados o no fiables, así que no puedes confiar en que liberen los bloqueos ni en que toleren ser bloqueados.
-- Necesitas exclusión mutua entre procesos o nodos de la infraestructura, no entre transacciones de negocio de personas usuarias. Ese es un problema de [Candado distribuido](../candado-distribuido/), con modos de fallo distintos.
+- Necesitas exclusión mutua entre procesos o nodos de la infraestructura, no entre transacciones de negocio de personas usuarias. Ese es un problema de [Cerrojo distribuido](../cerrojo-distribuido/), con modos de fallo distintos.
 
 ## Ventajas y desventajas
 
@@ -306,8 +306,8 @@ La tensión central es la seguridad contra la disponibilidad. Un bloqueo pesimis
 - [Bloqueo de grano grueso](../bloqueo-de-grano-grueso/): bloquea un grupo de objetos relacionados con un solo bloqueo, evitando muchos bloqueos y los problemas de orden de bloqueo.
 - [Bloqueo implícito](../bloqueo-implícito/): hace que el framework adquiera y libere los bloqueos fuera de línea para que el código de la aplicación no pueda olvidarlo.
 - [Arrendamiento](../arrendamiento/): la concesión con límite de tiempo que evita que los bloqueos abandonados vivan para siempre.
-- [Candado distribuido](../candado-distribuido/): exclusión mutua entre procesos, un primo de más bajo nivel con garantías distintas.
-- [Candado de lectura-escritura](../candado-de-lectura-escritura/): el análogo en memoria del bloqueo de lectura/escritura fuera de línea de PoEAA.
+- [Cerrojo distribuido](../cerrojo-distribuido/): exclusión mutua entre procesos, un primo de más bajo nivel con garantías distintas.
+- [Cerrojo de lectura-escritura](../cerrojo-de-lectura-escritura/): el análogo en memoria del bloqueo de lectura/escritura fuera de línea de PoEAA.
 - [Estado de sesión en el servidor](../estado-de-sesión-en-el-servidor/): donde normalmente vive la identidad de sesión dueña de los bloqueos.
 - [Token de cercado](../token-de-cercado/): protege las escrituras cuando los bloqueos viven fuera de la base de datos que guarda los datos.
 

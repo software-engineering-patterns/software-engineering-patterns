@@ -3,7 +3,7 @@ title: Interfaz segura para hilos
 slug: interfaz-segura-para-hilos
 category: concurrency
 kind: pattern
-summary: Adquiere los candados solo en los puntos de entrada públicos de un componente y haz el trabajo real en métodos privados que suponen que el candado ya se tiene, para que las llamadas internas nunca bloqueen dos veces.
+summary: Adquiere los cerrojos solo en los puntos de entrada públicos de un componente y haz el trabajo real en métodos privados que suponen que el cerrojo ya se tiene, para que las llamadas internas nunca bloqueen dos veces.
 aliases:
   - Thread-Safe Interface
 tags:
@@ -16,18 +16,18 @@ related:
   - bloqueo-con-estrategia
   - objeto-monitor
   - objeto-activo
-  - candado-de-lectura-escritura
+  - cerrojo-de-lectura-escritura
   - ocultamiento-de-información
 ---
 # Interfaz segura para hilos
 
 ## Resumen
 
-La interfaz segura para hilos divide un componente concurrente en dos capas. Los métodos públicos forman la interfaz: cada uno adquiere una vez el candado del componente, llama a la implementación y libera el candado. Los métodos privados forman la implementación: suponen que el candado se tiene, nunca lo adquieren y se llaman entre sí con libertad. La división evita que un componente se interbloquee con su propio candado y evita que pague por bloquear una y otra vez en las llamadas que se hace a sí mismo.
+La interfaz segura para hilos divide un componente concurrente en dos capas. Los métodos públicos forman la interfaz: cada uno adquiere una vez el cerrojo del componente, llama a la implementación y libera el cerrojo. Los métodos privados forman la implementación: suponen que el cerrojo se tiene, nunca lo adquieren y se llaman entre sí con libertad. La división evita que un componente se interbloquee con su propio cerrojo y evita que pague por bloquear una y otra vez en las llamadas que se hace a sí mismo.
 
 ## Intención
 
-Minimizar el coste del bloqueo y asegurar que las llamadas a métodos dentro del componente no provoquen un «interbloqueo consigo mismo» al intentar volver a adquirir un candado que el componente ya tiene.
+Minimizar el coste del bloqueo y asegurar que las llamadas a métodos dentro del componente no provoquen un «interbloqueo consigo mismo» al intentar volver a adquirir un cerrojo que el componente ya tiene.
 
 ## Problema
 
@@ -43,34 +43,34 @@ async replace(orderId: string, lines: OrderLine[]): Promise<void> {
 }
 ```
 
-La primera edición se cuelga, y también cada llamada posterior al libro, porque `release` espera un candado que tiene quien lo llamó. Esto es un [interbloqueo consigo mismo](https://en.wikipedia.org/wiki/Deadlock_(computer_science)). Quitar el candado de `replace` hace que el cuelgue desaparezca y rompe en silencio la atomicidad: entre `release` y `reserve`, otro pedido puede tomar las existencias que el cliente acaba de devolver, y la edición falla con los artículos originales del cliente ya perdidos.
+La primera edición se cuelga, y también cada llamada posterior al libro, porque `release` espera un cerrojo que tiene quien lo llamó. Esto es un [interbloqueo consigo mismo](https://en.wikipedia.org/wiki/Deadlock_(computer_science)). Quitar el cerrojo de `replace` hace que el cuelgue desaparezca y rompe en silencio la atomicidad: entre `release` y `reserve`, otro pedido puede tomar las existencias que el cliente acaba de devolver, y la edición falla con los artículos originales del cliente ya perdidos.
 
 El problema de fondo es que cada método mezcla dos responsabilidades: la *sincronización* (obtener acceso exclusivo) y la *funcionalidad* (hacer el trabajo). Mientras cada método haga ambas, los métodos no se pueden componer.
 
 ## Contexto y fuerzas
 
 - **Los componentes se llaman a sí mismos.** Las operaciones más grandes se construyen de forma natural a partir de otras más pequeñas, y las más pequeñas ya son métodos.
-- **La mayoría de los candados no son reentrantes.** Muchos mutex, y casi todos los asíncronos, se interbloquean o fallan cuando quien los tiene los adquiere de nuevo.
-- **Los candados reentrantes esconden problemas.** Un [mutex reentrante](https://en.wikipedia.org/wiki/Reentrant_mutex) evita el cuelgue pero cuesta más por adquisición, y permite que un método se ejecute mientras quien lo llamó tiene los invariantes del objeto a medio actualizar.
-- **El código asíncrono no tiene identidad de hilo.** Un candado en JavaScript no puede saber con facilidad si la tarea que lo pide es la misma que ya lo tiene.
+- **La mayoría de los cerrojos no son reentrantes.** Muchos mutex, y casi todos los asíncronos, se interbloquean o fallan cuando quien los tiene los adquiere de nuevo.
+- **Los cerrojos reentrantes esconden problemas.** Un [mutex reentrante](https://en.wikipedia.org/wiki/Reentrant_mutex) evita el cuelgue pero cuesta más por adquisición, y permite que un método se ejecute mientras quien lo llamó tiene los invariantes del objeto a medio actualizar.
+- **El código asíncrono no tiene identidad de hilo.** Un cerrojo en JavaScript no puede saber con facilidad si la tarea que lo pide es la misma que ya lo tiene.
 - **Bloquear cuesta algo.** Cada adquisición lleva tiempo aunque no haya contención, y retener y liberar repetidamente dentro de una operación abre ventanas para otras tareas.
-- **Quienes llaman desde fuera del componente no deberían necesitar saber del candado.** La seguridad para hilos es trabajo del componente.
+- **Quienes llaman desde fuera del componente no deberían necesitar saber del cerrojo.** La seguridad para hilos es trabajo del componente.
 
 ## Solución
 
 Separa la interfaz de la implementación a lo largo de la frontera de sincronización:
 
-- **Los métodos de interfaz** son públicos. Cada uno adquiere el candado del componente exactamente una vez, idealmente con un guardián con alcance, delega a uno o más métodos de implementación y libera el candado al salir. Los métodos de interfaz nunca llaman a otros métodos de interfaz del mismo componente.
-- **Los métodos de implementación** son privados. Confían en que quien llama tiene el candado. Nunca lo adquieren ni lo liberan, y solo llaman a otros métodos de implementación.
+- **Los métodos de interfaz** son públicos. Cada uno adquiere el cerrojo del componente exactamente una vez, idealmente con un guardián con alcance, delega a uno o más métodos de implementación y libera el cerrojo al salir. Los métodos de interfaz nunca llaman a otros métodos de interfaz del mismo componente.
+- **Los métodos de implementación** son privados. Confían en que quien llama tiene el cerrojo. Nunca lo adquieren ni lo liberan, y solo llaman a otros métodos de implementación.
 
-Una convención de nombres hace visible la regla en cada punto de llamada. Esta página usa el sufijo `Locked`, que, como en el kernel de Linux, significa «quien llama debe tener el candado», no «este método bloquea». Con la división en su lugar, `replace` se vuelve un método de interfaz que toma el candado una vez y compone `releaseLocked` y `reserveLocked`, así que toda la edición es atómica y nada bloquea dos veces.
+Una convención de nombres hace visible la regla en cada punto de llamada. Esta página usa el sufijo `Locked`, que, como en el kernel de Linux, significa «quien llama debe tener el cerrojo», no «este método bloquea». Con la división en su lugar, `replace` se vuelve un método de interfaz que toma el cerrojo una vez y compone `releaseLocked` y `reserveLocked`, así que toda la edición es atómica y nada bloquea dos veces.
 
 Los participantes son:
 
 - **Componente seguro para hilos**: el objeto cuyo estado se comparte entre tareas o hilos concurrentes.
-- **Candado**: el mecanismo de sincronización del componente, fijo o aportado mediante el [Bloqueo con estrategia](../bloqueo-con-estrategia/).
+- **Cerrojo**: el mecanismo de sincronización del componente, fijo o aportado mediante el [Bloqueo con estrategia](../bloqueo-con-estrategia/).
 - **Métodos de interfaz**: los puntos de entrada públicos que bloquean.
-- **Métodos de implementación**: los trabajadores privados que no bloquean y suponen que el candado se tiene.
+- **Métodos de implementación**: los trabajadores privados que no bloquean y suponen que el cerrojo se tiene.
 
 ## Estructura
 
@@ -98,7 +98,7 @@ flowchart LR
     X --> RL
 ```
 
-Las flechas desde los clientes solo entran a la capa pública. Las flechas desde la capa pública solo bajan, nunca van de lado a otro método público. Dentro de la capa de implementación, los métodos se llaman entre sí con libertad porque el candado ya se tiene. Si alguna vez dibujas una flecha de la capa de abajo de vuelta a la de arriba, reintrodujiste el interbloqueo consigo mismo.
+Las flechas desde los clientes solo entran a la capa pública. Las flechas desde la capa pública solo bajan, nunca van de lado a otro método público. Dentro de la capa de implementación, los métodos se llaman entre sí con libertad porque el cerrojo ya se tiene. Si alguna vez dibujas una flecha de la capa de abajo de vuelta a la de arriba, reintrodujiste el interbloqueo consigo mismo.
 
 ## Ejemplo
 
@@ -210,7 +210,7 @@ export class ReservationLedger {
 }
 ```
 
-Usar el libro es como usar cualquier otro objeto. Quienes llaman nunca ven el candado:
+Usar el libro es como usar cualquier otro objeto. Quienes llaman nunca ven el cerrojo:
 
 ```typescript
 const stockDb: StockLevels = {
@@ -237,22 +237,22 @@ console.log(edit.status, competitor.status, await ledger.available("CHAIR-OAK"))
 // fulfilled rejected 0: the edit ran atomically, and the competitor saw no chairs left
 ```
 
-La edición y la reserva que compite se ejecutan de forma concurrente, pero como `replace` retiene el candado durante toda la secuencia de liberar y reservar, la competidora se ejecuta o completamente antes o completamente después. Aquí se formó detrás de la edición y no encontró sillas restantes. Nada se cuelga, y ningún método público espera nunca un candado que tiene quien lo llamó.
+La edición y la reserva que compite se ejecutan de forma concurrente, pero como `replace` retiene el cerrojo durante toda la secuencia de liberar y reservar, la competidora se ejecuta o completamente antes o completamente después. Aquí se puso a la cola detrás de la edición y no encontró asientos restantes. Nada se cuelga, y ningún método público espera nunca un cerrojo que tiene quien lo llamó.
 
 ## Cuándo usarlo
 
-- Un componente protege su estado con un candado y sus métodos se llaman entre sí.
-- El candado no es reentrante, lo que incluye a la mayoría de los mutex asíncronos y a muchos mutex del sistema operativo.
+- Un componente protege su estado con un cerrojo y sus métodos se llaman entre sí.
+- El cerrojo no es reentrante, lo que incluye a la mayoría de los mutex asíncronos y a muchos mutex del sistema operativo.
 - Quieres que las operaciones compuestas (editar, transferir, intercambiar) sean atómicas, construidas a partir de operaciones más pequeñas que también se ofrecen por sí solas.
-- La adquisición del candado es lo bastante cara o disputada como para que tomarlo repetidamente dentro de una operación aparezca en los perfiles.
+- La adquisición del cerrojo es lo bastante cara o disputada como para que tomarlo repetidamente dentro de una operación aparezca en los perfiles.
 - Estás diseñando un [Objeto monitor](../objeto-monitor/) o cualquier clase cuyas instancias se compartan entre hilos, workers o tareas asíncronas concurrentes.
 
 ## Cuándo no usarlo
 
-- Los métodos del componente nunca se llaman entre sí. Un candado por método público, con el [Bloqueo con alcance](../bloqueo-con-alcance/), ya es suficiente.
+- Los métodos del componente nunca se llaman entre sí. Un cerrojo por método público, con el [Bloqueo con alcance](../bloqueo-con-alcance/), ya es suficiente.
 - El objeto está confinado a un hilo o una tarea, o es inmutable. No hay nada que bloquear.
 - Los clientes necesitan componer varias llamadas de forma atómica desde fuera, por ejemplo «revisar, luego reservar». El patrón hace atómica cada llamada, no las secuencias de llamadas; expón en su lugar un método compuesto o una transacción.
-- Los callbacks hacia el código del cliente ocurren mientras se tiene el candado, y ese código puede volver a llamar al componente. El patrón no puede detener esa reentrada; libera el candado antes de llamar hacia afuera, o encola el callback.
+- Los callbacks hacia el código del cliente ocurren mientras se tiene el cerrojo, y ese código puede volver a llamar al componente. El patrón no puede detener esa reentrada; libera el cerrojo antes de llamar hacia afuera, o encola el callback.
 - El componente sería más simple como un [Objeto activo](../objeto-activo/) o detrás de una cola de un solo escritor, donde la serialización reemplaza por completo al bloqueo.
 
 ## Ventajas y desventajas
@@ -260,37 +260,37 @@ La edición y la reserva que compite se ejecutan de forma concurrente, pero como
 | Ventajas | Desventajas |
 | --- | --- |
 | Elimina el interbloqueo consigo mismo en las llamadas dentro del componente | Duplica el número de métodos: un envoltorio público y un trabajador privado por cada operación |
-| Cada operación pública bloquea exactamente una vez, lo que reduce el coste | La regla de «quien llama tiene el candado» es una convención que el compilador no revisa |
+| Cada operación pública bloquea exactamente una vez, lo que reduce el coste | La regla de «quien llama tiene el cerrojo» es una convención que el compilador no revisa |
 | Las operaciones compuestas se vuelven atómicas y fáciles de construir | Los métodos públicos no pueden reutilizarse entre sí, lo que puede sentirse incómodo |
-| Funciona con candados baratos y no reentrantes | No protege contra callbacks u otros objetos que vuelvan a entrar al componente |
-| Hace explícita y revisable la frontera de sincronización | Los candados se retienen durante todo el método público, posiblemente más de lo necesario |
+| Funciona con cerrojos baratos y no reentrantes | No protege contra callbacks u otros objetos que vuelvan a entrar al componente |
+| Hace explícita y revisable la frontera de sincronización | Los cerrojos se retienen durante todo el método público, posiblemente más de lo necesario |
 
-La tensión central está entre la componibilidad y la disciplina. El patrón te da métodos internos que se componen con libertad y una sola adquisición del candado por operación, pero solo mientras todos respeten las capas. Un atajo, un método de implementación que llama a uno público «solo esta vez», trae de vuelta el interbloqueo. Un candado reentrante quita ese filo a costa de velocidad y de dejar que el código se ejecute sobre un estado a medio actualizar. Prefiere la división explícita, respáldala con una convención de nombres y revísala en la revisión de código o con una regla de lint que señale las llamadas desde métodos `...Locked` a métodos públicos de la misma clase.
+La tensión central está entre la componibilidad y la disciplina. El patrón te da métodos internos que se componen con libertad y una sola adquisición del cerrojo por operación, pero solo mientras todos respeten las capas. Un atajo, un método de implementación que llama a uno público «solo esta vez», trae de vuelta el interbloqueo. Un cerrojo reentrante quita ese filo a costa de velocidad y de dejar que el código se ejecute sobre un estado a medio actualizar. Prefiere la división explícita, respáldala con una convención de nombres y revísala en la revisión de código o con una regla de lint que señale las llamadas desde métodos `...Locked` a métodos públicos de la misma clase.
 
 ## Notas de implementación
 
 - **Usa una convención de nombres y apégate a ella.** Un sufijo `Locked`, un sufijo `_unlocked` o una clase interna separada para la implementación funcionan todos. Lo que importa es que quien lee pueda saber en un punto de llamada a qué capa pertenece un método.
-- **Considera un objeto de implementación interno.** Mover los métodos de implementación a una clase privada que no tenga acceso al candado vuelve estructural la regla: la implementación no puede bloquear ni por accidente.
-- **Combínalo con el bloqueo con alcance.** Cada método de interfaz adquiere su guardián con `using`, así que el candado se libera en cada salida, incluido el `throw` en `reserveLocked`.
-- **Combínalo con el bloqueo con estrategia.** Como cada método público bloquea exactamente una vez, cualquier estrategia funciona, incluidos los mutex no reentrantes y los candados nulos.
+- **Considera un objeto de implementación interno.** Mover los métodos de implementación a una clase privada que no tenga acceso al cerrojo vuelve estructural la regla: la implementación no puede bloquear ni por accidente.
+- **Combínalo con el bloqueo con alcance.** Cada método de interfaz adquiere su guardián con `using`, así que el cerrojo se libera en cada salida, incluido el `throw` en `reserveLocked`.
+- **Combínalo con el bloqueo con estrategia.** Como cada método público bloquea exactamente una vez, cualquier estrategia funciona, incluidos los mutex no reentrantes y los cerrojos nulos.
 - **Restaura los invariantes antes de lanzar un error.** El método `replace` restaura la reserva anterior cuando la nueva falla. Una operación atómica debe dejar el estado como lo encontró cuando falla.
-- **No llames hacia afuera mientras tienes el candado.** Invocar listeners, callbacks u otros componentes desde un método de implementación invita a la reentrada y a los interbloqueos por orden de candados. Junta lo que tiene que pasar y hazlo después de liberar el guardián.
+- **No llames hacia afuera mientras tienes el cerrojo.** Invocar listeners, callbacks u otros componentes desde un método de implementación invita a la reentrada y a los interbloqueos por orden de cerrojos. Junta lo que tiene que pasar y hazlo después de liberar el guardián.
 - **Prueba con concurrencia, no solo con llamadas secuenciales.** Ejecuta operaciones compuestas de forma concurrente con operaciones simples y verifica tanto los resultados como la ausencia de cuelgues, por ejemplo, con un tiempo de espera en la prueba.
 
 ## Usos conocidos
 
 - El framework ACE aplica el patrón en todos sus componentes concurrentes; el artículo original del patrón usa como ejemplo una caché de archivos basada en ACE.
 - La biblioteca estándar de Go usa un sufijo `Locked` para los métodos que requieren que quien llama tenga un mutex; en `net/http`, por ejemplo, `persistConn.CloseWithError` toma el mutex de la conexión y delega a `persistConn.closeLocked`.
-- El kernel de Linux a menudo empareja una función que bloquea con una variante que espera que quien llama tenga el candado, marcada con un sufijo `_locked` o un prefijo de doble guion bajo: `skb_dequeue` toma el candado de la cola de búferes de socket, mientras que `__skb_dequeue` supone que ya se tiene.
+- El kernel de Linux a menudo empareja una función que bloquea con una variante que espera que quien llama tenga el cerrojo, marcada con un sufijo `_locked` o un prefijo de doble guion bajo: `skb_dequeue` toma el cerrojo de la cola de búferes de socket, mientras que `__skb_dequeue` supone que ya se tiene.
 
 ## Patrones relacionados
 
-- [Bloqueo con alcance](../bloqueo-con-alcance/): cómo cada método de interfaz adquiere y libera el candado de forma segura.
-- [Bloqueo con estrategia](../bloqueo-con-estrategia/): hace intercambiable el candado; la interfaz segura para hilos evita que las estrategias no reentrantes se interbloqueen.
+- [Bloqueo con alcance](../bloqueo-con-alcance/): cómo cada método de interfaz adquiere y libera el cerrojo de forma segura.
+- [Bloqueo con estrategia](../bloqueo-con-estrategia/): hace intercambiable el cerrojo; la interfaz segura para hilos evita que las estrategias no reentrantes se interbloqueen.
 - [Objeto monitor](../objeto-monitor/): un objeto sincronizado cuyos métodos siguen esta división, más variables de condición para esperar el estado.
-- [Objeto activo](../objeto-activo/): una alternativa que serializa las llamadas mediante una cola y un hilo dedicado, así que el componente no necesita candado.
-- [Candado de lectura-escritura](../candado-de-lectura-escritura/): los métodos de interfaz pueden tomar un guardián compartido o exclusivo según si modifican el estado.
-- [Ocultamiento de información](../ocultamiento-de-información/): la capa de implementación se oculta precisamente porque llamarla sin el candado es inseguro.
+- [Objeto activo](../objeto-activo/): una alternativa que serializa las llamadas mediante una cola y un hilo dedicado, así que el componente no necesita cerrojo.
+- [Cerrojo de lectura-escritura](../cerrojo-de-lectura-escritura/): los métodos de interfaz pueden tomar un guardián compartido o exclusivo según si modifican el estado.
+- [Ocultamiento de información](../ocultamiento-de-información/): la capa de implementación se oculta precisamente porque llamarla sin el cerrojo es inseguro.
 
 ## Referencias y lecturas adicionales
 

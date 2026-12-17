@@ -18,7 +18,7 @@ tags:
   - memory
 related:
   - objeto-inmutable
-  - candado-de-lectura-escritura
+  - cerrojo-de-lectura-escritura
   - control-de-concurrencia-optimista
   - memoria-transaccional-de-software
   - prototipo
@@ -37,13 +37,13 @@ COW, compartición implícita (implicit sharing, el nombre en Qt), copia perezos
 
 ## Intención
 
-Hacer barato el copiado posponiéndolo hasta que se necesite, y hacer segura la lectura sin candados garantizando que los datos que tiene un lector nunca se modifiquen en el lugar.
+Hacer barato el copiado posponiéndolo hasta que se necesite, y hacer segura la lectura sin cerrojos garantizando que los datos que tiene un lector nunca se modifiquen en el lugar.
 
 ## Problema
 
 Imagina un servicio de pedidos que mantiene una lista de listeners para los eventos de «pedido realizado»: un revisor de fraude, un enviador de correos, un registrador de analítica. Despachar un evento recorre la lista y espera a cada listener por turno. Mientras tanto, un cambio de bandera de funcionalidad puede suscribir un listener nuevo, y un listener que falla tres veces se da de baja solo.
 
-Con un array mutable simple, esas dos actividades chocan. El despachador va por la mitad de `for (const listener of listeners)` cuando un `await` cede el control, otra solicitud llama a `unsubscribe` y el array se recorre debajo del bucle. Un listener se salta, u otro se ejecuta dos veces. En un lenguaje multihilo el mismo código puede lanzar una `ConcurrentModificationException` o corromper la memoria. Envolver cada acceso en un candado corrige la corrección, pero ahora cada despacho, que ocurre miles de veces por segundo, paga por una coordinación que solo se necesita cuando la lista cambia, lo que pasa unas cuantas veces al día.
+Con un array mutable simple, esas dos actividades chocan. El despachador va por la mitad de `for (const listener of listeners)` cuando un `await` cede el control, otra solicitud llama a `unsubscribe` y el array se recorre debajo del bucle. Un listener se salta, u otro se ejecuta dos veces. En un lenguaje multihilo el mismo código puede lanzar una `ConcurrentModificationException` o corromper la memoria. Envolver cada acceso en un cerrojo corrige la corrección, pero ahora cada despacho, que ocurre miles de veces por segundo, paga por una coordinación que solo se necesita cuando la lista cambia, lo que pasa unas cuantas veces al día.
 
 Un segundo problema relacionado aparece en los tipos de valor. Un servicio de carritos de compras clona un carrito para que un cliente pueda probar una vista previa de «qué pasa si añado este cupón». La mayoría de las vistas previas se descartan sin cambios. Copiar a fondo un carrito de 200 líneas por cada vista previa desperdicia memoria y tiempo en copias en las que nadie escribe.
 
@@ -53,7 +53,7 @@ Ambos problemas comparten una forma: las lecturas son frecuentes, las escrituras
 
 - **Las lecturas superan por mucho a las escrituras.** Las listas de listeners, las tablas de enrutamiento, la configuración y las banderas de funcionalidad se leen en cada solicitud y cambian rara vez.
 - **Quienes leen quieren una vista estable.** Un lector que recorre datos, posiblemente a través de puntos `await` o cambios de hilo, debería ver una versión consistente de principio a fin.
-- **Los candados en el camino de lectura son caros.** Añaden latencia, contención y el riesgo de [interbloqueo](https://en.wikipedia.org/wiki/Deadlock).
+- **Los cerrojos en el camino de lectura son caros.** Añaden latencia, contención y el riesgo de [interbloqueo](https://en.wikipedia.org/wiki/Deadlock).
 - **Las copias son caras cuando son grandes o frecuentes.** Copiar en cada clonación desperdicia trabajo si la mayoría de los clones nunca se modifican.
 - **La memoria es finita.** Varias versiones vivas de los mismos datos pueden coexistir mientras terminan los lectores antiguos.
 - **Los escritores no deben perder los cambios de los otros.** Dos escritores que copian el mismo original y publican de forma independiente pueden sobrescribirse.
@@ -233,7 +233,7 @@ Fíjate en que los objetos de línea se reemplazan, nunca se mutan. Un contenedo
 
 - Las escrituras son frecuentes. Copiar un array de 10 000 elementos en cada inserción convierte una operación O(1) en O(n) e inunda el recolector de basura.
 - Los datos son grandes y las escrituras están dispersas. Usa una [estructura de datos persistente](https://en.wikipedia.org/wiki/Persistent_data_structure) con compartición estructural, que copia solo el camino cambiado, en lugar de una copia de toda la colección.
-- Los escritores deben coordinarse entre sí en una lógica de leer, modificar y escribir. La copia en escritura mantiene seguros a los lectores pero no hace nada para evitar que dos escritores pierdan las actualizaciones del otro; necesitas el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) o un candado alrededor de los escritores.
+- Los escritores deben coordinarse entre sí en una lógica de leer, modificar y escribir. La copia en escritura mantiene seguros a los lectores pero no hace nada para evitar que dos escritores pierdan las actualizaciones del otro; necesitas el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) o un cerrojo alrededor de los escritores.
 - Los lectores siempre deben ver el valor más reciente. Los lectores con copia en escritura pueden legítimamente actuar sobre una instantánea ligeramente desactualizada.
 - Los elementos son objetos mutables compartidos entre versiones. La copia del contenedor es superficial, así que el patrón da una falsa sensación de aislamiento.
 
@@ -241,13 +241,13 @@ Fíjate en que los objetos de línea se reemplazan, nunca se mutan. Un contenedo
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Lecturas sin candados y sin espera, con una instantánea estable | Cada escritura paga por una copia, O(n) para las colecciones planas |
+| Lecturas sin cerrojos y sin espera, con una instantánea estable | Cada escritura paga por una copia, O(n) para las colecciones planas |
 | Los clones son O(1) hasta que se escriben | Varias versiones pueden estar vivas a la vez, lo que sube el pico de memoria |
 | Los lectores y los escritores nunca se bloquean entre sí | Los lectores pueden actuar sobre datos desactualizados |
 | Fácil de razonar: el almacenamiento compartido nunca se muta | Los escritores concurrentes todavía necesitan su propia coordinación |
 | Encaja de forma natural con la semántica de valor y el deshacer | Las copias superficiales filtran mutaciones a través de los elementos compartidos |
 
-La tensión central está entre el coste de lectura y el coste de escritura. La copia en escritura hace las lecturas tan baratas como pueden ser empujando toda la coordinación y el copiado hacia los escritores. Eso es un trato excelente cuando las escrituras son raras y uno terrible cuando son comunes. Mide la proporción de lecturas a escrituras y el tamaño de los datos antes de comprometerte. Si las escrituras son frecuentes pero los lectores todavía necesitan instantáneas, considera la compartición estructural o un [Candado de lectura-escritura](../candado-de-lectura-escritura/), que permite que los lectores avancen en paralelo pero los hace esperar mientras un escritor tiene el candado.
+La tensión central está entre el coste de lectura y el coste de escritura. La copia en escritura hace las lecturas tan baratas como pueden ser empujando toda la coordinación y el copiado hacia los escritores. Eso es un trato excelente cuando las escrituras son raras y uno terrible cuando son comunes. Mide la proporción de lecturas a escrituras y el tamaño de los datos antes de comprometerte. Si las escrituras son frecuentes pero los lectores todavía necesitan instantáneas, considera la compartición estructural o un [Cerrojo de lectura-escritura](../cerrojo-de-lectura-escritura/), que permite que los lectores avancen en paralelo pero los hace esperar mientras un escritor tiene el cerrojo.
 
 ## Notas de implementación
 
@@ -271,7 +271,7 @@ La tensión central está entre el coste de lectura y el coste de escritura. La 
 ## Patrones relacionados
 
 - [Objeto inmutable](../objeto-inmutable/): el almacenamiento detrás de un descriptor compartido con copia en escritura es en efecto inmutable; la copia en escritura añade encima una mutación barata y local del dueño.
-- [Candado de lectura-escritura](../candado-de-lectura-escritura/): una alternativa para datos con muchas lecturas que evita las copias pero hace que los lectores esperen a los escritores.
+- [Cerrojo de lectura-escritura](../cerrojo-de-lectura-escritura/): una alternativa para datos con muchas lecturas que evita las copias pero hace que los lectores esperen a los escritores.
 - [Control de concurrencia optimista](../control-de-concurrencia-optimista/): el acompañante habitual que evita que los escritores concurrentes se sobrescriban entre sí cuando publican versiones nuevas.
 - [Memoria transaccional de software](../memoria-transaccional-de-software/): generaliza «trabaja sobre una versión privada y luego publica» a muchas referencias a la vez.
 - [Prototipo](../prototipo/): crea objetos clonando; la copia en escritura hace baratos esos clones cuando rara vez se cambian.

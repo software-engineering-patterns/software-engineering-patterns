@@ -63,7 +63,7 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Inversión de control](inversión-de-control/): Deja que un framework o un contenedor sea dueño del flujo de control y llame a tu código en los momentos correctos, en lugar de que tu código llame a una biblioteca paso a paso.
 - [Localizador de servicios](localizador-de-servicios/): Ofrece un registro central al que el código le pide, en tiempo de ejecución, la implementación de un servicio que necesita, para que quienes llaman dependan del registro en lugar de clases concretas.
 - [Objeto nulo](objeto-nulo/): Representa la ausencia de un colaborador con un objeto que implementa la interfaz esperada y no hace nada, para que quienes llaman nunca tengan que verificar si es nulo.
-- [Objeto tipo](objeto-tipo/): Modela las clases de una cosa como instancias de una clase «tipo» en lugar de como subclases, para que se puedan definir tipos nuevos como datos en tiempo de ejecución sin escribir ni desplegar código.
+- [Objeto tipo](objeto-tipo/): Modela las clases de una cosa como instancias de una clase "tipo" en lugar de como subclases, para que se puedan definir tipos nuevos como datos en tiempo de ejecución sin escribir ni desplegar código.
 - [Objeto de extensión](objeto-de-extensión/): Permite que un objeto adquiera interfaces nuevas a posteriori adjuntando objetos de extensión separados que los clientes buscan por clave, en lugar de ensanchar la interfaz propia del objeto.
 - [Objeto rol](objeto-rol/): Modela los distintos roles que desempeña un objeto como objetos rol separados adjuntos a un núcleo compartido, para que los roles se puedan añadir y quitar en tiempo de ejecución sin subclases.
 - [Mixin](mixin/): Empaqueta una porción reutilizable de comportamiento como una clase parametrizada por su superclase, para que puedas añadirla a muchas clases sin relación sin una jerarquía de herencia profunda.
@@ -82,14 +82,14 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Configurador de componentes](configurador-de-componentes/): Permite que una aplicación enlace, inicialice, suspenda, reanude y desenlace implementaciones de componentes en tiempo de ejecución, guiada por la configuración, sin detener ni reconstruir la aplicación.
 - [Interfaz de extensión](interfaz-de-extensión/): Permite que un componente exporte varias interfaces separadas y que los clientes pidan en tiempo de ejecución la que necesitan, para que el componente pueda adquirir capacidades nuevas sin romper a los clientes existentes.
 - [Plugin](plugin/): Elige qué implementación de una interfaz usa la aplicación a partir de la configuración al arrancar, en lugar de fijar la elección en el código que compila contra la interfaz.
-- [Especificación](especificación/): Envuelve en su propio objeto una regla de negocio que responde «¿este objeto cumple los requisitos?», para que la regla pueda nombrarse, combinarse con and, or y not, y reutilizarse para verificar, consultar y construir.
+- [Especificación](especificación/): Envuelve en su propio objeto una regla de negocio que responde "¿este objeto cumple los requisitos?", para que la regla pueda nombrarse, combinarse con and, or y not, y reutilizarse para verificar, consultar y construir.
 
 ## GRASP
 
 Patrones generales de software para asignar responsabilidades: pautas para decidir qué objeto debe hacer cada trabajo.
 
 - [Experto en información](experto-en-información/): Dale una responsabilidad a la clase que ya tiene la información necesaria para cumplirla.
-- [Creador](creador/): Haz que una clase sea responsable de crear instancias de otra clase cuando las contiene, las añade, las registra, las usa de cerca o tiene los datos para inicializarlas.
+- [Creador](creador/): Haz que una clase sea responsable de crear instancias de otra clase cuando las contiene, las agrega, las registra, las usa de cerca o tiene los datos para inicializarlas.
 - [Controlador](controlador/): Dirige cada operación del sistema desde la interfaz de usuario hacia un objeto ajeno a la interfaz que representa el sistema o un caso de uso, y que luego coordina los objetos de dominio que hacen el trabajo.
 - [Bajo acoplamiento](bajo-acoplamiento/): Asigna las responsabilidades de modo que las clases dependan de tan pocas clases, y de tan poco sobre ellas, como el diseño lo permita.
 - [Alta cohesión](alta-cohesión/): Asigna las responsabilidades de modo que cada clase haga un conjunto enfocado de cosas estrechamente relacionadas y siga siendo comprensible, mantenible y reutilizable.
@@ -113,13 +113,13 @@ Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando n
 - [Ley de Deméter](ley-de-deméter/) (principio): Un método debería hablar solo con sus colaboradores inmediatos (su propio objeto, sus parámetros, los objetos que crea y sus componentes directos), nunca atravesarlos para llegar a extraños.
 - [Separación de responsabilidades](separación-de-responsabilidades/) (principio): Divide un sistema de modo que cada parte se ocupe de una sola preocupación, lo que te permite razonar sobre ella, cambiarla y probarla sin tener todas las demás en la cabeza.
 - [Ocultamiento de información](ocultamiento-de-información/) (principio): Oculta dentro de un módulo cada decisión de diseño que probablemente cambie, detrás de una interfaz que revele lo menos posible, para que la decisión pueda cambiar sin propagarse por el sistema.
-- [Composición sobre herencia](composición-sobre-herencia/) (principio): Prefiere construir el comportamiento combinando objetos pequeños que guardan referencias entre sí antes que extender clases, y reserva la herencia para relaciones «es un» genuinas y estables.
+- [Composición sobre herencia](composición-sobre-herencia/) (principio): Prefiere construir el comportamiento combinando objetos pequeños que guardan referencias entre sí antes que extender clases, y reserva la herencia para relaciones "es un" genuinas y estables.
 - [Ordena, no preguntes](ordena-no-preguntes/) (principio): Dile a un objeto lo que quieres que se haga en lugar de sacarle sus datos, decidir por él y volver a meterle el resultado.
 - [Separación de comandos y consultas](separación-de-comandos-y-consultas/) (principio): Cada método debería o bien cambiar el estado y no devolver nada, o bien devolver un valor y no cambiar nada, nunca ambas cosas.
 - [Principio de la mínima sorpresa](principio-de-la-mínima-sorpresa/) (principio): Haz que un componente se comporte como la mayoría de quienes lo usan ya esperan, para que nada de lo que hace los sorprenda.
 - [Principio de robustez](principio-de-robustez/) (principio): Sé conservador en lo que envías y liberal en lo que aceptas, sabiendo exactamente dónde la tolerancia se vuelve un riesgo.
 - [Falla rápido](falla-rápido/) (principio): Detecta los errores lo antes posible y detente con una falla clara y visible en lugar de continuar en un estado malo.
-- [Principio de Hollywood](principio-de-hollywood/) (principio): «No nos llames, nosotros te llamamos»: deja que el framework o el componente de nivel superior decida cuándo se ejecuta tu código, en lugar de que tu código dirija el flujo.
+- [Principio de Hollywood](principio-de-hollywood/) (principio): "No nos llames, nosotros te llamamos": deja que el framework o el componente de nivel superior decida cuándo se ejecuta tu código, en lugar de que tu código dirija el flujo.
 - [Convención sobre configuración](convención-sobre-configuración/) (principio): Dale a cada decisión recurrente un valor por defecto sensato que la herramienta siga automáticamente, para que escribas configuración solo donde tu sistema se aparta de la norma.
 - [Peor es mejor](peor-es-mejor/) (principio): Un diseño simple e incompleto que se publica y se extiende pronto a menudo le gana a uno correcto y completo que llega tarde, porque la simplicidad de la implementación impulsa la adopción y la mejora.
 - [Regla del Boy Scout](regla-del-boy-scout/) (principio): Cada vez que toques código, déjalo un poco más limpio de como lo encontraste, para que el trabajo rutinario mejore la base de código de forma constante en lugar de degradarla poco a poco.
@@ -314,7 +314,7 @@ Patrones de replicación, consenso, particionamiento y coordinación entre máqu
 - [Canal de un solo socket](canal-de-un-solo-socket/): Envía cada solicitud entre dos servidores por una sola conexión TCP de larga duración para que las solicitudes lleguen y se procesen en el orden en que se enviaron.
 - [Canalización de solicitudes](canalización-de-solicitudes/): Envía varias solicitudes por una conexión sin esperar cada respuesta, para que los viajes de ida y vuelta por la red se solapen en lugar de sumarse.
 - [Lote de solicitudes](lote-de-solicitudes/): Combina muchas solicitudes pequeñas en un mensaje de red para que la sobrecarga por mensaje se pague una vez por lote en lugar de una vez por solicitud.
-- [Cola de actualización singular](cola-de-actualización-singular/): Canaliza cada cambio a una pieza de estado a través de una cola que procesa un solo worker, para que las actualizaciones ocurran una a la vez, en orden, sin candados.
+- [Cola de actualización singular](cola-de-actualización-singular/): Canaliza cada cambio a una pieza de estado a través de una cola que procesa un solo worker, para que las actualizaciones ocurran una a la vez, en orden, sin cerrojos.
 - [Lista de espera de solicitudes](lista-de-espera-de-solicitudes/): Estaciona una solicitud de cliente junto con la condición que espera, y complétala después cuando las respuestas de otros nodos satisfagan esa condición o venza un tiempo de espera.
 - [Lecturas en seguidores](lecturas-en-seguidores/): Atiende las solicitudes de lectura desde las réplicas seguidoras en lugar del líder para repartir la carga y reducir la latencia, mientras controlas lo desactualizadas que pueden estar las respuestas.
 - [Valor versionado](valor-versionado/): Guarda cada actualización de una clave como un valor nuevo etiquetado con un número de versión, para que los lectores puedan ver estados pasados consistentes y los escritores puedan detectar actualizaciones en conflicto.
@@ -328,8 +328,8 @@ Patrones de replicación, consenso, particionamiento y coordinación entre máqu
 - [Replicación multilíder](replicación-multilíder/): Permite que varios nodos acepten escrituras de forma independiente y repliquen sus cambios entre sí de forma asíncrona, detectando y resolviendo los conflictos que resultan.
 - [Replicación sin líder](replicación-sin-líder/): Permite que los clientes escriban y lean directamente en varias réplicas, sin líder, y usa quórums que se solapan más reparación para que las copias sigan convergiendo.
 - [Tipo de datos replicado libre de conflictos](tipo-de-datos-replicado-libre-de-conflictos/): Modela el estado replicado como un tipo de datos cuyas actualizaciones concurrentes siempre se fusionan en el mismo resultado, para que las réplicas puedan actualizar de forma independiente y aun así converger sin coordinación.
-- [Candado distribuido](candado-distribuido/): Usa un servicio de candados compartido y tolerante a fallos para que solo un proceso entre muchas máquinas realice una pieza de trabajo dada a la vez.
-- [Token de cercado](token-de-cercado/): Emite un número que crece de forma monotónica con cada concesión de candado o arrendamiento, y haz que el recurso protegido rechace cualquier solicitud que lleve un número menor que uno que ya haya visto.
+- [Cerrojo distribuido](cerrojo-distribuido/): Usa un servicio de cerrojos compartido y tolerante a fallos para que solo un proceso entre muchas máquinas realice una pieza de trabajo dada a la vez.
+- [Token de cercado](token-de-cercado/): Emite un número que crece de forma monotónica con cada concesión de cerrojo o arrendamiento, y haz que el recurso protegido rechace cualquier solicitud que lleve un número menor que uno que ya haya visto.
 - [Saga](saga/): Ejecuta una transacción de negocio que abarca varios servicios como una secuencia de transacciones locales, deshaciendo los pasos completados con acciones compensatorias cuando falla un paso posterior.
 - [Bandeja de salida transaccional](bandeja-de-salida-transaccional/): Escribe los mensajes salientes en una tabla de bandeja de salida en la misma transacción de base de datos que el cambio de negocio, y luego publícalos en el broker desde esa tabla, para que el estado y los mensajes nunca estén en desacuerdo.
 - [Bandeja de entrada transaccional](bandeja-de-entrada-transaccional/): Registra el ID de cada mensaje entrante en una tabla de bandeja de entrada en la misma transacción de base de datos que el cambio de estado que causa, para que los mensajes que se vuelven a entregar se detecten y se procesen solo una vez.
@@ -430,22 +430,22 @@ Patrones para dividir, desplegar y operar un sistema como muchos servicios peque
 
 ## Concurrencia
 
-Patrones para trabajar de forma segura y eficiente con hilos, tareas, candados y eventos asíncronos.
+Patrones para trabajar de forma segura y eficiente con hilos, tareas, cerrojos y eventos asíncronos.
 
 - [Objeto activo](objeto-activo/): Dale a un objeto su propio hilo de control y una cola de solicitudes, para que quienes llaman invoquen sus métodos de forma asíncrona y reciban un futuro mientras el objeto los ejecuta uno a la vez.
 - [Objeto monitor](objeto-monitor/): Haz que un objeto sea seguro para quienes llaman de forma concurrente dejando que solo uno a la vez ejecute sus métodos, con variables de condición para quienes deben esperar a que cambie el estado del objeto.
 - [Mitad síncrono, mitad asíncrono](mitad-síncrono-mitad-asíncrono/): Divide un sistema concurrente en una capa asíncrona que gestiona los eventos de E/S de forma eficiente y una capa síncrona donde código bloqueante simple hace el trabajo real, unidas por una cola.
 - [Líder/seguidores](líder-seguidores/): Un pool de hilos se turna para ser el único líder que espera el siguiente evento; el líder le pasa el liderazgo a un seguidor antes de procesar el evento él mismo, así que no hay cola ni traspaso entre hilos.
-- [Almacenamiento local de hilo](almacenamiento-local-de-hilo/): Dale a cada hilo (o a cada cadena de llamadas asíncronas) su propia copia de una variable lógicamente global, alcanzada mediante un punto de acceso compartido, para que no necesite candados y nunca se filtre entre solicitudes concurrentes.
+- [Almacenamiento local de hilo](almacenamiento-local-de-hilo/): Dale a cada hilo (o a cada cadena de llamadas asíncronas) su propia copia de una variable lógicamente global, alcanzada mediante un punto de acceso compartido, para que no necesite cerrojos y nunca se filtre entre solicitudes concurrentes.
 - [Reactor](reactor/): Espera a muchas fuentes de eventos con un solo demultiplexor síncrono, y despacha cada evento listo al manejador registrado para él, todo en un solo hilo.
 - [Proactor](proactor/): Inicia las operaciones de E/S de forma asíncrona, deja que el sistema operativo o el entorno de ejecución las realice, y despacha un manejador de finalización con el resultado cuando cada una termina.
 - [Aceptador-conector](aceptador-conector/): Separa el establecimiento y la inicialización de las conexiones de red del trabajo que se hace sobre ellas, usando un aceptador para las conexiones pasivas, un conector para las activas y los mismos manejadores de servicio para ambas.
 - [Token de finalización asíncrona](token-de-finalización-asíncrona/): Envía un token opaco con cada solicitud asíncrona, haz que el servicio lo devuelva sin cambios con el resultado, y úsalo para encontrar el estado y el manejador exactos que deben procesar esa finalización.
-- [Bloqueo con alcance](bloqueo-con-alcance/): Adquiere un candado cuando el control entra a un alcance y libéralo automáticamente cuando el control sale, como sea que salga, atando el candado a la vida de un objeto guardián.
-- [Bloqueo con estrategia](bloqueo-con-estrategia/): Haz del mecanismo de sincronización de un componente un parámetro intercambiable, para que el mismo código pueda ejecutarse sin candado, con un mutex o con un candado de lectura-escritura según cómo se use.
-- [Interfaz segura para hilos](interfaz-segura-para-hilos/): Adquiere los candados solo en los puntos de entrada públicos de un componente y haz el trabajo real en métodos privados que suponen que el candado ya se tiene, para que las llamadas internas nunca bloqueen dos veces.
-- [Bloqueo con doble verificación](bloqueo-con-doble-verificación/): Revisa una condición sin candado y, solo si parece no cumplirse, toma el candado y revisa de nuevo antes de hacer el trabajo caro de una sola vez.
-- [Candado de lectura-escritura](candado-de-lectura-escritura/): Un candado con dos modos, compartido para quienes leen y exclusivo para quienes escriben, para que muchos lectores avancen juntos mientras un escritor tiene los datos para sí solo.
+- [Bloqueo con alcance](bloqueo-con-alcance/): Adquiere un cerrojo cuando el control entra a un alcance y libéralo automáticamente cuando el control sale, como sea que salga, atando el cerrojo a la vida de un objeto guardián.
+- [Bloqueo con estrategia](bloqueo-con-estrategia/): Haz del mecanismo de sincronización de un componente un parámetro intercambiable, para que el mismo código pueda ejecutarse sin cerrojo, con un mutex o con un cerrojo de lectura-escritura según cómo se use.
+- [Interfaz segura para hilos](interfaz-segura-para-hilos/): Adquiere los cerrojos solo en los puntos de entrada públicos de un componente y haz el trabajo real en métodos privados que suponen que el cerrojo ya se tiene, para que las llamadas internas nunca bloqueen dos veces.
+- [Bloqueo con doble verificación](bloqueo-con-doble-verificación/): Revisa una condición sin cerrojo y, solo si parece no cumplirse, toma el cerrojo y revisa de nuevo antes de hacer el trabajo caro de una sola vez.
+- [Cerrojo de lectura-escritura](cerrojo-de-lectura-escritura/): Un cerrojo con dos modos, compartido para quienes leen y exclusivo para quienes escriben, para que muchos lectores avancen juntos mientras un escritor tiene los datos para sí solo.
 - [Desistimiento](desistimiento/): Cuando a un objeto se le pide hacer algo que no puede o no necesita hacer en su estado actual, retorna de inmediato en lugar de esperar o fallar de forma ruidosa.
 - [Suspensión con guarda](suspensión-con-guarda/): Quien llama y necesita que se cumpla una precondición se suspende hasta que otra parte la vuelve verdadera, luego la revisa de nuevo y procede, en lugar de fallar o girar en un bucle.
 - [Productor-consumidor](productor-consumidor/): Desacopla el código que crea el trabajo del código que lo procesa con un búfer acotado, para que cada lado se ejecute a su propio ritmo y el lado rápido espere cuando el búfer esté lleno o vacío.
@@ -459,9 +459,9 @@ Patrones para trabajar de forma segura y eficiente con hilos, tareas, candados y
 - [Copia en escritura](copia-en-escritura/): Deja que muchos lectores compartan una copia de ciertos datos, y haz una copia privada solo en el momento en que alguien necesite cambiarlos.
 - [Bucle de eventos](bucle-de-eventos/): Ejecuta muchas actividades concurrentes en un solo hilo esperando repetidamente el siguiente evento y ejecutando su manejador hasta terminar.
 - [Concurrencia estructurada](concurrencia-estructurada/): Ata cada tarea concurrente a un alcance léxico que no puede salir hasta que todas sus tareas hayan terminado, para que los errores y la cancelación fluyan a lo largo del árbol de llamadas.
-- [Memoria transaccional de software](memoria-transaccional-de-software/): Agrupa las lecturas y escrituras de memoria compartida en transacciones que se confirman de forma atómica o se reintentan, en lugar de proteger la memoria con candados.
-- [Búfer circular](búfer-circular/): Guarda una cola acotada en un array fijo y preasignado cuyas posiciones de lectura y escritura dan la vuelta, para que los datos fluyan entre productores y consumidores sin asignaciones ni candados.
-- [Control de concurrencia optimista](control-de-concurrencia-optimista/): Deja que las transacciones avancen sin candados, luego revisa al confirmar que nada de lo que leyeron haya cambiado, y reintenta o rechaza las que entran en conflicto.
+- [Memoria transaccional de software](memoria-transaccional-de-software/): Agrupa las lecturas y escrituras de memoria compartida en transacciones que se confirman de forma atómica o se reintentan, en lugar de proteger la memoria con cerrojos.
+- [Búfer circular](búfer-circular/): Guarda una cola acotada en un array fijo y preasignado cuyas posiciones de lectura y escritura dan la vuelta, para que los datos fluyan entre productores y consumidores sin asignaciones ni cerrojos.
+- [Control de concurrencia optimista](control-de-concurrencia-optimista/): Deja que las transacciones avancen sin cerrojos, luego revisa al confirmar que nada de lo que leyeron haya cambiado, y reintenta o rechaza las que entran en conflicto.
 
 ## Programación funcional
 
@@ -481,7 +481,7 @@ Patrones basados en funciones puras, datos inmutables, composición y tipos alge
 - [Tipo resultado](tipo-resultado/): Devuelve un valor de éxito o un error con tipo desde una función que puede fallar, para que los fallos esperados aparezcan en la firma y el compilador obligue a quienes llaman a gestionarlos, en lugar de esconderlos en excepciones.
 - [Programación orientada a rieles](programación-orientada-a-rieles/): Compone pasos que pueden fallar como un pipeline de dos vías, donde el éxito fluye por una vía y el primer error desvía el resto de la ejecución a una vía de fallo.
 - [Lente](lente/): Un par de getter y setter de primera clase y componible que se enfoca en una parte de una estructura inmutable, para que puedas leer y actualizar campos profundos sin copiar a mano.
-- [Tipo de datos algebraico](tipo-de-datos-algebraico/): Construye tipos de datos combinando campos («y», un producto) y alternativas («o», una suma), para que cada valor sea exactamente un caso conocido y el compilador pueda revisar que se trate cada caso.
+- [Tipo de datos algebraico](tipo-de-datos-algebraico/): Construye tipos de datos combinando campos ("y", un producto) y alternativas ("o", una suma), para que cada valor sea exactamente un caso conocido y el compilador pueda revisar que se trate cada caso.
 - [Memoización](memoización/): Recuerda el resultado de una función pura para cada entrada distinta, para que las llamadas repetidas con los mismos argumentos devuelvan la respuesta guardada en lugar de volver a calcularla.
 - [Evaluación perezosa](evaluación-perezosa/): Retrasa el cálculo de un valor hasta que algo de verdad lo necesite, y calcúlalo como máximo una vez, para que puedas describir datos grandes o infinitos y pagar solo por la parte que usas.
 - [Estilo de paso de continuaciones](estilo-de-paso-de-continuaciones/): Escribe funciones que nunca devuelven un resultado directamente, sino que reciben una función extra, la continuación, y la llaman con el resultado, haciendo del flujo de control un valor explícito.
@@ -527,7 +527,7 @@ Patrones para almacenar, mover, versionar y consultar datos, desde los esquemas 
 - [Extraer, cargar, transformar](extraer-cargar-transformar/): Copia primero los datos crudos de la fuente a la plataforma destino, y luego transfórmalos ahí, usando el cómputo propio del destino y código de transformación versionado.
 - [MapReduce](mapreduce/): Procesa en paralelo un conjunto de datos enorme mapeando cada registro a pares clave-valor, agrupando los pares por clave entre máquinas y reduciendo cada grupo a un resultado.
 - [Procesamiento de flujos](procesamiento-de-flujos/): Calcula resultados de forma continua sobre flujos ilimitados de eventos a medida que llegan, conservando estado entre eventos, en lugar de esperar a procesar por lotes los datos guardados.
-- [Ventanas](ventanas/): Corta un flujo ilimitado de eventos en grupos finitos basados en el tiempo para que puedas añadir, unir y emitir resultados de forma continua.
+- [Ventanas](ventanas/): Corta un flujo ilimitado de eventos en grupos finitos basados en el tiempo para que puedas agregar, unir y emitir resultados de forma continua.
 - [Marca de agua](marca-de-agua/): Rastrea hasta dónde ha avanzado el tiempo del evento en un flujo, para que los operadores sepan cuándo una ventana de tiempo está lo bastante completa para emitirse y qué datos cuentan como tardíos.
 - [Modelo entidad-atributo-valor](modelo-entidad-atributo-valor/): Guarda los atributos dispersos y abiertos como filas de (entidad, atributo, valor) en lugar de como columnas, cambiando la simplicidad de las consultas y la integridad por flexibilidad de esquema.
 - [Lista de adyacencia](lista-de-adyacencia/): Guarda un árbol en una tabla relacional dándole a cada fila una clave foránea hacia su padre, y usa consultas recursivas para recorrerlo.
@@ -568,7 +568,7 @@ Patrones estratégicos y tácticos para modelar dominios de negocio complejos en
 
 ## Seguridad
 
-Patrones de autenticación, autorización, secretos, gestión de entradas y defensa en profundidad.
+Patrones de autenticación, autorización, secretos, manejo de entradas y defensa en profundidad.
 
 - [Defensa en profundidad](defensa-en-profundidad/): Protege un activo con varias capas independientes de controles para que el fallo de cualquiera de ellas no lo deje expuesto.
 - [Principio de mínimo privilegio](principio-de-mínimo-privilegio/): Dale a cada persona usuaria, proceso y componente solo los permisos que necesita para su trabajo actual, y solo durante el tiempo que los necesite.

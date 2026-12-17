@@ -185,7 +185,7 @@ Una exportación de cinco minutos ahora cuesta unas veinte solicitudes al almace
 Girar es una técnica legítima en unos cuantos lugares acotados, donde la espera esperada es más corta que el coste de dormirse y volver a despertar:
 
 - **Spinlocks en kernels y entornos de ejecución.** En un multiprocesador, sobre un cerrojo que se retiene por unas docenas de instrucciones es más barato girar que bloquearse, porque un cambio de contexto cuesta más que la espera. Los kernels de sistemas operativos y las bibliotecas sin cerrojos usan esto de forma deliberada.
-- **Candados adaptativos que giran brevemente y después se bloquean.** Muchas implementaciones de mutex de los entornos de ejecución giran por un tiempo corto y acotado antes de aparcar el hilo, obteniendo lo mejor de ambos.
+- **Cerrojos adaptativos que giran brevemente y después se bloquean.** Muchas implementaciones de mutex de los entornos de ejecución giran por un tiempo corto y acotado antes de aparcar el hilo, obteniendo lo mejor de ambos.
 - **Código de hardware y embebido.** Esperar unos microsegundos a un registro de un dispositivo cuando no hay interrupción, o en un microcontrolador sin nada más que ejecutar, es una técnica normal.
 - **Sistemas de latencia ultrabaja con núcleos dedicados.** Algunos sistemas de trading y de procesamiento de paquetes fijan un hilo a un núcleo y sondean una cola de forma continua, cambiando un núcleo entero por el menor tiempo de reacción posible. Esta es una decisión de capacidad deliberada, no un accidente.
 

@@ -68,7 +68,7 @@ Cuando un informe de error dice «a los clientes gold se les cobró de más el d
 - **Las reglas de negocio son las que más cambian.** La lógica de precios, de elegibilidad y de programación es donde caen la mayoría de las ediciones y de los errores, así que ese código es el que más se beneficia de ser fácil de probar.
 - **Las entradas ocultas impiden razonar.** Una función que lee el reloj, una variable global o un singleton tiene más entradas de las que admite su firma.
 - **Las salidas ocultas impiden reutilizar.** Una función que muta sus argumentos o escribe en un registro no puede llamarse de forma especulativa, dos veces o en paralelo sin consecuencias.
-- **La concurrencia multiplica el coste del estado compartido.** El código que no toca nada compartido no necesita candados.
+- **La concurrencia multiplica el coste del estado compartido.** El código que no toca nada compartido no necesita cerrojos.
 - **Copiar tiene un precio.** Evitar la mutación significa construir valores nuevos, lo que cuesta asignaciones y, en los bucles calientes, tiempo medible.
 
 ## Solución
