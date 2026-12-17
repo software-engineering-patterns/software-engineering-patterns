@@ -1,6 +1,6 @@
 # Patrones
 
-Este es el catálogo completo: 157 entradas en 6 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 249 entradas en 9 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
@@ -8,8 +8,11 @@ Este es el catálogo completo: 157 entradas en 6 categorías. Cada entrada es un
 - [GRASP](#grasp) (9)
 - [Principios](#principios) (30)
 - [Arquitectura de software](#arquitectura-de-software) (30)
-- [Arquitectura de aplicaciones empresariales](#arquitectura-de-aplicaciones-empresariales) (19)
-- [Seguridad](#seguridad) (19)
+- [Arquitectura de aplicaciones empresariales](#arquitectura-de-aplicaciones-empresariales) (48)
+- [Integración empresarial](#integración-empresarial) (17)
+- [Seguridad](#seguridad) (25)
+- [Pruebas](#pruebas) (33)
+- [Interfaz de usuario](#interfaz-de-usuario) (7)
 
 ## Diseño orientado a objetos
 
@@ -173,6 +176,57 @@ Patrones para aplicaciones de negocio: lógica de dominio, mapeo de fuentes de d
 - [LOB serializado](lob-serializado/): Guarda un grafo de objetos serializándolo en un solo objeto grande, de texto o binario, almacenado en una columna de la fila del dueño.
 - [Herencia de tabla única](herencia-de-tabla-única/): Guarda todas las clases de una jerarquía de herencia en una sola tabla, con una columna por cada campo de cada clase y una columna de tipo que indica qué clase contiene una fila.
 - [Herencia de tabla por clase](herencia-de-tabla-por-clase/): Mapea una jerarquía de herencia a tablas relacionales con una tabla por clase, cada una con solo los campos que declara esa clase, unidas por una clave primaria compartida.
+- [Herencia de tabla concreta](herencia-de-tabla-concreta/): Mapea una jerarquía de herencia a tablas relacionales con una tabla autocontenida por clase concreta, cada una con todos los campos que tiene esa clase, incluidos los heredados.
+- [Mapeo de metadatos](mapeo-de-metadatos/): Describe como datos la correspondencia entre los campos de los objetos y las columnas de la base de datos, y deja que un solo mapeador genérico lea esa descripción en lugar de escribir a mano código de mapeo para cada clase.
+- [Objeto de consulta](objeto-de-consulta/): Representa una consulta a la base de datos como un objeto construido con términos del dominio, que luego puede traducirse a sí mismo a SQL o a otro lenguaje de consulta.
+- [Repositorio](repositorio/): Dale al dominio una interfaz parecida a una colección para encontrar y guardar agregados, y oculta detrás de ella el código de mapeo y de consultas.
+- [Controlador de página](controlador-de-página/): Maneja cada página o acción de un sitio web con su propio objeto controlador, que lee la solicitud, llama al dominio y elige la vista.
+- [Controlador frontal](controlador-frontal/): Encauza cada solicitud web a través de un solo objeto manejador que realiza una vez el trabajo compartido y luego despacha al comando que maneja esa solicitud específica.
+- [Controlador de aplicación](controlador-de-aplicación/): Centraliza la navegación entre pantallas y el flujo de la aplicación en un objeto que decide qué lógica de dominio ejecutar y qué vista mostrar después, según la solicitud y el estado actual de la interacción.
+- [Vista de plantilla](vista-de-plantilla/): Genera la salida escribiendo la página como una plantilla estática con marcadores que se reemplazan por valores dinámicos cuando se solicita la página.
+- [Vista de transformación](vista-de-transformación/): Genera la salida recorriendo los datos del dominio elemento por elemento y aplicando una regla de transformación a cada tipo de elemento, en lugar de llenar una plantilla con forma de página.
+- [Vista en dos pasos](vista-en-dos-pasos/): Genera una página en dos etapas: primero convierte los datos del dominio en una pantalla lógica y neutral respecto a la presentación, y luego convierte esa pantalla lógica en la salida final con formato.
+- [Fachada remota](fachada-remota/): Pon una interfaz de grano grueso frente a objetos de grano fino para que los clientes remotos puedan hacer trabajo útil en unas cuantas llamadas en lugar de muchas.
+- [Objeto de transferencia de datos](objeto-de-transferencia-de-datos/): Transporta datos entre procesos en un solo objeto simple y serializable para que quien llama de forma remota obtenga todo lo que necesita en una sola llamada.
+- [Estado de sesión en el cliente](estado-de-sesión-en-el-cliente/): Guarda el estado de sesión de una persona usuaria en el cliente, en cookies, URLs, campos ocultos o tokens, y envíalo de vuelta con cada solicitud para que el servidor se mantenga sin estado.
+- [Estado de sesión en el servidor](estado-de-sesión-en-el-servidor/): Guarda el estado de sesión de una persona usuaria en el servidor, como un objeto serializado que se encuentra mediante un identificador de sesión que el cliente envía con cada solicitud.
+- [Estado de sesión en la base de datos](estado-de-sesión-en-la-base-de-datos/): Guarda el estado de sesión de una persona usuaria como registros ordinarios en la base de datos de la aplicación, marcados como pendientes hasta que se confirma la transacción de negocio.
+- [Pasarela](pasarela/): Envuelve el acceso a un sistema o recurso externo en un objeto cuya interfaz habla el lenguaje de tu aplicación, para que el resto del código nunca toque la API ajena.
+- [Mapeador](mapeador/): Pon un objeto independiente entre dos subsistemas que deben intercambiar datos, para que cada uno pueda trabajar sin conocer al otro ni saber que el mapeador existe.
+- [Supertipo de capa](supertipo-de-capa/): Dale a cada clase de una capa un tipo base común que contenga el comportamiento que todas comparten, como la identidad, el versionado o la recolección de eventos.
+- [Interfaz separada](interfaz-separada/): Declara una interfaz en un paquete e impleméntala en otro, para que el código que usa la interfaz nunca dependa del paquete que la implementa.
+- [Registro](registro/): Un objeto bien conocido que otros objetos usan para encontrar objetos y servicios comunes cuando pasarlos de forma explícita no es práctico.
+- [Objeto de valor](objeto-de-valor/): Un objeto pequeño, normalmente inmutable, cuya igualdad se basa en los valores que contiene y no en su identidad, como un rango de fechas, una dirección de correo o una cantidad de dinero.
+- [Dinero](dinero/): Representa un monto monetario como un objeto de valor que une una cantidad exacta con su moneda y es dueño de las reglas de aritmética, redondeo, asignación y formato.
+- [Caso especial](caso-especial/): Representa un caso particular, como un cliente faltante, desconocido o borrado, con su propio objeto que implementa la misma interfaz y aporta un comportamiento sensato, para que quienes llaman dejen de verificarlo.
+- [Stub de servicio](stub-de-servicio/): Reemplaza un servicio externo problemático por un sustituto simple dentro del proceso detrás de la misma interfaz, para que el desarrollo y las pruebas sean rápidos, baratos y predecibles.
+- [Conjunto de registros](conjunto-de-registros/): Una representación en memoria de datos tabulares que se ve como el resultado de una consulta SQL, pero que puede pasarse de un lado a otro, editarse y volver a escribirse en la base de datos.
+- [Bloqueo optimista fuera de línea](bloqueo-optimista-fuera-de-línea/): Detecta las ediciones en conflicto en una transacción de negocio de larga duración verificando, al confirmar, que los datos no hayan cambiado desde que los leíste, y revierte si cambiaron.
+- [Bloqueo pesimista fuera de línea](bloqueo-pesimista-fuera-de-línea/): Previene los conflictos en una transacción de negocio de larga duración haciendo que una sesión adquiera un bloqueo sobre los datos antes de empezar a editarlos, para que solo una sesión a la vez pueda trabajar con ellos.
+- [Bloqueo de grano grueso](bloqueo-de-grano-grueso/): Bloquea todo un grupo de objetos relacionados con un solo bloqueo, para que cambiar cualquier miembro del grupo implique adquirir o verificar ese único bloqueo.
+- [Bloqueo implícito](bloqueo-implícito/): Deja que el framework o un supertipo de capa adquieran, verifiquen y liberen automáticamente los bloqueos fuera de línea, para que quienes desarrollan la aplicación no puedan olvidarse de bloquear.
+
+## Integración empresarial
+
+Patrones de mensajería para conectar aplicaciones mediante canales, enrutadores, traductores y extremos.
+
+- [Transferencia de archivos](transferencia-de-archivos/): Integra aplicaciones haciendo que una escriba archivos en un formato y una ubicación acordados que otra lee y procesa según su propio calendario.
+- [Base de datos compartida](base-de-datos-compartida/): Integra aplicaciones haciendo que lean y escriban en la misma base de datos, para que todas vean una sola copia consistente de los datos.
+- [Invocación de procedimiento remoto](invocación-de-procedimiento-remoto/): Integra aplicaciones permitiendo que una llame a un procedimiento expuesto por otra y espere su resultado, como si la llamada fuera local.
+- [Mensajería](mensajería/): Integra aplicaciones enviando mensajes pequeños y autocontenidos a través de canales administrados por un sistema de mensajería, para que emisores y receptores nunca tengan que estar disponibles al mismo tiempo.
+- [Canal de mensajes](canal-de-mensajes/): Conecta una aplicación emisora con las aplicaciones receptoras mediante una tubería lógica con nombre en el sistema de mensajería, para que los emisores se dirijan a un canal en lugar de a un receptor.
+- [Mensaje](mensaje/): Empaca los datos que una aplicación envía a otra como un registro autocontenido con un encabezado que entienden el sistema de mensajería y los receptores, y un cuerpo que interpreta el receptor.
+- [Enrutador de mensajes](enrutador-de-mensajes/): Un filtro que lee cada mensaje entrante y lo reenvía, sin cambios, a exactamente uno de varios canales de salida elegido según un conjunto de condiciones.
+- [Traductor de mensajes](traductor-de-mensajes/): Un filtro entre dos sistemas que convierte los mensajes de un formato de datos a otro para que las aplicaciones con modelos de datos distintos puedan intercambiarlos.
+- [Extremo de mensajes](extremo-de-mensajes/): La parte de una aplicación que la conecta con un canal de mensajería, para que el resto del código envíe y reciba datos sin saber nada de mensajería.
+- [Canal punto a punto](canal-punto-a-punto/): Un canal que entrega cada mensaje a exactamente un receptor, aunque estén escuchando varios receptores.
+- [Canal de publicación-suscripción](canal-de-publicación-suscripción/): Un canal que entrega una copia de cada mensaje a cada suscriptor, para que un solo anuncio pueda llegar a cualquier número de receptores independientes.
+- [Canal por tipo de datos](canal-por-tipo-de-datos/): Usa un canal separado para cada tipo de datos, para que cada receptor sepa qué tipo de mensaje recibirá sin tener que inspeccionarlo.
+- [Canal de mensajes inválidos](canal-de-mensajes-inválidos/): Cuando un receptor recibe un mensaje que no puede entender, mueve el mensaje a un canal dedicado a los mensajes malos en lugar de descartarlo o atorarse con él.
+- [Canal de mensajes muertos](canal-de-mensajes-muertos/): Cuando el sistema de mensajería no puede entregar un mensaje, mueve el mensaje a un canal dedicado en lugar de perderlo o reintentarlo para siempre.
+- [Entrega garantizada](entrega-garantizada/): Persiste cada mensaje en cada salto hasta que el siguiente salto lo haya guardado de forma segura, para que una caída o un reinicio en cualquier punto del camino no pueda perderlo.
+- [Adaptador de canal](adaptador-de-canal/): Conecta una aplicación que no sabe nada de mensajería con un sistema de mensajería colocando entre ellos un adaptador que convierte los datos y los eventos de la aplicación en mensajes, y los mensajes en llamadas a la aplicación.
+- [Puente de mensajería](puente-de-mensajería/): Conecta dos sistemas de mensajería separados con un componente que consume mensajes de los canales de uno y los vuelve a publicar, sin cambios, en los canales correspondientes del otro.
 
 ## Seguridad
 
@@ -197,3 +251,59 @@ Patrones de autenticación, autorización, secretos, manejo de entradas y defens
 - [Cifrado de sobre](cifrado-de-sobre/): Cifra los datos con una llave de datos nueva, cifra esa llave de datos con una llave maestra que nunca sale de un servicio de gestión de llaves, y guarda la llave envuelta junto al texto cifrado.
 - [Tokenización](tokenización/): Reemplaza un valor sensible, como un número de tarjeta, con un token sustituto sin significado, y guarda el valor real en una sola bóveda muy vigilada que solo pocos llamadores pueden consultar.
 - [Validación de entradas](validación-de-entradas/): Verifica cada dato que cruza una frontera de confianza contra una descripción estricta y positiva de lo que está permitido, y rechaza todo lo demás antes de que tu código actúe sobre él.
+- [Codificación de salidas](codificación-de-salidas/): Codifica los datos no confiables para el contexto exacto en el que se escriben (texto HTML, atributo, URL, JavaScript, CSS) en el momento de la salida, para que un intérprete solo pueda tratarlos como datos.
+- [Consulta parametrizada](consulta-parametrizada/): Envía a la base de datos la sentencia SQL y sus datos por separado, con marcadores de posición en la sentencia, para que los valores proporcionados por las personas usuarias nunca se puedan interpretar como SQL.
+- [Caja de arena](caja-de-arena/): Ejecuta el código no confiable o riesgoso dentro de un entorno confinado cuyo acceso a archivos, red, llamadas al sistema, memoria y tiempo está limitado, para que, haga lo que haga, el daño se quede dentro de la caja.
+- [Separación de privilegios de procesos](separación-de-privilegios-de-procesos/): Divide un programa en una parte privilegiada pequeña que hace solo las operaciones que necesitan privilegios y una parte sin privilegios más grande que maneja la entrada no confiable, conectadas por una interfaz estrecha y validada.
+- [Modelado de amenazas](modelado-de-amenazas/): Antes de construir o cambiar un sistema, traza cómo se mueven los datos por él, pregúntate de forma sistemática qué puede salir mal y decide qué vas a hacer con cada amenaza.
+- [Pista de auditoría](pista-de-auditoría/): Registra quién hizo qué, sobre qué recurso, cuándo, desde dónde y por qué, en un log de solo anexado, que evidencie la manipulación y que se mantenga separado de los datos que describe.
+
+## Pruebas
+
+Patrones para escribir pruebas rápidas, confiables y legibles que valga la pena mantener.
+
+- [Preparar-actuar-afirmar](preparar-actuar-afirmar/): Organiza cada prueba en tres bloques visibles, preparar la situación, hacer la única cosa que se prueba y verificar el resultado, para que cualquier persona que la lea vea de un vistazo qué se está probando.
+- [Dado-cuando-entonces](dado-cuando-entonces/): Describe cada comportamiento como un escenario con un contexto inicial, un evento y resultados esperados, escrito en el lenguaje del negocio para que las mismas oraciones sirvan como requisito, conversación y prueba.
+- [Prueba en cuatro fases](prueba-en-cuatro-fases/): Estructura cada prueba como preparación, ejercicio, verificación y desmontaje, para que el fixture se construya y destruya de forma deliberada y cada prueba deje el mundo exactamente como lo encontró.
+- [Doble de prueba](doble-de-prueba/): Reemplaza a un colaborador real del código que se prueba por un objeto sustituto construido para la prueba, para que puedas controlar sus entradas, observar sus salidas y mantener la prueba rápida y determinista.
+- [Objeto simulado](objeto-simulado/): Reemplaza a un colaborador por un objeto al que se le dice de antemano qué llamadas esperar y que hace fallar la prueba cuando el código que se prueba no hace exactamente esas llamadas.
+- [Stub de prueba](stub-de-prueba/): Reemplaza a un colaborador por un objeto que devuelve respuestas predefinidas, para que una prueba pueda poner el código que se prueba en cualquier situación, incluidos los errores, sin tocar la dependencia real.
+- [Objeto falso](objeto-falso/): Reemplaza en las pruebas una dependencia pesada por una implementación pequeña y funcional de la misma interfaz, como un repositorio en memoria, que se comporta de forma consistente sin el costo ni los efectos secundarios de lo real.
+- [Espía de prueba](espía-de-prueba/): Sustituye a una dependencia, registra cada llamada que le hace el código que se prueba y deja que la prueba inspeccione esas llamadas después.
+- [Objeto ficticio](objeto-ficticio/): Pasa un objeto de relleno que el código que se prueba nunca usa, solo para satisfacer una lista de parámetros o un constructor, para que la prueba siga siendo corta y diga con claridad qué no importa.
+- [Fixture nuevo](fixture-nuevo/): Dale a cada prueba su propio fixture recién construido, usado una vez y desechado, para que ninguna prueba pueda ver ni alterar el estado que dejó otra prueba.
+- [Fixture compartido](fixture-compartido/): Construye una sola vez un fixture de prueba caro y reutilízalo en muchas pruebas, aceptando el riesgo de que las pruebas se afecten entre sí a cambio de una suite más rápida.
+- [Madre de objetos](madre-de-objetos/): Reúne en una sola fábrica que cualquier prueba puede llamar la creación de objetos de prueba ya hechos y con nombre (como "un cliente leal" o "una factura vencida").
+- [Constructor de datos de prueba](constructor-de-datos-de-prueba/): Construye los objetos que necesita una prueba con un pequeño constructor que da valores predeterminados seguros, para que cada prueba declare solo los valores que le importan.
+- [Aserción personalizada](aserción-personalizada/): Envuelve una verificación recurrente y propia del dominio en una función de aserción con nombre que declara la expectativa en una línea y explica las fallas en términos del dominio.
+- [Prueba parametrizada](prueba-parametrizada/): Escribe un solo cuerpo de prueba y córrelo contra una tabla de entradas y salidas esperadas, para que cada caso nuevo sea una fila de datos en lugar de una copia de la prueba.
+- [Objeto de página](objeto-de-página/): Envuelve una página o un componente importante de la interfaz en un objeto con una API propia de la aplicación, para que las pruebas describan lo que una persona usuaria hace y ve en lugar de cómo encontrar los elementos.
+- [Patrón Screenplay](patrón-screenplay/): Modela las pruebas de aceptación automatizadas como actores que usan habilidades para realizar tareas y hacer preguntas, para que las pruebas describan los objetivos de las personas usuarias y escalen más allá de los objetos de página.
+- [Objeto humilde](objeto-humilde/): Saca la lógica del código que es difícil de probar (interfaz, temporizadores, callbacks de frameworks, E/S) y llévala a un componente separado y fácil de probar, dejando atrás una capa delgada demasiado simple para necesitar pruebas.
+- [Costura](costura/): Un lugar donde puedes cambiar lo que hace un fragmento de código sin editar el código en ese lugar, que se usa para poner bajo prueba el código heredado.
+- [Método brote](método-brote/): Escribe el comportamiento nuevo como un método nuevo y completamente probado y llámalo desde el código heredado sin pruebas, en lugar de mezclar lógica nueva en el método viejo.
+- [Método envolvente](método-envolvente/): Agrega comportamiento que debe correr antes o después de un método existente renombrando el método viejo y envolviéndolo en uno nuevo con el nombre original.
+- [Prueba de caracterización](prueba-de-caracterización/): Una prueba que registra lo que hace hoy el código existente, esté bien o mal, para que puedas cambiar el código y notar cualquier comportamiento que no quisiste cambiar.
+- [Pruebas de aprobación](pruebas-de-aprobación/): Verifica una salida completa contra una copia aprobada previamente que se guarda junto a la prueba, y deja que una persona apruebe los cambios revisando una diferencia en lugar de escribir aserciones.
+- [Pruebas basadas en propiedades](pruebas-basadas-en-propiedades/): Enuncia reglas generales que tu código siempre debe cumplir, y deja que una herramienta genere cientos de entradas aleatorias para intentar romperlas, reduciendo cualquier falla a un ejemplo mínimo.
+- [Pruebas de mutación](pruebas-de-mutación/): Juzga una suite de pruebas sembrando bugs pequeños y deliberados en el código y verificando si las pruebas los notan.
+- [Pruebas de fuzzing](pruebas-de-fuzzing/): Alimenta un programa con grandes volúmenes de entradas generadas automáticamente, malformadas o inesperadas, y vigila las caídas, los cuelgues y los invariantes rotos.
+- [Pirámide de pruebas](pirámide-de-pruebas/): Equilibra una suite de pruebas automatizadas con muchas pruebas unitarias rápidas y enfocadas, menos pruebas de integración y solo un puñado de pruebas lentas de extremo a extremo.
+- [Desarrollo guiado por pruebas](desarrollo-guiado-por-pruebas/): Escribe una prueba pequeña que falla antes del código que la hace pasar, y luego limpia el diseño, en ciclos cortos y repetidos.
+- [Desarrollo guiado por el comportamiento](desarrollo-guiado-por-el-comportamiento/): Pónganse de acuerdo sobre el comportamiento del software mediante ejemplos concretos escritos en el lenguaje del negocio, y luego automaticen esos ejemplos como especificaciones ejecutables.
+- [Prueba hermética](prueba-hermética/): Haz que cada prueba lleve consigo todo aquello de lo que depende, para que dé el mismo resultado en cualquier máquina, en cualquier momento y en cualquier orden.
+- [Virtualización de servicios](virtualización-de-servicios/): Reemplaza una dependencia real con una simulación a nivel de red que habla su protocolo, para que puedas probar contra ella cuando la real no está disponible, es costosa o es imposible de dirigir.
+- [Prueba de humo](prueba-de-humo/): Corre un conjunto pequeño y rápido de verificaciones justo después de un build o un despliegue que responda una sola pregunta, "¿esto funciona en lo fundamental?", antes de que alguien le dedique más tiempo.
+- [Ingeniería del caos](ingeniería-del-caos/): Corre experimentos cuidadosos y controlados que inyectan fallas del mundo real en un sistema en ejecución para descubrir si de verdad las resiste, antes de que una caída lo descubra por ti.
+
+## Interfaz de usuario
+
+Patrones para estructurar aplicaciones interactivas y separar la presentación de la lógica.
+
+- [Modelo-vista-controlador](modelo-vista-controlador/): Divide una aplicación interactiva en un modelo que guarda los datos y las reglas, vistas que los muestran y controladores que convierten la entrada de las personas usuarias en operaciones sobre el modelo.
+- [Modelo-vista-presentador](modelo-vista-presentador/): Saca la lógica de presentación de la vista y ponla en un presentador que reacciona a los eventos de la vista, trabaja con el modelo y le dice a la vista qué mostrar a través de una interfaz.
+- [Modelo-vista-modelo de vista](modelo-vista-modelo-de-vista/): Pon el estado y el comportamiento de una pantalla en un modelo de vista que no sabe nada de la vista, y deja que un mecanismo de enlace de datos mantenga sincronizados la vista y el modelo de vista.
+- [Modelo-vista-actualización](modelo-vista-actualización/): Describe una interfaz como estado inmutable, una función de vista pura que lo dibuja y una función de actualización pura que convierte mensajes en el siguiente estado, con los efectos secundarios devueltos como datos.
+- [Modelo de presentación](modelo-de-presentación/): Representa el estado y el comportamiento de una pantalla en una clase independiente de cualquier toolkit de interfaz de usuario, y mantén la vista real como una capa delgada que se sincroniza con ella.
+- [Vista pasiva](vista-pasiva/): Haz de la vista un conjunto de widgets sin ninguna lógica, y deja que un presentador lea la entrada de ella y escriba en ella cada valor y cada estado, para que todo el comportamiento de la pantalla se pueda probar sin la vista.
+- [Flux](flux/): Pasa cada cambio del estado del lado del cliente por un único despachador como un objeto de acción simple, para que los datos fluyan en una sola dirección de las acciones a los almacenes y a las vistas.
