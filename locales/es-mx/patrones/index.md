@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 25 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 30 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (25)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (30)
 
 ## Diseño orientado a objetos
 
@@ -35,3 +35,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Visitante](visitante/): Representa una operación sobre los elementos de una estructura de objetos como un objeto separado, para que puedas agregar operaciones nuevas sin cambiar las clases de los elementos.
 - [Pool de objetos](pool-de-objetos/): Mantén un conjunto acotado de objetos inicializados y reutilizables y préstalos a pedido, para que la costosa creación ocurra rara vez y el número de objetos vivos nunca rebase un límite.
 - [Inicialización diferida](inicialización-diferida/): Retrasa la creación de un objeto, el cálculo de un valor o la adquisición de un recurso hasta la primera vez que realmente se necesita, y conserva el resultado para cada uso posterior.
+- [Multiton](multiton/): Garantiza exactamente una instancia de una clase por clave y da a quienes llaman un único punto de acceso que devuelve la instancia de una clave, creándola en la primera solicitud.
+- [Inyección de dependencias](inyección-de-dependencias/): Dale a un objeto los colaboradores que necesita desde fuera, normalmente a través de su constructor, en lugar de dejar que los cree o los busque por su cuenta.
+- [Inversión de control](inversión-de-control/): Deja que un framework o un contenedor sea dueño del flujo de control y llame a tu código en los momentos correctos, en lugar de que tu código llame a una biblioteca paso a paso.
+- [Localizador de servicios](localizador-de-servicios/): Ofrece un registro central al que el código le pide, en tiempo de ejecución, la implementación de un servicio que necesita, para que quienes llaman dependan del registro en lugar de clases concretas.
+- [Objeto nulo](objeto-nulo/): Representa la ausencia de un colaborador con un objeto que implementa la interfaz esperada y no hace nada, para que quienes llaman nunca tengan que verificar si es nulo.

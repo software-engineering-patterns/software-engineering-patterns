@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La inicialización perezosa reemplaza "constrúyelo en el constructor" por "constrúyelo la primera vez que alguien lo pida y luego recuérdalo". El primer acceso paga el costo y cada acceso posterior obtiene el valor guardado. Acorta el arranque y se salta trabajo que una ejecución dada nunca necesita, a cambio de mover ese costo, y cualquier falla, a un primer uso impredecible.
+La inicialización diferida reemplaza "constrúyelo en el constructor" por "constrúyelo la primera vez que alguien lo pida y luego recuérdalo". El primer acceso paga el costo y cada acceso posterior obtiene el valor guardado. Acorta el arranque y se salta trabajo que una ejecución dada nunca necesita, a cambio de mover ese costo, y cualquier falla, a un primer uso impredecible.
 
 ## También conocido como
 
@@ -222,15 +222,15 @@ Si `connectWarehouse` rechaza, las tres llamadas ven el error, el contenedor se 
 | El contenedor es una abstracción única y reutilizable | Depurar es más difícil: "¿cuándo se creó esto?" depende del historial en tiempo de ejecución |
 | Evita trabajo que depende de información todavía no disponible | Las transiciones de estado ocultas vuelven las pruebas dependientes del orden si se comparten instancias |
 
-La tensión central es costo de arranque contra costo del primer uso. La inicialización perezosa no elimina trabajo; lo mueve a un momento posterior y menos predecible, y a quien sea que llegue primero. Ese trato es excelente cuando gran parte del trabajo nunca ocurre y malo cuando siempre ocurre. Mide qué trabajo necesita realmente tu ejecución típica, difiere ese y calienta el resto de forma explícita antes de recibir tráfico.
+La tensión central es costo de arranque contra costo del primer uso. La inicialización diferida no elimina trabajo; lo mueve a un momento posterior y menos predecible, y a quien sea que llegue primero. Ese trato es excelente cuando gran parte del trabajo nunca ocurre y malo cuando siempre ocurre. Mide qué trabajo necesita realmente tu ejecución típica, difiere ese y calienta el resto de forma explícita antes de recibir tráfico.
 
 ## Notas de implementación
 
 - **Guarda la promesa, no el valor, en código asíncrono.** Guardar solo el valor resuelto deja una ventana en la que cada llamada concurrente empieza su propia inicialización.
 - **Decide cómo se comportan las fallas.** Limpiar el contenedor permite que los errores transitorios se curen; guardar la falla evita martillar una dependencia rota. Si reintentas, agrega un backoff.
 - **Usa las primitivas de la plataforma para los hilos.** `Lazy<T>` y `LazyInitializer` de .NET, `by lazy` de Kotlin (sincronizado por omisión), el idioma de la clase contenedora de inicialización bajo demanda de Java y `OnceLock` y `LazyLock` de Rust son todos correctos bajo concurrencia. El bloqueo con doble verificación escrito a mano estaba famosamente roto en Java antes del modelo de memoria de Java 5 y sigue siendo fácil de hacer mal.
-- **Evita los singletons perezosos como globales ocultos.** La inicialización perezosa es una forma común de implementar un [Singleton](../singleton/), y la combinación oculta tanto el momento de creación como las dependencias. Prefiere inyectar un contenedor perezoso.
-- **No la confundas con la Evaluación perezosa ni con la Memoización.** La [Evaluación perezosa](../evaluación-perezosa/) es una estrategia a nivel del lenguaje para diferir expresiones. La [Memoización](../memoización/) guarda resultados por argumento; la inicialización perezosa es su caso sin argumentos.
+- **Evita los singletons perezosos como globales ocultos.** La inicialización diferida es una forma común de implementar un [Singleton](../singleton/), y la combinación oculta tanto el momento de creación como las dependencias. Prefiere inyectar un contenedor perezoso.
+- **No la confundas con la Evaluación perezosa ni con la Memoización.** La [Evaluación perezosa](../evaluación-perezosa/) es una estrategia a nivel del lenguaje para diferir expresiones. La [Memoización](../memoización/) guarda resultados por argumento; la inicialización diferida es su caso sin argumentos.
 - **Oculta la pereza detrás de una interfaz cuando quienes llaman no deben saberlo.** Un [Proxy](../proxy/) virtual implementa la interfaz real e inicializa el objeto real en la primera llamada.
 - **Ofrece una ruta de calentamiento.** Expón una forma de forzar la inicialización (llamar a `.value` o `.get()` desde una verificación de disponibilidad) para que producción pueda elegir el comportamiento anticipado sin cambios de código.
 - **Prueba ambas rutas.** Verifica que la construcción no hace trabajo, que el primer acceso sí lo hace, que el primer acceso concurrente inicializa una vez y que una falla seguida de un éxito se recupera.
@@ -246,19 +246,19 @@ La tensión central es costo de arranque contra costo del primer uso. La inicial
 
 ## Patrones relacionados
 
-- [Carga diferida](../carga-diferida/): el patrón empresarial de Fowler para cargar objetos de dominio desde una base de datos bajo demanda; la inicialización perezosa es una de sus técnicas de implementación.
+- [Carga diferida](../carga-diferida/): el patrón empresarial de Fowler para cargar objetos de dominio desde una base de datos bajo demanda; la inicialización diferida es una de sus técnicas de implementación.
 - [Evaluación perezosa](../evaluación-perezosa/): la contraparte a nivel del lenguaje, donde las expresiones se evalúan solo cuando se necesitan sus valores.
-- [Memoización](../memoización/): guarda resultados para cada entrada distinta; la inicialización perezosa guarda el único resultado de un cálculo sin argumentos.
+- [Memoización](../memoización/): guarda resultados para cada entrada distinta; la inicialización diferida guarda el único resultado de un cálculo sin argumentos.
 - [Singleton](../singleton/): a menudo se implementa de forma perezosa, aunque son ideas independientes.
 - [Bloqueo con doble verificación](../bloqueo-con-doble-verificación/): una técnica de implementación segura para hilos con trampas bien conocidas.
-- [Proxy](../proxy/): un proxy virtual oculta la inicialización perezosa detrás de la interfaz del objeto real.
+- [Proxy](../proxy/): un proxy virtual oculta la inicialización diferida detrás de la interfaz del objeto real.
 - [Futuro y promesa](../futuro-y-promesa/): el contenedor asíncrono guarda una promesa para que las llamadas concurrentes compartan una sola inicialización.
 - [Pool de objetos](../pool-de-objetos/): los pools suelen crear sus miembros de forma perezosa, hasta un máximo.
 
 ## Referencias y lecturas adicionales
 
 - Joshua Bloch, *Effective Java*, 3.ª edición, Addison-Wesley, 2018. El ítem 83, "Use lazy initialization judiciously".
-- Brian Goetz, Tim Peierls, Joshua Bloch, Joseph Bowbeer, David Holmes y Doug Lea, *Java Concurrency in Practice*, Addison-Wesley, 2006. Trata la publicación segura, el idioma de la clase contenedora de inicialización perezosa y por qué el bloqueo con doble verificación falla sin un modelo de memoria adecuado.
+- Brian Goetz, Tim Peierls, Joshua Bloch, Joseph Bowbeer, David Holmes y Doug Lea, *Java Concurrency in Practice*, Addison-Wesley, 2006. Trata la publicación segura, el idioma de la clase contenedora de inicialización diferida y por qué el bloqueo con doble verificación falla sin un modelo de memoria adecuado.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002, "Lazy Load". <https://martinfowler.com/eaaCatalog/lazyLoad.html>
 - Michael Kircher y Prashant Jain, *Pattern-Oriented Software Architecture, Volume 3: Patterns for Resource Management*, Wiley, 2004. Describe Lazy Acquisition y su contraparte, Eager Acquisition.
 - Microsoft, "Lazy Initialization", documentación de .NET. <https://learn.microsoft.com/en-us/dotnet/framework/performance/lazy-initialization>
