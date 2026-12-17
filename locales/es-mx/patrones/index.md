@@ -1,12 +1,12 @@
 # Patrones
 
-Este es el catálogo completo: 75 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 80 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
-- [Principios](#principios) (16)
+- [Principios](#principios) (21)
 
 ## Diseño orientado a objetos
 
@@ -97,3 +97,8 @@ Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando n
 - [Separación de comandos y consultas](separación-de-comandos-y-consultas/) (principio): Cada método debería o bien cambiar el estado y no devolver nada, o bien devolver un valor y no cambiar nada, nunca ambas cosas.
 - [Principio de la mínima sorpresa](principio-de-la-mínima-sorpresa/) (principio): Haz que un componente se comporte como la mayoría de quienes lo usan ya esperan, para que nada de lo que hace los sorprenda.
 - [Principio de robustez](principio-de-robustez/) (principio): Sé conservador en lo que envías y liberal en lo que aceptas, sabiendo exactamente dónde la tolerancia se vuelve un riesgo.
+- [Falla rápido](falla-rápido/) (principio): Detecta los errores lo antes posible y detente con una falla clara y visible en lugar de continuar en un estado malo.
+- [Principio de Hollywood](principio-de-hollywood/) (principio): "No nos llames, nosotros te llamamos": deja que el framework o el componente de nivel superior decida cuándo se ejecuta tu código, en lugar de que tu código dirija el flujo.
+- [Convención sobre configuración](convención-sobre-configuración/) (principio): Dale a cada decisión recurrente un valor por defecto sensato que la herramienta siga automáticamente, para que escribas configuración solo donde tu sistema se aparta de la norma.
+- [Peor es mejor](peor-es-mejor/) (principio): Un diseño simple e incompleto que se publica y se extiende pronto a menudo le gana a uno correcto y completo que llega tarde, porque la simplicidad de la implementación impulsa la adopción y la mejora.
+- [Regla del Boy Scout](regla-del-boy-scout/) (principio): Cada vez que toques código, déjalo un poco más limpio de como lo encontraste, para que el trabajo rutinario mejore la base de código de forma constante en lugar de degradarla poco a poco.
