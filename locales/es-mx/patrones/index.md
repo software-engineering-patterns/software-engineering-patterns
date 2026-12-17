@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 20 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 25 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (20)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (25)
 
 ## Diseño orientado a objetos
 
@@ -30,3 +30,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Memento](memento/): Captura el estado interno de un objeto en una instantánea opaca que otro objeto puede guardar y devolver después, para restaurar el estado sin romper el encapsulamiento.
 - [Observador](observador/): Permite que un objeto anuncie sus cambios a cualquier número de objetos interesados mediante una interfaz de suscripción, para que quien anuncia nunca necesite saber quién escucha ni qué hace con la noticia.
 - [Estado](estado/): Permite que un objeto cambie su comportamiento cuando cambia su estado interno delegando en un objeto de estado, para que las reglas de cada estado vivan juntas en lugar de estar dispersas en condicionales.
+- [Estrategia](estrategia/): Define una familia de algoritmos intercambiables detrás de una sola interfaz, para que el código que los usa pueda elegir uno en tiempo de ejecución sin saber cómo funciona.
+- [Método plantilla](método-plantilla/): Define una vez el esqueleto de un algoritmo en una clase base y deja que las subclases completen pasos específicos, para que la secuencia general se mantenga fija mientras los detalles varían.
+- [Visitante](visitante/): Representa una operación sobre los elementos de una estructura de objetos como un objeto separado, para que puedas agregar operaciones nuevas sin cambiar las clases de los elementos.
+- [Pool de objetos](pool-de-objetos/): Mantén un conjunto acotado de objetos inicializados y reutilizables y préstalos a pedido, para que la costosa creación ocurra rara vez y el número de objetos vivos nunca rebase un límite.
+- [Inicialización diferida](inicialización-diferida/): Retrasa la creación de un objeto, el cálculo de un valor o la adquisición de un recurso hasta la primera vez que realmente se necesita, y conserva el resultado para cada uso posterior.
