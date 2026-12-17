@@ -88,4 +88,4 @@ entry to its en-us page, so every published link works.
 | hi-001 | Copy of hi-in, complete |
 | ar-eg | Complete |
 | ar-001 | Copy of ar-eg, complete |
-| es-mx | In progress |
+| es-mx | Complete |
