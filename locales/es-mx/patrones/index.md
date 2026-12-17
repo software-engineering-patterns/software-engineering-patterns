@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 35 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 40 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (35)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (40)
 
 ## Diseño orientado a objetos
 
@@ -45,3 +45,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Objeto rol](objeto-rol/): Modela los distintos roles que desempeña un objeto como objetos rol separados adjuntos a un núcleo compartido, para que los roles se puedan agregar y quitar en tiempo de ejecución sin subclases.
 - [Mixin](mixin/): Empaqueta una porción reutilizable de comportamiento como una clase parametrizada por su superclase, para que puedas agregarla a muchas clases sin relación sin una jerarquía de herencia profunda.
 - [Interfaz marcadora](interfaz-marcadora/): Etiqueta un tipo con una interfaz que no agrega métodos, para que el código pueda verificar en tiempo de compilación o de ejecución que un valor tiene una propiedad que el sistema de tipos no puede expresar de otra forma.
+- [Delegación](delegación/): Haz que un objeto entregue parte de su trabajo a otro objeto que guarda, en lugar de heredar ese trabajo de una superclase, para que la reutilización venga de una composición que tú controlas.
+- [Interfaz fluida](interfaz-fluida/): Diseña una API para que las llamadas se encadenen y se lean como una oración del dominio del problema, normalmente haciendo que cada método devuelva un objeto que ofrece el siguiente paso razonable.
+- [Datos privados de clase](datos-privados-de-clase/): Mueve los atributos de una clase que se asignan una sola vez a un objeto de datos separado y cerrado, para que ni siquiera los métodos propios de la clase puedan cambiarlos después de la construcción.
+- [Sirviente](sirviente/): Pon una operación compartida por varias clases sin relación en un solo objeto auxiliar que recibe como parámetros los objetos a los que sirve, en lugar de copiar la operación en cada clase.
+- [Doble despacho](doble-despacho/): Elige el código que se ejecuta según los tipos en tiempo de ejecución de dos objetos haciendo dos llamadas virtuales encadenadas, cada una de las cuales resuelve uno de los tipos.
