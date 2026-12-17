@@ -1,6 +1,6 @@
 # Patrones
 
-Este es el catálogo completo: 249 entradas en 9 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 447 entradas en 14 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
@@ -9,10 +9,15 @@ Este es el catálogo completo: 249 entradas en 9 categorías. Cada entrada es un
 - [Principios](#principios) (30)
 - [Arquitectura de software](#arquitectura-de-software) (30)
 - [Arquitectura de aplicaciones empresariales](#arquitectura-de-aplicaciones-empresariales) (48)
-- [Integración empresarial](#integración-empresarial) (17)
+- [Integración empresarial](#integración-empresarial) (64)
+- [Sistemas distribuidos](#sistemas-distribuidos) (40)
+- [Resiliencia](#resiliencia) (13)
 - [Seguridad](#seguridad) (25)
 - [Pruebas](#pruebas) (33)
-- [Interfaz de usuario](#interfaz-de-usuario) (7)
+- [Interfaz de usuario](#interfaz-de-usuario) (24)
+- [Diseño de API](#diseño-de-api) (14)
+- [DevOps y entrega](#devops-y-entrega) (34)
+- [Organización](#organización) (33)
 
 ## Diseño orientado a objetos
 
@@ -227,6 +232,116 @@ Patrones de mensajería para conectar aplicaciones mediante canales, enrutadores
 - [Entrega garantizada](entrega-garantizada/): Persiste cada mensaje en cada salto hasta que el siguiente salto lo haya guardado de forma segura, para que una caída o un reinicio en cualquier punto del camino no pueda perderlo.
 - [Adaptador de canal](adaptador-de-canal/): Conecta una aplicación que no sabe nada de mensajería con un sistema de mensajería colocando entre ellos un adaptador que convierte los datos y los eventos de la aplicación en mensajes, y los mensajes en llamadas a la aplicación.
 - [Puente de mensajería](puente-de-mensajería/): Conecta dos sistemas de mensajería separados con un componente que consume mensajes de los canales de uno y los vuelve a publicar, sin cambios, en los canales correspondientes del otro.
+- [Bus de mensajes](bus-de-mensajes/): Dale a un conjunto de aplicaciones una columna vertebral de mensajería compartida, un modelo de datos común y un conjunto común de comandos y eventos, para que cualquiera de ellas pueda agregarse o quitarse sin que las demás lo noten.
+- [Mensaje de comando](mensaje-de-comando/): Un mensaje que le pide a un receptor específico que realice una acción, y que lleva el nombre de la operación y sus argumentos.
+- [Mensaje de documento](mensaje-de-documento/): Un mensaje que transfiere una estructura de datos autocontenida entre aplicaciones y deja al receptor la decisión de qué hacer con ella.
+- [Mensaje de evento](mensaje-de-evento/): Un mensaje que anuncia que algo pasó, para que cualquier aplicación interesada pueda reaccionar, sin que el emisor le pida a nadie que haga nada.
+- [Solicitud-respuesta](solicitud-respuesta/): Obtén una respuesta sobre mensajería de un solo sentido enviando una solicitud por un canal y recibiendo la respuesta por un canal de respuesta separado.
+- [Dirección de retorno](dirección-de-retorno/): El mensaje de solicitud lleva la dirección del canal a donde debe ir la respuesta, para que un respondedor pueda contestarle a cualquier solicitante sin conocerlo de antemano.
+- [Identificador de correlación](identificador-de-correlación/): Cada respuesta o mensaje de seguimiento lleva un identificador que lo liga a la solicitud o a la conversación a la que pertenece, para que el receptor pueda emparejarlos.
+- [Secuencia de mensajes](secuencia-de-mensajes/): Envía una carga lógica grande como una serie numerada de mensajes que el receptor puede reconocer, ordenar y volver a armar.
+- [Expiración de mensajes](expiración-de-mensajes/): Marca un mensaje con la hora después de la cual ya no es útil, para que el sistema de mensajería o el receptor lo descarte en lugar de actuar sobre datos obsoletos.
+- [Indicador de formato](indicador-de-formato/): Pon en cada mensaje un campo que diga qué formato o versión usa, para que los receptores puedan analizarlo correctamente mientras el formato evoluciona.
+- [Enrutador basado en contenido](enrutador-basado-en-contenido/): Inspecciona cada mensaje y envíalo a exactamente uno de varios canales de salida según lo que contiene el mensaje.
+- [Filtro de mensajes](filtro-de-mensajes/): Deja pasar solo los mensajes que le importan a un receptor y descarta el resto, según criterios aplicados a cada mensaje.
+- [Enrutador dinámico](enrutador-dinámico/): Un enrutador cuyas reglas de enrutamiento se construyen y cambian en tiempo de ejecución mediante mensajes de control que envían los propios destinos.
+- [Lista de destinatarios](lista-de-destinatarios/): Calcula el conjunto de destinatarios interesados para cada mensaje y luego envía una copia del mensaje a cada uno de ellos.
+- [Divisor](divisor/): Rompe un mensaje que contiene varios elementos en una serie de mensajes más pequeños, uno por elemento, para que cada uno pueda procesarse por separado.
+- [Agregador](agregador/): Reúne los mensajes relacionados, decide cuándo el conjunto está completo y los combina en un solo mensaje.
+- [Resecuenciador](resecuenciador/): Retiene en un búfer los mensajes que llegan fuera de orden y los libera en su secuencia correcta.
+- [Procesador de mensajes compuesto](procesador-de-mensajes-compuesto/): Procesa un mensaje compuesto dividiéndolo en partes, enrutando cada parte al procesador que la maneja y agregando los resultados en una sola respuesta.
+- [Dispersión-recolección](dispersión-recolección/): Envía la misma solicitud a varios destinatarios en paralelo y luego reúne sus respuestas y las combina en una sola respuesta.
+- [Hoja de ruta](hoja-de-ruta/): Adjunta al propio mensaje la lista de pasos de procesamiento, para que cada paso haga su trabajo y reenvíe el mensaje al siguiente paso indicado en la hoja.
+- [Gestor de procesos](gestor-de-procesos/): Coordina un proceso de varios pasos dirigido por mensajes desde un componente con estado que recibe cada resultado intermedio y decide qué mensaje enviar después.
+- [Intermediario de mensajes](intermediario-de-mensajes/): Enruta mensajes entre muchas aplicaciones a través de un centro único que recibe cada mensaje, determina sus destinos, lo traduce cuando hace falta y lo reenvía.
+- [Envoltura de sobre](envoltura-de-sobre/): Envuelve los datos de la aplicación en un sobre que lleva los encabezados, la codificación y la seguridad que requiere la infraestructura de mensajería, y vuelve a desenvolverlos antes de que la aplicación receptora los vea.
+- [Enriquecedor de contenido](enriquecedor-de-contenido/): Agrega los datos que un receptor necesita pero que el emisor no tiene, buscándolos, calculándolos o tomándolos del entorno mientras el mensaje está en tránsito.
+- [Filtro de contenido](filtro-de-contenido/): Quita de cada mensaje los datos que un receptor no necesita y simplifica su estructura, para que el receptor obtenga solo lo que debería ver.
+- [Comprobante de reclamo](comprobante-de-reclamo/): Guarda la carga grande de un mensaje en un almacenamiento externo, envía solo una pequeña referencia por el sistema de mensajería y deja que el receptor canjee la referencia cuando necesite los datos.
+- [Normalizador](normalizador/): Enruta cada mensaje entrante a un traductor elegido según su formato, para que los mensajes semánticamente equivalentes que llegan con formas distintas salgan todos en un formato común.
+- [Modelo de datos canónico](modelo-de-datos-canónico/): Define un formato de datos independiente de cualquier aplicación para los mensajes que intercambian los sistemas, para que cada sistema traduzca solo hacia y desde ese formato en lugar de hacia el formato de cada uno de los demás sistemas.
+- [Pasarela de mensajería](pasarela-de-mensajería/): Envuelve todo el código específico de la mensajería detrás de una interfaz pequeña y específica del dominio, para que el resto de la aplicación llame métodos comunes y nunca toque canales, mensajes ni correlación.
+- [Mapeador de mensajería](mapeador-de-mensajería/): Mueve los datos entre los objetos de dominio y los mensajes en un mapeador separado, para que ni el modelo de dominio ni la infraestructura de mensajería sepan del otro.
+- [Cliente transaccional](cliente-transaccional/): Hace transaccional la sesión de un cliente con el sistema de mensajería, para que un grupo de envíos y recepciones, y a veces trabajo de base de datos, surtan efecto todos o ninguno.
+- [Consumidor por sondeo](consumidor-por-sondeo/): Un receptor que le pide al canal el siguiente mensaje cuando está listo, para que el consumidor controle el ritmo del consumo.
+- [Consumidor dirigido por eventos](consumidor-dirigido-por-eventos/): Un receptor al que el sistema de mensajería invoca mediante un callback en cuanto llega un mensaje, para que la aplicación nunca tenga que pedir.
+- [Consumidores en competencia](consumidores-en-competencia/): Ejecuta varios consumidores sobre el mismo canal punto a punto para que compartan el trabajo, y cada mensaje lo procese solo uno de ellos.
+- [Despachador de mensajes](despachador-de-mensajes/): Un consumidor recibe los mensajes de un canal y le entrega cada uno a un ejecutor, para que muchos ejecutores puedan trabajar de forma coordinada detrás de un solo extremo.
+- [Consumidor selectivo](consumidor-selectivo/): Un consumidor que declara criterios sobre las propiedades de los mensajes para que el sistema de mensajería le entregue solo los mensajes que quiere de un canal compartido.
+- [Suscriptor duradero](suscriptor-duradero/): Una suscripción que el sistema de mensajería mantiene viva mientras el suscriptor está desconectado, guardando los mensajes publicados y entregándolos cuando se vuelve a conectar.
+- [Receptor idempotente](receptor-idempotente/): Diseña un receptor de mensajes para que procesar el mismo mensaje dos veces tenga el mismo efecto que procesarlo una vez.
+- [Activador de servicios](activador-de-servicios/): Un extremo de mensajería delgado que recibe un mensaje, lo convierte en una llamada común a un servicio de la aplicación y devuelve cualquier resultado como respuesta.
+- [Bus de control](bus-de-control/): Gestiona un sistema de mensajería distribuido enviando comandos y reuniendo estatus por canales de control dedicados que corren junto al flujo de mensajes de la aplicación.
+- [Desvío](desvío/): Un enrutador conmutable que, cuando se activa mediante un canal de control, envía los mensajes por pasos extra como validación, logging o depuración antes de que sigan hacia su destino normal.
+- [Escucha de línea](escucha-de-línea/): Copia cada mensaje de un canal a un segundo canal para su inspección, sin cambiar lo que recibe el receptor original.
+- [Historial de mensajes](historial-de-mensajes/): Adjunta a cada mensaje una lista de cada componente por el que ha pasado, para que puedas rastrear, depurar y auditar su camino por un sistema débilmente acoplado.
+- [Almacén de mensajes](almacén-de-mensajes/): Captura una copia de cada mensaje, o de las partes que te importan, en un almacén central que se puede consultar, sin hacer más lento ni acoplar el flujo de mensajes en vivo.
+- [Proxy inteligente](proxy-inteligente/): Intercepta los mensajes de solicitud dirigidos a un servicio de solicitud-respuesta, cambia la dirección de retorno de quien solicita por la tuya y reenvía cada respuesta a donde debía llegar, para que puedas observar o ajustar el intercambio.
+- [Mensaje de prueba](mensaje-de-prueba/): Inyecta en un flujo de mensajes en vivo mensajes marcados de forma especial con resultados esperados conocidos, y luego separa y revisa los resultados para comprobar que un componente sigue procesando correctamente.
+- [Purgador de canales](purgador-de-canales/): Quita a propósito los mensajes no deseados o sobrantes de un canal, para que las pruebas empiecen limpias y un sistema reiniciado no procese trabajo obsoleto.
+
+## Sistemas distribuidos
+
+Patrones de replicación, consenso, particionamiento y coordinación entre máquinas que fallan de forma independiente.
+
+- [Registro de escritura anticipada](registro-de-escritura-anticipada/): Registra cada cambio de estado de forma durable en un registro de solo anexado antes de aplicarlo, para que un proceso caído pueda reconstruir su estado reproduciendo el registro.
+- [Registro segmentado](registro-segmentado/): Divide un registro que crece sin parar en una secuencia de archivos de segmento acotados, para que los datos viejos puedan borrarse un archivo a la vez y el arranque solo recorra el segmento más nuevo.
+- [Marca de agua baja](marca-de-agua-baja/): Rastrea el índice más bajo del registro que alguien todavía necesita, y trata todo lo que esté por debajo como seguro de descartar.
+- [Marca de agua alta](marca-de-agua-alta/): Rastrea el índice más alto del registro que un quórum de réplicas ha guardado, y trata como confirmadas y visibles solo las entradas hasta ese índice.
+- [Líder y seguidores](líder-y-seguidores/): Haz que un nodo de un clúster acepte y ordene todas las actualizaciones, y que los demás nodos copien sus decisiones, para que el clúster mantenga una sola historia consistente.
+- [Elección de líder](elección-de-líder/): Permite que un grupo de instancias intercambiables acuerde exactamente una de ellas para coordinar el trabajo compartido, y que elija automáticamente un reemplazo cuando falle.
+- [Latido](latido/): Haz que cada nodo envíe un pequeño mensaje periódico a sus pares para que puedan distinguir un nodo vivo de uno muerto o inalcanzable según cuánto tiempo lleva en silencio.
+- [Quórum](quórum/): Exige que un número mínimo de réplicas, elegido para que cualquier par de esos grupos se traslape, confirme una decisión antes de que el sistema la trate como tomada.
+- [Reloj de generación](reloj-de-generación/): Numera cada periodo de liderazgo con una generación monotónicamente creciente, persístela y adjúntala a cada mensaje para que los nodos puedan rechazar las solicitudes de un líder que ya fue reemplazado.
+- [Reloj de Lamport](reloj-de-lamport/): Ordena los eventos entre nodos con un contador lógico que cada nodo incrementa en cada evento y adelanta más allá de cualquier valor mayor que recibe, para que las causas siempre tengan marcas de tiempo menores que sus efectos.
+- [Reloj lógico híbrido](reloj-lógico-híbrido/): Combina el reloj físico de un nodo con un contador al estilo de Lamport para que las marcas de tiempo se mantengan cerca de la hora de pared, nunca retrocedan y aun así ordenen la causa antes que el efecto entre nodos.
+- [Vector de versiones](vector-de-versiones/): Adjunta a cada valor guardado un mapa de ID de réplica a contador de actualizaciones, para que comparar dos mapas te diga si una versión reemplaza a la otra o si se escribieron de forma concurrente y están en conflicto.
+- [Diseminación por chismes](diseminación-por-chismes/): Difunde el estado del clúster haciendo que cada nodo intercambie periódicamente lo que sabe con unos cuantos pares elegidos al azar, para que la información llegue rápido a todos los nodos sin un difusor central.
+- [Hashing consistente](hashing-consistente/): Mapea las claves y los servidores sobre el mismo anillo de hash para que agregar o quitar un servidor mueva solo las claves vecinas en lugar de reacomodar casi todo.
+- [Confirmación en dos fases](confirmación-en-dos-fases/): Haz atómica una transacción que abarca varios recursos pidiendo primero a cada participante que se prepare y prometa, y luego diciéndoles a todos que confirmen solo si cada uno dijo que sí.
+- [Registro replicado](registro-replicado/): Mantén sincronizados varios servidores haciendo que un líder anexe cada cambio a un registro, lo copie a los seguidores y aplique una entrada solo después de que una mayoría la haya guardado.
+- [Paxos](paxos/): Permite que un grupo de servidores se ponga de acuerdo sobre un solo valor a pesar de caídas y mensajes perdidos, ejecutando dos fases basadas en quórum, preparar y aceptar, bajo números de boleta siempre crecientes.
+- [Canal de un solo socket](canal-de-un-solo-socket/): Envía cada solicitud entre dos servidores por una sola conexión TCP de larga duración para que las solicitudes lleguen y se procesen en el orden en que se enviaron.
+- [Canalización de solicitudes](canalización-de-solicitudes/): Envía varias solicitudes por una conexión sin esperar cada respuesta, para que los viajes de ida y vuelta por la red se traslapen en lugar de sumarse.
+- [Lote de solicitudes](lote-de-solicitudes/): Combina muchas solicitudes pequeñas en un mensaje de red para que la sobrecarga por mensaje se pague una vez por lote en lugar de una vez por solicitud.
+- [Cola de actualización singular](cola-de-actualización-singular/): Canaliza cada cambio a una pieza de estado a través de una cola que procesa un solo worker, para que las actualizaciones ocurran una a la vez, en orden, sin candados.
+- [Lista de espera de solicitudes](lista-de-espera-de-solicitudes/): Estaciona una solicitud de cliente junto con la condición que espera, y complétala después cuando las respuestas de otros nodos satisfagan esa condición o venza un tiempo de espera.
+- [Lecturas en seguidores](lecturas-en-seguidores/): Atiende las solicitudes de lectura desde las réplicas seguidoras en lugar del líder para repartir la carga y reducir la latencia, mientras controlas qué tan desactualizadas pueden estar las respuestas.
+- [Valor versionado](valor-versionado/): Guarda cada actualización de una clave como un valor nuevo etiquetado con un número de versión, para que los lectores puedan ver estados pasados consistentes y los escritores puedan detectar actualizaciones en conflicto.
+- [Particiones fijas](particiones-fijas/): Divide el espacio de claves desde el principio en un número fijo y generoso de particiones, asigna las claves a las particiones por hash y mueve particiones completas entre nodos a medida que cambia el clúster.
+- [Particiones por rango de claves](particiones-por-rango-de-claves/): Particiona los datos por rangos contiguos y ordenados de claves para que los recorridos por rango sigan siendo eficientes, y divide o fusiona los rangos a medida que crecen, se encogen o se calientan.
+- [Arrendamiento](arrendamiento/): Otorga a un nodo un derecho (propiedad, liderazgo, una copia en caché) que expira de forma automática después de un tiempo acotado a menos que quien lo tiene lo renueve, para que un titular caído o aislado nunca bloquee el sistema para siempre.
+- [Vigilancia de estado](vigilancia-de-estado/): Permite que los clientes registren su interés en claves de un servidor de coordinación y reciban eventos de cambio por una conexión, reanudando desde la última revisión vista después de una desconexión en lugar de sondear.
+- [Espera acotada por reloj](espera-acotada-por-reloj/): Usa relojes que reportan un intervalo de error acotado, y deja pasar esa incertidumbre antes de confirmar una escritura o atender una lectura, para que las marcas de tiempo de distintos nodos ordenen los eventos igual que el tiempo real.
+- [Líder emergente](líder-emergente/): Ordena a los miembros del clúster por antigüedad y trata al miembro vivo más antiguo como líder, para que un líder surja de los datos de membresía compartidos sin ejecutar una elección explícita.
+- [Replicación primario-réplica](replicación-primario-réplica/): Envía cada escritura a un nodo primario, que transmite sus cambios a réplicas de solo lectura que atienden las lecturas y están listas para la conmutación por error.
+- [Replicación multilíder](replicación-multilíder/): Permite que varios nodos acepten escrituras de forma independiente y repliquen sus cambios entre sí de forma asíncrona, detectando y resolviendo los conflictos que resultan.
+- [Replicación sin líder](replicación-sin-líder/): Permite que los clientes escriban y lean directamente en varias réplicas, sin líder, y usa quórums que se traslapan más reparación para que las copias sigan convergiendo.
+- [Tipo de datos replicado libre de conflictos](tipo-de-datos-replicado-libre-de-conflictos/): Modela el estado replicado como un tipo de datos cuyas actualizaciones concurrentes siempre se fusionan en el mismo resultado, para que las réplicas puedan actualizar de forma independiente y aun así converger sin coordinación.
+- [Candado distribuido](candado-distribuido/): Usa un servicio de candados compartido y tolerante a fallas para que solo un proceso entre muchas máquinas realice una pieza de trabajo dada a la vez.
+- [Token de cercado](token-de-cercado/): Emite un número que crece de forma monotónica con cada concesión de candado o arrendamiento, y haz que el recurso protegido rechace cualquier solicitud que lleve un número menor que uno que ya haya visto.
+- [Saga](saga/): Ejecuta una transacción de negocio que abarca varios servicios como una secuencia de transacciones locales, deshaciendo los pasos completados con acciones compensatorias cuando falla un paso posterior.
+- [Bandeja de salida transaccional](bandeja-de-salida-transaccional/): Escribe los mensajes salientes en una tabla de bandeja de salida en la misma transacción de base de datos que el cambio de negocio, y luego publícalos en el broker desde esa tabla, para que el estado y los mensajes nunca estén en desacuerdo.
+- [Bandeja de entrada transaccional](bandeja-de-entrada-transaccional/): Registra el ID de cada mensaje entrante en una tabla de bandeja de entrada en la misma transacción de base de datos que el cambio de estado que causa, para que los mensajes que se vuelven a entregar se detecten y se procesen solo una vez.
+- [Transferencia de estado transportada por eventos](transferencia-de-estado-transportada-por-eventos/): Publica eventos que llevan el estado relevante completo de una entidad que cambió, para que los consumidores mantengan su propia copia local y nunca necesiten llamar de vuelta al servicio de origen.
+
+## Resiliencia
+
+Patrones que mantienen un sistema funcionando cuando sus dependencias son lentas, están sobrecargadas o fallan.
+
+- [Interruptor automático](interruptor-automático/): Deja de llamar por un rato a una dependencia que está fallando, falla rápido en su lugar y sondea con cuidado antes de volver a confiar en ella.
+- [Reintento](reintento/): Cuando una llamada falla por una razón que probablemente pasará, vuelve a intentarla un número acotado de veces, con un retraso, y solo si repetirla es seguro.
+- [Retroceso exponencial con fluctuación](retroceso-exponencial-con-fluctuación/): Espera exponencialmente más entre reintentos sucesivos, con un tope máximo, y aleatoriza cada espera para que los clientes que fallaron juntos no reintenten juntos.
+- [Tiempo de espera](tiempo-de-espera/): Pon un límite superior a cuánto tiempo puede esperar cualquier llamada una respuesta, y trata quedarse sin tiempo como una falla ordinaria que se puede manejar.
+- [Mamparo](mamparo/): Divide los recursos en pools aislados para que una falla o una sobrecarga en una parte del sistema no pueda consumir los recursos que necesita cada una de las demás partes.
+- [Limitación de tasa](limitación-de-tasa/): Limita cuántas solicitudes puede hacer cada cliente en un periodo dado, según una política declarada, y rechaza o retrasa el excedente.
+- [Estrangulamiento](estrangulamiento/): Observa qué tan cargado está el sistema y regula el trabajo que aceptas en consecuencia, haciendo más lento, difiriendo, degradando o rechazando el trabajo de menor prioridad antes de que se acabe la capacidad.
+- [Descarte de carga](descarte-de-carga/): Cuando un servicio rebasa su capacidad, rechaza algunas solicitudes pronto y de forma barata para que las solicitudes que sí acepta sigan teniendo éxito a tiempo.
+- [Contrapresión](contrapresión/): Permite que un consumidor lento empuje de regreso a un productor rápido mediante búferes acotados y señales de demanda, para que el productor baje la velocidad en lugar de abrumarlo.
+- [Alternativa de respaldo](alternativa-de-respaldo/): Cuando una operación falla, devuelve un resultado alternativo preparado, como un valor en caché, un valor predeterminado o un cálculo más simple, en lugar de propagar el error.
+- [Degradación elegante](degradación-elegante/): Diseña el sistema para que mantenga funcionando sus funciones más importantes, con calidad o funcionalidades reducidas, cuando partes de él fallan o cuando se queda corto de capacidad.
+- [Monitoreo de extremos de salud](monitoreo-de-extremos-de-salud/): Expón extremos dedicados que reporten si una instancia de servicio está viva y lista, para que los balanceadores de carga, los orquestadores y el monitoreo puedan actuar según su salud.
+- [Transacción compensatoria](transacción-compensatoria/): Deshaz los efectos de los pasos que ya se confirmaron ejecutando operaciones nuevas que los revierten semánticamente, cuando una operación de varios pasos no puede revertirse de forma atómica.
 
 ## Seguridad
 
@@ -307,3 +422,116 @@ Patrones para estructurar aplicaciones interactivas y separar la presentación d
 - [Modelo de presentación](modelo-de-presentación/): Representa el estado y el comportamiento de una pantalla en una clase independiente de cualquier toolkit de interfaz de usuario, y mantén la vista real como una capa delgada que se sincroniza con ella.
 - [Vista pasiva](vista-pasiva/): Haz de la vista un conjunto de widgets sin ninguna lógica, y deja que un presentador lea la entrada de ella y escriba en ella cada valor y cada estado, para que todo el comportamiento de la pantalla se pueda probar sin la vista.
 - [Flux](flux/): Pasa cada cambio del estado del lado del cliente por un único despachador como un objeto de acción simple, para que los datos fluyan en una sola dirección de las acciones a los almacenes y a las vistas.
+- [Componentes contenedores y de presentación](componentes-contenedores-y-de-presentación/): Divide los componentes de interfaz en componentes de presentación que solo dibujan lo que reciben por props y componentes contenedores que obtienen datos, guardan estado y lo pasan hacia abajo.
+- [Componente de orden superior](componente-de-orden-superior/): Una función que recibe un componente y devuelve un componente nuevo que lo envuelve, agregando datos, comportamiento o verificaciones sin cambiar el original.
+- [Render props](render-props/): Un componente comparte su estado y su comportamiento llamando a una prop de función que devuelve el marcado que hay que dibujar, para que quien lo llama decida cómo se ve la salida.
+- [Componentes compuestos](componentes-compuestos/): Un conjunto de componentes que funcionan juntos como un solo widget, compartiendo estado implícito a través de su padre para que quien los usa componga el marcado con libertad sin conectar ese estado a mano.
+- [Proveedor](proveedor/): Coloca un valor en la parte de arriba de un subárbol de componentes para que cualquier descendiente pueda leerlo directamente, sin pasarlo por cada componente intermedio.
+- [Microfrontends](microfrontends/): Divide un front end web en aplicaciones que se construyen y despliegan de forma independiente, cada una a cargo de un solo equipo de punta a punta, y compónlas en una sola experiencia en el navegador o en el servidor.
+- [Arquitectura de islas](arquitectura-de-islas/): Dibuja una página como HTML estático en el servidor e hidrata solo las pequeñas regiones interactivas, cada una como una isla independiente, en lugar de arrancar una aplicación de JavaScript para toda la página.
+- [Renderizado del lado del servidor](renderizado-del-lado-del-servidor/): Genera el HTML de una página en el servidor para cada petición, para que el navegador pueda mostrar contenido con sentido antes de ejecutar el JavaScript de la aplicación, o sin ejecutarlo.
+- [Generación de sitios estáticos](generación-de-sitios-estáticos/): Dibuja cada página como archivos HTML simples en tiempo de build, y luego sirve esos archivos desde una CDN o un servidor de archivos sin ningún dibujado por petición.
+- [Mejora progresiva](mejora-progresiva/): Construye una base que funcione para todos con HTML simple y viajes al servidor, y luego pon encima CSS y JavaScript como mejoras para los navegadores que los soportan.
+- [Interfaz optimista](interfaz-optimista/): Muestra de inmediato el resultado esperado de una acción de la persona usuaria, envía la petición en segundo plano y concilia o revierte cuando el servidor responde.
+- [Pantalla esqueleto](pantalla-esqueleto/): Mientras carga el contenido, muestra un contorno gris con la forma de la página que está por aparecer en lugar de un indicador de carga, y luego pon el contenido real en el mismo layout.
+- [Lista virtualizada](lista-virtualizada/): Dibuja solo las filas de una lista larga que están dentro o cerca del área visible, y recíclalas conforme la persona usuaria se desplaza, para que el costo de la lista dependa del tamaño de la ventana y no del número de elementos.
+- [Debounce y throttle](debounce-y-throttle/): Domestica las ráfagas de eventos ejecutando un manejador una sola vez después de que termina la ráfaga (debounce) o como mucho una vez por intervalo mientras dura (throttle).
+- [Shell de aplicación](shell-de-aplicación/): Divide una aplicación web en un shell pequeño y guardado en caché (layout, navegación, scripts y estilos centrales) que carga al instante desde el dispositivo, y en contenido dinámico que se obtiene dentro de él.
+- [Diseño atómico](diseño-atómico/): Construye interfaces a partir de una jerarquía de componentes (átomos, moléculas, organismos, plantillas y páginas) para que un sistema de diseño crezca desde partes pequeñas y reutilizables hasta pantallas completas.
+- [Señales](señales/): Guarda el estado en celdas reactivas que registran quién las lee, para que los valores derivados y los efectos secundarios se recalculen automáticamente, y solo donde algo de verdad cambió.
+
+## Diseño de API
+
+Patrones para diseñar, evolucionar y operar interfaces de programación de aplicaciones.
+
+- [Diseño orientado a recursos](diseño-orientado-a-recursos/): Modela una API como una jerarquía de recursos con nombre que se manipulan mediante un conjunto pequeño y uniforme de métodos estándar, en lugar de como una lista creciente de procedimientos hechos a la medida.
+- [HATEOAS](hateoas/): Incluye en cada respuesta de la API enlaces a las siguientes acciones que se permiten en ese momento, para que los clientes naveguen y cambien de estado siguiendo los enlaces que da el servidor en lugar de construir ellos mismos las URLs y las reglas.
+- [Paginación](paginación/): Devuelve una colección grande en páginas acotadas, con un token o un enlace que el cliente envía de vuelta para obtener la siguiente página, para que ninguna de las dos partes tenga que guardar todo el resultado a la vez.
+- [Versionado de API](versionado-de-api/): Dale a una API un identificador de versión explícito para que los cambios incompatibles salgan bajo una versión nueva mientras los clientes existentes conservan el contrato contra el que fueron construidos.
+- [Operación de larga duración](operación-de-larga-duración/): Cuando una petición inicia un trabajo que toma más de lo razonable para una llamada HTTP, devuelve de inmediato un recurso de operación y deja que el cliente lo consulte, lo espere o lo cancele hasta que reporte un resultado o un error.
+- [Webhook](webhook/): Deja que los clientes registren una URL, y haz que el servidor le envíe una petición HTTP cada vez que ocurre un evento que les interesa, para que se enteren de los cambios sin consultar periódicamente.
+- [Solicitud por lotes](solicitud-por-lotes/): Permite que un cliente envíe muchas operaciones del mismo tipo en una sola llamada a la API y reciba un resultado por cada operación.
+- [Respuesta parcial](respuesta-parcial/): Deja que el cliente diga qué campos de un recurso necesita, y devuelve solo esos.
+- [Solicitud condicional](solicitud-condicional/): Adjunta a una petición HTTP una precondición sobre la versión actual del recurso para que el servidor se salte las transferencias sin cambios y rechace las escrituras basadas en datos viejos.
+- [Detalles del problema](detalles-del-problema/): Reporta los errores de una API HTTP en una sola forma JSON estándar y legible por máquinas, con una URI de tipo, un título, un estado, un detalle y campos de extensión opcionales.
+- [Negociación de contenido](negociación-de-contenido/): Sirve distintas representaciones del mismo recurso, como JSON o CSV, inglés o alemán, desde una sola URI, eligiéndolas según lo que el cliente dice que acepta.
+- [Deprecación de API](deprecación-de-api/): Retira una API, una versión, un endpoint o un campo mediante un proceso anunciado, legible por máquinas y medido, en lugar de simplemente apagarlo.
+- [Federación de esquemas](federación-de-esquemas/): Permite que varios equipos sean dueños cada uno de una rebanada de un solo esquema GraphQL, y compone esas rebanadas en un solo grafo que un enrutador les sirve a los clientes como si fuera una sola API.
+- [Diseño API primero](diseño-api-primero/): Diseña, revisa y publica el contrato legible por máquinas de una API antes de escribir el código que lo implementa o lo consume, y trata ese contrato como la fuente de verdad.
+
+## DevOps y entrega
+
+Patrones para construir, liberar, desplegar y monitorear software de forma continua y segura.
+
+- [Integración continua](integración-continua/): Cada persona desarrolladora fusiona cambios pequeños en una línea principal compartida al menos una vez al día, y un build y una corrida de pruebas automatizados verifican cada fusión en cuestión de minutos.
+- [Entrega continua](entrega-continua/): Mantén el software en un estado listo para entregarse en todo momento, para que poner cualquier build bueno en producción sea una decisión de negocio de bajo riesgo y de un solo botón.
+- [Despliegue continuo](despliegue-continuo/): Cada cambio que pasa el pipeline automatizado llega a producción de forma automática, sin un paso de entrega humano, protegido por monitoreo y reversión automática.
+- [Pipeline de despliegue](pipeline-de-despliegue/): Un camino automatizado y por etapas del commit a producción que construye un artefacto una sola vez y lo somete a verificaciones cada vez más caras, rechazándolo en la primera falla.
+- [Desarrollo basado en el tronco](desarrollo-basado-en-el-tronco/): Todas las personas desarrolladoras integran cambios pequeños en una sola rama compartida, el tronco, al menos una vez al día, y evitan las ramas de larga vida, para que la base de código nunca se aleje mucho de un estado listo para entregarse.
+- [Interruptor de funcionalidades](interruptor-de-funcionalidades/): Envuelve un camino de código en un interruptor de tiempo de ejecución para poder desplegar código sin lanzarlo, y encender o apagar un comportamiento para algunas o todas las personas usuarias sin un despliegue nuevo.
+- [Despliegue azul-verde](despliegue-azul-verde/): Opera dos ambientes de producción idénticos, despliega la versión nueva en el que está inactivo y cambia todo el tráfico hacia él de una sola vez, manteniendo el viejo listo para una reversión instantánea.
+- [Lanzamiento canario](lanzamiento-canario/): Despliega primero una versión nueva a una rebanada pequeña y monitoreada del tráfico de producción, compárala con la versión actual y amplía la exposición solo mientras las métricas sigan sanas.
+- [Lanzamiento oscuro](lanzamiento-oscuro/): Corre un comportamiento nuevo del back end en producción sobre peticiones reales de las personas usuarias sin mostrarle sus resultados a nadie, para poder medir su carga, su rendimiento y su corrección antes del lanzamiento público.
+- [Réplica de tráfico](réplica-de-tráfico/): Copia las peticiones de producción en vivo a una versión nueva de un servicio, descarta sus respuestas y compara su comportamiento con la versión actual, para poder probarla con tráfico real sin que las personas usuarias la vean nunca.
+- [Despliegue gradual](despliegue-gradual/): Reemplaza las instancias de un servicio con la versión nueva unas cuantas a la vez, manteniendo el servicio arriba todo el tiempo, y detén el despliegue en cuanto las instancias nuevas fallen sus verificaciones de salud.
+- [Pruebas A/B](pruebas-a-b/): Asigna al azar a las personas usuarias a la experiencia actual o a una variante, mide para cada grupo una métrica elegida de antemano y usa la estadística para decidir si la variante de verdad causó una mejora.
+- [Infraestructura como código](infraestructura-como-código/): Define servidores, redes y servicios en la nube en archivos fuente bajo control de versiones que las herramientas aplican automáticamente, en lugar de configurarlos a mano.
+- [Infraestructura inmutable](infraestructura-inmutable/): Nunca cambies un servidor en ejecución; construye una imagen nueva y probada para cada cambio y reemplaza los servidores viejos con servidores arrancados a partir de ella.
+- [Servidor fénix](servidor-fénix/): Destruye los servidores con regularidad y reconstrúyelos a partir de sus definiciones, para que la deriva se borre y la capacidad de reconstruir se demuestre de forma continua.
+- [GitOps](gitops/): Guarda en Git el estado deseado declarativo de un sistema y deja que agentes de software lo jalen de forma continua y reconcilien el sistema en ejecución para que coincida.
+- [Políticas como código](políticas-como-código/): Escribe las reglas organizacionales de seguridad, cumplimiento y operación como código versionado y probado que las herramientas evalúan automáticamente contra los cambios y los sistemas en ejecución.
+- [Compila una vez, despliega muchas](compila-una-vez-despliega-muchas/): Compila cada versión en un solo artefacto inmutable exactamente una vez, luego promueve ese mismo artefacto por cada ambiente, dando las diferencias entre ambientes como configuración en tiempo de ejecución.
+- [Versionado semántico](versionado-semántico/): Codifica la promesa de compatibilidad de cada entrega en un número de versión MAJOR.MINOR.PATCH para que quienes consumen puedan actualizar de forma segura y automática.
+- [Monorepositorio](monorepositorio/): Mantén muchos proyectos, bibliotecas y servicios en un solo repositorio bajo control de versiones con herramientas compartidas, para que los cambios que los atraviesan lleguen de forma atómica.
+- [Rastreo distribuido](rastreo-distribuido/): Sigue cada petición a través de las fronteras entre servicios como un árbol de spans cronometrados que comparten un trace ID, para que puedas ver en qué se fue el tiempo y dónde falló.
+- [Agregación de registros](agregación-de-registros/): Junta los logs de cada instancia de servicio en un almacén central y consultable para que puedas investigar el comportamiento de todo el sistema.
+- [Registro estructurado](registro-estructurado/): Emite cada evento de log como un registro legible por máquinas con campos con nombre, nombres consistentes y contexto adjunto, en lugar de una oración en texto libre.
+- [Métricas de aplicación](métricas-de-aplicación/): Instrumenta los servicios para registrar mediciones numéricas como conteos de peticiones, distribuciones de latencia y resultados del negocio, y agrégalas como series de tiempo para tableros y alertas.
+- [Seguimiento de excepciones](seguimiento-de-excepciones/): Reporta cada excepción no manejada o inesperada a un servicio central que agrupa los duplicados, conserva el contexto necesario para depurarlas y le avisa al equipo dueño cuando algo nuevo se rompe.
+- [Monitoreo sintético](monitoreo-sintético/): Corre transacciones con script contra tu sistema de producción de forma programada, desde fuera, para enterarte de que un recorrido de las personas usuarias está roto antes de que ellas te lo digan.
+- [Objetivo de nivel de servicio](objetivo-de-nivel-de-servicio/): Fija un objetivo explícito y medible de qué tan confiable debe ser un servicio desde el punto de vista de sus personas usuarias, y usa ese objetivo para decidir cuándo va primero el trabajo de confiabilidad.
+- [Presupuesto de errores](presupuesto-de-errores/): Trata la falta de confiabilidad que permite tu objetivo de nivel de servicio como un presupuesto que los equipos pueden gastar en cambios y riesgo, y acuerden por adelantado qué pasa cuando se agota.
+- [Señales doradas](señales-doradas/): Monitorea cada servicio de cara a las personas usuarias mediante cuatro señales (latencia, tráfico, errores y saturación) para que los tableros y las alertas partan de lo que sienten las personas usuarias y no de las métricas que dé la casualidad que existan.
+- [Manual de operaciones](manual-de-operaciones/): Escribe por adelantado los pasos concretos para diagnosticar y manejar una situación operativa específica, enlázalos desde la alerta que la señala y automatiza los pasos conforme se estabilizan.
+- [Postmortem sin culpa](postmortem-sin-culpa/): Después de un incidente, escribe qué pasó y por qué tenía sentido en ese momento, enfocándote en los sistemas y las condiciones en lugar de en a quién culpar, y convierte las lecciones en acciones con seguimiento.
+- [Comando de incidentes](comando-de-incidentes/): Durante un incidente grave, dale a una persona el trabajo explícito de coordinar la respuesta, separa ese trabajo de la corrección práctica y asigna otros roles claros para que muchas personas respondan como un solo equipo.
+- [Día de simulacro](día-de-simulacro/): Programa un ejercicio ensayado en el que un equipo provoca o simula a propósito una falla y luego observa cómo responden el sistema y las personas, para encontrar debilidades antes de que lo haga un incidente real.
+- [Documentación como código](documentación-como-código/): Escribe, revisa, prueba, versiona y publica la documentación con las mismas herramientas y el mismo flujo de trabajo que usas para el código, por lo general archivos de texto plano en el repositorio construidos por el pipeline de CI.
+
+## Organización
+
+Patrones de equipos, comunicación y formas de trabajo que moldean cómo se construye el software.
+
+- [Ley de Conway](ley-de-conway/): Los sistemas que diseña una organización tienden a reflejar la estructura de comunicación de los equipos que los diseñan, así que las fronteras entre equipos se vuelven fronteras del software, lo planees o no.
+- [Maniobra inversa de Conway](maniobra-inversa-de-conway/): Diseña la estructura de tus equipos para que coincida con la arquitectura de software que quieres, para que la ley de Conway jale el sistema hacia esa arquitectura en lugar de alejarlo de ella.
+- [Equipo alineado al flujo](equipo-alineado-al-flujo/): Un equipo multifuncional y de larga vida alineado a un flujo de cambio del negocio, dueño de él desde la idea hasta producción y la operación con el menor número posible de entregas entre equipos.
+- [Equipo de plataforma](equipo-de-plataforma/): Un equipo que construye y opera una plataforma interna como un producto, ofreciendo capacidades de autoservicio que permiten a los equipos alineados al flujo entregar sin una experiencia profunda en infraestructura.
+- [Equipo habilitador](equipo-habilitador/): Un equipo pequeño de especialistas que ayuda a los equipos alineados al flujo a adquirir las capacidades que les faltan mediante acompañamiento y colaboración con tiempo acotado, y luego se retira en cuanto esos equipos son autosuficientes.
+- [Equipo de subsistema complicado](equipo-de-subsistema-complicado/): Un equipo dueño de una parte del sistema que requiere un conocimiento especializado profundo, y que la expone mediante una interfaz sencilla para que los equipos alineados al flujo puedan usarla sin dominarla.
+- [Equipo de dos pizzas](equipo-de-dos-pizzas/): Mantén cada equipo lo bastante pequeño para que dos pizzas lo alimenten, y dale la propiedad total de una parte bien definida del producto para que pueda avanzar sin pedir permiso.
+- [Equipo de funcionalidad](equipo-de-funcionalidad/): Un equipo multifuncional y de larga vida que toma funcionalidades completas para el cliente y cambia cada componente que toca la funcionalidad, en lugar de ser dueño de un componente y esperar a los demás.
+- [Equipo multifuncional](equipo-multifuncional/): Pon en un solo equipo todas las habilidades necesarias para convertir una idea en software funcionando y con soporte (producto, diseño, desarrollo, pruebas, operaciones), para que el trabajo fluya sin entregas a otros departamentos.
+- [Programación en pareja](programación-en-pareja/): Dos desarrolladores trabajan en el mismo código al mismo tiempo, uno escribiendo y otro guiando, e intercambian los papeles seguido, para que el diseño, la revisión y el intercambio de conocimiento ocurran de forma continua en lugar de después.
+- [Programación en grupo](programación-en-grupo/): Todo el equipo trabaja en lo mismo, al mismo tiempo, frente a una sola computadora, con una persona escribiendo y el resto navegando, rotando a quien escribe cada pocos minutos.
+- [Revisión de código](revisión-de-código/): Haz que alguien distinto del autor examine cada cambio antes de fusionarlo, para encontrar defectos, compartir conocimiento y mantener coherente el código.
+- [Propiedad colectiva del código](propiedad-colectiva-del-código/): Cualquier desarrollador del equipo puede cambiar cualquier parte del código, y todo el equipo responde por todo él.
+- [El arquitecto también implementa](el-arquitecto-también-implementa/): Las personas que toman las decisiones de arquitectura también escriben código de producción, para que sus diseños sigan anclados en lo que el código realmente necesita.
+- [Registro de decisiones de arquitectura](registro-de-decisiones-de-arquitectura/): Un documento corto, numerado e inmutable que registra una decisión de arquitectura significativa junto con su contexto y sus consecuencias.
+- [Proceso de solicitud de comentarios](proceso-de-solicitud-de-comentarios/): Propón los cambios significativos como documentos escritos que cualquier persona afectada pueda leer y comentar durante un periodo fijo antes de tomar una decisión.
+- [Función de aptitud de arquitectura](función-de-aptitud-de-arquitectura/): Una verificación automatizada y objetiva que te dice si el sistema todavía tiene una característica de arquitectura que te importa.
+- [Esqueleto ambulante](esqueleto-ambulante/): Construye y despliega primero la rebanada de punta a punta más delgada posible de un sistema nuevo, conectando todas sus partes principales de arquitectura, antes de agregar funcionalidades reales.
+- [Bala trazadora](bala-trazadora/): Construye primero un camino delgado y con calidad de producción a través de cada capa del sistema, mira dónde cae y ajusta tu puntería haciendo crecer ese código real.
+- [Spike](spike/): Dedica una cantidad de tiempo corta y fija a escribir código desechable para responder una pregunta específica, para que un trabajo riesgoso o imposible de estimar se vuelva algo que puedas planear.
+- [Producto mínimo viable](producto-mínimo-viable/): Construye lo más pequeño que permita a clientes reales confirmar o refutar tu supuesto más riesgoso sobre un producto, y luego decide si perseverar o pivotar.
+- [Tiempo acotado](tiempo-acotado/): Fija de antemano el tiempo permitido para una actividad, nunca lo extiendas y deja que el alcance de lo que se termina se ajuste.
+- [Límite de trabajo en curso](límite-de-trabajo-en-curso/): Pon un tope a cuántos elementos de trabajo puede haber a la vez en cada etapa de un flujo de trabajo, para que el equipo termine el trabajo antes de empezar más y el flujo se vuelva más rápido y predecible.
+- [Definición de terminado](definición-de-terminado/): Acuerden una sola lista de verificación explícita y compartida de criterios de calidad que cada pieza de trabajo debe cumplir antes de que alguien pueda decir que está terminada.
+- [Historia de usuario](historia-de-usuario/): Describe una rebanada pequeña de funcionalidad desde el punto de vista de la persona que la quiere, como recordatorio de una conversación y de un conjunto de criterios de aceptación comprobables.
+- [Retrospectiva](retrospectiva/): Con una cadencia regular, el equipo se detiene a ver cómo ha estado trabajando, acuerda un número pequeño de mejoras concretas y les da seguimiento.
+- [Reunión diaria](reunión-diaria/): Una reunión corta a la misma hora cada día en la que el equipo inspecciona el avance hacia su meta, detecta bloqueos y vuelve a planear juntos el siguiente día de trabajo.
+- [Ritmo sostenible](ritmo-sostenible/): Planea y trabaja a un ritmo que el equipo pueda mantener de forma indefinida, y trata las horas extra regulares como síntoma de un problema de planeación y no como su solución.
+- [Inner source](inner-source/): Aplica las prácticas de colaboración del código abierto dentro de una empresa, para que cualquier ingeniero pueda encontrar, leer y contribuir al código de otro equipo mientras ese equipo sigue siendo responsable de él.
+- [Camino dorado](camino-dorado/): Ofrece una ruta con opinión propia, con buen soporte y opcional para las tareas de ingeniería comunes, para que la forma más fácil de construir algo también sea la forma recomendada.
+- [Comunidad de práctica](comunidad-de-práctica/): Un grupo voluntario y entre equipos de personas que comparten un oficio se reúne con regularidad para aprender unas de otras y hacer crecer prácticas compartidas de las que ningún equipo es dueño.
+- [Dogfooding](dogfooding/): Las personas que construyen un producto lo usan ellas mismas, para trabajo real y antes que los clientes, para que sean las primeras en sentir sus defectos y su fricción.
+- [Encuesta de experiencia de desarrollo](encuesta-de-experiencia-de-desarrollo/): Pregunta a los ingenieros, con regularidad y de forma confidencial, cómo sus herramientas, procesos y entorno ayudan o estorban su trabajo, y usa las respuestas junto con los datos de los sistemas para elegir y verificar las mejoras.
