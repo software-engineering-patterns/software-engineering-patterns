@@ -225,7 +225,7 @@ Tres detalles importan. El tamaño viaja en cada parte, así que el receptor pue
 - Las partes tienen significado por sí solas. Si cada línea de pedido puede procesarse de forma independiente, usa un [Divisor](../divisor/) y deja que cada mensaje se sostenga solo, sin paso de reensamblado.
 - Los datos son un flujo continuo sin final natural. Trátalos como un flujo de eventos, no como una secuencia que esperas a que se complete.
 - Los consumidores escalan como [Consumidores en competencia](../consumidores-en-competencia/) sin afinidad de grupo, y no tienes un almacén compartido para las secuencias parciales. Las partes se dispersarán entre instancias que no pueden ver los búferes de las demás.
-- El receptor no puede darse el lujo de mantener estado, por ejemplo, una función sin estado con límites de memoria estrictos.
+- El receptor no puede permitirse el lujo de mantener estado, por ejemplo, una función sin estado con límites de memoria estrictos.
 
 ## Ventajas y desventajas
 

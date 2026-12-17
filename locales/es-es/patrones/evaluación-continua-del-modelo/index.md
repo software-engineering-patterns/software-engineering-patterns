@@ -274,7 +274,7 @@ Algunas decisiones aquí son deliberadas. Las métricas se calculan por versión
 - La relación que se modela es estable por construcción, por ejemplo un modelo que aproxima una simulación física fija; las revisiones puntuales pueden bastar.
 - La verdad de referencia nunca llega y no existe ningún sustituto razonable. La monitorización de deriva por sí sola todavía vale la pena, pero la evaluación continua completa no es posible; invierte primero en muestreo y etiquetado humano.
 - Quieres comparar dos modelos candidatos según los resultados del negocio. Eso son las [Pruebas A/B](../pruebas-a-b/), que pueden usar el mismo registro pero responden una pregunta distinta.
-- Solo necesitas saber si la infraestructura de servicio está operativa. El [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) y las métricas de aplicación cubren eso de forma más barata.
+- Solo necesitas saber si la infraestructura de servicio está operativa. La [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) y las métricas de aplicación cubren eso de forma más barata.
 
 ## Ventajas y desventajas
 

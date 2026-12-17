@@ -41,7 +41,7 @@ Separar la producción del trabajo de su consumo para que cada uno pueda avanzar
 
 ## Problema
 
-Cada noche tu servicio de pedidos importa los pedidos del día anterior de un socio de marketplace. La API del socio devuelve los pedidos en páginas de 200. Cada pedido debe validarse, mapearse a tu modelo de dominio y escribirse en tu base de datos, lo que toma unos 15 milisegundos por pedido.
+Cada noche tu servicio de pedidos importa los pedidos del día anterior de un socio de marketplace. La API del socio devuelve los pedidos en páginas de 200. Cada pedido debe validarse, mapearse a tu modelo de dominio y escribirse en tu base de datos, lo que tarda unos 15 milisegundos por pedido.
 
 La primera implementación es un bucle simple: obtener una página, escribir sus 200 pedidos uno por uno, obtener la siguiente página. La red está inactiva mientras la base de datos trabaja, y la base de datos está inactiva mientras la red trabaja. Una importación de 400 000 pedidos tarda casi dos horas.
 

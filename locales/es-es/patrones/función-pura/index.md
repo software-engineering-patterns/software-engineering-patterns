@@ -246,7 +246,7 @@ El informe de error de «cobrados de más el día 31» ahora es una prueba de un
 | Fáciles de componer en funciones más grandes con comportamiento predecible | Empujar los efectos a los bordes puede significar reestructurar bastante el código existente |
 | Quienes leen pueden entender una función solo con su firma y su cuerpo | Las actualizaciones inmutables profundamente anidadas se vuelven verbosas sin auxiliares como una [Lente](../lente/) |
 
-La tensión central está entre la honestidad y la conveniencia. Leer `new Date()` o una configuración global en lo profundo de una función es conveniente: una línea, sin plomería. Hacer explícitas esas entradas es honesto: la firma ahora dice la verdad sobre de qué depende la función, y cada quien que llama paga un pequeño coste por aportarlas. Paga ese coste donde viven las reglas, porque es ahí donde vas a depurar, y deja que la capa exterior se mantenga abiertamente impura.
+La tensión central está entre la honestidad y la conveniencia. Leer `new Date()` o una configuración global en lo profundo de una función es conveniente: una línea, sin plomería. Hacer explícitas esas entradas es honesto: la firma ahora dice la verdad sobre de qué depende la función, y cada llamador paga un pequeño coste por aportarlas. Paga ese coste donde viven las reglas, porque es ahí donde vas a depurar, y deja que la capa exterior se mantenga abiertamente impura.
 
 ## Notas de implementación
 

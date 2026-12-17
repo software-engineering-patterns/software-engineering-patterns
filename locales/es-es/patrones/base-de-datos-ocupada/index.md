@@ -33,7 +33,7 @@ Una base de datos ocupada es una que gasta una gran parte de su CPU, memoria y E
 
 ## También conocido como
 
-El nombre y la descripción canónica vienen de los antipatrones de rendimiento para aplicaciones en la nube de Microsoft en el Azure Architecture Center. La gente también lo llama «lógica en la base de datos» o «la base de datos como servidor de aplicaciones». No es lo mismo que usar bien una base de datos: filtrar, unir, ordenar y añadir es exactamente para lo que sirve una base de datos. El antipatrón trata del procesamiento que no tiene ninguna razón para estar junto a los datos.
+El nombre y la descripción canónica vienen de los antipatrones de rendimiento para aplicaciones en la nube de Microsoft en el Azure Architecture Center. La gente también lo llama «lógica en la base de datos» o «la base de datos como servidor de aplicaciones». No es lo mismo que usar bien una base de datos: filtrar, unir, ordenar y agregar es exactamente para lo que sirve una base de datos. El antipatrón trata del procesamiento que no tiene ninguna razón para estar junto a los datos.
 
 ## Síntomas
 
@@ -107,7 +107,7 @@ Esta consulta es correcta y es un solo viaje de ida y vuelta, que es por qué pa
 
 ## Solución refactorizada
 
-Deja que la base de datos haga aquello en lo que es buena (seleccionar, unir, filtrar, añadir, ordenar) y que devuelva filas compactas y tipadas. Haz el formato, la localización y el armado de documentos en la capa de aplicación, que puedes escalar hacia fuera de forma barata. La guía de Azure lo dice de forma simple: mueve el procesamiento del servidor de la base de datos a otras capas de la aplicación, pero conserva en la base de datos las operaciones para las que está optimizada.
+Deja que la base de datos haga aquello en lo que es buena (seleccionar, unir, filtrar, agregar, ordenar) y que devuelva filas compactas y tipadas. Haz el formato, la localización y el armado de documentos en la capa de aplicación, que puedes escalar hacia fuera de forma barata. La guía de Azure lo dice de forma simple: mueve el procesamiento del servidor de la base de datos a otras capas de la aplicación, pero conserva en la base de datos las operaciones para las que está optimizada.
 
 ```typescript
 interface InvoiceRow {
@@ -195,7 +195,7 @@ Mide antes y después. Usa las propias herramientas de la base de datos (`EXPLAI
 
 Mantener el procesamiento en la base de datos es la decisión correcta en algunas situaciones:
 
-- **Trabajo de conjuntos que reduce los datos.** Filtrar, unir, agrupar y añadir en SQL es más barato que enviar las filas a la aplicación. Sacar un `SUM` de la base de datos es el antipatrón de [Obtención innecesaria](../obtención-innecesaria/), no una cura para este.
+- **Trabajo de conjuntos que reduce los datos.** Filtrar, unir, agrupar y agregar en SQL es más barato que enviar las filas a la aplicación. Sacar un `SUM` de la base de datos es el antipatrón de [Obtención innecesaria](../obtención-innecesaria/), no una cura para este.
 - **Reglas de integridad de los datos.** Las restricciones, las claves foráneas y las verificaciones de unicidad pertenecen a la base de datos, porque solo ella las puede imponer a todos los escritores.
 - **Operaciones de datos masivas.** Las sentencias grandes `UPDATE ... FROM` o `INSERT ... SELECT` que tocan millones de filas son mucho más rápidas en su lugar que fila por fila a través de la aplicación.
 - **Carga baja y predecible.** Una herramienta interna con unas cuantas docenas de personas usuarias sobre una base de datos sobredimensionada nunca va a llegar al cuello de botella; consolidar la lógica en procedimientos puede ser aceptable si el equipo los domina.
@@ -211,7 +211,7 @@ Mantener el procesamiento en la base de datos es la decisión correcta en alguna
 
 ## Patrones relacionados
 
-- [Obtención innecesaria](../obtención-innecesaria/): el error opuesto; traer datos crudos a la aplicación para filtrarlos o añadirlos. Corrige la base de datos ocupada sin causarlo.
+- [Obtención innecesaria](../obtención-innecesaria/): el error opuesto; traer datos crudos a la aplicación para filtrarlos o agregarlos. Corrige la base de datos ocupada sin causarlo.
 - [Frontend ocupado](../frontend-ocupado/): el mismo problema una capa más arriba, cuando la capa web hace trabajo pesado en los hilos de las solicitudes.
 - [E/S conversadora](../e-s-conversadora/) y [Problema de consultas N+1](../problema-de-consultas-n-1/): los problemas de viajes de ida y vuelta que los equipos a veces intentan resolver moviéndolo todo a un solo procedimiento.
 - [Vista materializada](../vista-materializada/): precalcula los resultados de consultas caras para que no se vuelvan a calcular en cada solicitud.

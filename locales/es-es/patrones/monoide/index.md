@@ -204,7 +204,7 @@ El mismo `concatAll` fusionaría los resúmenes de un pool de workers, de una ve
 
 ## Cuándo usarlo
 
-- Añades conjuntos de datos grandes dividiéndolos en particiones, shards, intervalos de tiempo o lotes y fusionando los resultados parciales.
+- Agregas conjuntos de datos grandes dividiéndolos en particiones, shards, intervalos de tiempo o lotes y fusionando los resultados parciales.
 - Mantienes acumulados (por hora, por día, por mes) y quieres que los niveles superiores se calculen a partir de los inferiores en lugar de los datos en bruto.
 - Quieres paralelizar una reducción de forma segura, o hacerla en streaming con ventanas que se fusionan.
 - Fusionas capas de configuración, conjuntos de permisos, banderas de funcionalidad o errores de validación, y quieres una sola definición que se pueda probar de cómo se combinan dos capas.
@@ -214,7 +214,7 @@ El mismo `concatAll` fusionaría los resúmenes de un pool de workers, de una ve
 
 - La operación no es asociativa. La resta, promediar los promedios finales y «la última escritura gana» sin un desempate fiable rompen las leyes y darán respuestas que dependen de la agrupación.
 - No hay un valor vacío sensato. Usa un semigrupo (solo combinar) y gestiona el caso vacío de forma explícita, a menudo con un [Tipo opción](../tipo-opción/).
-- Los datos caben cómodamente en memoria y se añaden exactamente en un lugar. Un bucle simple es más claro.
+- Los datos caben cómodamente en memoria y se agregan exactamente en un lugar. Un bucle simple es más claro.
 - La estadística es exacta y holística, como una mediana exacta o un percentil exacto sobre todos los datos, y ningún resumen fusionable es lo bastante preciso para el negocio. Necesitas los datos en bruto o un bosquejo aproximado que el negocio haya aceptado.
 - Las fusiones deben respetar invariantes de negocio que abarcan varios valores (por ejemplo, un inventario que no puede volverse negativo). Una fusión de monoide no tiene forma de rechazar una combinación.
 

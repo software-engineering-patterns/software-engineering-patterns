@@ -69,7 +69,7 @@ El valor es la parte difícil. Una sola columna `TEXT` pierde los tipos y hace q
 
 Las aplicaciones nunca dejan que las personas usuarias escriban nombres de atributo arbitrarios; cada valor hace referencia a un atributo definido, y la aplicación valida los valores contra los metadatos del atributo. Este enfoque dirigido por metadatos es lo que separa un diseño EAV disciplinado, como en los sistemas clínicos descritos por Prakash Nadkarni y sus colegas, del antipatrón del que advierte Karwin, donde una tabla `(entity, attr_name, value)` con nombres de texto libre reemplaza en silencio el esquema.
 
-Mantén el EAV en los bordes. Los atributos que tiene toda entidad, y cualquier cosa por la que unas, filtres o añadas constantemente, pertenecen a columnas reales.
+Mantén el EAV en los bordes. Los atributos que tiene toda entidad, y cualquier cosa por la que unas, filtres o agregues constantemente, pertenecen a columnas reales.
 
 ## Estructura
 

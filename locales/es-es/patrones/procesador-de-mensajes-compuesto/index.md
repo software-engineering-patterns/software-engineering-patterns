@@ -5,7 +5,7 @@ category: enterprise-integration
 kind: pattern
 summary: Procesa un mensaje compuesto dividiéndolo en partes, enrutando cada parte al procesador que la gestiona y agregando los resultados en una sola respuesta.
 aliases:
-  - Dividir-enrutar-añadir
+  - Dividir-enrutar-agregar
   - Composed Message Processor
   - Split-Route-Aggregate
 tags:
@@ -31,7 +31,7 @@ Un procesador de mensajes compuesto procesa un mensaje formado por varios elemen
 
 ## También conocido como
 
-Dividir-enrutar-añadir (split-route-aggregate), o dividir-procesar-unir (split-process-join). Hohpe y Woolf lo presentan como un patrón compuesto construido a partir de tres más simples, y muchos frameworks de integración lo documentan como una receta y no como un solo componente.
+Dividir-enrutar-agregar (split-route-aggregate), o dividir-procesar-unir (split-process-join). Hohpe y Woolf lo presentan como un patrón compuesto construido a partir de tres más simples, y muchos frameworks de integración lo documentan como una receta y no como un solo componente.
 
 ## Intención
 
@@ -224,8 +224,8 @@ Observa cómo los procesadores nunca ven el pedido completo, solo la línea y lo
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Quienes llaman ven un solo paso con un resultado | Tres piezas móviles (dividir, enrutar, añadir) que construir, desplegar y supervisar |
-| Cada procesador recibe solo las partes que entiende | La latencia total está acotada por la parte más lenta, más el coste de añadir |
+| Quienes llaman ven un solo paso con un resultado | Tres piezas móviles (dividir, enrutar, agregar) que construir, desplegar y supervisar |
+| Cada procesador recibe solo las partes que entiende | La latencia total está acotada por la parte más lenta, más el coste de agregar |
 | Las partes se ejecutan en paralelo, aisladas de los fallos de las demás | Los resultados parciales deben expresarse y gestionarse de forma explícita |
 | Los nuevos tipos de elementos significan una ruta y un procesador nuevos, nada más | La correlación, los tiempos de espera y el estado del agregador añaden complejidad operativa |
 | Reutilizable entre flujos que necesitan el mismo procesamiento compuesto | La depuración abarca varios componentes a menos que la traza siga el ID de correlación |
@@ -239,13 +239,13 @@ La tensión central está entre el encapsulamiento y la visibilidad. El valor de
 - **Convierte los fallos en resultados.** Una parte que falla o agota su tiempo de espera debería producir un resultado tipado de «desconocido», para que el agregador pueda completarse y quien llama pueda decidir. Lanzar una excepción desde una parte no debería descartar las demás.
 - **Acota la concurrencia.** Un pedido con 400 líneas no debe abrir 400 conexiones simultáneas al servicio de inventario. El ejemplo usa un grupo pequeño de trabajadores por esa razón.
 - **Enruta los tipos desconocidos a algún lugar visible.** Un elemento sin procesador que coincida debería producir un resultado de fallo explícito o ir a un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/), nunca desaparecer.
-- **Prueba las tres partes por separado.** Dividir, enrutar y añadir son cada una funciones puras sobre datos simples. Pruébalas directamente y luego prueba la composición con procesadores falsos que fallan, se cuelgan y tienen éxito.
+- **Prueba las tres partes por separado.** Dividir, enrutar y agregar son cada una funciones puras sobre datos simples. Pruébalas directamente y luego prueba la composición con procesadores falsos que fallan, se cuelgan y tienen éxito.
 
 ## Usos conocidos
 
 - Apache Camel documenta el Composed Message Processor y lo implementa con su procesador `split` más una estrategia de agregación que construye la respuesta combinada a partir de las partes procesadas.
 - Los flujos de Spring Integration combinan comúnmente un divisor, un enrutador y un agregador, apoyándose en los encabezados de secuencia que aplica el divisor para la correlación.
-- El estado Map de AWS Step Functions, con un estado Choice dentro de la iteración, implementa la misma forma de dividir-enrutar-añadir como un flujo de trabajo, con los resultados de todas las iteraciones reunidos en un array.
+- El estado Map de AWS Step Functions, con un estado Choice dentro de la iteración, implementa la misma forma de dividir-enrutar-agregar como un flujo de trabajo, con los resultados de todas las iteraciones reunidos en un array.
 - Hohpe y Woolf lo usan en su ejemplo de procesamiento de pedidos, donde cada artículo del pedido se valida contra el sistema de inventario responsable de ese tipo de artículo.
 
 ## Patrones relacionados

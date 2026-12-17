@@ -85,7 +85,7 @@ flowchart TD
     Commit --> Done([return result])
 ```
 
-Cada intento ejecuta el bloque contra una instantánea consistente, registrando las lecturas y almacenando las escrituras. Si el bloque pide reintentar, el entorno de ejecución lo estaciona hasta que cambie algo que leyó. Si no, el entorno de ejecución valida el conjunto de lectura. Un conflicto manda la transacción de vuelta al inicio con una instantánea fresca; un conjunto de lectura limpio deja que las escrituras almacenadas se vuelvan visibles todas a la vez.
+Cada intento ejecuta el bloque contra una instantánea consistente, registrando las lecturas y almacenando las escrituras. Si el bloque pide reintentar, el entorno de ejecución lo aparca hasta que cambie algo que leyó. Si no, el entorno de ejecución valida el conjunto de lectura. Un conflicto manda la transacción de vuelta al inicio con una instantánea fresca; un conjunto de lectura limpio deja que las escrituras almacenadas se vuelvan visibles todas a la vez.
 
 ## Ejemplo
 

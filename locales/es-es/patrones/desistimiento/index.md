@@ -215,7 +215,7 @@ Cuarenta webhooks en un minuto ahora producen un puñado de sincronizaciones, nu
 | Hace explícito y fácil de probar el comportamiento que depende del estado | Quienes llaman deben gestionar un tercer resultado además del éxito y el fallo |
 | Les da a los disparadores un comportamiento [idempotente](https://en.wikipedia.org/wiki/Idempotence) a nivel de método | Revisar y reclamar debe ser atómico, un requisito sutil en código con hilos |
 
-La tensión central está entre la capacidad de respuesta y la completitud. El desistimiento mantiene rápido a cada quien que llama y tranquilo al sistema, al precio de ignorar solicitudes. Eso es exactamente lo correcto cuando la solicitud ignorada es redundante, y exactamente lo incorrecto cuando no lo es. La prueba es simple: si el trabajo ya en curso cubre por completo lo que quería quien llamó tarde, desiste. Si quien llamó tarde sabe algo que el trabajo en curso no sabe, espera, encola o recuerda ejecutar de nuevo.
+La tensión central está entre la capacidad de respuesta y la completitud. El desistimiento mantiene rápido a cada llamador y tranquilo al sistema, al precio de ignorar solicitudes. Eso es exactamente lo correcto cuando la solicitud ignorada es redundante, y exactamente lo incorrecto cuando no lo es. La prueba es simple: si el trabajo ya en curso cubre por completo lo que quería quien llamó tarde, desiste. Si quien llamó tarde sabe algo que el trabajo en curso no sabe, espera, encola o recuerda ejecutar de nuevo.
 
 ## Notas de implementación
 

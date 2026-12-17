@@ -255,7 +255,7 @@ Tres detalles importan. La vida se mide con `performance.now()` en el coordinado
 ## Cuándo no usarlo
 
 - Interacciones de una sola solicitud, donde un [Tiempo de espera](../tiempo-de-espera/) por solicitud ya te dice todo lo que te diría un latido.
-- Revisiones de salud externas por parte de un balanceador de carga o un orquestador; eso es el [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/), una sonda por extracción de la disponibilidad de un servicio en lugar de la vida entre pares.
+- Revisiones de salud externas por parte de un balanceador de carga o un orquestador; eso es la [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/), una sonda por extracción de la disponibilidad de un servicio en lugar de la vida entre pares.
 - Como tu único mecanismo de seguridad para la propiedad exclusiva. Un latido puede decirte que un nodo probablemente está muerto; no puede impedir que un nodo pausado despierte y actúe. Usa un arrendamiento con cercado.
 - Clústeres muy grandes y planos con latidos de todos contra todos. El tráfico crece de forma cuadrática; usa chismes o una jerarquía en su lugar.
 - Detectar un proceso atascado desde dentro del mismo proceso; un [Temporizador de vigilancia](../temporizador-de-vigilancia/) encaja mejor.

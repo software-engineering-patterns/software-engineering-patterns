@@ -230,7 +230,7 @@ Reescribir toda la columna en cada guardado es justamente la idea: el mapeador n
 
 ## Cuándo no usarlo
 
-- Necesitas consultar, unir o añadir regularmente sobre campos dentro de la estructura. Mapea esos campos a columnas ([Valor incrustado](../valor-incrustado/)) o a tablas ([Mapeo dependiente](../mapeo-dependiente/)).
+- Necesitas consultar, unir o agregar regularmente sobre campos dentro de la estructura. Mapea esos campos a columnas ([Valor incrustado](../valor-incrustado/)) o a tablas ([Mapeo dependiente](../mapeo-dependiente/)).
 - Otras entidades necesitan referenciar partes de la estructura. Nada puede tener una clave foránea hacia el interior de un blob; usa [Mapeo de clave foránea](../mapeo-de-clave-foránea/).
 - La estructura contiene datos compartidos que deben mantenerse consistentes, como nombres de clientes o precios de productos. Las copias dentro de muchos LOBs se van separando.
 - Varias personas usuarias editan de forma concurrente distintas partes de la misma estructura. Reescribir toda la columna convierte cada edición en un conflicto potencial.

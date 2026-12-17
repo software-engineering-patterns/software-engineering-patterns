@@ -235,7 +235,7 @@ La tensión central es la indirección contra la transparencia. El valor de la p
 - **Haz pegajosos los canarios.** Aplica un hash a una clave estable (ID de persona usuaria, ID de sesión) para que una persona usuaria no salte entre versiones en cada solicitud.
 - **Registra la decisión.** Guarda la regla coincidente y el destino en cada solicitud, y agrégalos como un encabezado de respuesta en los entornos que no son de producción.
 - **Distribuye la propiedad.** Deja que los equipos de servicio sean dueños de sus rutas en un repositorio de configuración compartido con revisión, o usa un modelo como la Kubernetes Gateway API, donde los equipos de aplicación adjuntan rutas a una pasarela que opera el equipo de plataforma.
-- **Mantén las revisiones de salud en el bucle.** Enruta solo a backends sanos; combínalo con el [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
+- **Mantén las revisiones de salud en el bucle.** Enruta solo a backends sanos; combínalo con la [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - **Versiona a propósito.** El versionado basado en la ruta (`/v2/`) y el basado en encabezados funcionan ambos mediante el enrutamiento; elige uno y aplícalo de forma consistente.
 
 ## Usos conocidos

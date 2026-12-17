@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Una vista materializada es una copia de los datos que se reorganizó por adelantado para un tipo particular de consulta. En lugar de unir, filtrar y añadir en el momento de la lectura, haces ese trabajo una vez cuando cambian los datos de origen y guardas el resultado. Las lecturas se vuelven búsquedas baratas; el coste se mueve al camino de escritura y a mantener la vista al día.
+Una vista materializada es una copia de los datos que se reorganizó por adelantado para un tipo particular de consulta. En lugar de unir, filtrar y agregar en el momento de la lectura, haces ese trabajo una vez cuando cambian los datos de origen y guardas el resultado. Las lecturas se vuelven búsquedas baratas; el coste se mueve al camino de escritura y a mantener la vista al día.
 
 ## También conocido como
 
@@ -239,7 +239,7 @@ Tres detalles cargan el peso aquí. La revisión de la secuencia por pedido hace
 | El modelo de escritura se mantiene optimizado para la consistencia y la simplicidad | La vista va atrás del origen; los lectores ven [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) |
 | Funciona entre almacenes y servicios que no se pueden unir | Más almacenamiento, más copias de datos que asegurar y gobernar |
 | Cada consumidor puede tener su propia vista a la medida | Los proyectores deben gestionar duplicados, reordenamientos y cambios de esquema |
-| Las vistas son desechables: arregla la lógica y reconstruye | Las reconstrucciones de vistas grandes toman tiempo y capacidad, y necesitan un plan de cambio |
+| Las vistas son desechables: arregla la lógica y reconstruye | Las reconstrucciones de vistas grandes consumen tiempo y capacidad, y necesitan un plan de cambio |
 
 La tensión central está entre la velocidad de lectura y la frescura, pagada en complejidad operativa. Una vista materializada hace rápidas las lecturas haciendo el trabajo temprano, y «temprano» significa que la respuesta puede estar desactualizada. Decide por pantalla cuánto retraso es aceptable, mide el retraso real (el tiempo entre un cambio en el origen y su aparición en la vista) y alerta sobre él. Cuando una persona usuaria deba ver su propia escritura de inmediato, gestiona ese caso de forma explícita, por ejemplo, devolviendo el estado nuevo desde el comando o leyendo el origen para esa única solicitud, en lugar de abandonar la vista para todos.
 

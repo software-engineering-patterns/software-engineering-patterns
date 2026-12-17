@@ -91,7 +91,7 @@ sequenceDiagram
     W-->>C: write acknowledged
 ```
 
-El líder hace su trabajo local y estaciona la solicitud. Cuando llega la confirmación del seguidor 1, el líder recalcula el índice que tiene una mayoría. Dos de tres nodos ya tienen el índice 7, así que el líder le pide a la lista de espera que complete todo lo que esté en 7 o por debajo, lo que le responde a este cliente y a cualquier otro estacionado en índices más bajos. La confirmación del seguidor 2, cuando llega, ya no tiene nada que completar.
+El líder hace su trabajo local y aparca la solicitud. Cuando llega la confirmación del seguidor 1, el líder recalcula el índice que tiene una mayoría. Dos de tres nodos ya tienen el índice 7, así que el líder le pide a la lista de espera que complete todo lo que esté en 7 o por debajo, lo que le responde a este cliente y a cualquier otro aparcado en índices más bajos. La confirmación del seguidor 2, cuando llega, ya no tiene nada que completar.
 
 ## Ejemplo
 
@@ -219,7 +219,7 @@ export class OrderLeader {
 }
 ```
 
-Con tres nodos, la lista ordenada tiene tres índices y el del medio es el índice más alto que tienen al menos dos nodos. Cuando avanza, cada escritura estacionada en él o por debajo se completa a la vez. Una escritura cuyos seguidores nunca responden falla con `RequestTimeoutError` después de dos segundos; el cliente puede reintentar con el mismo ID de pedido, que el manejador de pedidos debería deduplicar.
+Con tres nodos, la lista ordenada tiene tres índices y el del medio es el índice más alto que tienen al menos dos nodos. Cuando avanza, cada escritura aparcada en él o por debajo se completa a la vez. Una escritura cuyos seguidores nunca responden falla con `RequestTimeoutError` después de dos segundos; el cliente puede reintentar con el mismo ID de pedido, que el manejador de pedidos debería deduplicar.
 
 ## Cuándo usarlo
 
@@ -259,7 +259,7 @@ La tensión central está entre la capacidad de respuesta y la certeza. La lista
 
 ## Usos conocidos
 
-- Los brokers de Apache Kafka estacionan en el «purgatorio» las solicitudes de producción con `acks=all` y las solicitudes de obtención con un número mínimo de bytes, hasta que pueden satisfacerse o agotan su tiempo de espera.
+- Los brokers de Apache Kafka aparcan en el «purgatorio» las solicitudes de producción con `acks=all` y las solicitudes de obtención con un número mínimo de bytes, hasta que pueden satisfacerse o agotan su tiempo de espera.
 - Los sistemas basados en Raft como etcd retienen las propuestas de los clientes hasta que la entrada correspondiente se confirma, y luego responden.
 - El líder de Apache ZooKeeper le responde a una escritura de cliente solo después de que un quórum de seguidores confirma la propuesta.
 

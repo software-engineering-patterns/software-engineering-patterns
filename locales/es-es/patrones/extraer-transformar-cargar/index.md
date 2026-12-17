@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Extraer, transformar, cargar (ETL) mueve los datos de los sistemas operativos a un almacén analítico en tres pasos: leerlos de las fuentes, transformarlos en un motor dedicado fuera del destino (limpiar, conformar, unir, añadir) y cargar solo el resultado terminado y modelado. El destino nunca ve los datos crudos de la fuente. ETL ha sido la columna vertebral de los [almacenes de datos](https://en.wikipedia.org/wiki/Data_warehouse) desde la década de 1990 y sigue siendo la forma correcta cuando el destino es caro, estricto o no debe guardar datos crudos.
+Extraer, transformar, cargar (ETL) mueve los datos de los sistemas operativos a un almacén analítico en tres pasos: leerlos de las fuentes, transformarlos en un motor dedicado fuera del destino (limpiar, conformar, unir, agregar) y cargar solo el resultado terminado y modelado. El destino nunca ve los datos crudos de la fuente. ETL ha sido la columna vertebral de los [almacenes de datos](https://en.wikipedia.org/wiki/Data_warehouse) desde la década de 1990 y sigue siendo la forma correcta cuando el destino es caro, estricto o no debe guardar datos crudos.
 
 ## También conocido como
 

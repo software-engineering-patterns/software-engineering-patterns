@@ -273,7 +273,7 @@ En producción, cada nodo ejecutaría `gossipOnce` en un intervalo de un segundo
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Trabajo constante por nodo por ronda, sin importar el tamaño del clúster | La convergencia es probabilística y toma varias rondas |
+| Trabajo constante por nodo por ronda, sin importar el tamaño del clúster | La convergencia es probabilística y requiere varias rondas |
 | Sin un único punto de fallo; cualquier nodo puede perderse | Los nodos ven distintas versiones del clúster durante un rato |
 | Tolera de forma natural la pérdida de mensajes y los pares lentos | Depurar «quién sabía qué, y cuándo» es difícil |
 | La detección de fallos se apoya en muchos observadores | Los intercambios de estado completo desperdician ancho de banda a menos que uses resúmenes |

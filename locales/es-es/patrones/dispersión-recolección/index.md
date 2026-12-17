@@ -249,7 +249,7 @@ En una versión asíncrona basada en mensajes, los mismos pasos se vuelven infra
 | --- | --- |
 | La latencia se acerca al respondedor esperado más lento, no a la suma | El reparto multiplica la carga y el coste por el número de destinatarios |
 | Mejores respuestas al comparar varias fuentes | La latencia de cola del conjunto es al menos la del peor respondedor esperado |
-| Tolera respondedores lentos o fallidos con fechas límite y mínimos | Los resultados parciales son normales y cada quien llama debe gestionarlos |
+| Tolera respondedores lentos o fallidos con fechas límite y mínimos | Los resultados parciales son normales y cada llamador debe gestionarlos |
 | La variante de distribución da control; la variante de subasta da apertura | La variante de subasta no puede saber cuántas respuestas esperar |
 | El solicitante ve una solicitud y una respuesta | La correlación, la cancelación y el estado de agregación añaden complejidad |
 

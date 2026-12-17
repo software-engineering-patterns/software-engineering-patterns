@@ -220,7 +220,7 @@ La regla de alerta, definida en el sistema de monitorización, podría decir: ll
 - Como la única medida de la experiencia de las personas usuarias. Un puñado de caminos con script desde centros de datos no puede representar la variedad de dispositivos, redes y datos reales; combínala con la monitorización de usuarios reales y con un [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/) basado en el tráfico real.
 - Para recorridos con efectos secundarios irreversibles que no puedes aislar: movimientos de dinero real, correos a clientes reales, envíos físicos. Arregla primero el aislamiento.
 - Como reemplazo de las pruebas automatizadas en el pipeline. Las verificaciones sintéticas detectan lo que se rompe en producción; son un mal lugar para descubrir bugs de lógica.
-- Para comprobar la salud interna de una instancia para un balanceador de carga. Eso es el [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
+- Para comprobar la salud interna de una instancia para un balanceador de carga. Eso es la [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - Cuando el equipo no va a mantener los scripts. Una verificación que falla después de cada rediseño enseña a la gente a ignorarla.
 
 ## Ventajas y desventajas

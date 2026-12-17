@@ -73,7 +73,7 @@ Los participantes son:
 - **Mantenedor del índice**: código de aplicación, un trigger de la base de datos o un consumidor de [Captura de datos de cambios](../captura-de-datos-de-cambios/) que actualiza las tablas de índices cuando cambia la tabla principal.
 - **Código de consulta**: lee el índice y luego, de forma opcional, resuelve los registros desde la tabla principal.
 
-La tabla de índices es una herramienta más estrecha que la [Vista materializada](../vista-materializada/). Una vista materializada precalcula el *resultado* de una consulta, a menudo añadiendo o uniendo datos. Una tabla de índices solo mapea un valor de campo a los registros que lo tienen. Las tablas de índices también son una forma común de localizar datos en un esquema de [Fragmentación](../fragmentación/), donde una tabla de búsqueda mapea una clave a su fragmento.
+La tabla de índices es una herramienta más estrecha que la [Vista materializada](../vista-materializada/). Una vista materializada precalcula el *resultado* de una consulta, a menudo agregando o uniendo datos. Una tabla de índices solo mapea un valor de campo a los registros que lo tienen. Las tablas de índices también son una forma común de localizar datos en un esquema de [Fragmentación](../fragmentación/), donde una tabla de búsqueda mapea una clave a su fragmento.
 
 ## Estructura
 

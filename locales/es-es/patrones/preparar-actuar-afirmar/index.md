@@ -225,7 +225,7 @@ La tensión central está entre la legibilidad y la duplicación. Una sola prueb
 
 ## Notas de implementación
 
-- **Una acción, una línea, cuando se pueda.** Si la acción toma varias sentencias, pregúntate si la API es incómoda de llamar. A veces la prueba te está diciendo algo sobre el diseño.
+- **Una acción, una línea, cuando se pueda.** Si la acción requiere varias sentencias, pregúntate si la API es incómoda de llamar. A veces la prueba te está diciendo algo sobre el diseño.
 - **Nombra el resultado de la acción.** `const reservation = inventory.reserve(...)` se lee mejor que afirmar directamente sobre la expresión de la llamada, y mantiene separadas la acción y la aserción.
 - **Las aserciones de guarda pertenecen a preparar.** Una verificación de que la preparación es la que crees (por ejemplo, que existe un archivo de fixture) va al final del bloque de preparar, para que no se confunda con el resultado.
 - **Varias aserciones están bien cuando describen un solo resultado.** Verificar tanto el error lanzado como el estado sin cambios es un resultado. Verificar dos comportamientos sin relación son dos pruebas. Una [Aserción personalizada](../aserción-personalizada/) puede agrupar verificaciones relacionadas bajo un nombre con significado.

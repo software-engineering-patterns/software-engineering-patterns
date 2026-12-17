@@ -56,7 +56,7 @@ Hay un segundo problema, más sutil. Aunque nada sea lento, checkout no puede de
 - **El trabajo abandonado es caro.** Las solicitudes cuyos solicitantes ya se fueron siguen consumiendo conexiones, CPU, candados y espacios en las colas.
 - **Los reintentos necesitan un presupuesto.** Un reintento solo vale la pena si queda tiempo para que tenga éxito.
 - **Los relojes no coinciden.** Los relojes de las máquinas se desvían y pueden estar a segundos de distancia, así que enviar una marca de tiempo absoluta entre hosts es arriesgado.
-- **La red y el encolamiento toman tiempo.** El tiempo en tránsito o esperando en la cola de un servidor cuenta contra el presupuesto, aunque el código receptor nunca lo ve.
+- **La red y el encolamiento llevan tiempo.** El tiempo en tránsito o esperando en la cola de un servidor cuenta contra el presupuesto, aunque el código receptor nunca lo ve.
 - **Algún trabajo debería sobrevivir a la solicitud.** El registro de auditoría o una escritura que debe completarse por consistencia pueden ejecutarse a propósito más allá del plazo de quien llama.
 
 ## Solución

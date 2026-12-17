@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Backends para frontends (BFF) pone un componente delgado del lado del servidor detrás de cada experiencia de usuario distinta: uno para la app móvil, uno para la app web, tal vez uno para las integraciones con socios. Cada BFF llama a los servicios posteriores compartidos, añade y recorta sus datos y expone exactamente la API que necesita su cliente. El equipo que construye la interfaz de usuario normalmente también es dueño de su BFF, así que puede cambiar ambos lados de esa API juntos.
+Backends para frontends (BFF) pone un componente delgado del lado del servidor detrás de cada experiencia de usuario distinta: uno para la app móvil, uno para la app web, tal vez uno para las integraciones con socios. Cada BFF llama a los servicios posteriores compartidos, agrega y recorta sus datos y expone exactamente la API que necesita su cliente. El equipo que construye la interfaz de usuario normalmente también es dueño de su BFF, así que puede cambiar ambos lados de esa API juntos.
 
 ## También conocido como
 
@@ -228,7 +228,7 @@ La app móvil hace una solicitud y muestra las tarjetas. Si `degraded` contiene 
 | --- | --- |
 | Cada cliente recibe una API con la forma de sus pantallas y su red | Más servicios que construir, desplegar, supervisar y asegurar |
 | Menos viajes de ida y vuelta y cargas útiles más pequeñas para los clientes con restricciones | La agregación y el código cliente se duplican entre los BFF |
-| Los equipos de los clientes cambian la UI y el backend juntos, sin hacer fila | Otro salto de red entre el cliente y los servicios |
+| Los equipos de los clientes cambian la UI y el backend juntos, sin hacer cola | Otro salto de red entre el cliente y los servicios |
 | Los servicios de dominio se mantienen genéricos y libres de banderas por cliente | Riesgo de que la lógica de negocio se filtre a los BFF |
 | La gestión de fallos y la degradación se ajustan por cliente | Necesita una propiedad clara por parte de un equipo para mantenerse enfocado |
 

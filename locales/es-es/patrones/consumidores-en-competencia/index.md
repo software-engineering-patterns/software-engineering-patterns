@@ -46,7 +46,7 @@ Procesar los mensajes de un canal de forma concurrente con varios consumidores, 
 
 Una plataforma de contabilidad genera facturas en PDF a fin de mes. El último día hábil, los clientes disparan alrededor de 400 000 generaciones de facturas en unas cuantas horas. Cada generación carga las partidas de la cuenta, diseña el documento y sube el PDF al almacenamiento de objetos, y tarda entre uno y cinco segundos.
 
-Un proceso trabajador en una máquina procesa alrededor de 1500 facturas por hora. A ese ritmo, el fin de mes tomaría más de diez días. Hacer multihilo al trabajador único ayuda hasta que la máquina se queda sin CPU y memoria, y luego el problema vuelve, con el riesgo añadido de que si esa única máquina muere, la facturación se detiene por completo.
+Un proceso trabajador en una máquina procesa alrededor de 1500 facturas por hora. A ese ritmo, el fin de mes llevaría más de diez días. Hacer multihilo al trabajador único ayuda hasta que la máquina se queda sin CPU y memoria, y luego el problema vuelve, con el riesgo añadido de que si esa única máquina muere, la facturación se detiene por completo.
 
 El equipo necesita lanzar más máquinas al trabajo durante el pico y menos durante las semanas tranquilas, sin que los productores sepan ni les importe cuántos trabajadores existen, y sin que ninguna factura se genere dos veces o se salte.
 

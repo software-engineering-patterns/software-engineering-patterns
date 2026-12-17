@@ -41,7 +41,7 @@ Una empresa manufacturera le pone precio a sus productos acumulando una lista de
 
 La función recursiva obvia, `cost(part) = part.labor + sum(cost(child) * quantity)`, es correcta y clara. Funciona bien para las bicicletas. Luego la empresa importa listas de materiales del sistema de gestión del ciclo de vida de productos de un proveedor, donde los productos configurables se modelan como largas cadenas de envoltorios «variant» de un solo componente. Algunas cadenas tienen decenas de miles de niveles de profundidad. La acumulación falla con `RangeError: Maximum call stack size exceeded`. El algoritmo es lineal, los datos caben en memoria y el programa igualmente muere, porque el lenguaje mantiene un marco de pila por cada suma pendiente y la pila es pequeña.
 
-Un segundo problema vive en el mismo servicio. Antes de que se publique un precio, pasa por un paso de aprobación: una revisión de margen que puede aprobar, rechazar o escalar a una persona. La primera versión devolvía un objeto de estado y cada quien llamaba escribía una escalera de `if` sobre el estado, a veces olvidando el caso de escalamiento.
+Un segundo problema vive en el mismo servicio. Antes de que se publique un precio, pasa por un paso de aprobación: una revisión de margen que puede aprobar, rechazar o escalar a una persona. La primera versión devolvía un objeto de estado y cada llamador escribía una escalera de `if` sobre el estado, a veces olvidando el caso de escalamiento.
 
 Ambos problemas vienen de dejar implícito «lo que pasa después». La pila lo guarda en el primer caso; la escalera de `if` de quien llama lo reconstruye en el segundo.
 
@@ -141,7 +141,7 @@ try {
 }
 ```
 
-El flujo de aprobación con una continuación por resultado. El tipo obliga a cada quien llama a decir qué pasa en cada caso:
+El flujo de aprobación con una continuación por resultado. El tipo obliga a cada llamador a decir qué pasa en cada caso:
 
 ```typescript
 interface PriceProposal { sku: string; costCents: number; priceCents: number; proposedBy: string }
@@ -176,7 +176,7 @@ La acumulación todavía se lee como recursión, pero la pila de llamadas nunca 
 ## Cuándo usarlo
 
 - Recursión profunda o sin límite sobre árboles, grafos o cadenas largas en un lenguaje sin eliminación garantizada de llamadas de cola, combinada con un trampolín.
-- Una operación tiene varios resultados distintos y quieres que cada quien llama los gestione todos de forma explícita.
+- Una operación tiene varios resultados distintos y quieres que cada llamador los gestione todos de forma explícita.
 - Estás escribiendo un compilador, un intérprete o un generador de código; CPS es una representación intermedia estándar, y un intérprete en CPS puede implementar excepciones, generadores y salida temprana de forma sencilla.
 - Necesitas capturar «el resto del cómputo» como un valor, para búsqueda con retroceso, corrutinas o flujos de trabajo reanudables.
 - Te estás adaptando a una API basada en callbacks o la estás envolviendo y quieres entender su flujo de control con precisión.

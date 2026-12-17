@@ -64,7 +64,7 @@ Cada bug es pequeño. Juntos son el mal olor de la [Obsesión por los primitivos
 
 - **Algunos conceptos no tienen identidad.** Una persona huésped tiene identidad (la misma persona puede cambiar su correo). Un rango de fechas no: dos rangos que cubren las mismas noches son el mismo rango.
 - **Las referencias son baratas de compartir y peligrosas de mutar.** Compartir un objeto es eficiente hasta que alguien lo cambia en su lugar.
-- **La validación quiere un solo hogar.** Si cada quien llama valida, cada quien valida de forma distinta.
+- **La validación quiere un solo hogar.** Si cada llamador valida, cada uno valida de forma distinta.
 - **Los lenguajes usan por defecto la igualdad por referencia.** En JavaScript, `===`, las claves de `Map` y la pertenencia a un `Set` comparan referencias para los objetos.
 - **Los tipos pequeños tienen un coste.** Cada tipo nuevo necesita construcción, serialización, mapeo de persistencia y un nombre en el que la gente esté de acuerdo.
 - **La persistencia prefiere columnas planas.** Las bases de datos guardan un rango de fechas como dos columnas, no como un objeto.

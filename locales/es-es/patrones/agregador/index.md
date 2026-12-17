@@ -277,7 +277,7 @@ La tensión central está entre la completitud y la oportunidad. Esperar cada pa
 
 ## Notas de implementación
 
-- **Protégete de las actualizaciones concurrentes.** Si dos consumidores procesan partes del mismo grupo a la vez, ambos pueden cargar, añadir y guardar, y una escritura gana. Particiona el canal de entrada por ID de correlación para que un consumidor sea dueño de cada grupo, o usa concurrencia optimista sobre el registro del grupo.
+- **Protégete de las actualizaciones concurrentes.** Si dos consumidores procesan partes del mismo grupo a la vez, ambos pueden cargar, agregar y guardar, y una escritura gana. Particiona el canal de entrada por ID de correlación para que un consumidor sea dueño de cada grupo, o usa concurrencia optimista sobre el registro del grupo.
 - **Persiste el estado, y acótalo.** Usa un almacén que sobreviva a los reinicios. Expira los marcadores de IDs cerrados después de un periodo razonable, o crecerán sin límite.
 - **Libera exactamente una vez.** Emitir el resultado y cerrar el grupo son dos pasos. Si te caes entre ellos, el grupo se liberará otra vez; haz idempotente la salida, por ejemplo, usando el ID de correlación como el ID de mensaje de la salida.
 - **Cuidado con el grupo vacío.** Si un divisor produce cero partes, el agregador nunca ve nada y nunca se dispara. Gestiónalo en el divisor.

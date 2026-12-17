@@ -37,7 +37,7 @@ Pasarela de agregación (aggregation gateway), agregación de APIs (API aggregat
 
 ## Intención
 
-Reducir el número de llamadas que debe hacer un cliente, y esconder la descomposición de grano fino del backend, añadiendo varias solicitudes al backend en una sola en una pasarela que está cerca de los servicios.
+Reducir el número de llamadas que debe hacer un cliente, y esconder la descomposición de grano fino del backend, agregando varias solicitudes al backend en una sola en una pasarela que está cerca de los servicios.
 
 ## Problema
 
@@ -200,7 +200,7 @@ Fíjate en la clasificación explícita de cada parte como obligatoria u opciona
 
 - El cliente y los servicios ya están en el mismo centro de datos, así que los viajes de ida y vuelta son baratos y la agregación añade un salto sin ahorrar nada.
 - El cliente de verdad necesita solo un servicio por interacción. Enrútalo con el [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/).
-- La operación combinada debe ser atómica entre servicios. Añadir lecturas está bien; añadir escrituras que deben tener éxito o fallar juntas pide una [Saga](../saga/), no una pasarela que espera lo mejor.
+- La operación combinada debe ser atómica entre servicios. Agregar lecturas está bien; agregar escrituras que deben tener éxito o fallar juntas pide una [Saga](../saga/), no una pasarela que espera lo mejor.
 - La agregación necesita joins, ordenamientos o filtros pesados sobre conjuntos de datos grandes. Precalcúlala con una [Vista materializada](../vista-materializada/) en lugar de unir en el momento de la solicitud.
 - Cuando un solo equipo de pasarela compartida sería dueño de cada agregación para cada cliente. Eso recrea un cuello de botella central; empuja la agregación a BFF por cliente o a los servicios dueños.
 

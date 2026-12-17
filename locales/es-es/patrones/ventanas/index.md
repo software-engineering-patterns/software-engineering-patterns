@@ -3,7 +3,7 @@ title: Ventanas
 slug: ventanas
 category: data
 kind: pattern
-summary: Corta un flujo ilimitado de eventos en grupos finitos basados en el tiempo para que puedas añadir, unir y emitir resultados de forma continua.
+summary: Corta un flujo ilimitado de eventos en grupos finitos basados en el tiempo para que puedas agregar, unir y emitir resultados de forma continua.
 aliases:
   - Ventanas de flujos
   - Agregación por ventanas
@@ -305,7 +305,7 @@ Tres detalles importan. Las marcas de tiempo vienen de la terminal de pago, así
 
 ## Cuándo usarlo
 
-- Añades o unes sobre un flujo ilimitado y la pregunta de negocio tiene un alcance de tiempo natural: por minuto, por hora, en los últimos diez minutos, por visita.
+- Agregas o unes sobre un flujo ilimitado y la pregunta de negocio tiene un alcance de tiempo natural: por minuto, por hora, en los últimos diez minutos, por visita.
 - Los eventos pueden llegar tarde o fuera de orden, y quieres resultados basados en cuándo ocurrieron las cosas.
 - Necesitas métricas casi en tiempo real para cuadros de mando, alertas, reglas de fraude o telemetría del Internet de las cosas (IoT).
 - Quieres que el reprocesamiento de los datos históricos produzca los mismos resultados que el pipeline en vivo, como en una [Arquitectura kappa](../arquitectura-kappa/).

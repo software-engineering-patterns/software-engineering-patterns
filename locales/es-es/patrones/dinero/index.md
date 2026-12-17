@@ -45,7 +45,7 @@ Estos bugs llegan a producción en menos de un año:
 - **Deriva de coma flotante.** En JavaScript, `0.1 + 0.2` es `0.30000000000000004`. La mayoría de las fracciones decimales no pueden guardarse exactamente en [aritmética de coma flotante](https://en.wikipedia.org/wiki/Floating-point_arithmetic) binaria, así que los totales calculados sobre muchas líneas a veces difieren por un céntimo del proveedor de pagos, y la conciliación marca el pedido.
 - **Monedas mezcladas.** Un carrito que contiene una tarjeta de regalo comprada en euros y artículos con precio en dólares suma los dos números. Al cliente se le cobran 70 «dólares» por 50 dólares y 20 euros.
 - **Unidades menores equivocadas.** El código supone que toda moneda tiene céntimos. El yen japonés no tiene unidad menor, así que ¥1500 se envía al proveedor de pagos como 150 000, y el dinar kuwaití tiene tres decimales, así que sus precios se redondean demasiado pronto.
-- **Centavos perdidos.** Una promoción de 100,00 $ se reparte en partes iguales entre tres líneas del pedido: cada una recibe 33,33 $, y 0,01 $ desaparece de la contabilidad.
+- **Céntimos perdidos.** Una promoción de 100,00 $ se reparte en partes iguales entre tres líneas del pedido: cada una recibe 33,33 $, y 0,01 $ desaparece de la contabilidad.
 - **Redondeo inconsistente.** El impuesto se redondea hacia arriba desde la mitad en el carrito, a la mitad par en la factura y se trunca en el servicio de reembolsos, así que el mismo pedido tiene tres totales.
 
 Cada corrección es local y los bugs siguen volviendo, porque el tipo número no tiene idea de que es dinero. Esta es la [Obsesión por los primitivos](../obsesión-por-los-primitivos/) en su forma más cara.

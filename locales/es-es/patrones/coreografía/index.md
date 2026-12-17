@@ -45,7 +45,7 @@ Coordinar el trabajo entre servicios desplegados de forma independiente sin un c
 
 Imagina una tienda en línea dividida en un servicio de Pedidos, un servicio de Inventario, un servicio de Pagos y un servicio de Envíos. Hacer un pedido toca los cuatro: reservar existencias, cobrar a la tarjeta, reservar un mensajero y confirmar el pedido. Si algo falla, hay que deshacer los pasos anteriores: liberar las existencias, reembolsar el cargo.
 
-La primera versión normalmente es una cadena de llamadas síncronas. El servicio de Pedidos llama a Inventario, luego a Pagos, luego a Envíos, y espera a cada uno. Eso funciona hasta que Pagos está lento durante diez minutos y el levantamiento de pedidos se detiene por completo, porque cada solicitud está estacionada esperándolo. También significa que el servicio de Pedidos conoce la API de cada otro servicio, así que un cambio al contrato de envíos necesita una publicación coordinada de Pedidos. Y cuando marketing pide un servicio de puntos de lealtad que otorgue puntos después del pago, alguien tiene que editar otra vez el servicio de Pedidos, aunque los pedidos no tienen nada que ver con los puntos de lealtad.
+La primera versión normalmente es una cadena de llamadas síncronas. El servicio de Pedidos llama a Inventario, luego a Pagos, luego a Envíos, y espera a cada uno. Eso funciona hasta que Pagos está lento durante diez minutos y el levantamiento de pedidos se detiene por completo, porque cada solicitud está aparcada esperándolo. También significa que el servicio de Pedidos conoce la API de cada otro servicio, así que un cambio al contrato de envíos necesita una publicación coordinada de Pedidos. Y cuando marketing pide un servicio de puntos de lealtad que otorgue puntos después del pago, alguien tiene que editar otra vez el servicio de Pedidos, aunque los pedidos no tienen nada que ver con los puntos de lealtad.
 
 El equipo quiere servicios que puedan desplegarse, escalarse y bajarse de forma independiente, y un proceso que tolere que un participante no esté disponible temporalmente. También quiere añadir nuevas reacciones a eventos de negocio existentes sin tocar los servicios que los producen.
 
@@ -254,7 +254,7 @@ console.log(orders.statuses.get("ord-4711")); // "confirmed"
 
 Añadir un servicio de lealtad después es un nuevo suscriptor a `PaymentCaptured`. Ningún servicio existente cambia, y no se necesita ningún despliegue de Pedidos, Inventario ni Pagos. Ese es el beneficio principal de la coreografía.
 
-El ejemplo también muestra el coste principal. Para saber qué pasa después de que se levanta un pedido, tienes que leer tres clases y unir mentalmente sus suscripciones. Con cuatro servicios eso está bien. Con doce, necesitas herramientas.
+El ejemplo también muestra el coste principal. Para saber qué pasa después de que se registra un pedido, tienes que leer tres clases y unir mentalmente sus suscripciones. Con cuatro servicios eso está bien. Con doce, necesitas herramientas.
 
 ## Cuándo usarlo
 

@@ -53,7 +53,7 @@ Cada uno de esos es un fallo de diseño, no un bug de código. La revisión de c
 - **La experiencia en seguridad es escasa.** La mayoría de los equipos no puede poner a un especialista en seguridad en cada discusión de diseño, así que el método tiene que funcionarles a ingenieros comunes.
 - **Los atacantes piensan en sistemas.** Encadenan debilidades pequeñas a través de componentes y fronteras de confianza, algo que revisar un archivo a la vez no revela.
 - **La lluvia de ideas es irregular.** Las sesiones sin estructura de «piensa como hacker» encuentran las amenazas que la gente ya conoce y se pierden categorías enteras.
-- **El tiempo es limitado.** Un método que toma semanas por función se va a saltar. Tiene que poder reducirse a una hora para un cambio pequeño.
+- **El tiempo es limitado.** Un método que lleva semanas por función se va a saltar. Tiene que poder reducirse a una hora para un cambio pequeño.
 - **No toda amenaza merece una corrección.** Necesitas una forma de priorizar las amenazas y registrar con honestidad los riesgos aceptados, para que el modelo impulse decisiones en lugar de producir una lista interminable.
 
 ## Solución
@@ -256,7 +256,7 @@ El código no encuentra las amenazas por ti; eso lo hacen las personas en la ses
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Encuentra los fallos de diseño pronto, cuando corregirlas es barato | Toma tiempo de ingeniería que a algunos equipos les parece improductivo |
+| Encuentra los fallos de diseño pronto, cuando corregirlas es barato | Consume tiempo de ingeniería que a algunos equipos les parece improductivo |
 | Les da a quienes no son especialistas un método repetible (STRIDE, cuatro preguntas) | La calidad depende mucho de la persona facilitadora y de quienes participan |
 | Produce decisiones explícitas y revisables, incluidos los riesgos aceptados | Los modelos se desactualizan conforme cambia el sistema |
 | Construye un entendimiento compartido de la seguridad en el equipo | Puede degenerar en papeleo de casillas sin seguimiento |

@@ -224,7 +224,7 @@ Dos detalles importan. La verificación de versión demuestra que el balanceador
 ## Cuándo no usarlo
 
 - Como reemplazo de una suite de regresión real. Una prueba de humo que pasa te dice que el sistema está vivo, no que es correcto.
-- Como tu monitorización de producción. Una prueba de humo se ejecuta una vez por despliegue; las verificaciones continuas desde fuera le corresponden al [Monitorización sintética](../monitorización-sintética/).
+- Como tu monitorización de producción. Una prueba de humo se ejecuta una vez por despliegue; las verificaciones continuas desde fuera le corresponden a la [Monitorización sintética](../monitorización-sintética/).
 - Como sonda de vida o de disponibilidad. Los orquestadores las llaman cada pocos segundos; deben ser baratas y no deben depender de los servicios de los que dependes, como sí debería hacerlo una prueba de humo. Ver [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - Cuando la única forma de ejercitar un camino crítico es una escritura con efectos secundarios en el mundo real (envíos, pagos, correos) y no tienes un tenant de prueba ni un modo de simulacro. Construye primero esa capacidad en lugar de ejecutar pruebas de humo inseguras.
 - Cuando la suite ya pasa de unos cuantos minutos. En ese punto es una suite de regresión disfrazada: divídela.

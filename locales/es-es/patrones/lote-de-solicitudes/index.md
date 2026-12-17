@@ -62,7 +62,7 @@ Pon un agrupador entre quienes llaman y la conexión. Quienes llaman envían sol
 1. El lote llega a un límite de tamaño (un recuento, un tamaño en bytes, o ambos).
 2. La solicitud más antigua del lote ha esperado el **tiempo de espera del lote** (linger), un pequeño retraso configurado, como 5 milisegundos.
 
-El servidor desempaqueta el lote, procesa cada solicitud (idealmente aplicándolas con un solo anexado al registro y un solo vaciado) y responde con una lista de resultados en el mismo orden o indexados por ID de solicitud. Luego, el agrupador completa la promesa de cada quien llama con su propio resultado o error.
+El servidor desempaqueta el lote, procesa cada solicitud (idealmente aplicándolas con un solo anexado al registro y un solo vaciado) y responde con una lista de resultados en el mismo orden o indexados por ID de solicitud. Luego, el agrupador completa la promesa de cada llamador con su propio resultado o error.
 
 Los participantes son:
 
@@ -251,7 +251,7 @@ La tensión central es la latencia contra el rendimiento. Un tiempo de espera de
 - **Reintentos.** Si todo el lote falla en el transporte, reintentarlo puede aplicar algunas solicitudes dos veces. Haz [idempotentes](https://en.wikipedia.org/wiki/Idempotence) los manejadores del servidor, por ejemplo, con una [Clave de idempotencia](../clave-de-idempotencia/) por solicitud.
 - **Confirmación en grupo en el servidor.** La contraparte del lado del servidor agrupa las escrituras al registro de muchas conexiones en un solo vaciado. Una [Cola de actualización singular](../cola-de-actualización-singular/) lo hace fácil: drena todo lo encolado, escríbelo, vacía una vez y luego completa todas las solicitudes en espera.
 - **Relación con el algoritmo de Nagle.** El [algoritmo de Nagle](https://en.wikipedia.org/wiki/Nagle%27s_algorithm) de TCP agrupa las escrituras pequeñas a nivel de bytes. El agrupamiento a nivel de aplicación suele ser mejor porque conoce los límites de las solicitudes, y muchos sistemas desactivan Nagle para que sus propias decisiones de agrupamiento no se retrasen aún más.
-- **Pruebas.** Inyecta `sendBatch` y un temporizador falso. Comprueba que los lotes se vacíen en el límite de tamaño, que una solicitud solitaria se vacíe después del tiempo de espera del lote, y que un transporte fallido rechace a cada quien llama del lote.
+- **Pruebas.** Inyecta `sendBatch` y un temporizador falso. Comprueba que los lotes se vacíen en el límite de tamaño, que una solicitud solitaria se vacíe después del tiempo de espera del lote, y que un transporte fallido rechace a cada llamador del lote.
 
 ## Usos conocidos
 

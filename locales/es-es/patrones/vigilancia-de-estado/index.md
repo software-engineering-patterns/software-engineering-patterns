@@ -52,7 +52,7 @@ Quieres que el almacén les diga a los clientes qué cambió, en cuanto cambie, 
 ## Contexto y fuerzas
 
 - **Las lecturas superan por mucho a los cambios.** La membresía y la configuración cambian rara vez, pero se leen constantemente.
-- **La desactualización tiene un coste.** Enrutar hacia un nodo muerto, o actuar con base en una configuración antigua, causa errores.
+- **La desactualización tiene un coste.** Enrutar hacia un nodo muerto, o actuar en función de una configuración antigua, causa errores.
 - **Las conexiones fallan.** Los clientes y los servidores se reinician, los balanceadores de carga cortan las conexiones inactivas y las redes se particionan. Los eventos enviados mientras un cliente está desconectado no deben desaparecer en silencio.
 - **La memoria del servidor es finita.** El servidor no puede conservar para siempre cada evento pasado para cada cliente lento.
 - **Los clientes necesitan un punto de partida consistente.** Un flujo de cambios no tiene sentido sin una instantánea a la cual aplicarlo.
@@ -275,7 +275,7 @@ La aplicación lee `inventory.snapshot()` en cada solicitud; nunca espera a la r
 - El estado cambia constantemente (contadores por solicitud, métricas). Los flujos de vigilancia llevarían casi cada escritura a cada observador; usa un pipeline de datos hecho a propósito.
 - Los datos son grandes o pertenecen a una base de datos de negocio en lugar de a un almacén de coordinación. Transmitir los cambios de negocio a otros servicios es [Captura de datos de cambios](../captura-de-datos-de-cambios/) o [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/).
 - Unos segundos de desactualización están bien y los clientes son pocos. Una lectura periódica simple es más fácil de operar y de razonar.
-- No puedes darte el lujo de conexiones de larga duración desde cada cliente (algunos entornos serverless, flotas de clientes muy grandes sin una capa de proxy).
+- No puedes permitirte el lujo de conexiones de larga duración desde cada cliente (algunos entornos serverless, flotas de clientes muy grandes sin una capa de proxy).
 - Los clientes necesitan un procesamiento de negocio exactamente una vez de cada cambio. Una vigilancia te dice cuál es el estado ahora; no es una cola de trabajo durable.
 
 ## Ventajas y desventajas

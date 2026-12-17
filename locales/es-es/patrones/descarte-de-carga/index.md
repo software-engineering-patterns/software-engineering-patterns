@@ -280,7 +280,7 @@ La tensión central está entre atender tantas solicitudes como sea posible y at
 ## Usos conocidos
 
 - Los servicios de producción de Google usan etiquetas de criticidad en las solicitudes y descarte de carga por tarea, descritos en el capítulo «Handling Overload» del libro de SRE.
-- Los servicios de Amazon descartan carga con base en la concurrencia en vuelo y el tiempo en la cola, como describe David Yanacek en la Amazon Builders' Library.
+- Los servicios de Amazon descartan carga en función de la concurrencia en vuelo y el tiempo en la cola, como describe David Yanacek en la Amazon Builders' Library.
 - La pasarela Zuul de Netflix implementa descarte de carga priorizado, y su biblioteca concurrency-limits proporciona limitadores adaptativos para servicios Java.
 - El proxy Envoy ofrece un filtro de control de admisión que rechaza solicitudes de forma probabilística según las tasas de éxito recientes.
 - El kernel de Linux y muchos enrutadores usan gestión activa de colas como CoDel para descartar paquetes antes de que se llenen los búferes.

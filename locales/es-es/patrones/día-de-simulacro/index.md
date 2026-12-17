@@ -236,7 +236,7 @@ El ejecutor se niega a empezar si el sistema ya no está sano, comprueba las con
 - Antes de depender de un mecanismo de recuperación que nunca has ejercitado, como la conmutación de zonas, la restauración de copias de seguridad o la evacuación de una región.
 - Después de cambios arquitectónicos grandes, migraciones o dependencias nuevas.
 - Para formar en un entorno de bajo riesgo a las personas ingenieras de guardia nuevas y a quienes comandan incidentes.
-- Para validar que las alertas, los paneles y el [Monitorización sintética](../monitorización-sintética/) detectan los fallos que te importan.
+- Para validar que las alertas, los paneles y la [Monitorización sintética](../monitorización-sintética/) detectan los fallos que te importan.
 - De forma periódica para los caminos críticos, para que los caminos de recuperación no se pudran en silencio.
 - Cuando estás empezando con las pruebas de resiliencia y todavía no estás listo para experimentos automatizados continuos.
 

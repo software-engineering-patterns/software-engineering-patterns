@@ -256,7 +256,7 @@ Cuatro raíces para ocho workers dejarían inactivos a la mitad de los workers c
 | Equilibrio de carga automático para trabajo irregular y dinámico | Las deques concurrentes son sutiles; las versiones correctas sin candados necesitan un orden de memoria cuidadoso |
 | Los dueños rara vez se sincronizan; la contención aparece solo cuando alguien está inactivo | El orden de ejecución no es determinista, lo que complica la depuración |
 | La ejecución local LIFO mantiene calientes las cachés y acotada la memoria | Las tareas robadas pierden localidad y pueden tocar memoria remota |
-| Demostrablemente eficiente para cómputos de bifurcación-unión | Los workers inactivos que giran en intentos de robo desperdician CPU a menos que se estacionen |
+| Demostrablemente eficiente para cómputos de bifurcación-unión | Los workers inactivos que giran en intentos de robo desperdician CPU a menos que se aparquen |
 | No hay cuello de botella central a medida que crece el número de núcleos | No hay prioridad global ni justicia entre las tareas |
 
 La tensión central está entre la localidad y el equilibrio. Ejecutar tus propias tareas en profundidad es lo más eficiente que puede hacer un worker, y el robo rompe esa localidad a propósito para corregir el desequilibrio. El robo de trabajo resuelve la tensión haciendo que el robo sea raro y grande: los ladrones toman la tarea más antigua y más grande, así que cada robo compra un tramo largo de trabajo local. Cuando el robo se vuelve frecuente, normalmente significa que las tareas son demasiado pequeñas o que la carga de trabajo es demasiado plana para beneficiarse de él.

@@ -68,7 +68,7 @@ Descompón la aplicación por capacidad de negocio o por subdominio del diseño 
 Los participantes son:
 
 - **Servicios**: cada uno es un proceso desplegable con su propia API y su almacén de datos privado.
-- **Pasarela de API** o [Backends para frontends](../backends-para-frontends/): un solo punto de entrada para los clientes que enruta y añade (ver [Pasarela de API](../pasarela-de-api/)).
+- **Pasarela de API** o [Backends para frontends](../backends-para-frontends/): un solo punto de entrada para los clientes que enruta y agrega (ver [Pasarela de API](../pasarela-de-api/)).
 - **Canales de comunicación**: HTTP o gRPC síncronos para las consultas, y eventos asíncronos para propagar los cambios (ver [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/)).
 - **Plataforma**: descubrimiento de servicios, configuración, pipelines de despliegue, observabilidad y a menudo una [Malla de servicios](../malla-de-servicios/).
 

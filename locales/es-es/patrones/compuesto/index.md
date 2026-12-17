@@ -203,7 +203,7 @@ const starter = new Bundle("KIT-START", "Home Barista Starter", 10)
   .add(filters); // the same leaf can appear in several branches
 ```
 
-Ahora cada cliente trata un kit exactamente igual que un producto. El carrito no sabe cuál es cuál, y la verificación de inventario añade la demanda a lo largo de todo el árbol antes de compararla con lo que hay disponible:
+Ahora cada cliente trata un kit exactamente igual que un producto. El carrito no sabe cuál es cuál, y la verificación de inventario agrega la demanda a lo largo de todo el árbol antes de compararla con lo que hay disponible:
 
 ```typescript
 interface CartLine { item: CatalogItem; quantity: number }
@@ -273,7 +273,7 @@ La tensión central está entre la uniformidad y la especificidad. Cuanto más o
 ## Notas de implementación
 
 - **Protégete contra los ciclos al insertar.** Un paquete que se contiene a sí mismo a través de un hijo anidado convierte cada llamada recursiva en un desbordamiento de pila. Verifícalo en `add`, como hace el ejemplo, o valida al cargar desde los datos.
-- **Ten cuidado con los hijos compartidos.** Si la misma hoja aparece en dos ramas, añade antes de comparar. El ingenuo «mínimo sobre los hijos de la disponibilidad de cada hijo» sobrestima el inventario cuando las partes se comparten, y por eso el ejemplo aplana primero los requisitos.
+- **Ten cuidado con los hijos compartidos.** Si la misma hoja aparece en dos ramas, agrega antes de comparar. El ingenuo «mínimo sobre los hijos de la disponibilidad de cada hijo» sobrestima el inventario cuando las partes se comparten, y por eso el ejemplo aplana primero los requisitos.
 - **Decide si los hijos conocen a su padre.** Una referencia al padre facilita la navegación hacia arriba (migas de pan, estilos en cascada), pero debe mantenerse consistente cuando los nodos se mueven. Muchos árboles, incluido el DOM, la mantienen.
 - **Usa la caché con cuidado.** Los compuestos pueden guardar en caché agregados costosos como el precio, pero cada cambio debajo de ellos debe invalidar la caché hacia arriba en la cadena. Los árboles inmutables evitan el problema: reconstruye en lugar de mutar.
 - **Considera una unión discriminada en TypeScript.** Para árboles con muchos datos, `type Item = { kind: "product"; ... } | { kind: "bundle"; children: Item[] }` más funciones recursivas es una versión funcional de la misma idea. El compilador impone el tratamiento exhaustivo, y añadir una operación no toca los tipos de nodo.
@@ -291,7 +291,7 @@ La tensión central está entre la uniformidad y la especificidad. Cuanto más o
 
 ## Patrones relacionados
 
-- [Decorador](../decorador/): también es un envoltorio recursivo con la misma interfaz, pero un decorador tiene exactamente un hijo y añade comportamiento; un compuesto tiene muchos hijos y los añade.
+- [Decorador](../decorador/): también es un envoltorio recursivo con la misma interfaz, pero un decorador tiene exactamente un hijo y añade comportamiento; un compuesto tiene muchos hijos y los agrega.
 - [Iterador](../iterador/): recorre un compuesto sin exponer su estructura.
 - [Visitante](../visitante/): añade operaciones nuevas sobre una estructura compuesta sin cambiar las clases de los nodos.
 - [Intérprete](../intérprete/): representa el árbol sintáctico abstracto de una gramática como un compuesto y lo evalúa recursivamente.

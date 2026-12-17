@@ -48,7 +48,7 @@ Necesitas dos cosas: exclusión mutua, para que la revisión y la actualización
 ## Contexto y fuerzas
 
 - **Muchos de quienes llaman, una pieza de estado compartido.** La corrección requiere que las transiciones de estado no se intercalen.
-- **Quienes llaman no deberían tener que saber de candados.** Si cada quien llama debe bloquear correctamente, alguno no lo hará.
+- **Quienes llaman no deberían tener que saber de candados.** Si cada llamador debe bloquear correctamente, alguno no lo hará.
 - **Algunos de quienes llaman deben esperar un cambio de estado** que otro causará, y deberían dormir en lugar de sondear.
 - **Esperar no debe retener el candado,** o nadie más puede hacer el cambio que se está esperando.
 - **El trabajo dentro de cada método es corto,** y quienes llaman están contentos de ejecutarlo en su propio hilo en lugar de delegarlo.
@@ -244,7 +244,7 @@ Dos detalles importan. Primero, los bucles `while` alrededor de `wait()`: cuando
 - Varios hilos o llamadas asíncronas comparten una pieza pequeña de estado mutable, y cada operación es corta.
 - Las operaciones a veces deben esperar un cambio de estado causado por otro: un búfer acotado, un pool de recursos, una compuerta de tasa, un latch.
 - Quieres que la sincronización sea trabajo del objeto, para que quienes llaman no puedan olvidarla.
-- Quienes llaman pueden darse el lujo de ejecutar la operación en su propio hilo y esperar el candado; no necesitan un futuro.
+- Quienes llaman pueden permitirse el lujo de ejecutar la operación en su propio hilo y esperar el candado; no necesitan un futuro.
 
 ## Cuándo no usarlo
 

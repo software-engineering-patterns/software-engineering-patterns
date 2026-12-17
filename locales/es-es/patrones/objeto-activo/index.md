@@ -334,7 +334,7 @@ El sirviente espera una escritura de 20 ms a la mitad de `reserve`, que es justo
 | El planificador puede aplicar políticas de orden | Un solo planificador es un techo de rendimiento y un punto único de contención |
 | Es fácil probar el sirviente por sí solo, de forma síncrona | Depurar es más difícil: las trazas de pila se detienen en la cola |
 
-La tensión central está entre la simplicidad dentro del objeto y el coste en sus bordes. Mover toda la sincronización a una sola cola hace al sirviente trivialmente correcto, pero cada quien llama ahora lidia con la asincronía, y la cola se vuelve el cuello de botella. Usa un objeto activo cuando la corrección de una lógica complicada y con estado valga más que la latencia de cada llamada, y acota la lista de activación para que una avalancha de llamadas se rechace en lugar de encolarse sin límite.
+La tensión central está entre la simplicidad dentro del objeto y el coste en sus bordes. Mover toda la sincronización a una sola cola hace al sirviente trivialmente correcto, pero cada llamador ahora lidia con la asincronía, y la cola se vuelve el cuello de botella. Usa un objeto activo cuando la corrección de una lógica complicada y con estado valga más que la latencia de cada llamada, y acota la lista de activación para que una avalancha de llamadas se rechace en lugar de encolarse sin límite.
 
 ## Notas de implementación
 

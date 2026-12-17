@@ -243,7 +243,7 @@ Fíjate en que la ejecución de prueba es una llamada de función síncrona ordi
 | Los intérpretes de prueba pueden ser puros y síncronos | Es fácil abstraer de más el código que solo se ejecuta de una forma |
 | Añadir un intérprete nuevo no requiere cambiar los programas | Añadir una operación nueva toca a cada intérprete (el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) en la otra dirección) |
 
-La tensión central está entre la abstracción y la sencillez. Abstraer el tipo de efecto te compra intérpretes que serían imposibles con una `Promise` fija, pero cada quien lee paga esa abstracción en cada firma. En Scala y Haskell, donde la comunidad y las herramientas lo esperan, el precio es bajo. En TypeScript la codificación funciona, como muestra el ejemplo, pero la mayoría de los equipos obtienen casi todo el beneficio de una interfaz inyectada que devuelve promesas más un núcleo puro. Elige tagless final cuando de verdad vayas a ejecutar la lógica bajo más de un tipo de efecto.
+La tensión central está entre la abstracción y la sencillez. Abstraer el tipo de efecto te compra intérpretes que serían imposibles con una `Promise` fija, pero cada lector paga esa abstracción en cada firma. En Scala y Haskell, donde la comunidad y las herramientas lo esperan, el precio es bajo. En TypeScript la codificación funciona, como muestra el ejemplo, pero la mayoría de los equipos obtienen casi todo el beneficio de una interfaz inyectada que devuelve promesas más un núcleo puro. Elige tagless final cuando de verdad vayas a ejecutar la lógica bajo más de un tipo de efecto.
 
 ## Notas de implementación
 

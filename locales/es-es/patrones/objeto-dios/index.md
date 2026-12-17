@@ -72,7 +72,7 @@ Nadie se propone escribir un objeto dios. Crece, una decisión razonable a la ve
 
 ## Ejemplo
 
-Aquí hay una clase de procesamiento de pedidos de una tienda en línea. Empezó como «lo que coloca los pedidos» y ahora hace precios, impuestos, inventario, pagos, envíos, correo y informes.
+Aquí hay una clase de procesamiento de pedidos de una tienda en línea. Empezó como «lo que registra los pedidos» y ahora hace precios, impuestos, inventario, pagos, envíos, correo y informes.
 
 ```typescript
 interface LineItem { sku: string; quantity: number; unitPriceCents: number }

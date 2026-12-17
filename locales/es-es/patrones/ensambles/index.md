@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un ensamble entrena varios modelos en la misma tarea y añade sus salidas, promediándolas, votando o con un combinador aprendido. Como los distintos modelos cometen errores distintos, el agregado por lo general es mejor que su mejor integrante. Las tres familias clásicas son bagging (muchos modelos con datos remuestreados, para reducir la varianza), boosting (modelos entrenados en secuencia para corregir los errores de los demás, para reducir el sesgo) y stacking (un modelo de segundo nivel aprende a combinar los de primer nivel).
+Un ensamble entrena varios modelos en la misma tarea y agrega sus salidas, promediándolas, votando o con un combinador aprendido. Como los distintos modelos cometen errores distintos, el agregado por lo general es mejor que su mejor integrante. Las tres familias clásicas son bagging (muchos modelos con datos remuestreados, para reducir la varianza), boosting (modelos entrenados en secuencia para corregir los errores de los demás, para reducir el sesgo) y stacking (un modelo de segundo nivel aprende a combinar los de primer nivel).
 
 ## También conocido como
 

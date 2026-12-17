@@ -272,7 +272,7 @@ const result = await placeOrder.run({
 console.log(`Saga ${result.sagaId} finished as ${result.status}`);
 ```
 
-Tres detalles cargan con la mayor parte del peso. El pedido se crea primero como «pendiente», así que los clientes y otros servicios ven un estado intermedio honesto en lugar de un pedido confirmado que podría desaparecer. Cada participante recibe el ID de la saga como clave de idempotencia, lo que hace inofensivas las llamadas repetidas. Y la saga nunca compensa después del pivote: un fallo de la reserva ahí se reintenta, y si se agotan los reintentos, la saga se estaciona como «atascada» para una persona en lugar de reembolsarle a un cliente cuyo pago sí pasó.
+Tres detalles cargan con la mayor parte del peso. El pedido se crea primero como «pendiente», así que los clientes y otros servicios ven un estado intermedio honesto en lugar de un pedido confirmado que podría desaparecer. Cada participante recibe el ID de la saga como clave de idempotencia, lo que hace inofensivas las llamadas repetidas. Y la saga nunca compensa después del pivote: un fallo de la reserva ahí se reintenta, y si se agotan los reintentos, la saga se aparca como «atascada» para una persona en lugar de reembolsarle a un cliente cuyo pago sí pasó.
 
 En producción no ejecutarías esto solo en memoria. Se llamaría a los participantes mediante mensajes escritos con una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/), y un proceso de recuperación recargaría los registros que quedaron en «running» o «compensating» después de una caída y los continuaría desde `completedSteps`.
 
@@ -302,7 +302,7 @@ En producción no ejecutarías esto solo en memoria. Se llamaría a los particip
 | El progreso es explícito y observable en el registro de la saga | Más piezas móviles: un coordinador o una cadena de eventos, un registro, procesos de recuperación |
 | La gestión de fallos se vuelve una parte diseñada del dominio | Depurar una saga coreografiada significa correlacionar eventos entre servicios |
 
-La tensión central está entre la autonomía y el aislamiento. Las sagas le compran a cada servicio la libertad de confirmar de forma local y seguir adelante, y la pagan con la «I» de ACID. Entre el primer paso y el último, el mundo puede ver un pedido reservado pero no pagado, y una saga concurrente puede actuar con base en ese estado. Trata esto como un problema de diseño, no como un error. Usa contramedidas como los candados semánticos (una bandera de «pendiente» que otras operaciones respetan), las actualizaciones conmutativas, volver a leer los valores antes del pivote y ordenar los pasos para que el trabajo más arriesgado ocurra antes de que se confirme cualquier cosa visible.
+La tensión central está entre la autonomía y el aislamiento. Las sagas le compran a cada servicio la libertad de confirmar de forma local y seguir adelante, y la pagan con la «I» de ACID. Entre el primer paso y el último, el mundo puede ver un pedido reservado pero no pagado, y una saga concurrente puede actuar en función de ese estado. Trata esto como un problema de diseño, no como un error. Usa contramedidas como los candados semánticos (una bandera de «pendiente» que otras operaciones respetan), las actualizaciones conmutativas, volver a leer los valores antes del pivote y ordenar los pasos para que el trabajo más arriesgado ocurra antes de que se confirme cualquier cosa visible.
 
 ## Notas de implementación
 

@@ -59,7 +59,7 @@ await notify(emailChannel, "order-shipped", giftRecipient, { orderId, trackingUr
 await notify(smsChannel, "delivery-window", customer, { window });
 ```
 
-Los primeros dos argumentos los decide el evento de negocio, no el punto de llamada, y aun así cada quien llama los repite. Cuando marketing le cambió el nombre a la plantilla a `"order-dispatched"`, alguien tuvo que encontrar y cambiar catorce literales de cadena, y se le pasaron dos. Peor aún, el módulo de envíos ahora depende de `emailChannel`, del catálogo de plantillas y de los detalles internos de las notificaciones, cuando todo lo que quiere decir es «avísale a este cliente que su pedido se envió». Y cuando el proceso del almacén quiere aceptar como parámetro «una función que le avisa a un cliente que su pedido se envió» (para que las pruebas puedan pasar una falsa), no existe tal función que pasar, solo una general de cuatro argumentos.
+Los primeros dos argumentos los decide el evento de negocio, no el punto de llamada, y aun así cada llamador los repite. Cuando marketing le cambió el nombre a la plantilla a `"order-dispatched"`, alguien tuvo que encontrar y cambiar catorce literales de cadena, y se le pasaron dos. Peor aún, el módulo de envíos ahora depende de `emailChannel`, del catálogo de plantillas y de los detalles internos de las notificaciones, cuando todo lo que quiere decir es «avísale a este cliente que su pedido se envió». Y cuando el proceso del almacén quiere aceptar como parámetro «una función que le avisa a un cliente que su pedido se envió» (para que las pruebas puedan pasar una falsa), no existe tal función que pasar, solo una general de cuatro argumentos.
 
 ## Contexto y fuerzas
 
@@ -241,7 +241,7 @@ El cambio de nombre de la plantilla que antes tocaba catorce puntos de llamada a
 | Funciona sobre funciones ordinarias; no se necesita currificar ni reescribir | Los auxiliares solo fijan los argumentos iniciales; otras posiciones necesitan flechas escritas a mano |
 | Encaja en los pipelines y los callbacks que esperan menos parámetros | Las funciones sobrecargadas o genéricas pierden precisión al aplicarse parcialmente |
 
-La tensión central está entre la brevedad en el punto de llamada y la visibilidad de lo que se está llamando. La aplicación parcial esconde argumentos que cada quien llama repetía, lo que elimina ruido y una clase de errores de copiar y pegar, y esconde argumentos que quien lee podría querer ver al depurar. Haz la especialización en un solo lugar, cerca de la raíz de composición o al inicio del módulo, dale a cada función especializada un nombre que diga lo que hace y mantén la función general fácil de encontrar desde ahí.
+La tensión central está entre la brevedad en el punto de llamada y la visibilidad de lo que se está llamando. La aplicación parcial esconde argumentos que cada llamador repetía, lo que elimina ruido y una clase de errores de copiar y pegar, y esconde argumentos que quien lee podría querer ver al depurar. Haz la especialización en un solo lugar, cerca de la raíz de composición o al inicio del módulo, dale a cada función especializada un nombre que diga lo que hace y mantén la función general fácil de encontrar desde ahí.
 
 ## Notas de implementación
 

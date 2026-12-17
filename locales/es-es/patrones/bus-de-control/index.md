@@ -237,7 +237,7 @@ Cuando el adaptador se pausa, deja de extraer de su cola de entrada, así que lo
 ## Cuándo no usarlo
 
 - Todos tus componentes ya se ejecutan en una plataforma con una API de gestión, como Kubernetes o un servicio de integración gestionado. Usa el plano de control de esa plataforma en lugar de construir uno paralelo.
-- Solo necesitas revisiones de salud y métricas. El [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) basado en extracción y las [Métricas de aplicación](../métricas-de-aplicación/) estándar son más simples y las herramientas las soportan mejor.
+- Solo necesitas revisiones de salud y métricas. La [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) basado en extracción y las [Métricas de aplicación](../métricas-de-aplicación/) estándar son más simples y las herramientas las soportan mejor.
 - Los cambios de configuración son raros y pueden esperar a un despliegue. Un servicio de [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) o un nuevo despliegue son más fáciles de auditar.
 - No puedes asegurar adecuadamente los canales de control. Un bus de control sin autenticación es un botón remoto de «apaga todo» para cualquiera con acceso al broker.
 

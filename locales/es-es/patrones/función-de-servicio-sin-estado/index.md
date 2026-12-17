@@ -277,7 +277,7 @@ La tensión central está entre la simplicidad y el estado que de verdad necesit
 
 ## Notas de implementación
 
-- **Carga antes de escuchar.** Informa de que está listo solo después de que el modelo se cargó y ejecutó una inferencia de calentamiento, y conecta eso al [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) para que el balanceador de carga nunca enrute a una réplica fría.
+- **Carga antes de escuchar.** Informa de que está listo solo después de que el modelo se cargó y ejecutó una inferencia de calentamiento, y conecta eso a la [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) para que el balanceador de carga nunca enrute a una réplica fría.
 - **Pon el preprocesamiento dentro del artefacto exportado cuando se pueda.** Si no, comparte un solo módulo de preprocesamiento entre el entrenamiento y el servicio, como en el ejemplo, y prueba que ambos produzcan vectores idénticos para la misma entrada.
 - **Acepta lotes y activa el procesamiento por lotes del lado del servidor.** Muchos runtimes pueden agrupar solicitudes concurrentes en un solo lote de tensores para mejorar el rendimiento en los aceleradores, a un pequeño coste de latencia.
 - **Versiona todo.** Devuelve la versión del modelo en cada respuesta, mantén desplegables las versiones antiguas y enruta por versión durante los despliegues graduales; ver [Versionado de modelos](../versionado-de-modelos/).

@@ -58,7 +58,7 @@ El [manejo de excepciones](https://en.wikipedia.org/wiki/Exception_handling) es 
 
 ## Contexto y fuerzas
 
-- **Algunos fallos son resultados del negocio.** Una tarjeta rechazada no es un fallo del programa; cada quien llama debe decidir qué mostrar o hacer.
+- **Algunos fallos son resultados del negocio.** Una tarjeta rechazada no es un fallo del programa; cada llamador debe decidir qué mostrar o hacer.
 - **Las firmas deberían decir la verdad.** Si una función puede fallar de cuatro formas, quienes leen y el compilador deberían verlas.
 - **Se añadirán nuevos tipos de fallo.** Quieres que el compilador señale cada lugar que debe gestionar un caso nuevo.
 - **Los errores de programación deben seguir siendo ruidosos.** Los fallos inesperados no deberían convertirse en silencio en «errores de negocio» y tragarse.
@@ -240,7 +240,7 @@ La tensión central es lo explícito contra el ruido. Los resultados hacen visib
 
 ## Notas de implementación
 
-- **Mantén las uniones de errores por operación, no globales.** Un `PlaceOrderError` que enumera solo los fallos de colocar un pedido es más útil que un `AppError` con sesenta casos. Mapea entre capas con `mapErr`.
+- **Mantén las uniones de errores por operación, no globales.** Un `PlaceOrderError` que enumera solo los fallos de realizar un pedido es más útil que un `AppError` con sesenta casos. Mapea entre capas con `mapErr`.
 - **Convierte en las fronteras.** Envuelve las bibliotecas que lanzan excepciones con un adaptador como `fromPromise`, pero mapea solo las excepciones que entiendes; vuelve a lanzar el resto.
 - **Devuelve `Promise<Result<T, E>>`, no una promesa que se rechaza con `E`.** Una promesa rechazada vuelve a ser una excepción, y su tipo es `any`.
 - **Usa una biblioteca para un uso intensivo.** neverthrow, Effect y fp-ts proporcionan `ResultAsync`, sintaxis basada en generadores o `Either`, que reducen bastante el código repetitivo.

@@ -67,7 +67,7 @@ Los participantes son:
 - **Barrera de entrega**: automatización en el [Pipeline de despliegue](../pipeline-de-despliegue/) que lee el presupuesto restante y hace cumplir la política.
 - **Ruta de escalado**: quién decide cuando los equipos no se ponen de acuerdo sobre cómo aplicar la política.
 
-El presupuesto no es un objetivo que gastar. Un equipo que termina cada ventana con la mayor parte de su presupuesto sin usar puede darse el lujo de entregar más rápido, ejecutar experimentos más arriesgados o reconsiderar si su SLO es demasiado holgado.
+El presupuesto no es un objetivo que gastar. Un equipo que termina cada ventana con la mayor parte de su presupuesto sin usar puede permitirse el lujo de entregar más rápido, ejecutar experimentos más arriesgados o reconsiderar si su SLO es demasiado holgado.
 
 ## Estructura
 
@@ -202,7 +202,7 @@ La regla de los tickets usa una tasa de consumo de 1 durante tres días: a ese r
 
 - Antes de tener un SLI creíble. Un presupuesto calculado a partir de una métrica que no refleja a las personas usuarias hace cumplir el comportamiento equivocado con mucha seguridad.
 - Cuando la dirección no va a respetar la política. Si el primer presupuesto agotado se ignora por un lanzamiento, la política es puro teatro; arregla primero el acuerdo.
-- Para los servicios con tan poco tráfico que una sola petición fallida acaba con el presupuesto. Usa ventanas más largas, añade servicios o apóyate en el [Monitorización sintética](../monitorización-sintética/) antes de imponer una barrera.
+- Para los servicios con tan poco tráfico que una sola petición fallida acaba con el presupuesto. Usa ventanas más largas, añade servicios o apóyate en la [Monitorización sintética](../monitorización-sintética/) antes de imponer una barrera.
 - Para los sistemas críticos para la seguridad donde un «presupuesto» de fallos no es aceptable, como los dispositivos médicos o el control de vuelo. Esos necesitan otros métodos de aseguramiento.
 - Como arma entre equipos. Si el presupuesto se usa para asignar culpas en lugar de para tomar decisiones, rompe la cultura del [Postmortem sin culpa](../postmortem-sin-culpa/) de la que depende.
 

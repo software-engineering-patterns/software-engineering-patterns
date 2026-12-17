@@ -7,7 +7,7 @@ summary: Colapsa una estructura de datos recursiva en un solo resultado aportand
 aliases:
   - Reducir
   - Acumular
-  - Añadir
+  - Agregar
   - Catamorfismo
   - Fold
   - Reduce

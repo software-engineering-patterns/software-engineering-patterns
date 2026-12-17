@@ -274,7 +274,7 @@ La tensión central está entre la riqueza y la resiliencia. Cada funcionalidad 
 
 - **Sáltate el trabajo, no lo descartes.** El beneficio de capacidad viene de no hacer la llamada. Una funcionalidad que se ejecuta y luego oculta su resultado no ahorra nada.
 - **Añade histéresis.** Degrada rápido y recupérate despacio, un nivel a la vez, con un periodo tranquilo entre pasos.
-- **Expón el nivel.** Publícalo como métrica, inclúyelo en los detalles del [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) y alerta cuando cambie. No marques la instancia como no sana solo porque está degradada; ese es el punto de degradar.
+- **Expón el nivel.** Publícalo como métrica, inclúyelo en los detalles de la [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) y alerta cuando cambie. No marques la instancia como no sana solo porque está degradada; ese es el punto de degradar.
 - **Decide el alcance.** Los niveles pueden ser por instancia, por región o globales. Los niveles globales necesitan un almacén de configuración compartido, y aun así deberían recurrir a un valor predeterminado local seguro cuando ese almacén es inalcanzable, que es la [Estabilidad estática](../estabilidad-estática/) aplicada al propio controlador.
 - **Prefiere los sustitutos en caché y estáticos.** Las formas degradadas deberían depender de menos infraestructura, no de más.
 - **Ensaya.** Fuerza cada nivel en staging y en producción durante ventanas de poco tráfico, y confirma que la página sea coherente y que los ahorros sean reales.

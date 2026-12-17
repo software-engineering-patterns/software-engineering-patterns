@@ -52,7 +52,7 @@ Con un diseño de una sola línea de tiempo, pierdes algo vayas por donde vayas.
 
 - **El mundo y la base de datos no coinciden en el tiempo.** Los cambios a menudo se registran tarde (un contrato con fecha retroactiva), temprano (un cambio de precio programado para el mes siguiente) o mal y luego se corrigen.
 - **Las decisiones deben poder reproducirse.** Las facturas, los recibos de nómina, los informes de riesgo y las declaraciones regulatorias deben poder explicarse usando solo los datos disponibles en su momento.
-- **Las correcciones no deben destruir evidencia.** Arreglar un error no debería borrar el hecho de que el error existió y se actuó con base en él.
+- **Las correcciones no deben destruir evidencia.** Arreglar un error no debería borrar el hecho de que el error existió y se actuó en función de él.
 - **Las consultas se complican.** Dos periodos por fila significan que cada lectura debe elegir un punto (o un rango) en ambos ejes.
 - **Las escrituras se complican.** Una sola corrección puede partir filas existentes en varios pedazos.
 - **La mayoría de la gente piensa en una sola línea de tiempo.** Las personas desarrolladoras y usuarias necesitan un vocabulario claro o el modelo se convierte en una fuente de errores.

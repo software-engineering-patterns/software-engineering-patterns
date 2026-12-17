@@ -41,7 +41,7 @@ Restaurar un sistema a un estado consistente después de que falla una operació
 
 ## Problema
 
-Una tienda en línea levanta un pedido en tres pasos, cada uno a cargo de un servicio distinto con su propia base de datos: reservar existencias en inventario, cobrar a la tarjeta mediante pagos y reservar un mensajero mediante envíos. Cada paso se confirma de forma local en cuanto tiene éxito.
+Una tienda en línea registra un pedido en tres pasos, cada uno a cargo de un servicio distinto con su propia base de datos: reservar existencias en inventario, cobrar a la tarjeta mediante pagos y reservar un mensajero mediante envíos. Cada paso se confirma de forma local en cuanto tiene éxito.
 
 Una tarde, el pago tiene éxito y las existencias quedan reservadas, pero el servicio de envíos rechaza la reserva porque la dirección de entrega está fuera del área de todos los mensajeros. El pedido no puede servirse. Sin embargo, a la tarjeta del cliente ya se le cobraron 84,00 $, y tres unidades de existencias están retenidas para un pedido que nunca se enviará.
 
@@ -56,7 +56,7 @@ Lo que la tienda necesita es una forma de decir, para cada paso que sí ocurrió
 - **Deshacer no siempre es exacto.** Algunas acciones no pueden revertirse literalmente. Un correo enviado no puede «desenviarse»; un reembolso es una transacción nueva, no el borrado de la anterior; una reserva cancelada puede tener un cargo.
 - **La compensación también puede fallar.** La llamada de reembolso puede agotar su tiempo de espera. El proceso que ejecuta la compensación puede caerse.
 - **El orden importa.** Los pasos a menudo dependen de los anteriores, así que las reversiones normalmente se ejecutan en orden inverso.
-- **Las operaciones toman tiempo.** Un proceso de negocio de larga duración puede abarcar minutos o días, mucho más de lo que debería retenerse cualquier candado.
+- **Las operaciones llevan tiempo.** Un proceso de negocio de larga duración puede abarcar minutos o días, mucho más de lo que debería retenerse cualquier candado.
 
 ## Solución
 
@@ -104,7 +104,7 @@ sequenceDiagram
     C->>L: step 1 compensated, order failed
 ```
 
-El coordinador escribe en el registro después de cada paso de avance y después de cada compensación, así que una caída en cualquier punto deja suficiente información para reanudar. Ante un fallo, compensa los pasos completados en orden inverso. Si una compensación falla, la reintenta; si sigue fallando, la operación se estaciona para que una persona la atienda en lugar de abandonarse.
+El coordinador escribe en el registro después de cada paso de avance y después de cada compensación, así que una caída en cualquier punto deja suficiente información para reanudar. Ante un fallo, compensa los pasos completados en orden inverso. Si una compensación falla, la reintenta; si sigue fallando, la operación se aparca para que una persona la atienda en lugar de abandonarse.
 
 ## Ejemplo
 

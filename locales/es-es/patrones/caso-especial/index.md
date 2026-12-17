@@ -250,13 +250,13 @@ function supportLabel(customer: Customer): string {
 - Muchos de quienes llaman verifican el mismo caso particular (faltante, desconocido, invitado, por defecto, expirado) y luego hacen lo mismo.
 - El caso tiene comportamiento de dominio significativo, como una etiqueta, una regla de precios o una decisión de elegibilidad, no solo «saltar».
 - Existen varios casos especiales distintos, cada uno con sus propias reglas, y las verificaciones para ellos se están extendiendo.
-- Quieres añadir casos especiales nuevos después sin tocar a cada quien llama.
+- Quieres añadir casos especiales nuevos después sin tocar a cada llamador.
 - Una consulta siempre debe devolver algo utilizable, como en las búsquedas para mostrar o para informes donde «no encontrado» es un resultado normal.
 
 ## Cuándo no usarlo
 
 - La ausencia es un error que quien llama debe gestionar, como un pago para un cliente que debería existir. Devolver un sustituto inofensivo ocultaría un bug; lanza una excepción o devuelve un [Tipo resultado](../tipo-resultado/).
-- Quienes llaman realmente difieren en cómo tratan el caso. Entonces un [Tipo opción](../tipo-opción/) (o un tipo anulable con verificaciones estrictas de nulos) es más honesto: obliga a cada quien llama a decidir.
+- Quienes llaman realmente difieren en cómo tratan el caso. Entonces un [Tipo opción](../tipo-opción/) (o un tipo anulable con verificaciones estrictas de nulos) es más honesto: obliga a cada llamador a decidir.
 - Solo uno o dos lugares verifican el caso. Un condicional es más simple que una jerarquía de clases.
 - El «valor por defecto sensato» no es sensato para cada método. Si la mitad de los métodos del caso especial lanzan «no soportado», la abstracción está mal.
 - Cuando el caso especial tendría que hacerse pasar por una entidad en las escrituras, como guardarla o actualizarla. Los casos especiales son mejores para las lecturas y las decisiones, no para la persistencia.
@@ -297,7 +297,7 @@ La tensión central está entre la comodidad para quienes llaman y la visibilida
 - [Objeto nulo](../objeto-nulo/): el caso especial más simple, un sustituto neutral de «no hacer nada» para la ausencia; el caso especial lo generaliza a casos significativos y posiblemente múltiples.
 - [Introducir caso especial](../introducir-caso-especial/): la refactorización que reemplaza las verificaciones repetidas por un objeto de caso especial.
 - [Introducir objeto nulo](../introducir-objeto-nulo/): la refactorización para la variante del objeto nulo.
-- [Tipo opción](../tipo-opción/): la elección opuesta, que hace explícita la ausencia para que cada quien llama deba gestionarla.
+- [Tipo opción](../tipo-opción/): la elección opuesta, que hace explícita la ausencia para que cada llamador deba gestionarla.
 - [Tipo resultado](../tipo-resultado/): úsalo cuando el «caso especial» es en realidad un fallo al que quien llama debe reaccionar.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): la técnica general que el caso especial aplica a una condición recurrente.
 - [Polimorfismo](../polimorfismo/): el principio GRASP de asignar el comportamiento que varía a los tipos que varían.

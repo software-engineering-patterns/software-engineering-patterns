@@ -40,7 +40,7 @@ Evitar que una dependencia que falla o está lenta agote los recursos de quien l
 
 Imagina un servicio de checkout que llama a un proveedor de pagos por HTTP. Una tarde, el proveedor empieza a tardar 30 segundos en responder y luego agota el tiempo de espera. Cada solicitud de checkout ahora retiene una conexión, un hilo o un espacio del bucle de eventos y un pedazo de memoria durante 30 segundos antes de fallar. Las solicitudes se apilan detrás. El pool de conexiones se vacía, el servicio de checkout deja de responder las revisiones de salud, el balanceador de carga lo marca como no sano, y las páginas de producto que llaman a checkout para obtener un resumen del carrito también empiezan a colgarse.
 
-Nada en el código de checkout estaba roto. Una dependencia remota se volvió lenta, y como cada quien llama seguía esperando con cortesía y reintentando, la lentitud se propagó hacia afuera. Esto es una [falla en cascada](https://en.wikipedia.org/wiki/Cascading_failure): un fallo en un componente sobrecarga a sus vecinos, que luego fallan y sobrecargan a los suyos.
+Nada en el código de checkout estaba roto. Una dependencia remota se volvió lenta, y como cada llamador seguía esperando con cortesía y reintentando, la lentitud se propagó hacia afuera. Esto es una [falla en cascada](https://en.wikipedia.org/wiki/Cascading_failure): un fallo en un componente sobrecarga a sus vecinos, que luego fallan y sobrecargan a los suyos.
 
 Dos observaciones hacen posible la solución. Primero, cuando una dependencia falló las últimas 50 llamadas seguidas, la llamada 51 casi seguramente también fallará, así que hacerla es puro desperdicio. Segundo, es más probable que la dependencia se recupere si quienes la llaman dejan de martillarla.
 

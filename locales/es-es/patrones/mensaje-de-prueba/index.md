@@ -67,7 +67,7 @@ Hohpe y Woolf describen cuatro partes que cooperan:
 
 El componente bajo prueba no sabe que lo están probando, y ese es el punto: la prueba demuestra el comportamiento de producción, no un modo de prueba.
 
-Esto difiere del [Monitorización sintética](../monitorización-sintética/), que simula a una persona usuaria desde fuera del sistema, normalmente mediante extremos HTTP públicos, para revisar que un recorrido de usuario funcione de punta a punta. Un mensaje de prueba apunta a un componente de mensajería desde dentro de la integración, y revisa un cálculo específico. También difiere del [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/), donde un componente informa sobre sí mismo, y de una [Prueba de humo](../prueba-de-humo/), que se ejecuta una vez después de un despliegue en lugar de forma continua.
+Esto difiere de la [Monitorización sintética](../monitorización-sintética/), que simula a una persona usuaria desde fuera del sistema, normalmente mediante extremos HTTP públicos, para revisar que un recorrido de usuario funcione de punta a punta. Un mensaje de prueba apunta a un componente de mensajería desde dentro de la integración, y revisa un cálculo específico. También difiere de la [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/), donde un componente informa sobre sí mismo, y de una [Prueba de humo](../prueba-de-humo/), que se ejecuta una vez después de un despliegue en lugar de forma continua.
 
 ## Estructura
 

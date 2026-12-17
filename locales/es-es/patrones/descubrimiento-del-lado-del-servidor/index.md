@@ -41,7 +41,7 @@ Mantener el descubrimiento y el balanceo de carga fuera del código de los clien
 
 Una aseguradora opera servicios en Java, Python, Go y Node.js, más unos cuantos productos de proveedores que no puede modificar. El servicio de Cotizaciones necesita llamar a Suscripción; un proceso por lotes en Python necesita llamar a Pólizas; un producto empaquetado de reclamaciones necesita llamar a Documentos.
 
-Las instancias de cada uno de estos servicios van y vienen. Con el [Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/), cada una de estas partes que llaman necesitaría una biblioteca de descubrimiento que hable el protocolo del registro, guarde en caché las listas de instancias, balancee la carga y expulse a las instancias que fallan, en cuatro lenguajes, consistentes entre sí, e imposible para el producto del proveedor. El equipo de plataforma quiere que cada quien llama pueda decir `http://underwriting/` y que la solicitud caiga en una instancia sana, con la lógica mantenida en exactamente un lugar.
+Las instancias de cada uno de estos servicios van y vienen. Con el [Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/), cada una de estas partes que llaman necesitaría una biblioteca de descubrimiento que hable el protocolo del registro, guarde en caché las listas de instancias, balancee la carga y expulse a las instancias que fallan, en cuatro lenguajes, consistentes entre sí, e imposible para el producto del proveedor. El equipo de plataforma quiere que cada llamador pueda decir `http://underwriting/` y que la solicitud caiga en una instancia sana, con la lógica mantenida en exactamente un lugar.
 
 ## Contexto y fuerzas
 

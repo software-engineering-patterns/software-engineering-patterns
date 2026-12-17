@@ -72,7 +72,7 @@ Los participantes son:
 
 - **Objeto con guarda**: guarda el estado compartido y los métodos que esperan sobre él.
 - **Guarda**: un predicado sobre el estado («el estado del pago es final», «la cola no está vacía»).
-- **Condición**: el conjunto de espera donde quienes llaman suspendidos se estacionan hasta que se les notifica.
+- **Condición**: el conjunto de espera donde quienes llaman suspendidos se aparcan hasta que se les notifica.
 - **Métodos que cambian el estado**: actualizan el estado y notifican a quienes esperan.
 
 El detalle más importante de todos es la palabra *mientras* del paso 2. Usar *si* en su lugar (revisar una vez, esperar una vez, luego actuar) es el error clásico de la suspensión con guarda, porque quien despierta puede encontrar la guarda falsa de nuevo.
@@ -224,11 +224,11 @@ Un webhook que llega antes de que la solicitud de checkout empiece a esperar no 
 | --- | --- |
 | No se gasta CPU mientras se espera, a diferencia del sondeo | Cada espera necesita un camino de tiempo de espera y de cancelación, o puede colgarse para siempre |
 | Quien llama se reanuda de inmediato cuando el estado cambia | Las notificaciones perdidas u olvidadas causan cuelgues silenciosos |
-| Encapsula la espera dentro del objeto, así que quienes llaman ven una llamada bloqueante simple | `notifyAll` despierta a cada quien espera, y la mayoría revisa de nuevo y vuelve a dormir |
+| Encapsula la espera dentro del objeto, así que quienes llaman ven una llamada bloqueante simple | `notifyAll` despierta a cada hilo que espera, y la mayoría revisa de nuevo y vuelve a dormir |
 | Es correcto con varios que esperan de forma concurrente cuando la guarda se revisa de nuevo | Es fácil escribirlo mal con `if` en lugar de `while` |
 | Bloque de construcción para colas, cerrojos de cuenta y semáforos | Quienes esperan retienen memoria y, en código con hilos, hilos |
 
-La tensión central está entre esperar de forma eficiente y esperar de forma segura. La suspensión es eficiente solo si las notificaciones son fiables, y es segura solo si cada quien espera revisa de nuevo su guarda, respeta una fecha límite y actúa de forma atómica con la revisión final. La notificación amplia que usa el ejemplo (despertar a todos, que cada uno revise de nuevo) es un desperdicio cuando muchos que esperan vigilan estado no relacionado, pero es difícil equivocarse con ella. Las notificaciones dirigidas (una condición por clave, o `notify` en lugar de `notifyAll`) son más baratas e introducen el riesgo de despertar al que espera equivocado o a ninguno. Empieza amplio, mide y estrecha solo cuando aparezca el coste de despertar.
+La tensión central está entre esperar de forma eficiente y esperar de forma segura. La suspensión es eficiente solo si las notificaciones son fiables, y es segura solo si cada hilo que espera revisa de nuevo su guarda, respeta una fecha límite y actúa de forma atómica con la revisión final. La notificación amplia que usa el ejemplo (despertar a todos, que cada uno revise de nuevo) es un desperdicio cuando muchos que esperan vigilan estado no relacionado, pero es difícil equivocarse con ella. Las notificaciones dirigidas (una condición por clave, o `notify` en lugar de `notifyAll`) son más baratas e introducen el riesgo de despertar al que espera equivocado o a ninguno. Empieza amplio, mide y estrecha solo cuando aparezca el coste de despertar.
 
 ## Notas de implementación
 

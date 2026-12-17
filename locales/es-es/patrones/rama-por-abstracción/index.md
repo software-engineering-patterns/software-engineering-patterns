@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La rama por abstracción te permite cambiar una pieza grande de un sistema mientras todos siguen haciendo commits a la línea principal y el software sigue siendo publicable. Introduces una capa de abstracción frente al componente que quieres reemplazar, apuntas a cada quien llama hacia la abstracción, escribes la nueva implementación detrás de ella, cambias a quienes llaman (a menudo con un interruptor) y finalmente borras la antigua implementación. La «rama» vive en el código, no en el control de versiones.
+La rama por abstracción te permite cambiar una pieza grande de un sistema mientras todos siguen haciendo commits a la línea principal y el software sigue siendo publicable. Introduces una capa de abstracción frente al componente que quieres reemplazar, apuntas a cada llamador hacia la abstracción, escribes la nueva implementación detrás de ella, cambias a quienes llaman (a menudo con un interruptor) y finalmente borras la antigua implementación. La «rama» vive en el código, no en el control de versiones.
 
 ## También conocido como
 
@@ -256,7 +256,7 @@ El despliegue avanza inquilino por inquilino. Cuando cada inquilino haya funcion
 | --- | --- |
 | Cada paso se fusiona a la línea principal y es publicable | Añade una interfaz, un interruptor y una segunda implementación mientras dura |
 | Sin rama de larga vida, así que sin dolor de fusión | Ambas implementaciones deben mantenerse y probarse durante la migración |
-| Devolver es voltear un interruptor, no una reversión | La abstracción puede filtrar supuestos heredados si se extrae sin cuidado |
+| Devolver es accionar un interruptor, no una reversión | La abstracción puede filtrar supuestos heredados si se extrae sin cuidado |
 | El trabajo puede pausarse y reanudarse sin pérdida | El código muerto y los interruptores antiguos se acumulan si nadie termina la limpieza |
 | Da un lugar natural para comparar implementaciones con una [Ejecución en paralelo](../ejecución-en-paralelo/) | Los datos de los que es dueño el componente pueden necesitar su propia estrategia de migración |
 

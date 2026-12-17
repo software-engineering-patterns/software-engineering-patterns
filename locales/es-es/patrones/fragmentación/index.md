@@ -217,7 +217,7 @@ Dos decisiones de este diseño rinden frutos después. El número de cubetas es 
 ## Cuándo no usarlo
 
 - Una sola base de datos bien afinada con réplicas de lectura, mejores índices o archivado de datos antiguos todavía cubriría tus necesidades. La fragmentación es difícil de deshacer; pospónla hasta que los números te obliguen.
-- La mayoría de las consultas importantes unen o añaden sobre todas las claves. Pasarás la vida escribiendo consultas distribuidas y peleando con la consistencia entre fragmentos.
+- La mayoría de las consultas importantes unen o agregan sobre todas las claves. Pasarás la vida escribiendo consultas distribuidas y peleando con la consistencia entre fragmentos.
 - No hay una buena clave de fragmentación: ningún atributo aparece en la mayoría de las consultas y reparte la carga de forma pareja.
 - Necesitas transacciones de varias entidades sobre claves arbitrarias con consistencia fuerte. Las transacciones distribuidas entre fragmentos son lentas y complejas.
 - Tienes disponible una base de datos distribuida gestionada que particiona de forma automática. Deja que ella gestione la colocación y el rebalanceo.

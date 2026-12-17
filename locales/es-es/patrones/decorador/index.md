@@ -291,7 +291,7 @@ La tensión central está entre la componibilidad y la visibilidad. Los decorado
 
 - [Proxy](../proxy/): la misma estructura, distinta intención; un proxy controla el acceso a su sujeto y normalmente lo administra, mientras que los decoradores añaden responsabilidades y es el cliente quien los apila.
 - [Adaptador](../adaptador/): cambia la interfaz de un objeto; un decorador conserva la interfaz y cambia el comportamiento.
-- [Compuesto](../compuesto/): un decorador es como un compuesto con exactamente un hijo, usado para añadir comportamiento en lugar de añadir resultados.
+- [Compuesto](../compuesto/): un decorador es como un compuesto con exactamente un hijo, usado para añadir comportamiento en lugar de agregar resultados.
 - [Estrategia](../estrategia/): cambia un objeto desde dentro intercambiando una parte; un decorador lo cambia desde fuera envolviéndolo.
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): también es una cadena de objetos que se pasan una llamada, pero cada eslabón puede atender la solicitud y detenerse; los decoradores siempre delegan.
 - [Interceptor](../interceptor/): ganchos a nivel de framework que aplican comportamiento transversal a muchos objetos, a menudo construidos con decoradores o proxies.

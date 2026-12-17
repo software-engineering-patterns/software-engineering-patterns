@@ -57,7 +57,7 @@ Las dependencias en dos direcciones son especialmente caras. Una dependencia en 
 
 ## Ejemplo
 
-Una tienda en línea tiene un módulo `orders` y un módulo `customers`. El código del checkout coloca un pedido, aplica un descuento de nivel gold y actualiza los puntos de fidelización. Fíjate con cuánta libertad se mete en las dos clases.
+Una tienda en línea tiene un módulo `orders` y un módulo `customers`. El código del checkout realiza un pedido, aplica un descuento de nivel gold y actualiza los puntos de fidelización. Fíjate con cuánta libertad se mete en las dos clases.
 
 ```typescript
 // customers/customer.ts

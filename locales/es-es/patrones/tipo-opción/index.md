@@ -3,7 +3,7 @@ title: Tipo opción
 slug: tipo-opción
 category: functional
 kind: pattern
-summary: Representa un valor que puede estar ausente con un tipo explícito, ya sea Some(value) o None, para que el compilador obligue a cada quien llama a gestionar el caso faltante en lugar de dejar que se cuele null.
+summary: Representa un valor que puede estar ausente con un tipo explícito, ya sea Some(value) o None, para que el compilador obligue a cada llamador a gestionar el caso faltante en lugar de dejar que se cuele null.
 aliases:
   - Tipo opcional
   - Maybe
@@ -57,7 +57,7 @@ Un segundo problema, más sutil, aparece en la caché del mismo servicio. Los pe
 ## Contexto y fuerzas
 
 - **La ausencia es normal.** Las búsquedas fallan, los campos opcionales se omiten, las búsquedas no encuentran nada. Esto no son errores.
-- **La ausencia es fácil de olvidar.** Si el tipo no la muestra, cada quien llama debe recordarla, y algunos no lo harán.
+- **La ausencia es fácil de olvidar.** Si el tipo no la muestra, cada llamador debe recordarla, y algunos no lo harán.
 - **El respaldo correcto depende de quien llama.** Quien llama puede usar un valor por defecto, pedirle algo a la persona usuaria u omitir el elemento.
 - **La ausencia puede anidarse.** «Todavía no se buscó» y «se buscó y no se encontró» son estados distintos.
 - **El código genérico no debe tragarse la ausencia.** Un `find<T>` sobre una lista de `T | undefined` no puede distinguir un elemento faltante de un elemento que es `undefined`.
@@ -191,7 +191,7 @@ function shippingAddressLite(order: Order): Address | undefined {
 ## Cuándo usarlo
 
 - Una función puede legítimamente no devolver nada: una búsqueda por ID, una búsqueda, el primer elemento de una lista posiblemente vacía, analizar un encabezado opcional.
-- Un campo o un parámetro es de verdad opcional en el dominio, y quieres que cada quien lee lo vea.
+- Un campo o un parámetro es de verdad opcional en el dominio, y quieres que cada lector lo vea.
 - Necesitas distinguir capas de ausencia, como «no cargado» contra «cargado y vacío», o guardar la ausencia en un contenedor genérico.
 - Encadenas varias búsquedas, cada una de las cuales puede fallar, y quieres que la cadena se detenga en silencio en la primera que falla.
 - Tu lenguaje carece de seguridad ante null revisada por el compilador, así que un tipo explícito es la única forma de hacer visible la ausencia.

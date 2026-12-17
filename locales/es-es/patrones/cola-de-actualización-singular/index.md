@@ -254,7 +254,7 @@ La tensión central es la simplicidad y el orden contra el paralelismo. Un worke
 - **Cola de actualización singular contra candados.** Un [Objeto monitor](../objeto-monitor/) protege el estado haciendo que quienes llaman esperen un candado. La cola protege el estado haciendo que quienes llaman entreguen el trabajo. La segunda evita los errores de orden de los candados y encaja con el código asíncrono.
 - **Cola de actualización singular contra el modelo de actores y el objeto activo.** Un actor del [Modelo de actores](../modelo-de-actores/) es una cola de actualización singular con una identidad y un buzón, escalada a millones de instancias. Un [Objeto activo](../objeto-activo/) pone la misma cola detrás de una interfaz de llamadas a métodos. Este patrón es el mecanismo mínimo en el que ambos se apoyan.
 - **Acota la cola.** Una cola sin límite oculta la sobrecarga hasta que se acaba la memoria. Rechaza con un error claro, o bloquea al productor, cuando la cola está llena.
-- **No esperes a otros nodos dentro del worker.** Si una actualización necesita respuestas de los seguidores, regístrala, devuelve el worker a la cola y estaciona el futuro del cliente en una [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/). De otro modo, un seguidor lento detiene cada actualización.
+- **No esperes a otros nodos dentro del worker.** Si una actualización necesita respuestas de los seguidores, regístrala, devuelve el worker a la cola y aparca el futuro del cliente en una [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/). De otro modo, un seguidor lento detiene cada actualización.
 - **Publica instantáneas inmutables para los lectores.** Después de cada grupo, el worker puede publicar una copia congelada (o una estructura de datos persistente) que los lectores usan sin encolarse.
 - **Pipelines de colas.** Los sistemas más grandes encadenan varias etapas de un solo worker, cada una con su propia cola: analizar, aplicar, persistir, responder. La cadena de procesadores de solicitudes de ZooKeeper sigue esta forma.
 - **Pruebas.** Como el worker es el único que muta, puedes probarlo alimentándolo con una secuencia de solicitudes y comprobando los resultados y el estado resultante, sin condiciones de carrera ni esperas.
@@ -276,7 +276,7 @@ La tensión central es la simplicidad y el orden contra el paralelismo. Un worke
 - [Productor-consumidor](../productor-consumidor/): la disposición de colas general; aquí con exactamente un consumidor.
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): necesita un solo orden de entradas, que la cola proporciona.
 - [Lote de solicitudes](../lote-de-solicitudes/): el worker que drena un grupo y vacía una vez es el agrupamiento del lado del servidor.
-- [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/): estaciona las respuestas que dependen de otros nodos para que el worker nunca espere.
+- [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/): aparca las respuestas que dependen de otros nodos para que el worker nunca espere.
 - [Contrapresión](../contrapresión/): una cola acotada es la forma en que el worker hace retroceder a los productores.
 
 ## Referencias y lecturas adicionales

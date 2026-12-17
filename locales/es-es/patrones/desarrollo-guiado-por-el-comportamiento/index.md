@@ -86,7 +86,7 @@ flowchart LR
     Report --> Discovery
 ```
 
-El trabajo fluye de izquierda a derecha para cada historia, pero vuelve atrás constantemente. El descubrimiento genera preguntas que van al negocio y regresan como más ejemplos. Los escenarios formulados se automatizan mediante definiciones de pasos que llaman a la aplicación, y los resultados informan de qué comportamientos funcionan. Cuando el comportamiento cambia después, la conversación vuelve a empezar desde los escenarios, que para entonces son la descripción más precisa del sistema que existe.
+El trabajo fluye de izquierda a derecha para cada historia, pero vuelve atrás constantemente. El descubrimiento genera preguntas que van al negocio y vuelven como más ejemplos. Los escenarios formulados se automatizan mediante definiciones de pasos que llaman a la aplicación, y los resultados informan de qué comportamientos funcionan. Cuando el comportamiento cambia después, la conversación vuelve a empezar desde los escenarios, que para entonces son la descripción más precisa del sistema que existe.
 
 ## Ejemplo
 

@@ -191,7 +191,7 @@ En el panel, los cuatro gráficos se leen de forma natural. El tráfico es la ta
 - Como razón para dejar de recopilar diagnósticos más profundos. Las señales doradas te dicen *que* algo está mal y más o menos *dónde*; el [Trazado distribuido](../trazado-distribuido/), los logs y el profiling te dicen *por qué*.
 - Para llamar a alguien solo por la saturación. Una utilización alta sin impacto en las personas usuarias es un ticket de capacidad, no un despertar a las 3:00.
 - Para los recursos de infraestructura puros (un disco, una interfaz de red), donde encaja mejor el método USE.
-- Como sustituto de comprobar el recorrido desde fuera. Las señales internas se pierden los fallos del DNS, la CDN y los certificados; añade el [Monitorización sintética](../monitorización-sintética/).
+- Como sustituto de comprobar el recorrido desde fuera. Las señales internas se pierden los fallos del DNS, la CDN y los certificados; añade la [Monitorización sintética](../monitorización-sintética/).
 
 ## Ventajas y desventajas
 

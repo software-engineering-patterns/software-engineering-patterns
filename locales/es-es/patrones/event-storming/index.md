@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Event Storming es un formato de taller creado por Alberto Brandolini en el que las personas que conocen un negocio y las que construyen su software modelan juntas un proceso sobre una pared muy larga. Empiezan escribiendo eventos de dominio (cosas que ocurrieron, en tiempo pasado, como «Pedido realizado») en notas adhesivas naranjas, los colocan en una línea de tiempo y después añaden capas de comandos, actores, políticas, sistemas externos y preguntas abiertas. En unas cuantas horas saca a la luz el entendimiento compartido, los desacuerdos y las fronteras naturales que tomaría semanas de entrevistas encontrar.
+Event Storming es un formato de taller creado por Alberto Brandolini en el que las personas que conocen un negocio y las que construyen su software modelan juntas un proceso sobre una pared muy larga. Empiezan escribiendo eventos de dominio (cosas que ocurrieron, en tiempo pasado, como «Pedido realizado») en notas adhesivas naranjas, los colocan en una línea de tiempo y después añaden capas de comandos, actores, políticas, sistemas externos y preguntas abiertas. En unas cuantas horas saca a la luz el entendimiento compartido, los desacuerdos y las fronteras naturales que llevaría semanas de entrevistas encontrar.
 
 ## También conocido como
 

@@ -243,10 +243,10 @@ El código de negocio pide «rates» y una ruta; todo lo demás es trabajo de la
 | --- | --- |
 | Sin un salto extra de red ni un proxy que operar | La lógica de descubrimiento debe existir en cada cliente, en cada lenguaje |
 | Quienes llaman toman decisiones de balanceo de carga inteligentes y conscientes del contexto | Los clientes quedan acoplados a la API y a la semántica del registro |
-| Sin un cuello de botella de balanceador de carga central | Las actualizaciones de la biblioteca requieren volver a desplegar a cada quien llama |
+| Sin un cuello de botella de balanceador de carga central | Las actualizaciones de la biblioteca requieren volver a desplegar a cada llamador |
 | Funciona bien con conexiones de vida larga como gRPC | Las políticas (tiempos de espera, reintentos, TLS) quedan dispersas entre muchos servicios |
 
-La tensión central es el control contra la uniformidad. Poner el descubrimiento en el cliente le da a cada quien llama la mayor información y el camino más corto, pero también convierte una pieza de infraestructura en código de aplicación que cada equipo carga y que cada lenguaje vuelve a implementar. Muchas organizaciones que empezaron con bibliotecas del lado del cliente desde entonces movieron esa lógica a proxies sidecar, que conservan el camino directo mientras sacan el código de la aplicación.
+La tensión central es el control contra la uniformidad. Poner el descubrimiento en el cliente le da a cada llamador la mayor información y el camino más corto, pero también convierte una pieza de infraestructura en código de aplicación que cada equipo carga y que cada lenguaje vuelve a implementar. Muchas organizaciones que empezaron con bibliotecas del lado del cliente desde entonces movieron esa lógica a proxies sidecar, que conservan el camino directo mientras sacan el código de la aplicación.
 
 ## Notas de implementación
 

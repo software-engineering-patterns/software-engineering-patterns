@@ -215,7 +215,7 @@ Del lado de la infraestructura, la especificación del pod lista dos contenedore
 - Solo un servicio en un lenguaje llama a la dependencia; una biblioteca cliente bien probada es más simple de construir, probar y depurar.
 - El cliente necesita una interacción rica y tipada con la dependencia (cursores de streaming, transacciones, funcionalidades específicas del driver) que un proxy genérico aplanaría.
 - Ya ejecutas una [Malla de servicios](../malla-de-servicios/) cuyos proxies del plano de datos proporcionan los mismos reintentos, TLS mutuo y telemetría para todo el tráfico. Un embajador escrito a mano la duplicaría.
-- La aplicación debe tomar decisiones finas con base en los detalles del fallo que un proxy ocultaría detrás de un `503` genérico.
+- La aplicación debe tomar decisiones finas en función de los detalles del fallo que un proxy ocultaría detrás de un `503` genérico.
 
 ## Ventajas y desventajas
 

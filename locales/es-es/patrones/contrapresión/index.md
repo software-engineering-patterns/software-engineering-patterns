@@ -67,7 +67,7 @@ Los participantes son:
 - **Productor**: genera trabajo y respeta la señal esperando o enviando solo lo que se pidió.
 - **Búfer acotado**: contiene un número limitado de elementos para suavizar las ráfagas cortas.
 - **Consumidor**: procesa los elementos a su ritmo natural y señala su capacidad, de forma implícita vaciando el búfer o de forma explícita mediante la demanda.
-- **Política de desbordamiento**: lo que pasa cuando un productor no puede bajar la velocidad. Las opciones son descartar (los más nuevos o los más antiguos), muestrear, añadir o fallar. Elegirla de forma explícita es parte del patrón.
+- **Política de desbordamiento**: lo que pasa cuando un productor no puede bajar la velocidad. Las opciones son descartar (los más nuevos o los más antiguos), muestrear, agregar o fallar. Elegirla de forma explícita es parte del patrón.
 
 La contrapresión difiere de sus vecinos en dónde vive la decisión y qué le pasa al trabajo. En el [Descarte de carga](../descarte-de-carga/), un servidor sobrecargado descarta solicitudes; con la contrapresión, el trabajo se conserva y el productor se hace más lento. La [Limitación de tasa](../limitación-de-tasa/) y el [Estrangulamiento](../estrangulamiento/) imponen un presupuesto fijo elegido de antemano; la contrapresión sigue la capacidad real y cambiante del consumidor. La [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) absorbe las ráfagas en una cola durable, y funciona bien solo cuando esa cola la vacían consumidores que extraen a su propio ritmo, que es la contrapresión aplicada del lado del consumidor.
 
@@ -219,11 +219,11 @@ A través de una red, la misma idea necesita soporte del protocolo. En un consum
 - Transmites entradas grandes: archivos, exportaciones de bases de datos, flujos de cambios, medios.
 - Un consumidor depende de un recurso con un límite duro, como un pool de conexiones a una base de datos o la cuota de una API de terceros.
 - Construyes pipelines de etapas donde cada etapa tiene un rendimiento distinto.
-- El productor puede darse el lujo de esperar, o el protocolo entre ellos admite la señalización de demanda.
+- El productor puede permitirse el lujo de esperar, o el protocolo entre ellos admite la señalización de demanda.
 
 ## Cuándo no usarlo
 
-- Cuando no se puede hacer más lento al productor, como la telemetría en vivo o los datos de mercado que no valen nada una vez que llegan tarde. Elige una política de desbordamiento explícita (descartar, muestrear o añadir) o el [Descarte de carga](../descarte-de-carga/).
+- Cuando no se puede hacer más lento al productor, como la telemetría en vivo o los datos de mercado que no valen nada una vez que llegan tarde. Elige una política de desbordamiento explícita (descartar, muestrear o agregar) o el [Descarte de carga](../descarte-de-carga/).
 - Cuando la fuente no es de confianza y pausarla mantiene recursos abiertos, como clientes anónimos en un extremo público. Rechaza rápido el trabajo excedente en lugar de dejar que los clientes lentos retengan conexiones.
 - Para cargas de trabajo cortas y acotadas que caben con holgura en memoria. Un `Promise.all` simple sobre 200 elementos no necesita un canal.
 - Cuando el problema real es una falta de capacidad permanente. La contrapresión mantiene estable el sistema mientras se queda atrás, pero el pendiente sigue creciendo en la fuente.

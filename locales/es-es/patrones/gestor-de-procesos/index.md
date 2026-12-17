@@ -58,7 +58,7 @@ El proceso tiene reglas propias, y necesitan un hogar.
 
 - **El siguiente paso depende de lo que acaba de pasar.** Las ramas, los reintentos y los caminos alternativos los impulsan los resultados intermedios.
 - **Algunos pasos se ejecutan en paralelo y deben unirse.** Envíos espera tanto la reserva como la autorización.
-- **Los procesos toman tiempo.** Pueden pasar minutos, días o semanas entre pasos, y el proceso debe sobrevivir a reinicios y despliegues.
+- **Los procesos llevan tiempo.** Pueden pasar minutos, días o semanas entre pasos, y el proceso debe sobrevivir a reinicios y despliegues.
 - **Los mensajes llegan fuera de orden y más de una vez.** El coordinador debe gestionar duplicados y respuestas tardías.
 - **Los servicios deberían seguir ignorando el flujo.** El servicio de pagos autoriza pagos; no debería saber que después sigue envíos.
 - **Un coordinador central es una dependencia.** Debe estar disponible, ser escalable y correcto, y puede crecer hasta volverse un objeto dios si cada regla cae ahí.

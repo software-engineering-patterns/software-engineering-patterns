@@ -102,7 +102,7 @@ flowchart LR
     O --> G3
 ```
 
-Las fuentes se depositan en bronce una a una; en este salto no hay lógica de negocio. El salto a plata aplica la limpieza por entidad y manda los rechazos a cuarentena. El salto a oro une y añade las entidades de plata en tablas con la forma de cada consumidor. Las flechas nunca van hacia atrás y nunca se saltan plata: una tabla de oro construida directamente desde bronce es la primera señal de que la organización en capas se está deteriorando.
+Las fuentes se depositan en bronce una a una; en este salto no hay lógica de negocio. El salto a plata aplica la limpieza por entidad y manda los rechazos a cuarentena. El salto a oro une y agrega las entidades de plata en tablas con la forma de cada consumidor. Las flechas nunca van hacia atrás y nunca se saltan plata: una tabla de oro construida directamente desde bronce es la primera señal de que la organización en capas se está deteriorando.
 
 ## Ejemplo
 

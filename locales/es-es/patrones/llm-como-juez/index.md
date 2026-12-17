@@ -99,7 +99,7 @@ flowchart TD
     K -.-> J1
 ```
 
-Para cada entrada del conjunto de evaluación, ambos sistemas producen salidas. El juez las compara dos veces con el orden invertido, lo que cancela el sesgo de posición: si el juez prefiere A las dos veces, gana A; si su preferencia se invierte con el orden, la comparación cuenta como empate. Los veredictos se añaden en una tasa de victorias. Por separado, la coincidencia del juez con las etiquetas humanas en un conjunto de calibración te dice si debes confiar en los números en absoluto.
+Para cada entrada del conjunto de evaluación, ambos sistemas producen salidas. El juez las compara dos veces con el orden invertido, lo que cancela el sesgo de posición: si el juez prefiere A las dos veces, gana A; si su preferencia se invierte con el orden, la comparación cuenta como empate. Los veredictos se agregan en una tasa de victorias. Por separado, la coincidencia del juez con las etiquetas humanas en un conjunto de calibración te dice si debes confiar en los números en absoluto.
 
 ## Ejemplo
 

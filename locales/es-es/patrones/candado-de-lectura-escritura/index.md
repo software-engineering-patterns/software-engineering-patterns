@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un candado de lectura-escritura reemplaza un candado exclusivo con dos modos. Cualquier número de lectores puede tener el candado al mismo tiempo, porque leer no cambia nada; un escritor necesita acceso exclusivo, así que espera hasta que no queden lectores ni escritores y luego bloquea a todos los demás. Cuando las lecturas superan por mucho a las escrituras y cada lectura toma tiempo real, esto permite que los lectores se ejecuten en paralelo en lugar de en fila india.
+Un candado de lectura-escritura reemplaza un candado exclusivo con dos modos. Cualquier número de lectores puede tener el candado al mismo tiempo, porque leer no cambia nada; un escritor necesita acceso exclusivo, así que espera hasta que no queden lectores ni escritores y luego bloquea a todos los demás. Cuando las lecturas superan por mucho a las escrituras y cada lectura lleva tiempo real, esto permite que los lectores se ejecuten en paralelo en lugar de en fila india.
 
 ## También conocido como
 
@@ -225,7 +225,7 @@ Fíjate en que la descarga ocurre fuera del candado de escritura. Solo el paso c
 
 - Los datos compartidos se leen mucho con más frecuencia de lo que se escriben, y las lecturas individuales son lo bastante largas (E/S, varios pasos, recorridos grandes) como para que ejecutarlas en paralelo valga la pena.
 - Un escritor actualiza varias piezas relacionadas que deben parecer cambiar juntas.
-- Necesitas actualizaciones en el lugar y no puedes darte el lujo de copiar toda la estructura en cada escritura.
+- Necesitas actualizaciones en el lugar y no puedes permitirte el lujo de copiar toda la estructura en cada escritura.
 - Tu plataforma ofrece una implementación bien probada (`ReentrantReadWriteLock` en Java, `ReaderWriterLockSlim` en .NET, `RwLock` en Rust, `sync.RWMutex` en Go, `pthread_rwlock_t` en POSIX).
 
 ## Cuándo no usarlo

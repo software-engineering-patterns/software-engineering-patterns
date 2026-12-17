@@ -239,7 +239,7 @@ La pregunta de la responsable de producto pasa a ser una consulta: `message = "o
 
 ## Cuándo usarlo
 
-- Los logs se envían a un almacén central y las herramientas los buscan, filtran o añaden, en lugar de solo leerse en una terminal.
+- Los logs se envían a un almacén central y las herramientas los buscan, filtran o agregan, en lugar de solo leerse en una terminal.
 - Registra más de un servicio o equipo, y quieres que funcionen las consultas entre servicios.
 - Quieres pasar de un trace, una alerta o un informe de error a los eventos de log exactos de esa petición.
 - Derivas recuentos, paneles o alertas de los eventos de log y necesitas que sobrevivan a los cambios de redacción de los mensajes.

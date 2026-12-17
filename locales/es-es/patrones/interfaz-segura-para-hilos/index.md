@@ -53,7 +53,7 @@ El problema de fondo es que cada método mezcla dos responsabilidades: la *sincr
 - **La mayoría de los candados no son reentrantes.** Muchos mutex, y casi todos los asíncronos, se interbloquean o fallan cuando quien los tiene los adquiere de nuevo.
 - **Los candados reentrantes esconden problemas.** Un [mutex reentrante](https://en.wikipedia.org/wiki/Reentrant_mutex) evita el cuelgue pero cuesta más por adquisición, y permite que un método se ejecute mientras quien lo llamó tiene los invariantes del objeto a medio actualizar.
 - **El código asíncrono no tiene identidad de hilo.** Un candado en JavaScript no puede saber con facilidad si la tarea que lo pide es la misma que ya lo tiene.
-- **Bloquear cuesta algo.** Cada adquisición toma tiempo aunque no haya contención, y retener y liberar repetidamente dentro de una operación abre ventanas para otras tareas.
+- **Bloquear cuesta algo.** Cada adquisición lleva tiempo aunque no haya contención, y retener y liberar repetidamente dentro de una operación abre ventanas para otras tareas.
 - **Quienes llaman desde fuera del componente no deberían necesitar saber del candado.** La seguridad para hilos es trabajo del componente.
 
 ## Solución

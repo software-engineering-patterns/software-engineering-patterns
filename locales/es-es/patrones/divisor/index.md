@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un divisor toma un mensaje compuesto, como un pedido con veinte partidas o un archivo con cincuenta mil registros de pago, y publica un mensaje separado por cada elemento. Cada mensaje nuevo lleva suficiente contexto para procesarse de forma independiente, más metadatos (un identificador de correlación, una posición y un recuento o una bandera de «último») que permiten que un paso posterior vuelva a juntar los resultados. Es la primera mitad de la combinación más común en la integración basada en mensajes: dividir, procesar, añadir.
+Un divisor toma un mensaje compuesto, como un pedido con veinte partidas o un archivo con cincuenta mil registros de pago, y publica un mensaje separado por cada elemento. Cada mensaje nuevo lleva suficiente contexto para procesarse de forma independiente, más metadatos (un identificador de correlación, una posición y un recuento o una bandera de «último») que permiten que un paso posterior vuelva a juntar los resultados. Es la primera mitad de la combinación más común en la integración basada en mensajes: dividir, procesar, agregar.
 
 ## También conocido como
 

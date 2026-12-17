@@ -45,7 +45,7 @@ Desacoplar el envío de una tarea del hilo que la ejecuta, reutilizar los hilos 
 
 ## Problema
 
-A fin de mes, un servicio de facturación genera facturas en PDF para 20 000 clientes, y los clientes también pueden descargar cualquier factura cuando quieran. Renderizar un PDF (acomodar tablas, incrustar fuentes, comprimir imágenes) toma unos 150 milisegundos de tiempo de CPU puro.
+A fin de mes, un servicio de facturación genera facturas en PDF para 20 000 clientes, y los clientes también pueden descargar cualquier factura cuando quieran. Renderizar un PDF (acomodar tablas, incrustar fuentes, comprimir imágenes) tarda unos 150 milisegundos de tiempo de CPU puro.
 
 El servicio se ejecuta en Node.js. En la primera versión, el renderizado ocurre en el hilo principal. Durante la corrida de fin de mes, cada otra solicitud (inicios de sesión, el extremo de descarga, las revisiones de salud) espera detrás de la factura que se esté renderizando. El [Bucle de eventos](../bucle-de-eventos/) está bloqueado, la latencia salta de 20 milisegundos a varios segundos, y el orquestador reinicia la instancia «no saludable» a la mitad del lote.
 

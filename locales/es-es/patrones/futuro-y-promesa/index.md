@@ -42,7 +42,7 @@ Future, Promise, Deferred (jQuery, Twisted), Task (.NET), `CompletableFuture` (J
 
 ## Intención
 
-Separar el inicio de un cómputo del consumo de su resultado, para que quien llama pueda seguir trabajando, arrancar otras operaciones en paralelo y componer resultados sin anidar callbacks ni estacionar un hilo mientras espera.
+Separar el inicio de un cómputo del consumo de su resultado, para que quien llama pueda seguir trabajando, arrancar otras operaciones en paralelo y componer resultados sin anidar callbacks ni aparcar un hilo mientras espera.
 
 ## Problema
 
@@ -50,7 +50,7 @@ Imagina una página de checkout que necesita tres cosas antes de poder renderiza
 
 El enfoque opuesto, bloquear un hilo por llamada, se lee bien pero cuesta una pila de hilo por cada solicitud en curso y ni siquiera existe en un entorno de ejecución de un solo hilo como Node.js o el navegador.
 
-Un segundo problema, más silencioso, está debajo. Supón que a estos servicios se llega mediante una sola conexión WebSocket que multiplexa las solicitudes. Las respuestas vuelven en un solo manejador `message`, en cualquier orden. El código que envió «cotiza el SKU 42» en algún lugar profundo del flujo de checkout necesita *su* respuesta, no la siguiente respuesta. Sin un descriptor de primera clase para «la respuesta a esta solicitud en particular», cada quien que llama tiene que registrar una continuación en alguna tabla compartida, y la lógica de tiempos de espera y conexiones caídas se dispersa entre todos ellos.
+Un segundo problema, más silencioso, está debajo. Supón que a estos servicios se llega mediante una sola conexión WebSocket que multiplexa las solicitudes. Las respuestas vuelven en un solo manejador `message`, en cualquier orden. El código que envió «cotiza el SKU 42» en algún lugar profundo del flujo de checkout necesita *su* respuesta, no la siguiente respuesta. Sin un descriptor de primera clase para «la respuesta a esta solicitud en particular», cada llamador tiene que registrar una continuación en alguna tabla compartida, y la lógica de tiempos de espera y conexiones caídas se dispersa entre todos ellos.
 
 ## Contexto y fuerzas
 

@@ -73,7 +73,7 @@ Los participantes son:
 - **Sondeadores**: los balanceadores de carga, los orquestadores como Kubernetes y la supervisión externa.
 - **Respondedores**: los sistemas que actúan según el resultado enrutando, reiniciando o alertando.
 
-Este patrón trata de una instancia que informa de su propio estado cuando se le pregunta. Un [Latido](../latido/) es el pariente basado en envío, donde un nodo anuncia periódicamente que está vivo. El [Monitorización sintética](../monitorización-sintética/) ejecuta recorridos realistas de personas usuarias desde fuera, probando todo el sistema en lugar de una instancia. Un [Temporizador de vigilancia](../temporizador-de-vigilancia/) reinicia un componente que deja de señalar su avance, que es lo que logra una sonda de vida más un orquestador.
+Este patrón trata de una instancia que informa de su propio estado cuando se le pregunta. Un [Latido](../latido/) es el pariente basado en envío, donde un nodo anuncia periódicamente que está vivo. La [Monitorización sintética](../monitorización-sintética/) ejecuta recorridos realistas de personas usuarias desde fuera, probando todo el sistema en lugar de una instancia. Un [Temporizador de vigilancia](../temporizador-de-vigilancia/) reinicia un componente que deja de señalar su avance, que es lo que logra una sonda de vida más un orquestador.
 
 ## Estructura
 
@@ -259,7 +259,7 @@ En Kubernetes, apuntas un `livenessProbe` a `/health/live` con un umbral de fall
 
 ## Cuándo no usarlo
 
-- Como tu única supervisión. Los extremos de salud ven una instancia desde dentro; el [Monitorización sintética](../monitorización-sintética/) y las [Señales doradas](../señales-doradas/) muestran lo que experimentan las personas usuarias.
+- Como tu única supervisión. Los extremos de salud ven una instancia desde dentro; la [Monitorización sintética](../monitorización-sintética/) y las [Señales doradas](../señales-doradas/) muestran lo que experimentan las personas usuarias.
 - Para revisar dependencias compartidas y suaves desde las sondas de preparación o de vida. Eso convierte un tropiezo de una dependencia en una interrupción de toda la flota.
 - Para procesos por lotes de vida corta o funciones serverless donde la plataforma ya registra el éxito de las invocaciones y no hay tráfico que enrutar.
 - Con revisiones caras en cada sonda, como ejecutar una consulta real contra una tabla grande. Guarda los resultados en caché o revisa sustitutos más baratos.

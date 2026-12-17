@@ -298,7 +298,7 @@ La tensión central es el acoplamiento frente a la duplicación. Exponer los obj
 - [Objeto de valor](../objeto-de-valor/): un concepto de dominio pequeño e inmutable que se compara por valor; a menudo se confunde con el DTO por el antiguo nombre de J2EE.
 - [Capa anticorrupción](../capa-anticorrupción/): traduce los DTO de otro sistema a tu modelo para que su forma no se extienda por tu código.
 - [Modelo de dominio](../modelo-de-dominio/): el modelo de grano fino que un DTO protege de quienes llaman de forma remota.
-- [Pasarela de API](../pasarela-de-api/): puede añadir los DTO de varios servicios en una sola respuesta para un cliente.
+- [Pasarela de API](../pasarela-de-api/): puede agregar los DTO de varios servicios en una sola respuesta para un cliente.
 
 ## Referencias y lecturas adicionales
 

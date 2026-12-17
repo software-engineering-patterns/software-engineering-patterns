@@ -237,7 +237,7 @@ Del lado de la infraestructura, la propia cola lleva la política. En Amazon SQS
 
 ## Cuándo usarlo
 
-- Usas la [Entrega garantizada](../entrega-garantizada/) y no puedes darte el lujo de perder mensajes, pero debes dejar de reintentar los mensajes que nunca tendrán éxito.
+- Usas la [Entrega garantizada](../entrega-garantizada/) y no puedes permitirte el lujo de perder mensajes, pero debes dejar de reintentar los mensajes que nunca tendrán éxito.
 - Los consumidores reintentan cuando fallan, así que, de otro modo, un solo mensaje venenoso podría dar vueltas para siempre.
 - Los mensajes llevan un tiempo de vida mediante la [Expiración de mensajes](../expiración-de-mensajes/), y quieres saber cuáles expiraron en lugar de perderlos en silencio.
 - El enrutamiento se configura en tiempo de ejecución (bindings, suscripciones, filtros), así que un mensaje puede terminar sin destino.

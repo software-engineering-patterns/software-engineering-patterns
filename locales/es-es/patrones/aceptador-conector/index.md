@@ -268,7 +268,7 @@ export class Connector {
 }
 ```
 
-Conectar el centro toma unas cuantas líneas. Una sola fábrica de manejadores sirve en ambas direcciones:
+Conectar el centro lleva unas cuantas líneas. Una sola fábrica de manejadores sirve en ambas direcciones:
 
 ```typescript
 const ledger = new StockLedger("hub-midwest-1");

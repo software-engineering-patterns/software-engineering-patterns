@@ -257,7 +257,7 @@ El lunes de la temporada de gripe, la utilización del pool cruza el 70 por cien
 | Gana tiempo para que el autoescalado o las personas operadoras añadan capacidad | Los caminos degradados y diferidos deben construirse y probarse |
 | Convierte un fallo al borde del precipicio en uno gradual y observable | Es más difícil de predecir para los clientes que un límite de tasa publicado |
 
-La tensión central está entre la capacidad de respuesta y la estabilidad. Un controlador que reacciona al instante ante cada tropiezo estrangula sin necesidad y oscila entre niveles, confundiendo a los clientes y a las personas operadoras. Uno que reacciona lento deja que el sistema cruce su punto de saturación antes de actuar, cuando la recuperación es mucho más difícil. La resolución habitual es asimétrica: escala rápido, recupérate despacio con histéresis, y actúa con base en señales adelantadas como la utilización del pool y la profundidad de la cola en lugar de las tasas de error, que solo suben después de que el daño ya está hecho.
+La tensión central está entre la capacidad de respuesta y la estabilidad. Un controlador que reacciona al instante ante cada tropiezo estrangula sin necesidad y oscila entre niveles, confundiendo a los clientes y a las personas operadoras. Uno que reacciona lento deja que el sistema cruce su punto de saturación antes de actuar, cuando la recuperación es mucho más difícil. La resolución habitual es asimétrica: escala rápido, recupérate despacio con histéresis, y actúa en función de señales adelantadas como la utilización del pool y la profundidad de la cola en lugar de las tasas de error, que solo suben después de que el daño ya está hecho.
 
 ## Notas de implementación
 

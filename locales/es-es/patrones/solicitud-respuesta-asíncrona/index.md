@@ -37,7 +37,7 @@ Async Request-Reply, sondeo HTTP con 202 Accepted (HTTP polling with 202 Accepte
 
 ## Intención
 
-Desacoplar el tiempo que un backend necesita para procesar una solicitud del tiempo que un cliente puede darse el lujo de esperar en una conexión, mientras sigue dándole al cliente una forma clara y sondeable de saber cuándo terminó el trabajo y dónde encontrar el resultado.
+Desacoplar el tiempo que un backend necesita para procesar una solicitud del tiempo que un cliente puede permitirse el lujo de esperar en una conexión, mientras sigue dándole al cliente una forma clara y sondeable de saber cuándo terminó el trabajo y dónde encontrar el resultado.
 
 ## Problema
 

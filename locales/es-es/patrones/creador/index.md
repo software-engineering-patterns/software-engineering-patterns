@@ -3,7 +3,7 @@ title: Creador
 slug: creador
 category: grasp
 kind: pattern
-summary: Haz que una clase sea responsable de crear instancias de otra clase cuando las contiene, las añade, las registra, las usa de cerca o tiene los datos para inicializarlas.
+summary: Haz que una clase sea responsable de crear instancias de otra clase cuando las contiene, las agrega, las registra, las usa de cerca o tiene los datos para inicializarlas.
 aliases:
   - Creator
 tags:
@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-El Creador es el principio GRASP (General Responsibility Assignment Software Patterns) para decidir quién debería construir un objeto nuevo. Dale ese trabajo a una clase que contiene o añade el objeto nuevo, lo registra, trabaja de cerca con él o ya tiene los datos necesarios para inicializarlo. El creador normalmente ya está acoplado al objeto creado, así que dejar que llame a `new` no añade ninguna dependencia extra.
+El Creador es el principio GRASP (General Responsibility Assignment Software Patterns) para decidir quién debería construir un objeto nuevo. Dale ese trabajo a una clase que contiene o agrega el objeto nuevo, lo registra, trabaja de cerca con él o ya tiene los datos necesarios para inicializarlo. El creador normalmente ya está acoplado al objeto creado, así que dejar que llame a `new` no añade ninguna dependencia extra.
 
 ## Intención
 
@@ -60,12 +60,12 @@ La pregunta que nadie hizo fue: ¿quién debería crear un `Appointment`?
 
 La regla de Larman: asigna a la clase B la responsabilidad de crear instancias de la clase A si se cumple una o más de las siguientes condiciones, y prefiere las primeras:
 
-1. B contiene o añade por composición a A.
+1. B contiene o agrega por composición a A.
 2. B registra a A.
 3. B usa de cerca a A.
 4. B tiene los datos de inicialización de A (en cuyo caso B también es un [Experto en información](../experto-en-información/) para crear A).
 
-Cuando varias clases cumplen los requisitos, elige la que contiene o añade a A. Los participantes son simplemente:
+Cuando varias clases cumplen los requisitos, elige la que contiene o agrega a A. Los participantes son simplemente:
 
 - **Creador**: la clase que llama al constructor (aquí `Schedule`), normalmente exponiendo un método que revela la intención, como `book()`, en lugar de un `add()` público.
 - **Creado**: la clase que se instancia (aquí `Appointment`), cuyo constructor puede estar oculto para todos excepto su creador.
@@ -99,7 +99,7 @@ El servicio de reservas carga una agenda y le pide que reserve. La agenda es la 
 
 ## Ejemplo
 
-`Schedule` es el creador porque añade las citas y tiene la mayoría de los datos de inicialización (el profesional, la fecha, la regla del margen). Quien llama aporta solo lo que únicamente él sabe.
+`Schedule` es el creador porque agrega las citas y tiene la mayoría de los datos de inicialización (el profesional, la fecha, la regla del margen). Quien llama aporta solo lo que únicamente él sabe.
 
 ```typescript
 type IdGenerator = () => string;

@@ -88,7 +88,7 @@ flowchart TD
     G --> E
 ```
 
-La mayoría de quienes llaman van directo de la primera revisión al regreso y nunca tocan el candado. Cuando la condición no se cumple, quienes llaman se forman en el candado. El primero que pasa hace el trabajo y publica. Cada quien detrás de él encuentra la condición cumplida en su segunda revisión y retorna sin repetir el trabajo. Quita la segunda revisión y cada quien en la fila repite el trabajo por turnos, que es el error que querías corregir.
+La mayoría de quienes llaman van directo de la primera revisión al regreso y nunca tocan el candado. Cuando la condición no se cumple, quienes llaman se forman en el candado. El primero que pasa hace el trabajo y publica. Cada quien detrás de él encuentra la condición cumplida en su segunda revisión y retorna sin repetir el trabajo. Quita la segunda revisión y cada uno en la cola repite el trabajo por turnos, que es el error que querías corregir.
 
 ## Ejemplo
 

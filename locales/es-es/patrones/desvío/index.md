@@ -45,7 +45,7 @@ Lo que quieres es un bypass que puedas abrir y cerrar en tiempo de ejecución: e
 - **Los problemas son intermitentes.** Necesitas los pasos extra cuando algo anda mal, durante una prueba o durante un periodo arriesgado, no todo el tiempo.
 - **Los componentes no deberían cambiar para ser observados.** Editar al productor o al consumidor para añadir depuración cambia el comportamiento que intentas entender.
 - **Inspeccionar puede no bastar.** A veces debes bloquear o arreglar mensajes, no solo mirarlos.
-- **Cambiar debe ser rápido y seguro.** Activar o desactivar el desvío debería tomar segundos y no debe perder ni duplicar mensajes.
+- **Cambiar debe ser rápido y seguro.** Activar o desactivar el desvío debería llevar segundos y no debe perder ni duplicar mensajes.
 - **Ambos caminos deben terminar en el mismo lugar.** Los consumidores no deberían notar si un mensaje tomó el desvío, más allá de algo de latencia extra.
 
 ## Solución
