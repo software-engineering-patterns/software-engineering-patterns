@@ -68,6 +68,8 @@ Conventions for translated pages:
   space between Chinese and Latin text or numbers.
 - hi-in: Hindi in Devanagari, “।” as the full stop, “” quotation marks;
   English technical terms may stay in Latin script in running text.
+- ar-eg: Modern Standard Arabic, written right to left, “،” as the comma,
+  «» quotation marks; English technical terms may follow in Latin script.
 
 While a locale is only partly translated, the site links an untranslated
 entry to its en-us page, so every published link works.
@@ -81,3 +83,5 @@ entry to its en-us page, so every published link works.
 | zh-001 | Copy of zh-cn, complete |
 | hi-in | Complete |
 | hi-001 | Copy of hi-in, complete |
+| ar-eg | Complete |
+| ar-001 | Copy of ar-eg, complete |
