@@ -1,12 +1,12 @@
 # Patrones
 
-Este es el catálogo completo: 60 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 65 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
-- [Principios](#principios) (1)
+- [Principios](#principios) (6)
 
 ## Diseño orientado a objetos
 
@@ -82,3 +82,8 @@ Patrones generales de software para asignar responsabilidades: pautas para decid
 Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando ningún patrón específico aplica.
 
 - [Principio de responsabilidad única](principio-de-responsabilidad-única/) (principio): Junta el código que cambia por la misma razón y separa el código que cambia por razones distintas, para que cada módulo responda a un solo grupo de interesados.
+- [Principio abierto-cerrado](principio-abierto-cerrado/) (principio): Diseña los módulos para que puedas agregar comportamiento nuevo escribiendo código nuevo, en lugar de editar código que ya funciona y del que depende otro código.
+- [Principio de sustitución de Liskov](principio-de-sustitución-de-liskov/) (principio): Un subtipo debe cumplir cada promesa que hace su supertipo, para que el código escrito contra el supertipo siga funcionando cuando recibe cualquier subtipo.
+- [Principio de segregación de interfaces](principio-de-segregación-de-interfaces/) (principio): Dale a cada cliente una interfaz estrecha que contenga solo las operaciones que usa, para que los cambios en operaciones sin relación no puedan propagarse hacia él.
+- [Principio de inversión de dependencias](principio-de-inversión-de-dependencias/) (principio): Haz que la política de alto nivel sea dueña de las abstracciones que necesita, y que los detalles de bajo nivel como las bases de datos y las API dependan de esas abstracciones, y no al revés.
+- [No te repitas](no-te-repitas/) (principio): Dale a cada pieza de conocimiento de un sistema un solo hogar autorizado, y deriva todo lo demás de él, para que un cambio en el conocimiento sea un cambio en un solo lugar.
