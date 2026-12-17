@@ -1,13 +1,13 @@
 # Patrones
 
-Este es el catálogo completo: 105 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 110 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
 - [Principios](#principios) (30)
-- [Arquitectura de software](#arquitectura-de-software) (16)
+- [Arquitectura de software](#arquitectura-de-software) (21)
 
 ## Diseño orientado a objetos
 
@@ -133,3 +133,8 @@ Estructuras a gran escala para sistemas completos, como capas, arquitectura hexa
 - [Arquitectura orientada a servicios](arquitectura-orientada-a-servicios/): Expón las capacidades de negocio de una organización como servicios reutilizables y descritos por contratos que las aplicaciones componen, normalmente mediante una infraestructura de integración compartida.
 - [Arquitectura de microservicios](arquitectura-de-microservicios/): Construye una aplicación como un conjunto de servicios pequeños, cada uno dueño de una capacidad de negocio y de sus propios datos, que los equipos pueden desplegar de forma independiente.
 - [Monolito modular](monolito-modular/): Despliega la aplicación como una sola unidad, pero divídela por dentro en módulos con fronteras firmes que son dueños de sus datos y que se hablan solo mediante interfaces públicas explícitas.
+- [Arquitectura monolítica](arquitectura-monolítica/): Construye, prueba y despliega toda la aplicación como una sola unidad que corre en un solo proceso y normalmente comparte una base de datos.
+- [Arquitectura sin servidor](arquitectura-sin-servidor/): Construye aplicaciones a partir de funciones de vida corta disparadas por eventos y de servicios totalmente gestionados, para que el proveedor de la nube opere, escale y cobre la infraestructura según el uso.
+- [Arquitectura basada en espacios](arquitectura-basada-en-espacios/): Saca la base de datos central de la ruta de las solicitudes manteniendo los datos de trabajo en mallas replicadas en memoria dentro de muchas unidades de procesamiento idénticas, y escribe los cambios en la base de datos de forma asíncrona.
+- [Arquitectura sin nada compartido](arquitectura-sin-nada-compartido/): Construye un sistema a partir de nodos independientes que tienen cada uno su propio procesador, memoria y almacenamiento, reparte los datos entre ellos y déjalos coordinarse solo intercambiando mensajes.
+- [Arquitectura basada en celdas](arquitectura-basada-en-celdas/): Corre muchas copias completas e independientes de una carga de trabajo, llamadas celdas, cada una atendiendo a un subconjunto fijo de clientes detrás de un enrutador delgado, para que cualquier falla o despliegue defectuoso afecte solo a una celda.
