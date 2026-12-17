@@ -1,13 +1,15 @@
 # Patrones
 
-Este es el catálogo completo: 117 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 157 entradas en 6 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
 - [Principios](#principios) (30)
-- [Arquitectura de software](#arquitectura-de-software) (28)
+- [Arquitectura de software](#arquitectura-de-software) (30)
+- [Arquitectura de aplicaciones empresariales](#arquitectura-de-aplicaciones-empresariales) (19)
+- [Seguridad](#seguridad) (19)
 
 ## Diseño orientado a objetos
 
@@ -145,3 +147,53 @@ Estructuras a gran escala para sistemas completos, como capas, arquitectura hexa
 - [Segregación de responsabilidades de comandos y consultas](segregación-de-responsabilidades-de-comandos-y-consultas/): Usa un modelo para cambiar el estado y otro modelo separado, hecho a la medida, para leerlo, de modo que cada lado se pueda diseñar, almacenar y escalar para su propio trabajo.
 - [Fuente de eventos](fuente-de-eventos/): Guarda cada cambio de una entidad como un evento inmutable en un log de solo agregado, y deriva el estado actual reproduciendo esos eventos.
 - [Multitenencia](multitenencia/): Atiende a muchas organizaciones cliente desde un solo despliegue de una aplicación, compartiendo la infraestructura y manteniendo aislados los datos, la configuración y el rendimiento de cada inquilino.
+- [Sistemas reactivos](sistemas-reactivos/): Construye sistemas a partir de componentes que se comunican con mensajes asíncronos, para que el conjunto siga respondiendo ante la carga y las fallas al ser resiliente, elástico y dirigido por mensajes.
+- [Aplicación higuera estranguladora](aplicación-higuera-estranguladora/): Reemplaza un sistema heredado poco a poco, dirigiendo una capacidad a la vez a código nuevo detrás de un punto de entrada compartido, hasta que el sistema viejo pueda apagarse.
+
+## Arquitectura de aplicaciones empresariales
+
+Patrones para aplicaciones de negocio: lógica de dominio, mapeo de fuentes de datos, sesiones y presentación web.
+
+- [Guion de transacción](guion-de-transacción/): Organiza la lógica de negocio como un procedimiento por cada solicitud de la persona usuaria, donde cada procedimiento lee datos, aplica las reglas y escribe los resultados dentro de una sola transacción.
+- [Modelo de dominio](modelo-de-dominio/): Representa el negocio como una red de objetos que contienen tanto los datos como las reglas que los rigen, para que la lógica compleja viva junto a los conceptos a los que pertenece.
+- [Módulo de tabla](módulo-de-tabla/): Pon la lógica de negocio de cada tabla de la base de datos en una clase que opera sobre todo un conjunto de registros con las filas de esa tabla, en lugar de un objeto por fila.
+- [Capa de servicio](capa-de-servicio/): Define la frontera de la aplicación como un conjunto de operaciones que coordinan la lógica de dominio, las transacciones y los efectos secundarios, para que todos los clientes obtengan el mismo comportamiento.
+- [Pasarela de datos de tabla](pasarela-de-datos-de-tabla/): Un objeto por cada tabla de la base de datos que contiene todo el SQL de esa tabla y ofrece métodos para buscar, insertar, actualizar y eliminar que reciben y devuelven datos simples.
+- [Pasarela de datos de fila](pasarela-de-datos-de-fila/): Representa cada fila de la base de datos como un objeto cuyos campos reflejan las columnas y que sabe insertarse, actualizarse y eliminarse a sí mismo, con los buscadores en una clase aparte.
+- [Registro activo](registro-activo/): Un objeto de dominio que envuelve una fila de la base de datos, contiene la lógica de negocio de esos datos y sabe cargarse, guardarse y eliminarse a sí mismo.
+- [Mapeador de datos](mapeador-de-datos/): Una capa de objetos mapeadores que mueve datos entre los objetos de dominio y la base de datos, manteniendo a cada uno sin conocer al otro.
+- [Unidad de trabajo](unidad-de-trabajo/): Lleva una lista de los objetos que una transacción de negocio crea, cambia y elimina, y luego escribe todos esos cambios en la base de datos juntos, de una sola vez.
+- [Mapa de identidad](mapa-de-identidad/): Mantén por sesión un mapa de la identidad en la base de datos al objeto cargado, para que cada fila se cargue en exactamente un objeto y cada búsqueda devuelva ese mismo objeto.
+- [Carga diferida](carga-diferida/): Carga un objeto sin algunos de sus datos relacionados, y trae esos datos de la base de datos solo cuando el código realmente los pide.
+- [Campo de identidad](campo-de-identidad/): Guarda la clave primaria de la base de datos dentro de cada objeto en memoria, para que el objeto siempre sepa a qué fila pertenece.
+- [Mapeo de clave foránea](mapeo-de-clave-foránea/): Mapea una referencia entre objetos a una columna de clave foránea en la tabla que hace la referencia, y mapea una colección a las claves foráneas que apuntan de regreso a su dueño.
+- [Mapeo de tabla de asociación](mapeo-de-tabla-de-asociación/): Guarda una asociación muchos a muchos entre objetos como una tabla de vínculos aparte cuyas filas contienen una clave foránea hacia cada lado.
+- [Mapeo dependiente](mapeo-dependiente/): Deja que el mapeador del dueño cargue y guarde una clase hija que no tiene identidad propia, para que la hija nunca necesite un mapeador, un campo de identidad ni un rastreo de cambios aparte.
+- [Valor incrustado](valor-incrustado/): Guarda un objeto de valor pequeño, como una cantidad de dinero o un rango de fechas, como un conjunto de columnas en la tabla de su dueño en lugar de en una tabla propia.
+- [LOB serializado](lob-serializado/): Guarda un grafo de objetos serializándolo en un solo objeto grande, de texto o binario, almacenado en una columna de la fila del dueño.
+- [Herencia de tabla única](herencia-de-tabla-única/): Guarda todas las clases de una jerarquía de herencia en una sola tabla, con una columna por cada campo de cada clase y una columna de tipo que indica qué clase contiene una fila.
+- [Herencia de tabla por clase](herencia-de-tabla-por-clase/): Mapea una jerarquía de herencia a tablas relacionales con una tabla por clase, cada una con solo los campos que declara esa clase, unidas por una clave primaria compartida.
+
+## Seguridad
+
+Patrones de autenticación, autorización, secretos, manejo de entradas y defensa en profundidad.
+
+- [Mecanismo común mínimo](mecanismo-común-mínimo/): Minimiza los mecanismos que comparten varias personas usuarias y de los que todas dependen, porque cada mecanismo compartido es un camino por el que se puede filtrar información y un punto único en el que toda persona usuaria debe confiar.
+- [Aceptabilidad psicológica](aceptabilidad-psicológica/): Diseña los mecanismos de seguridad para que el camino seguro sea el fácil y natural, y para que coincida con la forma en que las personas ya piensan en lo que quieren proteger.
+- [Arquitectura de confianza cero](arquitectura-de-confianza-cero/): No concedas confianza implícita por la ubicación en la red; autentica y autoriza cada solicitud según su persona usuaria, su carga de trabajo y su dispositivo, con contexto actualizado y una política central.
+- [Seguro por defecto](seguro-por-defecto/): Entrega software cuya configuración de fábrica ya sea segura, para que debilitar la seguridad requiera una decisión deliberada, visible y documentada, en lugar de que fortalecerla requiera trabajo extra.
+- [Inicio de sesión único](inicio-de-sesión-único/): Permite que las personas se autentiquen una vez con un proveedor de identidad central y luego usen muchas aplicaciones sin iniciar sesión en cada una por separado.
+- [Autorización delegada](autorización-delegada/): Permite que una persona usuaria le conceda a una aplicación de terceros acceso limitado y revocable a sus recursos en otro servicio sin entregarle su contraseña.
+- [Control de acceso basado en roles](control-de-acceso-basado-en-roles/): Concede permisos a roles con nombre que reflejan funciones de trabajo, y luego asigna roles a las personas usuarias, para que el acceso siga lo que las personas hacen y no quiénes son.
+- [Control de acceso basado en atributos](control-de-acceso-basado-en-atributos/): Decide cada solicitud de acceso evaluando políticas sobre los atributos del sujeto, el recurso, la acción y el entorno.
+- [Control de acceso basado en relaciones](control-de-acceso-basado-en-relaciones/): Decide el acceso siguiendo las relaciones entre personas usuarias y objetos en un grafo, como dueño de, miembro de o carpeta padre de.
+- [Punto de aplicación de políticas](punto-de-aplicación-de-políticas/): Pon un punto de control único e ineludible delante de los recursos protegidos que le pregunte a un punto de decisión separado si cada solicitud está permitida y haga cumplir la respuesta.
+- [Seguridad basada en capacidades](seguridad-basada-en-capacidades/): Concede autoridad entregando referencias infalsificables que a la vez designan un recurso y llevan el derecho de usarlo, en lugar de verificar identidades contra listas de acceso.
+- [Clave de API](clave-de-api/): Dale a cada programa que llama un secreto aleatorio largo que lo identifique en cada solicitud, guarda solo un hash de él, y asocia a esa identidad alcances, expiración y revocación.
+- [Autenticación multifactor](autenticación-multifactor/): Exige pruebas de al menos dos tipos de evidencia independientes (algo que sabes, que tienes o que eres) antes de tratar un login como autenticado.
+- [Hash de contraseñas con sal](hash-de-contraseñas-con-sal/): Guarda las contraseñas como la salida de una función hash lenta y que exige mucha memoria, calculada sobre la contraseña más una sal aleatoria única, nunca como texto plano ni como texto cifrado reversible.
+- [TLS mutuo](tls-mutuo/): Haz que ambos extremos de una conexión TLS presenten y verifiquen certificados X.509, para que el servidor sepa qué carga de trabajo está llamando antes de leer un solo byte de la solicitud.
+- [Gestión de secretos](gestión-de-secretos/): Mantén las credenciales, las llaves y los tokens fuera del código y de la configuración guardándolos en un servicio dedicado, con control de acceso y auditado, que se los entrega en tiempo de ejecución a las cargas de trabajo autorizadas y los rota.
+- [Cifrado de sobre](cifrado-de-sobre/): Cifra los datos con una llave de datos nueva, cifra esa llave de datos con una llave maestra que nunca sale de un servicio de gestión de llaves, y guarda la llave envuelta junto al texto cifrado.
+- [Tokenización](tokenización/): Reemplaza un valor sensible, como un número de tarjeta, con un token sustituto sin significado, y guarda el valor real en una sola bóveda muy vigilada que solo pocos llamadores pueden consultar.
+- [Validación de entradas](validación-de-entradas/): Verifica cada dato que cruza una frontera de confianza contra una descripción estricta y positiva de lo que está permitido, y rechaza todo lo demás antes de que tu código actúe sobre él.
