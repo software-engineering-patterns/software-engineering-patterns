@@ -1,13 +1,13 @@
 # Patrones
 
-Este es el catálogo completo: 115 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 117 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
 - [Principios](#principios) (30)
-- [Arquitectura de software](#arquitectura-de-software) (26)
+- [Arquitectura de software](#arquitectura-de-software) (28)
 
 ## Diseño orientado a objetos
 
@@ -143,3 +143,5 @@ Estructuras a gran escala para sistemas completos, como capas, arquitectura hexa
 - [Entidad componente sistema](entidad-componente-sistema/): Modela una simulación como identificadores de entidad simples, componentes que solo contienen datos asociados a ellos y sistemas que ejecutan comportamiento sobre cada entidad que tenga cierto conjunto de componentes.
 - [Motor de reglas](motor-de-reglas/): Mantén las reglas de negocio como datos que un motor pequeño y general evalúa contra un conjunto de hechos, en lugar de codificarlas de forma rígida como condicionales anidadas.
 - [Segregación de responsabilidades de comandos y consultas](segregación-de-responsabilidades-de-comandos-y-consultas/): Usa un modelo para cambiar el estado y otro modelo separado, hecho a la medida, para leerlo, de modo que cada lado se pueda diseñar, almacenar y escalar para su propio trabajo.
+- [Fuente de eventos](fuente-de-eventos/): Guarda cada cambio de una entidad como un evento inmutable en un log de solo agregado, y deriva el estado actual reproduciendo esos eventos.
+- [Multitenencia](multitenencia/): Atiende a muchas organizaciones cliente desde un solo despliegue de una aplicación, compartiendo la infraestructura y manteniendo aislados los datos, la configuración y el rendimiento de cada inquilino.
