@@ -1,13 +1,13 @@
 # Patrones
 
-Este es el catálogo completo: 100 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 105 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
 - [Principios](#principios) (30)
-- [Arquitectura de software](#arquitectura-de-software) (11)
+- [Arquitectura de software](#arquitectura-de-software) (16)
 
 ## Diseño orientado a objetos
 
@@ -128,3 +128,8 @@ Estructuras a gran escala para sistemas completos, como capas, arquitectura hexa
 - [Reflexión](reflexión/): Divide un sistema en un metanivel que describe su propia estructura y comportamiento y un nivel base que consulta esa descripción, para que el sistema pueda cambiarse a sí mismo en tiempo de ejecución mediante un protocolo definido.
 - [Arquitectura hexagonal](arquitectura-hexagonal/): Pon la lógica de la aplicación en el centro, deja que hable con el mundo exterior solo a través de los puertos que ella define, y conecta cada tecnología a un puerto con un adaptador reemplazable.
 - [Arquitectura de cebolla](arquitectura-de-cebolla/): Organiza una aplicación en anillos concéntricos con el modelo de dominio en el centro, donde cada anillo solo puede depender de anillos más cercanos al centro y la infraestructura vive en el exterior.
+- [Arquitectura limpia](arquitectura-limpia/): Organiza un sistema como círculos concéntricos de entidades, casos de uso, adaptadores de interfaz y frameworks, con las dependencias del código fuente apuntando solo hacia dentro para que las reglas de negocio nunca dependan de los detalles de entrega o de almacenamiento.
+- [Arquitectura dirigida por eventos](arquitectura-dirigida-por-eventos/): Construye un sistema a partir de componentes que anuncian como eventos hechos sobre lo que ocurrió y reaccionan a los eventos de otros componentes, en lugar de llamarse directamente entre sí.
+- [Arquitectura orientada a servicios](arquitectura-orientada-a-servicios/): Expón las capacidades de negocio de una organización como servicios reutilizables y descritos por contratos que las aplicaciones componen, normalmente mediante una infraestructura de integración compartida.
+- [Arquitectura de microservicios](arquitectura-de-microservicios/): Construye una aplicación como un conjunto de servicios pequeños, cada uno dueño de una capacidad de negocio y de sus propios datos, que los equipos pueden desplegar de forma independiente.
+- [Monolito modular](monolito-modular/): Despliega la aplicación como una sola unidad, pero divídela por dentro en módulos con fronteras firmes que son dueños de sus datos y que se hablan solo mediante interfaces públicas explícitas.
