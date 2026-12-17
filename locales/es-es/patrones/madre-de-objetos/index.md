@@ -3,7 +3,7 @@ title: Madre de objetos
 slug: madre-de-objetos
 category: testing
 kind: pattern
-summary: Reúne en una sola fábrica que cualquier prueba puede llamar la creación de objetos de prueba ya hechos y con nombre (como "un cliente leal" o "una factura vencida").
+summary: Reúne en una sola fábrica que cualquier prueba puede llamar la creación de objetos de prueba ya hechos y con nombre (como «un cliente fiel» o «una factura vencida»).
 aliases:
   - Fábrica de objetos de prueba
   - Fábrica de fixtures
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una madre de objetos es una función auxiliar de pruebas, normalmente una clase o un módulo de funciones fábrica, que entrega objetos de ejemplo completamente formados con nombres fáciles de recordar: `CustomerMother.loyalCustomer()`, `InvoiceMother.overdueInvoice()`. Las pruebas le piden a la madre el tipo de objeto que necesitan en lugar de construirlo campo por campo. La preparación se encoge, los ejemplos se vuelven un vocabulario compartido del equipo, y los cambios en cómo se construyen los objetos ocurren en un solo lugar en lugar de en cientos.
+Una madre de objetos es una función auxiliar de pruebas, normalmente una clase o un módulo de funciones fábrica, que entrega objetos de ejemplo completamente formados con nombres fáciles de recordar: `CustomerMother.loyalCustomer()`, `InvoiceMother.overdueInvoice()`. Las pruebas le piden a la madre el tipo de objeto que necesitan en lugar de construirlo campo por campo. La preparación se encoge, los ejemplos se convierten en un vocabulario compartido del equipo, y los cambios en cómo se construyen los objetos ocurren en un solo lugar en lugar de en cientos.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Centralizar la construcción de objetos de prueba realistas detrás de métodos 
 
 Una plataforma de pedidos tiene un `OrderApprovalService` que decide si aprobar, retener o rechazar un pedido según el historial del cliente: cuánto tiempo lleva como cliente, su gasto acumulado, si tiene facturas vencidas y su límite de crédito. Un `Customer` tiene quince campos, varios de ellos objetos anidados como `Address` y `BillingProfile`.
 
-La primera prueba construye un cliente en veinte líneas. La segunda copia esas veinte líneas y cambia dos. Para la prueba cuarenta, repartidas en seis archivos, hay cuarenta clientes ligeramente distintos, y nadie puede saber de un vistazo qué campos le importan a cada prueba. Luego el equipo de producto vuelve obligatorio `taxId` para los clientes empresariales, y cuarenta pruebas dejan de compilar. Arreglarlas toma una tarde, y en dos lugares alguien llena el campo nuevo con un valor que, por accidente, cambia lo que la prueba verificaba.
+La primera prueba construye un cliente en veinte líneas. La segunda copia esas veinte líneas y cambia dos. Para la prueba cuarenta, repartidas en seis archivos, hay cuarenta clientes ligeramente distintos, y nadie puede saber de un vistazo qué campos le importan a cada prueba. Después, el equipo de producto hace obligatorio `taxId` para los clientes empresariales, y cuarenta pruebas dejan de compilar. Arreglarlas lleva una tarde, y en dos lugares alguien llena el campo nuevo con un valor que, por accidente, cambia lo que la prueba verificaba.
 
 La duplicación duele de tres formas. Las pruebas son largas, así que su punto queda escondido. El conocimiento sobre la construcción está disperso, así que cada cambio del modelo se propaga por la suite. Y los ejemplos son inconsistentes, así que «un cliente normal» significa algo distinto en cada archivo.
 
@@ -53,12 +53,12 @@ La duplicación duele de tres formas. Las pruebas son largas, así que su punto 
 - **A la mayoría de las pruebas les importan uno o dos atributos.** El resto solo necesita ser válido.
 - **La construcción cambia con el tiempo.** Llegan con regularidad nuevos campos obligatorios, propiedades renombradas y reglas de validación.
 - **A los equipos les sirven los ejemplos compartidos.** Un elenco conocido de personajes («Nadia, que se registró ayer») agiliza las pruebas y las conversaciones.
-- **Los ejemplos compartidos crean acoplamiento.** Cuando muchas pruebas dependen de los datos exactos de un objeto predefinido, cambiar esos datos es riesgoso.
-- **La variación se multiplica.** Cada objeto ligeramente distinto que necesita una prueba te tienta a agregar otro método fábrica.
+- **Los ejemplos compartidos crean acoplamiento.** Cuando muchas pruebas dependen de los datos exactos de un objeto predefinido, cambiar esos datos es arriesgado.
+- **La variación se multiplica.** Cada objeto ligeramente distinto que necesita una prueba te tienta a añadir otro método fábrica.
 
 ## Solución
 
-Crea un módulo o una clase, uno por cada tipo principal del dominio, cuyos métodos devuelvan objetos nuevos, válidos y completamente poblados que representen escenarios conocidos. Dale a cada método un nombre que diga qué tiene de especial el objeto, no cómo se construye. Las pruebas llaman a la madre y luego ajustan el objeto devuelto si necesitan un pequeño cambio.
+Crea un módulo o una clase, uno por cada tipo principal del dominio, cuyos métodos devuelvan objetos nuevos, válidos y completamente poblados que representen escenarios conocidos. Dale a cada método un nombre que diga qué tiene de especial el objeto, no cómo se construye. Las pruebas llaman a la madre y después ajustan el objeto devuelto si necesitan un pequeño cambio.
 
 Los participantes son:
 
@@ -232,24 +232,24 @@ test("orders above the credit limit are held", () => {
 });
 ```
 
-Cuando el negocio vuelve obligatorio `taxId` para los clientes empresariales, solo cambia `businessCustomer()`. Cuando `Customer` gana un campo obligatorio `preferredLanguage`, solo cambia `regularCustomer()`, y todas las demás personas heredan la actualización.
+Cuando el negocio hace obligatorio `taxId` para los clientes empresariales, solo cambia `businessCustomer()`. Cuando `Customer` gana un campo obligatorio `preferredLanguage`, solo cambia `regularCustomer()`, y todas las demás personas heredan la actualización.
 
 Fíjate, sin embargo, en la última prueba. Sus ajustes son sintaxis de spread sobre un objeto predefinido. Eso funciona, pero si muchas pruebas necesitan muchas variaciones, la madre o bien crece con docenas de métodos casi duplicados (`regularCustomerWithLowLimit`, `regularCustomerInGermany`, `newBusinessCustomerWithLowLimit`) o bien las pruebas acumulan ajustes improvisados. Ese es el punto en el que un [Constructor de datos de prueba](../constructor-de-datos-de-prueba/) sirve mejor: `aCustomer().joinedDaysAgo(3).withCreditLimit(10_000).build()`. Muchos equipos combinan los dos, con métodos de la madre que devuelven constructores preconfigurados.
 
 ## Cuándo usarlo
 
 - Muchas pruebas en varios archivos necesitan objetos del dominio parecidos y válidos.
-- Construir un objeto válido toma más de unas cuantas líneas, o requiere objetos anidados.
-- El dominio tiene escenarios naturales y recurrentes de los que habla el equipo: cliente nuevo, cliente leal, cuenta vencida, cuenta empresarial.
-- Los constructores o los campos obligatorios cambian seguido, y quieres absorber esos cambios en un solo lugar.
+- Construir un objeto válido requiere más de unas cuantas líneas, o requiere objetos anidados.
+- El dominio tiene escenarios naturales y recurrentes de los que habla el equipo: cliente nuevo, cliente fiel, cuenta vencida, cuenta empresarial.
+- Los constructores o los campos obligatorios cambian a menudo, y quieres absorber esos cambios en un solo lugar.
 - Quieres que las pruebas se lean como reglas de negocio, con una preparación que diga qué tipo de objeto está involucrado en lugar de cómo se construye.
 
 ## Cuándo no usarlo
 
-- Cada prueba necesita una combinación distinta de atributos. Un [Constructor de datos de prueba](../constructor-de-datos-de-prueba/) maneja la variación combinatoria sin una explosión de métodos.
+- Cada prueba necesita una combinación distinta de atributos. Un [Constructor de datos de prueba](../constructor-de-datos-de-prueba/) gestiona la variación combinatoria sin una explosión de métodos.
 - El objeto es simple, como un objeto de valor pequeño. Un literal en la prueba es más claro que ir a buscar una función auxiliar.
 - El parámetro es irrelevante para la prueba. Pasa un [Objeto ficticio](../objeto-ficticio/) en lugar de una persona completamente poblada cuyos detalles invitan a malinterpretarla.
-- Las aserciones de la prueba dependen de detalles escondidos dentro de la madre (un límite de crédito específico, una fecha de alta específica). Declara esos detalles en la prueba o usa un constructor, o la prueba se vuelve una prueba oscura con una precondición «misteriosa».
+- Las aserciones de la prueba dependen de detalles escondidos dentro de la madre (un límite de crédito específico, una fecha de alta específica). Declara esos detalles en la prueba o usa un constructor, o la prueba se convierte en una prueba oscura con una precondición «misteriosa».
 - La madre entregaría la misma instancia a cada llamador. Eso la convierte en un [Fixture compartido](../fixture-compartido/) mutable; haz que devuelva objetos nuevos.
 
 ## Ventajas y desventajas
@@ -262,15 +262,15 @@ Fíjate, sin embargo, en la última prueba. Sus ajustes son sintaxis de spread s
 | Produce objetos válidos por defecto, lo que reduce los bugs por fixtures inválidos | Ajustar objetos predefinidos de forma improvisada reintroduce la preparación dispersa |
 | Fácil de adoptar de forma incremental en una suite existente | Cambiar una persona popular puede romper muchas pruebas sin relación |
 
-La tensión central es comodidad contra explicitud. Una madre vuelve la preparación algo sin esfuerzo escondiendo los detalles, y ese es justamente el problema cuando los detalles escondidos son de los que depende una prueba. Mantén estables y aburridas las personas de la madre, pon en la prueba misma cualquier valor del que dependa una aserción, y recurre a un constructor cuando crezca la variación. El consejo de Fowler de ajustar un objeto predefinido existente en lugar de agregar uno nuevo mantiene el elenco pequeño y conocido, y esa familiaridad es una gran parte del valor del patrón.
+La tensión central es comodidad frente a explicitud. Una madre hace que la preparación no cueste esfuerzo escondiendo los detalles, y ese es justamente el problema cuando los detalles escondidos son de los que depende una prueba. Mantén estables y aburridas las personas de la madre, pon en la prueba misma cualquier valor del que dependa una aserción, y recurre a un constructor cuando crezca la variación. El consejo de Fowler de ajustar un objeto predefinido existente en lugar de añadir uno nuevo mantiene el elenco pequeño y conocido, y esa familiaridad es una gran parte del valor del patrón.
 
 ## Notas de implementación
 
 - **Devuelve objetos nuevos cada vez.** Una madre que guarda instancias en caché comparte estado mutable entre pruebas.
 - **Nombra a las personas por lo que las hace especiales.** `customerWithOverdueInvoice` le gana a `customer3`. Los nombres de persona (Nadia, Leo) ayudan en la conversación, pero el nombre del método aun así debería declarar el escenario.
-- **Construye las variantes a partir de una sola base.** Deriva cada persona de `regularCustomer()` para que un nuevo campo obligatorio se agregue una sola vez.
+- **Construye las variantes a partir de una sola base.** Deriva cada persona de `regularCustomer()` para que un nuevo campo obligatorio se añada una sola vez.
 - **Haz explícitos los valores de las aserciones.** Si una prueba verifica que el impuesto es el 20 por ciento del total, fija el total en la prueba aunque la madre hubiera dado uno.
-- **Fija el tiempo y la identidad.** Usa un «hoy» fijo e IDs deterministas para que las edades y los identificadores de las personas no se muevan entre corridas.
+- **Fija el tiempo y la identidad.** Usa un «hoy» fijo e IDs deterministas para que las edades y los identificadores de las personas no se muevan entre ejecuciones.
 - **Una madre por agregado.** `CustomerMother`, `OrderMother`, `InvoiceMother`. Deja que se llamen entre sí para construir grafos consistentes.
 - **Gradúate a los constructores.** Cuando una madre necesite parámetros para muchos campos, convierte esos métodos en preajustes de constructor: `CustomerMother.loyal()` devuelve un constructor que puedes ajustar antes de `build()`.
 
@@ -283,7 +283,7 @@ La tensión central es comodidad contra explicitud. Una madre vuelve la preparac
 
 ## Patrones relacionados
 
-- [Constructor de datos de prueba](../constructor-de-datos-de-prueba/): la alternativa principal, que maneja la variación con sobrescrituras fluidas; a menudo se combina con las madres.
+- [Constructor de datos de prueba](../constructor-de-datos-de-prueba/): la alternativa principal, que gestiona la variación con sobrescrituras fluidas; a menudo se combina con las madres.
 - [Fixture nuevo](../fixture-nuevo/): una madre es una herramienta de preparación delegada para construir fixtures nuevos.
 - [Fixture compartido](../fixture-compartido/): en lo que se convierte una madre si guarda instancias en caché; evítalo.
 - [Objeto ficticio](../objeto-ficticio/): la opción correcta cuando un parámetro es irrelevante, en lugar de una persona completa.

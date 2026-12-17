@@ -27,11 +27,11 @@ related:
 
 ## Resumen
 
-La Indirección asigna una responsabilidad a un objeto intermedio cuyo trabajo es estar entre otros dos componentes, para que ninguno dependa directamente del otro. En lugar de que el servicio de pedidos llame al kit de desarrollo de software (SDK) de un proveedor de SMS, llama a un notificador, y el notificador llama al proveedor. El intermediario absorbe el cambio, y el costo es un salto más que leer.
+La Indirección asigna una responsabilidad a un objeto intermedio cuyo trabajo es estar entre otros dos componentes, para que ninguno dependa directamente del otro. En lugar de que el servicio de pedidos llame al kit de desarrollo de software (SDK) de un proveedor de SMS, llama a un notificador, y el notificador llama al proveedor. El intermediario absorbe el cambio, y el coste es un salto más que leer.
 
 ## También conocido como
 
-Nivel de indirección (Level of Indirection). La idea es mucho más antigua que [GRASP](https://en.wikipedia.org/wiki/GRASP_(object-oriented_design)), el conjunto de patrones de asignación de responsabilidades de Craig Larman. Butler Lampson, en su conferencia del Premio Turing, le atribuyó a [David Wheeler](https://en.wikipedia.org/wiki/David_Wheeler_(computer_scientist)) el comentario «Any problem in computer science can be solved with another level of indirection» («Cualquier problema en ciencias de la computación se puede resolver con otro nivel de indirección»; fuentes anteriores se lo atribuyen a Roger Needham). Hoy se conoce como el [teorema fundamental de la ingeniería de software](https://en.wikipedia.org/wiki/Fundamental_theorem_of_software_engineering), y suele viajar con un corolario humorístico: «excepto el problema de tener demasiados niveles de indirección».
+Nivel de indirección (Level of Indirection). La idea es mucho más antigua que [GRASP](https://en.wikipedia.org/wiki/GRASP_(object-oriented_design)), el conjunto de patrones de asignación de responsabilidades de Craig Larman. Butler Lampson, en su conferencia del Premio Turing, le atribuyó a [David Wheeler](https://en.wikipedia.org/wiki/David_Wheeler_(computer_scientist)) el comentario «Any problem in computer science can be solved with another level of indirection» («Cualquier problema en informática se puede resolver con otro nivel de indirección»; fuentes anteriores se lo atribuyen a Roger Needham). Hoy se conoce como el [teorema fundamental de la ingeniería de software](https://en.wikipedia.org/wiki/Fundamental_theorem_of_software_engineering), y suele viajar con un corolario humorístico: «excepto el problema de tener demasiados niveles de indirección».
 
 ## Intención
 
@@ -39,7 +39,7 @@ Desacoplar los componentes que necesitan colaborar dirigiendo su interacción a 
 
 ## Problema
 
-Una tienda en línea les envía mensajes a sus clientes: confirmaciones de pedidos, actualizaciones de envío, restablecimientos de contraseña, alertas de nuevo en existencia. Cada funcionalidad la construyó un equipo distinto, y cada equipo llamó directamente a los proveedores de mensajería. El módulo de pago importa el SDK del proveedor de correo. El módulo de envíos importa el SDK del proveedor de SMS y, para los clientes que lo aceptaron, el SDK de notificaciones push. El módulo de cuentas tiene su propio código de correo con un bucle de reintentos ligeramente distinto.
+Una tienda en línea les envía mensajes a sus clientes: confirmaciones de pedidos, actualizaciones de envío, restablecimientos de contraseña, alertas de reposición de existencias. Cada funcionalidad la construyó un equipo distinto, y cada equipo llamó directamente a los proveedores de mensajería. El módulo de pago importa el SDK del proveedor de correo. El módulo de envíos importa el SDK del proveedor de SMS y, para los clientes que lo aceptaron, el SDK de notificaciones push. El módulo de cuentas tiene su propio código de correo con un bucle de reintentos ligeramente distinto.
 
 Luego pasan tres cosas en un trimestre. El área legal exige que cada mensaje respete una sola lista central de bajas. El proveedor de SMS sube sus precios, y el negocio quiere cambiar de proveedor en dos países. Soporte pide un registro de cada mensaje enviado a un cliente. Cada cambio ahora toca cada módulo que envía mensajes. Los tipos del proveedor (`SendMessageRequest`, sus códigos de error, sus encabezados de límite de tasa) están repartidos por el código de negocio. Nadie puede decir con certeza cuántos lugares envían SMS, porque la única forma de averiguarlo es buscar en el código el nombre del paquete del proveedor.
 
@@ -47,9 +47,9 @@ Los módulos están acoplados directamente a los proveedores. Nada entre ellos p
 
 ## Contexto y fuerzas
 
-- **Los clientes quieren expresar la intención, no la mecánica.** «Avísale a este cliente que su pedido se envió» es lo que les importa al pago y a los envíos. Qué proveedor, qué canal y qué política de reintentos usan es asunto de alguien más.
+- **Los clientes quieren expresar la intención, no la mecánica.** «Avísale a este cliente que su pedido se envió» es lo que les importa al pago y a los envíos. Qué proveedor, qué canal y qué política de reintentos usan es asunto de otra persona.
 - **Los proveedores cambian con su propio calendario.** Los proveedores suben precios, deprecan API y se caen. Los servicios internos se reescriben.
-- **La política transversal necesita un lugar donde vivir.** Las bajas, los horarios de silencio, la auditoría y la limitación de tasa aplican a cada mensaje. Si cada cliente llama directamente al proveedor, cada cliente debe implementarlas.
+- **La política transversal necesita un lugar donde vivir.** Las bajas, los horarios de silencio, la auditoría y la limitación de tasa se aplican a cada mensaje. Si cada cliente llama directamente al proveedor, cada cliente debe implementarlas.
 - **Las conexiones de muchos a muchos se multiplican.** Con cinco emisores y tres canales, las llamadas directas crean hasta quince acoplamientos. Un intermediario los convierte en ocho.
 - **Cada salto cuesta algo.** Cada capa agrega código que leer, un lugar para errores, posible latencia y un nombre que quienes leen deben aprender.
 - **Las llamadas directas son más fáciles de seguir.** «Ir a la definición» sobre una llamada directa cae en el código que se ejecuta.
@@ -249,7 +249,7 @@ Cada requisito del problema ahora cae en una sola clase. La lista central de baj
 - Hay un cliente y un proveedor, ambos bajo tu control, y ninguna señal de que alguno vaya a cambiar. Una llamada directa es más simple, y puedes introducir la indirección después, cuando aparezca el cambio.
 - La latencia o las asignaciones de memoria en una ruta crítica importan más que la flexibilidad, y el salto se puede medir. Una llamada virtual es barata, pero un proxy de red o una frontera de serialización no lo son.
 - Estás agregando capas «por flexibilidad» sin ningún cambio específico en mente. Eso es [Generalidad especulativa](../generalidad-especulativa/), y hace pagar a cada futuro lector.
-- La indirección ocultaría fallas que el cliente debe manejar. Un intermediario que se traga los errores para mantener limpia su interfaz convierte los problemas visibles en silenciosos.
+- La indirección ocultaría fallos que el cliente debe manejar. Un intermediario que se traga los errores para mantener limpia su interfaz convierte los problemas visibles en silenciosos.
 
 ## Ventajas y desventajas
 
@@ -259,16 +259,16 @@ Cada requisito del problema ahora cae en una sola clase. La lista central de baj
 | La política transversal vive en un solo lugar | Seguir una llamada significa saltar entre capas; «ir a la definición» puede caer en una interfaz |
 | Los acoplamientos de muchos a muchos se reducen a muchos a uno y uno a muchos | El intermediario puede volverse un cuello de botella o un [Objeto dios](../objeto-dios/) si absorbe trabajo sin relación |
 | Una costura natural para los dobles de prueba y la sustitución | Cada capa puede agregar latencia, sobre todo a través de fronteras entre procesos |
-| Los tipos y las peculiaridades de los proveedores se quedan fuera del código de negocio | Las interfaces de intermediario mal elegidas filtran de todos modos detalles del proveedor, con costo y sin beneficio |
+| Los tipos y las peculiaridades de los proveedores se quedan fuera del código de negocio | Las interfaces de intermediario mal elegidas filtran de todos modos detalles del proveedor, con coste y sin beneficio |
 
-La tensión central está entre el desacoplamiento y lo directo. Cada nivel de indirección te compra un lugar para absorber el cambio y te cobra en legibilidad y a veces en rendimiento. Las capas se pagan solas cuando contienen decisiones reales: enrutamiento, traducción, política o una interfaz estable sobre una inestable. Son puro costo cuando solo reenvían. Un buen hábito es preguntar qué cambiaría si borraras el intermediario. Si la respuesta es «nada más que las sentencias de importación», bórralo.
+La tensión central está entre el desacoplamiento y lo directo. Cada nivel de indirección te compra un lugar para absorber el cambio y te cobra en legibilidad y a veces en rendimiento. Las capas se pagan solas cuando contienen decisiones reales: enrutamiento, traducción, política o una interfaz estable sobre una inestable. Son puro coste cuando solo reenvían. Un buen hábito es preguntar qué cambiaría si borraras el intermediario. Si la respuesta es «nada más que las sentencias de importación», bórralo.
 
 ## Notas de implementación
 
 - **Deja que el intermediario sea dueño de sus interfaces.** El `Channel` de arriba lo definen las necesidades del notificador, no ningún proveedor. Ese es el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/): el módulo de alto nivel es dueño de la abstracción y los módulos de bajo nivel la implementan.
-- **Mantén una responsabilidad por intermediario.** Un notificador que también formatea facturas y administra sesiones es un objeto dios con el nombre de un intermediario. Usa la [Alta cohesión](../alta-cohesión/) como verificación.
-- **No filtres los tipos del proveedor a través del intermediario.** Si los clientes deben importar los códigos de error del proveedor para manejar las fallas del notificador, el acoplamiento sigue ahí. Traduce los errores a tus propios tipos.
-- **Decide a propósito entre síncrono y asíncrono.** Un objeto en el mismo proceso es la forma más ligera. Una cola entre el cliente y el proveedor es una indirección más fuerte (desacoplamiento en el tiempo además de en los tipos) con un comportamiento ante fallas muy distinto.
+- **Mantén una responsabilidad por intermediario.** Un notificador que también formatea facturas y gestiona sesiones es un objeto dios con el nombre de un intermediario. Usa la [Alta cohesión](../alta-cohesión/) como verificación.
+- **No filtres los tipos del proveedor a través del intermediario.** Si los clientes deben importar los códigos de error del proveedor para gestionar los fallos del notificador, el acoplamiento sigue ahí. Traduce los errores a tus propios tipos.
+- **Decide a propósito entre síncrono y asíncrono.** Un objeto en el mismo proceso es la forma más ligera. Una cola entre el cliente y el proveedor es una indirección más fuerte (desacoplamiento en el tiempo además de en los tipos) con un comportamiento ante fallos muy distinto.
 - **Cuenta las capas.** De controlador a servicio a manager a pasarela a cliente a SDK son seis saltos para una llamada HTTP. Cada uno debería tener una razón que puedas enunciar.
 - **Prueba en el intermediario.** La mayor parte de la lógica interesante (enrutamiento, política) vive ahí, así que pruébala con proveedores falsos, y dale a cada adaptador de proveedor su propia prueba de contrato acotada.
 

@@ -40,7 +40,7 @@ Proporcionar un sustituto para un objeto que falta que tenga la misma interfaz y
 
 ## Problema
 
-Tu checkout calcula un total a partir de un carrito, una promoción opcional, una cuenta de lealtad opcional y un log de auditoría opcional. Los invitados no tienen cuenta de lealtad, la mayoría de los carritos no tienen promoción y el log de auditoría solo está habilitado para algunos comercios. Cada uno de esos colaboradores «opcionales» es `null` cuando falta:
+Tu checkout calcula un total a partir de un carrito, una promoción opcional, una cuenta de fidelización opcional y un log de auditoría opcional. Los invitados no tienen cuenta de fidelización, la mayoría de los carritos no tienen promoción y el log de auditoría solo está habilitado para algunos comercios. Cada uno de esos colaboradores «opcionales» es `null` cuando falta:
 
 ```typescript
 function total(cart: Cart, promo: Promotion | null, loyalty: LoyaltyAccount | null, audit: AuditLog | null): number {
@@ -57,10 +57,10 @@ Cinco verificaciones en ocho líneas, y las mismas verificaciones se repiten en 
 
 ## Contexto y fuerzas
 
-- **El colaborador es legítimamente opcional.** Los invitados no tienen cuenta de lealtad. Es un estado normal, no un error.
+- **El colaborador es legítimamente opcional.** Los invitados no tienen cuenta de fidelización. Es un estado normal, no un error.
 - **«Ausente» tiene un comportamiento neutro obvio.** Sin promoción, el descuento es cero; sin log de auditoría, no se registra nada.
 - **Muchos lugares de llamada usan el colaborador.** Cada uno repite la misma verificación, y cualquiera puede olvidarla.
-- **Los clientes no deberían necesitar saberlo.** Al flujo de checkout le importa el monto del descuento, no si existe un objeto de promoción.
+- **Los clientes no deberían necesitar saberlo.** Al flujo de checkout le importa el importe del descuento, no si existe un objeto de promoción.
 - **Algunas ausencias son errores reales.** Un método de pago que falta no es una situación de «no hacer nada»; ocultarlo no le cobraría a nadie y enviaría la mercancía.
 - **El comportamiento silencioso puede enmascarar errores.** Si el cableado olvida proporcionar el logger real, un logger nulo se tragará todo en silencio.
 
@@ -104,7 +104,7 @@ classDiagram
     Promotion <|.. NoPromotion
 ```
 
-`Checkout` depende solo de `Promotion`. Cuando quien compra ingresó un código, recibe un `PercentOff`; cuando no, recibe `NoPromotion`, que devuelve un descuento de cero y una descripción vacía. `Checkout` nunca pregunta cuál tiene. La misma forma se repite para la cuenta de lealtad y el log de auditoría.
+`Checkout` depende solo de `Promotion`. Cuando quien compra introdujo un código, recibe un `PercentOff`; cuando no, recibe `NoPromotion`, que devuelve un descuento de cero y una descripción vacía. `Checkout` nunca pregunta cuál tiene. La misma forma se repite para la cuenta de fidelización y el log de auditoría.
 
 ## Ejemplo
 
@@ -174,7 +174,7 @@ class Checkout {
 }
 ```
 
-La decisión sobre la ausencia se mueve al borde, donde se cargan los datos. Ese es el único lugar que sabe si se ingresó un código de promoción o si quien compra es un invitado:
+La decisión sobre la ausencia se mueve al borde, donde se cargan los datos. Ese es el único lugar que sabe si se introdujo un código de promoción o si quien compra es un invitado:
 
 ```typescript
 interface PromotionStore { byCode(code: string): Promise<Promotion | undefined> }
@@ -224,7 +224,7 @@ El flujo de reembolsos que fallaba ahora llama a `loyalty.reverse(amount)` sin c
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina las verificaciones de `null` repetidas y las fallas por las olvidadas | Puede ocultar errores reales, como una dependencia que debía cablearse y no se cableó |
+| Elimina las verificaciones de `null` repetidas y los fallos por las olvidadas | Puede ocultar errores reales, como una dependencia que debía cablearse y no se cableó |
 | El código cliente se lee como la regla de negocio, sin ramas defensivas | Una clase más por interfaz, y hay que mantenerla sincronizada a medida que crece la interfaz |
 | El comportamiento neutro se define una vez, junto a la interfaz | Lo «neutro» no siempre es obvio; un valor predeterminado equivocado se propaga en silencio |
 | Los objetos nulos sin estado se pueden compartir libremente como singletons | Quienes llaman pierden la capacidad de distinguir ausente de presente sin filtrar la abstracción |
@@ -258,7 +258,7 @@ La tensión central está entre la simplicidad y la visibilidad. Un objeto nulo 
 - [Estrategia](../estrategia/): un objeto nulo es a menudo la estrategia que «no hace nada».
 - [Tipo opción](../tipo-opción/): el enfoque opuesto; hace explícita la ausencia y obliga a quien llama a manejarla.
 - [Singleton](../singleton/): los objetos nulos sin estado son, de forma natural, instancias únicas compartidas.
-- [Alternativa de respaldo](../alternativa-de-respaldo/): sustituye con un comportamiento alternativo útil ante una falla, en lugar de un comportamiento neutro ante la ausencia.
+- [Alternativa de respaldo](../alternativa-de-respaldo/): sustituye con un comportamiento alternativo útil ante un fallo, en lugar de un comportamiento neutro ante la ausencia.
 - [Inyección de dependencias](../inyección-de-dependencias/): los objetos nulos son buenos valores predeterminados para las dependencias inyectadas opcionales.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): la técnica general que el patrón aplica a las verificaciones de nulo.
 

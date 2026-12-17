@@ -40,11 +40,11 @@ Evitar acoplar al emisor de una solicitud con su receptor dando a más de un obj
 
 ## Problema
 
-Imagina el servicio de reembolsos de una tienda en línea. Un cliente pide que le devuelvan su dinero, y alguien o algo tiene que decidir. La primera versión era una sola regla: los reembolsos menores a $25 se aprueban automáticamente y todo lo demás va a un agente de soporte. Luego el negocio creció.
+Imagina el servicio de reembolsos de una tienda en línea. Un cliente pide que le devuelvan su dinero, y alguien o algo tiene que decidir. La primera versión era una sola regla: los reembolsos inferiores a 25 $ se aprueban automáticamente y todo lo demás va a un agente de soporte. Luego el negocio creció.
 
 - Los reembolsos por «cambié de opinión» se rechazan después de la ventana de devolución de 30 días, pero los productos dañados se pueden reembolsar en cualquier momento.
-- Los clientes marcados por el equipo de fraude deben quedar retenidos en la cola de finanzas, sin importar el monto.
-- Los agentes de soporte pueden aprobar hasta $150 por su cuenta. Por encima de eso, firma un gerente.
+- Los clientes marcados por el equipo de fraude deben quedar retenidos en la cola de finanzas, sea cual sea el importe.
+- Los agentes de soporte pueden aprobar hasta 150 $ por su cuenta. Por encima de eso, firma un gerente.
 - Durante la temporada navideña, la ventana de devolución se extiende a 60 días.
 
 El código que salió de esto es una sola función con una docena de condiciones anidadas:
@@ -63,11 +63,11 @@ async function decideRefund(req: RefundRequest): Promise<Decision> {
 }
 ```
 
-Cada regla es simple, pero la función no. El orden de las verificaciones es política del negocio (el fraude debe ejecutarse antes de la aprobación automática), y sin embargo está enterrado en el flujo de control. El equipo del marketplace quiere que los vendedores configuren su propio primer paso. Probar el límite de los agentes implica simular el servicio de riesgo. Una gerente de producto pregunta «¿qué pasa con un reembolso de $200 por un artículo dañado de un cliente marcado en diciembre?» y nadie puede responder sin leer todo.
+Cada regla es simple, pero la función no. El orden de las verificaciones es política del negocio (el fraude debe ejecutarse antes de la aprobación automática), y sin embargo está enterrado en el flujo de control. El equipo del marketplace quiere que los vendedores configuren su propio primer paso. Probar el límite de los agentes implica simular el servicio de riesgo. Una gerente de producto pregunta «¿qué pasa con un reembolso de 200 $ por un artículo dañado de un cliente marcado en diciembre?» y nadie puede responder sin leer todo.
 
 ## Contexto y fuerzas
 
-- **Varios objetos podrían atender una solicitud, y cuál debe hacerlo se decide en tiempo de ejecución.** El monto, el motivo, el cliente y la temporada importan.
+- **Varios objetos podrían atender una solicitud, y cuál debe hacerlo se decide en tiempo de ejecución.** El importe, el motivo, el cliente y la temporada importan.
 - **El orden expresa política.** Algunas reglas deben ejecutarse antes que otras, y el negocio cambia ese orden.
 - **El emisor no debería conocer a los receptores.** Al endpoint de reembolsos no debería importarle si una regla vive en el proceso, llama a un servicio de riesgo o será reemplazada el próximo trimestre.
 - **Las reglas van y vienen de forma independiente.** Una regla de temporada debería agregarse en diciembre y quitarse en enero sin editar las demás.
@@ -82,9 +82,9 @@ Los participantes son:
 
 - **Manejador**: la interfaz para atender solicitudes, más (opcionalmente) el enlace al sucesor.
 - **Manejadores concretos**: reglas individuales. Cada uno atiende las solicitudes de las que es responsable y reenvía el resto.
-- **Cliente**: arma la cadena y envía las solicitudes a su primer manejador.
+- **Cliente**: monta la cadena y envía las solicitudes a su primer manejador.
 
-La cadena es una [lista enlazada](https://en.wikipedia.org/wiki/Linked_list) de tomadores de decisiones, y el patrón cambia un gran condicional por muchos pequeños que solo conocen su propio asunto. El [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) entre emisor y receptor se reduce a una sola referencia a la cabeza de la cadena.
+La cadena es una [lista enlazada](https://en.wikipedia.org/wiki/Linked_list) de responsables de decidir, y el patrón cambia un gran condicional por muchos pequeños que solo conocen su propio asunto. El [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) entre emisor y receptor se reduce a una sola referencia a la cabeza de la cadena.
 
 En la práctica son comunes dos formas. En la forma **clásica**, el primer manejador que reclama la solicitud termina el recorrido, como en el ejemplo de reembolsos. En la forma de **pipeline**, usada por el [middleware](https://en.wikipedia.org/wiki/Middleware) HTTP, cada manejador puede hacer algo de trabajo y luego llamar al siguiente, y cualquier manejador puede detenerse antes (por ejemplo, una verificación de autenticación que rechaza una solicitud). Ambas son el mismo patrón; difieren en si reenviar es la excepción o la regla.
 
@@ -219,7 +219,7 @@ class ManagerEscalation extends BaseRefundHandler {
 }
 ```
 
-El cliente arma la cadena una vez. El orden en este código es la política, y se lee de arriba abajo:
+El cliente monta la cadena una vez. El orden en este código es la política, y se lee de arriba abajo:
 
 ```typescript
 const risk: RiskService = {
@@ -301,22 +301,22 @@ const decide = compose<RefundRequest, Decision>(
 | Ventajas | Desventajas |
 | --- | --- |
 | El emisor solo conoce la cabeza de la cadena, no a los receptores | No hay garantía de que una solicitud se atienda a menos que agregues un manejador terminal |
-| Cada regla vive en su propia unidad pequeña y probable | El camino de la decisión se reparte entre objetos y es difícil de ver en un depurador |
+| Cada regla vive en su propia unidad pequeña y fácil de probar | El camino de la decisión se reparte entre objetos y es difícil de ver en un depurador |
 | Las reglas se pueden agregar, quitar o reordenar cambiando el cableado | Los errores de orden son sutiles: una regla amplia colocada al principio oculta en silencio a las posteriores |
 | Las cadenas se pueden construir a partir de la configuración, por inquilino o por temporada | Las cadenas largas agregan latencia y profundidad de pila |
 | La variante de pipeline compone limpiamente las preocupaciones transversales | Los manejadores que mutan la solicitud hacen que la cadena dependa del orden de formas difíciles de razonar |
 
-La tensión central está entre la flexibilidad de la disposición y la visibilidad del resultado. Una sola función muestra cada regla y su orden a la vez; una cadena permite que cada regla evolucione de forma independiente, pero convierte «¿quién decidió esto?» en una pregunta que tienes que responder con logging o trazas. El patrón compensa cuando las reglas cambian más a menudo de lo que la gente necesita leer toda la política, y cuando haces del código que arma la cadena el lugar legible donde vive el orden de la política.
+La tensión central está entre la flexibilidad de la disposición y la visibilidad del resultado. Una sola función muestra cada regla y su orden a la vez; una cadena permite que cada regla evolucione de forma independiente, pero convierte «¿quién decidió esto?» en una pregunta que tienes que responder con logging o trazas. El patrón compensa cuando las reglas cambian más a menudo de lo que la gente necesita leer toda la política, y cuando haces del código que monta la cadena el lugar legible donde vive el orden de la política.
 
 ## Notas de implementación
 
 - **Ten siempre un manejador terminal.** Un comodín al final (escalar, rechazar o devolver un resultado de «no atendido») evita que las solicitudes desaparezcan. Si prefieres un centinela, usa un [Objeto nulo](../objeto-nulo/) como sucesor predeterminado.
 - **Registra quién decidió.** Incluye el nombre del manejador en el resultado, como hacen arriba los campos `by` y `queue`, o emite una línea de log o un span de traza por manejador. Depurar una cadena sin esto es adivinar.
-- **Mantén el armado en un solo lugar.** Construye las cadenas en una función de fábrica o a partir de la configuración. Una cadena cuyos eslabones se fijan en muchos módulos es imposible de leer.
+- **Mantén el montaje en un solo lugar.** Construye las cadenas en una función de fábrica o a partir de la configuración. Una cadena cuyos eslabones se fijan en muchos módulos es imposible de leer.
 - **Decide si los manejadores pueden mutar la solicitud.** Las solicitudes de solo lectura hacen independientes a los manejadores. Si los manejadores posteriores necesitan datos calculados por los anteriores, adjúntalos explícitamente (por ejemplo, un objeto de contexto con campos tipados) en lugar de mutar estado compartido.
-- **Cuidado con los ciclos.** Construir una cadena con `setNext` permite enlazar un manejador consigo mismo o con uno anterior, lo que hace un bucle infinito. Construirla a partir de un arreglo, como hace `compose`, lo evita.
+- **Cuidado con los ciclos.** Construir una cadena con `setNext` permite enlazar un manejador consigo mismo o con uno anterior, lo que hace un bucle infinito. Construirla a partir de un array, como hace `compose`, lo evita.
 - **Usa al padre como sucesor.** En estructuras con forma de árbol, el libro del GoF sugiere que el padre de un componente actúe como su sucesor, que es como funcionan la propagación de eventos de interfaz y los sistemas de ayuda. Esto empareja el patrón con el [Compuesto](../compuesto/).
-- **Prueba cada manejador por separado y la cadena completa.** Un manejador se puede probar con un sucesor falso que registra si se le llamó. Conserva algunas pruebas guiadas por tablas sobre la cadena armada para fijar el orden.
+- **Prueba cada manejador por separado y la cadena completa.** Un manejador se puede probar con un sucesor falso que registra si se le llamó. Conserva algunas pruebas guiadas por tablas sobre la cadena montada para fijar el orden.
 - **Distínguelo del Decorador.** Un [Decorador](../decorador/) siempre delega y agrega comportamiento alrededor de la llamada; un manejador de la cadena puede decidir no delegar. El middleware queda en medio, por eso a menudo se describe con ambos nombres.
 
 ## Usos conocidos

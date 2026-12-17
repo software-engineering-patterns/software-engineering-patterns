@@ -41,9 +41,9 @@ Evitar leer datos de la base de datos hasta que se necesiten, para que cargar un
 
 ## Problema
 
-Un `Order` hace referencia a un `Customer`, a una lista de objetos `OrderLine`, a una `Address` de envío y a un registro de pago. Un `Customer` hace referencia a todos sus pedidos, cada uno de los cuales hace referencia de vuelta a clientes, líneas, productos y proveedores. En una base de datos, estas son solo claves foráneas. En memoria, son referencias a objetos, y si cargas de forma anticipada cada objeto referenciado, pedir un pedido puede traer una buena tajada de la base de datos.
+Un `Order` hace referencia a un `Customer`, a una lista de objetos `OrderLine`, a una `Address` de envío y a un registro de pago. Un `Customer` hace referencia a todos sus pedidos, cada uno de los cuales hace referencia de vuelta a clientes, líneas, productos y proveedores. En una base de datos, estas son solo claves foráneas. En memoria, son referencias a objetos, y si cargas de forma anticipada cada objeto referenciado, pedir un pedido puede traer una buena parte de la base de datos.
 
-La mayor parte del tiempo no lo necesitas. La pantalla de «cambiar dirección de envío» necesita el pedido y su dirección. La verificación de fraude necesita el pedido y su cliente. La lista de empaque necesita las líneas. Cargarlo todo para cada caso de uso desperdicia memoria, tiempo de base de datos y ancho de banda de red. Escribir un buscador aparte para cada combinación («pedido con cliente», «pedido con líneas», «pedido con cliente y líneas») reparte las decisiones de carga por toda la base de código y aun así adivina mal.
+La mayor parte del tiempo no lo necesitas. La pantalla de «cambiar dirección de envío» necesita el pedido y su dirección. La verificación de fraude necesita el pedido y su cliente. La lista de embalaje necesita las líneas. Cargarlo todo para cada caso de uso desperdicia memoria, tiempo de base de datos y ancho de banda de red. Escribir un buscador aparte para cada combinación («pedido con cliente», «pedido con líneas», «pedido con cliente y líneas») reparte las decisiones de carga por toda la base de código y aun así adivina mal.
 
 Quieres que un pedido se pueda cargar de forma barata, y que sus datos relacionados lleguen solo si el código los toca y cuando los toca.
 
@@ -51,7 +51,7 @@ Quieres que un pedido se pueda cargar de forma barata, y que sus datos relaciona
 
 - **Los grafos de objetos están conectados; los subgrafos útiles son pequeños.** Seguir cada referencia de forma anticipada carga mucho más de lo que necesita cualquier caso de uso.
 - **Quienes llaman no saben de antemano qué van a tocar.** El código genérico (serializadores, plantillas, métodos de dominio) puede o no seguir una referencia.
-- **Cada carga diferida es un viaje de ida y vuelta.** Una consulta pequeña es barata; cientos en un ciclo no lo son. Este es el «problema de las consultas N+1»: una consulta para una lista más una por cada elemento.
+- **Cada carga diferida es un viaje de ida y vuelta.** Una consulta pequeña es barata; cientos en un bucle no lo son. Este es el «problema de las consultas N+1»: una consulta para una lista más una por cada elemento.
 - **La transparencia compite con la previsibilidad.** Una carga invisible para quien llama es cómoda y hace difícil razonar sobre el rendimiento.
 - **Las sesiones terminan.** Una carga diferida necesita una conexión o sesión viva; accederla después de que la sesión se cierra falla.
 - **En JavaScript y TypeScript, la E/S es asíncrona.** Un acceso simple a una propiedad no puede bloquearse esperando una consulta, así que la pereza debe aparecer como una `Promise` en algún lado.
@@ -135,7 +135,7 @@ export class Lazy<T> {
 }
 ```
 
-Un cargador ingenuo ejecuta una consulta por pedido. Un cargador por lotes junta cada clave pedida durante el mismo turno del ciclo de eventos y las trae juntas, lo que convierte N+1 consultas en 2.
+Un cargador ingenuo ejecuta una consulta por pedido. Un cargador por lotes junta cada clave pedida durante el mismo turno del bucle de eventos y las trae juntas, lo que convierte N+1 consultas en 2.
 
 ```typescript
 export class BatchLoader<K, V> {
@@ -226,7 +226,7 @@ async function flagRiskyOrders(mapper: OrderMapper, since: Date): Promise<string
 }
 ```
 
-Si el ciclo hubiera esperado `o.customer.load()` pedido por pedido, cada llamada se despacharía por separado y el problema N+1 volvería. El procesamiento por lotes solo ayuda cuando las solicitudes se emiten juntas.
+Si el bucle hubiera esperado `o.customer.load()` pedido por pedido, cada llamada se despacharía por separado y el problema N+1 volvería. El procesamiento por lotes solo ayuda cuando las solicitudes se emiten juntas.
 
 ## Cuándo usarlo
 
@@ -238,7 +238,7 @@ Si el ciclo hubiera esperado `o.customer.load()` pedido por pedido, cada llamada
 ## Cuándo no usarlo
 
 - Sabes que quien llama necesitará los datos relacionados, por ejemplo una pantalla de lista que muestra el nombre del cliente de cada pedido. Cárgalos de forma anticipada con un join o una consulta por lotes desde el principio.
-- Dentro de ciclos sobre muchos objetos sin procesamiento por lotes. Ese es el problema N+1 de libro de texto.
+- Dentro de bucles sobre muchos objetos sin procesamiento por lotes. Ese es el problema N+1 de libro de texto.
 - Cuando los objetos sobreviven a su sesión, por ejemplo cuando se serializan en una respuesta de API después de cerrar la conexión. Las cargas diferidas entonces fallan o, peor aún, abren conexiones nuevas en momentos impredecibles.
 - A través de una frontera de red donde cada carga es una llamada remota. La latencia se multiplica; trae lo que necesitas en una sola solicitud (consulta [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/)).
 - Cuando un SQL predecible y revisable importa más que la comodidad, por ejemplo en rutas de lectura críticas para el rendimiento.
@@ -248,20 +248,20 @@ Si el ciclo hubiera esperado `o.customer.load()` pedido por pedido, cada llamada
 | Ventajas | Desventajas |
 | --- | --- |
 | Carga solo lo que un caso de uso realmente toca | Es fácil causar consultas N+1 sin darse cuenta |
-| Mantiene simples los buscadores; sin métodos combinatorios «con X y Y» | El acceso a la base de datos se esconde detrás de accesos a campos de apariencia inocente |
+| Mantiene simples los buscadores; sin métodos combinatorios «con X e Y» | El acceso a la base de datos se esconde detrás de accesos a campos de apariencia inocente |
 | Menor uso de memoria en grafos grandes y conectados | Las cargas pueden fallar tarde, cuando la sesión o la conexión ya no existen |
 | Permite que las decisiones en tiempo de ejecución determinen qué se carga | Los proxies y los fantasmas complican las verificaciones de identidad, igualdad y tipo |
 | Puede combinarse con procesamiento por lotes para seguir siendo eficiente | El rendimiento depende de patrones de acceso difíciles de ver en una revisión de código |
 
-La tensión central está entre cargar demasiado y consultar demasiado seguido. La carga anticipada hace predecible el rendimiento y desperdicia trabajo cuando los datos no se usan; la carga diferida ahorra ese trabajo y convierte un solo join en docenas de viajes de ida y vuelta cuando, después de todo, los datos sí se usan. No hay un valor por defecto universalmente correcto. La respuesta práctica es decidir por caso de uso: diferida por defecto para asociaciones grandes o poco usadas, anticipada (o por lotes) para las consultas específicas que sabes que las van a recorrer, y monitoreo que cuente las consultas por solicitud para que una regresión aparezca antes de que la sientan las personas usuarias.
+La tensión central está entre cargar demasiado y consultar demasiado a menudo. La carga anticipada hace predecible el rendimiento y desperdicia trabajo cuando los datos no se usan; la carga diferida ahorra ese trabajo y convierte un solo join en docenas de viajes de ida y vuelta cuando, después de todo, los datos sí se usan. No hay un valor por defecto universalmente correcto. La respuesta práctica es decidir por caso de uso: diferida por defecto para asociaciones grandes o poco usadas, anticipada (o por lotes) para las consultas específicas que sabes que las van a recorrer, y supervisión que cuente las consultas por solicitud para que una regresión aparezca antes de que la sientan las personas usuarias.
 
 ## Notas de implementación
 
 - **Cuenta las consultas en las pruebas.** Una prueba que afirma «este endpoint ejecuta como máximo 3 consultas» detecta pronto las regresiones N+1.
 - **Pasa por el mapa de identidad.** Un cliente cargado de forma diferida debe resolverse a través del [Mapa de identidad](../mapa-de-identidad/), o dos pedidos de un mismo cliente obtienen dos objetos cliente.
-- **Prefiere marcadores de posición explícitos en TypeScript.** Los contenedores de valor que devuelven promesas hacen visible el costo. Los proxies transparentes construidos con el objeto `Proxy` de JavaScript no pueden hacer que un acceso síncrono a una propiedad espere por E/S.
+- **Prefiere marcadores de posición explícitos en TypeScript.** Los contenedores de valor que devuelven promesas hacen visible el coste. Los proxies transparentes construidos con el objeto `Proxy` de JavaScript no pueden hacer que un acceso síncrono a una propiedad espere por E/S.
 - **Guarda en caché las promesas en curso, no solo los resultados.** De lo contrario, dos llamadas concurrentes disparan dos cargas.
-- **Maneja a propósito las sesiones cerradas.** Carga lo que necesita una respuesta antes de cerrar la sesión, o falla de forma ruidosa; evita abrir conexiones nuevas en silencio.
+- **Gestiona a propósito las sesiones cerradas.** Carga lo que necesita una respuesta antes de cerrar la sesión, o falla de forma ruidosa; evita abrir conexiones nuevas en silencio.
 - **Conoce los valores por defecto de tu ORM.** Algunos ORMs hacen anticipadas por defecto las asociaciones muchos a uno y diferidas las colecciones; otros te piden activar explícitamente la carga diferida. Lee los valores por defecto antes de afinar.
 - **Evita la carga diferida dentro de los serializadores.** Convertir una entidad a JSON toca cada propiedad y puede disparar una cascada de consultas.
 

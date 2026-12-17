@@ -50,7 +50,7 @@ class Electronics extends Product { /* taxCode "GENERAL", 15 days, needs warrant
 class Grocery extends Product { /* taxCode "FOOD", no returns, needs expiry date */ }
 ```
 
-Luego el equipo de comercialización quiso vino (verificación de edad, otro código de impuestos, sin devoluciones), luego tarjetas de regalo (sin envío, sin impuesto al comprarlas), luego muebles (clase de envío por flete, devoluciones a 60 días, opción de armado), luego «electrónica, reacondicionada» con una garantía más corta. Cada tipo nuevo es una subclase nueva, una revisión de código, una publicación y una migración coordinada del catálogo. El equipo de comercialización tiene cuarenta categorías más en una hoja de cálculo. Mientras tanto, las subclases difieren casi por completo en *datos* (un código de impuestos, una ventana de devolución, una lista de atributos obligatorios, una clase de envío), y las pocas diferencias de comportamiento son variaciones de las mismas reglas con parámetros distintos.
+Luego el equipo de comercialización quiso vino (verificación de edad, otro código de impuestos, sin devoluciones), luego tarjetas de regalo (sin envío, sin impuesto al comprarlas), luego muebles (clase de envío por flete, devoluciones a 60 días, opción de montaje), luego «electrónica, reacondicionada» con una garantía más corta. Cada tipo nuevo es una subclase nueva, una revisión de código, una publicación y una migración coordinada del catálogo. El equipo de comercialización tiene cuarenta categorías más en una hoja de cálculo. Mientras tanto, las subclases difieren casi por completo en *datos* (un código de impuestos, una ventana de devolución, una lista de atributos obligatorios, una clase de envío), y las pocas diferencias de comportamiento son variaciones de las mismas reglas con parámetros distintos.
 
 La jerarquía de clases se volvió un archivo de configuración que solo los desarrolladores pueden editar.
 
@@ -247,7 +247,7 @@ const rioja = catalog.get("wine").createProduct("WINE-RIO-2019", "Rioja Reserva 
 console.log(rioja.needsAgeCheck());       // true
 ```
 
-Agregar «Muebles» con envío por flete y una ventana de devolución de 60 días ahora es una fila nueva, no una clase nueva. Lo que todavía requiere código es un *comportamiento* genuinamente nuevo, por ejemplo un paso de programación de armado específico de muebles. Para eso, agrega a la fila una clave opcional `fulfillmentStrategy` y mapéala en el código a una [Estrategia](../estrategia/), para que los datos elijan entre comportamientos que quienes desarrollan escribieron y probaron.
+Agregar «Muebles» con envío por flete y una ventana de devolución de 60 días ahora es una fila nueva, no una clase nueva. Lo que todavía requiere código es un *comportamiento* genuinamente nuevo, por ejemplo un paso de programación de montaje específico de muebles. Para eso, agrega a la fila una clave opcional `fulfillmentStrategy` y mapéala en el código a una [Estrategia](../estrategia/), para que los datos elijan entre comportamientos que quienes desarrollan escribieron y probaron.
 
 ## Cuándo usarlo
 
@@ -261,7 +261,7 @@ Agregar «Muebles» con envío por flete y una ventana de devolución de 60 día
 
 - Hay pocos tipos y rara vez cambian. Las subclases, o una unión discriminada con un `switch`, conservan la verificación en tiempo de compilación y son más fáciles de leer; ver [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/).
 - Los tipos difieren principalmente en *comportamiento*, no en datos. Los datos no pueden expresar algoritmos nuevos arbitrarios; terminarás construyendo un intérprete. Usa subclases o una [Estrategia](../estrategia/), o si las reglas de verdad deben ser configurables, un [Motor de reglas](../motor-de-reglas/) deliberado.
-- Cada instancia, no cada tipo, necesita atributos arbitrarios. Ese es un problema del [Modelo entidad-atributo-valor](../modelo-entidad-atributo-valor/), con sus propios costos.
+- Cada instancia, no cada tipo, necesita atributos arbitrarios. Ese es un problema del [Modelo entidad-atributo-valor](../modelo-entidad-atributo-valor/), con sus propios costes.
 - Quieres objetos nuevos copiando un ejemplo configurado. Eso es el [Prototipo](../prototipo/), que clona una instancia en lugar de referirse a un tipo compartido.
 - El objetivo es solo ahorrar memoria compartiendo estado inmutable entre muchos objetos pequeños, sin noción de tipos definidos por el usuario. Eso es el [Peso ligero](../peso-ligero/).
 
@@ -285,7 +285,7 @@ La tensión central está entre la flexibilidad para quienes definen los tipos y
 - **Guarda la referencia al tipo, no los datos del tipo.** Persiste `typeId` en cada fila de producto. Copiar los códigos de impuestos en cada producto anula el patrón y vuelve inconsistentes los cambios.
 - **Versiona las definiciones de tipos cuando importe el historial.** Un pedido hecho bajo una política de devolución de 30 días debería conservar esa política aunque el tipo cambie después; guarda una instantánea de los valores relevantes en el pedido.
 - **Conserva una salida de emergencia tipada.** Donde los tipos de verdad se comportan distinto, mapea un campo del tipo a una [Estrategia](../estrategia/) registrada en el código, en lugar de codificar el comportamiento como cadenas que hay que interpretar.
-- **Prueba con datos reales del catálogo.** Ejecuta la validación del catálogo en integración continua contra una copia de las definiciones de producción para atrapar los datos malos antes de promoverlos.
+- **Prueba con datos reales del catálogo.** Ejecuta la validación del catálogo en integración continua contra una copia de las definiciones de producción para detectar los datos malos antes de promoverlos.
 
 ## Usos conocidos
 

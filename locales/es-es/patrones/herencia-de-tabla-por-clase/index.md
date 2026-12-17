@@ -42,9 +42,9 @@ Representar una jerarquía de herencia orientada a objetos en un esquema relacio
 
 ## Problema
 
-Supón que manejas el área de pagos de una tienda en línea. Cada pago tiene un pedido, un monto, una moneda y una marca de tiempo. Un pago con tarjeta tiene además una red de tarjeta, los últimos cuatro dígitos y un código de autorización. Una transferencia bancaria tiene un IBAN (International Bank Account Number), una referencia de pago y una fecha de liquidación que permanece vacía hasta que llega el dinero. En el código, esta es una jerarquía de [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) de libro de texto: un `Payment` abstracto con `CardPayment` y `BankTransferPayment` debajo.
+Supón que gestionas el área de pagos de una tienda en línea. Cada pago tiene un pedido, un importe, una moneda y una marca de tiempo. Un pago con tarjeta tiene además una red de tarjeta, los últimos cuatro dígitos y un código de autorización. Una transferencia bancaria tiene un IBAN (International Bank Account Number), una referencia de pago y una fecha de liquidación que permanece vacía hasta que llega el dinero. En el código, esta es una jerarquía de [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) de libro de texto: un `Payment` abstracto con `CardPayment` y `BankTransferPayment` debajo.
 
-Las bases de datos relacionales no tienen herencia, así que tienes que elegir una forma. Si pones todo en una tabla ancha (herencia de tabla única), cada fila de transferencia bancaria lleva tres columnas de tarjeta vacías, y viceversa. No puedes declarar `authorization_code NOT NULL`, porque las transferencias no tienen uno, así que la base de datos deja de protegerte y la regla se muda al código de la aplicación. El equipo de finanzas, que consulta directamente el almacén de datos, tiene que aprender qué columnas tienen sentido para cada valor de `kind`.
+Las bases de datos relacionales no tienen herencia, así que tienes que elegir una forma. Si pones todo en una tabla ancha (herencia de tabla única), cada fila de transferencia bancaria lleva tres columnas de tarjeta vacías, y viceversa. No puedes declarar `authorization_code NOT NULL`, porque las transferencias no tienen uno, así que la base de datos deja de protegerte y la regla se traslada al código de la aplicación. El equipo de finanzas, que consulta directamente el almacén de datos, tiene que aprender qué columnas tienen sentido para cada valor de `kind`.
 
 Si le das a cada clase concreta su propia tabla completa (herencia de tabla concreta), las columnas compartidas se duplican, y «todos los pagos del pedido 1042» se convierte en un `UNION` entre tablas. Una tabla de reembolsos que quiere una clave foránea a «cualquier pago» no tiene a dónde apuntar.
 
@@ -53,11 +53,11 @@ Quieres que los datos compartidos se guarden una sola vez, que los datos de las 
 ## Contexto y fuerzas
 
 - **El esquema debería entenderse por sí solo.** Las personas analistas, las herramientas de informes y otros servicios leen las tablas directamente. Las columnas que no significan nada para la mitad de las filas los confunden.
-- **La base de datos debería hacer cumplir las invariantes.** Las restricciones `NOT NULL`, `CHECK` y de clave foránea son baratas, confiables y sobreviven a los bugs de cualquier aplicación.
+- **La base de datos debería hacer cumplir las invariantes.** Las restricciones `NOT NULL`, `CHECK` y de clave foránea son baratas, fiables y sobreviven a los bugs de cualquier aplicación.
 - **Las consultas sobre toda la jerarquía son comunes.** «Total pagado por este pedido» o «todos los pagos de ayer» no deberían necesitar conocer cada subclase.
 - **Otras tablas necesitan referenciar el tipo base.** Los reembolsos, las disputas y los asientos contables apuntan a «un pago», no específicamente a un pago con tarjeta.
 - **Los joins cuestan algo.** Cada nivel de la jerarquía agrega un join a las cargas, y una inserción en varias tablas por objeto.
-- **Las jerarquías cambian.** Agregar un tipo de pago con billetera o subir un campo a la superclase no debería requerir reescribir tablas no relacionadas.
+- **Las jerarquías cambian.** Agregar un tipo de pago con cartera digital o subir un campo a la superclase no debería requerir reescribir tablas no relacionadas.
 
 ## Solución
 
@@ -70,7 +70,7 @@ Los participantes son:
 - **Tabla raíz**: una fila por objeto de cualquier tipo. Es dueña de la identidad (consulta [Campo de identidad](../campo-de-identidad/)) y de los campos compartidos, y es la que referencian otras tablas.
 - **Tablas de subclase**: una por cada clase debajo de la raíz, cada una indexada por el identificador de la raíz, con solo los campos propios de esa clase y con todas sus restricciones.
 - **Discriminador de tipo** (opcional pero común): una columna en la tabla raíz que nombra la clase concreta.
-- **Mapeador**: normalmente un [Mapeador de datos](../mapeador-de-datos/) que escribe las filas en una transacción, arma los joins al leer e instancia la clase correcta.
+- **Mapeador**: normalmente un [Mapeador de datos](../mapeador-de-datos/) que escribe las filas en una transacción, monta los joins al leer e instancia la clase correcta.
 
 ## Estructura
 
@@ -306,7 +306,7 @@ export class PaymentMapper {
 }
 ```
 
-Usarlo se ve como cualquier otro mapeador; quienes llaman nunca ven los joins:
+Usarlo es como usar cualquier otro mapeador; quienes llaman nunca ven los joins:
 
 ```typescript
 const payments = new PaymentMapper(db);
@@ -359,7 +359,7 @@ Observa las verificaciones defensivas en `load`. Con un código de tipo en la ta
 | Agregar una subclase agrega una tabla sin alterar las demás | Subir o bajar un campo en la jerarquía implica migrar datos entre tablas |
 | Las consultas sobre los campos base («suma de todos los pagos») no necesitan joins | Las consultas de informes ad hoc deben saber qué tablas unir |
 
-La tensión central está entre la claridad del esquema y el costo de lectura. La herencia de tabla por clase te da el modelo relacional más limpio y más restringido de un árbol de herencia, y lo paga con joins en cada lectura polimórfica. Cuando la jerarquía es poco profunda y la mayoría de las lecturas son «solo campos base» o «una subclase conocida», los joins son baratos y la claridad vale mucho. Cuando la mayoría de las lecturas cargan colecciones mixtas de objetos profundos, los joins dominan y uno de los otros dos patrones de herencia suele encajar mejor. Muchos equipos los mezclan: herencia de tabla por clase en la parte alta de una jerarquía donde importan las referencias, y herencia de tabla única para un grupo de clases hoja pequeñas.
+La tensión central está entre la claridad del esquema y el coste de lectura. La herencia de tabla por clase te da el modelo relacional más limpio y más restringido de un árbol de herencia, y lo paga con joins en cada lectura polimórfica. Cuando la jerarquía es poco profunda y la mayoría de las lecturas son «solo campos base» o «una subclase conocida», los joins son baratos y la claridad vale mucho. Cuando la mayoría de las lecturas cargan colecciones mixtas de objetos profundos, los joins dominan y uno de los otros dos patrones de herencia suele encajar mejor. Muchos equipos los mezclan: herencia de tabla por clase en la parte alta de una jerarquía donde importan las referencias, y herencia de tabla única para un grupo de clases hoja pequeñas.
 
 ## Notas de implementación
 
@@ -375,7 +375,7 @@ La tensión central está entre la claridad del esquema y el costo de lectura. L
 ## Usos conocidos
 
 - Hibernate y la Jakarta Persistence API admiten este mapeo como `@Inheritance(strategy = InheritanceType.JOINED)`.
-- Entity Framework Core lo admite como la estrategia de tabla por tipo (TPT) desde EF Core 5.0, y su documentación discute el costo de rendimiento frente a la tabla por jerarquía.
+- Entity Framework Core lo admite como la estrategia de tabla por tipo (TPT) desde EF Core 5.0, y su documentación discute el coste de rendimiento frente a la tabla por jerarquía.
 - Django lo llama herencia multitabla: heredar de un modelo concreto crea una tabla nueva con un vínculo uno a uno a la tabla padre.
 - SQLAlchemy lo admite como herencia de tablas unidas, con opciones para cargar las columnas de las subclases de forma anticipada o bajo demanda.
 

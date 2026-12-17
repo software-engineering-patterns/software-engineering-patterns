@@ -38,11 +38,11 @@ Autenticación de dos factores (2FA, two-factor authentication) cuando se usan e
 
 ## Intención
 
-Hacer que tomar el control de una cuenta requiera comprometer varias cosas independientes a la vez, para que la falla más común (una contraseña robada o adivinada) ya no baste para hacerse pasar por una persona usuaria.
+Hacer que tomar el control de una cuenta requiera comprometer varias cosas independientes a la vez, para que el fallo más común (una contraseña robada o adivinada) ya no baste para hacerse pasar por una persona usuaria.
 
 ## Problema
 
-Operas una plataforma de nómina. La persona administradora de cada cliente inicia sesión con un correo y una contraseña y puede cambiar los datos bancarios de cada persona empleada. Un lunes, tres administradores reportan que los sueldos se fueron a cuentas desconocidas. Tus logs muestran logins exitosos desde países nuevos con las contraseñas correctas. Ninguno de tus sistemas sufrió una brecha: los administradores reutilizaron contraseñas que se filtraron de una tienda en línea sin relación, y los atacantes probaron esos pares contra tu página de login. Esto es el [relleno de credenciales](https://en.wikipedia.org/wiki/Credential_stuffing) (credential stuffing), y funciona porque una contraseña es un secreto único y copiable.
+Operas una plataforma de nómina. La persona administradora de cada cliente inicia sesión con un correo y una contraseña y puede cambiar los datos bancarios de cada persona empleada. Un lunes, tres administradores informan de que los sueldos se fueron a cuentas desconocidas. Tus logs muestran logins exitosos desde países nuevos con las contraseñas correctas. Ninguno de tus sistemas sufrió una brecha: los administradores reutilizaron contraseñas que se filtraron de una tienda en línea sin relación, y los atacantes probaron esos pares contra tu página de login. Esto es el [relleno de credenciales](https://en.wikipedia.org/wiki/Credential_stuffing) (credential stuffing), y funciona porque una contraseña es un secreto único y copiable.
 
 Mejores reglas de contraseñas no arreglan esto. Las personas reutilizan contraseñas, caen en phishing y las escriben en páginas de login falsas. La limitación de tasa hace más lento adivinar, pero una contraseña correcta al primer intento pasa sin problema. Necesitas que el login dependa de algo que no tiene un atacante que solo tiene la contraseña.
 
@@ -63,7 +63,7 @@ Segundos factores comunes, de más débil a más fuerte:
 
 - **Códigos de un solo uso por SMS o voz.** Muy disponibles, pero vulnerables a la intercepción y al cambio de SIM. NIST SP 800-63B los clasifica como autenticador restringido.
 - **Contraseñas de un solo uso basadas en tiempo (TOTP).** Una app autenticadora deriva un código de seis dígitos a partir de un secreto compartido y la hora actual, como define el RFC 6238. Funciona sin conexión y resiste el cambio de SIM, pero un sitio de phishing puede retransmitir el código.
-- **Aprobación por notificación push.** El servidor envía un aviso a una app registrada. Es cómodo, pero las personas pueden rendirse ante avisos repetidos («fatiga de MFA»), así que agrega coincidencia de números.
+- **Aprobación por notificación push.** El servidor envía un aviso a una app registrada. Es cómodo, pero las personas pueden rendirse ante avisos repetidos («fatiga de MFA»), así que añade coincidencia de números.
 - **Autenticadores de clave pública.** Las claves de seguridad y los autenticadores de plataforma que usan [WebAuthn](https://en.wikipedia.org/wiki/WebAuthn) (FIDO2, incluidas las passkeys) firman un reto del servidor con una clave privada acotada al origen del sitio. Un dominio de phishing recibe una firma que no puede usar, lo que los hace resistentes al phishing.
 
 Los participantes son:
@@ -87,7 +87,7 @@ stateDiagram-v2
     StepUpRequired --> Authenticated: fresh second factor
 ```
 
-Una persona usuaria empieza como anónima. Una contraseña correcta la lleva a un estado intermedio que no concede nada salvo el derecho de presentar un segundo factor, y ese estado expira en minutos. Un segundo factor válido produce una sesión completa que registra qué factores se usaron y cuándo. Después, una operación sensible como cambiar los datos bancarios verifica qué tan reciente es la autenticación y, si es demasiado antigua, manda a la persona a una autenticación reforzada que vuelve a pedir un factor.
+Una persona usuaria empieza como anónima. Una contraseña correcta la lleva a un estado intermedio que no concede nada salvo el derecho de presentar un segundo factor, y ese estado expira en minutos. Un segundo factor válido produce una sesión completa que registra qué factores se usaron y cuándo. Después, una operación sensible como cambiar los datos bancarios verifica lo reciente que es la autenticación y, si es demasiado antigua, envía a la persona a una autenticación reforzada que vuelve a pedir un factor.
 
 ## Ejemplo
 
@@ -208,50 +208,50 @@ export async function updateBankAccount(session: Session, iban: string) {
 }
 ```
 
-Fíjate en lo que no hace el estado pendiente: no es una sesión, no puede leer datos y muere después de cinco minutos o cinco códigos incorrectos. Guardar `lastUsedStep` impide que un atacante que ve un código por encima del hombro lo reutilice dentro de la misma ventana de 30 segundos. Para resistir el phishing, agregarías WebAuthn junto a TOTP; su lado del servidor verifica firmas sobre un reto y el origen, algo que conviene hacer con una biblioteca mantenida y no a mano.
+Fíjate en lo que no hace el estado pendiente: no es una sesión, no puede leer datos y muere después de cinco minutos o cinco códigos incorrectos. Guardar `lastUsedStep` impide que un atacante que ve un código por encima del hombro lo reutilice dentro de la misma ventana de 30 segundos. Para resistir el phishing, añadirías WebAuthn junto a TOTP; su lado del servidor verifica firmas sobre un reto y el origen, algo que conviene hacer con una biblioteca mantenida y no a mano.
 
 ## Cuándo usarlo
 
 - Cualquier cuenta que pueda mover dinero, cambiar pagos, leer datos personales sensibles o administrar otras cuentas.
 - El acceso del personal al correo, al control de versiones, a las consolas de la nube, a las VPN y a los sistemas de producción.
 - Aplicaciones de consumo donde el relleno de credenciales es un riesgo conocido, ofrecida al menos como opción y promovida con incentivos.
-- Como autenticación reforzada antes de acciones de alto riesgo como cambiar contraseñas, agregar beneficiarios o exportar datos.
-- Cuando los marcos de cumplimiento la exigen, como PCI DSS para el acceso administrativo a los entornos de datos de tarjetahabientes.
+- Como autenticación reforzada antes de acciones de alto riesgo como cambiar contraseñas, añadir beneficiarios o exportar datos.
+- Cuando los marcos de cumplimiento la exigen, como PCI DSS para el acceso administrativo a los entornos de datos de titulares de tarjetas.
 
 ## Cuándo no usarlo
 
 - Para llamadas de máquina a máquina. Los programas no pueden cargar un teléfono; usa [TLS mutuo](../tls-mutuo/), identidad de cargas de trabajo o [Claves de API](../clave-de-api/) con alcance.
-- Cuando ya delegas el login a un proveedor de identidad mediante [Inicio de sesión único](../inicio-de-sesión-único/) o [Identidad federada](../identidad-federada/). Exige el MFA en el proveedor en lugar de agregar un segundo aviso separado en cada aplicación.
+- Cuando ya delegas el login a un proveedor de identidad mediante [Inicio de sesión único](../inicio-de-sesión-único/) o [Identidad federada](../identidad-federada/). Exige el MFA en el proveedor en lugar de añadir un segundo aviso separado en cada aplicación.
 - En cada solicitud de una sesión que ya está fuertemente autenticada. Los avisos repetidos enseñan a las personas a aprobar sin pensar.
 - Como MFA solo por SMS para cuentas de alto valor, donde el cambio de SIM y la intercepción lo hacen demasiado débil. Ofrece en su lugar factores basados en apps o resistentes al phishing.
-- Antes de tener un proceso de recuperación sólido. Un MFA con un atajo débil de «mándame un enlace de restablecimiento por correo» es sobre todo teatro.
+- Antes de tener un proceso de recuperación sólido. Un MFA con un atajo débil de «envíame un enlace de restablecimiento por correo» es sobre todo teatro.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Las contraseñas robadas o reutilizadas ya no bastan para tomar cuentas | Fricción extra en el login y el registro, con abandono medible |
-| Los factores resistentes al phishing derrotan los ataques de retransmisión en tiempo real | La recuperación de cuentas se vuelve más difícil y se vuelve el nuevo blanco de ataque |
+| Los factores resistentes al phishing derrotan los ataques de retransmisión en tiempo real | La recuperación de cuentas resulta más difícil y pasa a ser el nuevo blanco de ataque |
 | La autenticación reforzada ajusta la garantía al riesgo de cada acción | Más piezas: registro, gestión de dispositivos, códigos de respaldo |
 | Ampliamente reconocida por reguladores, aseguradoras y clientes | Los factores por SMS y push tienen debilidades conocidas que las personas quizá no aprecien |
-| El método y la hora de autenticación se vuelven hechos auditables de la sesión | El costo de soporte sube con los dispositivos perdidos y las personas bloqueadas |
+| El método y la hora de autenticación pasan a ser hechos auditables de la sesión | El coste de soporte sube con los dispositivos perdidos y las personas bloqueadas |
 
-La tensión central está entre la garantía y la usabilidad, y se nota más en la recuperación. Cada factor que una persona puede perder necesita un camino de vuelta, y ese camino se vuelve la fortaleza efectiva de todo el esquema. Por eso, un MFA fuerte significa diseñar el registro de varios autenticadores, códigos de recuperación de un solo uso guardados con [Hash de contraseñas con sal](../hash-de-contraseñas-con-sal/), y un respaldo verificado por una persona para lo demás, manteniendo el camino cotidiano lo bastante corto para que nadie busque cómo rodearlo.
+La tensión central está entre la garantía y la usabilidad, y se nota más en la recuperación. Cada factor que una persona puede perder necesita un camino de vuelta, y ese camino pasa a ser la fortaleza efectiva de todo el esquema. Por eso, un MFA fuerte significa diseñar el registro de varios autenticadores, códigos de recuperación de un solo uso guardados con [Hash de contraseñas con sal](../hash-de-contraseñas-con-sal/), y un respaldo verificado por una persona para lo demás, manteniendo el camino cotidiano lo bastante corto para que nadie busque cómo rodearlo.
 
 ## Notas de implementación
 
 - **Limita la tasa de ambos factores.** Los códigos de seis dígitos tienen solo un millón de valores. Pon un tope de intentos por login pendiente y por cuenta, y aplica [Limitación de tasa](../limitación-de-tasa/) en el borde.
 - **Prefiere los factores resistentes al phishing.** Ofrece primero claves de seguridad WebAuthn y passkeys, después TOTP, y SMS solo como respaldo.
 - **Protege los secretos TOTP.** Son secretos compartidos, así que cífralos en reposo, por ejemplo con [Cifrado de sobre](../cifrado-de-sobre/), y nunca los vuelvas a mostrar después del registro.
-- **Exige reautenticación para cambiar factores.** Agregar o quitar un autenticador es en sí una acción sensible que necesita un segundo factor reciente y una notificación a la persona.
+- **Exige reautenticación para cambiar factores.** Añadir o quitar un autenticador es en sí una acción sensible que necesita un segundo factor reciente y una notificación a la persona.
 - **Usa coincidencia de números en push.** Haz que la persona escriba en la app el número que aparece en la pantalla de login, lo que derrota la aprobación a ciegas.
 - **Registra los métodos.** Pon los métodos y la hora de autenticación en la sesión (OpenID Connect usa las afirmaciones `amr` y `auth_time`) para que los servicios puedan exigir autenticación reforzada.
 - **Prueba con un reloj inyectable.** TOTP depende del tiempo, así que pasa `nowMs` en las pruebas en lugar de esperar pasos de 30 segundos.
-- **Registra cada evento de factores** en una [Pista de auditoría](../pista-de-auditoría/): registros, eliminaciones, fallas y bloqueos.
+- **Registra cada evento de factores** en una [Pista de auditoría](../pista-de-auditoría/): registros, eliminaciones, fallos y bloqueos.
 
 ## Usos conocidos
 
-- Las cuentas de Google, Microsoft, Apple y GitHub soportan apps TOTP, claves de seguridad y passkeys como segundos factores.
+- Las cuentas de Google, Microsoft, Apple y GitHub admiten apps TOTP, claves de seguridad y passkeys como segundos factores.
 - GitHub exigió la autenticación de dos factores a quienes publican código en la plataforma, implementándola a partir de 2023.
 - Proveedores de identidad como Microsoft Entra ID, Okta y Auth0 ofrecen políticas de acceso condicional que exigen MFA según el riesgo y el recurso.
 - AWS permite que quienes administran exijan MFA para iniciar sesión en la consola y para acciones específicas de la API mediante condiciones en las políticas.
@@ -262,7 +262,7 @@ La tensión central está entre la garantía y la usabilidad, y se nota más en 
 - [Inicio de sesión único](../inicio-de-sesión-único/): centraliza el login para que el MFA se exija una sola vez, en el proveedor de identidad.
 - [Identidad federada](../identidad-federada/): delega la autenticación, incluido el MFA, a un proveedor externo de confianza.
 - [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): exige una autenticación fuerte y evaluada de forma continua para cada acceso.
-- [Defensa en profundidad](../defensa-en-profundidad/): el MFA es una capa; no reemplaza el monitoreo, los límites de tasa ni el mínimo privilegio.
+- [Defensa en profundidad](../defensa-en-profundidad/): el MFA es una capa; no reemplaza la monitorización, los límites de tasa ni el mínimo privilegio.
 - [Limitación de tasa](../limitación-de-tasa/): acota los intentos de adivinar códigos cortos de un solo uso.
 - [Pista de auditoría](../pista-de-auditoría/): registra los eventos de registro y autenticación para las investigaciones.
 - [Clave de API](../clave-de-api/): la contraparte para credenciales de máquinas, que no puede usar factores humanos.

@@ -41,9 +41,9 @@ Especificar los tipos de objetos que se van a crear mediante una instancia proto
 
 Estás construyendo el módulo de agenda para una cadena de clínicas veterinarias. Cada clínica ofrece tipos de cita: «Examen anual de bienestar», «Limpieza dental», «Revisión posoperatoria». Un tipo de cita no es un registro simple. Tiene una duración, tiempo de margen para la limpieza, las características de sala que necesita (un equipo de rayos X, una mesa quirúrgica), los roles de personal requeridos, un calendario de recordatorios (siete días antes por correo, un día antes por SMS), una lista de verificación de ingreso y reglas de precios. Los gerentes de clínica los configuran en una pantalla de administración, y cada clínica ajusta los valores predeterminados.
 
-Cuando una recepcionista agenda una cita, el sistema necesita un objeto nuevo con toda esa configuración, que la recepcionista luego ajusta: este paciente necesita un espacio más largo, este dueño no quiere SMS. La primera implementación tenía una clase por tipo de cita con valores predeterminados fijos en el código. Eso se rompió de inmediato, porque los gerentes crean tipos nuevos en tiempo de ejecución y ningún desarrollador debería estar en medio. La segunda implementación reconstruía cada cita a partir de filas de la base de datos en cada reservación: doce consultas, y errores sutiles cuando la reconstrucción olvidaba copiar un campo nuevo.
+Cuando una recepcionista reserva una cita, el sistema necesita un objeto nuevo con toda esa configuración, que la recepcionista luego ajusta: este paciente necesita un espacio más largo, este dueño no quiere SMS. La primera implementación tenía una clase por tipo de cita con valores predeterminados fijos en el código. Eso se rompió de inmediato, porque los gerentes crean tipos nuevos en tiempo de ejecución y ningún desarrollador debería estar en medio. La segunda implementación reconstruía cada cita a partir de filas de la base de datos en cada reserva: doce consultas, y errores sutiles cuando la reconstrucción olvidaba copiar un campo nuevo.
 
-Lo que quieres es más simple. Mantener en memoria una muestra completamente configurada de cada tipo de cita y copiarla cada vez que alguien agenda una. El problema es copiar correctamente. Una copia superficial comparte el arreglo de recordatorios, así que la recepcionista que quita el recordatorio por SMS de una reservación lo quita de la plantilla y de todas las reservaciones posteriores.
+Lo que quieres es más simple. Mantener en memoria una muestra completamente configurada de cada tipo de cita y copiarla cada vez que alguien reserva una. El problema es copiar correctamente. Una copia superficial comparte el array de recordatorios, así que la recepcionista que quita el recordatorio por SMS de una reserva lo quita de la plantilla y de todas las reservas posteriores.
 
 ## Contexto y fuerzas
 
@@ -52,7 +52,7 @@ Lo que quieres es más simple. Mantener en memoria una muestra completamente con
 - **Los objetos nuevos difieren solo un poco de una plantilla.** La mayoría de los campos se copian; unos pocos se cambian.
 - **El cliente no debería conocer clases concretas.** Tiene «alguna plantilla de cita» y quiere otra igual.
 - **Copiar es sutil.** El estado mutable anidado debe copiarse en profundidad o compartirse de forma deliberada; los campos de identidad deben reiniciarse.
-- **El soporte de los lenguajes varía.** Algunos entornos de ejecución ofrecen primitivas de clonación con aristas filosas.
+- **El soporte de los lenguajes varía.** Algunos entornos de ejecución ofrecen primitivas de clonación con aristas afiladas.
 
 ## Solución
 
@@ -93,11 +93,11 @@ classDiagram
     BookingService --> TemplateRegistry : create(key)
 ```
 
-El registro guarda una `AppointmentTemplate` configurada por clave. `BookingService` le pide al registro una instancia nueva; el registro clona el prototipo guardado y devuelve la copia. El servicio personaliza la copia, y el prototipo queda intacto para la siguiente reservación.
+El registro guarda una `AppointmentTemplate` configurada por clave. `BookingService` le pide al registro una instancia nueva; el registro clona el prototipo guardado y devuelve la copia. El servicio personaliza la copia, y el prototipo queda intacto para la siguiente reserva.
 
 ## Ejemplo
 
-La plantilla tiene una mezcla de estado: valores simples, arreglos mutables que cada reservación puede cambiar y una regla de precios inmutable que se puede compartir.
+La plantilla tiene una mezcla de estado: valores simples, arrays mutables que cada reserva puede cambiar y una regla de precios inmutable que se puede compartir.
 
 ```typescript
 type Channel = "email" | "sms";
@@ -184,7 +184,7 @@ seniorWellness.intakeChecklist.push("Bloodwork consent");
 registry.register("wellness-senior", seniorWellness);
 ```
 
-La reservación clona un prototipo y personaliza la copia. Como `clone()` copió los arreglos, el cambio no puede filtrarse de vuelta a la plantilla.
+La reserva clona un prototipo y personaliza la copia. Como `clone()` copió los arrays, el cambio no puede filtrarse de vuelta a la plantilla.
 
 ```typescript
 const booking = registry.create("wellness");
@@ -210,7 +210,7 @@ console.log(registry.create("wellness-senior").intakeChecklist.length); // 3
 ## Cuándo no usarlo
 
 - Los objetos son baratos y simples de construir. Un constructor, una función de fábrica o una propagación de objeto es más claro.
-- El objeto contiene recursos que no se pueden copiar de forma significativa: sockets abiertos, manejadores de archivos, candados, transacciones de base de datos.
+- El objeto contiene recursos que no se pueden copiar de forma significativa: sockets abiertos, descriptores de archivo, cerrojos, transacciones de base de datos.
 - El grafo de objetos tiene ciclos o referencias compartidas difíciles de copiar correctamente, y equivocarse pasaría inadvertido.
 - Los objetos son inmutables. Nunca necesitas copiarlos; compártelos y crea versiones modificadas con métodos «with» (ver [Objeto inmutable](../objeto-inmutable/)).
 - Necesitas guardar y restaurar el estado de un objeto a lo largo del tiempo. Eso es [Memento](../memento/), aunque use copias por debajo.
@@ -230,13 +230,13 @@ La tensión central está entre la comodidad y la corrección de la copia. El Pr
 
 ## Notas de implementación
 
-- **Escribe una prueba de independencia.** Clona, muta cada campo mutable de la copia y verifica que el original no cambió. Esto atrapa el error clásico del arreglo compartido.
+- **Escribe una prueba de independencia.** Clona, muta cada campo mutable de la copia y verifica que el original no cambió. Esto atrapa el error clásico del array compartido.
 - **Haz defensivo el registro.** Clona al entrar y al salir, como hace el ejemplo, para que ni el código que registra ni un cliente puedan mutar el prototipo guardado.
 - **Reinicia la identidad.** Si el objeto tiene un ID, una marca de tiempo de creación o una versión, el clon debe recibir valores nuevos o ninguno. Copiar un ID crea dos objetos que dicen ser el mismo registro.
 - **Comparte las partes inmutables.** Congela la configuración compartida (como `pricing` arriba) para que compartirla sea seguro por construcción. Aquí es donde el Prototipo se encuentra con la [Copia en escritura](../copia-en-escritura/): compartir hasta que alguien necesite cambiarlo.
 - **Las subclases deben sobrescribir `clone()`.** Una subclase que hereda el `clone()` del padre devuelve una instancia del padre. Usa el tipo polimórfico `this` o un método abstracto para que el compilador lo note.
 - **Ayudas del lenguaje.** `Cloneable` y `Object.clone()` de Java se consideran en general un diseño defectuoso (Bloch le dedica un ítem); se prefieren los constructores de copia o los métodos `copy()` explícitos. En JavaScript, `structuredClone` está bien para datos simples. Evita los viajes de ida y vuelta por JSON: pierden `Date`, `Map`, `Set` y `undefined`.
-- **Fábricas basadas en prototipos.** Una [Fábrica abstracta](../fábrica-abstracta/) puede implementarse como un conjunto de prototipos, uno por producto, clonados a pedido; configurar la fábrica significa entonces registrar prototipos distintos.
+- **Fábricas basadas en prototipos.** Una [Fábrica abstracta](../fábrica-abstracta/) puede implementarse como un conjunto de prototipos, uno por producto, clonados bajo demanda; configurar la fábrica significa entonces registrar prototipos distintos.
 
 ## Usos conocidos
 

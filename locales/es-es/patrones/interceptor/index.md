@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-Un interceptor es una pieza de código que un framework llama automáticamente cuando ocurre cierto evento dentro de él: llega una solicitud, un mensaje está a punto de enviarse, una llamada devolvió. El framework define los puntos de intercepción y la interfaz, le entrega a cada interceptor registrado un objeto de contexto que describe el evento y le permite observar o cambiar lo que pasa después. La autenticación, la auditoría, las métricas y el rastreo se agregan al framework sin que nadie edite el código del framework.
+Un interceptor es una pieza de código que un framework llama automáticamente cuando ocurre cierto evento dentro de él: llega una solicitud, un mensaje está a punto de enviarse, una llamada terminó. El framework define los puntos de intercepción y la interfaz, le entrega a cada interceptor registrado un objeto de contexto que describe el evento y le permite observar o cambiar lo que pasa después. La autenticación, la auditoría, las métricas y el rastreo se agregan al framework sin que nadie edite el código del framework.
 
 ## Intención
 
@@ -39,7 +39,7 @@ Luego empiezan las peticiones. El equipo de seguridad quiere que cada comando se
 
 Podrías agregar cada una de estas cosas al método `dispatch` del bus. En un trimestre, `dispatch` tiene 300 líneas de condicionales, cada publicación del bus carga con las preocupaciones de cinco equipos, y el equipo de producto que quería un interruptor de mantenimiento tiene que esperar tu calendario de publicaciones. Peor aún, la siguiente petición es una que no puedes predecir, y la única forma de satisfacerla es volver a cambiar el framework.
 
-El trabajo propio del bus es enrutar. Estas son [preocupaciones transversales](https://en.wikipedia.org/wiki/Cross-cutting_concern): aplican a cada comando, pero no pertenecen a ninguno. Lo que los equipos realmente necesitan es una forma autorizada de engancharse al bus en momentos específicos, ver lo que está pasando y, de vez en cuando, cambiarlo, sin bifurcarlo ni editarlo.
+El trabajo propio del bus es enrutar. Estas son [preocupaciones transversales](https://en.wikipedia.org/wiki/Cross-cutting_concern): se aplican a cada comando, pero no pertenecen a ninguno. Lo que los equipos realmente necesitan es una forma autorizada de engancharse al bus en momentos específicos, ver lo que está pasando y, de vez en cuando, cambiarlo, sin bifurcarlo ni editarlo.
 
 ## Contexto y fuerzas
 
@@ -260,7 +260,7 @@ El bus no sabe nada de roles, logs de auditoría ni histogramas. Agregar un inte
 - Estás construyendo un framework, un middleware o una plataforma que usan muchas aplicaciones cuyas necesidades transversales no puedes predecir.
 - Varias preocupaciones independientes (seguridad, auditoría, métricas, rastreo, multiinquilino) necesitan observar o influir en el mismo flujo central.
 - Las extensiones deben agregarse, quitarse o reordenarse sin recompilar ni volver a desplegar el framework, a veces en tiempo de ejecución.
-- Quieres controlar con precisión lo que las extensiones pueden ver y hacer, en lugar de dejar que hereden del núcleo o lo parchen.
+- Quieres controlar con precisión lo que las extensiones pueden ver y hacer, en lugar de dejar que hereden del núcleo o lo parcheen.
 - Ya tienes una estructura natural de eventos (entra la solicitud, sale la respuesta, error) que corresponde a un puñado de puntos de intercepción.
 
 ## Cuándo no usarlo
@@ -269,7 +269,7 @@ El bus no sabe nada de roles, logs de auditoría ni histogramas. Agregar un inte
 - Necesitas envolver un solo objeto, no un framework. Un [Decorador](../decorador/) o un [Proxy](../proxy/) es más simple y no necesita registro, prioridades ni un tipo de contexto.
 - Cada paso debería decidir si pasa el control al siguiente y puede cortar el flujo libremente. Eso es una [Cadena de responsabilidad](../cadena-de-responsabilidad/) o una [Canalización de solicitudes](../canalización-de-solicitudes/) de middleware, donde cada elemento llama de forma explícita a `next()`.
 - Los listeners solo necesitan enterarse de que algo pasó y nunca deben influir en ello. Las notificaciones simples del [Observador](../observador/) bastan.
-- Los puntos de intercepción serían tan finos (cada llamada a un método) que en realidad quieres programación orientada a aspectos o un proxy a nivel del lenguaje, con todos los costos de depuración que eso implica.
+- Los puntos de intercepción serían tan finos (cada llamada a un método) que en realidad quieres programación orientada a aspectos o un proxy a nivel del lenguaje, con todos los costes de depuración que eso implica.
 
 ## Ventajas y desventajas
 
@@ -296,7 +296,7 @@ La tensión central está entre la apertura y el control. Cada punto de intercep
 ## Usos conocidos
 
 - Los Portable Interceptors de CORBA, que permiten que los ORB (object request brokers) invoquen interceptores de solicitudes del lado del cliente y del servidor; POSA2 se basa mucho en este linaje.
-- Los interceptores de Jakarta EE (antes Java EE), aplicados a los beans administrados con `@AroundInvoke` y anotaciones relacionadas.
+- Los interceptores de Jakarta EE (antes Java EE), aplicados a los beans gestionados con `@AroundInvoke` y anotaciones relacionadas.
 - Los interceptores de gRPC para llamadas unarias y de streaming, del lado del cliente y del servidor, en la mayoría de las implementaciones por lenguaje.
 - Los interceptores de solicitudes y respuestas de Axios en los clientes HTTP de JavaScript.
 - El `HandlerInterceptor` de Spring MVC, con los callbacks `preHandle`, `postHandle` y `afterCompletion`.

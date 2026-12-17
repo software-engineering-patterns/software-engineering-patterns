@@ -38,7 +38,7 @@ Enlazar las clases durante la configuración en lugar de durante la compilación
 
 ## Problema
 
-Considera un servicio de facturación de una empresa de software que vende en Estados Unidos, la Unión Europea y Canadá. Las facturas necesitan impuesto sobre las ventas o IVA (impuesto al valor agregado). En producción el servicio llama a un motor de impuestos comercial. Quienes desarrollan no tienen credenciales para ese motor en sus portátiles. La suite de pruebas necesita montos de impuestos predecibles. La subsidiaria canadiense usa un proveedor de impuestos completamente distinto, exigido por sus contadores.
+Considera un servicio de facturación de una empresa de software que vende en Estados Unidos, la Unión Europea y Canadá. Las facturas necesitan impuesto sobre las ventas o IVA (impuesto sobre el valor añadido). En producción el servicio llama a un motor de impuestos comercial. Quienes desarrollan no tienen credenciales para ese motor en sus portátiles. La suite de pruebas necesita importes de impuestos predecibles. La subsidiaria canadiense usa un proveedor de impuestos completamente distinto, exigido por sus contables.
 
 El primer intento pone la elección en el código:
 
@@ -74,7 +74,7 @@ Los participantes son:
 - **Fábrica de plugins**: lee la configuración, carga y valida la implementación y la construye. Fowler señala que normalmente es un solo mecanismo reutilizable que comparten muchas interfaces.
 - **Clientes**: el código que usa la interfaz y no sabe qué implementación recibió.
 
-El enlace ocurre una vez, en el momento de la configuración, que en la práctica significa al arrancar. Eso distingue al Plugin del [Configurador de componentes](../configurador-de-componentes/), que administra componentes que van y vienen mientras se ejecuta el proceso, y de la [Estrategia](../estrategia/), donde el código mismo elige entre variantes que ya conoce.
+El enlace ocurre una vez, en el momento de la configuración, que en la práctica significa al arrancar. Eso distingue al Plugin del [Configurador de componentes](../configurador-de-componentes/), que gestiona componentes que van y vienen mientras se ejecuta el proceso, y de la [Estrategia](../estrategia/), donde el código mismo elige entre variantes que ya conoce.
 
 ## Estructura
 
@@ -305,7 +305,7 @@ La tensión central está entre el desacoplamiento y la capacidad de verificaci�
 - **Mantén el paquete de la interfaz pequeño y estable.** Los plugins dependen de él, así que cada cambio es un cambio incompatible para alguien. Versiónalo de forma explícita si terceros lo implementan.
 - **Prefiere pasar la instancia a llamar a la fábrica en todas partes.** Llamar a la fábrica desde lo profundo del código de negocio la convierte en un [Localizador de servicios](../localizador-de-servicios/). Resuelve los plugins en la raíz de composición e inyéctalos.
 - **Cuida tu bundler.** Un `import()` dinámico con una ruta calculada puede no empaquetarse automáticamente; distribuye los módulos de los plugins junto al bundle o mapea las claves a importaciones estáticas por cada destino de compilación.
-- **Trata los plugins de terceros como no confiables.** Los plugins en proceso se ejecutan con tus privilegios. Los sistemas que hospedan muchos plugins de terceros a menudo los aíslan en procesos separados, como hace Visual Studio Code con su host de extensiones.
+- **Trata los plugins de terceros como no fiables.** Los plugins en proceso se ejecutan con tus privilegios. Los sistemas que hospedan muchos plugins de terceros a menudo los aíslan en procesos separados, como hace Visual Studio Code con su host de extensiones.
 - **Registra la resolución.** Una línea por interfaz al arrancar (`tax -> commercial-engine`) ahorra horas de depurar «¿cuál está usando?».
 
 ## Usos conocidos

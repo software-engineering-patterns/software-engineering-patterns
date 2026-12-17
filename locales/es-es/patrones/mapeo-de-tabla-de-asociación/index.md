@@ -43,7 +43,7 @@ Representar una asociación [muchos a muchos](https://en.wikipedia.org/wiki/Many
 
 ## Problema
 
-Una tienda en línea vende productos, y los productos pertenecen a categorías. Un tenis para correr en montaña aparece en «Correr», «Calzado» y «Venta de primavera». «Venta de primavera» contiene cientos de productos. En memoria esto es fácil: cada `Product` tiene un arreglo de referencias a `Category`.
+Una tienda en línea vende productos, y los productos pertenecen a categorías. Una zapatilla para correr por montaña aparece en «Correr», «Calzado» y «Venta de primavera». «Venta de primavera» contiene cientos de productos. En memoria esto es fácil: cada `Product` tiene un array de referencias a `Category`.
 
 El [Mapeo de clave foránea](../mapeo-de-clave-foránea/) no puede guardarlo. Una columna de clave foránea en `products` guarda una categoría, no tres. Poner la clave en `categories` le da a cada categoría un solo producto. Podrías agregar las columnas `category_1`, `category_2` y `category_3`, pero la cuarta categoría rompe el esquema y cada consulta debe revisar las tres columnas. Podrías guardar una lista de IDs separados por comas en una columna de texto, lo que Bill Karwin llama el antipatrón «Jaywalking»: ninguna restricción puede proteger los IDs, ningún índice puede encontrar de forma eficiente «todos los productos de la categoría 12», y una categoría renombrada o eliminada deja basura detrás.
 
@@ -93,7 +93,7 @@ erDiagram
   }
 ```
 
-El diagrama muestra el lado de la base de datos. Un producto tiene cero o más filas de vínculo, y lo mismo una categoría; cada fila de vínculo pertenece exactamente a uno de cada uno. En memoria no hay una clase `ProductCategory`. `Product.categories` es un arreglo simple, y el `ProductMapper` es el único código que sabe que existe la tabla de vínculos.
+El diagrama muestra el lado de la base de datos. Un producto tiene cero o más filas de vínculo, y lo mismo una categoría; cada fila de vínculo pertenece exactamente a uno de cada uno. En memoria no hay una clase `ProductCategory`. `Product.categories` es un array simple, y el `ProductMapper` es el único código que sabe que existe la tabla de vínculos.
 
 ## Ejemplo
 
@@ -244,8 +244,8 @@ La clave primaria compuesta evita los pares duplicados y sirve para las búsqued
 ## Cuándo no usarlo
 
 - La relación es uno a muchos. Una sola clave foránea en el hijo, mediante [Mapeo de clave foránea](../mapeo-de-clave-foránea/), necesita una tabla menos y un join menos.
-- El vínculo tiene datos y comportamiento de negocio reales, como una inscripción con una calificación y una fecha de inscripción. Promuévelo a una clase y una tabla de primera clase, mapeadas con dos mapeos de clave foránea, para que el dominio pueda hablar de él.
-- El «otro extremo» es un conjunto pequeño y fijo de indicadores. Unas cuantas columnas booleanas, o una columna de tipo arreglo en una base de datos que lo admita, pueden ser más simples cuando nunca consultas por indicador.
+- El vínculo tiene datos y comportamiento de negocio reales, como una inscripción con una nota y una fecha de inscripción. Promuévelo a una clase y una tabla de primera clase, mapeadas con dos mapeos de clave foránea, para que el dominio pueda hablar de él.
+- El «otro extremo» es un conjunto pequeño y fijo de indicadores. Unas cuantas columnas booleanas, o una columna de tipo array en una base de datos que lo admita, pueden ser más simples cuando nunca consultas por indicador.
 - La colección completa solo se lee y se escribe como parte de su dueño y nunca se consulta entre dueños. Un [LOB serializado](../lob-serializado/) puede bastar, a costa de la integridad.
 - Te tienta hacer que una sola tabla de vínculos guarde pares de cualquier tipo con una columna «type». Ese vínculo polimórfico no puede tener claves foráneas reales; considera en su lugar tablas de vínculos separadas para cada par.
 

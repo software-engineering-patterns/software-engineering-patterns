@@ -38,9 +38,9 @@ Seleccionar el comportamiento según los tipos concretos de dos participantes en
 
 ## Problema
 
-Un servicio de facturación calcula el impuesto sobre las ventas de cada línea de factura. El impuesto depende de dos cosas a la vez: qué se vende y dónde se vende. Un bien físico en un estado de EE. UU. paga la tasa estatal a menos que sea comida y el estado exente la comida. Una descarga digital en un estado de EE. UU. paga impuesto solo en los estados que gravan los bienes digitales. Un servicio no paga impuesto en el modelo simplificado. En un país de la UE, los bienes físicos pagan la tasa estándar del impuesto al valor agregado (IVA), la comida y los libros electrónicos pagan una tasa reducida y los servicios pagan la tasa estándar.
+Un servicio de facturación calcula el impuesto sobre las ventas de cada línea de factura. El impuesto depende de dos cosas a la vez: qué se vende y dónde se vende. Un bien físico en un estado de EE. UU. paga la tasa estatal a menos que sea comida y el estado exente la comida. Una descarga digital en un estado de EE. UU. paga impuesto solo en los estados que gravan los bienes digitales. Un servicio no paga impuesto en el modelo simplificado. En un país de la UE, los bienes físicos pagan la tasa estándar del impuesto sobre el valor añadido (IVA), la comida y los libros electrónicos pagan una tasa reducida y los servicios pagan la tasa estándar.
 
-La primera implementación se ve así:
+La primera implementación tiene este aspecto:
 
 ```typescript
 function taxFor(item: LineItem, place: Jurisdiction): number {
@@ -65,7 +65,7 @@ Cada tipo de producto o jurisdicción nuevos significa encontrar cada uno de eso
 - **Las verificaciones de tipo son frágiles.** Las cadenas de `instanceof` dispersan el conocimiento de cada combinación y fallan en silencio o en tiempo de ejecución cuando se agrega un tipo.
 - **Quieres completitud en tiempo de compilación.** Agregar un tipo debería producir errores en cada lugar que deba manejarlo.
 - **Las dos jerarquías cambian a ritmos distintos.** Las jurisdicciones se agregan a menudo; los tipos de producto rara vez. Qué lado cambia más decide qué lado es barato de extender.
-- **El conocimiento cíclico tiene un costo.** Hacer que dos jerarquías se conozcan entre sí las acopla.
+- **El conocimiento cíclico tiene un coste.** Hacer que dos jerarquías se conozcan entre sí las acopla.
 
 ## Solución
 
@@ -82,7 +82,7 @@ Participantes:
 - **Manejador secundario** (`Jurisdiction` y sus subclases): declara un método por tipo de elemento primario e implementa la regla de cada par.
 - **Cliente**: llama al primer método y nunca verifica tipos.
 
-El [Visitante](../visitante/) es exactamente este arreglo con el manejador secundario renombrado como «visitante», el primer método renombrado como `accept` y el objetivo de agregar operaciones nuevas sobre una jerarquía de elementos estable. El Doble despacho es el mecanismo; el Visitante es un diseño construido sobre él.
+El [Visitante](../visitante/) es exactamente esta disposición con el manejador secundario renombrado como «visitante», el primer método renombrado como `accept` y el objetivo de agregar operaciones nuevas sobre una jerarquía de elementos estable. El Doble despacho es el mecanismo; el Visitante es un diseño construido sobre él.
 
 ## Estructura
 
@@ -250,7 +250,7 @@ Aquí el despacho es una búsqueda en tabla en lugar de dos llamadas virtuales, 
 | Ventajas | Desventajas |
 | --- | --- |
 | Sin verificaciones de tipo; la regla de cada par tiene su propio método con nombre | Las dos jerarquías se conocen mutuamente, una dependencia cíclica |
-| El compilador reporta las combinaciones faltantes cuando se agrega un tipo | Agregar un tipo primario toca cada clase secundaria |
+| El compilador señala las combinaciones faltantes cuando se agrega un tipo | Agregar un tipo primario toca cada clase secundaria |
 | Funciona con lenguajes ordinarios de despacho simple | El flujo de control rebota entre objetos y es más difícil de rastrear |
 | Se combina de forma natural con Visitante, Compuesto e Intérprete | N por M métodos crecen rápido; código repetitivo en cada clase primaria |
 | Rápido: dos llamadas virtuales, sin reflexión | Las operaciones simétricas (A con B igual a B con A) requieren cuidado para no duplicar reglas |

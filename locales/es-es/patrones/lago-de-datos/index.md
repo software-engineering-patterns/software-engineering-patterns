@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un lago de datos es un repositorio central que guarda los datos crudos de muchas fuentes, estructurados o no, en su formato nativo sobre un almacenamiento barato y escalable como un sistema de archivos distribuido o el [almacenamiento de objetos](https://en.wikipedia.org/wiki/Object_storage). Los datos se escriben primero y se interpretan después: cada consumidor aplica su propio esquema cuando lee («esquema en la lectura»). El lago cambia el modelado por adelantado de un almacén de datos por flexibilidad y un bajo costo de ingesta, y necesita catalogación y gobierno deliberados para seguir siendo útil.
+Un lago de datos es un repositorio central que guarda los datos crudos de muchas fuentes, estructurados o no, en su formato nativo sobre un almacenamiento barato y escalable como un sistema de archivos distribuido o el [almacenamiento de objetos](https://en.wikipedia.org/wiki/Object_storage). Los datos se escriben primero y se interpretan después: cada consumidor aplica su propio esquema cuando lee («esquema en la lectura»). El lago cambia el modelado por adelantado de un almacén de datos por flexibilidad y un bajo coste de ingesta, y necesita catalogación y gobierno deliberados para seguir siendo útil.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ Almacén con esquema en la lectura (schema-on-read store); lago de datos empresa
 
 ## Intención
 
-Capturar todos los datos potencialmente útiles de forma barata y completa, sin decidir primero cada pregunta que responderán, para que las personas analistas, las científicas de datos y los pipelines río abajo puedan explorarlos, reprocesarlos y modelarlos después.
+Capturar todos los datos potencialmente útiles de forma barata y completa, sin decidir primero cada pregunta que responderán, para que las personas analistas, las científicas de datos y los pipelines aguas abajo puedan explorarlos, reprocesarlos y modelarlos después.
 
 ## Problema
 
@@ -49,16 +49,16 @@ El almacén de datos además cuesta demasiado para guardar ese volumen. Su almac
 
 ## Contexto y fuerzas
 
-- **Preguntas futuras desconocidas.** Los análisis útiles a menudo se descubren después de recolectar los datos. Descartar detalle en el momento de la carga cierra puertas para siempre.
+- **Preguntas futuras desconocidas.** Los análisis útiles a menudo se descubren después de recopilar los datos. Descartar detalle en el momento de la carga cierra puertas para siempre.
 - **Variedad.** Los eventos JSON, las exportaciones CSV, las imágenes, los registros y los flujos de cambios de las bases de datos no caben en un solo esquema relacional.
-- **Volumen y costo.** Conservar años de historia cruda en un almacén de datos es caro; el almacenamiento de objetos es un orden de magnitud más barato por terabyte.
-- **Velocidad de ingesta.** Los equipos quieren empezar a recolectar una fuente nueva hoy, no después de un proyecto de modelado.
-- **Encontrabilidad y confianza.** Los archivos crudos sin catálogo, dueño ni documentación se vuelven rápidamente inutilizables e inseguros.
+- **Volumen y coste.** Conservar años de historia cruda en un almacén de datos es caro; el almacenamiento de objetos es un orden de magnitud más barato por terabyte.
+- **Velocidad de ingesta.** Los equipos quieren empezar a recopilar una fuente nueva hoy, no después de un proyecto de modelado.
+- **Encontrabilidad y confianza.** Los archivos crudos sin catálogo, dueño ni documentación pasan a ser rápidamente inutilizables e inseguros.
 - **Seguridad y privacidad.** Una copia central de todo concentra los datos sensibles y debe gobernarse en consecuencia.
 
 ## Solución
 
-Separa el guardado de los datos de su modelado. Ingiere cada fuente tal cual en un almacenamiento durable y barato, organizado por fuente y por momento de llegada, y registra en un catálogo lo que se depositó. Deja que cada consumidor lea los archivos crudos con el esquema que necesite, usando motores que puedan consultar archivos directamente. Construye conjuntos de datos curados y modelados (incluidas las tablas del almacén de datos) río abajo del lago, para que siempre puedan reconstruirse a partir de la copia cruda.
+Separa el guardado de los datos de su modelado. Ingiere cada fuente tal cual en un almacenamiento durable y barato, organizado por fuente y por momento de llegada, y registra en un catálogo lo que se depositó. Deja que cada consumidor lea los archivos crudos con el esquema que necesite, usando motores que puedan consultar archivos directamente. Construye conjuntos de datos curados y modelados (incluidas las tablas del almacén de datos) aguas abajo del lago, para que siempre puedan reconstruirse a partir de la copia cruda.
 
 Los participantes son:
 
@@ -98,7 +98,7 @@ flowchart LR
     R --> RE[Reprocessing jobs]
 ```
 
-Todo entra por la zona cruda sin tocarse y nunca se edita ahí. Los procesos leen los datos crudos, corrigen los tipos y los formatos, y escriben la zona estandarizada, normalmente en un formato columnar como [Apache Parquet](https://en.wikipedia.org/wiki/Apache_Parquet). Los conjuntos de datos curados sirven usos específicos. Cada escritura se registra en el catálogo. Como la zona cruda se conserva, cualquier conjunto de datos río abajo puede reconstruirse cuando cambie la lógica.
+Todo entra por la zona cruda sin tocarse y nunca se edita ahí. Los procesos leen los datos crudos, corrigen los tipos y los formatos, y escriben la zona estandarizada, normalmente en un formato columnar como [Apache Parquet](https://en.wikipedia.org/wiki/Apache_Parquet). Los conjuntos de datos curados sirven usos específicos. Cada escritura se registra en el catálogo. Como la zona cruda se conserva, cualquier conjunto de datos aguas abajo puede reconstruirse cuando cambie la lógica.
 
 ## Ejemplo
 
@@ -218,39 +218,39 @@ El depositador no toma decisiones sobre el significado, que es justo la idea: el
 
 ## Cuándo usarlo
 
-- Necesitas retener datos de alto volumen, semiestructurados o no estructurados (eventos, registros, lecturas de sensores, documentos, imágenes) a bajo costo.
+- Necesitas retener datos de alto volumen, semiestructurados o no estructurados (eventos, registros, lecturas de sensores, documentos, imágenes) a bajo coste.
 - Los usos futuros de los datos son desconocidos, y conservar el detalle crudo preserva la opción de responder preguntas nuevas.
 - Los equipos de ciencia de datos y aprendizaje automático necesitan datos crudos y granulares que un almacén de datos modelado habría agregado.
-- Quieres una copia cruda que se pueda repetir para que los modelos río abajo, incluidas las tablas del almacén de datos, puedan reconstruirse cuando cambie la lógica.
+- Quieres una copia cruda que se pueda repetir para que los modelos aguas abajo, incluidas las tablas del almacén de datos, puedan reconstruirse cuando cambie la lógica.
 - Hay que incorporar muchas fuentes rápidamente, y el modelado puede venir después.
 
 ## Cuándo no usarlo
 
 - Tus datos son mayormente relacionales, de tamaño moderado, y se usan para informes bien entendidos. Un almacén de datos con un [Esquema de estrella](../esquema-de-estrella/) sirve mejor para eso y con menos trabajo operativo.
-- No puedes asignar personal a la catalogación, la propiedad y el control de acceso. Un lago sin gobierno se vuelve un pantano, y un riesgo de cumplimiento si guarda datos personales.
+- No puedes asignar personal a la catalogación, la propiedad y el control de acceso. Un lago sin gobierno se convierte en un pantano, y un riesgo de cumplimiento si guarda datos personales.
 - Las personas usuarias necesitan actualizaciones transaccionales, borrados y lecturas concurrentes consistentes sobre las mismas tablas. Un lago de archivos simple carece de garantías [ACID](https://en.wikipedia.org/wiki/ACID); considera un [Lakehouse de datos](../lakehouse-de-datos/).
-- Los consumidores necesitan búsquedas puntuales de baja latencia o tableros interactivos con respuesta de menos de un segundo. Los archivos crudos no están indexados para eso.
+- Los consumidores necesitan búsquedas puntuales de baja latencia o cuadros de mando interactivos con respuesta de menos de un segundo. Los archivos crudos no están indexados para eso.
 - «Guardar todo por si acaso» choca con las obligaciones de minimización de datos de las leyes de privacidad para los datos en cuestión.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Almacenamiento muy barato para grandes volúmenes y retención larga | Sin un catálogo y dueños, los datos se vuelven imposibles de encontrar y poco confiables |
+| Almacenamiento muy barato para grandes volúmenes y retención larga | Sin un catálogo y dueños, los datos pasan a ser imposibles de encontrar y poco fiables |
 | Acepta cualquier formato; incorporar una fuente es rápido | Cada consumidor debe entender los formatos crudos; la lógica de esquemas se duplica |
 | La historia cruda permite un reprocesamiento completo | No hay transacciones, actualizaciones ni borrados integrados sobre archivos simples |
-| El almacenamiento y el cómputo escalan de forma independiente | El rendimiento de las consultas depende del acomodo de los archivos, los formatos y la disciplina de particionado |
+| El almacenamiento y el cómputo escalan de forma independiente | El rendimiento de las consultas depende de la disposición de los archivos, los formatos y la disciplina de particionado |
 | Sirve directamente a la ciencia de datos y al aprendizaje automático | Concentra datos sensibles; el control de acceso a nivel de archivo es grueso |
 
-La tensión central está entre posponer las decisiones y hacer que los datos sean utilizables. El esquema en la lectura es liberador al escribir y caro al leer: cada pregunta vuelve a pagar el costo de interpretar los datos crudos, y cada equipo puede interpretarlos distinto. Los lagos exitosos mantienen la zona cruda como un archivo inmutable y avanzan rápido hacia un número pequeño de conjuntos de datos estandarizados, documentados y con dueño que la mayoría de la gente lee en su lugar.
+La tensión central está entre posponer las decisiones y hacer que los datos sean utilizables. El esquema en la lectura es liberador al escribir y caro al leer: cada pregunta vuelve a pagar el coste de interpretar los datos crudos, y cada equipo puede interpretarlos distinto. Los lagos exitosos mantienen la zona cruda como un archivo inmutable y avanzan rápido hacia un número pequeño de conjuntos de datos estandarizados, documentados y con dueño que la mayoría de la gente lee en su lugar.
 
 ## Notas de implementación
 
-- **Haz la zona cruda de solo anexión.** Nunca edites los archivos depositados. Las correcciones llegan como archivos nuevos; los procesos río abajo deciden qué versión gana.
+- **Haz la zona cruda de solo anexión.** Nunca edites los archivos depositados. Las correcciones llegan como archivos nuevos; los procesos aguas abajo deciden qué versión gana.
 - **Diseña las rutas para la poda.** Particiona por fecha y por fuente (`ingest_date=2026-12-11`) para que los motores puedan saltarse los archivos irrelevantes. Evita millones de archivos diminutos; compáctalos en las zonas posteriores.
-- **Convierte temprano a formatos columnares.** Parquet u ORC en la zona estandarizada reducen drásticamente el costo de almacenamiento y de recorrido comparados con JSON o CSV.
+- **Convierte temprano a formatos columnares.** Parquet u ORC en la zona estandarizada reducen drásticamente el coste de almacenamiento y de recorrido comparados con JSON o CSV.
 - **Registra todo.** Las escrituras que se saltan el catálogo crean datos huérfanos. Haz que el registro sea parte del código de depósito, como en el ejemplo, y registra el [linaje de datos](https://en.wikipedia.org/wiki/Data_lineage).
-- **Clasifica los datos sensibles al depositarlos.** Etiqueta los datos personales al llegar, cífralos y planea cómo atenderás las solicitudes de borrado en un almacenamiento inmutable (por ejemplo, guardando los campos personales en archivos separados que se puedan borrar o con el crypto-shredding).
+- **Clasifica los datos sensibles al depositarlos.** Etiqueta los datos personales al llegar, cífralos y planifica cómo atenderás las solicitudes de borrado en un almacenamiento inmutable (por ejemplo, guardando los campos personales en archivos separados que se puedan borrar o con el crypto-shredding).
 - **Define la retención por zona.** Lo crudo puede conservarse durante años en un nivel de almacenamiento de archivo; las zonas intermedias pueden ser más cortas.
 
 ## Usos conocidos
@@ -261,12 +261,12 @@ La tensión central está entre posponer las decisiones y hacer que los datos se
 
 ## Patrones relacionados
 
-- [Lakehouse de datos](../lakehouse-de-datos/): agrega formatos de tabla transaccionales y funciones de almacén de datos encima del almacenamiento del lago, corrigiendo los puntos más débiles del lago.
+- [Lakehouse de datos](../lakehouse-de-datos/): añade formatos de tabla transaccionales y funciones de almacén de datos encima del almacenamiento del lago, corrigiendo los puntos más débiles del lago.
 - [Arquitectura medallón](../arquitectura-medallón/): una convención de nombres y capas para las zonas dentro de un lago o un lakehouse.
 - [Extraer, cargar, transformar](../extraer-cargar-transformar/): el estilo de carga que implica un lago, donde los datos crudos se depositan primero y se transforman después.
 - [Extraer, transformar, cargar](../extraer-transformar-cargar/): la alternativa al estilo del almacén de datos que da forma a los datos antes de guardarlos.
 - [Esquema de estrella](../esquema-de-estrella/): una forma común para los conjuntos de datos curados y listos para consultar construidos a partir del lago.
-- [Malla de datos](../malla-de-datos/): una respuesta organizacional a que el equipo central del lago se vuelva un cuello de botella, que reparte la propiedad por dominio.
+- [Malla de datos](../malla-de-datos/): una respuesta organizacional a que el equipo central del lago se convierta en un cuello de botella, que reparte la propiedad por dominio.
 - [Arquitectura lambda](../arquitectura-lambda/): a menudo usa el lago como su conjunto de datos maestro inmutable para la capa de lotes.
 - [Captura de datos de cambios](../captura-de-datos-de-cambios/): una forma estándar de alimentar la zona cruda con los cambios de las bases de datos operativas.
 

@@ -43,7 +43,7 @@ Prevenir los conflictos entre transacciones de negocio concurrentes que abarcan 
 
 ## Problema
 
-Dos agentes de soporte abren el mismo registro de cliente en una herramienta de administración a las 10:00. Alice actualiza la dirección de envío porque el cliente se mudó. Bob, trabajando a partir de un ticket más viejo, corrige una errata en el nombre del cliente. Alice guarda a las 10:03. Bob guarda a las 10:05 y, como su formulario todavía tiene la dirección vieja, su guardado vuelve a escribir la dirección vieja. El cambio de Alice desaparece, nadie recibe un error y el envío de la próxima semana va a la ciudad equivocada.
+Dos agentes de soporte abren el mismo registro de cliente en una herramienta de administración a las 10:00. Alice actualiza la dirección de envío porque el cliente se mudó. Bob, trabajando a partir de un ticket más antiguo, corrige una errata en el nombre del cliente. Alice guarda a las 10:03. Bob guarda a las 10:05 y, como su formulario todavía tiene la dirección antigua, su guardado vuelve a escribir la dirección antigua. El cambio de Alice desaparece, nadie recibe un error y el envío de la próxima semana va a la ciudad equivocada.
 
 Este es el problema de la [actualización perdida](https://en.wikipedia.org/wiki/Write%E2%80%93write_conflict), y aquí las transacciones de base de datos no lo previenen. Cada guardado se ejecuta en su propia transacción corta, que es correcta y aislada en sus propios términos. El problema es la transacción de negocio: «cargar al cliente, dejar que una persona piense unos minutos, guardar». Abarca dos solicitudes HTTP y dos transacciones de base de datos separadas, sin nada que las una. Mantener abierta una transacción de base de datos (y sus bloqueos) mientras una persona edita un formulario agotaría las conexiones y bloquearía a otras personas usuarias, así que no es una opción.
 
@@ -54,7 +54,7 @@ Lo que necesitas es una forma de saber, en el momento en que Bob guarda, que el 
 - **Las transacciones de negocio duran más que las del sistema.** La edición de una persona usuaria abarca solicitudes, minutos, a veces horas; las transacciones de base de datos deben ser cortas.
 - **Los conflictos suelen ser raros.** La mayoría de los registros los edita una persona a la vez, así que pagar por bloqueos en cada edición es un desperdicio.
 - **Las actualizaciones perdidas son inaceptables.** Descartar en silencio el cambio de un colega es peor que cualquier mensaje de error.
-- **La disponibilidad importa.** A las personas usuarias no debería bloquearlas un bloqueo que alguien más olvidó liberar.
+- **La disponibilidad importa.** A las personas usuarias no debería bloquearlas un bloqueo que otra persona olvidó liberar.
 - **Fallar tarde es costoso.** Si un conflicto se detecta solo al guardar, la persona usuaria puede perder un trabajo en el que invirtió mucho tiempo.
 - **Las lecturas consistentes también importan.** Una decisión basada en varios registros puede estar mal si uno de ellos cambió por debajo, aunque nunca lo escribas.
 
@@ -67,7 +67,7 @@ UPDATE customers SET name = $1, address = $2, version = version + 1
  WHERE id = $3 AND version = $4
 ```
 
-Si el conteo de filas es 1, nadie más cambió el registro y el guardado tiene éxito. Si es 0, otra sesión lo cambió o lo borró, y esta transacción de negocio debe fallar: revierte la transacción del sistema y avísale a la persona usuaria. Las eliminaciones usan la misma verificación.
+Si el recuento de filas es 1, nadie más cambió el registro y el guardado tiene éxito. Si es 0, otra sesión lo cambió o lo borró, y esta transacción de negocio debe fallar: revierte la transacción del sistema y avísale a la persona usuaria. Las eliminaciones usan la misma verificación.
 
 La versión debe viajar con la sesión entre solicitudes. Ponla en un campo oculto del formulario, en un campo del recurso de la API o en un encabezado `ETag` (consulta [Solicitud condicional](../solicitud-condicional/)), o guárdala en el estado de sesión del lado del servidor.
 
@@ -77,8 +77,8 @@ Los participantes son:
 
 - **Registro versionado**: una fila con una columna de versión.
 - **Sesión**: la transacción de negocio que recuerda la versión que leyó.
-- **Mapeador o repositorio**: emite actualizaciones y eliminaciones con verificación de versión y reporta los conflictos.
-- **Manejador de conflictos**: el código de la aplicación que convierte una verificación fallida en una respuesta útil (recargar, fusionar, reintentar).
+- **Mapeador o repositorio**: emite actualizaciones y eliminaciones con verificación de versión e informa de los conflictos.
+- **Gestor de conflictos**: el código de la aplicación que convierte una verificación fallida en una respuesta útil (recargar, fusionar, reintentar).
 
 ## Estructura
 
@@ -207,7 +207,7 @@ export function customerRoutes(repo: CustomerRepository) {
 }
 ```
 
-Un cliente que maneja el conflicto volviendo a aplicar solo los campos que la persona usuaria realmente tocó:
+Un cliente que gestiona el conflicto volviendo a aplicar solo los campos que la persona usuaria realmente tocó:
 
 ```typescript
 // admin-client.ts
@@ -257,28 +257,28 @@ En la historia de los agentes de soporte, el guardado de Bob falla con 412, su c
 ## Cuándo no usarlo
 
 - Los conflictos son frecuentes y el trabajo perdido en una confirmación fallida es caro (un formulario largo de suscripción de seguros, un calendario complejo). Usa un [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/) para que las personas usuarias se enteren antes de empezar.
-- Todo el cambio ocurre dentro de una sola transacción corta de base de datos. El aislamiento de la base de datos y los bloqueos de fila ya lo manejan.
+- Todo el cambio ocurre dentro de una sola transacción corta de base de datos. El aislamiento de la base de datos y los bloqueos de fila ya lo gestionan.
 - La operación es una actualización conmutativa, como incrementar un contador o agregar a un log. Un `UPDATE ... SET stock = stock - 1` atómico evita los conflictos por completo.
 - Varios registros deben verificarse juntos como una unidad; las versiones por registro se vuelven engorrosas. Agrega un [Bloqueo de grano grueso](../bloqueo-de-grano-grueso/) sobre el grupo.
-- No puedes cambiar el esquema o la API para que lleven una versión, y ningún campo cambia de forma confiable con cada actualización.
+- No puedes cambiar el esquema o la API para que lleven una versión, y ningún campo cambia de forma fiable con cada actualización.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | No se mantienen bloqueos entre solicitudes; todos pueden leer y editar. | Los conflictos se detectan tarde, posiblemente después de mucho trabajo de la persona usuaria. |
-| No puede provocar interbloqueos ni dejar bloqueos viejos. | Cada actualización y eliminación debe incluir la verificación de versión, o la protección tiene huecos. |
+| No puede provocar interbloqueos ni dejar bloqueos antiguos. | Cada actualización y eliminación debe incluir la verificación de versión, o la protección tiene huecos. |
 | Barato: una columna extra y una cláusula `WHERE`. | Las lecturas inconsistentes requieren un esfuerzo extra para detectarse. |
 | Encaja bien con HTTP sin estado mediante `ETag` e `If-Match`. | Con mucha contención, las personas usuarias fallan y reintentan una y otra vez. |
 | Escala con los lectores y con clústeres de servidores de aplicaciones. | Hay que diseñar la experiencia de resolución de conflictos (fusionar, recargar). |
 
-La tensión central está entre la disponibilidad y el costo de fallar. El bloqueo optimista mantiene el sistema completamente disponible y nunca hace esperar a nadie, al precio de decirle a alguien, después del hecho, que su trabajo no puede guardarse tal cual. Cuando los conflictos son raros y baratos de resolver, ese trato es excelente, y por eso es el valor por defecto en la mayoría de los frameworks. Cuando son comunes o dolorosos, fallar tarde se convierte en un problema de usabilidad, y el «alguien más está editando esto» del bloqueo pesimista, más temprano y más tajante, se vuelve la respuesta más amable.
+La tensión central está entre la disponibilidad y el coste de fallar. El bloqueo optimista mantiene el sistema completamente disponible y nunca hace esperar a nadie, al precio de decirle a alguien, después del hecho, que su trabajo no puede guardarse tal cual. Cuando los conflictos son raros y baratos de resolver, ese trato es excelente, y por eso es el valor por defecto en la mayoría de los frameworks. Cuando son comunes o dolorosos, fallar tarde se convierte en un problema de usabilidad, y el «otra persona está editando esto» del bloqueo pesimista, más temprano y más tajante, se vuelve la respuesta más amable.
 
 ## Notas de implementación
 
 - **Prefiere las versiones enteras.** Las marcas de tiempo pueden coincidir con una resolución de reloj gruesa y dependen de que los relojes estén de acuerdo entre servidores. Un contador es exacto.
 - **Verifica también las eliminaciones.** Una eliminación sin verificación de versión puede borrar un registro que alguien acaba de actualizar.
-- **Haz imposible olvidar la verificación.** Ponla en un [Supertipo de capa](../supertipo-de-capa/) para los mapeadores, o deja que el framework la haga como un [Bloqueo implícito](../bloqueo-implícito/). Las actualizaciones escritas a mano en lugares dispersos son por donde devuelven las actualizaciones perdidas.
+- **Haz imposible olvidar la verificación.** Ponla en un [Supertipo de capa](../supertipo-de-capa/) para los mapeadores, o deja que el framework la haga como un [Bloqueo implícito](../bloqueo-implícito/). Las actualizaciones escritas a mano en lugares dispersos son por donde vuelven las actualizaciones perdidas.
 - **Conserva la versión junto con los datos que vio la persona usuaria.** Nunca vuelvas a leer la versión al guardar; eso anula toda la verificación.
 - **Registra quién lo cambió.** Guardar `modified_by` y `modified_at` permite que el mensaje de conflicto diga «Alice cambió esto a las 10:03», con lo que a las personas usuarias les resulta mucho más fácil actuar.
 - **Lecturas inconsistentes.** Si una decisión depende de registros que solo lees (una lista de precios usada para cotizar un pedido), vuelve a verificar sus versiones en la transacción de confirmación, o dale al grupo una sola versión compartida con un [Bloqueo de grano grueso](../bloqueo-de-grano-grueso/).
@@ -290,7 +290,7 @@ La tensión central está entre la disponibilidad y el costo de fallar. El bloqu
 - Jakarta Persistence (JPA) y Hibernate: un atributo `@Version` hace que cada actualización y eliminación verifique la versión y lanza `OptimisticLockException` ante un conflicto.
 - Entity Framework Core: los tokens de concurrencia y las versiones de fila lanzan `DbUpdateConcurrencyException` cuando una actualización no afecta ninguna fila.
 - Ruby on Rails: una columna `lock_version` activa el bloqueo optimista y lanza `ActiveRecord::StaleObjectError`.
-- Kubernetes: cada objeto tiene un `resourceVersion`, y las actualizaciones con uno viejo se rechazan con un conflicto.
+- Kubernetes: cada objeto tiene un `resourceVersion`, y las actualizaciones con uno antiguo se rechazan con un conflicto.
 - Azure Cosmos DB y muchas APIs HTTP: `ETag` con `If-Match` para las escrituras condicionales.
 - Amazon DynamoDB: escrituras condicionales, y la anotación `@DynamoDBVersionAttribute` en el mapeador de Java.
 

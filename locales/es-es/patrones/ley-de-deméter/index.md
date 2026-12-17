@@ -54,15 +54,15 @@ La idea llegó a un público amplio mediante *The Pragmatic Programmer* (1999) d
 
 ## Explicación
 
-La ley es una regla concreta para lograr un [bajo acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)). Cuando el código escribe `order.customer.wallet.defaultCard.charge(amount)`, depende de cinco cosas: que los pedidos tienen clientes, los clientes tienen billeteras, las billeteras tienen tarjetas predeterminadas y a las tarjetas se les puede cobrar. Cada una de esas es una decisión de diseño que le pertenece a alguna otra clase. Si la billetera empieza a soportar varios métodos de pago con un orden de prioridad, o los datos de pago del cliente se mueven a una cuenta de facturación separada, cada llamador que recorrió la cadena debe cambiar.
+La ley es una regla concreta para lograr un [bajo acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)). Cuando el código escribe `order.customer.wallet.defaultCard.charge(amount)`, depende de cinco cosas: que los pedidos tienen clientes, los clientes tienen carteras, las carteras tienen tarjetas predeterminadas y a las tarjetas se les puede cobrar. Cada una de esas es una decisión de diseño que le pertenece a alguna otra clase. Si la cartera empieza a soportar varios métodos de pago con un orden de prioridad, o los datos de pago del cliente se mueven a una cuenta de facturación separada, cada llamador que recorrió la cadena debe cambiar.
 
 Seguir la ley significa que quien llama le pide a su amigo inmediato que haga el trabajo: `order.chargeCustomer(amount)` o `customer.pay(amount)`. El conocimiento de cómo se enruta el pago se queda en un solo lugar. Esto es el [Ocultamiento de información](../ocultamiento-de-información/) aplicado a la navegación de los grafos de objetos: la forma del grafo es en sí misma un secreto que vale la pena ocultar.
 
-Otras dos ideas están cerca. [Ordena, no preguntes](../ordena-no-preguntes/) dice que les digas a los objetos qué hacer en lugar de consultar su estado y decidir por ellos; seguirlo tiende a cumplir la ley de forma automática. Y el code smell de las [Cadenas de mensajes](../cadenas-de-mensajes/), de *Refactoring* de Fowler, es como se ve una violación en la práctica, con [Ocultar delegado](../ocultar-delegado/) como la corrección estándar.
+Otras dos ideas están cerca. [Ordena, no preguntes](../ordena-no-preguntes/) dice que les digas a los objetos qué hacer en lugar de consultar su estado y decidir por ellos; seguirlo tiende a cumplir la ley de forma automática. Y el code smell de las [Cadenas de mensajes](../cadenas-de-mensajes/), de *Refactoring* de Fowler, es el aspecto que tiene una violación en la práctica, con [Ocultar delegado](../ocultar-delegado/) como la corrección estándar.
 
 La ley trata del conocimiento de la estructura, no de la puntuación. Contar puntos es un mal indicador. `text.trim().toLowerCase().split(",")` tiene tres puntos y ninguna violación en espíritu: cada llamada devuelve un valor de un tipo conocido y estable, y no se filtra nada de la estructura de otro objeto. Del mismo modo, un builder fluido que devuelve `this` habla repetidamente con el mismo amigo. Lo que la ley ataca es la navegación por los detalles internos de otro objeto.
 
-Robert C. Martin hace una distinción útil en *Clean Code*: la ley aplica a los objetos, que ocultan datos detrás de comportamiento, no a las estructuras de datos simples, que existen para exponer datos. Leer `config.database.host` de un registro de configuración analizado está bien, porque el registro no tiene comportamiento que proteger y su estructura es su contrato.
+Robert C. Martin hace una distinción útil en *Clean Code*: la ley se aplica a los objetos, que ocultan datos detrás de comportamiento, no a las estructuras de datos simples, que existen para exponer datos. Leer `config.database.host` de un registro de configuración analizado está bien, porque el registro no tiene comportamiento que proteger y su estructura es su contrato.
 
 ## Ejemplo
 
@@ -181,7 +181,7 @@ const outcome = await subscription.renew(gateway, new Date("2026-12-11"));
 console.log(outcome); // "charged", via the second card
 ```
 
-Cada método llama solo a sus propios campos y parámetros. La regla de respaldo vive en `Wallet`, donde están las tarjetas, y el trabajo de facturación no sabe que existen las billeteras ni las tarjetas. Fíjate en que `Customer.pay` es un método que solo reenvía; ese es el precio de la ley, y una sección posterior discute cuándo se vuelve demasiado alto.
+Cada método llama solo a sus propios campos y parámetros. La regla de respaldo vive en `Wallet`, donde están las tarjetas, y el trabajo de facturación no sabe que existen las carteras ni las tarjetas. Fíjate en que `Customer.pay` es un método que solo reenvía; ese es el precio de la ley, y una sección posterior discute cuándo se vuelve demasiado alto.
 
 ## Cuándo usarlo
 
@@ -196,7 +196,7 @@ Cada método llama solo a sus propios campos y parámetros. La regla de respaldo
 
 - Para las estructuras de datos simples, los registros y los objetos de transferencia de datos cuya estructura es su contrato publicado.
 - Para las interfaces fluidas y los builders que devuelven el mismo objeto o un siguiente paso bien definido.
-- Para las transformaciones sobre valores de tipos estándar y estables, como cadenas, arreglos, fechas y promesas.
+- Para las transformaciones sobre valores de tipos estándar y estables, como cadenas, arrays, fechas y promesas.
 - Para los pipelines funcionales donde cada paso devuelve un valor nuevo en lugar de exponer estado interno.
 - Cuando obedecer la ley obligaría a poner docenas de métodos que solo reenvían en una clase que entonces se vuelve un [Intermediario innecesario](../intermediario-innecesario/).
 - En scripts y consultas desechables donde el grafo de objetos es estable y nadie mantendrá el código.
@@ -214,7 +214,7 @@ Cada método llama solo a sus propios campos y parámetros. La regla de respaldo
 
 El mal uso más visible es contar puntos. Prohibir `a.b().c()` de forma mecánica proscribe código perfectamente bueno (manejo de cadenas, pipelines de colecciones, builders) e invita a rodeos tontos como asignar cada paso a una variable temporal, lo que conserva el acoplamiento y esconde la cadena.
 
-La falla opuesta es envolverlo todo. Si cada pregunta sobre un cliente se vuelve un método en `Order`, entonces `Order` crece una gran superficie de métodos que reenvían y cambia cada vez que `Customer` gana una funcionalidad. *Refactoring* de Fowler trata esto como el smell del [Intermediario innecesario](../intermediario-innecesario/), con Eliminar intermediario como cura. No hay una regla que resuelva el equilibrio; juzga por qué lado cambia más a menudo y qué llamadores necesitan el conocimiento.
+El fallo opuesto es envolverlo todo. Si cada pregunta sobre un cliente se vuelve un método en `Order`, entonces `Order` crece una gran superficie de métodos que reenvían y cambia cada vez que `Customer` gana una funcionalidad. *Refactoring* de Fowler trata esto como el smell del [Intermediario innecesario](../intermediario-innecesario/), con Eliminar intermediario como cura. No hay una regla que resuelva el equilibrio; juzga por qué lado cambia más a menudo y qué llamadores necesitan el conocimiento.
 
 La ley también interactúa mal con algunos estilos arquitectónicos. En una capa de informes con mucha lectura, navegar el grafo de resultados de una consulta es el punto entero, y convertirlo en objetos ricos en comportamiento no compra nada. Y en un sistema basado en servicios, el espíritu de la ley se expresa mejor como «no dependas del modelo de datos interno de otro servicio» que como reglas sobre llamadas a métodos.
 

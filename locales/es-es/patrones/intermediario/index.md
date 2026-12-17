@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El patrón Intermediario (Broker) pone un intermediario entre los clientes y los servidores de un sistema distribuido. Los servidores registran sus servicios con el intermediario; los clientes llaman a los servicios mediante proxies locales como si fueran objetos locales; el intermediario localiza un servidor adecuado, reenvía la solicitud y transmite la respuesta. Los clientes nunca necesitan saber dónde corre un servicio, en qué lenguaje está escrito ni cuántas copias existen.
+El patrón Intermediario (Broker) pone un intermediario entre los clientes y los servidores de un sistema distribuido. Los servidores registran sus servicios con el intermediario; los clientes llaman a los servicios mediante proxies locales como si fueran objetos locales; el intermediario localiza un servidor adecuado, reenvía la solicitud y transmite la respuesta. Los clientes nunca necesitan saber dónde se ejecuta un servicio, en qué lenguaje está escrito ni cuántas copias existen.
 
 ## También conocido como
 
@@ -41,18 +41,18 @@ Estructurar un sistema distribuido de componentes desacoplados que interactúan 
 
 ## Problema
 
-Una empresa de logística opera un flujo de pago para sus clientes empresariales. Para cotizar un envío, el código del pago necesita una tarifa del servicio de tarifas, un horario del programador del almacén y una estimación aduanal para los paquetes internacionales. Cada servicio lo construyó un equipo distinto, en un lenguaje distinto, y corre en sus propios hosts.
+Una empresa de logística opera un flujo de pago para sus clientes empresariales. Para cotizar un envío, el código del pago necesita una tarifa del servicio de tarifas, un horario del programador del almacén y una estimación aduanera para los paquetes internacionales. Cada servicio lo construyó un equipo distinto, en un lenguaje distinto, y se ejecuta en sus propios hosts.
 
-Hoy el código del pago llama a cada uno directamente. Tiene nombres de host codificados, un cliente HTTP escrito a mano por cada servicio, un formato de serialización distinto para el servicio de aduanas y tres ciclos de reintento distintos. Cuando el equipo de tarifas se mudó a un centro de datos nuevo, hubo que volver a desplegar el pago con las direcciones nuevas. Cuando el programador se dividió en dos instancias regionales, cada llamador tuvo que aprender a qué región llamar. Agregar un cuarto servicio significa escribir a mano otro cliente más.
+Hoy el código del pago llama a cada uno directamente. Tiene nombres de host codificados, un cliente HTTP escrito a mano por cada servicio, un formato de serialización distinto para el servicio de aduanas y tres bucles de reintento distintos. Cuando el equipo de tarifas se mudó a un centro de datos nuevo, hubo que volver a desplegar el pago con las direcciones nuevas. Cuando el programador se dividió en dos instancias regionales, cada llamador tuvo que aprender a qué región llamar. Agregar un cuarto servicio significa escribir a mano otro cliente más.
 
-Los llamadores están llenos de plomería de distribución que no tiene nada que ver con cotizar envíos. Quieren escribir `rates.quote(shipment)` y obtener una respuesta, dondequiera que corra hoy el servicio de tarifas.
+Los llamadores están llenos de fontanería de distribución que no tiene nada que ver con cotizar envíos. Quieren escribir `rates.quote(shipment)` y obtener una respuesta, dondequiera que se ejecute hoy el servicio de tarifas.
 
 ## Contexto y fuerzas
 
-- **Los componentes están distribuidos y son heterogéneos.** Los servicios corren en distintos hosts, lenguajes y plataformas.
+- **Los componentes están distribuidos y son heterogéneos.** Los servicios se ejecutan en distintos hosts, lenguajes y plataformas.
 - **Las ubicaciones cambian.** Los servicios se mudan, escalan, conmutan por error y se dividen, y a los llamadores no debería importarles.
-- **Las llamadas remotas deberían verse simples.** Quienes desarrollan aplicaciones quieren invocar un servicio con una llamada a método, no armar solicitudes a mano.
-- **Las llamadas remotas no son llamadas locales.** Fallan parcialmente, toman tiempo y cuestan ancho de banda; demasiada transparencia esconde eso.
+- **Las llamadas remotas deberían parecer simples.** Quienes desarrollan aplicaciones quieren invocar un servicio con una llamada a método, no montar solicitudes a mano.
+- **Las llamadas remotas no son llamadas locales.** Fallan parcialmente, llevan tiempo y cuestan ancho de banda; demasiada transparencia esconde eso.
 - **Los servicios deben poder descubrirse.** Algo tiene que saber qué servidores ofrecen qué servicios en este momento.
 - **Interoperabilidad.** Los sistemas construidos sobre distintos intermediarios o protocolos a veces necesitan hablar entre sí.
 - **El intermediario está en cada camino.** Lo que sea que esté en medio agrega latencia y debe tener alta disponibilidad.
@@ -107,7 +107,7 @@ Al arrancar, cada servidor registra sus servicios con el intermediario. Cuando e
 
 ## Ejemplo
 
-Este intermediario en TypeScript conecta servicios que se registran por nombre. El proxy del lado del cliente se genera en tiempo de ejecución con un `Proxy` de JavaScript, tipado según la interfaz del servicio, así que el código del cliente se lee como llamadas locales. La red se abstrae detrás de una función `Endpoint`; en producción sería una llamada HTTP o gRPC, y el intermediario correría como su propio proceso.
+Este intermediario en TypeScript conecta servicios que se registran por nombre. El proxy del lado del cliente se genera en tiempo de ejecución con un `Proxy` de JavaScript, tipado según la interfaz del servicio, así que el código del cliente se lee como llamadas locales. La red se abstrae detrás de una función `Endpoint`; en producción sería una llamada HTTP o gRPC, y el intermediario se ejecutaría como su propio proceso.
 
 ```typescript
 // ---- protocol shared by everyone ----
@@ -244,13 +244,13 @@ deregisterWest(); // the west server is retired; checkout code does not change
 console.log(await quoteCheckout({ originZip: "60601", destinationCountry: "US", weightKg: 1.0 }, "wh-chicago"));
 ```
 
-El pago llama a `rates.quote(shipment)` y recibe un `Quote`; nunca ve nombres de host, serialización ni cuál de los dos servidores de tarifas respondió. Retirar un servidor, agregar un tercero o mudar uno a otro centro de datos solo cambia los registros. Los errores siguen saliendo como excepciones tipadas, porque ocultar por completo la falla haría deshonesta la llamada remota.
+El pago llama a `rates.quote(shipment)` y recibe un `Quote`; nunca ve nombres de host, serialización ni cuál de los dos servidores de tarifas respondió. Retirar un servidor, agregar un tercero o mudar uno a otro centro de datos solo cambia los registros. Los errores siguen saliendo como excepciones tipadas, porque ocultar por completo el fallo haría deshonesta la llamada remota.
 
 ## Cuándo usarlo
 
 - Varios servicios distribuidos, posiblemente en distintos lenguajes o plataformas, se llaman entre sí con semántica de solicitud y respuesta.
-- Las ubicaciones, la cantidad o las versiones de los servicios cambian seguido, y los llamadores deberían estar aislados de eso.
-- Quieres que quienes desarrollan aplicaciones invoquen la funcionalidad remota mediante interfaces tipadas en lugar de solicitudes armadas a mano.
+- Las ubicaciones, la cantidad o las versiones de los servicios cambian a menudo, y los llamadores deberían estar aislados de eso.
+- Quieres que quienes desarrollan aplicaciones invoquen la funcionalidad remota mediante interfaces tipadas en lugar de solicitudes montadas a mano.
 - Necesitas lugares centrales para aplicar políticas transversales a las llamadas remotas: autenticación, cuotas, auditoría, enrutamiento.
 - Debes conectar sistemas construidos sobre middleware distinto, usando puentes entre intermediarios.
 
@@ -267,18 +267,18 @@ El pago llama a `rates.quote(shipment)` y recibe un `Quote`; nunca ve nombres de
 | Ventajas | Desventajas |
 | --- | --- |
 | Transparencia de ubicación: los servidores se mudan y escalan sin cambios en los clientes | Cada llamada paga un salto extra por el intermediario |
-| Interfaces tipadas y de apariencia local para los servicios remotos | Las llamadas de apariencia local esconden la latencia y la falla parcial |
-| Un registro central permite el balanceo de carga y la conmutación por error | El intermediario es un punto único de falla y un posible cuello de botella |
-| Interoperabilidad entre lenguajes y plataformas | Los stubs generados y los IDL agregan costo de herramientas y de versionado |
+| Interfaces tipadas y de apariencia local para los servicios remotos | Las llamadas de apariencia local esconden la latencia y el fallo parcial |
+| Un registro central permite el balanceo de carga y la conmutación por error | El intermediario es un punto único de fallo y un posible cuello de botella |
+| Interoperabilidad entre lenguajes y plataformas | Los stubs generados y los IDL agregan coste de herramientas y de versionado |
 | Un solo lugar para la seguridad, la auditoría y las cuotas | La depuración abarca los procesos del cliente, el intermediario y el servidor |
 | Los puentes conectan mundos de middleware distintos | Las plataformas de intermediario pesadas históricamente han sido complejas de operar |
 
-La tensión central es la transparencia frente a la honestidad sobre la distribución. La promesa del intermediario es que los servicios remotos parezcan locales, lo que los hace fáciles de usar y fáciles de usar mal: un ciclo que llama a un método remoto por cada línea de pedido se siente inofensivo y cuesta un viaje de ida y vuelta por la red en cada iteración. Los sistemas exitosos basados en intermediarios conservan la transparencia de ubicación (los llamadores no saben dónde están los servidores) y abandonan la ilusión de localidad (los llamadores saben que una llamada es remota, asíncrona y falible). Por eso los frameworks RPC modernos devuelven promesas, exigen plazos y exponen códigos de error tipados.
+La tensión central es la transparencia frente a la honestidad sobre la distribución. La promesa del intermediario es que los servicios remotos parezcan locales, lo que los hace fáciles de usar y fáciles de usar mal: un bucle que llama a un método remoto por cada línea de pedido parece inofensivo y cuesta un viaje de ida y vuelta por la red en cada iteración. Los sistemas exitosos basados en intermediarios conservan la transparencia de ubicación (los llamadores no saben dónde están los servidores) y abandonan la ilusión de localidad (los llamadores saben que una llamada es remota, asíncrona y falible). Por eso los frameworks RPC modernos devuelven promesas, exigen plazos y exponen códigos de error tipados.
 
 ## Notas de implementación
 
 - **Genera los proxies a partir de un contrato.** Usa un IDL o un esquema (Protocol Buffers, OpenAPI, Thrift) y genera los stubs del cliente y del servidor, para que el contrato se versione en un solo lugar.
-- **Haz que cada llamada lleve un plazo.** Un [Tiempo de espera](../tiempo-de-espera/) en el cliente y la propagación del plazo a través del intermediario evitan que un servidor lento amarre a todos los llamadores.
+- **Haz que cada llamada lleve un plazo.** Un [Tiempo de espera](../tiempo-de-espera/) en el cliente y la propagación del plazo a través del intermediario evitan que un servidor lento bloquee a todos los llamadores.
 - **Mantén el intermediario con alta disponibilidad.** Ejecuta varias instancias del intermediario detrás de un balanceador de carga, con el estado de los registros replicado o reconstruido a partir de los latidos de los servidores.
 - **Usa verificaciones de salud, no solo el registro.** Los servidores deberían renovar periódicamente sus registros, y el intermediario debería expulsar a los servidores que dejan de renovar.
 - **Distingue los errores de transporte de los errores de aplicación.** Reintenta los primeros en otro servidor cuando la operación es idempotente; nunca reintentes a ciegas los segundos.
@@ -291,14 +291,14 @@ La tensión central es la transparencia frente a la honestidad sobre la distribu
 - Java RMI (Remote Method Invocation) usa stubs del cliente y el registro de RMI para los nombres; las primeras versiones también generaban esqueletos del lado del servidor.
 - Microsoft DCOM (Distributed Component Object Model) intermediaba las llamadas entre componentes COM en distintas máquinas.
 - Muchos despliegues de gRPC usan un proxy o un balanceador de carga como Envoy como intermediario entre los stubs de cliente generados y los servidores.
-- Los buses de servicios empresariales y las plataformas de gestión de API a menudo juegan el rol de intermediario entre consumidores y proveedores internos.
+- Los buses de servicios empresariales y las plataformas de gestión de API a menudo desempeñan el papel de intermediario entre consumidores y proveedores internos.
 
 ## Patrones relacionados
 
 - [Proxy](../proxy/): los proxies del lado del cliente y del lado del servidor son proxies remotos.
 - [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/): el estilo de interacción que media un intermediario.
 - [Intermediario de mensajes](../intermediario-de-mensajes/): un concentrador de enrutamiento de mensajes asíncronos; la misma palabra, otro patrón.
-- [Arquitectura cliente-servidor](../arquitectura-cliente-servidor/): el arreglo directo más simple sobre el que se construye el intermediario.
+- [Arquitectura cliente-servidor](../arquitectura-cliente-servidor/): la disposición directa más simple sobre el que se construye el intermediario.
 - [Registro de servicios](../registro-de-servicios/) y [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/): las tareas de registro y reenvío de un intermediario, como patrones de microservicios separados.
 - [Malla de servicios](../malla-de-servicios/): un sucesor descentralizado que mueve las tareas del intermediario a sidecars por servicio.
 - [Pasarela de API](../pasarela-de-api/): un intermediario en el borde del sistema para los clientes externos.

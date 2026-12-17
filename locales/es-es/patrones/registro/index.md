@@ -35,7 +35,7 @@ Darles a los objetos una forma única y conocida de encontrar colaboradores comu
 
 Imagina un modelo de dominio de facturación. En lo profundo, `InvoiceLine.taxCents()` necesita la tabla de impuestos regional, e `Invoice.issue()` necesita la hora actual y el servicio de tipos de cambio. Las facturas las crean la capa web, un proceso nocturno de facturación, una importación de CSV y una consola de administración. Algunas las reconstruye desde la base de datos un mapeador que no sabe nada de impuestos.
 
-Si cada colaborador viaja por parámetro, la tabla de impuestos tiene que ir de pasajera por el controlador, el servicio, la fábrica, el mapeador, la factura y finalmente la línea. Cada capa la carga solo para pasarla. Peor aún, los objetos reconstituidos por el código de persistencia no tienen un lugar natural para recibirla: el mapeador también necesitaría la tabla de impuestos, únicamente para dársela a las líneas que construye.
+Si cada colaborador viaja por parámetro, la tabla de impuestos tiene que ir de pasajera por el controlador, el servicio, la fábrica, el mapeador, la factura y finalmente la línea. Cada capa la lleva solo para pasarla. Peor aún, los objetos reconstituidos por el código de persistencia no tienen un lugar natural para recibirla: el mapeador también necesitaría la tabla de impuestos, únicamente para dársela a las líneas que construye.
 
 Así que la gente recurre al atajo: un `const taxTable = loadTaxTable()` a nivel de módulo que todos los archivos importan. Funciona hasta la primera prueba que necesita otra tasa de impuestos, el primer despliegue multiinquilino donde cada inquilino tiene su propia tabla, o la primera vez que dos solicitudes concurrentes necesitan distintas instantáneas de tipos de cambio. La global no puede variar por alcance, y las pruebas empiezan a filtrarse estado entre sí.
 
@@ -240,9 +240,9 @@ Compáralo con la versión con [Inyección de dependencias](../inyección-de-dep
 | --- | --- |
 | Elimina los parámetros que existen solo para pasarse | Las dependencias se vuelven ocultas; la firma de una clase ya no te dice lo que necesita |
 | Funciona para objetos creados por frameworks, mapeadores o deserializadores | El código falla en tiempo de ejecución, no de compilación, cuando el registro no está inicializado |
-| Un solo lugar para intercambiar implementaciones para pruebas o inquilinos | Es fácil abusar de él como tiradero de estado global |
+| Un solo lugar para intercambiar implementaciones para pruebas o inquilinos | Es fácil abusar de él como cajón de sastre de estado global |
 | El alcance (proceso, solicitud, inquilino) se decide en un solo lugar | Los mecanismos de alcance como el contexto asíncrono agregan sobrecarga y pueden perderse en algunos callbacks |
-| Un paso práctico para alejarse de las globales crudas en código heredado | Reutilizar una clase en otro lado implica llevarse el registro |
+| Un paso práctico para alejarse de las globales en bruto en código heredado | Reutilizar una clase en otro sitio implica llevarse el registro |
 
 La tensión central está entre la comodidad y lo explícito. Los parámetros hacen visible cada dependencia, pero pueden convertir las firmas en ruido; un registro elimina ese ruido y oculta la dependencia junto con él. Usa el registro para un número pequeño de colaboradores ubicuos y mayormente de solo lectura, dale accesores explícitos y tipados, y mantén clara su historia de alcance y sustitución. Si la lista de cosas en tu registro sigue creciendo, es una señal para moverte hacia la inyección de dependencias.
 
@@ -254,8 +254,8 @@ La tensión central está entre la comodidad y lo explícito. Los parámetros ha
 - **Falla de forma ruidosa cuando no esté inicializado.** Un mensaje de error claro es mejor que un `TypeError` sobre `undefined` tres llamadas después.
 - **Prefiere contenidos que se lean más de lo que se escriben.** Un registro que entrega objetos inmutables, o efectivamente inmutables, es mucho más seguro que uno cuyo contenido cambia mientras se ejecutan las solicitudes.
 - **Evita las sorpresas de la creación perezosa.** Si un accesor crea su objeto en el primer uso, debe ser seguro ante la concurrencia y no debe ocultar E/S costosa dentro de una llamada de apariencia inocente.
-- **No dejes que se convierta en un cementerio de [Singleton](../singleton/).** Un registro a menudo se implementa con un punto de acceso singleton, pero su valor viene de ser reemplazable. Si las pruebas no pueden intercambiar el contenido, perdiste el beneficio principal.
-- **Planea una salida.** Cuando las dependencias de una clase se vuelven estables y pocas, muévelas a parámetros del constructor y quita sus llamadas al registro.
+- **No dejes que se convierta en un cementerio de [Singleton](../singleton/).** Un registro a menudo se implementa con un punto de acceso singleton, pero su valor viene de ser reemplazable. Si las pruebas no pueden intercambiar el contenido, has perdido el beneficio principal.
+- **Planifica una salida.** Cuando las dependencias de una clase se vuelven estables y pocas, muévelas a parámetros del constructor y quita sus llamadas al registro.
 
 ## Usos conocidos
 

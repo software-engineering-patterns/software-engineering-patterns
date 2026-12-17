@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La autorización delegada permite que quien es dueño de un recurso (normalmente una persona) autorice a una aplicación cliente a actuar en su nombre en un servidor de recursos, dentro de un alcance limitado y por un tiempo limitado, sin que el cliente vea nunca las credenciales de la persona dueña. Un servidor de autorización dedicado le pide el consentimiento a la persona dueña y luego le emite al cliente un token que codifica lo que se concedió. OAuth 2.0 es el estándar dominante para este patrón.
+La autorización delegada permite que quien es dueño de un recurso (normalmente una persona) autorice a una aplicación cliente a actuar en su nombre en un servidor de recursos, dentro de un alcance limitado y por un tiempo limitado, sin que el cliente vea nunca las credenciales de la persona dueña. Un servidor de autorización dedicado le pide el consentimiento a la persona dueña y después le emite al cliente un token que codifica lo que se concedió. OAuth 2.0 es el estándar dominante para este patrón.
 
 ## También conocido como
 
@@ -55,11 +55,11 @@ Lo que la persona realmente quiere decir es: «esta aplicación puede leer mis t
 - **Atribución.** El servidor de recursos quiere saber qué cliente hizo una solicitud y en nombre de quién, para poder limitar la tasa, auditar y bloquear a los clientes que se portan mal.
 - **Usabilidad.** Las pantallas de consentimiento deben ser comprensibles, o las personas van a hacer clic en «Permitir» en cualquier cosa.
 - **Muchos tipos de clientes.** Las aplicaciones web del lado del servidor, las aplicaciones de una sola página, las apps móviles, las herramientas de línea de comandos y los dispositivos sin teclado necesitan un flujo que puedan completar de forma segura.
-- **Robo de tokens.** Lo que reemplace a la contraseña se vuelve lo nuevo que vale la pena robar.
+- **Robo de tokens.** Lo que reemplace a la contraseña pasa a ser lo nuevo que vale la pena robar.
 
 ## Solución
 
-Separa el acto de conceder del acto de usar. Introduce un **servidor de autorización** que autentica a la persona dueña del recurso, le muestra lo que pide el cliente, registra su consentimiento y emite tokens. El cliente nunca maneja la contraseña de la persona dueña. La redirige al servidor de autorización, recibe de vuelta un **código de autorización** de corta duración e intercambia ese código (más la prueba de que es el mismo cliente que inició el flujo) por un **[token de acceso](../token-de-acceso/)**. El token está acotado por **alcances** (scopes: porciones de permisos con nombre, como `transactions:read`), una **audiencia** (para qué servidor de recursos sirve) y una **expiración**. Un **refresh token** de mayor duración puede permitirle al cliente obtener nuevos tokens de acceso sin volver a molestar a la persona dueña, hasta que ella revoque la concesión.
+Separa el acto de conceder del acto de usar. Introduce un **servidor de autorización** que autentica a la persona dueña del recurso, le muestra lo que pide el cliente, registra su consentimiento y emite tokens. El cliente nunca trata la contraseña de la persona dueña. La redirige al servidor de autorización, recibe de vuelta un **código de autorización** de corta duración e intercambia ese código (más la prueba de que es el mismo cliente que inició el flujo) por un **[token de acceso](../token-de-acceso/)**. El token está acotado por **alcances** (scopes: porciones de permisos con nombre, como `transactions:read`), una **audiencia** (para qué servidor de recursos sirve) y una **expiración**. Un **refresh token** de mayor duración puede permitirle al cliente obtener nuevos tokens de acceso sin volver a molestar a la persona dueña, hasta que ella revoque la concesión.
 
 Los participantes, con el vocabulario de [OAuth 2.0](https://en.wikipedia.org/wiki/OAuth) (RFC 6749):
 
@@ -90,11 +90,11 @@ sequenceDiagram
     RS->>C: Transactions
 ```
 
-El navegador lleva a la persona dueña al servidor de autorización y de vuelta, así que solo escribe su contraseña ahí. El parámetro `state` ata el callback a la sesión que lo inició, lo que bloquea la falsificación de solicitudes entre sitios. Proof Key for Code Exchange (PKCE, RFC 7636) hace que un código de autorización robado no sirva sin el `code_verifier` correspondiente. El intercambio del token ocurre por un canal trasero, y el servidor de recursos decide cada solicitud solo con base en el token.
+El navegador lleva a la persona dueña al servidor de autorización y de vuelta, así que solo escribe su contraseña ahí. El parámetro `state` ata el callback a la sesión que lo inició, lo que bloquea la falsificación de solicitudes entre sitios. Proof Key for Code Exchange (PKCE, RFC 7636) hace que un código de autorización robado no sirva sin el `code_verifier` correspondiente. El intercambio del token ocurre por un canal trasero, y el servidor de recursos decide cada solicitud basándose solo en el token.
 
 ## Ejemplo
 
-Este es el lado del cliente para la aplicación de contabilidad: iniciar el flujo de código de autorización con PKCE, manejar el callback y refrescar los tokens antes de llamar a la API del banco. Usa solo las APIs de Web Crypto y `fetch` disponibles en Node.js moderno y en los navegadores.
+Este es el lado del cliente para la aplicación de contabilidad: iniciar el flujo de código de autorización con PKCE, gestionar el callback y refrescar los tokens antes de llamar a la API del banco. Usa solo las APIs de Web Crypto y `fetch` disponibles en Node.js moderno y en los navegadores.
 
 ```typescript
 interface OAuthConfig {
@@ -259,7 +259,7 @@ Del lado del banco, el servidor de recursos verifica cada solicitud: la firma de
 
 ## Cuándo usarlo
 
-- Un cliente de terceros o propio necesita llamar a una API en nombre de una persona usuaria, y no quieres que ese cliente maneje sus credenciales.
+- Un cliente de terceros o propio necesita llamar a una API en nombre de una persona usuaria, y no quieres que ese cliente trate sus credenciales.
 - Operas una plataforma con un ecosistema de integraciones (contabilidad, calendarios, alojamiento de código, pagos) y necesitas consentimiento, revocación y auditoría por integración.
 - Las personas usuarias deben poder ver y revocar qué aplicaciones pueden acceder a sus datos.
 - Las apps móviles, de una sola página o de línea de comandos necesitan acceso a una API y no pueden guardar de forma segura un secreto de larga duración.

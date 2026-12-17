@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un bloqueo pesimista fuera de línea hace que una transacción de negocio reclame los datos que pretende cambiar antes de cargarlos. Los bloqueos se registran en una tabla de bloqueos administrada por la aplicación que sobrevive entre solicitudes, así que una persona usuaria que abre un registro para editarlo lo conserva hasta que guarda, cancela o el bloqueo expira. Cualquier otra persona que intente editarlo es rechazada de inmediato, antes de invertir ningún esfuerzo, en lugar de descubrir un conflicto al guardar.
+Un bloqueo pesimista fuera de línea hace que una transacción de negocio reclame los datos que pretende cambiar antes de cargarlos. Los bloqueos se registran en una tabla de bloqueos gestionada por la aplicación que sobrevive entre solicitudes, así que una persona usuaria que abre un registro para editarlo lo conserva hasta que guarda, cancela o el bloqueo expira. Cualquier otra persona que intente editarlo es rechazada de inmediato, antes de invertir ningún esfuerzo, en lugar de descubrir un conflicto al guardar.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Prevenir los conflictos entre transacciones de negocio concurrentes que abarcan 
 
 ## Problema
 
-Las personas ajustadoras de siniestros de una aseguradora trabajan los reclamos por daños en una aplicación web. Revisar un reclamo toma de 30 a 90 minutos: la persona ajustadora lee el informe policial, examina las fotos, captura estimaciones por partida de las reparaciones, aplica los límites de la póliza y finalmente aprueba un pago. En un día ocupado después de una granizada, los reclamos se reasignan con frecuencia, y a veces dos personas ajustadoras abren el mismo reclamo.
+Las personas ajustadoras de siniestros de una aseguradora tramitan las reclamaciones por daños en una aplicación web. Revisar una reclamación lleva de 30 a 90 minutos: la persona ajustadora lee el informe policial, examina las fotos, introduce estimaciones por partida de las reparaciones, aplica los límites de la póliza y finalmente aprueba un pago. En un día de mucho trabajo después de una granizada, las reclamaciones se reasignan con frecuencia, y a veces dos personas ajustadoras abren la misma reclamación.
 
-El equipo usó primero el [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/). Funcionó como se diseñó: cuando la segunda persona ajustadora guardó, la verificación de versión falló y el guardado se rechazó. Pero «como se diseñó» significó que una persona ajustadora perdió una hora de estimaciones detalladas y tuvo que empezar de nuevo a partir de la versión de la otra. Después de la tercera queja, la gerente de siniestros pidió el comportamiento obvio: «Si alguien más está trabajando en un reclamo, dímelo cuando lo abra, no cuando intente guardar».
+El equipo usó primero el [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/). Funcionó como se diseñó: cuando la segunda persona ajustadora guardó, la verificación de versión falló y el guardado se rechazó. Pero «como se diseñó» significó que una persona ajustadora perdió una hora de estimaciones detalladas y tuvo que empezar de nuevo a partir de la versión de la otra. Después de la tercera queja, la gerente de siniestros pidió el comportamiento obvio: «Si otra persona está trabajando en una reclamación, dímelo cuando lo abra, no cuando intente guardar».
 
 Los bloqueos de la base de datos no pueden ofrecer eso. Un bloqueo `SELECT ... FOR UPDATE` vive solo lo que dura la transacción de base de datos, y no puedes mantener una transacción abierta durante una hora mientras alguien mira fotos. La aplicación tiene que recordar el bloqueo entre solicitudes.
 
@@ -52,13 +52,13 @@ Los bloqueos de la base de datos no pueden ofrecer eso. Un bloqueo `SELECT ... F
 - **Los conflictos son probables o caros.** El trabajo perdido cuesta tiempo o dinero real, así que detectar los conflictos tarde es inaceptable.
 - **Las transacciones de negocio son largas.** Abarcan muchas solicitudes y mucho tiempo de reflexión humana.
 - **Las transacciones de base de datos deben ser cortas.** Las conexiones y los bloqueos de la base de datos no pueden mantenerse entre solicitudes.
-- **La disponibilidad sufre.** Cada bloqueo que mantienes bloquea a alguien más; un bloqueo olvidado lo bloquea de forma indefinida.
+- **La disponibilidad sufre.** Cada bloqueo que mantienes bloquea a otra persona; un bloqueo olvidado lo bloquea de forma indefinida.
 - **Las sesiones desaparecen.** Los navegadores se cierran, los portátiles se suspenden, los servidores se reinician y nadie llama a «liberar».
 - **El bloqueo debe compartirse.** En un clúster, cada servidor de aplicaciones necesita ver los mismos bloqueos.
 
 ## Solución
 
-Introduce un gestor de bloqueos que registre qué sesión es dueña de qué elemento bloqueable, guardado en algún lugar que todos los servidores de aplicaciones puedan ver, normalmente una tabla en la misma base de datos. Antes de que una transacción de negocio cargue los datos que pretende editar, le pide un bloqueo al gestor. Si el bloqueo está libre, el gestor registra al dueño y la transacción de negocio continúa. Si otra sesión lo tiene, la solicitud falla de inmediato con un mensaje claro («El reclamo 81723 lo está editando Priya desde las 14:05»). Cuando la transacción de negocio se confirma o se abandona, libera sus bloqueos.
+Introduce un gestor de bloqueos que registre qué sesión es dueña de qué elemento bloqueable, guardado en algún lugar que todos los servidores de aplicaciones puedan ver, normalmente una tabla en la misma base de datos. Antes de que una transacción de negocio cargue los datos que pretende editar, le pide un bloqueo al gestor. Si el bloqueo está libre, el gestor registra al dueño y la transacción de negocio continúa. Si otra sesión lo tiene, la solicitud falla de inmediato con un mensaje claro («La reclamación 81723 la está editando Priya desde las 14:05»). Cuando la transacción de negocio se confirma o se abandona, libera sus bloqueos.
 
 PoEAA describe tres tipos de bloqueo. Un **bloqueo exclusivo de escritura** se requiere solo para editar; cualquiera todavía puede leer. Un **bloqueo exclusivo de lectura** se requiere incluso para leer, para cuando ver datos desactualizados es dañino en sí mismo. Un **bloqueo de lectura/escritura** permite muchos lectores concurrentes o un escritor, como en un [Candado de lectura-escritura](../candado-de-lectura-escritura/). La mayoría de las aplicaciones eligen el bloqueo exclusivo de escritura: es el más simple y el menos restrictivo que aun así previene el trabajo perdido.
 
@@ -96,7 +96,7 @@ sequenceDiagram
     App->>LM: release(claim:81723, session P)
 ```
 
-Marco se entera en el momento en que abre el reclamo, no una hora después. El guardado de Priya verifica que su bloqueo siga siendo válido (podría haber expirado mientras ella comía) antes de escribir.
+Marco se entera en el momento en que abre la reclamación, no una hora después. El guardado de Priya verifica que su bloqueo siga siendo válido (podría haber expirado mientras ella comía) antes de escribir.
 
 ## Ejemplo
 
@@ -194,7 +194,7 @@ export class PessimisticLockManager {
 }
 ```
 
-El servicio de reclamos sigue el protocolo: primero bloquear, luego cargar; verificar el bloqueo otra vez dentro de la transacción de confirmación; liberar después.
+El servicio de reclamaciones sigue el protocolo: primero bloquear, luego cargar; verificar el bloqueo otra vez dentro de la transacción de confirmación; liberar después.
 
 ```typescript
 // claim-editing-service.ts
@@ -256,31 +256,31 @@ Conecta `releaseAll(sessionId)` al cierre de sesión y a la expiración de la se
 
 ## Cuándo usarlo
 
-- Los conflictos entre sesiones concurrentes son frecuentes, o una confirmación fallida tiraría un trabajo considerable.
-- Las transacciones de negocio son largas y las dirigen personas: manejo de casos, edición de documentos, ajuste de reclamos, planeación de calendarios.
+- Los conflictos entre sesiones concurrentes son frecuentes, o una confirmación fallida echaría a perder un trabajo considerable.
+- Las transacciones de negocio son largas y las dirigen personas: gestión de casos, edición de documentos, ajuste de reclamaciones, planificación de calendarios.
 - A las personas usuarias les sirve saber quién está trabajando en qué, y el mensaje de «lo está editando» es información útil en sí misma.
 - Los registros tienen un dueño único natural en cada momento, como en los flujos de colas de trabajo o de check-out.
-- Ya probaste el bloqueo optimista y los conflictos están lastimando a la gente.
+- Ya has probado el bloqueo optimista y los conflictos están perjudicando a la gente.
 
 ## Cuándo no usarlo
 
-- Los conflictos son raros. El [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) es más simple, no puede dejar bloqueos viejos y nunca bloquea a nadie.
+- Los conflictos son raros. El [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) es más simple, no puede dejar bloqueos antiguos y nunca bloquea a nadie.
 - Todo el cambio cabe en una sola transacción corta de base de datos. Usa en su lugar los bloqueos de fila de la base de datos (`SELECT ... FOR UPDATE`) o el aislamiento.
 - Los datos son muy disputados y se comparten ampliamente, como el nivel de inventario de un producto editado desde muchos lugares. El bloqueo pesimista pondrá a todos en fila detrás de una sola persona editora.
-- Los clientes son anónimos, automatizados o no confiables, así que no puedes confiar en que liberen los bloqueos ni en que toleren ser bloqueados.
-- Necesitas exclusión mutua entre procesos o nodos de la infraestructura, no entre transacciones de negocio de personas usuarias. Ese es un problema de [Candado distribuido](../candado-distribuido/), con modos de falla distintos.
+- Los clientes son anónimos, automatizados o no fiables, así que no puedes confiar en que liberen los bloqueos ni en que toleren ser bloqueados.
+- Necesitas exclusión mutua entre procesos o nodos de la infraestructura, no entre transacciones de negocio de personas usuarias. Ese es un problema de [Candado distribuido](../candado-distribuido/), con modos de fallo distintos.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los conflictos se reportan antes de hacer cualquier trabajo. | Reduce la concurrencia: una persona editora bloquea a todos los demás. |
+| Los conflictos se notifican antes de hacer cualquier trabajo. | Reduce la concurrencia: una persona editora bloquea a todos los demás. |
 | Sin trabajo perdido y sin pantallas de fusión. | Las sesiones abandonadas conservan los bloqueos hasta que expiran. |
 | Información clara y legible de «quién está editando». | Necesita una tabla de bloqueos, tiempos de expiración, latidos y una forma de anularlos para administración. |
 | Funciona bien para ediciones largas y complejas. | Los bloqueos deben verificarse al confirmar, o un bloqueo expirado deja pasar a dos escritores. |
 | Predecible para las personas usuarias en los flujos basados en dueños. | Es posible un interbloqueo si las sesiones bloquean varios elementos en distinto orden. |
 
-La tensión central es la seguridad contra la disponibilidad. Un bloqueo pesimista garantiza que nadie desperdicie esfuerzo en una edición en conflicto, y lo hace haciendo esperar a la gente, a veces a un colega que se fue a su casa con el reclamo todavía abierto. Cada detalle de implementación (los tiempos de expiración, los latidos, los botones de «romper el bloqueo» para supervisión) es una negociación sobre cuánto tiempo se le permite a la seguridad bloquear el avance. Úsalo donde el trabajo perdido sea el costo mayor, y mantén los bloqueos tan estrechos y breves como lo permita el flujo de trabajo.
+La tensión central es la seguridad contra la disponibilidad. Un bloqueo pesimista garantiza que nadie desperdicie esfuerzo en una edición en conflicto, y lo hace haciendo esperar a la gente, a veces a un colega que se ha ido a casa con la reclamación todavía abierta. Cada detalle de implementación (los tiempos de expiración, los latidos, los botones de «romper el bloqueo» para supervisión) es una negociación sobre cuánto tiempo se le permite a la seguridad bloquear el avance. Úsalo donde el trabajo perdido sea el coste mayor, y mantén los bloqueos tan estrechos y breves como lo permita el flujo de trabajo.
 
 ## Notas de implementación
 

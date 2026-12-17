@@ -42,7 +42,7 @@ Es la «O» de SOLID.
 
 ## Origen
 
-El problema de Meyer era la tensión entre la reutilización y la evolución. Una vez que un módulo de biblioteca se publica y otros equipos compilan contra él, cambiarlo es caro y riesgoso: puede que cada cliente necesite recompilarse, volver a probarse o corregirse. Sin embargo, los requisitos siguen creciendo. La respuesta de Meyer fue la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) de implementación: deja intacta la clase publicada y crea una subclase que agregue lo que necesitas. El original se queda cerrado; la jerarquía se queda abierta.
+El problema de Meyer era la tensión entre la reutilización y la evolución. Una vez que un módulo de biblioteca se publica y otros equipos compilan contra él, cambiarlo es caro y arriesgado: puede que cada cliente necesite recompilarse, volver a probarse o corregirse. Sin embargo, los requisitos siguen creciendo. La respuesta de Meyer fue la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) de implementación: deja intacta la clase publicada y crea una subclase que agregue lo que necesitas. El original se queda cerrado; la jerarquía se queda abierta.
 
 Martin volvió sobre el principio en un artículo de 1996 en *C++ Report*, «The Open-Closed Principle», y más tarde en *Agile Software Development* (2002) y *Clean Architecture* (2017). Su versión mueve el mecanismo de heredar la implementación a depender de interfaces abstractas. El código cliente depende de una abstracción; el comportamiento nuevo llega como implementaciones nuevas de esa abstracción. Este «OCP polimórfico» es la forma que usa hoy la mayoría de quienes programan, y funciona igual de bien con interfaces y tipos de función de TypeScript que con clases base abstractas.
 
@@ -50,9 +50,9 @@ Craig Larman enmarcó después una idea muy relacionada como las [Variaciones pr
 
 ## Explicación
 
-El OCP es un enunciado sobre el costo del cambio. Editar un módulo que funciona tiene costos más allá de la edición misma: tienes que entender el código existente, evitar romper a sus otros llamadores, volver a ejecutar y quizá reescribir sus pruebas, y volver a desplegar todo lo que lo incluye. Si agregas un caso nuevo a una sentencia `switch` en una función central de precios, cada llamador de esa función ahora ejecuta código cambiado. Si agregas una clase nueva que implementa una interfaz existente, nada de lo que ya funciona cambió en absoluto.
+El OCP es un enunciado sobre el coste del cambio. Editar un módulo que funciona tiene costes más allá de la edición misma: tienes que entender el código existente, evitar romper a sus otros llamadores, volver a ejecutar y quizá reescribir sus pruebas, y volver a desplegar todo lo que lo incluye. Si agregas un caso nuevo a una sentencia `switch` en una función central de precios, cada llamador de esa función ahora ejecuta código cambiado. Si agregas una clase nueva que implementa una interfaz existente, nada de lo que ya funciona cambió en absoluto.
 
-El principio trata de la dirección. Ningún módulo puede estar cerrado contra todos los cambios posibles, y Martin es explícito al respecto: el cierre debe ser estratégico. Eliges los tipos de cambio que quieres absorber a bajo costo, pones una abstracción en ese punto y aceptas que otros tipos de cambio seguirán requiriendo modificación. Un motor de impuestos podría estar abierto a jurisdicciones nuevas y cerrado contra ellas, y a la vez estar completamente abierto a la modificación cuando cambia todo el concepto de factura.
+El principio trata de la dirección. Ningún módulo puede estar cerrado contra todos los cambios posibles, y Martin es explícito al respecto: el cierre debe ser estratégico. Eliges los tipos de cambio que quieres absorber a bajo coste, pones una abstracción en ese punto y aceptas que otros tipos de cambio seguirán requiriendo modificación. Un motor de impuestos podría estar abierto a jurisdicciones nuevas y cerrado contra ellas, y a la vez estar completamente abierto a la modificación cuando cambia todo el concepto de factura.
 
 Tres ideas hacen funcionar el OCP en la práctica:
 
@@ -169,7 +169,7 @@ export class PromotionEngine {
 }
 ```
 
-Ahora marketing quiere una promoción de lealtad: los clientes recurrentes con un cupón obtienen un monto fijo de descuento en pedidos por encima de un umbral. Agregas una clase y la registras. `PromotionEngine` y las reglas existentes quedan intactos.
+Ahora marketing quiere una promoción de fidelización: los clientes recurrentes con un cupón obtienen un importe fijo de descuento en pedidos por encima de un umbral. Agregas una clase y la registras. `PromotionEngine` y las reglas existentes quedan intactos.
 
 ```typescript
 interface LoyaltyDirectory {
@@ -245,7 +245,7 @@ Dos cosas siguen abiertas a la modificación a propósito. La raíz de composici
 
 - **Puntos de extensión especulativos.** Las interfaces, las fábricas y los registros construidos para variaciones que nunca llegan son [Generalidad especulativa](../generalidad-especulativa/). Cuestan tiempo de lectura y hacen más difíciles los cambios simples.
 - **Cerrado contra lo equivocado.** Si adivinaste mal el eje de cambio, la abstracción estorba y de todos modos la modificas, ahora en más lugares.
-- **Miedo a editar.** El OCP no es una regla contra modificar el código. Las correcciones de errores, las refactorizaciones y los cambios que el diseño nunca pretendió absorber son modificaciones, y eso es normal. Tomado al pie de la letra, «nunca modifiques» produce capas de subclases que se parchan unas a otras.
+- **Miedo a editar.** El OCP no es una regla contra modificar el código. Las correcciones de errores, las refactorizaciones y los cambios que el diseño nunca pretendió absorber son modificaciones, y eso es normal. Tomado al pie de la letra, «nunca modifiques» produce capas de subclases que se parchean unas a otras.
 - **Versiones basadas en herencia.** El mecanismo original de Meyer, heredar la implementación para extenderla, tiende a producir jerarquías profundas y frágiles. Prefiere las interfaces y la composición; ver [Composición sobre herencia](../composición-sobre-herencia/).
 - **Abstracciones con fugas.** Si el cliente empieza a preguntar `if (rule instanceof LoyaltyCoupon)`, el módulo ya no está cerrado. Eso normalmente significa una violación del [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/) o una abstracción a la que le falta una operación.
 

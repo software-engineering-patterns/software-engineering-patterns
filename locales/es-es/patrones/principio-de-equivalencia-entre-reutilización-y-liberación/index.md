@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-El Principio de equivalencia entre reutilización y liberación (REP, por sus siglas en inglés) dice que la unidad que reutilizas y la unidad que liberas son la misma cosa. Si quieres que otros equipos dependan de tu código, tienes que darles algo con un nombre, un número de versión, notas de la versión y una promesa de compatibilidad. El código que se comparte de cualquier otra forma (copiado, incluido sin versiones o tomado de la punta de la rama principal de alguien más) no se está reutilizando de verdad; se está tomando prestado, y se rompe sin aviso.
+El Principio de equivalencia entre reutilización y liberación (REP, por sus siglas en inglés) dice que la unidad que reutilizas y la unidad que liberas son la misma cosa. Si quieres que otros equipos dependan de tu código, tienes que darles algo con un nombre, un número de versión, notas de la versión y una promesa de compatibilidad. El código que se comparte de cualquier otra forma (copiado, incluido sin versiones o tomado de la punta de la rama principal de otra persona) no se está reutilizando de verdad; se está tomando prestado, y se rompe sin aviso.
 
 ## Enunciado
 
@@ -45,7 +45,7 @@ Cuando Martin lo escribió por primera vez, la reutilización en los equipos de 
 
 Imagina que un equipo de plataforma escribe una biblioteca de precios y les dice a los equipos de pago y de facturación que «simplemente la importen de la carpeta compartida». Cada commit que hace el equipo de plataforma llega de inmediato a ambos consumidores. Un martes, el equipo de plataforma renombra un campo y corrige una regla de redondeo. El pago se rompe en producción porque nadie ahí sabía que venía el cambio; la facturación empieza en silencio a producir totales distintos. Ninguno de los consumidores pudo decir «todavía no», porque no había un «todavía»: solo existía el estado actual de la carpeta.
 
-Esa situación es lo que el REP descarta. Reutilizar significa depender del código de alguien más sin leerlo ni ser su dueño. Eso solo funciona si:
+Esa situación es lo que el REP descarta. Reutilizar significa depender del código de otra persona sin leerlo ni ser su dueño. Eso solo funciona si:
 
 - **Los cambios llegan en liberaciones discretas e identificables.** Puedes decir «estamos en la 3.4.1» y saber exactamente qué código es ese.
 - **Tú eliges cuándo actualizar.** Una liberación nueva no te llega hasta que la pides, así que puedes programar el trabajo y probarlo.
@@ -54,7 +54,7 @@ Esa situación es lo que el REP descarta. Reutilizar significa depender del cód
 
 La segunda mitad del principio trata de la cohesión. Si un componente agrupa el formato de monedas, un auxiliar de reintentos y el motor de impuestos, entonces cada liberación mezcla responsabilidades. Un equipo que solo quiere el auxiliar de reintentos recibe una versión nueva cada vez que cambian las reglas de impuestos, y tiene que leer un registro de cambios lleno de cosas que no le importan. La prueba de cohesión del REP es: ¿entendería quien lo usa las liberaciones de este componente como cambios a una sola cosa? Si no, divídelo.
 
-El REP es el más permisivo de los tres principios de cohesión. Tira hacia componentes más grandes, porque cada liberación tiene un costo fijo (versionar, publicar, documentar) y menos componentes más grandes significan menos liberaciones que gestionar. El Principio de cierre común también tira hacia agrupar las cosas que cambian juntas. El Principio de reutilización común tira en sentido contrario, hacia componentes pequeños para que quienes los usan no dependan de cosas que no necesitan. Martin dibuja los tres como un triángulo de tensión en *Clean Architecture*: favorece el REP y el CCP y obtienes componentes cómodos para quienes los mantienen pero que disparan liberaciones innecesarias para quienes los usan; favorece el CRP y el REP y obtienes componentes agradables de reutilizar pero caros de cambiar.
+El REP es el más permisivo de los tres principios de cohesión. Tira hacia componentes más grandes, porque cada liberación tiene un coste fijo (versionar, publicar, documentar) y menos componentes más grandes significan menos liberaciones que gestionar. El Principio de cierre común también tira hacia agrupar las cosas que cambian juntas. El Principio de reutilización común tira en sentido contrario, hacia componentes pequeños para que quienes los usan no dependan de cosas que no necesitan. Martin dibuja los tres como un triángulo de tensión en *Clean Architecture*: favorece el REP y el CCP y obtienes componentes cómodos para quienes los mantienen pero que disparan liberaciones innecesarias para quienes los usan; favorece el CRP y el REP y obtienes componentes agradables de reutilizar pero caros de cambiar.
 
 ## Ejemplo
 
@@ -144,7 +144,7 @@ export function totalsForCheckout(lines: CartLine[], region: string): PricedCart
 }
 ```
 
-Cuando el equipo de plataforma publica la 4.0.0 con el campo renombrado, el pago sigue corriendo en la 3.4.x hasta que su propio equipo programa la actualización, lee el registro de cambios y se ajusta. La facturación hace lo mismo con su propio calendario. El equipo de plataforma, por su parte, prometió llevar las correcciones a la 3.x durante seis meses, así que ninguno de los consumidores se ve obligado a actualizar con prisa.
+Cuando el equipo de plataforma publica la 4.0.0 con el campo renombrado, el pago sigue en la 3.4.x hasta que su propio equipo programa la actualización, lee el registro de cambios y se ajusta. La facturación hace lo mismo con su propio calendario. El equipo de plataforma, por su parte, prometió llevar las correcciones a la 3.x durante seis meses, así que ninguno de los consumidores se ve obligado a actualizar con prisa.
 
 Fíjate en lo que la compuerta de liberación no verifica: no decide si un cambio es incompatible. Eso todavía requiere juicio humano, con ayuda de herramientas que extraen la API pública (como API Extractor para TypeScript). El REP exige un proceso de liberación; no automatiza el buen juicio sobre lo que significa una liberación.
 
@@ -165,18 +165,18 @@ Fíjate en lo que la compuerta de liberación no verifica: no decide si un cambi
 
 ## Cómo aplicar el principio
 
-1. **Decide quiénes son los consumidores.** El REP importa en proporción a qué tan independientes son. Otro equipo en otro repositorio necesita liberaciones versionadas; una carpeta hermana en el mismo desplegable no.
-2. **Elige un esquema de versiones y apégate a él.** El Versionado semántico es la elección común. Documenta qué cuenta como un cambio incompatible, incluido el comportamiento, no solo los tipos.
+1. **Decide quiénes son los consumidores.** El REP importa en proporción a lo independientes que sean. Otro equipo en otro repositorio necesita liberaciones versionadas; una carpeta hermana en el mismo desplegable no.
+2. **Elige un esquema de versiones y cíñete a él.** El Versionado semántico es la elección común. Documenta qué cuenta como un cambio incompatible, incluido el comportamiento, no solo los tipos.
 3. **Automatiza la publicación, no el juicio.** Herramientas como Changesets, semantic-release o Lerna pueden incrementar versiones, escribir registros de cambios y publicar. Una persona todavía decide si un cambio es incompatible.
 4. **Mantén coherentes las liberaciones de cada componente.** Si un registro de cambios suele listar cambios sin relación, divide el componente según las líneas que sugiere el [Principio de cierre común](../principio-de-cierre-común/).
-5. **Publica una política de soporte.** Di cuánto tiempo reciben correcciones las versiones mayores anteriores, y depreca antes de quitar.
+5. **Publica una política de soporte.** Di cuánto tiempo reciben correcciones las versiones mayores anteriores, y marca como obsoleto antes de quitar.
 6. **Haz explícita la API pública.** Exporta desde el punto de entrada del paquete solo lo que piensas mantener. Todo lo demás es un detalle de implementación que puede cambiar en un parche.
 
 ## Mal uso y límites
 
-La mala lectura más común es «cada módulo debería ser su propio paquete versionado». Eso produce docenas de paquetes diminutos, cada uno con su propio costo de liberación, y un grafo de dependencias tan fino que las actualizaciones se convierten en un [Infierno de dependencias](../infierno-de-dependencias/): dependencias en diamante, conflictos de versiones y liberaciones coordinadas entre muchos paquetes para una sola funcionalidad.
+La mala lectura más común es «cada módulo debería ser su propio paquete versionado». Eso produce docenas de paquetes diminutos, cada uno con su propio coste de liberación, y un grafo de dependencias tan fino que las actualizaciones se convierten en un [Infierno de dependencias](../infierno-de-dependencias/): dependencias en diamante, conflictos de versiones y liberaciones coordinadas entre muchos paquetes para una sola funcionalidad.
 
-La falla opuesta es un solo paquete «common» o «utils» que junta todo lo compartido. Cumple el REP en el sentido estrecho (está versionado) y lo incumple en espíritu (sus liberaciones no tratan de una sola cosa). También viola el Principio de reutilización común, porque cada consumidor depende de todo él.
+El fallo opuesto es un solo paquete «common» o «utils» que junta todo lo compartido. Cumple el REP en el sentido estrecho (está versionado) y lo incumple en espíritu (sus liberaciones no tratan de una sola cosa). También viola el Principio de reutilización común, porque cada consumidor depende de todo él.
 
 El REP tampoco dice nada sobre si la reutilización es una buena idea en primer lugar. Una dependencia es una relación de largo plazo. Para fragmentos de lógica pequeños y estables, la duplicación puede ser más barata que el acoplamiento, que es la tensión con la que tiene que vivir el principio [No te repitas](../no-te-repitas/). El REP te dice cómo reutilizar con responsabilidad una vez que decidiste hacerlo; no te dice que reutilices.
 
@@ -184,13 +184,13 @@ El REP tampoco dice nada sobre si la reutilización es una buena idea en primer 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los consumidores controlan cuándo adoptan los cambios | Costo de liberación: versiones, registros de cambios, publicación, ventanas de soporte |
+| Los consumidores controlan cuándo adoptan los cambios | Coste de liberación: versiones, registros de cambios, publicación, ventanas de soporte |
 | Los cambios son identificables y reversibles por versión | Los consumidores pueden quedarse atrás mucho tiempo, y las versiones viejas se acumulan |
 | Las notas de la versión hacen visible el impacto de una actualización | Quienes mantienen deben dar soporte a varias versiones a la vez |
 | Fomenta fronteras coherentes entre componentes | Empuja hacia componentes más grandes, lo que puede chocar con el Principio de reutilización común |
 | Permite la reutilización a través de fronteras organizacionales | Demasiados paquetes finos llevan al infierno de dependencias |
 
-La tensión central está entre la libertad de quien escribe para cambiar y la libertad de quien consume para quedarse donde está. Las liberaciones les dan estabilidad a los consumidores, y cada liberación es un costo que paga quien escribe para darla. La granularidad correcta está donde las liberaciones de un componente son lo bastante frecuentes para entregar valor y lo bastante coherentes para que cada una merezca la atención de un consumidor.
+La tensión central está entre la libertad de quien escribe para cambiar y la libertad de quien consume para quedarse donde está. Las liberaciones les dan estabilidad a los consumidores, y cada liberación es un coste que paga quien escribe para darla. La granularidad correcta está donde las liberaciones de un componente son lo bastante frecuentes para entregar valor y lo bastante coherentes para que cada una merezca la atención de un consumidor.
 
 ## Patrones relacionados
 

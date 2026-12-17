@@ -55,17 +55,17 @@ Una violación típica del CCP es la estructura por capas. Muchas bases de códi
 - `@shop/repositories` con todo el acceso a la base de datos,
 - `@shop/models` con todos los tipos de datos.
 
-Ahora el negocio pide envolver para regalo en el pago. Agregas un campo al modelo del pedido, una columna en el repositorio, una regla en el servicio de pedidos y un parámetro en el controlador. Cambian cuatro componentes, se recompilan cuatro paquetes y corren cuatro conjuntos de pruebas, por una sola funcionalidad. El code smell para esto a nivel de clase es la [Cirugía de escopeta](../cirugía-de-escopeta/); el CCP es el mismo diagnóstico a nivel de componente.
+Ahora el negocio pide envolver para regalo en el pago. Agregas un campo al modelo del pedido, una columna en el repositorio, una regla en el servicio de pedidos y un parámetro en el controlador. Cambian cuatro componentes, se recompilan cuatro paquetes y se ejecutan cuatro conjuntos de pruebas, por una sola funcionalidad. El code smell para esto a nivel de clase es la [Cirugía de escopeta](../cirugía-de-escopeta/); el CCP es el mismo diagnóstico a nivel de componente.
 
-La falla opuesta también existe. Un componente que cambia por muchas razones sin relación (reglas de impuestos, plantillas de correo e integración con el almacén, todo en un paquete «core») causa [Cambio divergente](../cambio-divergente/): cada equipo lo toca, cada liberación agrupa trabajo sin relación y los conflictos de fusión se vuelven rutina.
+El fallo opuesto también existe. Un componente que cambia por muchas razones sin relación (reglas de impuestos, plantillas de correo e integración con el almacén, todo en un paquete «core») causa [Cambio divergente](../cambio-divergente/): cada equipo lo toca, cada liberación agrupa trabajo sin relación y los conflictos de fusión se vuelven rutina.
 
-La cura del CCP para ambas es organizar los componentes alrededor de los ejes de cambio que de verdad observas. En el software de negocio esos ejes suelen ser las capacidades de negocio (pedidos, envíos, precios, facturación) y los detalles externos volátiles (un proveedor de pagos específico, la API de una paquetería específica). Agrupar por capacidad a menudo se llama «empaquetar por funcionalidad», en contraste con «empaquetar por capa».
+La cura del CCP para ambas es organizar los componentes alrededor de los ejes de cambio que de verdad observas. En el software de negocio esos ejes suelen ser las capacidades de negocio (pedidos, envíos, precios, facturación) y los detalles externos volátiles (un proveedor de pagos específico, la API de una empresa de transporte específica). Agrupar por capacidad a menudo se llama «empaquetar por funcionalidad», en contraste con «empaquetar por capa».
 
 El CCP tira hacia componentes más grandes: en caso de duda, pon en el mismo lugar las cosas que podrían cambiar juntas. Por eso está en tensión con el Principio de reutilización común, que tira hacia componentes más pequeños. Al principio de un proyecto, cuando el código sobre todo se cambia y no se reutiliza, el CCP normalmente gana.
 
 ## Ejemplo
 
-El equipo de la tienda quiere evidencia antes de reorganizar, así que explora el control de versiones. Si dos componentes cambian juntos en la mayoría de los commits, probablemente pertenecen juntos. El script de abajo lee `git log`, asigna cada archivo a su paquete de workspace y reporta los pares de paquetes que cambian juntos con más frecuencia que un umbral.
+El equipo de la tienda quiere evidencia antes de reorganizar, así que explora el control de versiones. Si dos componentes cambian juntos en la mayoría de los commits, probablemente pertenecen juntos. El script de abajo lee `git log`, asigna cada archivo a su paquete de workspace e informa de los pares de paquetes que cambian juntos con más frecuencia que un umbral.
 
 ```typescript
 // tools/co-change.ts
@@ -189,7 +189,7 @@ Agregar el envoltorio para regalo a los envíos ahora es un cambio en un compone
 
 ## Cómo aplicar el principio
 
-1. **Lista los tipos de cambio que esperas.** Usa la hoja de ruta, el backlog y la historia de versiones. «Las reglas de impuestos cambian cada trimestre» y «quizá reemplacemos la integración con la paquetería» son el tipo de afirmaciones que buscas.
+1. **Lista los tipos de cambio que esperas.** Usa la hoja de ruta, el backlog y la historia de versiones. «Las reglas de impuestos cambian cada trimestre» y «quizá reemplacemos la integración con la empresa de transporte» son el tipo de afirmaciones que buscas.
 2. **Mide el cambio conjunto.** Explora el control de versiones como en el ejemplo. Los pares de componentes que cambian juntos la mayor parte del tiempo son candidatos a fusionarse; un componente cuyos commits se dividen limpiamente en grupos sin relación es candidato a dividirse.
 3. **Reestructura alrededor de las capacidades y mantén los detalles técnicos en los bordes.** Las reglas de negocio de una capacidad van juntas. Los detalles técnicos volátiles (drivers de base de datos, SDK de proveedores) van en componentes adaptadores separados que dependen de las interfaces de la capacidad.
 4. **Muévete de forma incremental.** Mueve una capacidad a la vez, manteniendo funcionando la estructura vieja, y deja que las pruebas confirmen que nada cambió en el comportamiento.

@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un evento de dominio captura un hecho que le importa al negocio, como «factura pagada» o «envío retrasado», como un objeto en el modelo. El agregado que hizo el cambio genera el evento; los manejadores en otro lado reaccionan a él, dentro del mismo contexto delimitado o, después de una traducción, en otros contextos. Los eventos convierten los efectos secundarios ocultos en partes explícitas y con nombre del lenguaje ubicuo.
+Un evento de dominio captura un hecho que le importa al negocio, como «factura pagada» o «envío retrasado», como un objeto en el modelo. El agregado que hizo el cambio genera el evento; los manejadores en otro sitio reaccionan a él, dentro del mismo contexto delimitado o, después de una traducción, en otros contextos. Los eventos convierten los efectos secundarios ocultos en partes explícitas y con nombre del lenguaje ubicuo.
 
 ## También conocido como
 
@@ -35,22 +35,22 @@ Evento de negocio (Business Event). Dentro de un solo proceso el mecanismo a vec
 
 ## Intención
 
-Hacer explícitas y de primera clase las cosas importantes que pasan en un dominio, para que el modelo pueda decir «esto pasó» sin saber quién necesita escucharlo, y para que las reacciones a un cambio puedan agregarse, quitarse o diferirse sin tocar el código que hizo el cambio.
+Hacer explícitas y de primera clase las cosas importantes que pasan en un dominio, para que el modelo pueda decir «esto pasó» sin saber quién necesita escucharlo, y para que las reacciones a un cambio puedan añadirse, quitarse o diferirse sin tocar el código que hizo el cambio.
 
 ## Problema
 
-Un equipo de facturación es dueño de un agregado `Invoice`. Cuando llega el último pago, deben seguir varias cosas: los recordatorios de pago deberían detenerse, la retención de crédito de la persona cliente debería levantarse, el almacén debería liberar un envío retenido y contabilidad quiere un asiento en el libro mayor. La primera versión pone todo eso dentro de `Invoice.recordPayment`, o dentro del servicio que lo llama. El método ahora depende del programador de recordatorios, del sistema de crédito, del cliente del almacén y del libro mayor. Cada reacción nueva significa editar el código de pagos. Las pruebas de «registrar un pago» necesitan cuatro fakes. Y como todo pasa en una sola transacción, una llamada lenta al almacén mantiene un candado de base de datos sobre la factura.
+Un equipo de facturación es dueño de un agregado `Invoice`. Cuando llega el último pago, deben seguir varias cosas: los recordatorios de pago deberían detenerse, la retención de crédito de la persona cliente debería levantarse, el almacén debería liberar un envío retenido y contabilidad quiere un asiento en el libro mayor. La primera versión pone todo eso dentro de `Invoice.recordPayment`, o dentro del servicio que lo llama. El método ahora depende del programador de recordatorios, del sistema de crédito, del cliente del almacén y del libro mayor. Cada reacción nueva significa editar el código de pagos. Las pruebas de «registrar un pago» necesitan cuatro fakes. Y como todo pasa en una sola transacción, una llamada lenta al almacén mantiene un bloqueo de base de datos sobre la factura.
 
 Peor aún, se pierde la conversación de negocio. La gente de finanzas habla de «cuando se paga una factura» como un momento que dispara cosas. El código no tiene ese momento; tiene una comparación numérica enterrada a la mitad de un método, seguida de una lista de llamadas.
 
 ## Contexto y fuerzas
 
 - **Las personas expertas hablan en eventos.** «Cuando se envía un pedido», «una vez que la póliza vence», «después de que se aprueba la reclamación». Los eventos suelen ser la parte más clara del lenguaje ubicuo, como muestran prácticas como [Event Storming](../event-storming/).
-- **Los agregados deberían mantenerse pequeños y enfocados.** Un agregado protege sus propios invariantes; no debería orquestar otros agregados ni sistemas.
+- **Los agregados deberían mantenerse pequeños y centrados.** Un agregado protege sus propios invariantes; no debería orquestar otros agregados ni sistemas.
 - **Algunas reacciones deben ser consistentes, la mayoría solo necesita ser eventual.** Detener los recordatorios puede retrasarse unos segundos. Pocas cosas necesitan de verdad confirmarse en la misma transacción que el pago. La [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) entre agregados suele ser aceptable y mucho más barata.
-- **Otros contextos delimitados necesitan enterarse.** Envíos y contabilidad viven en otro lado, con sus propios modelos y calendarios de liberación.
+- **Otros contextos delimitados necesitan enterarse.** Envíos y contabilidad viven en otro sitio, con sus propios modelos y calendarios de publicación.
 - **Los mensajes pueden perderse o duplicarse.** Una vez que los eventos salen del proceso, enfrentas los problemas habituales de los sistemas distribuidos.
-- **La indirección tiene un costo.** Cada evento hace más difícil seguir el flujo de control en un depurador.
+- **La indirección tiene un coste.** Cada evento hace más difícil seguir el flujo de control en un depurador.
 
 ## Solución
 
@@ -60,7 +60,7 @@ Los participantes son:
 
 - **Evento de dominio**: un valor inmutable pequeño, nombrado como un hecho (`InvoicePaid`, no `PayInvoice`). Lleva un identificador para que los manejadores puedan detectar duplicados.
 - **Agregado que lo genera**: el [Agregado](../agregado/) cuyo cambio de estado constituye el evento. Decide cuándo ocurre el evento; esa decisión es una regla de negocio.
-- **Recolector**: el lugar donde los eventos esperan hasta despacharse, normalmente una lista en el agregado que el [Servicio de aplicación](../servicio-de-aplicación/) vacía.
+- **Recopilador**: el lugar donde los eventos esperan hasta despacharse, normalmente una lista en el agregado que el [Servicio de aplicación](../servicio-de-aplicación/) vacía.
 - **Despachador**: un mecanismo de [publicación-suscripción](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) en proceso que enruta cada evento a sus manejadores.
 - **Manejadores**: código que reacciona, normalmente ejecutando otro caso de uso contra otro agregado, o traduciendo el evento para el mundo exterior.
 - **Bandeja de salida y traductor** (para la entrega entre contextos): un almacén que guarda los mensajes salientes en la misma transacción que el agregado, más un mapeo de los eventos de dominio internos a mensajes de integración estables y versionados.
@@ -87,7 +87,7 @@ sequenceDiagram
     Relay-->>Relay: publish to broker for other contexts
 ```
 
-El servicio de aplicación llama al agregado, que registra eventos a medida que cambia de estado. El servicio recolecta esos eventos, guarda el agregado junto con los mensajes de integración salientes y despacha los eventos de dominio a los manejadores locales. Un proceso de retransmisión aparte reenvía las filas de la bandeja de salida a un broker de mensajes, donde otros contextos delimitados los consumen.
+El servicio de aplicación llama al agregado, que registra eventos a medida que cambia de estado. El servicio recopila esos eventos, guarda el agregado junto con los mensajes de integración salientes y despacha los eventos de dominio a los manejadores locales. Un proceso de retransmisión aparte reenvía las filas de la bandeja de salida a un broker de mensajes, donde otros contextos delimitados los consumen.
 
 ## Ejemplo
 
@@ -248,37 +248,37 @@ Se ven dos decisiones de diseño. Primero, los manejadores locales se ejecutan d
 - Un cambio en un agregado debería causar cambios en otros agregados, y la consistencia eventual entre ellos es aceptable.
 - Otros contextos delimitados o servicios necesitan enterarse de los cambios sin que la fuente los llame directamente.
 - Quieres un registro de lo que pasó y cuándo, en términos de negocio, apto para la auditoría.
-- Se agregan seguido reacciones nuevas a eventos existentes, y quieres agregarlas sin editar el código que genera el evento.
+- Se añaden a menudo reacciones nuevas a eventos existentes, y quieres añadirlas sin editar el código que genera el evento.
 
 ## Cuándo no usarlo
 
 - Para aplicaciones simples donde una llamada directa a un método es clara y a nadie más le importa el cambio. Un evento con exactamente un manejador que debe ejecutarse de forma síncrona es una llamada a función indirecta.
 - Cuando la reacción debe ser atómica con el cambio y vive en el mismo agregado. Ponla en el método del agregado en su lugar.
 - Como un comando disfrazado. «SendWelcomeEmail» formulado como «WelcomeEmailRequested» sigue siendo un comando; modélalo como tal.
-- Cuando tu equipo todavía no puede operar la infraestructura para la entrega confiable entre procesos (retransmisión de la bandeja de salida, broker, consumidores idempotentes). Empieza con eventos en proceso.
+- Cuando tu equipo todavía no puede operar la infraestructura para la entrega fiable entre procesos (retransmisión de la bandeja de salida, broker, consumidores idempotentes). Empieza con eventos en proceso.
 - Para cambios técnicos de alta frecuencia (caché actualizada, fila modificada) que no tienen significado de negocio. Esas son notificaciones de infraestructura, no eventos de dominio.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Hace explícitos los momentos de negocio en el código y en la conversación | El flujo de control se vuelve más difícil de rastrear y depurar |
-| Desacopla el origen de un cambio de sus reacciones | El orden, la duplicación y la pérdida deben manejarse una vez que los eventos salen del proceso |
+| Hace explícitos los momentos de negocio en el código y en la conversación | El flujo de control resulta más difícil de rastrear y depurar |
+| Desacopla el origen de un cambio de sus reacciones | El orden, la duplicación y la pérdida deben gestionarse una vez que los eventos salen del proceso |
 | Mantiene pequeños los agregados y cortas las transacciones | La consistencia eventual confunde a las personas usuarias y desarrolladoras que esperan efectos inmediatos |
-| Hace posible la integración entre contextos delimitados sin llamadas directas | Los esquemas de los eventos se vuelven contratos difíciles de cambiar |
+| Hace posible la integración entre contextos delimitados sin llamadas directas | Los esquemas de los eventos se convierten en contratos difíciles de cambiar |
 | Sostiene los rastros de auditoría, la analítica y más adelante la [Fuente de eventos](../fuente-de-eventos/) | Es fácil producir de más eventos que nadie usa |
 
-La tensión central está entre el desacoplamiento y la trazabilidad. Cada evento que agregas afloja el vínculo entre causa y efecto, que es exactamente lo que hace al sistema fácil de extender, y exactamente lo que hace difícil responder «¿por qué pasó esto?» a las tres de la mañana. Mantén el equilibrio limitando los eventos a hechos que las personas expertas reconocen, manteniendo el registro de los manejadores en un solo lugar visible y propagando un identificador de correlación desde la solicitud que dispara todo a través de cada evento y manejador para que los rastros sigan conectados.
+La tensión central está entre el desacoplamiento y la trazabilidad. Cada evento que añades afloja el vínculo entre causa y efecto, que es exactamente lo que hace al sistema fácil de extender, y exactamente lo que hace difícil responder «¿por qué pasó esto?» a las tres de la mañana. Mantén el equilibrio limitando los eventos a hechos que las personas expertas reconocen, manteniendo el registro de los manejadores en un solo lugar visible y propagando un identificador de correlación desde la solicitud que dispara todo a través de cada evento y manejador para que los rastros sigan conectados.
 
 ## Notas de implementación
 
 - **Evento de dominio frente a evento de integración.** Los eventos de dominio son internos a un [Contexto delimitado](../contexto-delimitado/) y pueden cambiar con el modelo. Los eventos de integración, enviados como un [Mensaje de evento](../mensaje-de-evento/) en un broker, son un contrato público. Traduce entre ellos de forma explícita, como hace el ejemplo, en lugar de publicar tus clases internas.
 - **Evento de dominio frente a Fuente de eventos.** Con la [Fuente de eventos](../fuente-de-eventos/), los eventos son el sistema de registro y el estado del agregado se deriva de ellos. Puedes usar eventos de dominio sin fuente de eventos; la mayoría de los sistemas lo hacen.
 - **Eventos delgados o gruesos.** Un evento delgado lleva identificadores y deja que los consumidores pidan los detalles. Un evento grueso lleva el estado que los consumidores necesitan, que es la [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/). Los eventos gruesos reducen el acoplamiento en tiempo de ejecución y aumentan el acoplamiento al esquema.
-- **Cuándo despachar.** Despachar antes del commit permite que los manejadores se unan a la misma transacción, lo que es simple pero acopla los agregados y alarga los candados. Despachar después del commit es más seguro para el origen pero puede perder reacciones ante una caída. La [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) cierra ese hueco para todo lo que importa.
+- **Cuándo despachar.** Despachar antes del commit permite que los manejadores se unan a la misma transacción, lo que es simple pero acopla los agregados y alarga los bloqueos. Despachar después del commit es más seguro para el origen pero puede perder reacciones ante una caída. La [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) cierra ese hueco para todo lo que importa.
 - **Manejadores idempotentes.** La entrega entre procesos es al menos una vez. Usa el identificador del evento para convertir a cada consumidor en un [Receptor idempotente](../receptor-idempotente/).
 - **Nombra los eventos en pasado, desde el dominio.** `InvoicePaid` es un hecho. `InvoiceUpdated` no dice nada; `InvoiceStatusChangedToPaid` filtra la implementación.
-- **El despacho estático es una trampa.** Los primeros artículos «Domain Events» de Udi Dahan usaban una llamada estática `DomainEvents.Raise` desde dentro de las entidades. El consenso posterior, reflejado en la guía de Microsoft, es recolectar los eventos en el agregado y despacharlos desde la capa de aplicación, lo que es más fácil de probar y de razonar.
+- **El despacho estático es una trampa.** Los primeros artículos «Domain Events» de Udi Dahan usaban una llamada estática `DomainEvents.Raise` desde dentro de las entidades. El consenso posterior, reflejado en la guía de Microsoft, es recopilar los eventos en el agregado y despacharlos desde la capa de aplicación, lo que es más fácil de probar y de razonar.
 - **Versiona desde el primer día.** Pon una versión de esquema en cada mensaje de integración y sigue cambios aditivos y compatibles hacia atrás.
 
 ## Usos conocidos
@@ -290,8 +290,8 @@ La tensión central está entre el desacoplamiento y la trazabilidad. Cada event
 ## Patrones relacionados
 
 - [Agregado](../agregado/): genera eventos de dominio cuando su estado cambia de una forma significativa.
-- [Servicio de aplicación](../servicio-de-aplicación/): recolecta los eventos después del caso de uso y los despacha o los guarda.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): hace confiable la publicación de eventos hacia otros servicios.
+- [Servicio de aplicación](../servicio-de-aplicación/): recopila los eventos después del caso de uso y los despacha o los guarda.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): hace fiable la publicación de eventos hacia otros servicios.
 - [Fuente de eventos](../fuente-de-eventos/): guarda el flujo de eventos como la fuente de verdad en lugar de como un efecto secundario.
 - [Mensaje de evento](../mensaje-de-evento/): el patrón de mensajería usado para llevar los eventos de integración entre contextos.
 - [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/): un estilo de evento que lleva suficientes datos para que los consumidores no tengan que pedir más.
@@ -301,7 +301,7 @@ La tensión central está entre el desacoplamiento y la trazabilidad. Cada event
 
 ## Referencias y lecturas adicionales
 
-- Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries*, Dog Ear Publishing, 2015. Agrega los eventos de dominio a los patrones del libro original. <https://www.domainlanguage.com/ddd/reference/>
+- Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries*, Dog Ear Publishing, 2015. Añade los eventos de dominio a los patrones del libro original. <https://www.domainlanguage.com/ddd/reference/>
 - Vaughn Vernon, *Implementing Domain-Driven Design*, Addison-Wesley, 2013, capítulo 8, «Domain Events». <https://www.informit.com/store/implementing-domain-driven-design-9780321834577>
 - Martin Fowler, «Domain Event», martinfowler.com, 2005. <https://martinfowler.com/eaaDev/DomainEvent.html>
 - Martin Fowler, «What do you mean by 'Event-Driven'?», martinfowler.com, 2017. <https://martinfowler.com/articles/201701-event-driven.html>

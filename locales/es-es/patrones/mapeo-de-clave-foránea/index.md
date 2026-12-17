@@ -52,7 +52,7 @@ Así que necesitas una traducción disciplinada. Al guardar, convierte cada refe
 - **Las colecciones cambian en su lugar.** El código agrega y quita elementos de listas; la base de datos necesita inserciones, actualizaciones o eliminaciones de filas específicas.
 - **Cargar de forma demasiado anticipada es caro.** Seguir cada clave foránea al cargar puede traer media base de datos a memoria. Seguirlas de forma diferida puede producir una consulta por fila.
 - **La base de datos puede protegerte.** Una restricción de clave foránea rechaza las referencias huérfanas. Mapear sobre restricciones reales mantiene fuera los datos malos incluso cuando el código de la aplicación tiene bugs.
-- **El orden de escritura importa.** Una fila debe existir antes de que otra fila pueda referenciarla, y un padre no puede eliminarse mientras haya hijos que todavía lo apunten.
+- **El orden de escritura importa.** Una fila debe existir antes de que otra fila pueda referenciarla, y un padre no puede eliminarse mientras haya hijos que todavía apunten a él.
 
 ## Solución
 

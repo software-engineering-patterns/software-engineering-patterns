@@ -35,13 +35,13 @@ Subdominio central (Core Subdomain), el término que usan los libros de Vernon y
 
 ## Intención
 
-Enfocar el escaso talento y esfuerzo de diseño en la parte del sistema donde la excelencia crea más valor de negocio, y evitar gastar ese esfuerzo en capacidades que cualquier solución comercial competente podría proporcionar.
+Centrar el escaso talento y esfuerzo de diseño en la parte del sistema donde la excelencia crea más valor de negocio, y evitar gastar ese esfuerzo en capacidades que cualquier solución comercial competente podría proporcionar.
 
 ## Problema
 
-Una startup de intermediación de fletes conecta a los embarcadores que necesitan mover cargas con transportistas independientes que tienen capacidad vacía. Sus fundadores creen que su ventaja es la fijación de precios: cotizarle a un embarcador un precio que gane la carga y que aun así deje un margen después de pagarle al transportista, con base en el historial de la ruta, la estacionalidad y qué tan rápido se han cubierto cargas parecidas.
+Una startup de intermediación de fletes conecta a los cargadores que necesitan mover cargas con transportistas independientes que tienen capacidad vacía. Sus fundadores creen que su ventaja es la fijación de precios: ofrecerle a un cargador un precio que gane la carga y que aun así deje un margen después de pagarle al transportista, basándose en el historial de la ruta, la estacionalidad y la rapidez con la que se han cubierto cargas parecidas.
 
-Dieciocho meses después, el equipo de ingeniería de doce personas ha construido mucho. Escribieron su propia autenticación de personas usuarias con reglas de contraseña e inicio de sesión de varios factores. Construyeron un motor de facturación con generación de PDF y correos de cobranza. Construyeron un escáner de documentos para cartas de porte, un sistema de chat para despachadores y un flujo de alta de transportistas con revisión de certificados de seguro. Cada uno estaba bien construido.
+Dieciocho meses después, el equipo de ingeniería de doce personas ha construido mucho. Escribieron su propia autenticación de personas usuarias con reglas de contraseña e inicio de sesión de varios factores. Construyeron un motor de facturación con generación de PDF y correos de reclamación de pagos. Construyeron un escáner de documentos para cartas de porte, un sistema de chat para despachadores y un flujo de alta de transportistas con comprobación de certificados de seguro. Cada uno estaba bien construido.
 
 La fijación de precios, mientras tanto, es una fórmula de hoja de cálculo trasladada a una función con una tabla de márgenes fija en el código. Las personas ingenieras más experimentadas trabajaron en el sistema de chat porque era técnicamente interesante. Cuando un competidor lanza una fijación de precios más inteligente, la startup pierde rutas que antes ganaba, y no tiene un modelo lo bastante rico para responder rápido.
 
@@ -54,16 +54,16 @@ Nada salió mal en ninguna decisión individual. El equipo simplemente nunca pre
 - **Interesante no es lo mismo que valioso.** Las personas desarrolladoras gravitan hacia los problemas técnicamente desafiantes, que a menudo son infraestructura genérica.
 - **Los problemas genéricos ya tienen soluciones.** La autenticación, la facturación, el envío de correos y el almacenamiento de documentos son problemas resueltos con productos y servicios maduros.
 - **El núcleo suele ser lo más difícil de modelar.** Es donde el conocimiento del dominio es profundo, tácito y cambiante, lo que lo hace difícil y lento de acertar.
-- **La estrategia cambia.** Lo que hoy es central puede volverse commodity mañana, y surgen nuevas áreas centrales.
+- **La estrategia cambia.** Lo que hoy es central puede convertirse en commodity mañana, y surgen nuevas áreas centrales.
 
 ## Solución
 
-Destila el modelo. Averigua, con el negocio, qué parte del dominio es la central, y haz que esa parte sea fácil de distinguir de la gran masa de modelo y código de apoyo. Mantén pequeño el núcleo y pon en él a tus personas más capaces. Dedica ahí el esfuerzo a encontrar un modelo profundo y un diseño lo bastante flexible para seguirle el paso al negocio. Cada inversión en otro lado debería justificarse por cómo sirve al núcleo.
+Destila el modelo. Averigua, con el negocio, qué parte del dominio es la central, y haz que esa parte sea fácil de distinguir de la gran masa de modelo y código de apoyo. Mantén pequeño el núcleo y pon en él a tus personas más capaces. Dedica ahí el esfuerzo a encontrar un modelo profundo y un diseño lo bastante flexible para seguirle el paso al negocio. Cada inversión en otra parte debería justificarse por cómo sirve al núcleo.
 
 En la práctica, esto significa clasificar los subdominios en tres tipos:
 
 - **Dominio central**: diferenciador, complejo y cambiante. Constrúyelo internamente con tus personas más fuertes y un [Modelo de dominio](../modelo-de-dominio/) rico.
-- **[Subdominio de soporte](../subdominio-de-soporte/)**: específico de tu negocio pero no una fuente de ventaja. Constrúyelo de forma simple, o tercerízalo; un [Guion de transacción](../guion-de-transacción/) o una aplicación CRUD suele bastar.
+- **[Subdominio de soporte](../subdominio-de-soporte/)**: específico de tu negocio pero no una fuente de ventaja. Constrúyelo de forma simple, o externalízalo; un [Guion de transacción](../guion-de-transacción/) o una aplicación CRUD suele bastar.
 - **[Subdominio genérico](../subdominio-genérico/)**: problemas que tiene cualquier negocio. Compra, suscríbete o adopta código abierto.
 
 Los participantes son:
@@ -99,11 +99,11 @@ flowchart TB
     Tracking --> Email
 ```
 
-El núcleo está en el centro, construido internamente con cuidado. Los subdominios de soporte se construyen de forma simple, porque deben ajustarse al negocio pero no lo diferencian. Los subdominios genéricos se compran y se integran mediante adaptadores delgados o una [Capa anticorrupción](../capa-anticorrupción/). En un [Mapa de contextos](../mapa-de-contextos/) puedes mostrar la misma clasificación con colores o etiquetas, lo que vuelve concretas las conversaciones sobre la asignación de personas y la inversión.
+El núcleo está en el centro, construido internamente con cuidado. Los subdominios de soporte se construyen de forma simple, porque deben ajustarse al negocio pero no lo diferencian. Los subdominios genéricos se compran y se integran mediante adaptadores delgados o una [Capa anticorrupción](../capa-anticorrupción/). En un [Mapa de contextos](../mapa-de-contextos/) puedes mostrar la misma clasificación con colores o etiquetas, lo que hace concretas las conversaciones sobre la asignación de personas y la inversión.
 
 ## Ejemplo
 
-La intermediaria reconstruye la fijación de precios como un modelo rico, con conceptos explícitos que usan las personas expertas en el dominio: rutas, señales del mercado, un margen objetivo que pone un piso a la cotización y una explicación de cada precio para que los corredores puedan confiar en él. Las preocupaciones genéricas (enviar la cotización por correo) se quedan detrás de un puerto delgado.
+La intermediaria reconstruye la fijación de precios como un modelo rico, con conceptos explícitos que usan las personas expertas en el dominio: rutas, señales del mercado, un margen objetivo que pone un suelo a la cotización y una explicación de cada precio para que los corredores puedan confiar en él. Las preocupaciones genéricas (enviar la cotización por correo) se quedan detrás de un puerto delgado.
 
 ```typescript
 // ----- Core domain: lane pricing. Rich, explicit, tested in depth. -----
@@ -204,9 +204,9 @@ Mira dónde está la sofisticación. El modelo de precios tiene conceptos con no
 ## Cuándo usarlo
 
 - Estás construyendo un sistema para un negocio con varias capacidades distintas y capacidad de ingeniería limitada.
-- Necesitas decidir qué construir, qué comprar y qué tercerizar.
+- Necesitas decidir qué construir, qué comprar y qué externalizar.
 - Estás asignando personas a equipos y quieres a quienes modelan mejor donde más importa.
-- El esfuerzo de diseño de tu sistema está repartido de forma pareja, o concentrado en partes técnicamente interesantes pero no diferenciadoras.
+- El esfuerzo de diseño de tu sistema está repartido de forma uniforme, o concentrado en partes técnicamente interesantes pero no diferenciadoras.
 - Estás descomponiendo un sistema en servicios o módulos y quieres fronteras que reflejen el valor de negocio (consulta [Descomposición por subdominio](../descomposición-por-subdominio/)).
 - Estás escribiendo un documento de visión o de estrategia para un producto y necesitas declarar qué hace que valga la pena construirlo.
 
@@ -223,28 +223,28 @@ Mira dónde está la sofisticación. El modelo de precios tiene conceptos con no
 | Ventajas | Desventajas |
 | --- | --- |
 | Concentra a las mejores personas y el mejor diseño en lo que crea más valor | Requiere acuerdo sobre la estrategia de negocio, lo que puede ser políticamente difícil |
-| Justifica comprar o tercerizar las capacidades genéricas, ahorrando tiempo y dinero | Las etiquetas pueden desmoralizar a los equipos que trabajan en áreas de soporte o genéricas |
-| Da una justificación clara para las decisiones de asignación de personas, de secuencia y de construir o comprar | El núcleo cambia con el tiempo; las clasificaciones se vuelven obsoletas si no se revisan |
-| Mantiene el núcleo pequeño y enfocado, lo que hace factible el modelado profundo | Las soluciones genéricas compradas traen restricciones del proveedor y trabajo de integración |
-| Crea un vocabulario compartido para hablar de inversión entre ingeniería y negocio | Identificar mal el núcleo desperdicia justo el esfuerzo que el patrón trata de enfocar |
+| Justifica comprar o externalizar las capacidades genéricas, ahorrando tiempo y dinero | Las etiquetas pueden desmoralizar a los equipos que trabajan en áreas de soporte o genéricas |
+| Da una justificación clara para las decisiones de asignación de personas, de secuencia y de construir o comprar | El núcleo cambia con el tiempo; las clasificaciones quedan obsoletas si no se revisan |
+| Mantiene el núcleo pequeño y centrado, lo que hace factible el modelado profundo | Las soluciones genéricas compradas traen restricciones del proveedor y trabajo de integración |
+| Crea un vocabulario compartido para hablar de inversión entre ingeniería y negocio | Identificar mal el núcleo desperdicia justo el esfuerzo que el patrón trata de concentrar |
 
-La tensión central es el enfoque frente a la completitud. Cada capacidad de un producto debe funcionar, pero solo unas cuantas merecen tu mejor esfuerzo. Concentrarse en el núcleo significa aceptar «suficientemente bueno» en otros lados, lo que a algunas personas ingenieras y partes interesadas les resulta incómodo. La falla opuesta es peor: un sistema pulido de forma pareja cuya parte más importante no es mejor que la de un competidor. Decide el núcleo con el negocio, revisa la decisión a medida que se mueve el mercado, y deja que la decisión de construir, comprar o [tercerizar](https://en.wikipedia.org/wiki/Outsourcing) cada uno de los otros subdominios se desprenda de ella.
+La tensión central es el enfoque frente a la completitud. Cada capacidad de un producto debe funcionar, pero solo unas cuantas merecen tu mejor esfuerzo. Concentrarse en el núcleo significa aceptar «suficientemente bueno» en otras partes, lo que a algunas personas ingenieras y partes interesadas les resulta incómodo. El fallo opuesto es peor: un sistema pulido de forma uniforme cuya parte más importante no es mejor que la de un competidor. Decide el núcleo con el negocio, revisa la decisión a medida que se mueve el mercado, y deja que la decisión de construir, comprar o [externalizar](https://en.wikipedia.org/wiki/Outsourcing) cada uno de los otros subdominios se desprenda de ella.
 
 ## Notas de implementación
 
 - **Escribe una declaración de la visión del dominio.** Una página, que describa el dominio central y su propuesta de valor, acordada con la dirección del negocio. Termina con muchas discusiones.
 - **Usa a fondo un [Lenguaje ubicuo](../lenguaje-ubicuo/) en el núcleo.** El núcleo es donde el lenguaje preciso rinde más. Invierte en conversaciones con las personas expertas en el dominio y mantén los nombres del código alineados con los suyos.
-- **Mantén pequeño el núcleo.** Factoriza los mecanismos genéricos (algoritmos de calendarización, unidades de medida, cálculos de tarifas) en módulos cohesivos para que el núcleo contenga solo lo distintivo.
+- **Mantén pequeño el núcleo.** Factoriza los mecanismos genéricos (algoritmos de planificación de horarios, unidades de medida, cálculos de tarifas) en módulos cohesivos para que el núcleo contenga solo lo distintivo.
 - **Protege el núcleo de los sistemas genéricos.** Integra los servicios comprados mediante adaptadores o una capa anticorrupción para que los modelos de los proveedores no se filtren en tu código más importante. No seas un [Conformista](../conformista/) en el núcleo.
 - **Asigna a las personas a propósito.** Pon en el núcleo a quienes tienen experiencia modelando y mantenlos ahí. Rotarlos al terminar cada proyecto tira a la basura un conocimiento del dominio ganado con esfuerzo.
 - **Cuidado con [No inventado aquí](../no-inventado-aquí/).** La atracción por construir internamente cosas genéricas es fuerte. Pregúntate si el trabajo fortalece el núcleo; si no, compra.
-- **Revísalo con regularidad.** Herramientas como el mapeo de Wardley o los core domain charts de DDD Crew te ayudan a revisar si un subdominio sigue siendo diferenciador o se ha vuelto commodity.
+- **Revísalo con regularidad.** Herramientas como el mapeo de Wardley o los core domain charts de DDD Crew te ayudan a revisar si un subdominio sigue siendo diferenciador o se ha convertido en commodity.
 
 ## Usos conocidos
 
 - *Domain-Driven Design* de Evans (2003) presenta el dominio central en la parte IV, «Strategic Design», como el foco de la destilación.
 - La guía de microservicios de Microsoft clasifica los subdominios de su escenario de referencia de entregas con drones en subdominios centrales (envíos, gestión de drones), de soporte (facturación) y genéricos (cuentas de personas usuarias, centro de atención telefónica).
-- *Learning Domain-Driven Design* de Vlad Khononov construye sus capítulos de diseño estratégico sobre la clasificación central, de soporte y genérico, vinculando cada uno a las decisiones de construir, tercerizar o comprar.
+- *Learning Domain-Driven Design* de Vlad Khononov construye sus capítulos de diseño estratégico sobre la clasificación central, de soporte y genérico, vinculando cada uno a las decisiones de construir, externalizar o comprar.
 
 ## Patrones relacionados
 

@@ -41,18 +41,18 @@ Hacer que un sistema se adapte a requisitos cambiantes y a muchas variantes de d
 
 ## Problema
 
-Imagina un servicio de preparación de pedidos de pedidos para un minorista que envía con varias paqueterías. La primera versión soportaba una paquetería, con sus llamadas a la API escritas directamente en el flujo del pago. Luego vino una segunda paquetería, luego un mensajero regional para entregas el mismo día en dos ciudades, luego un agente de carga para los artículos voluminosos. Cada integración agregó su propia rama a la función de cotización de tarifas, su propio formato de etiqueta, su propio manejo de errores y sus propias claves de configuración.
+Imagina un servicio de preparación de pedidos para un minorista que envía con varias empresas de transporte. La primera versión soportaba una empresa de transporte, con sus llamadas a la API escritas directamente en el flujo del pago. Luego vino una segunda empresa de transporte, luego un mensajero regional para entregas el mismo día en dos ciudades, luego un agente de carga para los artículos voluminosos. Cada integración agregó su propia rama a la función de cotización de tarifas, su propio formato de etiqueta, su propio manejo de errores y sus propias claves de configuración.
 
-Ahora la lógica central de envíos (elegir la opción elegible más barata, reservarla, guardar el número de rastreo) está enterrada entre cuatro integraciones de paqueterías. Corregir un error del mensajero regional requiere publicar el servicio completo. Un socio que quiere su propia integración de paquetería tiene que hacer un fork de la base de código. Las pruebas de la regla de la opción más barata levantan mocks de cada paquetería porque todas están cableadas en una sola función.
+Ahora la lógica central de envíos (elegir la opción elegible más barata, reservarla, guardar el número de rastreo) está enterrada entre cuatro integraciones de empresas de transporte. Corregir un error del mensajero regional requiere publicar el servicio completo. Un socio que quiere su propia integración de empresa de transporte tiene que hacer un fork de la base de código. Las pruebas de la regla de la opción más barata levantan mocks de cada empresa de transporte porque todas están cableadas en una sola función.
 
-Lo que cambia seguido (las paqueterías) y lo que rara vez cambia (las reglas para elegir y reservar un envío) viven en el mismo código. El sistema necesita una costura donde se conecten las paqueterías nuevas.
+Lo que cambia a menudo (las empresas de transporte) y lo que rara vez cambia (las reglas para elegir y reservar un envío) viven en el mismo código. El sistema necesita una costura donde se conecten las empresas de transporte nuevas.
 
 ## Contexto y fuerzas
 
 - **Las funcionalidades varían entre clientes, mercados o despliegues.** Un solo producto central se vende o se despliega en muchas configuraciones.
 - **El núcleo debe mantenerse estable.** Los plugins van y vienen; el contrato del que dependen no debería.
 - **Terceros pueden escribir extensiones.** No puedes revisar ni recompilar su código junto con el tuyo.
-- **Las fallas deben contenerse.** Un plugin roto no debería tumbar el sistema completo.
+- **Los fallos deben contenerse.** Un plugin roto no debería tumbar el sistema completo.
 - **Un núcleo demasiado pequeño empuja la complejidad hacia fuera.** Si el núcleo ofrece muy poco, cada plugin reimplementa los logs, la configuración y los reintentos.
 - **Un núcleo demasiado grande derrota el propósito.** Cada funcionalidad que se agrega al núcleo lo hace más difícil de cambiar y de versionar.
 
@@ -62,7 +62,7 @@ Separa el sistema en un núcleo y plugins, y haz de la frontera entre ellos un c
 
 POSA1 describe la variante de sistema operativo con cinco participantes:
 
-- **Microkernel**: ofrece los mecanismos centrales, como la comunicación, el manejo de recursos y la gestión de plugins.
+- **Microkernel**: ofrece los mecanismos centrales, como la comunicación, la gestión de recursos y la gestión de plugins.
 - **Servidores internos**: extienden el microkernel con funcionalidad que depende de la plataforma, como los drivers de dispositivos. Solo el microkernel los llama.
 - **Servidores externos**: usan el microkernel para implementar una vista particular del sistema, a veces llamada personalidad. Distintos servidores externos pueden ofrecer distintas API sobre el mismo núcleo.
 - **Adaptadores**: ocultan los servidores externos a los clientes, para que los clientes vean una sola interfaz estable.
@@ -237,13 +237,13 @@ const result = await kernel.shipCheapest({
 console.log(`Booked ${result.quote.carrierId}, tracking ${result.trackingNumber}`);
 ```
 
-(El anfitrión aquí corre en Node.js, que provee `process.env`.) Una paquetería nueva es un archivo nuevo y un cambio de configuración. La regla de la cotización más barata del núcleo se prueba una sola vez, contra plugins falsos.
+(El anfitrión aquí se ejecuta en Node.js, que provee `process.env`.) Una empresa de transporte nueva es un archivo nuevo y un cambio de configuración. La regla de la cotización más barata del núcleo se prueba una sola vez, contra plugins falsos.
 
 ## Cuándo usarlo
 
 - Un producto se despliega en muchas variantes (por cliente, por país, por edición) que difieren en áreas bien definidas.
 - Terceros, u otros equipos, necesitan extender el producto sin acceso a su código fuente.
-- Las partes variables se pueden describir con un contrato estable: «una paquetería», «un formato de archivo», «un conjunto de reglas de impuestos», «un servidor de lenguaje».
+- Las partes variables se pueden describir con un contrato estable: «una empresa de transporte», «un formato de archivo», «un conjunto de reglas de impuestos», «un servidor de lenguaje».
 - Quieres publicar y versionar las extensiones de forma independiente del núcleo.
 - En aplicaciones con forma de producto como IDE, navegadores, herramientas de diseño y motores de flujos de trabajo, donde la extensibilidad es una funcionalidad por la que pagan las personas usuarias.
 
@@ -262,7 +262,7 @@ console.log(`Booked ${result.quote.carrierId}, tracking ${result.trackingNumber}
 | Las variantes específicas por cliente son configuración, no forks | La carga dinámica y las verificaciones de versión agregan complejidad al arranque |
 | Los plugins se pueden desarrollar, probar y publicar de forma independiente | Los plugins normalmente comparten un proceso, así que el aislamiento es limitado sin sandbox |
 | Un núcleo pequeño es más fácil de entender, asegurar y mantener estable | Las funcionalidades entre plugins (un plugin que necesita a otro) son incómodas |
-| Las fallas se pueden contener por plugin | El rendimiento puede sufrir por la indirección y el reparto a través del núcleo |
+| Los fallos se pueden contener por plugin | El rendimiento puede sufrir por la indirección y el reparto a través del núcleo |
 
 La tensión central es el tamaño del núcleo. Cada servicio que agregas al núcleo les ahorra esfuerzo a quienes escriben plugins y hace más difícil mantener estable el núcleo. Cada servicio que dejas fuera mantiene pequeño el núcleo y empuja la duplicación hacia los plugins. Una buena regla es poner una capacidad en el núcleo solo cuando la mayoría de los plugins la necesita y es poco probable que cambie, y versionar el contrato de forma explícita desde la primera publicación.
 
@@ -270,16 +270,16 @@ La tensión central es el tamaño del núcleo. Cada servicio que agregas al núc
 
 - **Versiona el contrato.** Pon una versión de la API en cada manifiesto y rechaza o adapta las discrepancias. Da soporte al menos a una versión anterior durante las migraciones.
 - **Pasa los servicios hacia dentro, no dejes que los plugins importen el núcleo.** Entregar un objeto `CoreServices` a `activate` mantiene la dependencia apuntando solo al contrato, que es el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/) a escala de sistema.
-- **Contén las fallas.** Usa tiempos de espera y `Promise.allSettled` como en el ejemplo. Para los plugins no confiables, ejecútalos en un proceso, un worker o un sandbox separado y comunícate mediante mensajes.
+- **Contén los fallos.** Usa tiempos de espera y `Promise.allSettled` como en el ejemplo. Para los plugins no fiables, ejecútalos en un proceso, un worker o un sandbox separado y comunícate mediante mensajes.
 - **Mantén independientes los plugins.** Si dos plugins deben colaborar, enruta la colaboración a través de un contrato que defina el núcleo.
 - **El ciclo de vida importa.** Muchos sistemas necesitan `activate`, `deactivate` y a veces recarga en caliente; ver el [Configurador de componentes](../configurador-de-componentes/) para esa parte dinámica.
-- **Distínguelo de Plugin (PoEAA).** El patrón [Plugin](../plugin/) de Martin Fowler trata de elegir una implementación de una interfaz mediante configuración al momento del enlace. Un microkernel es una estructura de sistema completo alrededor de un núcleo y muchas extensiones.
+- **Distínguelo de Plugin (PoEAA).** El patrón [Plugin](../plugin/) de Martin Fowler trata de elegir una implementación de una interfaz mediante configuración en el momento del enlace. Un microkernel es una estructura de sistema completo alrededor de un núcleo y muchas extensiones.
 
 ## Usos conocidos
 
 - Los sistemas operativos como Mach, QNX y la familia L4 conservan un kernel mínimo y ejecutan los drivers y los servicios en el espacio de usuario.
 - El IDE Eclipse está construido sobre un runtime OSGi, donde casi cada funcionalidad, incluidas las herramientas de Java, es un bundle plug-in.
-- Visual Studio Code conserva un núcleo de editor compacto y entrega el soporte de lenguajes y las herramientas mediante extensiones que corren en un proceso anfitrión de extensiones separado.
+- Visual Studio Code conserva un núcleo de editor compacto y entrega el soporte de lenguajes y las herramientas mediante extensiones que se ejecutan en un proceso anfitrión de extensiones separado.
 - Los navegadores web exponen API de extensiones que permiten que terceros agreguen comportamiento sin modificar el navegador.
 - Las herramientas de compilación como webpack y ESLint están organizadas alrededor de un motor central más plugins y reglas.
 
@@ -289,10 +289,10 @@ La tensión central es el tamaño del núcleo. Cada servicio que agregas al núc
 - [Configurador de componentes](../configurador-de-componentes/): agrega la carga, la descarga y la reconfiguración de componentes en tiempo de ejecución.
 - [Interfaz de extensión](../interfaz-de-extensión/): permite que un componente exponga varias interfaces versionadas, lo que ayuda a evolucionar un contrato de plugins.
 - [Reflexión](../reflexión/): el otro patrón de POSA1 para sistemas adaptables, que cambia el comportamiento mediante metaobjetos en lugar de plugins.
-- [Arquitectura en capas](../arquitectura-en-capas/): a menudo se usa dentro del núcleo, y es un contraste en cómo se maneja la variación.
+- [Arquitectura en capas](../arquitectura-en-capas/): a menudo se usa dentro del núcleo, y es un contraste en cómo se gestiona la variación.
 - [Principio abierto-cerrado](../principio-abierto-cerrado/): el principio que el microkernel aplica a nivel de un sistema completo.
 - [Motor de reglas](../motor-de-reglas/): un núcleo especializado donde las reglas de negocio juegan el papel de plugins.
-- [Intermediario](../intermediario/): el patrón de POSA1 para la comunicación distribuida, que a veces se combina con un microkernel cuando los plugins corren fuera del proceso.
+- [Intermediario](../intermediario/): el patrón de POSA1 para la comunicación distribuida, que a veces se combina con un microkernel cuando los plugins se ejecutan fuera del proceso.
 
 ## Referencias y lecturas adicionales
 

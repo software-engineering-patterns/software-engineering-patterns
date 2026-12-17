@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Una arquitectura de microservicios divide una aplicación en un conjunto de servicios pequeños, cada uno construido alrededor de una capacidad de negocio, dueño de sus propios datos y desplegable por su cuenta. Los servicios se comunican por la red mediante APIs o eventos bien definidos, y normalmente un solo equipo es dueño de cada uno. Ganas entrega y escalamiento independientes por capacidad; lo pagas con el costo completo de un sistema distribuido.
+Una arquitectura de microservicios divide una aplicación en un conjunto de servicios pequeños, cada uno construido alrededor de una capacidad de negocio, dueño de sus propios datos y desplegable por su cuenta. Los servicios se comunican por la red mediante APIs o eventos bien definidos, y normalmente un solo equipo es dueño de cada uno. Ganas entrega y escalado independientes por capacidad; lo pagas con el coste completo de un sistema distribuido.
 
 ## También conocido como
 
@@ -39,18 +39,18 @@ Dejar que varios equipos desarrollen, desplieguen y escalen partes de un product
 
 ## Problema
 
-Un minorista en línea empezó con una aplicación y una base de datos. Cinco años y ochenta ingenieros después, la aplicación creció hasta contener el código de doce equipos. Sale una publicación cada dos semanas porque eso es lo que tarda coordinar los cambios de doce equipos, correr una suite de pruebas de 90 minutos y obtener la aprobación. Una vez, un error en el código de recomendaciones tumbó el proceso de pago. El equipo de búsqueda quiere escalar su indexación, que consume mucho CPU, por separado del flujo de pedidos, pero no puede, porque se publican como un solo proceso. El equipo de pagos debe pasar una auditoría de cumplimiento más estricta que todos los demás, y toda la base de código cae dentro de su alcance.
+Un minorista en línea empezó con una aplicación y una base de datos. Cinco años y ochenta ingenieros después, la aplicación creció hasta contener el código de doce equipos. Sale una publicación cada dos semanas porque eso es lo que tarda coordinar los cambios de doce equipos, ejecutar una suite de pruebas de 90 minutos y obtener la aprobación. Una vez, un error en el código de recomendaciones tumbó el proceso de pago. El equipo de búsqueda quiere escalar su indexación, que consume mucha CPU, por separado del flujo de pedidos, pero no puede, porque se publican como un solo proceso. El equipo de pagos debe pasar una auditoría de cumplimiento más estricta que todos los demás, y toda la base de código cae dentro de su alcance.
 
-A los equipos no les falta habilidad. Les falta independencia. La publicación de cada equipo depende de la de todos los demás, cada componente comparte el mismo dominio de fallas y cada decisión de escalamiento se toma para toda la aplicación a la vez. Dividir el código en módulos ayudó con la legibilidad (ver [Monolito modular](../monolito-modular/)), pero no con las publicaciones, el escalamiento ni el radio de impacto.
+A los equipos no les falta habilidad. Les falta independencia. La publicación de cada equipo depende de la de todos los demás, cada componente comparte el mismo dominio de fallos y cada decisión de escalado se toma para toda la aplicación a la vez. Dividir el código en módulos ayudó con la legibilidad (ver [Monolito modular](../monolito-modular/)), pero no con las publicaciones, el escalado ni el radio de impacto.
 
 ## Contexto y fuerzas
 
 - **Autonomía de los equipos.** Muchos equipos quieren publicar según su propio calendario sin un tren de publicaciones. La [ley de Conway](https://en.wikipedia.org/wiki/Conway%27s_law) dice que tu arquitectura reflejará tu estructura de comunicación de todos modos.
-- **Distintas necesidades de escalamiento y confiabilidad.** La búsqueda, el pago y los informes tienen perfiles de carga y de disponibilidad muy distintos.
-- **Aislamiento de fallas.** Una fuga de memoria en una capacidad no debería tumbar a otra.
+- **Distintas necesidades de escalado y fiabilidad.** La búsqueda, el pago y los informes tienen perfiles de carga y de disponibilidad muy distintos.
+- **Aislamiento de fallos.** Una fuga de memoria en una capacidad no debería tumbar a otra.
 - **Ajuste de la tecnología.** A veces una capacidad se beneficia de un lenguaje, un runtime o un almacén de datos distinto.
-- **La distribución es cara.** Las llamadas de red fallan, agregan latencia y no pueden compartir una transacción de base de datos. Aplican todas las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).
-- **Madurez operativa.** Decenas de desplegables necesitan despliegue automatizado, monitoreo, rastreo y responsables de guardia.
+- **La distribución es cara.** Las llamadas de red fallan, agregan latencia y no pueden compartir una transacción de base de datos. Se aplican todas las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).
+- **Madurez operativa.** Decenas de desplegables necesitan despliegue automatizado, supervisión, rastreo y responsables de guardia.
 
 ## Solución
 
@@ -62,7 +62,7 @@ Descompón la aplicación por capacidad de negocio o por subdominio del diseño 
 - **Extremos inteligentes y tuberías tontas.** La lógica de negocio vive en los servicios; la comunicación usa HTTP simple o un intermediario de mensajes ligero, no un bus inteligente.
 - **Gobernanza y gestión de datos descentralizadas.** Cada servicio elige lo que le conviene y es dueño de sus datos ([Base de datos por servicio](../base-de-datos-por-servicio/)).
 - **Automatización de la infraestructura.** La entrega continua es un requisito previo, no una ocurrencia tardía.
-- **Diseño para la falla.** Cualquier llamada remota puede fallar, así que los tiempos de espera, los reintentos y los [Interruptores automáticos](../interruptor-automático/) son equipo estándar.
+- **Diseño para el fallo.** Cualquier llamada remota puede fallar, así que los tiempos de espera, los reintentos y los [Interruptores automáticos](../interruptor-automático/) son equipo estándar.
 - **Diseño evolutivo.** Se espera que los servicios se dividan, se fusionen y se reemplacen.
 
 Los participantes son:
@@ -93,7 +93,7 @@ flowchart LR
     Ship --> ShipDB[(Shipping DB)]
 ```
 
-Los clientes hablan con la pasarela, que enruta hacia los servicios. Cada servicio es dueño de su base de datos, y ningún servicio lee las tablas de otro. El servicio de pedidos hace una llamada síncrona cuando necesita una respuesta ahora (¿puedo reservar estas existencias?) y publica un evento cuando anuncia un hecho (se realizó un pedido). Pagos y envíos reaccionan al evento según su propio calendario. Cada caja es un artefacto que se construye y despliega por separado, y que normalmente corre como varias instancias detrás de un balanceador de carga.
+Los clientes hablan con la pasarela, que enruta hacia los servicios. Cada servicio es dueño de su base de datos, y ningún servicio lee las tablas de otro. El servicio de pedidos hace una llamada síncrona cuando necesita una respuesta ahora (¿puedo reservar estas existencias?) y publica un evento cuando anuncia un hecho (se realizó un pedido). Pagos y envíos reaccionan al evento según su propio calendario. Cada caja es un artefacto que se construye y despliega por separado, y que normalmente se ejecuta como varias instancias detrás de un balanceador de carga.
 
 ## Ejemplo
 
@@ -207,19 +207,19 @@ createServer(async (req, res) => {
 }).listen(8080);
 ```
 
-Fíjate en lo que el código no hace. No hace joins contra las tablas de inventario, porque no puede: viven en otra base de datos de la que es dueño otro equipo. No llama a pagos ni a envíos, que reaccionan a `OrderPlaced`. Y no supone que la llamada a inventario tiene éxito. Si la escritura del pedido falla después de reservar las existencias, la reservación tiene que expirar o liberarse con una acción compensatoria, y por eso los flujos de trabajo que abarcan varios servicios normalmente se vuelven una [Saga](../saga/).
+Fíjate en lo que el código no hace. No hace joins contra las tablas de inventario, porque no puede: viven en otra base de datos de la que es dueño otro equipo. No llama a pagos ni a envíos, que reaccionan a `OrderPlaced`. Y no supone que la llamada a inventario tiene éxito. Si la escritura del pedido falla después de reservar las existencias, la reserva tiene que expirar o liberarse con una acción compensatoria, y por eso los flujos de trabajo que abarcan varios servicios normalmente se vuelven una [Saga](../saga/).
 
 ## Cuándo usarlo
 
 - Varios equipos (como guía aproximada, más de dos o tres) trabajan en un solo producto y las publicaciones compartidas los frenan.
-- Partes del sistema tienen necesidades claramente distintas de escalamiento, disponibilidad, seguridad o cumplimiento.
+- Partes del sistema tienen necesidades claramente distintas de escalado, disponibilidad, seguridad o cumplimiento.
 - Las fronteras del dominio se entienden bien, idealmente ya probadas como módulos en un monolito.
 - Tienes, o vas a construir, la plataforma: despliegue automatizado, logs y métricas centralizados, [Rastreo distribuido](../rastreo-distribuido/) y responsables de guardia por servicio.
 - Estás reemplazando de forma incremental un sistema heredado y puedes ir separando capacidades una por una con una [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/).
 
 ## Cuándo no usarlo
 
-- Con un equipo pequeño, un producto nuevo o un dominio sin probar. Aplican los argumentos de Fowler de «Monolith First» y «Microservice Premium»: la sobrecarga domina hasta que el sistema es lo bastante complejo para necesitarla.
+- Con un equipo pequeño, un producto nuevo o un dominio sin probar. Se aplican los argumentos de Fowler de «Monolith First» y «Microservice Premium»: la sobrecarga domina hasta que el sistema es lo bastante complejo para necesitarla.
 - Cuando las fronteras no están claras. Las fronteras equivocadas son mucho más caras de mover a través de una red que entre módulos, y producen un [Monolito distribuido](../monolito-distribuido/).
 - Cuando la mayoría de las operaciones necesitan consistencia fuerte entre lo que serían varios servicios. Dividirlas impone sagas y consistencia eventual a problemas que resuelve una sola transacción.
 - Cuando te falta madurez operativa. Sin despliegue automatizado ni observabilidad, veinte servicios significan veinte veces el trabajo pesado.
@@ -230,30 +230,30 @@ Fíjate en lo que el código no hace. No hace joins contra las tablas de inventa
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los equipos despliegan de forma independiente y con frecuencia | Latencia de red, fallas parciales y reintentos por todas partes |
+| Los equipos despliegan de forma independiente y con frecuencia | Latencia de red, fallos parciales y reintentos por todas partes |
 | Cada servicio escala y se dimensiona de forma independiente | No hay transacciones entre servicios; consistencia eventual y sagas |
-| Las fallas quedan aisladas en un servicio, con patrones de resiliencia | Una inversión significativa en plataforma y operaciones |
+| Los fallos quedan aislados en un servicio, con patrones de resiliencia | Una inversión significativa en plataforma y operaciones |
 | Propiedad clara; las bases de código pequeñas son más fáciles de entender | Los cambios transversales abarcan repositorios, equipos y publicaciones |
 | Libertad para elegir la tecnología por servicio | Las pruebas y la depuración de punta a punta son mucho más difíciles |
 | Los servicios se pueden reescribir o reemplazar de forma individual | Duplicación de datos, versionado de contratos y descubrimiento de servicios que gestionar |
 
-La tensión central está entre la autonomía y el costo de la distribución. Cada beneficio viene de la frontera de proceso: despliegues independientes, escalamiento independiente, aislamiento de fallas. Cada costo también viene de ella: la red es lenta, poco confiable y sin transacciones. Los microservicios valen la pena cuando la escala de la organización hace de la coordinación el cuello de botella, que es un problema de personas tanto como técnico. Antes de ese punto, la «prima de microservicios» es pura sobrecarga. Empieza con módulos bien separados, extrae un servicio cuando una frontera específica tenga una razón específica para ser independiente, y mide si el tiempo de entrega mejora de verdad.
+La tensión central está entre la autonomía y el coste de la distribución. Cada beneficio viene de la frontera de proceso: despliegues independientes, escalado independiente, aislamiento de fallos. Cada coste también viene de ella: la red es lenta, poco fiable y sin transacciones. Los microservicios valen la pena cuando la escala de la organización hace de la coordinación el cuello de botella, que es un problema de personas tanto como técnico. Antes de ese punto, la «prima de microservicios» es pura sobrecarga. Empieza con módulos bien separados, extrae un servicio cuando una frontera específica tenga una razón específica para ser independiente, y mide si el tiempo de entrega mejora de verdad.
 
 ## Notas de implementación
 
 - **Acierta primero con las fronteras.** Usa [Contextos delimitados](../contexto-delimitado/) y capacidades de negocio, no capas técnicas. Un «servicio de base de datos» o un «servicio de validación» es señal de un corte equivocado.
 - **Sé dueño de tus datos.** Nada de tablas compartidas. Comparte los datos mediante APIs y eventos; acepta la duplicación donde haga falta, y usa la [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/) para mantener frescas las copias.
 - **Prefiere la colaboración asíncrona.** Las cadenas largas de llamadas síncronas multiplican la latencia y acoplan la disponibilidad. Donde tengas que llamar de forma síncrona, usa [Tiempo de espera](../tiempo-de-espera/), [Reintento](../reintento/) e [Interruptor automático](../interruptor-automático/), y propaga las fechas límite.
-- **Publica de forma confiable.** Usa la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que una escritura en la base de datos y su evento no puedan divergir.
+- **Publica de forma fiable.** Usa la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que una escritura en la base de datos y su evento no puedan divergir.
 - **Versiona los contratos y pruébalos.** Los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) detectan los cambios incompatibles antes del despliegue; el [Lector tolerante](../lector-tolerante/) evita que los consumidores se rompan con las adiciones.
 - **Estandariza las partes aburridas.** Un [Chasis de microservicios](../chasis-de-microservicios/) o una [Plantilla de servicio](../plantilla-de-servicio/) le dan a cada servicio logs, métricas, verificaciones de salud y configuración de la misma forma.
-- **Cuídate del monolito distribuido.** Si los servicios deben publicarse juntos, comparten una base de datos o se llaman entre sí de forma síncrona en cada solicitud, tienes los costos de ambos estilos y los beneficios de ninguno.
+- **Cuídate del monolito distribuido.** Si los servicios deben publicarse juntos, comparten una base de datos o se llaman entre sí de forma síncrona en cada solicitud, tienes los costes de ambos estilos y los beneficios de ninguno.
 
 ## Usos conocidos
 
 - Amazon, Netflix y Uber han descrito arquitecturas orientadas a servicios o de microservicios a gran escala en charlas públicas y blogs de ingeniería.
 - Netflix liberó como código abierto buena parte de sus primeras herramientas de microservicios, incluidos Eureka para el descubrimiento de servicios y Zuul para el enrutamiento en la pasarela.
-- Una publicación de ingeniería de Amazon Prime Vídeo de 2023 describió cómo pasaron un servicio de monitoreo de componentes serverless distribuidos de vuelta a un solo proceso, reduciendo el costo, un recordatorio útil de que el estilo es una elección para cada sistema.
+- Una publicación de ingeniería de Amazon Prime Vídeo de 2023 describió cómo pasaron un servicio de supervisión de componentes serverless distribuidos de vuelta a un solo proceso, reduciendo el coste, un recordatorio útil de que el estilo es una elección para cada sistema.
 - Kubernetes, las mallas de servicios como Istio y Linkerd, y las herramientas de rastreo como OpenTelemetry forman buena parte de la plataforma común de microservicios de hoy.
 
 ## Patrones relacionados

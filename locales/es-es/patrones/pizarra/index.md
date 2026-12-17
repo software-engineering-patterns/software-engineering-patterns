@@ -41,11 +41,11 @@ Combinar el conocimiento de varios componentes independientes y especializados p
 
 ## Problema
 
-Un equipo de cuentas por pagar recibe 40,000 facturas escaneadas de proveedores al mes. El reconocimiento óptico de caracteres (OCR) convierte cada escaneo en texto con posiciones, pero los diseños varían muchísimo: miles de proveedores, docenas de idiomas, notas escritas a mano, sellos sobre los totales, páginas giradas.
+Un equipo de cuentas por pagar recibe 40 000 facturas escaneadas de proveedores al mes. El reconocimiento óptico de caracteres (OCR) convierte cada escaneo en texto con posiciones, pero los diseños varían muchísimo: miles de proveedores, docenas de idiomas, notas escritas a mano, sellos sobre los totales, páginas giradas.
 
 El primer intento del equipo fue una canalización fija: encontrar al proveedor, luego el número de factura, luego la fecha, luego las partidas, luego el total. Falla todo el tiempo porque el orden correcto depende del documento. A veces el nombre del proveedor es ilegible, pero el número de cuenta bancaria identifica al proveedor de forma única, y saber quién es el proveedor te dice dónde pone su plantilla el número de factura. A veces el total está borroso, pero sumar las partidas lo recupera, y el total recuperado confirma entonces cuál de dos órdenes de compra candidatas coincide. A veces dos extractores no están de acuerdo sobre la fecha, y solo la coincidencia con la orden de compra (OC) lo resuelve.
 
-Ningún algoritmo por sí solo sabe leer todas las facturas. Hay, sin embargo, muchas piezas de experiencia parcial, cada una confiable en su nicho: un buscador de cuentas bancarias, un localizador de plantillas, un analizador de fechas, un lector de tablas de partidas, un verificador aritmético, un buscador de órdenes de compra. El problema es cómo dejarlos cooperar cuando nadie puede decir de antemano cuál debería ir primero, y cuando la salida de cada uno puede desbloquear o contradecir la de otro.
+Ningún algoritmo por sí solo sabe leer todas las facturas. Hay, sin embargo, muchas piezas de experiencia parcial, cada una fiable en su nicho: un buscador de cuentas bancarias, un localizador de plantillas, un analizador de fechas, un lector de tablas de partidas, un verificador aritmético, un buscador de órdenes de compra. El problema es cómo dejarlos cooperar cuando nadie puede decir de antemano cuál debería ir primero, y cuando la salida de cada uno puede desbloquear o contradecir la de otro.
 
 ## Contexto y fuerzas
 
@@ -99,7 +99,7 @@ El componente de control inspecciona la pizarra una y otra vez, le pregunta a ca
 
 ## Ejemplo
 
-Esta versión en TypeScript lee facturas de proveedores. La pizarra contiene hipótesis de campos con valores de confianza; las fuentes de conocimiento declaran cuándo aplican y qué publican; el controlador ejecuta la más prometedora hasta que la factura queda resuelta o se agota el presupuesto.
+Esta versión en TypeScript lee facturas de proveedores. La pizarra contiene hipótesis de campos con valores de confianza; las fuentes de conocimiento declaran cuándo son aplicables y qué publican; el controlador ejecuta la más prometedora hasta que la factura queda resuelta o se agota el presupuesto.
 
 ```typescript
 type FieldName = "supplierId" | "invoiceNumber" | "invoiceDate" | "total" | "poNumber";
@@ -258,7 +258,7 @@ if (resolved) console.log("auto-posted:", Object.fromEntries(board.fields));
 else console.log("sent to review queue with partial fields:", Object.fromEntries(board.fields));
 ```
 
-El orden de ejecución no está escrito en ningún lado. En una factura, el buscador de cuentas bancarias corre primero, lo que habilita el localizador de plantillas; en otra, las partidas llegan primero y el conciliador recupera el total y además encuentra la orden de compra. Agregar un especialista nuevo, digamos un buscador de números de IVA, significa escribir un objeto y agregarlo a la lista.
+El orden de ejecución no está escrito en ningún sitio. En una factura, el buscador de cuentas bancarias se ejecuta primero, lo que habilita el localizador de plantillas; en otra, las partidas llegan primero y el conciliador recupera el total y además encuentra la orden de compra. Agregar un especialista nuevo, digamos un buscador de números de IVA, significa escribir un objeto y agregarlo a la lista.
 
 ## Cuándo usarlo
 
@@ -272,7 +272,7 @@ El orden de ejecución no está escrito en ningún lado. En una factura, el busc
 ## Cuándo no usarlo
 
 - Existe un algoritmo determinista. Escríbelo; será más rápido, más simple y más fácil de verificar.
-- Los pasos siempre corren en el mismo orden. Usa [Tuberías y filtros](../tuberías-y-filtros/).
+- Los pasos siempre se ejecutan en el mismo orden. Usa [Tuberías y filtros](../tuberías-y-filtros/).
 - Solo necesitas que los componentes reaccionen a eventos de forma independiente, sin programación central; usa una [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/).
 - Los resultados deben ser exactamente reproducibles y auditables paso a paso, y no puedes tolerar un flujo de control que dependa de los datos.
 - El conocimiento es un conjunto plano de reglas de condición y acción sobre hechos; un [Motor de reglas](../motor-de-reglas/) te da eso con menos código propio.
@@ -294,8 +294,8 @@ La tensión central está entre la flexibilidad y la previsibilidad. El control 
 
 - **Diseña con cuidado el esquema de la pizarra.** Es el contrato compartido. Organízalo en niveles de abstracción (entrada en bruto, características, campos, solución) e incluye la confianza y la procedencia en cada entrada.
 - **Haz que las fuentes de conocimiento solo lean y publiquen.** Nada de estado oculto entre activaciones, nada de llamadas entre ellas. Eso las mantiene fáciles de probar: prepara una pizarra, ejecuta una fuente y verifica lo que publicó.
-- **Mantén explícita e intercambiable la estrategia de control.** Ordenar por beneficio estimado, por costo o por el campo más débil son objetos [Estrategia](../estrategia/) distintos; experimenta con ellos.
-- **Evita los ciclos infinitos.** Lleva registro de qué fuentes corrieron contra qué revisión, como hace el ejemplo, o una fuente que no publica nada será elegida para siempre.
+- **Mantén explícita e intercambiable la estrategia de control.** Ordenar por beneficio estimado, por coste o por el campo más débil son objetos [Estrategia](../estrategia/) distintos; experimenta con ellos.
+- **Evita los bucles infinitos.** Lleva registro de qué fuentes se ejecutaron contra qué revisión, como hace el ejemplo, o una fuente que no publica nada será elegida para siempre.
 - **Pon un presupuesto y detente.** Limita los pasos o el tiempo, y define qué significa «suficientemente bueno» para cada campo.
 - **Maneja la concurrencia de forma deliberada.** Ejecutar fuentes de conocimiento en paralelo necesita entradas versionadas o verificaciones optimistas para que dos fuentes no sobrescriban a ciegas el trabajo de la otra.
 - **Registra todo.** La secuencia de activaciones y publicaciones es la explicación de un resultado, y la herramienta de depuración más útil que tendrás.

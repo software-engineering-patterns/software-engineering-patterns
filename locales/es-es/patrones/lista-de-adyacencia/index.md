@@ -41,11 +41,11 @@ Representar un [árbol](https://en.wikipedia.org/wiki/Tree_(data_structure)) con
 
 ## Problema
 
-Estás construyendo un sistema de recursos humanos. Cada persona empleada tiene un jefe, excepto la dirección general. Quienes dirigen personas quieren ver toda su línea de informe, no solo a sus informes directos. Nómina necesita el costo total de salarios bajo cada vicepresidencia. La página de perfil de la persona empleada muestra una ruta de navegación desde ella hasta la dirección general. Las reorganizaciones ocurren cada trimestre: equipos completos pasan a depender de una dirección nueva.
+Estás construyendo un sistema de recursos humanos. Cada persona empleada tiene un jefe, excepto la dirección general. Quienes dirigen personas quieren ver toda su línea de informe, no solo a sus subordinados directos. Nómina necesita el coste total de salarios bajo cada vicepresidencia. La página de perfil de la persona empleada muestra una ruta de navegación desde ella hasta la dirección general. Las reorganizaciones ocurren cada trimestre: equipos completos pasan a depender de una dirección nueva.
 
-Podrías agregar una columna `manager_id` y darlo por hecho. Luego alguien escribe la consulta de «todos los informes» como tres autouniones porque hoy el organigrama tiene tres niveles de profundidad, y en silencio deja fuera a personas el día que aparece un cuarto nivel. Alguien más lee toda la tabla en memoria para recorrerla en el código de aplicación, lo que funciona con 200 personas empleadas y falla con 200,000. Mientras tanto, un script de reorganización asigna como jefe de una directora a uno de sus propios informes, creando un ciclo, y el generador recursivo de informes entra en un ciclo infinito.
+Podrías añadir una columna `manager_id` y darlo por hecho. Luego alguien escribe la consulta de «todos los subordinados» como tres autouniones porque hoy el organigrama tiene tres niveles de profundidad, y en silencio deja fuera a personas el día que aparece un cuarto nivel. Alguien más lee toda la tabla en memoria para recorrerla en el código de aplicación, lo que funciona con 200 personas empleadas y falla con 200 000. Mientras tanto, un script de reorganización asigna como jefe de una directora a uno de sus propios subordinados, creando un ciclo, y el generador recursivo de informes entra en un ciclo infinito.
 
-Necesitas una representación de árbol que sea simple de cambiar, y una forma confiable de consultar a profundidad arbitraria.
+Necesitas una representación de árbol que sea simple de cambiar, y una forma fiable de consultar a profundidad arbitraria.
 
 ## Contexto y fuerzas
 
@@ -53,7 +53,7 @@ Necesitas una representación de árbol que sea simple de cambiar, y una forma c
 - **Las lecturas necesitan profundidad arbitraria.** Los subárboles y las rutas hasta la raíz pueden tener cualquier profundidad, y la profundidad cambia con el tiempo.
 - **La integridad importa.** Cada padre debería existir, debería haber una raíz (o un conjunto conocido de raíces) y no debe haber ciclos.
 - **Normalización.** Guardar datos derivados (rutas, listas de ancestros, números de intervalo) acelera las lecturas pero puede desincronizarse.
-- **Las capacidades de las bases de datos varían.** Las expresiones de tabla común recursivas son SQL estándar (SQL:1999) y están disponibles en PostgreSQL, SQL Server, Oracle, SQLite y MySQL 8, pero los sistemas más viejos y algunos ORM las hacen incómodas.
+- **Las capacidades de las bases de datos varían.** Las expresiones de tabla común recursivas son SQL estándar (SQL:1999) y están disponibles en PostgreSQL, SQL Server, Oracle, SQLite y MySQL 8, pero los sistemas más antiguos y algunos ORM las hacen incómodas.
 - **Tamaño y forma del árbol.** Un árbol profundo y grande hace que las consultas recursivas cuesten más que uno poco profundo y pequeño.
 
 ## Solución
@@ -66,7 +66,7 @@ Responde las preguntas así:
 - **Padre de un nodo:** lee la fila.
 - **Subárbol completo:** una [expresión de tabla común recursiva](https://en.wikipedia.org/wiki/Hierarchical_and_recursive_queries_in_SQL) que empieza en el nodo y une repetidamente los hijos al resultado.
 - **Ruta hasta la raíz:** la misma recursión en la otra dirección, siguiendo `parent_id` hacia arriba.
-- **Mover un subárbol:** actualiza el `parent_id` de una fila, después de revisar que el padre nuevo no esté dentro del subárbol que se mueve.
+- **Mover un subárbol:** actualiza el `parent_id` de una fila, después de comprobar que el padre nuevo no esté dentro del subárbol que se mueve.
 - **Borrar:** decide si los hijos se borran con el nodo (`ON DELETE CASCADE`), se vuelven a conectar al abuelo o bloquean el borrado (`ON DELETE RESTRICT`).
 
 Los participantes son la **tabla de nodos** con su referencia al padre, la **clave foránea y las restricciones** que la mantienen consistente, y las **consultas recursivas** (o, en unas cuantas bases de datos, sintaxis propietaria como `CONNECT BY` de Oracle) que la recorren.
@@ -107,7 +107,7 @@ CREATE TABLE employee (
 CREATE INDEX employee_manager_idx ON employee (manager_id);
 ```
 
-Un pequeño repositorio en TypeScript envuelve las consultas recursivas, protege los movimientos contra los ciclos y arma el resultado plano en una estructura anidada para la interfaz de usuario.
+Un pequeño repositorio en TypeScript envuelve las consultas recursivas, protege los movimientos contra los ciclos y convierte el resultado plano en una estructura anidada para la interfaz de usuario.
 
 ```typescript
 interface Db {
@@ -239,7 +239,7 @@ El movimiento del equipo de datos reescribió una sola fila. Con un [Modelo de c
 
 ## Cuándo usarlo
 
-- La jerarquía cambia seguido: organigramas, árboles de carpetas, hilos de comentarios, desgloses de tareas de proyectos.
+- La jerarquía cambia a menudo: organigramas, árboles de carpetas, hilos de comentarios, desgloses de tareas de proyectos.
 - Quieres la representación correcta más simple, que haga cumplir una clave foránea ordinaria, sin datos derivados que mantener sincronizados.
 - Tu base de datos admite expresiones de tabla común recursivas, y los árboles son de tamaño moderado o las consultas suelen limitarse a un subárbol.
 - La mayoría de las consultas tratan de los hijos o los padres directos, como expandir de forma perezosa una vista de árbol un nivel a la vez.
@@ -247,9 +247,9 @@ El movimiento del equipo de datos reescribió una sola fila. Con un [Modelo de c
 
 ## Cuándo no usarlo
 
-- Cargas de trabajo con muchas lecturas que piden constantemente subárboles grandes sobre árboles enormes, donde las consultas recursivas se vuelven un cuello de botella. Considera una [Tabla de clausura](../tabla-de-clausura/), una [Ruta materializada](../ruta-materializada/) o un [Modelo de conjuntos anidados](../modelo-de-conjuntos-anidados/).
+- Cargas de trabajo con muchas lecturas que piden constantemente subárboles grandes sobre árboles enormes, donde las consultas recursivas se convierten en un cuello de botella. Considera una [Tabla de clausura](../tabla-de-clausura/), una [Ruta materializada](../ruta-materializada/) o un [Modelo de conjuntos anidados](../modelo-de-conjuntos-anidados/).
 - Tu base de datos o tu ORM no puede ejecutar consultas recursivas y terminarías emitiendo una consulta por nivel desde el código de aplicación.
-- Un nodo puede tener varios padres, como una lista de materiales donde una pieza aparece en muchos ensambles. Eso es un [grafo acíclico dirigido](https://en.wikipedia.org/wiki/Directed_acyclic_graph), y necesita una tabla de aristas separada (un [Mapeo de tabla de asociación](../mapeo-de-tabla-de-asociación/)) en lugar de una sola columna de padre.
+- Un nodo puede tener varios padres, como una lista de materiales donde una pieza aparece en muchos ensamblajes. Eso es un [grafo acíclico dirigido](https://en.wikipedia.org/wiki/Directed_acyclic_graph), y necesita una tabla de aristas separada (un [Mapeo de tabla de asociación](../mapeo-de-tabla-de-asociación/)) en lugar de una sola columna de padre.
 - Necesitas consultar la ascendencia dentro de un índice de búsqueda o de un almacén de clave-valor que no puede hacer recursión. Desnormaliza la ruta dentro del documento en su lugar.
 
 ## Ventajas y desventajas
@@ -258,19 +258,19 @@ El movimiento del equipo de datos reescribió una sola fila. Con un [Modelo de c
 | --- | --- |
 | El esquema más simple: una columna y una clave foránea | Las consultas de subárboles y de ancestros necesitan recursión |
 | Los movimientos y las inserciones cambian una sola fila | Los subárboles profundos o grandes hacen caras las consultas recursivas |
-| La base de datos hace cumplir la integridad referencial | Una clave foránea no impide los ciclos; la aplicación debe revisarlos |
+| La base de datos hace cumplir la integridad referencial | Una clave foránea no impide los ciclos; la aplicación debe comprobarlos |
 | No hay datos derivados que puedan desincronizarse | Los agregados sobre los subárboles (conteos, sumas) se recalculan en cada solicitud |
 | Cualquier otro modelo de árbol puede derivarse de ella | Las implementaciones ingenuas con autouniones fijas se rompen en silencio en profundidades nuevas |
 
-La tensión central está entre la simplicidad de escritura y el costo de lectura. La lista de adyacencia guarda la información mínima, así que cada cambio es barato y nada puede desincronizarse, pero cada pregunta sobre más de un nivel tiene que redescubrir la estructura en el momento de la consulta. Con consultas recursivas, ese costo suele ser aceptable: una consulta recursiva sobre unos cuantos miles de filas con un índice en la columna del padre se ejecuta en milisegundos. Cuando deja de ser aceptable, conserva la lista de adyacencia como la fuente de verdad y agrega una estructura derivada (una tabla de clausura mantenida por triggers, una ruta en caché o una [Vista materializada](../vista-materializada/)) para las lecturas calientes, en lugar de reemplazarla.
+La tensión central está entre la simplicidad de escritura y el coste de lectura. La lista de adyacencia guarda la información mínima, así que cada cambio es barato y nada puede desincronizarse, pero cada pregunta sobre más de un nivel tiene que redescubrir la estructura en el momento de la consulta. Con consultas recursivas, ese coste suele ser aceptable: una consulta recursiva sobre unos cuantos miles de filas con un índice en la columna del padre se ejecuta en milisegundos. Cuando deja de ser aceptable, conserva la lista de adyacencia como la fuente de verdad y añade una estructura derivada (una tabla de clausura mantenida por triggers, una ruta en caché o una [Vista materializada](../vista-materializada/)) para las lecturas calientes, en lugar de reemplazarla.
 
 ## Notas de implementación
 
 - **Indexa la columna del padre.** Sin eso, cada paso de la recursión recorre toda la tabla.
-- **Impide explícitamente los ciclos.** Un `CHECK` impide que una fila sea su propio padre, pero los ciclos más largos necesitan la revisión de ancestros que muestra el ejemplo, hecha en una transacción con bloqueo (o aislamiento serializable) para que los movimientos concurrentes no puedan combinarse en un ciclo.
-- **Protege las consultas recursivas.** PostgreSQL 14 y posteriores admiten una cláusula `CYCLE` en las consultas recursivas; en otros lados, rastrea la ruta visitada en un arreglo o agrega un límite de profundidad para que los datos corruptos no puedan causar un ciclo infinito.
-- **Ordena a los hermanos a propósito.** Si el orden de despliegue importa, agrega una columna `position`; la referencia al padre por sí sola no tiene orden.
-- **Decide la semántica del borrado.** Los borrados en cascada pueden quitar todo un departamento por accidente. `RESTRICT` más un paso explícito de «reasignar informes» suele ser más seguro para los datos de negocio.
+- **Impide explícitamente los ciclos.** Un `CHECK` impide que una fila sea su propio padre, pero los ciclos más largos necesitan la comprobación de ancestros que muestra el ejemplo, hecha en una transacción con bloqueo (o aislamiento serializable) para que los movimientos concurrentes no puedan combinarse en un ciclo.
+- **Protege las consultas recursivas.** PostgreSQL 14 y posteriores admiten una cláusula `CYCLE` en las consultas recursivas; en otros sitios, rastrea la ruta visitada en un array o añade un límite de profundidad para que los datos corruptos no puedan causar un ciclo infinito.
+- **Ordena a los hermanos a propósito.** Si el orden de visualización importa, añade una columna `position`; la referencia al padre por sí sola no tiene orden.
+- **Decide la semántica del borrado.** Los borrados en cascada pueden quitar todo un departamento por accidente. `RESTRICT` más un paso explícito de «reasignar subordinados» suele ser más seguro para los datos de negocio.
 - **Una raíz o muchas.** Un índice único de expresión como `CREATE UNIQUE INDEX one_root ON employee ((manager_id IS NULL)) WHERE manager_id IS NULL` hace cumplir una sola raíz, si esa es una regla del dominio.
 - **Prueba con árboles profundos y anchos,** con un subárbol movido y con un intento de ciclo.
 
@@ -279,13 +279,13 @@ La tensión central está entre la simplicidad de escritura y el costo de lectur
 - PostgreSQL, SQL Server, Oracle, SQLite y MySQL 8 admiten todos expresiones de tabla común recursivas, y su documentación usa tablas con referencia al padre como el ejemplo estándar.
 - Oracle Database admite desde hace décadas consultas jerárquicas sobre tablas con referencia al padre con `CONNECT BY`.
 - django-treebeard ofrece una implementación de lista de adyacencia junto con la ruta materializada y los conjuntos anidados, para que las ventajas y desventajas puedan compararse en una sola biblioteca.
-- Los sistemas de archivos modelan los directorios con referencias al padre, y la entrada `..` de Unix es literalmente un apuntador al padre.
+- Los sistemas de archivos modelan los directorios con referencias al padre, y la entrada `..` de Unix es literalmente un puntero al padre.
 
 ## Patrones relacionados
 
-- [Tabla de clausura](../tabla-de-clausura/): guarda cada par de ancestro y descendiente, cambiando almacenamiento y costo de escritura por lecturas rápidas; a menudo se mantiene junto con una lista de adyacencia.
+- [Tabla de clausura](../tabla-de-clausura/): guarda cada par de ancestro y descendiente, cambiando almacenamiento y coste de escritura por lecturas rápidas; a menudo se mantiene junto con una lista de adyacencia.
 - [Modelo de conjuntos anidados](../modelo-de-conjuntos-anidados/): codifica el árbol como intervalos anidados para lecturas de subárboles rápidas y escrituras lentas, el equilibrio opuesto.
-- [Ruta materializada](../ruta-materializada/): guarda la ruta completa de cada nodo como una cadena, dando consultas por prefijo rápidas con un costo de escritura moderado.
+- [Ruta materializada](../ruta-materializada/): guarda la ruta completa de cada nodo como una cadena, dando consultas por prefijo rápidas con un coste de escritura moderado.
 - [Compuesto](../compuesto/): la contraparte orientada a objetos; una lista de adyacencia es una forma común de persistir una estructura compuesta.
 - [Vista materializada](../vista-materializada/): puede guardar en caché los agregados recursivos caros, como los totales de los subárboles.
 - [Desnormalización](../desnormalización/): el movimiento general detrás de cada alternativa a la lista de adyacencia que es más rápida de leer.

@@ -45,9 +45,9 @@ Satisfacer un parámetro, campo o argumento de constructor obligatorio con el su
 
 ## Problema
 
-Quieres probar que una factura suma correctamente sus partidas. El constructor de `Invoice` recibe un `Customer`, porque la factura en algún momento va a imprimir una dirección de facturación y consultar un plazo de pago. Construir un cliente real significa construir un `Address`, un objeto `PaymentTerms` y un `CreditProfile`, que a su vez quiere un cliente de buró de crédito. Nada de eso afecta la aritmética que viniste a probar.
+Quieres probar que una factura suma correctamente sus partidas. El constructor de `Invoice` recibe un `Customer`, porque la factura en algún momento va a imprimir una dirección de facturación y consultar un plazo de pago. Construir un cliente real significa construir un `Address`, un objeto `PaymentTerms` y un `CreditProfile`, que a su vez quiere un cliente de agencia de crédito. Nada de eso afecta la aritmética que viniste a probar.
 
-Así que la prueba crece con diez líneas de preparación que no tienen nada que ver con su punto. Peor aún, esas líneas dicen algo equivocado: quien lee ve un cliente en Lisboa con plazo de 30 días y un límite de crédito de 5,000 euros y supone, con razón, que esos detalles importan para el subtotal. Cuando alguien después agrega un campo obligatorio a `Customer`, esta prueba también se rompe, aunque nunca le importaron los clientes. Meszaros llama al problema general una prueba oscura: los detalles esenciales de la prueba quedan enterrados bajo los incidentales.
+Así que la prueba crece con diez líneas de preparación que no tienen nada que ver con su punto. Peor aún, esas líneas dicen algo equivocado: quien lee ve un cliente en Lisboa con plazo de 30 días y un límite de crédito de 5000 euros y supone, con razón, que esos detalles importan para el subtotal. Cuando alguien después añade un campo obligatorio a `Customer`, esta prueba también se rompe, aunque nunca le importaron los clientes. Meszaros llama al problema general una prueba oscura: los detalles esenciales de la prueba quedan enterrados bajo los incidentales.
 
 Lo mismo pasa con los servicios. Un `ParcelPlanner` recibe en su constructor un logger, un cliente de métricas y un cliente de alertas, y estás probando un método puro que divide artículos en paquetes. Construir colaboradores reales, o simulados cuidadosamente configurados, para objetos que el método nunca toca es esfuerzo desperdiciado y ruido engañoso.
 
@@ -55,7 +55,7 @@ Lo mismo pasa con los servicios. Un `ParcelPlanner` recibe en su constructor un 
 
 - **Las firmas las fijan las necesidades de producción.** Los constructores y métodos exigen argumentos que un camino de código particular quizá no use.
 - **Las pruebas son documentación.** Cada valor en una prueba sugiere que importa. El detalle irrelevante engaña a quien lee.
-- **El costo de preparación debería corresponder a la relevancia.** Construir objetos elaborados para parámetros sin uso hace más lenta la escritura y el mantenimiento.
+- **El coste de preparación debería corresponder a la relevancia.** Construir objetos elaborados para parámetros sin uso hace más lenta la escritura y el mantenimiento.
 - **El mal uso silencioso es peligroso.** Si un «ficticio» se usa en secreto, la prueba puede pasar por la razón equivocada.
 - **Los sistemas de tipos resisten los marcadores de posición.** En TypeScript, `null` o `{}` normalmente necesitan un cast, y un cast que miente puede esconder una dependencia real.
 
@@ -225,7 +225,7 @@ test("items are packed heaviest first into parcels under the limit", () => {
 - Un constructor o método exige un colaborador que el camino que se prueba nunca toca.
 - Construir una instancia real del argumento es caro, involucra dependencias no relacionadas o invita detalles irrelevantes.
 - Quieres que la prueba comunique que un parámetro es irrelevante, no solo dejar que quien lee lo adivine.
-- Quieres una advertencia temprana si una dependencia supuestamente irrelevante se vuelve relevante.
+- Quieres una advertencia temprana si una dependencia supuestamente irrelevante pasa a ser relevante.
 - Estás preparando un objeto de fixture (por ejemplo un pedido) cuyos campos obligatorios incluyen objetos que no le importan a la prueba.
 
 ## Cuándo no usarlo
@@ -246,12 +246,12 @@ test("items are packed heaviest first into parcels under the limit", () => {
 | Un ficticio que lanza excepciones detecta dependencias nuevas e inesperadas | Los proxies que lanzan excepciones pueden hacer tropezar a depuradores e impresores que inspeccionan objetos |
 | Aísla las pruebas de los cambios en tipos irrelevantes | Las pruebas pueden cubrir en silencio menos de lo previsto si cambia el camino del SUT |
 
-La tensión central es brevedad contra seguridad. El ficticio más corto es `null` o `{} as Customer`: un token, cero ceremonia y ninguna protección si el SUT empieza a usarlo, momento en el que la prueba falla con un `TypeError` oscuro o, peor, pasa leyendo `undefined`. Un ficticio que lanza excepciones cuesta una función auxiliar una sola vez y luego convierte cada mal uso en un error claro y con nombre. En TypeScript, escribe esa función auxiliar una vez por código y úsala en todas partes.
+La tensión central es brevedad frente a seguridad. El ficticio más corto es `null` o `{} as Customer`: un token, cero ceremonia y ninguna protección si el SUT empieza a usarlo, momento en el que la prueba falla con un `TypeError` oscuro o, peor, pasa leyendo `undefined`. Un ficticio que lanza excepciones cuesta una función auxiliar una sola vez y después convierte cada mal uso en un error claro y con nombre. En TypeScript, escribe esa función auxiliar una vez por código y úsala en todas partes.
 
 ## Notas de implementación
 
 - **Prefiere lanzar excepciones a quedarte callado.** `null as unknown as Customer` compila, pero un mal uso sale a la luz lejos de la causa. El proxy de arriba nombra al ficticio y al miembro.
-- **Deja pasar las sondas del entorno de ejecución.** Los ejecutores de pruebas, `util.inspect` y `await` buscan símbolos y una propiedad `then`. Devolver `undefined` para esos evita fallas espurias.
+- **Deja pasar las sondas del entorno de ejecución.** Los ejecutores de pruebas, `util.inspect` y `await` buscan símbolos y una propiedad `then`. Devolver `undefined` para esos evita fallos espurios.
 - **Nombra los ficticios por su intención.** `dummy<Customer>("customer")` o una variable llamada `anyCustomer` le dicen más a quien lee que `customer`.
 - **Los parámetros opcionales le ganan a los ficticios.** Si el código de producción de verdad funciona sin un colaborador, considera hacerlo opcional en lugar de obligar a cada llamador (y cada prueba) a dar uno.
 - **También valores ficticios.** Para parámetros primitivos, Meszaros sugiere literales obviamente sin significado. Valores como `"unused-order-id"` o `-1` señalan la irrelevancia tan claramente como un objeto ficticio.

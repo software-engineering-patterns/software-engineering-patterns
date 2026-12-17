@@ -39,7 +39,7 @@ Separar del núcleo las partes cohesivas y necesarias, pero no diferenciadoras, 
 
 ## Problema
 
-Imagina una startup que agenda enfermeras a domicilio. Su ventaja competitiva es un motor de emparejamiento que asigna enfermeras a pacientes según sus habilidades, la continuidad de la atención, el tiempo de traslado y las reglas laborales. Ahí es donde gana o pierde.
+Imagina una startup que programa visitas de enfermeras a domicilio. Su ventaja competitiva es un motor de emparejamiento que asigna enfermeras a pacientes según sus habilidades, la continuidad de la atención, el tiempo de traslado y las reglas laborales. Ahí es donde gana o pierde.
 
 Dieciocho meses después, la base de código cuenta otra historia. El equipo escribió su propio flujo de inicio de sesión y restablecimiento de contraseña, con un esquema de varios factores hecho en casa. Tiene un envoltorio a la medida para una pasarela de SMS con lógica de reintentos, un generador de facturas hecho a mano que da formato a PDF y una calculadora de impuestos sobre ventas interna que alguien actualiza cada vez que se queja una persona cliente. Cada una de estas empezó como «son solo unas cuantas horas de trabajo». Cada una tiene ahora errores, alertas de guardia y un backlog. La ingeniera con más experiencia pasa la mitad de su semana en el generador de facturas porque ella lo escribió y nadie más entiende sus reglas de redondeo.
 
@@ -49,18 +49,18 @@ Mientras tanto el motor de emparejamiento, la razón de existir de la empresa, l
 
 - **La atención es el recurso más escaso.** El [modelado del dominio](https://en.wikipedia.org/wiki/Domain-driven_design) profundo es caro. Puedes permitírtelo en unos cuantos lugares, no en todos.
 - **Los problemas commodity siguen siendo difíciles.** La autenticación, los impuestos y los calendarios están llenos de casos límite. «Genérico» significa «no diferenciador», no «fácil».
-- **Existen buenas soluciones.** Los proveedores y los proyectos de código abierto ya absorbieron años de casos límite que tú redescubrirías un incidente a la vez.
+- **Existen buenas soluciones.** Los proveedores y los proyectos de código abierto ya absorbieron años de casos límite que tú redescubrirías incidente a incidente.
 - **Las soluciones externas traen su propio modelo.** Un producto de facturación tiene su propia idea de un «cliente» y una «suscripción». Adoptarlo significa vivir con ese modelo o traducirlo.
-- **La dependencia de un proveedor es un costo.** Los cambios de precio, las caídas y las deprecaciones ahora también son tu problema.
-- **La clasificación cambia con el tiempo.** Una capacidad que hoy es genérica puede volverse estratégica mañana, y al revés.
+- **La dependencia de un proveedor es un coste.** Los cambios de precio, las caídas y las deprecaciones ahora también son tu problema.
+- **La clasificación cambia con el tiempo.** Una capacidad que hoy es genérica puede pasar a ser estratégica mañana, y al revés.
 
 ## Solución
 
 Identifica los subdominios de tu negocio y clasifica cada uno. Un subdominio genérico es uno que es lo bastante complejo para importar, necesario para que el negocio opere e idéntico en esencia a lo que necesitan otras empresas. Una vez que lo nombraste, trátalo de forma distinta al núcleo:
 
-1. **Elige la forma más barata y adecuada de obtenerlo.** Evans analiza cuatro opciones: una solución comercial, un diseño o un modelo publicado (un estándar como los códigos de moneda ISO 4217 o un patrón contable), una implementación tercerizada y una implementación interna. Construye internamente solo cuando las otras de verdad fallan.
+1. **Elige la forma más barata y adecuada de obtenerlo.** Evans analiza cuatro opciones: una solución comercial, un diseño o un modelo publicado (un estándar como los códigos de moneda ISO 4217 o un patrón contable), una implementación externalizada y una implementación interna. Construye internamente solo cuando las otras de verdad fallan.
 2. **Ponlo en su propio [Contexto delimitado](../contexto-delimitado/).** Mantén sus conceptos fuera de tu modelo central. El núcleo debería hablar de «notificar a la persona tutora del paciente», no de las longitudes de los segmentos de SMS.
-3. **Intégralo a propósito.** Decide la relación en tu [Mapa de contextos](../mapa-de-contextos/). Con un proveedor grande, normalmente estás río abajo. O adoptas su modelo como un [Conformista](../conformista/) o proteges tu núcleo con una [Capa anticorrupción](../capa-anticorrupción/).
+3. **Intégralo a propósito.** Decide la relación en tu [Mapa de contextos](../mapa-de-contextos/). Con un proveedor grande, normalmente estás aguas abajo. O adoptas su modelo como un [Conformista](../conformista/) o proteges tu núcleo con una [Capa anticorrupción](../capa-anticorrupción/).
 4. **Asígnale personas en consecuencia.** No le asignes a quienes modelan mejor el dominio. Una ingeniería competente y pragmática es suficiente.
 
 Los participantes son:
@@ -94,7 +94,7 @@ El servicio de emparejamiento es dueño de un puerto pequeño que habla el lengu
 
 ## Ejemplo
 
-La empresa de agenda de enfermeras decide que las notificaciones a los pacientes son genéricas. Compra un servicio de mensajería en lugar de mantener su propia pasarela. El núcleo define lo que necesita en sus propios términos.
+La empresa de programación de enfermeras decide que las notificaciones a los pacientes son genéricas. Compra un servicio de mensajería en lugar de mantener su propia pasarela. El núcleo define lo que necesita en sus propios términos.
 
 ```typescript
 // Core domain: the port, in the language of care coordination.
@@ -179,7 +179,7 @@ export class VendorPatientNotifier implements PatientNotifier {
 }
 ```
 
-El núcleo usa el puerto y se mantiene enfocado en sus propias decisiones, como qué hacer cuando una persona tutora decidió no recibir mensajes.
+El núcleo usa el puerto y se mantiene centrado en sus propias decisiones, como qué hacer cuando una persona tutora decidió no recibir mensajes.
 
 ```typescript
 interface ScheduledVisit {
@@ -223,7 +223,7 @@ export class VisitReminderService {
 }
 ```
 
-Fíjate en lo que no se construyó: ninguna cola de mensajes para SMS, ningún ruteo por operador, ninguna base de datos de acuses de entrega. Esos son problemas del proveedor. La empresa escribió unas 60 líneas de traducción, y la regla interesante (escalar a una persona los pacientes que no se pueden contactar) vive en el núcleo, donde pertenece.
+Fíjate en lo que no se construyó: ninguna cola de mensajes para SMS, ningún enrutamiento por operador, ninguna base de datos de acuses de entrega. Esos son problemas del proveedor. La empresa escribió unas 60 líneas de traducción, y la regla interesante (escalar a una persona los pacientes que no se pueden contactar) vive en el núcleo, donde pertenece.
 
 ## Cuándo usarlo
 
@@ -231,13 +231,13 @@ Fíjate en lo que no se construyó: ninguna cola de mensajes para SMS, ningún r
 - Un producto, una biblioteca o un estándar publicado maduro ya la resuelve lo bastante bien para tu escala.
 - Tu equipo está gastando tiempo de diseño de personas experimentadas en una capacidad que no tiene nada que ver con tu ventaja competitiva.
 - Estás descomponiendo un sistema y necesitas decidir dónde invertir; clasificar los subdominios es el primer paso de la [Descomposición por subdominio](../descomposición-por-subdominio/).
-- Las regulaciones o los estándares (reglas fiscales, contabilidad, criptografía) hacen riesgosa una solución hecha en casa.
+- Las regulaciones o los estándares (reglas fiscales, contabilidad, criptografía) hacen arriesgada una solución hecha en casa.
 
 ## Cuándo no usarlo
 
 - La capacidad «genérica» es en realidad la forma en que compites. Para una empresa de pagos, el procesamiento de pagos es el núcleo. Para una empresa de software fiscal, el cálculo de impuestos es el núcleo.
 - No existe una solución adecuada, o cada una disponible deforma tanto tu modelo central que la traducción cuesta más que construirla. Entonces probablemente es un [Subdominio de soporte](../subdominio-de-soporte/), y lo construyes de forma simple.
-- La capacidad es trivial (dar formato a una fecha, una validación de cinco líneas). Traer un proveedor o un contexto aparte para ella agrega más sobrecarga de la que quita.
+- La capacidad es trivial (dar formato a una fecha, una validación de cinco líneas). Traer un proveedor o un contexto aparte para ella añade más sobrecarga de la que quita.
 - Estás haciendo un prototipo para aprender si el negocio funciona siquiera. Toma el camino más rápido, y clasifica una vez que sepas cuál es el núcleo.
 - Las reglas de residencia de datos, de seguridad o contractuales prohíben usar un proveedor externo y no puedes satisfacerlas con código abierto autoalojado.
 
@@ -246,27 +246,27 @@ Fíjate en lo que no se construyó: ninguna cola de mensajes para SMS, ningún r
 | Ventajas | Desventajas |
 | --- | --- |
 | Libera a tus mejores personas para el dominio central | Adoptas el modelo de alguien más y sus rarezas |
-| Hereda años de casos límite y correcciones de un proveedor o de una comunidad | La dependencia del proveedor, los cambios de precio y las deprecaciones se vuelven tu riesgo |
+| Hereda años de casos límite y correcciones de un proveedor o de una comunidad | La dependencia del proveedor, los cambios de precio y las deprecaciones pasan a ser tu riesgo |
 | Normalmente es más rápido de entregar que construir | El código de integración y de traducción todavía tiene que escribirse y probarse |
 | Una frontera clara mantiene los conceptos commodity fuera del modelo central | La personalización es limitada, y la presión por personalizar puede infiltrarse |
 | A menudo es más seguro y cumple mejor las normas que una versión hecha en casa | Una caída del proveedor ahora también es una caída tuya |
 
-La tensión central está entre el control y el enfoque. Construir te da control total sobre una capacidad que no te diferencia, al precio de la atención que podrías haber dedicado a lo que sí lo hace. Comprar te da enfoque al precio del control. El patrón lo resuelve a favor del enfoque, y la salida de emergencia es la frontera: como el núcleo habla con un puerto en su propio lenguaje, puedes cambiar de proveedor, o incluso traer la capacidad a casa, sin reescribir el núcleo. Mantén honesta esa frontera y el riesgo de dependencia sigue siendo manejable.
+La tensión central está entre el control y el enfoque. Construir te da control total sobre una capacidad que no te diferencia, al precio de la atención que podrías haber dedicado a lo que sí lo hace. Comprar te da enfoque al precio del control. El patrón lo resuelve a favor del enfoque, y la salida de emergencia es la frontera: como el núcleo habla con un puerto en su propio lenguaje, puedes cambiar de proveedor, o incluso traer la capacidad a casa, sin reescribir el núcleo. Mantén honesta esa frontera y el riesgo de dependencia sigue siendo gestionable.
 
 ## Notas de implementación
 
-- **Clasifica con el negocio, no a solas.** Pregunta «¿una persona cliente nos elegiría en lugar de un competidor por esto?». Las personas de producto y de negocio responden eso mejor que las ingenieras. Los core domain charts, que grafican la diferenciación de negocio contra la complejidad del modelo, son una herramienta útil para talleres.
+- **Clasifica con el negocio, no a solas.** Pregunta «¿una persona cliente nos elegiría en lugar de un competidor por esto?». Las personas de producto y de negocio responden eso mejor que las ingenieras. Los core domain charts, que representan la diferenciación de negocio frente a la complejidad del modelo, son una herramienta útil para talleres.
 - **Genérico no es lo mismo que poco importante.** Una caída del proveedor de identidad detiene todo tu negocio. Elige las soluciones genéricas con el mismo cuidado que das a cualquier dependencia crítica, y envuelve las llamadas remotas con un [Tiempo de espera](../tiempo-de-espera/) y un [Reintento](../reintento/) donde corresponda.
-- **Resiste la personalización progresiva.** El valor de una solución comercial cae con cada fork y cada plugin que agregas. Si sigues personalizando, puede que estés ante un subdominio de soporte o incluso central disfrazado.
+- **Resiste la personalización progresiva.** El valor de una solución comercial cae con cada fork y cada plugin que añades. Si sigues personalizando, puede que estés ante un subdominio de soporte o incluso central disfrazado.
 - **Traduce en el borde.** Mantén los identificadores, los códigos de error y los enums del proveedor dentro del adaptador. Un [Adaptador](../adaptador/) basta para una superficie pequeña; una capa anticorrupción completa rinde frutos cuando el modelo del proveedor es grande o confuso.
 - **Prueba el puerto, no al proveedor.** Escribe pruebas de contrato para el adaptador contra el sandbox del proveedor, y usa una implementación falsa del puerto en las pruebas del núcleo.
-- **Revisa de nuevo la clasificación.** Revísala cuando cambie la estrategia. Un subdominio genérico puede volverse central (una tienda que convierte su logística en un producto), y un antiguo núcleo puede volverse genérico una vez que el mercado lo vuelve commodity.
+- **Revisa de nuevo la clasificación.** Revísala cuando cambie la estrategia. Un subdominio genérico puede pasar a ser central (una tienda que convierte su logística en un producto), y un antiguo núcleo puede pasar a ser genérico una vez que el mercado lo convierte en commodity.
 
 ## Usos conocidos
 
 - Identidad: productos como Keycloak, Auth0, Okta y Microsoft Entra ID permiten que los equipos traten la autenticación y el inicio de sesión único como genéricos.
 - Pagos: Stripe, Adyen y procesadores parecidos permiten que la mayoría de los comercios traten el procesamiento de tarjetas como genérico.
-- Mensajería: los servicios de correo y SMS transaccionales (por ejemplo, Amazon SES, SendGrid, Twilio) cubren la entrega, el manejo de rebotes y las reglas de los operadores.
+- Mensajería: los servicios de correo y SMS transaccionales (por ejemplo, Amazon SES, SendGrid, Twilio) cubren la entrega, la gestión de rebotes y las reglas de los operadores.
 - Contabilidad y ERP: muchas empresas adoptan sistemas contables empaquetados [comerciales](https://en.wikipedia.org/wiki/Commercial_off-the-shelf) en lugar de modelar ellas mismas los libros contables.
 - Zonas horarias y calendarios: la base de datos de zonas horarias de IANA es un modelo publicado que casi todos los sistemas adoptan en lugar de reinventar.
 

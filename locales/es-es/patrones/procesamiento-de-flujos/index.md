@@ -30,11 +30,11 @@ related:
 
 ## Resumen
 
-El procesamiento de flujos trata los datos como una secuencia ilimitada de eventos y calcula sobre ella de forma continua: filtra, enriquece, une y agrega cada evento momentos después de que ocurre. Un procesador de flujos conserva estado (conteos, sesiones, tablas de búsqueda) entre eventos, particiona ese estado por clave entre trabajadores y lo guarda en puntos de control para que las fallas no pierdan ni cuenten doble los resultados. Convierte las preguntas de «qué pasó ayer» en respuestas de «qué está pasando ahora».
+El procesamiento de flujos trata los datos como una secuencia ilimitada de eventos y calcula sobre ella de forma continua: filtra, enriquece, une y agrega cada evento momentos después de que ocurre. Un procesador de flujos conserva estado (conteos, sesiones, tablas de búsqueda) entre eventos, particiona ese estado por clave entre trabajadores y lo guarda en puntos de control para que los fallos no pierdan ni cuenten dos veces los resultados. Convierte las preguntas de «qué pasó ayer» en respuestas de «qué está pasando ahora».
 
 ## También conocido como
 
-Procesamiento de flujos de eventos (event stream processing), streaming, procesamiento de flujo de datos (dataflow processing). El [procesamiento de eventos complejos](https://en.wikipedia.org/wiki/Complex_event_processing) es una especialidad relacionada enfocada en detectar patrones entre eventos.
+Procesamiento de flujos de eventos (event stream processing), streaming, procesamiento de flujo de datos (dataflow processing). El [procesamiento de eventos complejos](https://en.wikipedia.org/wiki/Complex_event_processing) es una especialidad relacionada centrada en detectar patrones entre eventos.
 
 ## Intención
 
@@ -46,16 +46,16 @@ Una empresa de pagos quiere bloquear el fraude de prueba de tarjetas: un atacant
 
 La configuración actual copia los registros de autorización al almacén de datos cada hora, y un [proceso por lotes](https://en.wikipedia.org/wiki/Batch_processing) marca las tarjetas sospechosas. Para cuando se ejecuta, el atacante ya terminó y se fue. Ejecutar el proceso por lotes cada minuto no ayuda mucho: vuelve a recorrer una tabla que no deja de crecer, cuesta una fortuna y todavía se pierde los ataques que quedan entre dos ejecuciones.
 
-Un primer intento de «tiempo real» es un consumidor que lee los eventos de autorización de una cola y guarda contadores por tarjeta en un mapa hash. Funciona en las pruebas. En producción, un despliegue reinicia el proceso y cada contador vuelve a cero. Los eventos de una app móvil llegan minutos tarde después de una caída de red y se cuentan en la cubeta de cinco minutos equivocada. Una sola instancia no da abasto en el tráfico pico, y repartir el trabajo entre tres instancias rompe los conteos, porque los eventos de la misma tarjeta van a instancias distintas.
+Un primer intento de «tiempo real» es un consumidor que lee los eventos de autorización de una cola y guarda contadores por tarjeta en un mapa hash. Funciona en las pruebas. En producción, un despliegue reinicia el proceso y cada contador vuelve a cero. Los eventos de una app móvil llegan minutos tarde después de una caída de red y se cuentan en el cubo de cinco minutos equivocado. Una sola instancia no da abasto en el tráfico punta, y repartir el trabajo entre tres instancias rompe los conteos, porque los eventos de la misma tarjeta van a instancias distintas.
 
 El equipo necesita un cómputo continuo con un estado que sobreviva a los reinicios, que escale por clave y que respete cuándo ocurrieron realmente los eventos.
 
 ## Contexto y fuerzas
 
-- **La latencia tiene valor de negocio.** Las decisiones de fraude, inventario, precios y monitoreo pierden valor minuto a minuto.
+- **La latencia tiene valor de negocio.** Las decisiones de fraude, inventario, precios y monitorización pierden valor minuto a minuto.
 - **Los datos son ilimitados.** No hay un «fin de la entrada» en el que calcular una respuesta final.
 - **El estado es necesario.** Las agregaciones, las uniones y la detección de patrones necesitan memoria de los eventos pasados.
-- **Las fallas ocurren a mitad del flujo.** Los reinicios no deben perder estado ni contar doble los eventos.
+- **Los fallos ocurren a mitad del flujo.** Los reinicios no deben perder estado ni contar dos veces los eventos.
 - **Los eventos llegan tarde y fuera de orden.** Los clientes móviles, los reintentos y las particiones reordenan los eventos.
 - **El rendimiento crece.** El procesador debe escalar horizontalmente sin romper la corrección por clave.
 - **Los resultados pueden necesitar corrección.** Un conteo emitido temprano puede cambiar cuando lleguen eventos tardíos.
@@ -70,8 +70,8 @@ Los participantes son:
 - **Operadores**: sin estado (map, filter, enriquecer) y con estado (agregar, unir, deduplicar, detectar patrones).
 - **Particionado por clave**: los eventos se enrutan por clave (número de tarjeta, ID de pedido) para que todos los eventos de una clave lleguen a la misma instancia de operador y a su estado.
 - **Almacén de estado**: estado local y rápido por clave (en memoria o en un almacén embebido como RocksDB), respaldado mediante puntos de control periódicos o un registro de cambios.
-- **Manejo del tiempo**: los operadores trabajan con el *tiempo del evento*, el momento en que ocurrió un evento, en lugar del *tiempo de procesamiento*. Las [Ventanas](../ventanas/) agrupan los eventos en cubetas finitas, y la [Marca de agua](../marca-de-agua/) estima cuándo una ventana está lo bastante completa para emitirse.
-- **Puntos de control**: el procesador registra de forma periódica y atómica sus desplazamientos de entrada junto con su estado, así que ante una falla restaura ambos y repite desde los desplazamientos guardados. Combinado con sumideros idempotentes o transaccionales, esto da resultados efectivamente una sola vez.
+- **Gestión del tiempo**: los operadores trabajan con el *tiempo del evento*, el momento en que ocurrió un evento, en lugar del *tiempo de procesamiento*. Las [Ventanas](../ventanas/) agrupan los eventos en cubos finitos, y la [Marca de agua](../marca-de-agua/) estima cuándo una ventana está lo bastante completa para emitirse.
+- **Puntos de control**: el procesador registra de forma periódica y atómica sus desplazamientos de entrada junto con su estado, así que ante un fallo restaura ambos y repite desde los desplazamientos guardados. Combinado con sumideros idempotentes o transaccionales, esto da resultados efectivamente una sola vez.
 - **Sumideros**: bases de datos, cachés, tópicos o sistemas de alertas que reciben los resultados.
 
 La idea clave, como lo dicen Tyler Akidau y sus colegas en el Dataflow Model, es separar *qué* calculas de *dónde* en el tiempo del evento, *cuándo* en el tiempo de procesamiento se emiten los resultados y *cómo* se relacionan los refinamientos posteriores con los anteriores.
@@ -206,7 +206,7 @@ for await (const record of consumer.records()) {
 }
 ```
 
-Tres decisiones hacen esto correcto y no solo rápido. Las ventanas tienen como clave el tiempo del evento, así que un evento móvil tardío cae en la cubeta de cinco minutos en la que realmente ocurrió. Los desplazamientos y el estado se guardan en un solo punto de control, así que después de un fallo el detector repite exactamente los eventos que su estado restaurado no ha visto. Y como la repetición puede volver a disparar una alerta que se emitió antes del fallo, `publishAlert` es idempotente por tarjeta y ventana (consulta [Receptor idempotente](../receptor-idempotente/)). La marca de agua aquí es una heurística simple de «tiempo máximo del evento menos el retraso permitido»; los frameworks reales la calculan por partición y toman el mínimo.
+Tres decisiones hacen esto correcto y no solo rápido. Las ventanas tienen como clave el tiempo del evento, así que un evento móvil tardío cae en el cubo de cinco minutos en la que realmente ocurrió. Los desplazamientos y el estado se guardan en un solo punto de control, así que después de un fallo el detector repite exactamente los eventos que su estado restaurado no ha visto. Y como la repetición puede volver a disparar una alerta que se emitió antes del fallo, `publishAlert` es idempotente por tarjeta y ventana (consulta [Receptor idempotente](../receptor-idempotente/)). La marca de agua aquí es una heurística simple de «tiempo máximo del evento menos el retraso permitido»; los frameworks reales la calculan por partición y toman el mínimo.
 
 ## Cuándo usarlo
 
@@ -221,7 +221,7 @@ Tres decisiones hacen esto correcto y no solo rápido. Las ventanas tienen como 
 - Una frescura por hora o diaria basta; un proceso por lotes de [Extraer, cargar, transformar](../extraer-cargar-transformar/) es más simple de construir, probar y operar.
 - Cada evento necesita solo una reacción independiente sin estado entre eventos; un [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/) simple basta.
 - El análisis es exploratorio o ad hoc sobre datos históricos; una consulta al almacén de datos o un proceso por lotes al estilo [MapReduce](../mapreduce/) encaja mejor.
-- Tu equipo todavía no puede operar un registro durable, un procesador con estado y el almacenamiento de puntos de control; el costo operativo es real.
+- Tu equipo todavía no puede operar un registro durable, un procesador con estado y el almacenamiento de puntos de control; el coste operativo es real.
 - Un orden global exacto entre todos los eventos es un requisito estricto; los flujos dan orden por partición, no orden total.
 
 ## Ventajas y desventajas
@@ -229,9 +229,9 @@ Tres decisiones hacen esto correcto y no solo rápido. Las ventanas tienen como 
 | Ventajas | Desventajas |
 | --- | --- |
 | Resultados en segundos en lugar de horas | Los sistemas con estado, distribuidos y siempre encendidos son difíciles de operar |
-| El trabajo incremental es más barato que el recálculo repetido | El tiempo del evento, los datos tardíos y las ventanas agregan complejidad conceptual |
+| El trabajo incremental es más barato que el recálculo repetido | El tiempo del evento, los datos tardíos y las ventanas añaden complejidad conceptual |
 | Escala horizontalmente por clave | Las claves calientes crean un sesgo que el particionado por sí solo no puede corregir |
-| El estado con puntos de control sobrevive a las fallas con resultados efectivamente una sola vez | Efectivamente una sola vez requiere sumideros idempotentes o transaccionales de extremo a extremo |
+| El estado con puntos de control sobrevive a los fallos con resultados efectivamente una sola vez | Efectivamente una sola vez requiere sumideros idempotentes o transaccionales de extremo a extremo |
 | Se unifica con los lotes cuando el procesador puede repetir la historia | Probar y depurar sistemas continuos es más difícil que los procesos por lotes |
 
 La tensión central está entre la latencia y la completitud. Emite temprano y actúas rápido, pero sobre datos que pueden estar incompletos; espera la marca de agua y estás más completo, pero eres más lento, y algunos datos de todos modos llegarán tarde. Los buenos diseños de flujos hacen explícito ese intercambio por salida: resultados tempranos y especulativos para las alertas; resultados finales y corregidos para la facturación; y una salida lateral para todo lo que llegue más tarde de lo que estás dispuesto a esperar.
@@ -241,9 +241,9 @@ La tensión central está entre la latencia y la completitud. Emite temprano y a
 - **Elige la clave con cuidado.** Particiona por la entidad cuyo estado necesitas. Volver a particionar a mitad del pipeline es posible pero cuesta una redistribución por la red.
 - **Acota tu estado.** Cada operador con estado necesita una regla de limpieza (vencimiento de ventanas, tiempo de vida), o la memoria crece para siempre.
 - **Guarda el estado y los desplazamientos de forma atómica en el punto de control.** Guardar uno sin el otro causa pérdidas o conteos dobles.
-- **Haz los sumideros idempotentes o transaccionales.** Las repeticiones después de una falla volverán a emitir la salida reciente.
-- **Maneja la [Contrapresión](../contrapresión/).** Cuando los sumideros se ralentizan, el procesador debe ralentizar sus lecturas en lugar de acumular en un búfer sin límite.
-- **Enruta explícitamente los datos tardíos.** Manda los eventos que van detrás de la marca de agua a una salida lateral para que puedas medir el retraso y ajustar la demora permitida.
+- **Haz los sumideros idempotentes o transaccionales.** Las repeticiones después de un fallo volverán a emitir la salida reciente.
+- **Gestiona la [Contrapresión](../contrapresión/).** Cuando los sumideros se ralentizan, el procesador debe ralentizar sus lecturas en lugar de acumular en un búfer sin límite.
+- **Enruta explícitamente los datos tardíos.** Envía los eventos que van detrás de la marca de agua a una salida lateral para que puedas medir el retraso y ajustar la demora permitida.
 - **Prueba con tiempo controlado.** Alimenta eventos con marcas de tiempo elegidas y avanza la marca de agua explícitamente, en lugar de depender de la hora del reloj.
 
 ## Usos conocidos
@@ -258,7 +258,7 @@ La tensión central está entre la latencia y la completitud. Emite temprano y a
 
 - [Arquitectura kappa](../arquitectura-kappa/): una arquitectura que hace del procesamiento de flujos el único camino de procesamiento, reprocesando la historia al repetir el registro.
 - [Arquitectura lambda](../arquitectura-lambda/): combina una capa de velocidad de streaming con una capa de lotes.
-- [Ventanas](../ventanas/): cómo un procesador de flujos agrupa los eventos ilimitados en cubetas finitas para la agregación.
+- [Ventanas](../ventanas/): cómo un procesador de flujos agrupa los eventos ilimitados en cubos finitos para la agregación.
 - [Marca de agua](../marca-de-agua/): cómo un procesador de flujos decide que una ventana está lo bastante completa para emitirse.
 - [MapReduce](../mapreduce/): la contraparte por lotes; el procesamiento de flujos aplica operadores con clave parecidos de forma continua.
 - [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/): reacciona a los mensajes uno por uno sin la maquinaria de estado, tiempo y puntos de control.

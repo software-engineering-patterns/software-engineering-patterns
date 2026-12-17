@@ -75,7 +75,7 @@ Los participantes son:
 
 Quién decide el siguiente estado es una decisión de diseño. Dejar que cada estado elija a su sucesor (como abajo) mantiene locales las reglas y facilita agregar estados, a costa de que los estados se conozcan entre sí. Dejar que el contexto sea dueño de una tabla de transiciones centraliza el grafo y mantiene a los estados sin conocerse, lo que se acerca más a una [Máquina de estados finitos](../máquina-de-estados-finitos/) guiada por tablas.
 
-El Estado se ve exactamente igual que la [Estrategia](../estrategia/) en un diagrama de clases. La diferencia está en la intención y en quién impulsa el cambio. Un cliente elige una estrategia, y rara vez cambia durante la vida del objeto. Los objetos de estado son un detalle interno que el contexto intercambia por sí mismo, a menudo muchas veces, en respuesta a sus propios eventos.
+El Estado es idéntico a la [Estrategia](../estrategia/) en un diagrama de clases. La diferencia está en la intención y en quién impulsa el cambio. Un cliente elige una estrategia, y rara vez cambia durante la vida del objeto. Los objetos de estado son un detalle interno que el contexto intercambia por sí mismo, a menudo muchas veces, en respuesta a sus propios eventos.
 
 ## Estructura
 
@@ -300,19 +300,19 @@ La tensión central está entre organizar el código por estado y organizarlo po
 
 ## Notas de implementación
 
-- **Comparte los objetos de estado sin estado.** Si los estados no guardan datos por pedido, una instancia de cada uno sirve a todos los contextos, que es la idea del [Peso ligero](../peso-ligero/). Si un estado necesita sus propios datos (un conteo de reintentos, un temporizador), crea una instancia nueva en cada transición.
+- **Comparte los objetos de estado sin estado.** Si los estados no guardan datos por pedido, una instancia de cada uno sirve a todos los contextos, que es la idea del [Peso ligero](../peso-ligero/). Si un estado necesita sus propios datos (un recuento de reintentos, un temporizador), crea una instancia nueva en cada transición.
 - **Mantén estrecho `transitionTo`.** TypeScript no tiene clases friend, así que un método público es común. Documéntalo como interno, o pasa a los estados un pequeño callback en lugar de todo el contexto.
 - **Persiste el estado como valor, no el objeto.** Guarda `order.status` en la base de datos y mapéalo de vuelta a una instancia de estado al cargar con una tabla de búsqueda. Haz exhaustivo el mapeo con un `Record<OrderStatus, OrderState>` para que no se pueda olvidar un estado nuevo.
 - **Pon las acciones de entrada y salida en un solo lugar.** Si cada llegada a `Paid` debe enviar un recibo, agrega ganchos `onEnter` y `onExit` llamados por `transitionTo` en lugar de repetir la llamada en cada predecesor.
 - **Registra las transiciones.** Un historial de transiciones, como `history` arriba, es barato e invaluable en los tickets de soporte.
 - **Cuidado con la explosión de estados.** Si varían dos aspectos independientes (pago y preparación de pedidos), una sola clase de estado por combinación se multiplica rápido. Divide en dos máquinas de estados o usa statecharts jerárquicos.
-- **Prueba por estado.** Pon el contexto en un estado dado, intenta cada operación y verifica el resultado o el rechazo. Una prueba guiada por tablas sobre el grafo de transiciones atrapa regresiones a bajo costo.
+- **Prueba por estado.** Pon el contexto en un estado dado, intenta cada operación y verifica el resultado o el rechazo. Una prueba guiada por tablas sobre el grafo de transiciones detecta regresiones a bajo coste.
 - **Llega por refactorización.** [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) es la ruta paso a paso de las verificaciones de estado a las clases de estado.
 
 ## Usos conocidos
 
 - El ejemplo que motiva el patrón en el libro Design Patterns es una conexión TCP cuyas solicitudes `open`, `close` y `acknowledge` se comportan distinto en los estados establecido, escuchando y cerrado.
-- Los editores de dibujo modelan la herramienta activa (seleccionar, crear figura, texto) como el estado actual que interpreta los eventos del mouse; el libro cita los frameworks HotDraw y Unidraw para esto.
+- Los editores de dibujo modelan la herramienta activa (seleccionar, crear figura, texto) como el estado actual que interpreta los eventos del ratón; el libro cita los frameworks HotDraw y Unidraw para esto.
 - Los motores de juegos suelen modelar el comportamiento de los personajes y de la IA como objetos de estado, como describe *Game Programming Patterns* de Robert Nystrom.
 - Las bibliotecas de statecharts como XState para JavaScript y Spring Statemachine para Java implementan los parientes guiados por tablas y jerárquicos del patrón.
 

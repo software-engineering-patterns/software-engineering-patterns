@@ -34,7 +34,7 @@ Un enunciado de trabajo, siguiendo a Dijkstra:
 
 > Estudia y atiende cada aspecto de un problema de forma aislada, en aras de su propia consistencia, sabiendo que es solo uno de los aspectos; luego estructura el sistema de modo que cada preocupación viva en un lugar propio.
 
-Una «preocupación» es cualquier razón distinta que alguien tiene para que le importe una parte de un sistema: qué descuento recibe un cliente leal, cómo se guarda un pedido, cómo se muestra un precio, quién puede verlo, qué tan rápido carga la página. El principio te pide organizar el código para que esas razones no estén enredadas en las mismas líneas.
+Una «preocupación» es cualquier razón distinta que alguien tiene para que le importe una parte de un sistema: qué descuento recibe un cliente fiel, cómo se guarda un pedido, cómo se muestra un precio, quién puede verlo, lo rápido que carga la página. El principio te pide organizar el código para que esas razones no estén enredadas en las mismas líneas.
 
 ## Origen
 
@@ -62,7 +62,7 @@ Las preocupaciones se pueden separar a lo largo de varios ejes:
 
 El eje importa. Separar por capa hace fácil cambiar la base de datos y difícil cambiar una funcionalidad de punta a punta, porque cada funcionalidad toca cada capa. Separar por capacidad hace lo contrario. La mayoría de los sistemas maduros combinan ambos: capacidades en el nivel superior y capas dentro de cada una.
 
-La SoC es la madre de varios principios más específicos. El [Principio de responsabilidad única](../principio-de-responsabilidad-única/) la aplica a las clases y los módulos, definiendo una preocupación como una fuente de solicitudes de cambio. El Ocultamiento de información la aplica a las decisiones de diseño, poniendo cada decisión que probablemente cambie detrás de una interfaz. La [Alta cohesión](../alta-cohesión/) mide qué tan bien se apega un módulo a su preocupación.
+La SoC es la madre de varios principios más específicos. El [Principio de responsabilidad única](../principio-de-responsabilidad-única/) la aplica a las clases y los módulos, definiendo una preocupación como una fuente de solicitudes de cambio. El Ocultamiento de información la aplica a las decisiones de diseño, poniendo cada decisión que probablemente cambie detrás de una interfaz. La [Alta cohesión](../alta-cohesión/) mide hasta qué punto se ciñe un módulo a su preocupación.
 
 ## Ejemplo
 
@@ -149,7 +149,7 @@ export function placeOrderHttp(service: OrderService) {
 console.log(orderTotalCents([{ sku: "MUG-01", qty: 2, unitPriceCents: 12_50 }], "gold")); // 2250
 ```
 
-Hay más código, y ese es un costo real. A cambio, cada parte responde a una sola preocupación. La regla de descuento es una función pura que puedes probar en un milisegundo. Los adaptadores de base de datos y de correo (no se muestran) implementan `Catalog`, `Customers`, `Orders` y `Notifier` y se pueden reemplazar de forma independiente. Un consumidor de colas puede llamar a `OrderService.place` sin tocar HTTP. Este arreglo es el núcleo de la [Arquitectura hexagonal](../arquitectura-hexagonal/), que es una forma sistemática de separar la lógica de aplicación de su entorno técnico.
+Hay más código, y ese es un coste real. A cambio, cada parte responde a una sola preocupación. La regla de descuento es una función pura que puedes probar en un milisegundo. Los adaptadores de base de datos y de correo (no se muestran) implementan `Catalog`, `Customers`, `Orders` y `Notifier` y se pueden reemplazar de forma independiente. Un consumidor de colas puede llamar a `OrderService.place` sin tocar HTTP. Esta disposición es el núcleo de la [Arquitectura hexagonal](../arquitectura-hexagonal/), que es una forma sistemática de separar la lógica de aplicación de su entorno técnico.
 
 ## Cuándo usarlo
 
@@ -175,17 +175,17 @@ Hay más código, y ese es un costo real. A cambio, cada parte responde a una so
 - **Define interfaces estrechas entre las preocupaciones.** Una preocupación debería ver a otra solo mediante una interfaz pequeña con la forma de su propósito, como los puertos del ejemplo.
 - **Elige el eje principal a propósito.** Decide si tu estructura de nivel superior sigue las capacidades de negocio o las capas técnicas, y sé consistente.
 - **Maneja las preocupaciones transversales de forma central.** Usa middleware, decoradores o interceptores para los logs, la autenticación, las métricas y los reintentos en lugar de repetirlos en cada manejador.
-- **Compruébalo con un cambio.** Elige un cambio plausible («cambiamos de proveedor de correo», «el descuento del nivel oro pasa a 15%») y cuenta los archivos que toca. Si la respuesta es «muchos», las preocupaciones están enredadas.
+- **Compruébalo con un cambio.** Elige un cambio plausible («cambiamos de proveedor de correo», «el descuento del nivel oro pasa a 15 %») y cuenta los archivos que toca. Si la respuesta es «muchos», las preocupaciones están enredadas.
 
 ## Mal uso y límites
 
 El mal uso más común es la ceremonia sin separación: un controlador que llama a un servicio que llama a un manager que llama a un repositorio, cada uno solo reenviando los mismos datos. Las capas existen, pero las preocupaciones siguen mezcladas dentro de la que haga el trabajo real. La separación se mide por qué decisiones viven dónde, no por cuántas capas hay.
 
-Una segunda falla es separar cosas que cambian juntas. Si cada campo nuevo debe agregarse a una entidad de base de datos, un objeto de dominio, un objeto de transferencia de datos, un modelo de vista y un esquema de validación, el sistema está separado por tecnología pero acoplado por funcionalidad. A veces la cura es fusionar capas, o rebanar por funcionalidad.
+Un segundo fallo es separar cosas que cambian juntas. Si cada campo nuevo debe agregarse a una entidad de base de datos, un objeto de dominio, un objeto de transferencia de datos, un modelo de vista y un esquema de validación, el sistema está separado por tecnología pero acoplado por funcionalidad. A veces la cura es fusionar capas, o rebanar por funcionalidad.
 
 Algunas preocupaciones se resisten a la separación. Kiczales y sus colegas mostraron que los logs, las transacciones y la seguridad tienden a atravesar cualquier estructura modular, y el propio Dijkstra señaló que la separación «no es perfectamente posible». Herramientas como el middleware y los decoradores ayudan; la programación orientada a aspectos completa puede ayudar más, a costa de hacer más difícil de seguir el flujo de control. Acepta que queda algo de enredo, y mantenlo visible.
 
-Por último, la separación tiene un costo de rendimiento y de coordinación. Cada frontera es un lugar donde los datos se copian, se traducen o se envían por la red. Dentro de un proceso ese costo es pequeño; entre servicios puede dominar. No conviertas una frontera de preocupación en una frontera de red a menos que tengas otra razón para hacerlo.
+Por último, la separación tiene un coste de rendimiento y de coordinación. Cada frontera es un lugar donde los datos se copian, se traducen o se envían por la red. Dentro de un proceso ese coste es pequeño; entre servicios puede dominar. No conviertas una frontera de preocupación en una frontera de red a menos que tengas otra razón para hacerlo.
 
 ## Ventajas y desventajas
 
@@ -206,7 +206,7 @@ La tensión central está entre la separación y la cohesión del cambio. Cada d
 - [Arquitectura en capas](../arquitectura-en-capas/): la separación por capa técnica a la escala del sistema.
 - [Arquitectura hexagonal](../arquitectura-hexagonal/): separa la lógica de aplicación de toda la E/S mediante puertos y adaptadores.
 - [Modelo-vista-controlador](../modelo-vista-controlador/): la separación clásica de las preocupaciones de la interfaz de usuario.
-- [Alta cohesión](../alta-cohesión/): una medida de qué tan bien se mantiene un módulo dentro de su preocupación.
+- [Alta cohesión](../alta-cohesión/): una medida de hasta qué punto se mantiene un módulo dentro de su preocupación.
 - [Módulo](../módulo/): la unidad que encierra una preocupación separada.
 - [Objeto dios](../objeto-dios/): el antipatrón que resulta cuando las preocupaciones se amontonan en una sola clase.
 

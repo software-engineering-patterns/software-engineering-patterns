@@ -39,9 +39,9 @@ Darles a dos o más contextos delimitados un medio común de comunicación que s
 
 ## Problema
 
-Una empresa de logística opera tres sistemas a los que les importan los envíos: el contexto de reservas donde las personas clientes crean envíos, el contexto de ruteo que planea los tramos de los camiones y el contexto de facturación que les cobra a las personas clientes. Al principio, reservas simplemente serializaba su clase `Shipment` a JSON y la enviaba a los demás. Ruteo y facturación escribieron cada uno código para analizar ese JSON.
+Una empresa de logística opera tres sistemas a los que les importan los envíos: el contexto de reservas donde las personas clientes crean envíos, el contexto de rutas que planifica los tramos de los camiones y el contexto de facturación que les cobra a las personas clientes. Al principio, reservas simplemente serializaba su clase `Shipment` a JSON y la enviaba a los demás. Rutas y facturación escribieron cada uno código para analizar ese JSON.
 
-Luego reservas renombró `weight` a `grossWeightKg` durante una refactorización. Ruteo se rompió a las 2 a. m. Facturación no se rompió, pero empezó en silencio a facturar cada envío con peso cero, porque su analizador ponía en cero los campos faltantes. Nadie había escrito lo que significaba el mensaje, qué campos eran obligatorios ni qué unidades usaban. El «formato de integración» era como se viera la clase de reservas esa semana.
+Después reservas renombró `weight` a `grossWeightKg` durante una refactorización. Rutas se rompió a las 2:00. Facturación no se rompió, pero empezó en silencio a facturar cada envío con peso cero, porque su analizador ponía en cero los campos faltantes. Nadie había escrito lo que significaba el mensaje, qué campos eran obligatorios ni qué unidades usaban. El «formato de integración» era como se viera la clase de reservas esa semana.
 
 Ahora un cuarto contexto, aduanas, necesita los datos de los envíos, y un socio externo también los quiere. Copiarles el modelo interno de reservas encadenaría a los cuatro al calendario de refactorización de un equipo. Pedirle a cada par de sistemas que acuerde su propio formato crearía una red de formatos que crece con el cuadrado del número de sistemas.
 
@@ -64,11 +64,11 @@ Los participantes son:
 - **Dueño**: el equipo o el organismo de estándares que mantiene el lenguaje y su política de versiones.
 - **Productores**: contextos que traducen de su modelo interno al lenguaje al enviar.
 - **Consumidores**: contextos que traducen del lenguaje a su modelo interno al recibir, a menudo en una [Capa anticorrupción](../capa-anticorrupción/), o que lo adoptan directamente como un [Conformista](../conformista/).
-- **Validadores y herramientas**: tipos generados, validación en tiempo de ejecución, revisiones de compatibilidad y documentación producidos a partir de la especificación.
+- **Validadores y herramientas**: tipos generados, validación en tiempo de ejecución, comprobaciones de compatibilidad y documentación producidos a partir de la especificación.
 
 El lenguaje publicado trata del lenguaje; el [Servicio de host abierto](../servicio-de-host-abierto/) trata del protocolo (las operaciones y el acceso). A menudo se combinan: un servicio de host abierto habla un lenguaje publicado. Pero un lenguaje publicado también funciona sin ningún servicio, por ejemplo, como un formato de archivo intercambiado por lotes o como el contenido de los eventos en un broker de mensajes.
 
-También se distingue de un [Modelo de datos canónico](../modelo-de-datos-canónico/), el patrón de integración empresarial de un solo modelo de datos al que se mapean todas las aplicaciones de una organización. Un modelo canónico a menudo aspira a cubrir toda la empresa y tiende a volverse un esquema lento que quiere ser todo para todos. Un lenguaje publicado se limita a un intercambio específico entre contextos específicos, y puede haber varios.
+También se distingue de un [Modelo de datos canónico](../modelo-de-datos-canónico/), el patrón de integración empresarial de un solo modelo de datos al que se mapean todas las aplicaciones de una organización. Un modelo canónico a menudo aspira a cubrir toda la empresa y tiende a convertirse en un esquema lento que quiere ser todo para todos. Un lenguaje publicado se limita a un intercambio específico entre contextos específicos, y puede haber varios.
 
 ## Estructura
 
@@ -81,7 +81,7 @@ flowchart LR
     PL -- as-is --> Partner["External partner"]
 ```
 
-El lenguaje publicado está en el centro como un artefacto documentado, no como un componente en ejecución. Reservas traduce su `Shipment` interno a un mensaje `shipment.booked` v1. Cada consumidor traduce ese mensaje a su propio modelo. Cuando reservas refactoriza, solo cambia la traducción de salida de reservas. Cuando el lenguaje mismo necesita crecer, su dueño agrega campos opcionales de forma compatible o publica una versión nueva junto a la vieja.
+El lenguaje publicado está en el centro como un artefacto documentado, no como un componente en ejecución. Reservas traduce su `Shipment` interno a un mensaje `shipment.booked` v1. Cada consumidor traduce ese mensaje a su propio modelo. Cuando reservas refactoriza, solo cambia la traducción de salida de reservas. Cuando el lenguaje mismo necesita crecer, su dueño añade campos opcionales de forma compatible o publica una versión nueva junto a la antigua.
 
 ## Ejemplo
 
@@ -197,7 +197,7 @@ export function onShipmentBooked(raw: unknown): ChargeableItem {
 }
 ```
 
-Si reservas cambia después internamente al sistema métrico, solo cambia `toShipmentBookedV1`. Si ruteo necesita una bandera de mercancías peligrosas, el dueño del lenguaje agrega un campo opcional `dangerousGoods` a v1, y los consumidores que ignoran los campos desconocidos siguen funcionando.
+Si reservas cambia después internamente al sistema métrico, solo cambia `toShipmentBookedV1`. Si rutas necesita una bandera de mercancías peligrosas, el dueño del lenguaje añade un campo opcional `dangerousGoods` a v1, y los consumidores que ignoran los campos desconocidos siguen funcionando.
 
 ## Cuándo usarlo
 
@@ -212,7 +212,7 @@ Si reservas cambia después internamente al sistema métrico, solo cambia `toShi
 
 - Dos contextos con un equipo muy unido y un solo punto de integración. Un [Núcleo compartido](../núcleo-compartido/) o un formato simple acordado puede ser más barato que un lenguaje formal.
 - El dominio todavía es volátil y nadie sabe aún cuáles son los conceptos correctos. Formalizar demasiado pronto congela conjeturas.
-- Te tienta modelar toda la empresa en un solo esquema. Eso es un [Modelo de datos canónico](../modelo-de-datos-canónico/), con sus propios costos; mantén los lenguajes publicados limitados a intercambios reales.
+- Te tienta modelar toda la empresa en un solo esquema. Eso es un [Modelo de datos canónico](../modelo-de-datos-canónico/), con sus propios costes; mantén los lenguajes publicados limitados a intercambios reales.
 - Los datos son puramente internos a un contexto delimitado. Los formatos de persistencia internos no necesitan publicarse.
 - Un estándar existente encaja pero preferirías inventar el tuyo por comodidad. Adoptar el estándar suele ser más barato a la larga.
 
@@ -221,22 +221,22 @@ Si reservas cambia después internamente al sistema métrico, solo cambia `toShi
 | Ventajas | Desventajas |
 | --- | --- |
 | Los productores y los consumidores hacen evolucionar sus modelos internos de forma independiente | Cada contexto paga por traducir hacia y desde el lenguaje |
-| Las traducciones crecen linealmente con los participantes, no de forma cuadrática | El lenguaje se vuelve una dependencia compartida que cambia despacio |
+| Las traducciones crecen linealmente con los participantes, no de forma cuadrática | El lenguaje pasa a ser una dependencia compartida que cambia despacio |
 | La semántica precisa (unidades, códigos, opcionalidad) reduce los defectos de integración | Diseñar un buen lenguaje requiere experiencia en el dominio y cuidado |
 | Los lenguajes estándar abren la puerta a socios y herramientas comerciales | Los estándares pueden ser grandes, complejos y solo en parte relevantes |
-| Las especificaciones hacen posibles los tipos generados, la validación y la documentación | La gobernanza (propiedad, revisión, versionado) agrega proceso |
+| Las especificaciones hacen posibles los tipos generados, la validación y la documentación | La gobernanza (propiedad, revisión, versionado) añade proceso |
 
-La tensión central está entre un lenguaje lo bastante general para servir a muchos participantes y uno lo bastante específico para ser preciso. Un lenguaje que trata de cubrir todos los usos se vuelve un esquema extenso y vago; uno que se ajusta demasiado a un solo productor es solo el modelo interno de ese productor con un número de versión. Limita cada lenguaje publicado a un intercambio claro, escribe la semántica con tanto cuidado como la sintaxis y hazlo evolucionar de forma aditiva.
+La tensión central está entre un lenguaje lo bastante general para servir a muchos participantes y uno lo bastante específico para ser preciso. Un lenguaje que trata de cubrir todos los usos acaba siendo un esquema extenso y vago; uno que se ajusta demasiado a un solo productor es solo el modelo interno de ese productor con un número de versión. Limita cada lenguaje publicado a un intercambio claro, escribe la semántica con tanto cuidado como la sintaxis y hazlo evolucionar de forma aditiva.
 
 ## Notas de implementación
 
 - **Escribe la semántica, no solo el esquema.** Un esquema dice que `grossWeightKg` es un número. La documentación debe decir que es bruto, en kilogramos, por pieza y mayor que cero.
 - **Versiona el lenguaje aparte de los servicios.** Empaquétalo por separado, con su propio número de versión, idealmente siguiendo el [Versionado semántico](../versionado-semántico/).
-- **Prefiere el cambio aditivo.** Agrega campos opcionales; nunca reutilices uno existente para otro propósito. Los consumidores deberían leer con tolerancia (consulta [Lector tolerante](../lector-tolerante/)).
-- **Revisa la compatibilidad automáticamente.** Los registros de esquemas para Avro, Protocol Buffers o JSON Schema pueden rechazar cambios incompatibles al momento de publicar. Los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) agregan evidencia de lo que los consumidores de verdad usan.
-- **Usa sobres para los metadatos.** Estándares como CloudEvents separan los metadatos del evento (tipo, origen, momento, id) del contenido del dominio, lo que mantiene enfocado tu lenguaje.
+- **Prefiere el cambio aditivo.** Añade campos opcionales; nunca reutilices uno existente para otro propósito. Los consumidores deberían leer con tolerancia (consulta [Lector tolerante](../lector-tolerante/)).
+- **Comprueba la compatibilidad automáticamente.** Los registros de esquemas para Avro, Protocol Buffers o JSON Schema pueden rechazar cambios incompatibles al momento de publicar. Los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) añaden evidencia de lo que los consumidores de verdad usan.
+- **Usa sobres para los metadatos.** Estándares como CloudEvents separan los metadatos del evento (tipo, origen, momento, id) del contenido del dominio, lo que mantiene centrado tu lenguaje.
 - **Mantén la traducción en el borde.** Los productores y los consumidores traducen en un módulo de mapeo dedicado, nunca disperso por el código del dominio.
-- **No dejes que una biblioteca se vuelva el lenguaje.** Distribuir clases generadas es cómodo, pero la especificación, no el paquete, es la fuente de verdad.
+- **No dejes que una biblioteca se convierta en el lenguaje.** Distribuir clases generadas es cómodo, pero la especificación, no el paquete, es la fuente de verdad.
 
 ## Usos conocidos
 

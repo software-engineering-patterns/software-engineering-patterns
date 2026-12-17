@@ -39,7 +39,7 @@ Desacoplar una abstracción de su implementación para que ambas puedan variar d
 
 ## Problema
 
-Tu back office produce informes: facturas, alertas de inventario bajo, resúmenes mensuales de ventas. Los clientes quieren las facturas como HTML en el navegador, el equipo de contabilidad quiere Markdown que pueda pegar en su wiki y la terminal del almacén solo muestra texto plano. La primera versión usaba herencia: `InvoiceReport`, y luego `HtmlInvoiceReport` y `MarkdownInvoiceReport` como subclases que sobrescriben cómo se escriben los encabezados y las tablas.
+Tu back office produce informes: facturas, alertas de inventario bajo, resúmenes mensuales de ventas. Los clientes quieren las facturas como HTML en el navegador, el equipo de contabilidad quiere Markdown que pueda pegar en su wiki y el terminal del almacén solo muestra texto plano. La primera versión usaba herencia: `InvoiceReport`, y luego `HtmlInvoiceReport` y `MarkdownInvoiceReport` como subclases que sobrescriben cómo se escriben los encabezados y las tablas.
 
 Funcionó para un informe. Con tres informes y tres formatos tienes nueve clases, y cada una mezcla dos responsabilidades: qué va en el informe (líneas, totales, el umbral de «inventario bajo») y cómo se escribe un encabezado o una tabla en un formato dado. Agregar un formato apto para CSV significa tres clases nuevas. Agregar un informe nuevo significa tres clases nuevas. Corregir un error de escape de HTML significa encontrar cada subclase HTML y esperar que todas hayan construido las tablas de la misma manera. El equipo ha empezado a copiar código entre `HtmlInvoiceReport` y `HtmlLowStockReport`, y las copias ya se han desviado.
 
@@ -101,7 +101,7 @@ classDiagram
     DocumentFormat <|.. PlainTextFormat
 ```
 
-El lado izquierdo crece cuando el negocio necesita un informe nuevo; el lado derecho crece cuando un consumidor necesita un formato nuevo. La única flecha de agregación entre `Report` y `DocumentFormat` es el puente. Un cliente elige una clase de informe y un objeto de formato y los conecta al momento de la construcción, así que tres informes y tres formatos necesitan seis clases, no nueve, y un cuarto de cualquiera de los dos agrega una sola clase.
+El lado izquierdo crece cuando el negocio necesita un informe nuevo; el lado derecho crece cuando un consumidor necesita un formato nuevo. La única flecha de agregación entre `Report` y `DocumentFormat` es el puente. Un cliente elige una clase de informe y un objeto de formato y los conecta en el momento de la construcción, así que tres informes y tres formatos necesitan seis clases, no nueve, y un cuarto de cualquiera de los dos agrega una sola clase.
 
 ## Ejemplo
 

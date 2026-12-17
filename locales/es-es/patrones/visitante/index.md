@@ -32,9 +32,9 @@ Representar una operación que se realiza sobre los elementos de una estructura 
 
 ## Problema
 
-Un motor de promociones permite que el equipo de marketing construya reglas de elegibilidad para descuentos: «clientes oro que compren la tetera KETTLE-01 o gasten al menos $100, a menos que el carrito contenga una tarjeta de regalo». Las reglas son árboles hechos de unos cuantos tipos de nodo: subtotal mínimo, contiene SKU, nivel del cliente y los combinadores todos-de, alguno-de y no. Marketing los construye en una pantalla de administración, y los árboles se guardan como JSON.
+Un motor de promociones permite que el equipo de marketing construya reglas de elegibilidad para descuentos: «clientes oro que compren la tetera KETTLE-01 o gasten al menos 100 $, a menos que el carrito contenga una tarjeta de regalo». Las reglas son árboles hechos de unos cuantos tipos de nodo: subtotal mínimo, contiene SKU, nivel del cliente y los combinadores todos-de, alguno-de y no. Marketing los construye en una pantalla de administración, y los árboles se guardan como JSON.
 
-La primera operación fue la evaluación: ¿este carrito califica? Así que cada clase de nodo obtuvo un método `evaluate(cart)`. Luego la pantalla de administración necesitó una descripción legible, así que cada clase obtuvo `describe()`. Después el equipo de caché necesitó saber qué SKU menciona una regla, para que la tienda invalide las promociones cuando esos productos cambien: cada clase obtuvo `referencedSkus()`. Luego el equipo de precios quiso una estimación de costo para rechazar reglas demasiado costosas de ejecutar en el checkout. Después cumplimiento quiso una verificación de reglas que apunten a categorías protegidas.
+La primera operación fue la evaluación: ¿cumple este carrito los requisitos? Así que cada clase de nodo obtuvo un método `evaluate(cart)`. Luego la pantalla de administración necesitó una descripción legible, así que cada clase obtuvo `describe()`. Después el equipo de caché necesitó saber qué SKU menciona una regla, para que la tienda invalide las promociones cuando esos productos cambien: cada clase obtuvo `referencedSkus()`. Luego el equipo de precios quiso una estimación de coste para rechazar reglas demasiado costosas de ejecutar en el checkout. Después cumplimiento quiso una verificación de reglas que apunten a categorías protegidas.
 
 Cada requisito nuevo edita las seis clases de nodo. Las clases de nodo, que deberían ser un vocabulario pequeño y estable, ahora importan auxiliares de formato, claves de caché y listas de cumplimiento. El código para «describir una regla» está repartido en seis archivos, así que revisarlo implica abrirlos todos. Y cada equipo necesita cambiar los mismos archivos centrales para su propia funcionalidad, así que chocan constantemente.
 
@@ -191,7 +191,7 @@ class ReferencedSkus implements RuleVisitor<string[]> {
 }
 ```
 
-Usarlas se ve igual para cada operación:
+Usarlas es igual para todas las operaciones:
 
 ```typescript
 const goldKettlePromo: Rule = new AllOf([
@@ -244,7 +244,7 @@ Esta es la respuesta funcional al mismo problema, un [Tipo de datos algebraico](
 - Los tipos de elemento de una estructura son estables, pero sigues agregando operaciones sobre ellos.
 - Muchas operaciones distintas y sin relación necesitan lógica específica por tipo para cada elemento, y no quieres atiborrar con ellas las clases de los elementos.
 - Trabajas con [árboles sintácticos abstractos](https://en.wikipedia.org/wiki/Abstract_syntax_tree): compiladores, linters, formateadores de código, constructores de consultas y motores de reglas.
-- Las operaciones necesitan acumular estado a lo largo de un recorrido (una tabla de símbolos, un costo acumulado, una lista de violaciones), lo que encaja de forma natural en los campos de un visitante.
+- Las operaciones necesitan acumular estado a lo largo de un recorrido (una tabla de símbolos, un coste acumulado, una lista de violaciones), lo que encaja de forma natural en los campos de un visitante.
 - Distintos equipos son dueños de distintas operaciones y no deberían necesitar editar clases de elementos compartidas.
 - Tu lenguaje no tiene coincidencia de patrones sobre tipos y quieres que el compilador señale cada operación a la que le falte un tipo de elemento nuevo.
 

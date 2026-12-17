@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La Inyección de dependencias (DI) significa que un objeto recibe los objetos de los que depende en lugar de construirlos o traerlos de un global. La forma más común es la inyección por constructor: la clase lista sus colaboradores como parámetros del constructor, y un solo lugar cerca del punto de entrada del programa construye el grafo de objetos. La DI no requiere un framework; un contenedor es una comodidad opcional encima de constructores simples.
+La Inyección de dependencias (DI) significa que un objeto recibe los objetos de los que depende en lugar de construirlos o obtenerlos de un global. La forma más común es la inyección por constructor: la clase lista sus colaboradores como parámetros del constructor, y un solo lugar cerca del punto de entrada del programa construye el grafo de objetos. La DI no requiere un framework; un contenedor es una comodidad opcional encima de constructores simples.
 
 ## También conocido como
 
@@ -83,7 +83,7 @@ Los participantes son:
 Hay tres estilos clásicos de inyección:
 
 - **Inyección por constructor**: las dependencias son parámetros del constructor. El objeto está completo y es válido en cuanto existe. Prefiere esta.
-- **Inyección por setter (propiedad)**: las dependencias se asignan después de la construcción. Útil para dependencias opcionales con un valor predeterminado razonable; riesgosa porque el objeto se puede usar antes de estar listo.
+- **Inyección por setter (propiedad)**: las dependencias se asignan después de la construcción. Útil para dependencias opcionales con un valor predeterminado razonable; arriesgada porque el objeto se puede usar antes de estar listo.
 - **Inyección por método (parámetro)**: la dependencia se pasa al método que la usa, útil cuando varía en cada llamada (un contexto de solicitud, una señal de cancelación).
 
 La DI es una forma específica de lograr la [Inversión de control](../inversión-de-control/): el control sobre la *creación* de las dependencias sale de la clase. Su principal alternativa es el [Localizador de servicios](../localizador-de-servicios/), donde la clase todavía pide sus dependencias, solo que a un registro central. Con la DI la clase no pide nada; se le da lo que necesita.
@@ -233,7 +233,7 @@ async function main(): Promise<void> {
 await main();
 ```
 
-Una prueba es simplemente otra raíz de composición. Sin biblioteca de mocks, sin parchar módulos, sin variables de entorno:
+Una prueba es simplemente otra raíz de composición. Sin biblioteca de mocks, sin parchear módulos, sin variables de entorno:
 
 ```typescript
 import { test } from "node:test";
@@ -282,7 +282,7 @@ Cuando el grafo crece a cientos de clases, un contenedor puede automatizar el ca
 - El colaborador es un auxiliar estable, puro y en proceso, como un formateador de fechas, un tipo de valor `Money` o una función de análisis. Impórtalo y llámalo; inyectarlo agrega parámetros sin agregar una costura que alguien vaya a usar.
 - El objeto es un valor o una entidad en lugar de un servicio. Las entidades deberían crearse con sus datos, no con repositorios inyectados.
 - Un script o una pequeña herramienta de línea de comandos tiene una sola implementación de todo y ninguna prueba que necesite falsos. El código cableado de forma fija es más corto y más claro.
-- Te tienta introducir un contenedor para administrar una docena de clases. La DI pura en una raíz de composición es más simple hasta que el cableado mismo se vuelve una carga.
+- Te tienta introducir un contenedor para gestionar una docena de clases. La DI pura en una raíz de composición es más simple hasta que el cableado mismo se vuelve una carga.
 - No puedes controlar la construcción (algunos objetos los instancia el framework). Entonces un [Localizador de servicios](../localizador-de-servicios/) de alcance estrecho en esa frontera puede ser la elección pragmática.
 
 ## Ventajas y desventajas
@@ -292,7 +292,7 @@ Cuando el grafo crece a cientos de clases, un contenedor puede automatizar el ca
 | Las dependencias son explícitas en la firma del constructor | Los constructores pueden crecer mucho, y la raíz de composición se vuelve un archivo grande |
 | Las pruebas unitarias pasan falsos simples, sin necesidad de simular módulos | Más interfaces e indirección; «ir a la definición» aterriza en una abstracción |
 | Las implementaciones pueden cambiar por entorno sin tocar a quienes las consumen | Los contenedores agregan magia: los errores de cableado pueden aparecer en tiempo de ejecución en lugar de en tiempo de compilación |
-| Los recursos compartidos y las vidas útiles se administran en un solo lugar | Los errores de vida útil (un objeto con alcance de solicitud capturado por un singleton) son errores sutiles |
+| Los recursos compartidos y las vidas útiles se gestionan en un solo lugar | Los errores de vida útil (un objeto con alcance de solicitud capturado por un singleton) son errores sutiles |
 | Fomenta clases pequeñas que dependen de abstracciones estrechas | El abuso produce interfaces con exactamente una implementación y ninguna prueba que necesite otra |
 
 La tensión central está entre lo explícito y la comodidad. La inyección por constructor hace visible cada dependencia, que es su principal virtud, y esa visibilidad aparece como listas largas de parámetros y un archivo de cableado grande. Los contenedores ocultan el cableado para recuperar comodidad, y al hacerlo pueden ocultar justamente las dependencias que la DI debía exponer. Prefiere la DI pura hasta que el cableado duela, mantén el contenedor (si hay uno) confinado a la raíz de composición y trata un constructor con ocho parámetros como una señal de diseño de que la clase hace demasiado, no como una razón para pasarte a un localizador.
@@ -302,7 +302,7 @@ La tensión central está entre lo explícito y la comodidad. La inyección por 
 - **Prefiere la inyección por constructor.** Hace irrepresentables los estados inválidos: un objeto sin sus dependencias no puede existir. Usa la inyección por setter solo para dependencias realmente opcionales, y dales un [Objeto nulo](../objeto-nulo/) como valor predeterminado.
 - **Mantén el contenedor en la raíz.** Si las clases de la aplicación llaman a `container.resolve(...)`, construiste un [Localizador de servicios](../localizador-de-servicios/), con sus dependencias ocultas, encima de una herramienta de DI.
 - **Cuida las vidas útiles.** Los contenedores suelen ofrecer las vidas útiles singleton (una por proceso), scoped (una por solicitud) y transient (nueva cada vez). Un singleton que retiene una dependencia scoped (una «dependencia cautiva») comparte en silencio el estado de una solicitud con todas las solicitudes.
-- **Inyecta fábricas para valores de tiempo de ejecución.** Cuando una dependencia necesita datos que solo se conocen al momento de la llamada (un ID de inquilino), inyecta una función fábrica o una [Fábrica abstracta](../fábrica-abstracta/) en lugar del contenedor.
+- **Inyecta fábricas para valores de tiempo de ejecución.** Cuando una dependencia necesita datos que solo se conocen en el momento de la llamada (un ID de inquilino), inyecta una función fábrica o una [Fábrica abstracta](../fábrica-abstracta/) en lugar del contenedor.
 - **Evita inyectar bolsas de configuración.** Pasa los valores específicos que una clase necesita, o un pequeño objeto de ajustes tipado, no todo `process.env`.
 - **Trata un constructor largo como un olor.** Muchos parámetros normalmente significan demasiadas responsabilidades. Divide la clase, o agrupa las dependencias cohesivas detrás de una fachada.
 - **Envuelve el tiempo y la aleatoriedad.** Una dependencia `Clock` o `IdGenerator` es barata y hace que la lógica dependiente del tiempo se pueda probar; a menudo es la primera [costura](../costura/) que vale la pena agregar al código heredado.

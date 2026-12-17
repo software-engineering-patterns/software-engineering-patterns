@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Una aplicación higuera estranguladora reemplaza un sistema heredado pieza por pieza. Pones una capa de enrutamiento frente al sistema viejo, construyes implementaciones nuevas de capacidades individuales y rediriges el tráfico de cada capacidad al código nuevo cuando está listo. El sistema heredado sigue ejecutando las partes que aún no se reemplazan, se encoge con el tiempo y al final se retira. Cada paso entrega valor y puede revertirse, lo que hace la migración mucho menos riesgosa que una reescritura.
+Una aplicación higuera estranguladora reemplaza un sistema heredado pieza por pieza. Pones una capa de enrutamiento frente al sistema viejo, construyes implementaciones nuevas de capacidades individuales y rediriges el tráfico de cada capacidad al código nuevo cuando está listo. El sistema heredado sigue ejecutando las partes que aún no se reemplazan, se encoge con el tiempo y al final se retira. Cada paso entrega valor y puede revertirse, lo que hace la migración mucho menos arriesgada que una reescritura.
 
 ## También conocido como
 
@@ -39,13 +39,13 @@ Higuera estranguladora (Strangler Fig), Aplicación estranguladora (Strangler Ap
 
 ## Intención
 
-Migrar fuera de un sistema heredado de forma incremental, para que el negocio obtenga valor del código nuevo desde temprano, el riesgo se limite a una rebanada pequeña a la vez y nunca haya un solo cambio de sistema de alto riesgo.
+Migrar fuera de un sistema heredado de forma incremental, para que el negocio obtenga valor del código nuevo desde el principio, el riesgo se limite a una rebanada pequeña a la vez y nunca haya un solo cambio de sistema de alto riesgo.
 
 ## Problema
 
-El sitio de comercio electrónico de una cadena minorista corre sobre un monolito de doce años. Maneja el catálogo, la búsqueda, el carrito, el pago, los pedidos, las devoluciones y las cuentas de clientes en una sola base de código y una sola base de datos. Los despliegues ocurren una vez al mes tras un congelamiento de dos semanas. Pocas personas entienden el código de gestión de pedidos, y quienes lo escribieron originalmente ya se fueron.
+El sitio de comercio electrónico de una cadena minorista funciona sobre un monolito de doce años. Gestiona el catálogo, la búsqueda, el carrito, el pago, los pedidos, las devoluciones y las cuentas de clientes en una sola base de código y una sola base de datos. Los despliegues ocurren una vez al mes tras un congelamiento de dos semanas. Pocas personas entienden el código de gestión de pedidos, y quienes lo escribieron originalmente ya se fueron.
 
-La dirección aprueba una reescritura. El plan es construir la plataforma nueva junto a la vieja durante dieciocho meses y luego hacer el cambio en un fin de semana. Al cabo de un año, la plataforma nueva cubre el 60% de las funcionalidades, la vieja ha seguido cambiando porque el negocio no podía esperar (así que el objetivo sigue moviéndose), y nadie puede decir cuándo estará listo el 40% restante. El cambio de fin de semana se ve más aterrador cada mes, porque implica migrar a todos los clientes, todos los pedidos abiertos y todas las integraciones a la vez, sin vuelta atrás si algo sutil sale mal. Esta es la clásica [Reescritura total](../reescritura-total/), y es como fracasan muchos esfuerzos de modernización.
+La dirección aprueba una reescritura. El plan es construir la plataforma nueva junto a la vieja durante dieciocho meses y luego hacer el cambio en un fin de semana. Al cabo de un año, la plataforma nueva cubre el 60 % de las funcionalidades, la vieja ha seguido cambiando porque el negocio no podía esperar (así que el objetivo sigue moviéndose), y nadie puede decir cuándo estará listo el 40 % restante. El cambio de fin de semana parece más aterrador cada mes, porque implica migrar a todos los clientes, todos los pedidos abiertos y todas las integraciones a la vez, sin vuelta atrás si algo sutil sale mal. Esta es la clásica [Reescritura total](../reescritura-total/), y es como fracasan muchos esfuerzos de modernización.
 
 El equipo necesita una forma de salir del monolito que produzca software funcionando en producción cada pocas semanas, que le permita detenerse en cualquier punto con un sistema mejor que el que tenía al empezar, y que nunca apueste el negocio a un solo cambio.
 
@@ -53,8 +53,8 @@ El equipo necesita una forma de salir del monolito que produzca software funcion
 
 - **El sistema heredado funciona y genera dinero.** Detener su evolución por una reescritura larga rara vez es aceptable.
 - **El conocimiento está enterrado en el código viejo.** Las reglas que nadie documentó deben descubrirse y preservarse, a menudo una por una.
-- **Los cambios grandes son riesgosos.** El riesgo crece con el tamaño del cambio y con el tiempo transcurrido desde la última retroalimentación real.
-- **La migración incremental tiene un costo de mantenimiento.** Operar dos sistemas, mantener sus datos consistentes y mantener una capa de enrutamiento requieren esfuerzo.
+- **Los cambios grandes son arriesgados.** El riesgo crece con el tamaño del cambio y con el tiempo transcurrido desde la última retroalimentación real.
+- **La migración incremental tiene un coste de mantenimiento.** Operar dos sistemas, mantener sus datos consistentes y mantener una capa de enrutamiento requieren esfuerzo.
 - **Las costuras son desiguales.** Algunas capacidades son fáciles de separar; otras comparten tablas y transacciones con todo lo demás.
 - **El impulso importa.** Las migraciones que se estancan a la mitad te dejan con dos sistemas para siempre.
 
@@ -74,7 +74,7 @@ Los participantes son:
 - **Sistema heredado**: sigue atendiendo todo lo que aún no se ha migrado; debería cambiar lo menos posible.
 - **Componentes nuevos**: los reemplazos, construidos y desplegados de forma independiente.
 - **Sincronización de datos**: mantiene consistentes los datos compartidos en ambas direcciones durante la transición.
-- **Controles de enrutamiento**: interruptores y porcentajes por ruta, a menudo manejados por un sistema de [Interruptor de funcionalidades](../interruptor-de-funcionalidades/), para un despliegue gradual y una reversión rápida.
+- **Controles de enrutamiento**: interruptores y porcentajes por ruta, a menudo gestionados por un sistema de [Interruptor de funcionalidades](../interruptor-de-funcionalidades/), para un despliegue gradual y una reversión rápida.
 
 Es fácil confundir el patrón con tres parientes cercanos. [Rama por abstracción](../rama-por-abstracción/) hace el mismo reemplazo gradual *dentro* de una sola base de código, detrás de una interfaz, cuando lo que reemplazas no tiene un punto de entrada externo que interceptar. [Ejecución en paralelo](../ejecución-en-paralelo/) envía la misma solicitud a la implementación vieja y a la nueva y compara sus resultados antes de confiar en la nueva; es un paso de verificación útil dentro de una migración estranguladora, no un sustituto de ella. [Expandir y contraer](../expandir-y-contraer/) resuelve el mismo problema para un esquema de base de datos o un contrato de API. Una migración real normalmente usa los cuatro.
 
@@ -92,7 +92,7 @@ flowchart LR
     L <-->|anti-corruption layer| N2
 ```
 
-Los clientes ven un solo punto de entrada y no saben qué sistema los atiende. La tabla de enrutamiento envía las capacidades totalmente migradas a los servicios nuevos, las parcialmente migradas a los servicios nuevos para una parte de las personas usuarias, y todo lo demás al monolito. Los datos fluyen entre los sistemas viejo y nuevo por canales de sincronización hasta que el lado heredado ya no los necesita. Con el tiempo, la caja heredada maneja cada vez menos, y el último paso es eliminarla y, si para entonces ya no aporta nada, también la capa de intercepción.
+Los clientes ven un solo punto de entrada y no saben qué sistema los atiende. La tabla de enrutamiento envía las capacidades totalmente migradas a los servicios nuevos, las parcialmente migradas a los servicios nuevos para una parte de las personas usuarias, y todo lo demás al monolito. Los datos fluyen entre los sistemas viejo y nuevo por canales de sincronización hasta que el lado heredado ya no los necesita. Con el tiempo, la caja heredada gestiona cada vez menos, y el último paso es eliminarla y, si para entonces ya no aporta nada, también la capa de intercepción.
 
 ## Ejemplo
 
@@ -226,13 +226,13 @@ Observa los límites deliberados. Solo las lecturas recurren al sistema heredado
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El valor llega a producción temprano y de forma continua | Dos sistemas corren, y se pagan, durante toda la transición |
+| El valor llega a producción pronto y de forma continua | Dos sistemas se ejecutan, y se pagan, durante toda la transición |
 | El riesgo se limita a una capacidad a la vez, con reversión rápida | La sincronización de datos entre lo viejo y lo nuevo suele ser la parte más difícil |
-| El comportamiento heredado se descubre y preserva de forma incremental | La capa de intercepción agrega latencia, un punto de falla y trabajo operativo |
+| El comportamiento heredado se descubre y preserva de forma incremental | La capa de intercepción agrega latencia, un punto de fallo y trabajo operativo |
 | La migración puede pausarse o detenerse con un sistema mejor que antes | Los cambios transversales deben hacerse en ambos sistemas durante la transición |
 | Lo aprendido en las primeras rebanadas mejora las siguientes | Las migraciones pueden estancarse y dejar un híbrido permanente |
 
-La tensión central está entre la seguridad de los pasos pequeños y el costo de vivir a medio camino. Cada rebanada tiene poco riesgo, pero cada mes en el estado híbrido cuesta dinero, atención y esfuerzo duplicado. Las migraciones exitosas eligen primeras rebanadas que entregan valor visible y le enseñan al equipo las partes difíciles (sobre todo la sincronización de datos), mantienen un plan visible de lo que falta y eliminan el código heredado en cuanto termina cada rebanada, para que el híbrido siga encogiéndose.
+La tensión central está entre la seguridad de los pasos pequeños y el coste de vivir a medio camino. Cada rebanada tiene poco riesgo, pero cada mes en el estado híbrido cuesta dinero, atención y esfuerzo duplicado. Las migraciones exitosas eligen primeras rebanadas que entregan valor visible y le enseñan al equipo las partes difíciles (sobre todo la sincronización de datos), mantienen un plan visible de lo que falta y eliminan el código heredado en cuanto termina cada rebanada, para que el híbrido siga encogiéndose.
 
 ## Notas de implementación
 
@@ -240,7 +240,7 @@ La tensión central está entre la seguridad de los pasos pequeños y el costo d
 - **Elige las primeras rebanadas por aprendizaje y valor.** Las capacidades con muchas lecturas, poco riesgo y fronteras claras son buenas primeras candidatas; el núcleo más enredado normalmente no lo es.
 - **Decide la propiedad de los datos en cada rebanada.** Exactamente un sistema debe ser dueño de cada dato en todo momento. Sincroniza copias hacia el otro lado y transfiere la propiedad de forma explícita.
 - **Protege el modelo nuevo** con una [Capa anticorrupción](../capa-anticorrupción/) dondequiera que tenga que hablar con código o datos heredados.
-- **Verifica antes de cambiar.** Usa [Ejecución en paralelo](../ejecución-en-paralelo/) o tráfico en la sombra para comparar resultados en las capacidades riesgosas, y despliega por porcentaje.
+- **Verifica antes de cambiar.** Usa [Ejecución en paralelo](../ejecución-en-paralelo/) o tráfico en la sombra para comparar resultados en las capacidades arriesgadas, y despliega por porcentaje.
 - **Mide por ruta.** Registra tasas de error, latencia y métricas de negocio por ruta y por destino, y fija criterios claros para subir un porcentaje de despliegue.
 - **Elimina sin piedad.** Quita del sistema heredado las rutas de código y las tablas migradas en cuanto dejen de usarse. El código heredado muerto invita a usarlo por accidente y oculta cuánto falta.
 - **Ten en cuenta la intercepción de eventos.** En sistemas dirigidos por mensajes o archivos por lotes, la capa de intercepción es un enrutador de mensajes o un divisor de archivos en lugar de un proxy HTTP, y se aplica el mismo ciclo.
@@ -255,11 +255,11 @@ La tensión central está entre la seguridad de los pasos pequeños y el costo d
 ## Patrones relacionados
 
 - [Rama por abstracción](../rama-por-abstracción/): la contraparte dentro de la base de código, que reemplaza un componente detrás de una interfaz cuando no hay una costura externa.
-- [Ejecución en paralelo](../ejecución-en-paralelo/): ejecuta lo viejo y lo nuevo lado a lado y compara resultados, un paso de verificación dentro de una migración estranguladora.
+- [Ejecución en paralelo](../ejecución-en-paralelo/): ejecuta lo viejo y lo nuevo en paralelo y compara resultados, un paso de verificación dentro de una migración estranguladora.
 - [Reescritura total](../reescritura-total/): el antipatrón que este patrón existe para evitar.
 - [Capa anticorrupción](../capa-anticorrupción/): mantiene los modelos heredados fuera del código nuevo mientras ambos sistemas coexisten.
 - [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/): el mecanismo de enrutamiento sobre el que se construye la mayoría de las capas de intercepción estranguladoras.
-- [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): maneja los interruptores por ruta y los despliegues por porcentaje.
+- [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): gestiona los interruptores por ruta y los despliegues por porcentaje.
 - [Expandir y contraer](../expandir-y-contraer/): migra esquemas y contratos en pasos compatibles, a menudo necesarios en paralelo.
 - [Captura de datos de cambios](../captura-de-datos-de-cambios/): transmite los cambios de la base de datos heredada a los servicios nuevos durante la transición.
 

@@ -3,7 +3,7 @@ title: Principio de reutilización común
 slug: principio-de-reutilización-común
 category: principles
 kind: principle
-summary: No obligues a quienes usan un componente a depender de cosas que no necesitan; las clases que se reutilizan juntas van juntas, y el resto va en otro lado.
+summary: No obligues a quienes usan un componente a depender de cosas que no necesitan; las clases que se reutilizan juntas van juntas, y el resto va en otro sitio.
 aliases:
   - CRP
   - Common Reuse Principle
@@ -55,7 +55,7 @@ La receta del CRP es dividir los componentes según las líneas de los consumido
 
 El culpable habitual es el paquete «common», «shared» o «utils». Empieza pequeño y crece por acumulación, porque agregar un auxiliar ahí es la forma más fácil de compartirlo. Dos años después contiene formato de fechas, un envoltorio de cliente HTTP, un lector de banderas de funcionalidades, generación de PDF y un cargador a S3, y cada servicio de la empresa depende de él. Es el primo a nivel de componente del [Objeto dios](../objeto-dios/).
 
-El CRP tira hacia componentes pequeños. Eso lo pone en tensión tanto con el REP (que favorece menos unidades de liberación y más grandes para reducir el costo) como con el CCP (que favorece agrupar las cosas que cambian juntas, sin importar quién las usa). El consejo de Martin es que el equilibrio cambia a lo largo de la vida de un proyecto: al principio, lo que más importa es la facilidad de desarrollo y el CCP lleva la delantera; a medida que otros equipos empiezan a reutilizar el código, el CRP gana peso.
+El CRP tira hacia componentes pequeños. Eso lo pone en tensión tanto con el REP (que favorece menos unidades de liberación y más grandes para reducir el coste) como con el CCP (que favorece agrupar las cosas que cambian juntas, sin importar quién las usa). El consejo de Martin es que el equilibrio cambia a lo largo de la vida de un proyecto: al principio, lo que más importa es la facilidad de desarrollo y el CCP lleva la delantera; a medida que otros equipos empiezan a reutilizar el código, el CRP gana peso.
 
 ## Ejemplo
 
@@ -159,9 +159,9 @@ El servicio de catálogo ahora tiene una sola dependencia pequeña que cambia ra
 
 ## Cuándo no usarlo
 
-- Dentro de un solo desplegable que se compila y se publica como una unidad, donde depender de un módulo que no usas no cuesta nada al momento de liberar.
+- Dentro de un solo desplegable que se compila y se publica como una unidad, donde depender de un módulo que no usas no cuesta nada en el momento de liberar.
 - Cuando dividir separaría clases que siempre cambian juntas; el [Principio de cierre común](../principio-de-cierre-común/) normalmente debería ganar mientras el código es joven y sobre todo se está cambiando.
-- Cuando el costo de liberación de muchos paquetes pequeños pesa más que el costo del código innecesario (por ejemplo, un equipo que todavía no puede automatizar la publicación).
+- Cuando el coste de liberación de muchos paquetes pequeños pesa más que el coste del código innecesario (por ejemplo, un equipo que todavía no puede automatizar la publicación).
 - Cuando el tree shaking y las exportaciones por subruta ya les dan a los consumidores el aislamiento que necesitan sin unidades de liberación separadas. A veces la corrección más barata son entradas `"exports"` en un paquete en lugar de cinco paquetes.
 
 ## Cómo aplicar el principio
@@ -169,13 +169,13 @@ El servicio de catálogo ahora tiene una sola dependencia pequeña que cambia ra
 1. **Recopila datos de uso.** Escanea las importaciones de los consumidores, como en el ejemplo, o usa el grafo de módulos de tu herramienta de compilación. Anota qué partes usa cada consumidor.
 2. **Encuentra los grupos.** Agrupa las exportaciones que casi siempre se usan juntas. Las exportaciones que usa un consumidor y que los demás nunca tocan son candidatas a salir.
 3. **Mira el peso transitivo.** Incluso un grupo de tamaño parecido merece su propio componente si trae consigo dependencias pesadas.
-4. **Divide, y conserva el paquete viejo como fachada por un tiempo.** Reexporta desde los paquetes nuevos en el viejo y deprécalo, para que los consumidores puedan migrar con su propio calendario. Esto respeta el [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/).
+4. **Divide, y conserva el paquete viejo como fachada por un tiempo.** Reexporta desde los paquetes nuevos en el viejo y márcalo como obsoleto, para que los consumidores puedan migrar con su propio calendario. Esto respeta el [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/).
 5. **Revisa el grafo.** Los componentes nuevos no deben formar ciclos (ver el [Principio de dependencias acíclicas](../principio-de-dependencias-acíclicas/)). Los tipos compartidos normalmente van en el paquete más estable y más pequeño, y los paquetes más pesados dependen de él.
 6. **Deja de agregar a «common».** Pon el código compartido nuevo en un componente nombrado según lo que hace. Un nombre como `money` o `documents` resiste la acumulación mucho mejor que `utils`.
 
 ## Mal uso y límites
 
-Llevado al extremo, el CRP produce un paquete por función. El incidente de left-pad de 2016, en el que quitar un paquete de npm de once líneas rompió compilaciones en todo el ecosistema de JavaScript, muestra el costo de un grafo de dependencias hecho de partes muy pequeñas: cada paquete es una liberación, una persona que lo mantiene y un riesgo para la cadena de suministro. Pequeño es bueno; microscópico no.
+Llevado al extremo, el CRP produce un paquete por función. El incidente de left-pad de 2016, en el que quitar un paquete de npm de once líneas rompió compilaciones en todo el ecosistema de JavaScript, muestra el coste de un grafo de dependencias hecho de partes muy pequeñas: cada paquete es una liberación, una persona que lo mantiene y un riesgo para la cadena de suministro. Pequeño es bueno; microscópico no.
 
 El CRP tampoco puede ver el futuro. Un consumidor que hoy solo usa los tipos de dinero puede necesitar los documentos el próximo trimestre. Está bien: depender de dos componentes es fácil. El error es mantener todo junto «por si acaso».
 
@@ -185,7 +185,7 @@ Por último, «usado junto» no es lo mismo que «relacionado». Dos auxiliares 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los consumidores reciben solo las liberaciones que los afectan | Más componentes, cada uno con su costo de liberación y de mantenimiento |
+| Los consumidores reciben solo las liberaciones que los afectan | Más componentes, cada uno con su coste de liberación y de mantenimiento |
 | Árboles de dependencias transitivas, imágenes y bundles más pequeños | Una sola funcionalidad puede necesitar cambios en varios componentes pequeños |
 | Menor superficie de ataque y menos hallazgos de vulnerabilidades irrelevantes | Requiere datos de uso y una revisión periódica |
 | Nombres y propósitos de componentes más claros | Llevado al exceso, produce un grafo frágil de paquetes diminutos |

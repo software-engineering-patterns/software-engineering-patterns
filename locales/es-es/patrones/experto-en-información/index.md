@@ -64,13 +64,13 @@ Un mes después el generador de facturas tiene su propia copia de ese bucle, y l
 
 - **Alguien tiene que ser dueño de cada responsabilidad.** Cada «saber esto» o «hacer esto» de un diseño termina en alguna clase. Elegir mal dispersa la lógica; elegir bien hace obvio dónde buscar.
 - **Los datos y las reglas sobre ellos cambian juntos.** Una regla sobre descuentos cambia cuando cambian los datos de los descuentos. Mantenerlos separados significa que cada cambio toca dos lugares.
-- **Quienes llaman quieren respuestas, no datos crudos.** La factura quiere un total. Hacer que lo calcule a partir de campos la acopla a la estructura interna del pedido.
+- **Quienes llaman quieren respuestas, no datos en bruto.** La factura quiere un total. Hacer que lo calcule a partir de campos la acopla a la estructura interna del pedido.
 - **La información a menudo está repartida entre varios objetos.** El pedido conoce sus líneas, cada línea conoce su cantidad y su precio, y el producto conoce su precio de lista. Ninguna clase tiene todo.
 - **Algunas responsabilidades arrastran preocupaciones que el dueño de los datos no debería cargar.** Guardar un pedido en una base de datos usa los datos del pedido, pero poner SQL en `Order` mezcla la persistencia con las reglas de negocio.
 
 ## Solución
 
-Empieza por enunciar con claridad la responsabilidad («calcular el total del pedido», «decidir si esta reservación se puede cancelar»). Luego pregunta qué información se necesita para cumplirla, y busca la clase que tiene esa información. Prefiere las clases del [modelo de dominio](https://en.wikipedia.org/wiki/Domain_model) que ya tienes, porque reflejan cómo habla la gente del problema y hacen que el diseño sea fácil de recorrer.
+Empieza por enunciar con claridad la responsabilidad («calcular el total del pedido», «decidir si esta reserva se puede cancelar»). Luego pregunta qué información se necesita para cumplirla, y busca la clase que tiene esa información. Prefiere las clases del [modelo de dominio](https://en.wikipedia.org/wiki/Domain_model) que ya tienes, porque reflejan cómo habla la gente del problema y hacen que el diseño sea fácil de recorrer.
 
 Cuando la información está repartida entre varios objetos, la responsabilidad se divide entre ellos como expertos parciales que colaboran. Cada uno hace la parte que conoce y delega el resto:
 
@@ -109,7 +109,7 @@ Pedirle a un `Order` su total inicia una cadena de delegación. El pedido suma l
 
 ## Ejemplo
 
-El ejemplo reconstruye el total del pedido y agrega una segunda responsabilidad, una regla de cancelación, para mostrar que el Experto aplica tanto a las decisiones como a la aritmética.
+El ejemplo reconstruye el total del pedido y agrega una segunda responsabilidad, una regla de cancelación, para mostrar que el Experto se aplica tanto a las decisiones como a la aritmética.
 
 ```typescript
 type OrderStatus = "placed" | "paid" | "shipped" | "delivered" | "canceled";
@@ -181,7 +181,7 @@ class Order {
 }
 ```
 
-Quienes llaman ahora piden respuestas en lugar de armarlas:
+Quienes llaman ahora piden respuestas en lugar de construirlas:
 
 ```typescript
 const kettle = new Product("KETTLE-01", "Electric kettle", 4_999);
@@ -225,7 +225,7 @@ interface OrderRepository {
 - Seguir al Experto amontonaría trabajo sin relación en una clase hasta convertirla en un [Objeto dios](../objeto-dios/). La clase que tiene más datos no es automáticamente el hogar correcto para cada uso de esos datos.
 - Los datos son un simple registro de transferencia que cruza una frontera (una carga útil de API, un mensaje, una fila de base de datos). Esos carecen de comportamiento a propósito; mapéalos primero a objetos de dominio.
 - El comportamiento combina información de varios agregados sin relación y no pertenece a ninguno de ellos, como un informe entre cuentas. Un servicio dedicado o un objeto de consulta es más claro.
-- La regla varía según una política y no según los datos propios del objeto, por ejemplo precios que difieren por inquilino. El Experto sigue aplicando, pero el experto es un objeto de política separado, a menudo una [Estrategia](../estrategia/).
+- La regla varía según una política y no según los datos propios del objeto, por ejemplo precios que difieren por inquilino. El Experto sigue siendo aplicable, pero el experto es un objeto de política separado, a menudo una [Estrategia](../estrategia/).
 
 ## Ventajas y desventajas
 
@@ -241,12 +241,12 @@ La tensión central está entre mantener juntos los datos y el comportamiento y 
 
 ## Notas de implementación
 
-- **Formula la responsabilidad como una pregunta o un comando antes de elegir una clase.** «¿Quién conoce el subtotal?» tiene una respuesta clara; «¿quién maneja los pedidos?» no.
+- **Formula la responsabilidad como una pregunta o un comando antes de elegir una clase.** «¿Quién conoce el subtotal?» tiene una respuesta clara; «¿quién gestiona los pedidos?» no.
 - **Mira primero el modelo de dominio.** Larman recomienda empezar con las clases del modelo de dominio al asignar responsabilidades, porque reducen la brecha entre cómo piensa la gente sobre el negocio y cómo está organizado el código.
 - **Deja que los expertos parciales colaboren.** Es normal que la respuesta venga de tres objetos que hacen cada uno una parte pequeña. Resiste la tentación de subir toda la aritmética al objeto de nivel superior para que esté «en un solo lugar».
 - **Oculta los datos que usa el experto.** Si `priceCents` sigue siendo público, alguien volverá a calcular totales en otra parte. Haz privados o de solo lectura los campos y expón métodos que revelen la intención.
 - **Busca la envidia en las revisiones.** Un método que sobre todo lee los campos de otro objeto es candidato a [Mover función](../mover-función/) hacia el objeto que envidia.
-- **Usa objetos de valor para los expertos pequeños.** Un tipo `Money` o `DateRange` es el experto natural para el redondeo, las verificaciones de moneda y las pruebas de traslape, y mantiene esa lógica fuera de cada entidad.
+- **Usa objetos de valor para los expertos pequeños.** Un tipo `Money` o `DateRange` es el experto natural para el redondeo, las verificaciones de moneda y las pruebas de solape, y mantiene esa lógica fuera de cada entidad.
 
 ## Usos conocidos
 

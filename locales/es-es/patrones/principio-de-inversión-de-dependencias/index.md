@@ -40,15 +40,15 @@ Es la «D» de SOLID. La parte A trata de la dirección de las dependencias entr
 
 ## Origen
 
-Martin introdujo el principio en un artículo de 1996 en *C++ Report*, «The Dependency Inversion Principle», y lo desarrolló en *Agile Software Development* (2002). Lo contrastó con el estilo tradicional en capas del diseño estructurado, en el que un módulo de política de nivel superior llama a módulos de nivel medio, que llaman a módulos utilitarios de bajo nivel, y cada capa importa la de abajo. En ese estilo, un cambio en un módulo de bajo nivel puede obligar a cambios hasta arriba, y la política de alto nivel no se puede reutilizar sin arrastrar sus utilidades.
+Martin introdujo el principio en un artículo de 1996 en *C++ Report*, «The Dependency Inversion Principle», y lo desarrolló en *Agile Software Development* (2002). Lo contrastó con el estilo tradicional en capas del diseño estructurado, en el que un módulo de política de nivel superior llama a módulos de nivel medio, que llaman a módulos utilitarios de bajo nivel, y cada capa importa la de abajo. En ese estilo, un cambio en un módulo de bajo nivel puede obligar a cambios hasta lo más alto, y la política de alto nivel no se puede reutilizar sin arrastrar sus utilidades.
 
-Martin observó que los programas orientados a objetos bien diseñados invierten esto: la política declara una interfaz, y la utilidad la implementa. Más tarde lo convirtió en la columna vertebral de *Clean Architecture* (2017) como la «Regla de dependencia»: las dependencias del código fuente apuntan solo hacia adentro, hacia la política de nivel superior. La [Arquitectura hexagonal](../arquitectura-hexagonal/) (puertos y adaptadores) de Alistair Cockburn y la [Arquitectura de cebolla](../arquitectura-de-cebolla/) de Jeffrey Palermo son expresiones arquitectónicas de la misma idea.
+Martin observó que los programas orientados a objetos bien diseñados invierten esto: la política declara una interfaz, y la utilidad la implementa. Más tarde lo convirtió en la columna vertebral de *Clean Architecture* (2017) como la «Regla de dependencia»: las dependencias del código fuente apuntan solo hacia dentro, hacia la política de nivel superior. La [Arquitectura hexagonal](../arquitectura-hexagonal/) (puertos y adaptadores) de Alistair Cockburn y la [Arquitectura de cebolla](../arquitectura-de-cebolla/) de Jeffrey Palermo son expresiones arquitectónicas de la misma idea.
 
 ## Explicación
 
 Cada llamada a una función tiene dos direcciones: la dirección del control (quién llama a quién en tiempo de ejecución) y la dirección de la dependencia en el código fuente (quién importa a quién). En el código ingenuo apuntan hacia el mismo lado. `OrderService` llama a `PostgresOrderTable`, así que `order-service.ts` importa `postgres-order-table.ts`. La regla de negocio ahora sabe de Postgres.
 
-El DIP mantiene igual la llamada en tiempo de ejecución y voltea la importación. El módulo de pedidos declara una interfaz `OrderRepository` en sus propios términos. El módulo de Postgres importa esa interfaz y la implementa. En tiempo de ejecución, `OrderService` todavía llama al código de Postgres. En tiempo de compilación, el código de Postgres depende del módulo de pedidos, y el módulo de pedidos no depende de nada de infraestructura.
+El DIP mantiene igual la llamada en tiempo de ejecución y da la vuelta a la importación. El módulo de pedidos declara una interfaz `OrderRepository` en sus propios términos. El módulo de Postgres importa esa interfaz y la implementa. En tiempo de ejecución, `OrderService` todavía llama al código de Postgres. En tiempo de compilación, el código de Postgres depende del módulo de pedidos, y el módulo de pedidos no depende de nada de infraestructura.
 
 ¿Por qué tomarse esta molestia?
 
@@ -92,7 +92,7 @@ export class FulfillOrder {
 }
 ```
 
-La regla de negocio aquí es pequeña y valiosa: solo se envían los pedidos pagados, los pedidos pesados van por carga, el cliente recibe un enlace de rastreo. Está enterrada entre nombres de columnas SQL, los tipos del SDK de un proveedor y SMTP. No puedes probarla sin una base de datos, un sandbox de la paquetería y un servidor de correo. Cambiar de paquetería significa editar la política de cumplimiento.
+La regla de negocio aquí es pequeña y valiosa: solo se envían los pedidos pagados, los pedidos pesados van por carga, el cliente recibe un enlace de rastreo. Está enterrada entre nombres de columnas SQL, los tipos del SDK de un proveedor y SMTP. No puedes probarla sin una base de datos, un sandbox de la empresa de transporte y un servidor de correo. Cambiar de empresa de transporte significa editar la política de cumplimiento.
 
 Después de la inversión, el módulo de cumplimiento declara lo que necesita, en su propio lenguaje.
 
@@ -210,7 +210,7 @@ const outcome = await new FulfillOrder(orders, fakeCarrier, silentNotifier).run(
 console.assert(outcome === "shipped" && shipped[0] === "freight", "heavy orders go by freight");
 ```
 
-Fíjate en lo que el puerto no contiene: ni constantes de cadena `PARCEL` del proveedor, ni filas SQL, ni opciones de SMTP. Cambiar a otra paquetería significa escribir otro adaptador. `FulfillOrder` y sus pruebas se quedan como están.
+Fíjate en lo que el puerto no contiene: ni constantes de cadena `PARCEL` del proveedor, ni filas SQL, ni opciones de SMTP. Cambiar a otra empresa de transporte significa escribir otro adaptador. `FulfillOrder` y sus pruebas se quedan como están.
 
 ## Cuándo usarlo
 
@@ -244,7 +244,7 @@ Fíjate en lo que el puerto no contiene: ni constantes de cadena `PARCEL` del pr
 - **Propiedad equivocada.** Poner las interfaces en un paquete compartido de «contratos» o de infraestructura puede recrear la dependencia original, ahora con un salto extra.
 - **Culto al contenedor.** Depender mucho de contenedores de inyección basados en reflexión puede ocultar el grafo de dependencias. El DIP trata de la estructura; los constructores simples normalmente bastan.
 - **Mínimo común denominador.** Una abstracción diseñada para encajar con cualquier proveedor posible puede perder funcionalidades que de verdad necesitas, como transacciones, streaming u operaciones por lotes. Diseña para las necesidades de tu política, no para sustitutos hipotéticos.
-- **A veces las abstracciones con fugas son inevitables.** La latencia, las fallas parciales y la semántica de consistencia de la dependencia real siguen importando. Un puerto no puede hacer que una llamada remota se comporte como una local; ver [Abstracción con fugas](../abstracción-con-fugas/).
+- **A veces las abstracciones con fugas son inevitables.** La latencia, los fallos parciales y la semántica de consistencia de la dependencia real siguen importando. Un puerto no puede hacer que una llamada remota se comporte como una local; ver [Abstracción con fugas](../abstracción-con-fugas/).
 
 ## Ventajas y desventajas
 
@@ -252,11 +252,11 @@ Fíjate en lo que el puerto no contiene: ni constantes de cadena `PARCEL` del pr
 | --- | --- |
 | La política de negocio queda aislada del vaivén de la infraestructura | Más tipos, archivos e indirección |
 | Pruebas rápidas y deterministas de la lógica del dominio | Los falsos pueden desalinearse del comportamiento real sin pruebas de integración |
-| Las decisiones tecnológicas se pueden aplazar o revertir | Navegar desde el punto de llamada hasta la implementación toma pasos extra |
+| Las decisiones tecnológicas se pueden aplazar o revertir | Navegar desde el punto de llamada hasta la implementación requiere pasos extra |
 | Fronteras arquitectónicas claras que las herramientas pueden imponer | Los puertos mal diseñados filtran detalles o bloquean funcionalidades necesarias |
 | Habilita los plugins y las implementaciones alternativas | Excesivo para aplicaciones delgadas con poca política |
 
-La tensión central está entre lo directo y la protección. Llamar directamente a la base de datos es el camino más corto entre la intención y el código que funciona, y suelda tus reglas a la tecnología de hoy. Invertir la dependencia cuesta una interfaz, un adaptador y algo de cableado, y te compra reglas que se pueden probar, razonar y conservar cuando cambia la tecnología. Gasta ese costo donde la política es valiosa y los detalles son volátiles.
+La tensión central está entre lo directo y la protección. Llamar directamente a la base de datos es el camino más corto entre la intención y el código que funciona, y suelda tus reglas a la tecnología de hoy. Invertir la dependencia cuesta una interfaz, un adaptador y algo de cableado, y te compra reglas que se pueden probar, razonar y conservar cuando cambia la tecnología. Gasta ese coste donde la política es valiosa y los detalles son volátiles.
 
 ## Patrones relacionados
 

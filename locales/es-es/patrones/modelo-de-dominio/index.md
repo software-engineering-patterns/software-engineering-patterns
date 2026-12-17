@@ -39,7 +39,7 @@ Poner cada regla de negocio en el objeto que es dueño de los datos que necesita
 
 ## Problema
 
-Manejas la facturación de un producto de software como servicio. La suscripción de un cliente puede estar en un plan mensual o anual, puede subir o bajar de plan a mitad del ciclo, puede pausarse y puede llevar un cupón. Las mejoras de plan se prorratean por día. Las bajas de plan surten efecto en la siguiente renovación. Las suscripciones pausadas no pueden mejorar de plan. Los planes anuales reciben dos meses gratis. Los cupones aplican a algunos planes y no a otros, y algunos caducan después de tres ciclos de facturación.
+Gestionas la facturación de un producto de software como servicio. La suscripción de un cliente puede estar en un plan mensual o anual, puede subir o bajar de plan a mitad del ciclo, puede pausarse y puede llevar un cupón. Las mejoras de plan se prorratean por día. Las bajas de plan surten efecto en la siguiente renovación. Las suscripciones pausadas no pueden mejorar de plan. Los planes anuales reciben dos meses gratis. Los cupones se aplican a algunos planes y no a otros, y algunos caducan después de tres ciclos de facturación.
 
 Empezaste con procedimientos: `upgradeSubscription`, `renewSubscription`, `applyCoupon`. Cada uno carga filas, revisa el estado, calcula dinero y escribe filas. Ahora la regla de prorrateo aparece en tres procedimientos, escrita de forma ligeramente distinta en cada uno. La regla «las suscripciones pausadas no pueden cambiar de plan» se aplica en `upgradeSubscription` y se olvida en la herramienta de administración. Un informe de bug dice que a un cliente anual se le cobró un prorrateo mensual, y corregirlo implica encontrar cada lugar que calcula una tarifa diaria.
 
@@ -48,11 +48,11 @@ Las reglas no son difíciles una por una. Son difíciles porque interactúan, y 
 ## Contexto y fuerzas
 
 - **Las reglas interactúan.** El prorrateo depende del plan, del intervalo de facturación, del cupón y del estado de la suscripción. Cambiar una afecta a las demás.
-- **Las reglas cambian seguido.** El equipo de precios agregará un tipo de plan o una promoción cada trimestre.
+- **Las reglas cambian a menudo.** El equipo de precios agregará un tipo de plan o una promoción cada trimestre.
 - **La consistencia importa.** Cada camino que cambia una suscripción debe aplicar las mismas reglas, incluidas la herramienta de administración y el trabajo de renovación por lotes.
 - **Capacidad de prueba.** Quieres probar «mejora de plan el día 10 de un ciclo de 30 días» en milisegundos, sin una base de datos.
 - **La persistencia es una preocupación aparte.** Un esquema relacional optimizado para el almacenamiento y los informes rara vez coincide con la forma que facilita expresar el comportamiento. Esa brecha es el [desajuste de impedancia objeto-relacional](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch).
-- **Costo de entrada.** Un modelo de dominio necesita infraestructura de mapeo, habilidad de diseño y un entendimiento compartido del negocio. Es excesivo para la simple captura de datos.
+- **Coste de entrada.** Un modelo de dominio necesita infraestructura de mapeo, habilidad de diseño y un entendimiento compartido del negocio. Es excesivo para la simple captura de datos.
 
 ## Solución
 
@@ -255,7 +255,7 @@ const line = sub.changePlan(pro, new Date("2026-03-16T00:00:00Z"));
 console.assert(line?.amount.amountCents === 1_500, "half a cycle of a $30 difference");
 ```
 
-Cada camino que cambia un plan, ya sea el portal de clientes, la herramienta de administración o un script de soporte, pasa por `Subscription.changePlan`. La regla de que las suscripciones pausadas no pueden cambiar de plan existe exactamente en un lugar, y la prueba del prorrateo corre en microsegundos. La función de servicio es corta porque el modelo hace el razonamiento.
+Cada camino que cambia un plan, ya sea el portal de clientes, la herramienta de administración o un script de soporte, pasa por `Subscription.changePlan`. La regla de que las suscripciones pausadas no pueden cambiar de plan existe exactamente en un lugar, y la prueba del prorrateo se ejecuta en microsegundos. La función de servicio es corta porque el modelo hace el razonamiento.
 
 ## Cuándo usarlo
 
@@ -278,14 +278,14 @@ Cada camino que cambia un plan, ya sea el portal de clientes, la herramienta de 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Cada regla vive en un solo lugar, junto a los datos que usa | Mayor costo inicial en diseño, mapeo e infraestructura |
-| Maneja con gracia la complejidad que crece e interactúa | Requiere habilidad en diseño orientado a objetos y conocimiento del dominio |
+| Cada regla vive en un solo lugar, junto a los datos que usa | Mayor coste inicial en diseño, mapeo e infraestructura |
+| Gestiona con elegancia la complejidad que crece e interactúa | Requiere habilidad en diseño orientado a objetos y conocimiento del dominio |
 | El comportamiento de negocio se puede probar en memoria | El mapeo objeto-relacional agrega complejidad y trampas de rendimiento (consultas N+1, sorpresas de la carga diferida) |
 | El polimorfismo y los objetos de valor eliminan la proliferación de condicionales | Las operaciones basadas en conjuntos y los informes encajan con dificultad |
 | El código habla el vocabulario del negocio | Es fácil sobrediseñar en dominios simples |
 | Quienes llaman y se olvidan de algo no pueden saltarse las invariantes | Los grafos de objetos pueden crecer y volverse lentos de cargar si no se trazan fronteras |
 
-La tensión central es la complejidad contra el costo. Fowler presenta los tres patrones de lógica de dominio como puntos en una curva: el guion de transacción es el más barato para la lógica simple, pero su esfuerzo sube abruptamente a medida que crece la complejidad, mientras que el modelo de dominio cuesta más al empezar y crece mucho más despacio. Lo difícil es saber en qué parte de la curva estás. Si ves reglas duplicadas entre procedimientos, condicionales que evalúan el mismo código de tipo en muchos lugares, o bugs por reglas aplicadas de forma inconsistente, el dominio ya superó a los procedimientos.
+La tensión central es la complejidad contra el coste. Fowler presenta los tres patrones de lógica de dominio como puntos en una curva: el guion de transacción es el más barato para la lógica simple, pero su esfuerzo sube abruptamente a medida que crece la complejidad, mientras que el modelo de dominio cuesta más al empezar y crece mucho más despacio. Lo difícil es saber en qué parte de la curva estás. Si ves reglas duplicadas entre procedimientos, condicionales que evalúan el mismo código de tipo en muchos lugares, o bugs por reglas aplicadas de forma inconsistente, el dominio ya superó a los procedimientos.
 
 ## Notas de implementación
 

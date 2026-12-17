@@ -24,7 +24,7 @@ related:
 
 ## Resumen
 
-Una pasarela de datos de fila es un objeto que representa exactamente una [fila](https://en.wikipedia.org/wiki/Row_%28database%29) de una tabla de la base de datos. Sus campos reflejan las columnas de la fila, y tiene métodos para insertarse (`insert`), actualizarse (`update`) y eliminarse (`delete`) a sí mismo. Encontrar filas es trabajo de una clase buscadora aparte que devuelve objetos pasarela. La pasarela no contiene lógica de negocio: es un manejador tipado con forma de objeto sobre un registro, para que el código de arriba pueda trabajar con `member.email` en lugar de `row["email"]` y nunca escriba SQL.
+Una pasarela de datos de fila es un objeto que representa exactamente una [fila](https://en.wikipedia.org/wiki/Row_%28database%29) de una tabla de la base de datos. Sus campos reflejan las columnas de la fila, y tiene métodos para insertarse (`insert`), actualizarse (`update`) y eliminarse (`delete`) a sí mismo. Encontrar filas es trabajo de una clase buscadora aparte que devuelve objetos pasarela. La pasarela no contiene lógica de negocio: es una interfaz tipada con forma de objeto sobre un registro, para que el código de arriba pueda trabajar con `member.email` en lugar de `row["email"]` y nunca escriba SQL.
 
 ## Intención
 
@@ -34,7 +34,7 @@ Darle a cada registro una interfaz de objeto que oculte el SQL y el mapeo de col
 
 Mantienes un sistema de membresías para una cadena de gimnasios, escrito con el patrón [Guion de transacción](../guion-de-transacción/). La mayoría de las operaciones trabajan sobre un registro a la vez: congelar una membresía, cambiar el club base de una persona socia, renovar un contrato, actualizar un correo electrónico. Cada guion trae una fila con SQL incrustado, manipula campos en un resultado sin tipos y escribe una sentencia `UPDATE` con las columnas que se acordó de incluir.
 
-El costo aparece en bugs pequeños e irritantes. Un guion actualiza `home_club_id`, pero su `UPDATE` restablece en silencio `frozen_until` porque reescribe todas las columnas a partir de una lectura desactualizada. Otro lee `row.homeClubId` cuando el driver devuelve `home_club_id`, y el valor es `undefined` hasta que un cliente se queja. Cada guion repite las mismas listas de columnas. Una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) centralizaría el SQL, pero los guiones piensan en términos de «esta persona socia», y pasar una bolsa de campos a `updateMember(id, fields)` no se siente mucho mejor que el SQL que reemplazó.
+El coste aparece en bugs pequeños e irritantes. Un guion actualiza `home_club_id`, pero su `UPDATE` restablece en silencio `frozen_until` porque reescribe todas las columnas a partir de una lectura desactualizada. Otro lee `row.homeClubId` cuando el driver devuelve `home_club_id`, y el valor es `undefined` hasta que un cliente se queja. Cada guion repite las mismas listas de columnas. Una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) centralizaría el SQL, pero los guiones piensan en términos de «esta persona socia», y pasar una bolsa de campos a `updateMember(id, fields)` no parece mucho mejor que el SQL que reemplazó.
 
 Quieres un objeto por registro que puedas cargar, cambiar y guardar, sin el compromiso de un [Modelo de dominio](../modelo-de-dominio/) completo.
 

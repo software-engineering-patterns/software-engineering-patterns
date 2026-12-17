@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una consulta parametrizada mantiene fija en el código la forma de una sentencia SQL y le pasa a la base de datos los valores proporcionados por las personas usuarias como parámetros separados, marcados en la sentencia con marcadores de posición como `$1` o `?`. La base de datos primero analiza la sentencia y después liga los valores, así que un valor solo puede ser un valor. Es la defensa estándar y confiable contra la [inyección SQL](https://en.wikipedia.org/wiki/SQL_injection).
+Una consulta parametrizada mantiene fija en el código la forma de una sentencia SQL y le pasa a la base de datos los valores proporcionados por las personas usuarias como parámetros separados, marcados en la sentencia con marcadores de posición como `$1` o `?`. La base de datos primero analiza la sentencia y después liga los valores, así que un valor solo puede ser un valor. Es la defensa estándar y fiable contra la [inyección SQL](https://en.wikipedia.org/wiki/SQL_injection).
 
 ## También conocido como
 
@@ -42,37 +42,37 @@ Separar el código de los datos en el acceso a la base de datos, para que ningun
 
 ## Problema
 
-Imagina la pantalla de historial de pedidos en el back office de una tienda. Los agentes de soporte buscan por correo del cliente, filtran por estado y ordenan por fecha o por total. La primera implementación arma el SQL concatenando:
+Imagina la pantalla de historial de pedidos en el back office de una tienda. Los agentes de soporte buscan por correo del cliente, filtran por estado y ordenan por fecha o por total. La primera implementación construye el SQL concatenando:
 
 ```typescript
 const sql = "SELECT id, email, status, total_cents FROM orders WHERE email = '" + email +
   "' AND status = '" + status + "' ORDER BY " + sortColumn;
 ```
 
-Funciona en la demo. Luego un cliente de apellido O'Brien no puede ver sus pedidos, porque el apóstrofo termina la literal de cadena y la consulta falla. Una persona curiosa escribe `' OR '1'='1` en el campo de correo y ve todos los pedidos del sistema. Alguien más intenta `'; UPDATE orders SET status = 'refunded' --`, y que eso se ejecute depende solo de si el driver permite varias sentencias por llamada. Una solicitud con `sortColumn=(SELECT password_hash FROM staff LIMIT 1)` sondea la base de datos a través de los mensajes de error.
+Funciona en la demo. Después, un cliente de apellido O'Brien no puede ver sus pedidos, porque el apóstrofo termina la literal de cadena y la consulta falla. Una persona curiosa escribe `' OR '1'='1` en el campo de correo y ve todos los pedidos del sistema. Alguien más intenta `'; UPDATE orders SET status = 'refunded' --`, y que eso se ejecute depende solo de si el driver permite varias sentencias por llamada. Una solicitud con `sortColumn=(SELECT password_hash FROM staff LIMIT 1)` sondea la base de datos a través de los mensajes de error.
 
-El equipo intenta escapar las comillas con `replace(/'/g, "''")`. Eso arregla lo de O'Brien, y falla contra trucos con diagonales invertidas en algunas configuraciones de base de datos y conjuntos de caracteres multibyte, contra los campos numéricos donde no hay comillas de por medio, y contra la cláusula `ORDER BY`, donde escapar no ayuda en absoluto. Cada consulta nueva es otra oportunidad de olvidarlo.
+El equipo intenta escapar las comillas con `replace(/'/g, "''")`. Eso arregla lo de O'Brien, y falla contra trucos con barras invertidas en algunas configuraciones de base de datos y conjuntos de caracteres multibyte, contra los campos numéricos donde no hay comillas de por medio, y contra la cláusula `ORDER BY`, donde escapar no ayuda en absoluto. Cada consulta nueva es otra oportunidad de olvidarlo.
 
 ## Contexto y fuerzas
 
-- **SQL es un lenguaje, y concatenar construye programas.** Cualquier valor que se empalma en el texto se vuelve parte del programa que compila la base de datos.
+- **SQL es un lenguaje, y concatenar construye programas.** Cualquier valor que se empalma en el texto pasa a formar parte del programa que compila la base de datos.
 - **Escapar depende del contexto y es frágil.** Depende de la base de datos, de su conjunto de caracteres, de configuraciones del servidor como standard-conforming strings, y de si el valor está en una cadena, un número o un identificador.
-- **Las consultas suelen ser dinámicas.** Las pantallas de búsqueda agregan filtros de forma condicional y dejan que las personas elijan el orden, lo que tienta a quienes desarrollan a volver a armar cadenas.
+- **Las consultas suelen ser dinámicas.** Las pantallas de búsqueda añaden filtros de forma condicional y dejan que las personas elijan el orden, lo que tienta a quienes desarrollan a volver a construir cadenas.
 - **Algunas partes no pueden ser parámetros.** Los nombres de tablas, los nombres de columnas, las direcciones de orden y las palabras clave de SQL son estructura, no datos, y ningún marcador de posición puede sustituirlos.
 - **El rendimiento y la corrección también importan.** Las bases de datos pueden guardar en caché el [plan de consulta](https://en.wikipedia.org/wiki/Query_plan) de una sentencia parametrizada, y los parámetros tipados evitan bugs de conversión con fechas y decimales.
 
 ## Solución
 
-Escribe la sentencia SQL con marcadores de posición donde van los valores, y pásale los valores al driver como un arreglo aparte. El driver envía a la base de datos el texto de la sentencia y los parámetros por separado (por ejemplo, en el protocolo de consulta extendido de PostgreSQL, como pasos distintos de análisis y ligado) o, en algunas bibliotecas cliente, los sustituye con el escape correcto para ese servidor exacto. De cualquier forma, la base de datos analiza la sentencia antes de ver los valores.
+Escribe la sentencia SQL con marcadores de posición donde van los valores, y pásale los valores al driver como un array aparte. El driver envía a la base de datos el texto de la sentencia y los parámetros por separado (por ejemplo, en el protocolo de consulta extendido de PostgreSQL, como pasos distintos de análisis y ligado) o, en algunas bibliotecas cliente, los sustituye con el escape correcto para ese servidor exacto. De cualquier forma, la base de datos analiza la sentencia antes de ver los valores.
 
 Para las partes de una consulta que no pueden ser parámetros, asocia las elecciones de la persona usuaria con una lista permitida fija de fragmentos SQL en el código. La persona elige una clave como `"newest"`; tu código la traduce a `created_at DESC`. El texto de la persona nunca llega a la cadena SQL.
 
 Los participantes son:
 
-- **Plantilla de la sentencia**: texto SQL con marcadores de posición, escrito por quienes desarrollan y fijo en tiempo de build, o armado solo a partir de fragmentos en el código.
+- **Plantilla de la sentencia**: texto SQL con marcadores de posición, escrito por quienes desarrollan y fijo en tiempo de build, o construido solo a partir de fragmentos en el código.
 - **Parámetros**: los valores, ligados por posición o por nombre, tipados por el driver.
 - **Driver**: transporta la sentencia y los parámetros por separado, o los sustituye de forma segura.
-- **Base de datos**: analiza y planea la sentencia, y luego la ejecuta con los valores ligados.
+- **Base de datos**: analiza y planifica la sentencia, y después la ejecuta con los valores ligados.
 - **Lista permitida de identificadores**: asocia las elecciones de la persona usuaria con nombres de columnas, direcciones de orden y otros fragmentos estructurales conocidos.
 
 Una consulta parametrizada es distinta de la [Codificación de salidas](../codificación-de-salidas/): codificar hace seguros los datos para incrustarlos en una sola cadena, mientras que parametrizar evita por completo la incrustación usando un canal separado. También es distinta de la [Validación de entradas](../validación-de-entradas/), que es una capa extra útil pero no puede ser la defensa principal, porque datos legítimos como O'Brien contienen metacaracteres de SQL. Y es de más bajo nivel que el [Objeto de consulta](../objeto-de-consulta/) o el [Repositorio](../repositorio/): esos organizan las consultas, y sus implementaciones deberían parametrizar por debajo.
@@ -164,7 +164,7 @@ export async function searchOrders(db: Db, s: OrderSearch): Promise<OrderRow[]> 
 }
 ```
 
-El manejador HTTP valida la forma de la solicitud y luego llama a la búsqueda. Fíjate en que el correo hostil del problema pasa sin tocarse: simplemente no coincide con ninguna fila.
+El gestor HTTP valida la forma de la solicitud y después llama a la búsqueda. Fíjate en que el correo hostil del problema pasa sin tocarse: simplemente no coincide con ninguna fila.
 
 ```typescript
 declare const db: Db;
@@ -190,19 +190,19 @@ async function handleOrderSearch(params: URLSearchParams): Promise<OrderRow[]> {
 // values: ["' OR '1'='1", ["paid", "shipped"], 50]
 ```
 
-Dos detalles son fáciles de pasar por alto. `= ANY($2)` pasa un arreglo completo como un solo parámetro, lo que evita armar a mano `IN ($2, $3, $4, ...)`. Y los patrones de `LIKE` necesitan su propio escape de `%` y `_`, porque la parametrización protege la gramática de SQL, no el lenguaje de patrones dentro del valor. Un comodín ahí no es inyección, pero puede devolver resultados sorprendentes o hacer cara una búsqueda.
+Dos detalles son fáciles de pasar por alto. `= ANY($2)` pasa un array completo como un solo parámetro, lo que evita construir a mano `IN ($2, $3, $4, ...)`. Y los patrones de `LIKE` necesitan su propio escape de `%` y `_`, porque la parametrización protege la gramática de SQL, no el lenguaje de patrones dentro del valor. Un comodín ahí no es inyección, pero puede devolver resultados sorprendentes o hacer cara una búsqueda.
 
 ## Cuándo usarlo
 
 - Cada vez que una consulta incluye un valor que no vino de una constante en tu código: datos de solicitudes, contenido de archivos, mensajes y valores leídos de tu propia base de datos.
-- En procedimientos almacenados que arman SQL dinámico por dentro; usa la ejecución parametrizada de la base de datos (por ejemplo, `EXECUTE ... USING` en PL/pgSQL o `sp_executesql` con parámetros en SQL Server).
+- En procedimientos almacenados que construyen SQL dinámico por dentro; usa la ejecución parametrizada de la base de datos (por ejemplo, `EXECUTE ... USING` en PL/pgSQL o `sp_executesql` con parámetros en SQL Server).
 - Con los constructores de consultas y los mapeadores objeto-relacionales (ORM), cuyas APIs normales parametrizan, sobre todo cuando bajas a sus salidas de emergencia de SQL crudo.
 - Para otros lenguajes de consulta que ofrecen parámetros: Cypher, SPARQL, bibliotecas de LDAP con constructores de filtros y motores de búsqueda con consultas en plantilla.
 
 ## Cuándo no usarlo
 
 - Para identificadores y palabras clave: los nombres de tablas, los nombres de columnas, las direcciones de orden y `LIMIT` en algunas bases de datos no pueden ser marcadores de posición. Usa una asociación con lista permitida, o la función del driver para entrecomillar identificadores en los nombres que vienen de tu propia configuración.
-- Cuando la base de datos o el driver no soportan parámetros para un tipo de sentencia (algunos comandos DDL, por ejemplo). Evita la entrada de personas usuarias en esas sentencias, o valídala contra una lista permitida estricta.
+- Cuando la base de datos o el driver no admiten parámetros para un tipo de sentencia (algunos comandos DDL, por ejemplo). Evita la entrada de personas usuarias en esas sentencias, o valídala contra una lista permitida estricta.
 - Como pretexto para saltarte la [Validación de entradas](../validación-de-entradas/). La parametrización detiene la inyección; no detiene una cantidad negativa ni una cadena de 10 MB.
 - Como protección para la salida. Los datos guardados de forma segura mediante parámetros aún pueden llevar un script a una página HTML; codifícalos al renderizar.
 
@@ -211,12 +211,12 @@ Dos detalles son fáciles de pasar por alto. `= ANY($2)` pasa un arreglo complet
 | Ventajas | Desventajas |
 | --- | --- |
 | Elimina por construcción la inyección SQL en cada valor parametrizado | No cubre identificadores, palabras clave ni estructura dinámica |
-| Maneja correctamente comillas, Unicode, fechas y datos binarios | Las consultas dinámicas necesitan un constructor para mantener en orden la numeración de los marcadores |
+| Trata correctamente comillas, Unicode, fechas y datos binarios | Las consultas dinámicas necesitan un constructor para mantener en orden la numeración de los marcadores |
 | Permite guardar en caché el plan de las sentencias que se ejecutan repetidamente | Las sentencias preparadas del lado del servidor pueden interactuar mal con los poolers de conexiones en modo transacción |
-| Fácil de auditar: el texto SQL es estático y se puede buscar con grep | Los planes genéricos en caché pueden ser más lentos que los planes a la medida con datos sesgados |
-| Soportada por todos los drivers y ORM principales | Las salidas de emergencia de SQL crudo de los ORM reintroducen el riesgo si se usan mal |
+| Fácil de auditar: el texto SQL es estático y se puede buscar con grep | Los planes genéricos en caché pueden ser más lentos que los planes a medida con datos sesgados |
+| Admitida por todos los drivers y ORM principales | Las salidas de emergencia de SQL crudo de los ORM reintroducen el riesgo si se usan mal |
 
-La tensión central está entre las consultas dinámicas y la estructura fija. Las personas usuarias quieren búsquedas flexibles, y la flexibilidad empuja hacia armar cadenas SQL en tiempo de ejecución. Mantén la flexibilidad en la elección de fragmentos, todos escritos en el código, y mantén cada valor proporcionado por las personas usuarias en la lista de parámetros. Cuando un requisito parezca exigir texto de las personas usuarias en la estructura del SQL, ese requisito necesita una lista permitida, no una función de escape.
+La tensión central está entre las consultas dinámicas y la estructura fija. Las personas usuarias quieren búsquedas flexibles, y la flexibilidad empuja hacia construir cadenas SQL en tiempo de ejecución. Mantén la flexibilidad en la elección de fragmentos, todos escritos en el código, y mantén cada valor proporcionado por las personas usuarias en la lista de parámetros. Cuando un requisito parezca exigir texto de las personas usuarias en la estructura del SQL, ese requisito necesita una lista permitida, no una función de escape.
 
 ## Notas de implementación
 
@@ -241,7 +241,7 @@ La tensión central está entre las consultas dinámicas y la estructura fija. L
 - [Objeto de consulta](../objeto-de-consulta/): una forma de más alto nivel de construir consultas; su generación de SQL debería parametrizar por debajo.
 - [Repositorio](../repositorio/): esconde las consultas detrás de una interfaz parecida a una colección, lo que mantiene el SQL parametrizado en un solo lugar.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): limita el daño si se cuela una inyección.
-- [Defensa en profundidad](../defensa-en-profundidad/): parámetros, validación, mínimo privilegio y monitoreo juntos.
+- [Defensa en profundidad](../defensa-en-profundidad/): parámetros, validación, mínimo privilegio y monitorización juntos.
 - [Seguro por defecto](../seguro-por-defecto/): bibliotecas cuya API más simple es la parametrizada.
 
 ## Referencias y lecturas adicionales

@@ -3,7 +3,7 @@ title: Canal de mensajes inválidos
 slug: canal-de-mensajes-inválidos
 category: enterprise-integration
 kind: pattern
-summary: Cuando un receptor recibe un mensaje que no puede entender, mueve el mensaje a un canal dedicado a los mensajes malos en lugar de descartarlo o atorarse con él.
+summary: Cuando un receptor recibe un mensaje que no puede entender, mueve el mensaje a un canal dedicado a los mensajes malos en lugar de descartarlo o atascarse con él.
 aliases:
   - Cola de mensajes inválidos
   - Aparcamiento para mensajes mal formados
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un canal de mensajes inválidos es un canal que los receptores usan para apartar los mensajes que no pueden interpretar: cargas mal formadas, tipos de mensaje desconocidos o contenido que rompe el contrato que promete el canal. En lugar de tirar el mensaje o atorarse con él una y otra vez, el receptor lo reenvía, con una explicación, a un lugar donde las personas y las herramientas pueden inspeccionarlo. El canal en sí sigue adelante con el tráfico válido.
+Un canal de mensajes inválidos es un canal que los receptores usan para apartar los mensajes que no pueden interpretar: cargas mal formadas, tipos de mensaje desconocidos o contenido que rompe el contrato que promete el canal. En lugar de descartar el mensaje o atascarse con él una y otra vez, el receptor lo reenvía, con una explicación, a un lugar donde las personas y las herramientas pueden inspeccionarlo. El canal en sí sigue adelante con el tráfico válido.
 
 ## También conocido como
 
@@ -45,8 +45,8 @@ Imagina un servicio de inventario que consume ajustes de inventario de un canal 
 
 Una mañana, un almacén recién incorporado empieza a enviar las cantidades como cadenas con decimales (`"3.0"`), y un bug en el sistema de devoluciones envía mensajes sin ningún SKU. ¿Qué debería hacer con ellos el servicio de inventario?
 
-- **Lanzar una excepción y dejar que el broker vuelva a entregar.** El mensaje devuelve, falla de nuevo y devuelve otra vez. Nunca tendrá éxito, porque nada en él va a cambiar. En una cola ordenada, bloquea cada ajuste válido que viene detrás.
-- **Registrar y confirmar.** La cola sigue avanzando, pero el mensaje desaparece. Una línea de log que dice «carga inválida» es un mal sustituto de la carga misma, y nadie lo notará hasta que un conteo de inventario esté mal.
+- **Lanzar una excepción y dejar que el broker vuelva a entregar.** El mensaje vuelve, falla de nuevo y vuelve otra vez. Nunca tendrá éxito, porque nada en él va a cambiar. En una cola ordenada, bloquea cada ajuste válido que viene detrás.
+- **Registrar y confirmar.** La cola sigue avanzando, pero el mensaje desaparece. Una línea de log que dice «carga inválida» es un mal sustituto de la carga misma, y nadie lo notará hasta que un recuento de inventario esté mal.
 - **Adivinar.** Convertir `"3.0"` en `3`, poner un valor por defecto al SKU faltante. Ahora los datos malos se esparcen en silencio en el sistema de registro.
 
 Nada de esto es aceptable. El receptor necesita una cuarta opción: «este mensaje está mal, y esta es la razón; ponlo en algún lugar donde yo y los responsables del emisor podamos verlo».
@@ -54,11 +54,11 @@ Nada de esto es aceptable. El receptor necesita una cuarta opción: «este mensa
 ## Contexto y fuerzas
 
 - **Los receptores no pueden confiar en los emisores.** Un canal con varios publicadores tarde o temprano llevará algo que no coincide con el contrato, por bugs, desviación de versiones o mala configuración.
-- **Reintentar no arregla el contenido malo.** La reentrega ayuda con las fallas transitorias, como un tiempo de espera agotado de la base de datos. Un mensaje que falla al analizarse fallará al analizarse para siempre.
+- **Reintentar no arregla el contenido malo.** La reentrega ayuda con los fallos transitorios, como un tiempo de espera agotado de la base de datos. Un mensaje que falla al analizarse fallará al analizarse para siempre.
 - **La evidencia importa.** Para arreglar al emisor necesitas los bytes exactos que envió, el canal del que vino y la razón por la que se rechazó.
 - **El flujo válido debe seguir fluyendo.** Un mensaje mal formado no debería detener miles de mensajes buenos.
 - **El rechazo es una decisión con consecuencias.** Descartar un mensaje que en realidad era válido (porque el receptor tenía un bug o un esquema desactualizado) pierde datos. Apartarlo conserva la opción de reproducirlo después.
-- **No toda falla significa que el mensaje es inválido.** Un receptor debe separar «no puedo entender esto» de «no puedo procesar esto en este momento».
+- **No todo fallo significa que el mensaje es inválido.** Un receptor debe separar «no puedo entender esto» de «no puedo procesar esto en este momento».
 
 ## Solución
 
@@ -67,11 +67,11 @@ Define un canal dedicado para los mensajes inválidos y haz que cada receptor qu
 Los participantes son:
 
 - **Canal de origen**: el canal normal que consume el receptor, como `inventory.adjustments`.
-- **Receptor**: el consumidor que analiza y valida cada mensaje antes de manejarlo.
+- **Receptor**: el consumidor que analiza y valida cada mensaje antes de procesarlo.
 - **Validador**: el código que decide si un mensaje es válido. Debería devolver una razón, no solo un booleano.
 - **Canal de mensajes inválidos**: un canal como `inventory.adjustments.invalid` que guarda los mensajes rechazados. Puede haber uno por canal de origen o uno compartido en todo un sistema.
 - **Metadatos de diagnóstico**: el canal original, el motivo del rechazo, los errores de validación, el nombre y la versión del receptor, la marca de tiempo, y el identificador y el cuerpo originales del mensaje, conservados byte por byte.
-- **Inspector**: lo que sea que lea el canal de inválidos: una alerta, un tablero, una herramienta de soporte o un trabajo de reproducción después de una corrección.
+- **Inspector**: lo que sea que lea el canal de inválidos: una alerta, un panel, una herramienta de soporte o un trabajo de reproducción después de una corrección.
 
 Hohpe y Woolf trazan con claridad la línea clave. El [Canal de mensajes muertos](../canal-de-mensajes-muertos/) es para los mensajes que el *sistema de mensajería* no pudo entregar: sin ruta, expirados, demasiados intentos de entrega. El canal de mensajes inválidos es para los mensajes que se entregaron bien, pero que la *aplicación receptora* juzgó como un sinsentido. El primero es una preocupación de infraestructura; el segundo es una preocupación de contrato.
 
@@ -93,7 +93,7 @@ Varios publicadores escriben en el canal de origen. El receptor valida cada mens
 
 ## Ejemplo
 
-El receptor de abajo consume ajustes de inventario. Usa un validador pequeño que devuelve una lista de problemas, separa el contenido inválido de las fallas transitorias y reenvía los rechazos con suficiente contexto para depurarlos.
+El receptor de abajo consume ajustes de inventario. Usa un validador pequeño que devuelve una lista de problemas, separa el contenido inválido de los fallos transitorios y reenvía los rechazos con suficiente contexto para depurarlos.
 
 ```typescript
 interface IncomingMessage {
@@ -178,7 +178,7 @@ export async function handleAdjustmentMessage(
 }
 ```
 
-Y así es como un ciclo de consumo lo integra. La confirmación ocurre solo después de que el manejador de negocio tiene éxito o de que el rechazo se publicó de forma segura, así que una caída entre ambos pasos lleva a una reentrega, nunca a un mensaje perdido.
+Y así es como un bucle de consumo lo integra. La confirmación ocurre solo después de que el manejador de negocio tiene éxito o de que el rechazo se publicó de forma segura, así que una caída entre ambos pasos lleva a una reentrega, nunca a un mensaje perdido.
 
 ```typescript
 interface Consumer {
@@ -218,11 +218,11 @@ Observa que el receptor nunca convierte `"3.0"` en `3`. Un receptor que repara l
 - Los mensajes llegan de fuera de tu organización (socios, dispositivos, webhooks puenteados a una cola), donde la entrada mal formada es rutina.
 - Necesitas un rastro de auditoría de los datos rechazados, por ejemplo, en finanzas, salud o inventario, donde un mensaje descartado se vuelve un problema de conciliación.
 - Validas contra un esquema o un [Indicador de formato](../indicador-de-formato/) y quieres que las discrepancias de versión sean visibles en lugar de fatales.
-- El consumo ordenado o particionado implica que un mensaje atorado bloquearía todo lo que viene detrás.
+- El consumo ordenado o particionado implica que un mensaje atascado bloquearía todo lo que viene detrás.
 
 ## Cuándo no usarlo
 
-- Para las fallas transitorias, como una caída de la base de datos o una API posterior con límite de tasa. Reintenta esas; moverlas a un canal de inválidos convierte un tropiezo temporal en trabajo manual.
+- Para los fallos transitorios, como una caída de la base de datos o una API posterior con límite de tasa. Reintenta esas; moverlas a un canal de inválidos convierte un tropiezo temporal en trabajo manual.
 - Para los mensajes que son válidos pero simplemente no le interesan a este receptor. Eso es un [Filtro de mensajes](../filtro-de-mensajes/) o un [Consumidor selectivo](../consumidor-selectivo/), y descartarlos es lo correcto.
 - Cuando el emisor y el receptor son el mismo equipo pequeño que despliega junto con un esquema tipado compartido, y una violación de contrato debería hacer fallar la compilación, no caer en una cola en tiempo de ejecución.
 - Cuando nadie va a mirar nunca el canal. Una cola de inválidos sin vigilancia es una forma más lenta de descartar datos; arregla primero quién es responsable.
@@ -232,7 +232,7 @@ Observa que el receptor nunca convierte `"3.0"` en `3`. Un receptor que repara l
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los mensajes malos se conservan con contexto en lugar de perderse | Alguien tiene que ser responsable del canal, monitorearlo y vaciarlo |
+| Los mensajes malos se conservan con contexto en lugar de perderse | Alguien tiene que ser responsable del canal, supervisarlo y vaciarlo |
 | El tráfico válido sigue fluyendo más allá de los mensajes malos | Los mensajes que se sacan del flujo rompen las garantías de orden para esa clave |
 | Separa los errores de contrato de los errores de infraestructura | Un bug en el validador puede rechazar mensajes buenos en masa |
 | Les da a los equipos emisores evidencia concreta y reproducible | Los canales de inválidos pueden guardar datos sensibles que necesitan la misma protección que el origen |
@@ -243,12 +243,12 @@ La tensión central está entre la rigurosidad y la continuidad. Un receptor est
 ## Notas de implementación
 
 - **Clasifica los errores con precisión.** Solo los errores de contenido van al canal de inválidos. Envuelve los errores de infraestructura en un tipo distinto (como `TransientError` arriba) para que una refactorización no pueda enviar por accidente un tiempo de espera agotado de la base de datos a la cola de inválidos.
-- **Conserva los bytes originales.** Reenvía el cuerpo crudo, no un objeto vuelto a serializar. Volver a serializar puede ocultar justo el defecto que intentas diagnosticar, como una codificación equivocada.
+- **Conserva los bytes originales.** Reenvía el cuerpo en bruto, no un objeto vuelto a serializar. Volver a serializar puede ocultar justo el defecto que intentas diagnosticar, como una codificación equivocada.
 - **Nombra los canales de forma consistente.** Una convención de sufijo (`<channel>.invalid`) permite que las herramientas encuentren cada canal de inválidos y lo relacionen con su origen.
-- **Publica antes de confirmar.** Si publicar en el canal de inválidos falla, no confirmes el original. Trata el rechazo como una falla transitoria.
+- **Publica antes de confirmar.** Si publicar en el canal de inválidos falla, no confirmes el original. Trata el rechazo como un fallo transitorio.
 - **Alerta sobre la tasa, no sobre la existencia.** Un goteo de rechazos de un socio externo puede ser normal. Un pico repentino después de un despliegue es un incidente.
 - **Versiona el validador.** Incluye la versión del receptor en los metadatos para que, cuando se encuentre un bug en el validador, puedas identificar y reproducir cada mensaje que rechazó por error.
-- **Planea la reproducción.** Después de que el emisor corrija su bug, puede que quieras volver a publicar los mensajes del canal de inválidos. Haz que el receptor sea un [Receptor idempotente](../receptor-idempotente/) para que las reproducciones sean seguras, y considera un [Almacén de mensajes](../almacén-de-mensajes/) si necesitas una retención larga.
+- **Planifica la reproducción.** Después de que el emisor corrija su bug, puede que quieras volver a publicar los mensajes del canal de inválidos. Haz que el receptor sea un [Receptor idempotente](../receptor-idempotente/) para que las reproducciones sean seguras, y considera un [Almacén de mensajes](../almacén-de-mensajes/) si necesitas una retención larga.
 - **Protege los datos.** Los canales de inválidos a menudo contienen las cargas más inusuales y sensibles. Aplica los mismos controles de acceso, cifrado y reglas de retención que al canal de origen.
 - **Prueba el camino de rechazo.** Prueba unitariamente el validador con entradas malas representativas, y ejecuta una prueba de integración que confirme que un mensaje malo termina en el canal de inválidos con sus encabezados intactos.
 
@@ -256,8 +256,8 @@ La tensión central está entre la rigurosidad y la continuidad. Un receptor est
 
 - Azure Service Bus permite que un receptor mande explícitamente un mensaje a mensajes muertos con un motivo y una descripción personalizados, que es como las aplicaciones implementan un canal de mensajes inválidos en esa plataforma.
 - Spring for Apache Kafka combina un `ErrorHandlingDeserializer` con un `DeadLetterPublishingRecoverer` para que los registros que no pueden deserializarse se publiquen en un tópico separado con encabezados de excepción en lugar de bloquear la partición.
-- Kafka Connect puede enrutar los registros que fallan la conversión o la transformación a un tópico de errores configurado (`errors.deadletterqueue.topic.name`), con encabezados que describen la falla.
-- El manejador de errores de canal de mensajes muertos de Apache Camel comúnmente se configura como un canal de mensajes inválidos para las fallas de validación que surgen dentro de las rutas.
+- Kafka Connect puede enrutar los registros que fallan la conversión o la transformación a un tópico de errores configurado (`errors.deadletterqueue.topic.name`), con encabezados que describen el fallo.
+- El manejador de errores de canal de mensajes muertos de Apache Camel comúnmente se configura como un canal de mensajes inválidos para los fallos de validación que surgen dentro de las rutas.
 
 ## Patrones relacionados
 

@@ -46,7 +46,7 @@ Una empresa de logística adquiere a un competidor más pequeño. Los servicios 
 
 El negocio quiere que los centros de distribución reciban las órdenes de despacho del servicio de rutas de la matriz, y que el servicio de rastreo de la matriz reciba los eventos de escaneo de paquetes de los centros. Cada lado es un sistema que funciona, con su propio despliegue, su propio equipo de operaciones y sin presupuesto para una reescritura.
 
-El atajo tentador es hacer que el servicio de rutas llame a un extremo HTTP del sistema de los centros. Eso implica cambiar ambos sistemas, alojar y asegurar extremos nuevos y escribir lógica de reintentos para un enlace entre sitios poco confiable, todo para reemplazar algo que la mensajería ya hace bien. El otro atajo, mover de golpe cada aplicación de los centros al broker de la matriz, es una migración de golpe con un riesgo de golpe.
+El atajo tentador es hacer que el servicio de rutas llame a un extremo HTTP del sistema de los centros. Eso implica cambiar ambos sistemas, alojar y asegurar extremos nuevos y escribir lógica de reintentos para un enlace entre sitios poco fiable, todo para reemplazar algo que la mensajería ya hace bien. El otro atajo, mover de golpe cada aplicación de los centros al broker de la matriz, es una migración de golpe con un riesgo de golpe.
 
 En lo que ambos lados ya coinciden es en la mensajería. Solo que tienen dos sistemas de mensajería separados, y un mensaje en uno es invisible para el otro.
 
@@ -56,7 +56,7 @@ En lo que ambos lados ya coinciden es en la mensajería. Solo que tienen dos sis
 - **Las aplicaciones no deberían cambiar.** Cada lado está probado y desplegado contra su propio broker.
 - **La confiabilidad debe sobrevivir al cruce.** Ambos lados pueden ofrecer entrega al menos una vez; el puente no debe convertirse en el eslabón débil que pierde mensajes en medio.
 - **Las funciones difieren.** El tamaño máximo de mensaje, los tipos de encabezado, las sesiones, el orden, la entrega programada y las transacciones varían entre productos.
-- **Los enlaces entre sitios no son confiables.** El puente debe seguir funcionando durante las particiones de red y ponerse al día después.
+- **Los enlaces entre sitios no son fiables.** El puente debe seguir funcionando durante las particiones de red y ponerse al día después.
 - **La migración ocurre por etapas.** Quieres mover a los consumidores uno a la vez mientras los mensajes siguen fluyendo entre lo viejo y lo nuevo.
 
 ## Solución
@@ -214,7 +214,7 @@ Como el puente confirma el origen solo después de que el destino confirma, una 
 - Dos organizaciones, o dos partes de una, ejecutan productos de mensajería distintos y necesitan intercambiar mensajes sin que ninguna reescriba.
 - Estás migrando de un broker a otro y quieres mover a los productores y consumidores uno a la vez mientras el tráfico sigue fluyendo.
 - Extiendes un sistema local con componentes alojados en la nube, y cada lado debería conservar su broker local por latencia y resiliencia.
-- Los sitios están conectados por un enlace poco confiable, y quieres que cada sitio siga funcionando de forma local y se ponga al día cuando el enlace devuelva.
+- Los sitios están conectados por un enlace poco fiable, y quieres que cada sitio siga funcionando de forma local y se ponga al día cuando el enlace devuelva.
 - Una aplicación heredada solo puede hablar con un broker viejo, y los servicios nuevos no deberían tener que hacerlo.
 
 ## Cuándo no usarlo
@@ -222,7 +222,7 @@ Como el puente confirma el origen solo después de que el destino confirma, una 
 - Cuando del otro lado hay una aplicación, no un sistema de mensajería. Usa un [Adaptador de canal](../adaptador-de-canal/).
 - Cuando los dos lados necesitan una solicitud síncrona y una respuesta inmediata. Un puente agrega saltos asíncronos y latencia.
 - Cuando una aplicación depende de una función del broker que el otro lado no puede reproducir, como las transacciones distribuidas, las sesiones estrictas o los mensajes muy grandes. El puente no puede inventar la semántica que falta.
-- Cuando controlas ambos lados y puedes consolidar en un solo sistema de mensajería en un tiempo razonable. Un puente permanente es un costo operativo permanente.
+- Cuando controlas ambos lados y puedes consolidar en un solo sistema de mensajería en un tiempo razonable. Un puente permanente es un coste operativo permanente.
 - Cuando el volumen de mensajes es tan alto que duplicar el trabajo de broker de cada mensaje es inasequible.
 
 ## Ventajas y desventajas
@@ -251,7 +251,7 @@ La tensión central está entre la comodidad y la permanencia. Un puente es la f
 ## Usos conocidos
 
 - RabbitMQ Shovel mueve mensajes de una cola en un broker a un exchange o una cola en otro, incluso entre AMQP 0-9-1 y AMQP 1.0.
-- RabbitMQ Federation une exchanges y colas entre brokers y sitios a través de redes poco confiables.
+- RabbitMQ Federation une exchanges y colas entre brokers y sitios a través de redes poco fiables.
 - MirrorMaker 2 de Apache Kafka replica tópicos entre clústeres de Kafka para la georreplicación y la migración.
 - El NServiceBus Messaging Bridge conecta extremos que usan transportes distintos, y el Azure Architecture Center de Microsoft lo describe como una implementación del patrón.
 - Apache Camel y Spring Integration ofrecen componentes de puente para conectar canales y extremos.

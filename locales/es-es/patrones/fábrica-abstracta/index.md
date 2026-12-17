@@ -40,7 +40,7 @@ Proporcionar una interfaz para crear familias de objetos relacionados o dependie
 
 Supón que administras el servicio de pagos de un marketplace. Empezaste con un proveedor de pagos. Ahora finanzas quiere un segundo proveedor para clientes europeos, y la suite de pruebas necesita un proveedor falso que nunca toque la red. Cada proveedor aporta tres cosas que tu código usa: un cliente que captura cobros, un cliente que emite reembolsos y un verificador que revisa la firma de los webhooks entrantes.
 
-Esos tres objetos no son independientes. Comparten credenciales, una versión de API y una URL base. Un reembolso emitido a través del proveedor B para un cobro capturado por el proveedor A falla en el mejor de los casos y te gana un ticket de soporte en el peor. Un webhook del proveedor A verificado con el esquema de firma del proveedor B se rechaza, así que los pedidos se quedan sin pagar.
+Esos tres objetos no son independientes. Comparten credenciales, una versión de API y una URL base. Un reembolso emitido a través del proveedor B para un cobro capturado por el proveedor A falla en el mejor de los casos y te cuesta un ticket de soporte en el peor. Un webhook del proveedor A verificado con el esquema de firma del proveedor B se rechaza, así que los pedidos se quedan sin pagar.
 
 La primera versión del código elige cada pieza por separado:
 
@@ -121,7 +121,7 @@ classDiagram
 
 ## Ejemplo
 
-Las interfaces de producto describen lo que el servicio necesita, no cómo se ve la API de algún proveedor.
+Las interfaces de producto describen lo que el servicio necesita, no qué aspecto tiene la API de algún proveedor.
 
 ```typescript
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -276,7 +276,7 @@ Observa lo que falta en `PaymentService`: ningún nombre de proveedor, ninguna U
 - En realidad los productos no dependen entre sí. Si cualquier cliente de cobros funciona con cualquier cliente de reembolsos, inyéctalos por separado y omite la fábrica coordinadora.
 - El conjunto de tipos de producto cambia a menudo. Cada tipo nuevo implica un método nuevo en la interfaz y una implementación en cada fábrica concreta.
 - La familia queda fija en tiempo de compilación y una importación de módulo o un alias del empaquetador ya elige la implementación correcta.
-- Necesitas armar un objeto complejo paso a paso. Eso es [Constructor](../constructor/).
+- Necesitas construir un objeto complejo paso a paso. Eso es [Constructor](../constructor/).
 
 ## Ventajas y desventajas
 
@@ -310,7 +310,7 @@ La tensión central está entre agregar familias y agregar tipos de producto. La
 ## Patrones relacionados
 
 - [Método de fábrica](../método-de-fábrica/): crea un producto mediante subclases; una fábrica abstracta suele ser un conjunto de métodos de fábrica.
-- [Constructor](../constructor/): arma un objeto complejo paso a paso; la Fábrica abstracta devuelve de inmediato productos terminados de una familia.
+- [Constructor](../constructor/): construye un objeto complejo paso a paso; la Fábrica abstracta devuelve de inmediato productos terminados de una familia.
 - [Prototipo](../prototipo/): otra forma de implementar una fábrica, clonando instancias configuradas en lugar de usar subclases.
 - [Singleton](../singleton/): las fábricas concretas a menudo se necesitan una sola vez, pero pasar una instancia es mejor que una global.
 - [Puente](../puente/): una fábrica abstracta puede crear y configurar el lado de la implementación de un puente.

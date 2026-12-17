@@ -3,7 +3,7 @@ title: Control de acceso basado en roles
 slug: control-de-acceso-basado-en-roles
 category: security
 kind: pattern
-summary: Concede permisos a roles con nombre que reflejan funciones de trabajo, y luego asigna roles a las personas usuarias, para que el acceso siga lo que las personas hacen y no quiénes son.
+summary: Concede permisos a roles con nombre que reflejan funciones de trabajo, y después asigna roles a las personas usuarias, para que el acceso siga lo que las personas hacen y no quiénes son.
 aliases:
   - RBAC
   - Seguridad basada en roles
@@ -35,13 +35,13 @@ RBAC, seguridad basada en roles (role-based security). David Ferraiolo y Richard
 
 ## Intención
 
-Hacer manejables las decisiones de acceso a escala organizacional expresándolas como funciones de trabajo estables, para que las contrataciones, los cambios de puesto y las salidas modifiquen un puñado de asignaciones de roles en lugar de cientos de permisos individuales.
+Hacer gestionables las decisiones de acceso a escala organizacional expresándolas como funciones de trabajo estables, para que las contrataciones, los cambios de puesto y las salidas modifiquen un puñado de asignaciones de roles en lugar de cientos de permisos individuales.
 
 ## Problema
 
-El sistema de gestión de pedidos de un distribuidor mayorista empezó con permisos por persona usuaria. Cada persona empleada tenía una fila de casillas: `orders.view`, `orders.refund`, `inventory.adjust`, `pricing.edit` y cuarenta más. Cuando María entró al equipo de devoluciones, un administrador copió las casillas de una colega. Cuando se cambió a compras un año después, alguien agregó los permisos de compras y nadie quitó los de devoluciones.
+El sistema de gestión de pedidos de un distribuidor mayorista empezó con permisos por persona usuaria. Cada persona empleada tenía una fila de casillas: `orders.view`, `orders.refund`, `inventory.adjust`, `pricing.edit` y cuarenta más. Cuando María entró al equipo de devoluciones, un administrador copió las casillas de una colega. Cuando se cambió a compras un año después, alguien añadió los permisos de compras y nadie quitó los de devoluciones.
 
-A los tres años, los auditores hacen dos preguntas. «¿Quién puede emitir reembolsos de más de $10,000?» requiere revisar las casillas de cada persona. «¿Por qué este empleado de compras puede aprobar reembolsos?» no tiene una respuesta que alguien recuerde. La proliferación de permisos (a veces llamada acumulación de privilegios) dejó a docenas de personas con derechos que ya no necesitan, y la próxima contratación va a recibir lo que haya acumulado el colega que se use de plantilla. El modelo de casillas escala con personas usuarias por permisos, y nadie puede razonar sobre una matriz de ese tamaño.
+A los tres años, los auditores hacen dos preguntas. «¿Quién puede emitir reembolsos de más de 10 000 $?» requiere revisar las casillas de cada persona. «¿Por qué este empleado de compras puede aprobar reembolsos?» no tiene una respuesta que alguien recuerde. La proliferación de permisos (a veces llamada acumulación de privilegios) dejó a docenas de personas con derechos que ya no necesitan, y la próxima contratación va a recibir lo que haya acumulado el colega que se use de plantilla. El modelo de casillas escala con personas usuarias por permisos, y nadie puede razonar sobre una matriz de ese tamaño.
 
 ## Contexto y fuerzas
 
@@ -55,7 +55,7 @@ A los tres años, los auditores hacen dos preguntas. «¿Quién puede emitir ree
 
 ## Solución
 
-Introduce los **roles** como la unidad de asignación. Los permisos se conceden solo a roles; las personas usuarias adquieren permisos solo a través de roles. La pregunta de autorización se vuelve: ¿algún rol asignado a esta persona lleva este permiso?
+Introduce los **roles** como la unidad de asignación. Los permisos se conceden solo a roles; las personas usuarias adquieren permisos solo a través de roles. La pregunta de autorización pasa a ser: ¿algún rol asignado a esta persona lleva este permiso?
 
 El modelo del NIST define cuatro niveles, y la mayoría de los sistemas usan los dos o tres primeros:
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Asignaciones**: las dos relaciones de muchos a muchos, de persona a rol y de rol a permiso.
 - **Verificación de autorización**: una función, normalmente llamada en un [Punto de aplicación de políticas](../punto-de-aplicación-de-políticas/), que responde «¿puede esta persona hacer esto?».
 
-RBAC responde preguntas sobre operaciones en tipos de recursos. Por sí solo, no dice qué pedidos individuales puede tocar una persona. El alcance por inquilino, región o propiedad normalmente se agrega con asignaciones de roles acotadas a un recurso (como «gerente de la región EU») o combinando RBAC con atributos o relaciones.
+RBAC responde preguntas sobre operaciones en tipos de recursos. Por sí solo, no dice qué pedidos individuales puede tocar una persona. El alcance por inquilino, región o propiedad normalmente se añade con asignaciones de roles acotadas a un recurso (como «gerente de la región EU») o combinando RBAC con atributos o relaciones.
 
 ## Estructura
 
@@ -102,7 +102,7 @@ Una persona usuaria tiene asignaciones de roles, opcionalmente limitadas a un al
 
 ## Ejemplo
 
-Este modelo en TypeScript soporta jerarquía de roles, asignaciones acotadas por inquilino, separación estática de funciones y explicaciones para auditorías. Los permisos son literales de cadena tipados, así que un error de dedo falla en tiempo de compilación.
+Este modelo en TypeScript admite jerarquía de roles, asignaciones acotadas por inquilino, separación estática de funciones y explicaciones para auditorías. Los permisos son literales de cadena tipados, así que un error tipográfico falla en tiempo de compilación.
 
 ```typescript
 type Permission =
@@ -256,7 +256,7 @@ try {
 }
 ```
 
-Fíjate en que `approveRefund` pide `refund:approve`, no `returns-lead`. Verificar nombres de roles en el código (`if (user.role === "admin")`) suelda el organigrama al código fuente, y cada reorganización se vuelve un despliegue.
+Fíjate en que `approveRefund` pide `refund:approve`, no `returns-lead`. Verificar nombres de roles en el código (`if (user.role === "admin")`) suelda el organigrama al código fuente, y cada reorganización se convierte en un despliegue.
 
 ## Cuándo usarlo
 
@@ -268,7 +268,7 @@ Fíjate en que `approveRefund` pide `refund:approve`, no `returns-lead`. Verific
 
 ## Cuándo no usarlo
 
-- Las decisiones dependen de propiedades del recurso específico o de la solicitud: la clasificación del registro, el monto, la hora del día, la ubicación de la persona. Usa el [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/), quizá junto con los roles.
+- Las decisiones dependen de propiedades del recurso específico o de la solicitud: la clasificación del registro, el importe, la hora del día, la ubicación de la persona. Usa el [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/), quizá junto con los roles.
 - El acceso sigue la propiedad y lo que se comparte entre personas usuarias, como documentos compartidos con un colega o carpetas cuyo contenido hereda permisos. Usa el [Control de acceso basado en relaciones](../control-de-acceso-basado-en-relaciones/).
 - Te descubres creando roles como `refund-approver-eu-under-5000`. Eso es una explosión de roles, y significa que los atributos deben entrar en la decisión.
 - Una aplicación de terceros necesita un subconjunto de los derechos de una persona. Eso es [Autorización delegada](../autorización-delegada/), que estrecha el modelo que uses debajo.
@@ -282,7 +282,7 @@ Fíjate en que `approveRefund` pide `refund:approve`, no `returns-lead`. Verific
 | Verificaciones baratas, locales y rápidas | Explosión de roles cuando se usan para codificar atributos |
 | Auditoría fácil: los permisos se revisan por rol, no por persona | Los roles se alejan de la realidad si no se revisan de forma periódica |
 | Las altas, los cambios y las bajas modifican pocas asignaciones | Grueso: «editor» suele conceder más de lo que necesita cualquier tarea |
-| Soporta restricciones de separación de funciones | Los nombres de roles filtrados al código convierten las reorganizaciones en despliegues |
+| Admite restricciones de separación de funciones | Los nombres de roles filtrados al código convierten las reorganizaciones en despliegues |
 | Ampliamente entendido por administradores y auditores | El alcance (por inquilino, por proyecto) debe diseñarse desde el inicio |
 
 La tensión central está entre la simplicidad y la precisión. Un puñado de roles amplios es fácil de administrar y auditar, pero concede más de lo que necesita cada persona. Hacer los roles lo bastante precisos para el mínimo privilegio los multiplica hasta que nadie puede distinguir `orders-editor-limited` de `orders-editor-restricted`, y desaparece el beneficio para la auditoría. Mantén los roles alineados con funciones de trabajo reales, acota las asignaciones por inquilino o proyecto, y lleva las condiciones realmente contextuales a atributos en lugar de a más roles.
@@ -290,7 +290,7 @@ La tensión central está entre la simplicidad y la precisión. Un puñado de ro
 ## Notas de implementación
 
 - **Verifica permisos, no roles,** en el código de la aplicación. Los roles son datos; los permisos son el contrato entre el código y la política.
-- **Acota las asignaciones** a un inquilino, proyecto o unidad organizacional desde el primer día. Agregar alcance después a una tabla global de roles es doloroso (ver [Multitenencia](../multitenencia/)).
+- **Acota las asignaciones** a un inquilino, proyecto o unidad organizacional desde el primer día. Añadir alcance después a una tabla global de roles es doloroso (ver [Multitenencia](../multitenencia/)).
 - **Revisa de forma periódica.** La recertificación de accesos (que las gerencias confirmen cada trimestre los roles de cada persona a su cargo) es la defensa estándar contra la acumulación de privilegios.
 - **Registra el camino de cada decisión** (persona, rol, permiso) en una [Pista de auditoría](../pista-de-auditoría/) para que «¿por qué se permitió esto?» tenga respuesta.
 - **Falla cerrado.** Los roles desconocidos, las asignaciones faltantes y los errores al cargar el catálogo deben negar (ver [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/)).

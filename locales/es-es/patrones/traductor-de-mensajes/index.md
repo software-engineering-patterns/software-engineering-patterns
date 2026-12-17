@@ -41,7 +41,7 @@ Permitir que sistemas que usan formatos de datos distintos se comuniquen mediant
 
 ## Problema
 
-Tu empresa opera un sistema de gestión de pedidos que publica un evento `OrderPlaced` por cada pedido nuevo: JSON, nombres de campo en camelCase, montos como centavos enteros, marcas de tiempo en ISO 8601 con zona horaria y códigos de país en ISO 3166 alfa-2. Acabas de firmar con un proveedor logístico externo cuyo sistema de almacén acepta solicitudes de envío por una cola de mensajes. Su documentación pide campos en snake_case, montos decimales como cadenas con dos dígitos, fechas como `YYYYMMDD`, un código de país de tres letras y una lista plana de partidas con sus propios números de SKU.
+Tu empresa opera un sistema de gestión de pedidos que publica un evento `OrderPlaced` por cada pedido nuevo: JSON, nombres de campo en camelCase, importes como céntimos enteros, marcas de tiempo en ISO 8601 con zona horaria y códigos de país en ISO 3166 alfa-2. Acabas de firmar con un proveedor logístico externo cuyo sistema de almacén acepta solicitudes de envío por una cola de mensajes. Su documentación pide campos en snake_case, importes decimales como cadenas con dos dígitos, fechas como `YYYYMMDD`, un código de país de tres letras y una lista plana de partidas con sus propios números de SKU.
 
 Los dos atajos tentadores duelen. Podrías cambiar el sistema de pedidos para que publique el formato del proveedor logístico, pero entonces el esquema de eventos del sistema de pedidos lo dicta un solo proveedor, y el siguiente proveedor querrá otra cosa. O podrías pedirle al proveedor que consuma tu formato, lo cual rechazará amablemente. Una tercera opción, hacer la conversión dentro del código de publicación del sistema de pedidos, acopla tu servicio central a un formato externo y significa que un cambio de proveedor obliga a liberar una nueva versión de tu sistema más crítico.
 
@@ -51,7 +51,7 @@ Necesitas que la conversión viva en algún lugar que ninguno de los dos lados t
 
 - **Cada aplicación tiene su propio modelo, por buenas razones.** Los formatos reflejan la historia, los proveedores y el lenguaje del dominio. Obligarlos a coincidir suele ser imposible y a menudo indeseable.
 - **La integración no debería filtrarse al código del dominio.** Los nombres de campo y los formatos de fecha del proveedor no pertenecen a tu agregado de pedido.
-- **Los formatos difieren en varios niveles a la vez.** Hohpe y Woolf describen capas de transformación: el protocolo de transporte, la representación de los datos (JSON contra XML contra texto de ancho fijo, codificaciones de caracteres, compresión), los tipos de datos (centavos contra decimales, formatos de fecha, listas de códigos) y las estructuras de datos (un pedido anidado contra líneas planas, relaciones de uno a muchos).
+- **Los formatos difieren en varios niveles a la vez.** Hohpe y Woolf describen capas de transformación: el protocolo de transporte, la representación de los datos (JSON contra XML contra texto de ancho fijo, codificaciones de caracteres, compresión), los tipos de datos (céntimos contra decimales, formatos de fecha, listas de códigos) y las estructuras de datos (un pedido anidado contra líneas planas, relaciones de uno a muchos).
 - **Los mapeos cambian.** Los proveedores publican versiones nuevas, se agregan códigos, y un traductor que era correcto el mes pasado puede estar mal hoy.
 - **La traducción puede fallar.** Los campos faltantes, los códigos desconocidos y los valores fuera de rango deben hacerse visibles, no adivinarse.
 - **La integración de muchos a muchos explota.** Con n sistemas que traducen directamente entre sí, necesitas hasta n×(n−1) traductores.
@@ -113,7 +113,7 @@ interface ShipmentRequest {
 }
 ```
 
-El traductor es una función pura más los datos de referencia que necesita. Devuelve un resultado en lugar de lanzar una excepción, para que quien lo llama pueda enviar las fallas al canal de errores con un motivo preciso.
+El traductor es una función pura más los datos de referencia que necesita. Devuelve un resultado en lugar de lanzar una excepción, para que quien lo llama pueda enviar los fallos al canal de errores con un motivo preciso.
 
 ```typescript
 type TranslationResult<T> =
@@ -216,7 +216,7 @@ Las pruebas son donde esta estructura rinde frutos. `translateOrder` es una func
 
 ## Cuándo no usarlo
 
-- Ambos lados ya comparten un formato, o uno de ellos puede adoptar el del otro de forma barata. Un traductor que copia campos uno a uno es puro costo adicional.
+- Ambos lados ya comparten un formato, o uno de ellos puede adoptar el del otro de forma barata. Un traductor que copia campos uno a uno es puro coste adicional.
 - El receptor puede leer directamente el formato del emisor con un [Lector tolerante](../lector-tolerante/) que ignora lo que no necesita.
 - La conversión necesita decisiones de negocio, estado de flujo de trabajo o llamadas a muchos servicios. Eso pertenece a un servicio o a un [Gestor de procesos](../gestor-de-procesos/), no a un traductor.
 - El problema real es que los dos modelos significan cosas distintas, no que se escriban distinto. Proteger un dominio de los conceptos de un modelo ajeno es el trabajo de una [Capa anticorrupción](../capa-anticorrupción/), que puede contener traductores pero es una frontera de diseño, no un componente de tubería.
@@ -226,13 +226,13 @@ Las pruebas son donde esta estructura rinde frutos. `translateOrder` es una func
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El emisor y el receptor conservan sus propios formatos y evolucionan de forma independiente | Otro componente que desplegar, monitorear y versionar |
+| El emisor y el receptor conservan sus propios formatos y evolucionan de forma independiente | Otro componente que desplegar, supervisar y versionar |
 | Los formatos de proveedores y heredados quedan fuera del código del dominio | Los mapeos se desvían en silencio cuando cualquiera de los lados cambia su esquema |
 | Las funciones de traducción puras son fáciles de probar con fixtures | Las traducciones con pérdida pueden descartar datos que alguien necesite después |
 | Componibles: los traductores pequeños se encadenan en conversiones más grandes | Las cadenas largas agregan latencia y hacen más difícil la depuración |
 | Un punto natural para la minimización de datos y la validación de formato | Los datos de referencia (tablas de códigos) se vuelven una dependencia con sus propios problemas de actualidad |
 
-La tensión central está entre la independencia y la desviación. Un traductor permite que dos sistemas difieran en su formato para siempre, que es exactamente lo que quieres cuando no puedes o no deberías hacer que coincidan. El precio es que el traductor codifica el conocimiento de ambos esquemas, y cuando cualquiera de los dos cambia, el traductor también debe cambiar, a menudo sin que nadie te avise. Mantén los traductores pequeños y puros, versiona los esquemas de los que dependen, ejecuta pruebas de contrato (consulta [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/)) contra ambos lados y envía las fallas a algún lugar ruidoso.
+La tensión central está entre la independencia y la desviación. Un traductor permite que dos sistemas difieran en su formato para siempre, que es exactamente lo que quieres cuando no puedes o no deberías hacer que coincidan. El precio es que el traductor codifica el conocimiento de ambos esquemas, y cuando cualquiera de los dos cambia, el traductor también debe cambiar, a menudo sin que nadie te avise. Mantén los traductores pequeños y puros, versiona los esquemas de los que dependen, ejecuta pruebas de contrato (consulta [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/)) contra ambos lados y envía los fallos a algún lugar ruidoso.
 
 ## Notas de implementación
 
@@ -240,8 +240,8 @@ La tensión central está entre la independencia y la desviación. Un traductor 
 - **Valida la entrada de la que dependes.** En TypeScript, un cast después de `JSON.parse` es una promesa, no una verificación. Usa un validador de esquemas como JSON Schema o una biblioteca de tipos en tiempo de ejecución en la frontera.
 - **Falla de forma ruidosa y específica.** Enruta los mensajes intraducibles a un canal de errores con un encabezado de motivo. Nunca rellenes con valores por defecto los datos obligatorios faltantes.
 - **Conserva la identidad.** Lleva los identificadores de mensaje y de correlación a través de la traducción para que puedas rastrear la solicitud de envío de un proveedor hasta tu pedido (consulta [Identificador de correlación](../identificador-de-correlación/)).
-- **Versiona de forma explícita.** Incluye un tipo y una versión en el mensaje o un [Indicador de formato](../indicador-de-formato/) para que el traductor sepa qué mapeo aplica, y ejecuta los mapeos viejos y nuevos lado a lado durante las migraciones.
-- **Cuida los tipos numéricos.** El dinero en punto flotante y las conversiones de zona horaria son los bugs de traducción clásicos. Mantén el dinero en unidades menores enteras hasta el último paso, y decide de forma deliberada a qué fecha de calendario corresponde una marca de tiempo.
+- **Versiona de forma explícita.** Incluye un tipo y una versión en el mensaje o un [Indicador de formato](../indicador-de-formato/) para que el traductor sepa qué mapeo se aplica, y ejecuta los mapeos antiguos y nuevos en paralelo durante las migraciones.
+- **Cuida los tipos numéricos.** El dinero en coma flotante y las conversiones de zona horaria son los bugs de traducción clásicos. Mantén el dinero en unidades menores enteras hasta el último paso, y decide de forma deliberada a qué fecha de calendario corresponde una marca de tiempo.
 - **Prefiere los mapeos declarativos para los casos simples.** XSLT, JSONata o una tabla de mapeo pueden ser más fáciles de revisar para quienes no desarrollan. Recurre al código cuando el mapeo tenga lógica.
 
 ## Usos conocidos

@@ -30,20 +30,20 @@ La Arquitectura limpia es la síntesis que hace Robert C. Martin de la [Arquitec
 
 ## Intención
 
-Producir sistemas independientes de los frameworks, que se puedan probar sin elementos externos, independientes de la interfaz de usuario, independientes de la base de datos e independientes de cualquier agente externo, acomodando la política y el detalle de modo que el detalle siempre dependa de la política.
+Producir sistemas independientes de los frameworks, que se puedan probar sin elementos externos, independientes de la interfaz de usuario, independientes de la base de datos e independientes de cualquier agente externo, organizando la política y el detalle de modo que el detalle siempre dependa de la política.
 
 ## Problema
 
-Piensa en la funcionalidad de reservación de existencias de un sistema de almacén. Cuando un cliente paga, el sistema debe reservar la cantidad solicitada de cada artículo, negarse si faltan existencias y respetar una regla de que una fracción de las existencias se aparta como colchón de seguridad para los clientes de alta prioridad.
+Piensa en la funcionalidad de reserva de existencias de un sistema de almacén. Cuando un cliente paga, el sistema debe reservar la cantidad solicitada de cada artículo, negarse si faltan existencias y respetar una regla de que una fracción de las existencias se aparta como colchón de seguridad para los clientes de alta prioridad.
 
-En el código existente, la lógica de reservación vive en una acción de controlador de un framework web. Lee los objetos de solicitud del framework, llama al ORM para bloquear filas, aplica en línea la regla del colchón, da formato a una respuesta JSON con códigos de estado HTTP y escribe logs mediante el logger del framework. La misma regla la necesita un trabajo nocturno por lotes que vuelve a reservar existencias para los pedidos pendientes, así que el trabajo por lotes llama a la acción del controlador con un objeto de solicitud falso. Cambiar cómo se ve la respuesta arriesga cambiar la regla. Actualizar el framework significa tocar la lógica de negocio. Y una prueba de la regla del colchón levanta el framework completo.
+En el código existente, la lógica de reserva vive en una acción de controlador de un framework web. Lee los objetos de solicitud del framework, llama al ORM para bloquear filas, aplica en línea la regla del colchón, da formato a una respuesta JSON con códigos de estado HTTP y escribe logs mediante el logger del framework. La misma regla la necesita un trabajo nocturno por lotes que vuelve a reservar existencias para los pedidos pendientes, así que el trabajo por lotes llama a la acción del controlador con un objeto de solicitud falso. Cambiar el aspecto de la respuesta arriesga cambiar la regla. Actualizar el framework significa tocar la lógica de negocio. Y una prueba de la regla del colchón levanta el framework completo.
 
 La pregunta que responde toda arquitectura es qué partes dependen de cuáles. Aquí, el código más importante (la regla) depende de los detalles menos importantes (el framework, el ORM, la forma del JSON), así que cada cambio de detalle se propaga hasta la regla.
 
 ## Contexto y fuerzas
 
 - **La política es más valiosa y más estable que el detalle.** Las reglas de negocio cambian por razones de negocio; los frameworks y las bases de datos cambian por razones técnicas.
-- **Los casos de uso deberían ser visibles.** Quien lee la base de código debería ver «reservar existencias» y «liberar reservación», no «controladores» y «modelos».
+- **Los casos de uso deberían ser visibles.** Quien lee la base de código debería ver «reservar existencias» y «liberar reserva», no «controladores» y «modelos».
 - **Varios mecanismos de entrega comparten las mismas reglas.** La web, los trabajos por lotes, los consumidores de mensajes y las pruebas invocan los mismos casos de uso.
 - **La lógica de presentación es difícil de probar** cuando está enredada con el toolkit de la interfaz de usuario.
 - **Las fronteras cuestan.** Cada frontera agrega interfaces y estructuras de datos; un juego completo de fronteras para cada funcionalidad puede duplicar el código.
@@ -51,7 +51,7 @@ La pregunta que responde toda arquitectura es qué partes dependen de cuáles. A
 
 ## Solución
 
-Acomoda el sistema en cuatro círculos concéntricos (Martin insiste en que cuatro es lo típico, no lo obligatorio) y obedece la **Regla de dependencias**: nada en un círculo interior puede saber nada de algo en un círculo exterior, incluidos los nombres de funciones, clases y formatos de datos.
+Organiza el sistema en cuatro círculos concéntricos (Martin insiste en que cuatro es lo típico, no lo obligatorio) y obedece la **Regla de dependencias**: nada en un círculo interior puede saber nada de algo en un círculo exterior, incluidos los nombres de funciones, clases y formatos de datos.
 
 - **Entidades**: las reglas de negocio de toda la empresa. Objetos o funciones que existirían aunque no hubiera software para automatizarlos, como «un artículo en existencia no puede bajar de su colchón de seguridad para los clientes estándar».
 - **Casos de uso**: las reglas de negocio específicas de la aplicación. Cada caso de uso (un interactor) orquesta entidades para lograr una meta de la persona usuaria, y define las interfaces de frontera que necesita.
@@ -220,7 +220,7 @@ export class ReserveStockController {
 }
 ```
 
-En el círculo más exterior, un manejador de solicitudes arma un controlador y un presentador por solicitud y copia el modelo de vista a la respuesta HTTP. El gateway aquí está en memoria; una versión SQL bloquearía las filas con `SELECT ... FOR UPDATE` dentro de `withItems`.
+En el círculo más exterior, un manejador de solicitudes monta un controlador y un presentador por solicitud y copia el modelo de vista a la respuesta HTTP. El gateway aquí está en memoria; una versión SQL bloquearía las filas con `SELECT ... FOR UPDATE` dentro de `withItems`.
 
 ```typescript
 // main.ts
@@ -256,7 +256,7 @@ const res = await handleReserve(new Request("http://localhost/reservations", {
 console.log(res.status, await res.json()); // 409: the whole toaster stock is the safety buffer
 ```
 
-El trabajo nocturno de pedidos pendientes recibe su propio controlador y su propio presentador (quizá uno que escribe una línea de informe) alrededor del mismo interactor. La regla del colchón se prueba construyendo un `StockItem`, sin ningún framework de por medio. (Un gateway de producción debe revertir las reservaciones si `work` lanza un error a la mitad de un pedido de varias líneas; la versión en memoria lo omite por brevedad.)
+El trabajo nocturno de pedidos pendientes recibe su propio controlador y su propio presentador (quizá uno que escribe una línea de informe) alrededor del mismo interactor. La regla del colchón se prueba construyendo un `StockItem`, sin ningún framework de por medio. (Un gateway de producción debe revertir las reservas si `work` lanza un error a la mitad de un pedido de varias líneas; la versión en memoria lo omite por brevedad.)
 
 ## Cuándo usarlo
 
@@ -271,7 +271,7 @@ El trabajo nocturno de pedidos pendientes recibe su propio controlador y su prop
 - En servicios CRUD simples donde los casos de uso son «guarda esta fila» y «lee aquella fila». Cuatro círculos de mapeo para cada uno serían sobre todo código repetitivo.
 - En prototipos y herramientas de vida corta.
 - Cuando los juegos completos de modelo de solicitud, modelo de respuesta, presentador y modelo de vista para cada caso de uso abrumarían a un equipo pequeño. El mismo Martin trata las fronteras parciales como una opción más barata.
-- Cuando las convenciones de un framework te dan la mayor parte del valor y es poco probable que el equipo lo reemplace. Pelear contra el framework tiene su propio costo.
+- Cuando las convenciones de un framework te dan la mayor parte del valor y es poco probable que el equipo lo reemplace. Luchar contra el framework tiene su propio coste.
 - Cuando las funcionalidades cambian como rebanadas verticales completas y los anillos horizontales compartidos agregan fricción; considera la [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/).
 
 ## Ventajas y desventajas
@@ -280,11 +280,11 @@ El trabajo nocturno de pedidos pendientes recibe su propio controlador y su prop
 | --- | --- |
 | Reglas de negocio que se pueden probar sin frameworks, interfaz de usuario ni base de datos | Muchos tipos pequeños por caso de uso: solicitud, respuesta, fronteras, presentador, modelo de vista |
 | Los frameworks y las bases de datos se vuelven detalles reemplazables | El mapeo entre círculos es repetitivo y fácil de equivocar de forma sutil |
-| Los casos de uso son explícitos y fáciles de encontrar | Las fronteras de salida con presentadores se sienten poco naturales en el código de solicitud y respuesta |
+| Los casos de uso son explícitos y fáciles de encontrar | Las fronteras de salida con presentadores resultan poco naturales en el código de solicitud y respuesta |
 | Una sola regla simple y verificable sobre las dependencias | Los equipos la aplican en exceso a funcionalidades triviales |
 | Los presentadores hacen que la lógica de presentación se pueda probar | La indirección alarga los caminos de código que hay que seguir |
 
-La tensión central es la protección frente a la ceremonia. Cada frontera evita que un detalle se filtre hacia la política, y cada frontera necesita sus propias interfaces y estructuras de datos. El propio consejo de Martin es que quienes hacen arquitectura deberían juzgar dónde valen la pena las fronteras completas, y que el costo de una frontera debería sopesarse contra el costo de no tenerla. Traza fronteras completas alrededor de los detalles volátiles y caros (persistencia, entrega, servicios externos) y está dispuesto a colapsarlas para las funcionalidades pequeñas y estables.
+La tensión central es la protección frente a la ceremonia. Cada frontera evita que un detalle se filtre hacia la política, y cada frontera necesita sus propias interfaces y estructuras de datos. El propio consejo de Martin es que quienes hacen arquitectura deberían juzgar dónde valen la pena las fronteras completas, y que el coste de una frontera debería sopesarse contra el coste de no tenerla. Traza fronteras completas alrededor de los detalles volátiles y caros (persistencia, entrega, servicios externos) y no dudes en colapsarlas para las funcionalidades pequeñas y estables.
 
 ## Notas de implementación
 
@@ -292,7 +292,7 @@ La tensión central es la protección frente a la ceremonia. Cada frontera evita
 - **Mantén simples los modelos de solicitud y de respuesta.** No pases entidades ni filas del ORM a través de las fronteras; pasa estructuras de datos con la forma del caso de uso.
 - **Un valor de retorno puede reemplazar a la frontera de salida.** En los servicios de TypeScript, muchos equipos hacen que el interactor devuelva el modelo de respuesta y dejan que el controlador se lo entregue a un presentador. La Regla de dependencias se sigue cumpliendo; solo pierdes la posibilidad de que el caso de uso presente más de una vez.
 - **Imponla con herramientas.** Pon los círculos en paquetes separados o agrega reglas de lint de fronteras de importación, y considera el [Principio de dependencias estables](../principio-de-dependencias-estables/) al decidir a dónde va el código compartido.
-- **Organiza por caso de uso, no solo por círculo.** Dentro de cada círculo, agrupa los archivos por funcionalidad para que las carpetas de primer nivel digan «reservaciones» y «facturación», lo que Martin llama una arquitectura que grita.
+- **Organiza por caso de uso, no solo por círculo.** Dentro de cada círculo, agrupa los archivos por funcionalidad para que las carpetas de primer nivel digan «reservas» y «facturación», lo que Martin llama una arquitectura que grita.
 - **Conoce a la familia.** La [Arquitectura hexagonal](../arquitectura-hexagonal/) tiene un interior y un exterior con puertos. La [Arquitectura de cebolla](../arquitectura-de-cebolla/) nombra anillos alrededor de un modelo de dominio. La Arquitectura limpia nombra cuatro círculos y detalla cómo los cruzan los datos. La idea compartida es la regla de dependencias hacia dentro, así que el código que sigue una normalmente está cerca de las otras.
 
 ## Usos conocidos

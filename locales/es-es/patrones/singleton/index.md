@@ -53,9 +53,9 @@ La solución obvia es «debe haber exactamente un pool». La pregunta es cómo i
 ## Contexto y fuerzas
 
 - **Algunos recursos deben ser únicos por proceso.** Dos instancias desperdician capacidad, dividen el estado o corrompen recursos compartidos.
-- **Muchas partes del código necesitan el recurso.** Pasarlo por cada constructor se siente tedioso.
+- **Muchas partes del código necesitan el recurso.** Pasarlo por cada constructor resulta tedioso.
 - **La inicialización puede ser costosa o asíncrona.** Quieres que ocurra una vez, posiblemente de forma diferida, y nunca dos veces de manera concurrente.
-- **Las pruebas necesitan aislamiento.** Cada prueba quiere una instancia nueva o falsa, y el estado que se filtra entre pruebas provoca fallas intermitentes.
+- **Las pruebas necesitan aislamiento.** Cada prueba quiere una instancia nueva o falsa, y el estado que se filtra entre pruebas provoca fallos intermitentes.
 - **Las dependencias deben ser visibles.** Una clase que echa mano de una global oculta lo que necesita, y eso sorprende a lectores y pruebas.
 - **«Una vez por proceso» es más difuso de lo que parece.** Los hilos de trabajo, las instancias serverless, los bundles múltiples y los paquetes duplicados pueden tener cada uno su propia copia.
 
@@ -136,7 +136,7 @@ class OrderRepository {
 }
 ```
 
-Esto funciona y resuelve la avalancha de conexiones: todos los repositorios comparten un pool. Ahora míralo desde una prueba. `OrderRepository` tiene un constructor vacío, así que nada te dice que necesita una base de datos. Para probarlo con un falso debes meterte en un campo estático privado, o configurar `DATABASE_URL` y ejecutar un PostgreSQL real. Las pruebas que corren en paralelo en el mismo proceso comparten la misma instancia y pueden ver los datos unas de otras. Y `Database` no se puede cambiar por una réplica de lectura en un módulo sin afectar a todos.
+Esto funciona y resuelve la avalancha de conexiones: todos los repositorios comparten un pool. Ahora míralo desde una prueba. `OrderRepository` tiene un constructor vacío, así que nada te dice que necesita una base de datos. Para probarlo con un falso debes meterte en un campo estático privado, o configurar `DATABASE_URL` y ejecutar un PostgreSQL real. Las pruebas que se ejecutan en paralelo en el mismo proceso comparten la misma instancia y pueden ver los datos unas de otras. Y `Database` no se puede cambiar por una réplica de lectura en un módulo sin afectar a todos.
 
 La forma inyectada conserva la instancia única y traslada la decisión a un solo lugar:
 
@@ -178,7 +178,7 @@ const inventory = new InventoryRepo(db);
 process.once("SIGTERM", () => void pool.end());
 ```
 
-La prueba ahora es trivial, y dos pruebas pueden correr lado a lado con falsos distintos:
+La prueba ahora es trivial, y dos pruebas pueden ejecutarse en paralelo con falsos distintos:
 
 ```typescript
 const fakeDb: Db = {
@@ -192,7 +192,7 @@ En Node.js, un `export const db = new PgDb(pool)` a nivel de módulo también es
 
 ## Cuándo usarlo
 
-- Un recurso debe existir exactamente una vez por proceso por corrección o por capacidad: un pool de conexiones, una caché compartida en memoria, un registro de métricas, un manejador de dispositivo de hardware.
+- Un recurso debe existir exactamente una vez por proceso por corrección o por capacidad: un pool de conexiones, una caché compartida en memoria, un registro de métricas, un controlador de dispositivo de hardware.
 - La instancia es genuinamente sin estado o de solo lectura después del arranque (un logger configurado una vez, la configuración ya analizada) y pasarla por todas partes agregaría ruido sin aportar claridad.
 - Estás escribiendo la raíz de composición o el pegamento del framework, y una instancia a nivel de módulo es la forma más sencilla de crear el único objeto que luego vas a inyectar.
 - Una API de la plataforma exige una instancia por proceso y la estás envolviendo.
@@ -204,7 +204,7 @@ En Node.js, un `export const db = new PgDb(pool)` a nivel de módulo también es
 - El objeto guarda estado mutable, específico de la solicitud o del usuario. Un singleton lo filtrará entre solicitudes y usuarios.
 - Necesitas una instancia por clave (por inquilino, por región, por base de datos). Eso es un [Multiton](../multiton/) o simplemente un mapa que mantiene una fábrica.
 - Las pruebas necesitan sustituir o reiniciar el objeto. Un accesor estático les estorba a cada paso.
-- «Uno por proceso» no es en realidad uno: con hilos de trabajo, clústeres, funciones serverless o varias instancias de la aplicación, cada una tiene su propia copia, y cualquier garantía en la que te apoyabas (un solo contador, un solo candado) es falsa.
+- «Uno por proceso» no es en realidad uno: con hilos de trabajo, clústeres, funciones serverless o varias instancias de la aplicación, cada una tiene su propia copia, y cualquier garantía en la que te apoyabas (un solo contador, un solo cerrojo) es falsa.
 - Te tienta usarlo como directorio para muchos servicios. Eso es un [Localizador de servicios](../localizador-de-servicios/), con desventajas similares.
 
 ## Ventajas y desventajas

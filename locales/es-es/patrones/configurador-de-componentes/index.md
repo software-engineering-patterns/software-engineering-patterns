@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-El Configurador de componentes le da a cada pieza reemplazable de una aplicación una interfaz de ciclo de vida uniforme (inicializar, finalizar, suspender, reanudar, reportar) y pone a un configurador a cargo de cargar, iniciar, detener y descargar esas piezas en tiempo de ejecución según un script de configuración. Quienes operan pueden agregar un manejador de protocolo nuevo, intercambiar un motor de precios o pausar una integración que se porta mal mientras el proceso sigue atendiendo tráfico. Trata del ciclo de vida de los componentes en ejecución, que es lo que lo distingue de los patrones que solo eligen una implementación una vez al arrancar.
+El Configurador de componentes le da a cada pieza reemplazable de una aplicación una interfaz de ciclo de vida uniforme (inicializar, finalizar, suspender, reanudar, informar) y pone a un configurador a cargo de cargar, iniciar, detener y descargar esas piezas en tiempo de ejecución según un script de configuración. Quienes operan pueden agregar un manejador de protocolo nuevo, intercambiar un motor de precios o pausar una integración que se porta mal mientras el proceso sigue atendiendo tráfico. Trata del ciclo de vida de los componentes en ejecución, que es lo que lo distingue de los patrones que solo eligen una implementación una vez al arrancar.
 
 ## También conocido como
 
@@ -38,9 +38,9 @@ Permitir que una aplicación enlace y desenlace sus implementaciones de componen
 
 ## Problema
 
-Imagina una pasarela de notificaciones que envía confirmaciones de pedidos, actualizaciones de envío y restablecimientos de contraseña para una plataforma de venta al menudeo. Habla con un proveedor de correo, con un agregador de SMS (Short Message Service) y con un servicio de notificaciones push móviles. La pasarela se ejecuta como un proceso de larga vida que mantiene miles de conexiones abiertas y una cola en memoria de mensajes que esperan reintentarse.
+Imagina una pasarela de notificaciones que envía confirmaciones de pedidos, actualizaciones de envío y restablecimientos de contraseña para una plataforma de venta minorista. Habla con un proveedor de correo, con un agregador de SMS (Short Message Service) y con un servicio de notificaciones push móviles. La pasarela se ejecuta como un proceso de larga vida que mantiene miles de conexiones abiertas y una cola en memoria de mensajes que esperan reintentarse.
 
-El agregador de SMS anuncia una nueva versión de su API, y el negocio quiere agregar un segundo agregador para un mercado nuevo. Con el diseño actual, los canales se importan y se construyen en `main.ts`. Cada cambio significa una edición de código, una compilación, un despliegue y un reinicio. El reinicio tira la cola de reintentos en memoria a menos que alguien se acuerde de vaciarla primero, y durante la temporada alta el equipo de operaciones tiene de todos modos un congelamiento de cambios, así que el mercado nuevo se lanza con dos semanas de retraso.
+El agregador de SMS anuncia una nueva versión de su API, y el negocio quiere agregar un segundo agregador para un mercado nuevo. Con el diseño actual, los canales se importan y se construyen en `main.ts`. Cada cambio significa una edición de código, una compilación, un despliegue y un reinicio. El reinicio pierde la cola de reintentos en memoria a menos que alguien se acuerde de vaciarla primero, y durante la temporada alta el equipo de operaciones tiene de todos modos un congelamiento de cambios, así que el mercado nuevo se lanza con dos semanas de retraso.
 
 Luego, una noche, el servicio push empieza a devolver errores y su biblioteca cliente fuga memoria mientras reintenta. Operaciones quiere pausar solo el canal push, dejando que el correo y los SMS continúen, y reanudarlo cuando el proveedor se recupere. No hay forma de hacerlo salvo un despliegue con el canal comentado.
 
@@ -53,7 +53,7 @@ El problema de fondo es que la decisión «qué componentes se ejecutan en este 
 - **Los componentes deberían desarrollarse y distribuirse de forma independiente.** Un canal nuevo no debería requerir reconstruir la pasarela.
 - **Quienes operan necesitan control sin código.** Un archivo de configuración, un comando administrativo o una señal deberían bastar.
 - **Los componentes retienen recursos.** Cargar uno debe inicializarlo de forma correcta; descargar uno debe liberar sus conexiones, temporizadores y memoria.
-- **La administración uniforme necesita una interfaz uniforme.** El configurador no puede conocer las peculiaridades de cada componente.
+- **La gestión uniforme necesita una interfaz uniforme.** El configurador no puede conocer las peculiaridades de cada componente.
 - **El dinamismo tiene riesgos.** Los cambios en tiempo de ejecución pueden dejar un proceso en un estado que nadie probó, y la carga dinámica puede introducir código que nunca se revisó en conjunto.
 
 ## Solución
@@ -64,7 +64,7 @@ Los participantes son:
 
 - **Componente**: la interfaz uniforme, normalmente `init(args)`, `fini()`, `suspend()`, `resume()` e `info()`.
 - **Componentes concretos**: las implementaciones, cada una empaquetada para la carga dinámica y sin saber cómo se cargó.
-- **Repositorio de componentes**: lleva la cuenta de los componentes cargados y de su estado para que se puedan encontrar, administrar y reportar.
+- **Repositorio de componentes**: lleva la cuenta de los componentes cargados y de su estado para que se puedan encontrar, gestionar y notificar.
 - **Configurador de componentes**: interpreta las directivas de configuración (carga este módulo con estos argumentos, quita ese otro, suspende aquel) y conduce el ciclo de vida a través del repositorio.
 - **Fuente de configuración**: un script o un archivo de directivas, más un disparador para volver a leerlo (una señal, un observador de archivos, un endpoint de administración).
 
@@ -178,7 +178,7 @@ export default function create(): NotificationChannel {
 }
 ```
 
-El repositorio y el configurador administran cualquier componente a través de la interfaz. El configurador calcula la diferencia entre la configuración deseada y lo que se está ejecutando, así que volver a cargar un archivo sin cambios no hace nada:
+El repositorio y el configurador gestionan cualquier componente a través de la interfaz. El configurador calcula la diferencia entre la configuración deseada y lo que se está ejecutando, así que volver a cargar un archivo sin cambios no hace nada:
 
 ```typescript
 // configurator.ts
@@ -297,18 +297,18 @@ Una advertencia honesta: los entornos de ejecución de JavaScript guardan en cac
 | Ventajas | Desventajas |
 | --- | --- |
 | Cambia los componentes en ejecución sin reiniciar el proceso | Las configuraciones en tiempo de ejecución multiplican las combinaciones que debes probar |
-| Un ciclo de vida uniforme hace genéricas la administración y los informes | Cada componente debe implementar correctamente el ciclo de vida, incluida la limpieza de recursos |
+| Un ciclo de vida uniforme hace genéricos la gestión y los informes | Cada componente debe implementar correctamente el ciclo de vida, incluida la limpieza de recursos |
 | Los componentes se pueden desarrollar y distribuir de forma independiente | La carga dinámica debilita las verificaciones en tiempo de compilación y complica la depuración |
-| Quienes operan ganan un control fino durante los incidentes | Descargar código no es confiable en algunas plataformas (cachés de módulos, referencias que perduran) |
+| Quienes operan ganan un control fino durante los incidentes | Descargar código no es fiable en algunas plataformas (cachés de módulos, referencias que perduran) |
 | Los despliegues se pueden ajustar por sitio sin reconstruir | Una mala configuración puede romper un proceso sano; necesitas validación y reversión |
 
 La tensión central está entre la flexibilidad en tiempo de ejecución y la previsibilidad. Cada reconfiguración produce un estado del proceso que ningún pipeline de compilación vio nunca. El patrón vale la pena cuando los reinicios son de verdad costosos y los cambios de verdad frecuentes; si no, los despliegues inmutables son más fáciles de razonar. Si lo adoptas, valida la configuración antes de aplicarla, aplica los cambios de forma atómica donde puedas y registra cada transición del ciclo de vida.
 
 ## Notas de implementación
 
-- **Valida antes de aplicar.** Analiza y valida primero toda la configuración, y carga los módulos nuevos antes de finalizar los viejos, para que un error de tecleo no te deje sin ningún canal de SMS.
+- **Valida antes de aplicar.** Analiza y valida primero toda la configuración, y carga los módulos nuevos antes de finalizar los viejos, para que una errata no te deje sin ningún canal de SMS.
 - **Aquieta antes de finalizar.** Un componente que se va a quitar puede tener trabajo en curso. Suspéndelo, espera a que se vacíen las operaciones en curso y luego llama a `fini`.
-- **Serializa la reconfiguración.** Dos recargas que se traslapan pueden competir entre sí; ponlas en cola o rechaza la segunda.
+- **Serializa la reconfiguración.** Dos recargas que se solapan pueden competir entre sí; ponlas en cola o rechaza la segunda.
 - **Mantén útil `info`.** Una línea de estado por componente, expuesta mediante un endpoint de administración, es como quienes operan se enteran de lo que realmente se está ejecutando.
 - **Versiona las rutas de los módulos.** Como JavaScript guarda los módulos en caché, carga las versiones nuevas desde rutas con versión y trata las viejas como basura una vez que nadie las referencia.
 - **Decide si los componentes pueden depender unos de otros.** Si es así, el configurador debe ordenar la inicialización y la finalización; POSA2 discute esto como una parte difícil del patrón.
@@ -325,7 +325,7 @@ La tensión central está entre la flexibilidad en tiempo de ejecución y la pre
 ## Patrones relacionados
 
 - [Plugin](../plugin/): elige una implementación a partir de la configuración, normalmente una vez al arrancar; el Configurador de componentes agrega control del ciclo de vida en tiempo de ejecución.
-- [Arquitectura de microkernel](../arquitectura-de-microkernel/): un núcleo mínimo extendido por servidores internos y externos; el Configurador de componentes es una forma natural de administrar esos servidores.
+- [Arquitectura de microkernel](../arquitectura-de-microkernel/): un núcleo mínimo extendido por servidores internos y externos; el Configurador de componentes es una forma natural de gestionar esos servidores.
 - [Interfaz de extensión](../interfaz-de-extensión/): permite que un componente cargado exponga varias interfaces, para que los clientes puedan descubrir lo que ofrece un componente recién configurado.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): cambia el comportamiento en tiempo de ejecución sin cargar código; a menudo una alternativa más ligera.
 - [Registro](../registro/): el repositorio de componentes es un registro de los componentes en ejecución.

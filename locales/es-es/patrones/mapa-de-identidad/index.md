@@ -32,11 +32,11 @@ Asegurar que cada registro de la base de datos se cargue una sola vez por sesió
 
 ## Problema
 
-Una solicitud de aprobación de pedido hace dos cosas. El servicio de crédito carga a la clienta 17 para reservar el total del pedido contra su límite de crédito, y el servicio de lealtad, llamado desde la misma solicitud, carga a la clienta 17 para sumarle puntos. Cada servicio llama a `customerMapper.findById("17")` y recibe su propio objeto `Customer` recién creado.
+Una solicitud de aprobación de pedido hace dos cosas. El servicio de crédito carga a la clienta 17 para reservar el total del pedido contra su límite de crédito, y el servicio de fidelización, llamado desde la misma solicitud, carga a la clienta 17 para sumarle puntos. Cada servicio llama a `customerMapper.findById("17")` y recibe su propio objeto `Customer` recién creado.
 
-El servicio de crédito reduce `availableCreditCents` en su copia. El servicio de lealtad aumenta `loyaltyPoints` en su copia. Ambas copias se guardan al final de la solicitud. El guardado que se ejecute en segundo lugar escribe su visión desactualizada del otro campo, y la reserva de crédito o los puntos de lealtad desaparecen en silencio. Nada lanzó un error; dos objetos afirmaban ser la misma clienta y no estaban de acuerdo.
+El servicio de crédito reduce `availableCreditCents` en su copia. El servicio de fidelización aumenta `loyaltyPoints` en su copia. Ambas copias se guardan al final de la solicitud. El guardado que se ejecute en segundo lugar escribe su visión desactualizada del otro campo, y la reserva de crédito o los puntos de fidelización desaparecen en silencio. Nada lanzó un error; dos objetos afirmaban ser la misma clienta y no estaban de acuerdo.
 
-Hay una versión más silenciosa del mismo problema. El servicio de crédito cambia a la clienta y luego llama a una rutina de validación que vuelve a cargarla para revisar una regla. La validación ve la versión de la base de datos, no el cambio en memoria, y aprueba algo que debería haber rechazado. Y hay una versión de costo: una página que lista 50 pedidos, todos de 3 clientes, carga a los mismos 3 clientes 50 veces.
+Hay una versión más silenciosa del mismo problema. El servicio de crédito cambia a la clienta y luego llama a una rutina de validación que vuelve a cargarla para revisar una regla. La validación ve la versión de la base de datos, no el cambio en memoria, y aprueba algo que debería haber rechazado. Y hay una versión de coste: una página que lista 50 pedidos, todos de 3 clientes, carga a los mismos 3 clientes 50 veces.
 
 ## Contexto y fuerzas
 
@@ -230,7 +230,7 @@ Sin el mapa, `forCredit` y `forLoyalty` serían dos objetos, y guardar ambos per
 | Hace posible cargar grafos de objetos cíclicos y compartidos | La memoria crece con cada objeto cargado en la sesión |
 | Apoya a la unidad de trabajo en el rastreo y guardado de cambios | Se ignoran los cambios que otros hacen en la base de datos durante la sesión |
 
-La tensión central está entre la consistencia dentro de una sesión y la frescura que viene de fuera. El mapa de identidad prefiere deliberadamente su propia copia: una vez que se carga una fila, se ignoran los datos frescos de esa fila para que los cambios en memoria no se sobrescriban. Dentro de una sesión corta, eso es exactamente lo correcto. En una sesión larga, significa que actúas sobre datos que la base de datos ya cambió. Mantén cortas las sesiones, usa un mapa por solicitud o comando, y apóyate en el bloqueo optimista al confirmar para detectar los casos en que alguien más cambió la fila mientras tanto.
+La tensión central está entre la consistencia dentro de una sesión y la frescura que viene de fuera. El mapa de identidad prefiere deliberadamente su propia copia: una vez que se carga una fila, se ignoran los datos frescos de esa fila para que los cambios en memoria no se sobrescriban. Dentro de una sesión corta, eso es exactamente lo correcto. En una sesión larga, significa que actúas sobre datos que la base de datos ya cambió. Mantén cortas las sesiones, usa un mapa por solicitud o comando, y apóyate en el bloqueo optimista al confirmar para detectar los casos en que otra persona cambió la fila mientras tanto.
 
 ## Notas de implementación
 

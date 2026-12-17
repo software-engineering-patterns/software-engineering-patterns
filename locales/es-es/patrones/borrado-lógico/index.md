@@ -42,22 +42,22 @@ Permitir que las personas usuarias y los sistemas «borren» registros sin destr
 
 ## Problema
 
-Una herramienta de gestión de proyectos permite que la clientela borre proyectos. Un proyecto tiene tareas, comentarios, archivos adjuntos y registros de tiempo, y las facturas hacen referencia a esos registros de tiempo. Un lunes, la persona administradora de un cliente borra el proyecto equivocado, el que tiene seis meses de trabajo, y levanta un ticket urgente. Con un `DELETE ... CASCADE` duro, las filas ya no están. El único camino de vuelta es restaurar el respaldo de la base de datos de anoche en un entorno temporal, extraer las filas de un inquilino y volver a cargarlas en producción, con la esperanza de que nada haga referencia a identificadores que se hayan reutilizado mientras tanto. Le toma a una persona ingeniera casi todo un día, y los comentarios publicados entre el respaldo y el borrado se pierden de todos modos.
+Una herramienta de gestión de proyectos permite que la clientela borre proyectos. Un proyecto tiene tareas, comentarios, archivos adjuntos y registros de tiempo, y las facturas hacen referencia a esos registros de tiempo. Un lunes, la persona administradora de un cliente borra el proyecto equivocado, el que tiene seis meses de trabajo, y abre un ticket urgente. Con un `DELETE ... CASCADE` duro, las filas ya no están. El único camino de vuelta es restaurar la copia de seguridad de la base de datos de anoche en un entorno temporal, extraer las filas de un inquilino y volver a cargarlas en producción, con la esperanza de que nada haga referencia a identificadores que se hayan reutilizado mientras tanto. A una persona ingeniera le lleva casi todo un día, y los comentarios publicados entre la copia de seguridad y el borrado se pierden de todos modos.
 
 Otras presiones se acumulan. Finanzas necesita que las facturas sigan apuntando a los registros de tiempo que cobraron, incluso después de que se cierra un proyecto. Soporte quiere responder «¿quién borró esto, y cuándo?». Analítica quiere contar los proyectos que se crearon y luego se abandonaron. Un borrado duro no responde ninguna de estas preguntas, porque la evidencia es justo lo que se borró.
 
 ## Contexto y fuerzas
 
-- **Los errores pasan.** Las personas usuarias borran lo que no era, y un «deshacer» o una papelera es una función que la gente espera.
+- **Los errores ocurren.** Las personas usuarias borran lo que no era, y un «deshacer» o una papelera es una función que la gente espera.
 - **Otros registros hacen referencia a este.** La [integridad referencial](https://en.wikipedia.org/wiki/Referential_integrity) y la historia del negocio (facturas, registros de auditoría, pedidos enviados) dependen de que la fila referida siga existiendo.
 - **Lo borrado debe verse borrado.** Cada lista, búsqueda, conteo, regla de unicidad y respuesta de API tiene que coincidir en que el registro ya no está, o las personas usuarias ven fantasmas.
-- **Las leyes de privacidad a veces exigen un borrado real.** Regulaciones como el Reglamento General de Protección de Datos (GDPR) de la UE les dan a las personas un [derecho de supresión](https://en.wikipedia.org/wiki/Right_to_be_forgotten). Conservar para siempre datos personales «borrados» puede ser un incumplimiento.
+- **Las leyes de privacidad a veces exigen un borrado real.** Regulaciones como el Reglamento General de Protección de Datos (RGPD) de la UE les dan a las personas un [derecho de supresión](https://en.wikipedia.org/wiki/Right_to_be_forgotten). Conservar para siempre datos personales «borrados» puede ser un incumplimiento.
 - **Las tablas y los índices crecen.** Las filas que nunca se quitan ralentizan las consultas y cuestan almacenamiento.
 - **Las personas desarrolladoras olvidan los filtros.** Cada consulta escrita a mano es una oportunidad de filtrar filas borradas.
 
 ## Solución
 
-Agrega una marca de tiempo `deleted_at` que admite nulos (y a menudo `deleted_by`) a la tabla. Borrar un registro asigna esas columnas; restaurarlo las limpia. Todas las lecturas de la aplicación pasan por una capa que agrega `deleted_at IS NULL` automáticamente, así que olvidar el filtro es difícil. Las restricciones de unicidad se reescriben como índices parciales que cubren solo las filas vivas. Un proceso de purga programado borra de forma dura, o anonimiza, las filas que llevan borradas lógicamente más tiempo que el periodo de retención.
+Añade una marca de tiempo `deleted_at` que admite nulos (y a menudo `deleted_by`) a la tabla. Borrar un registro asigna esas columnas; restaurarlo las limpia. Todas las lecturas de la aplicación pasan por una capa que añade `deleted_at IS NULL` automáticamente, así que olvidar el filtro es difícil. Las restricciones de unicidad se reescriben como índices parciales que cubren solo las filas vivas. Un proceso de purga programado borra de forma dura, o anonimiza, las filas que llevan borradas lógicamente más tiempo que el periodo de retención.
 
 Los participantes son:
 
@@ -181,7 +181,7 @@ export class ProjectRepository {
 
 La restauración solo revive las tareas que se borraron en la misma cascada, identificadas por la marca de tiempo compartida. Una tarea que la persona usuaria había borrado por su cuenta una semana antes se queda en la papelera.
 
-El proceso de purga hace real la política de retención. Aquí se ejecuta cada noche, en lotes, para que nunca mantenga candados largos.
+El proceso de purga hace real la política de retención. Aquí se ejecuta cada noche, en lotes, para que nunca mantenga bloqueos largos.
 
 ```typescript
 const RETENTION_DAYS = 30;
@@ -217,8 +217,8 @@ El `DELETE` duro aquí depende de `ON DELETE CASCADE` para las tareas y los come
 - Los datos son personales y deben borrarse cuando se solicite. El borrado lógico por sí solo los conserva; necesitas un paso de purga o anonimización con un plazo definido.
 - Necesitas una historia completa de los cambios, no solo del borrado. Una [Tabla temporal](../tabla-temporal/) o la [Fuente de eventos](../fuente-de-eventos/) capturan cada versión; el borrado lógico captura un bit.
 - Tablas con mucha rotación, como sesiones, elementos de colas o carritos, donde las filas borradas superarían por mucho a las vivas.
-- Muchas consultas escritas a mano y herramientas de informes leen la tabla directamente y no se puede lograr que filtren de forma consistente.
-- Los consumidores río abajo de la [Captura de datos de cambios](../captura-de-datos-de-cambios/) tratarían el borrado como una actualización ordinaria y seguirían mostrando el registro. Corrígelos primero, o emite un evento de borrado explícito.
+- Muchas consultas escritas a mano y herramientas de informes leen la tabla directamente y no se puede conseguir que filtren de forma consistente.
+- Los consumidores aguas abajo de la [Captura de datos de cambios](../captura-de-datos-de-cambios/) tratarían el borrado como una actualización ordinaria y seguirían mostrando el registro. Corrígelos primero, o emite un evento de borrado explícito.
 
 ## Ventajas y desventajas
 
@@ -227,26 +227,26 @@ El `DELETE` duro aquí depende de `ON DELETE CASCADE` para las tareas y los come
 | Los borrados accidentales son baratos de revertir | Cada consulta debe filtrar, y un filtro olvidado filtra datos borrados |
 | Las claves foráneas y los documentos históricos siguen siendo válidos | Las restricciones de unicidad necesitan índices parciales o claves compuestas |
 | Se registra quién borró y cuándo | Las tablas y los índices siguen creciendo hasta que se ejecuta una purga |
-| Simple de agregar a un esquema existente | Los datos «borrados» todavía pueden violar las obligaciones de privacidad |
-| Admite papeleras y periodos de gracia como funciones del producto | El borrado y la restauración en cascada se vuelven lógica de aplicación |
+| Sencillo de añadir a un esquema existente | Los datos «borrados» todavía pueden violar las obligaciones de privacidad |
+| Admite papeleras y periodos de gracia como funciones del producto | El borrado y la restauración en cascada pasan a ser lógica de aplicación |
 
-La tensión central está entre la recuperabilidad y el significado de «borrado». Entre más conservas, más seguros son los errores, y más cada consulta, restricción y regulación tiene que entender un tercer estado entre presente y desaparecido. Mantén honesto el patrón con tres hábitos: esconde por defecto las filas borradas en un solo lugar central, dales a las filas borradas lógicamente una vida finita que haga cumplir un proceso de purga, y no uses el borrado lógico como una tabla de historia improvisada cuando lo que de verdad necesitas es versionado.
+La tensión central está entre la recuperabilidad y el significado de «borrado». Cuanto más conservas, más seguros son los errores, y más cada consulta, restricción y regulación tiene que entender un tercer estado entre presente y desaparecido. Mantén honesto el patrón con tres hábitos: esconde por defecto las filas borradas en un solo lugar central, dales a las filas borradas lógicamente una vida finita que haga cumplir un proceso de purga, y no uses el borrado lógico como una tabla de historia improvisada cuando lo que de verdad necesitas es versionado.
 
 ## Notas de implementación
 
 - **Centraliza el filtro.** Los filtros globales de consultas de Entity Framework Core, el trait `SoftDeletes` de Laravel, `@SoftDelete` de Hibernate y las vistas de la base de datos sobre la tabla base mantienen el filtro en un solo lugar. Prefiérelos a las cláusulas `WHERE` escritas a mano.
-- **Usa la seguridad a nivel de fila como defensa en profundidad.** En PostgreSQL, una política que esconde las filas borradas al rol de la aplicación atrapa las consultas que se saltan el ORM.
+- **Usa la seguridad a nivel de fila como defensa en profundidad.** En PostgreSQL, una política que esconde las filas borradas al rol de la aplicación detecta las consultas que se saltan el ORM.
 - **Indexa para el conjunto vivo.** Los índices parciales con `WHERE deleted_at IS NULL` se mantienen pequeños y rápidos a medida que se acumulan las filas borradas.
 - **Decide explícitamente las reglas de cascada.** Anota qué hijos se borran con el padre, cuáles se restauran con él y cuáles bloquean el borrado.
 - **Considera una tabla de archivo en su lugar.** Mover las filas borradas a una tabla separada `projects_deleted` mantiene limpia la tabla viva y hace imposibles las lecturas accidentales, a costa de una restauración más compleja.
-- **Avísales a los sistemas río abajo.** Los índices de búsqueda, las cachés y los pipelines de analítica necesitan una señal explícita de «borrado», o seguirán sirviendo el registro.
+- **Avisa a los sistemas aguas abajo.** Los índices de búsqueda, las cachés y los pipelines de analítica necesitan una señal explícita de «borrado», o seguirán sirviendo el registro.
 - **Prueba la fuga.** Una prueba de integración que borra lógicamente un registro y luego ejercita cada endpoint de listas y búsqueda es un seguro barato.
 
 ## Usos conocidos
 
 - El ORM Eloquent de Laravel proporciona un trait `SoftDeletes` que asigna `deleted_at` y filtra las consultas automáticamente.
 - Entity Framework Core documenta el borrado lógico como un uso principal de los filtros globales de consultas.
-- Hibernate ORM 6.4 agregó una anotación `@SoftDelete`.
+- Hibernate ORM 6.4 añadió una anotación `@SoftDelete`.
 - Las aplicaciones de Ruby on Rails suelen usar las gemas `discard` o `paranoia`.
 - Muchos productos de software como servicio, incluidos los clientes de correo y los servicios de almacenamiento de archivos, exponen el borrado lógico a las personas usuarias como una carpeta de papelera que se vacía después de un número fijo de días.
 

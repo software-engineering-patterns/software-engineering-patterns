@@ -48,7 +48,7 @@ Rails ganó su reputación en parte por contraste con los frameworks empresarial
 
 La mayoría de las decisiones de software no son interesantes. Si la columna de la clave primaria se llama `id` u `order_id`, si las pruebas viven en `test/` o en `spec/`, si la ruta `/orders` la atiende un archivo llamado `orders.ts`: cada elección es defendible, ninguna es importante, y cada una cuesta tiempo cuando la gente tiene que tomarla, escribirla y mantenerla sincronizada. Multiplica por cientos de entidades y docenas de personas desarrollando, y la configuración se vuelve una parte considerable del código que mantienes.
 
-Convención sobre configuración ataca ese costo de tres maneras.
+Convención sobre configuración ataca ese coste de tres maneras.
 
 - **Elimina decisiones.** Un equipo que acepta la convención nunca debate las trivialidades. El lema de Hansson para esto fue directo: no eres un copo de nieve hermoso y único.
 - **Elimina texto.** El conocimiento «esta entidad vive en aquella tabla» existe una vez, en la convención, en lugar de una vez por entidad. Es una forma de [No te repitas](../no-te-repitas/) aplicada al cableado.
@@ -137,7 +137,7 @@ for (const m of Object.values(mappings)) {
 }
 ```
 
-Fíjate en el último ciclo. Las convenciones ocultan decisiones, así que un buen sistema guiado por convenciones también ofrece una forma de preguntar «¿qué decidiste?». Rails tiene `rails routes`; este módulo tiene un volcado de una línea que una persona o una prueba de snapshot pueden revisar. Fíjate también en la pequeña regla de que el campo `id` sigue a la clave primaria configurada. Sin ella, sobrescribir la clave dejaría en silencio a `id` apuntando a una columna que no existe. Las convenciones interactúan entre sí de maneras como esta, y por eso merecen sus propias pruebas.
+Fíjate en el último bucle. Las convenciones ocultan decisiones, así que un buen sistema guiado por convenciones también ofrece una forma de preguntar «¿qué decidiste?». Rails tiene `rails routes`; este módulo tiene un volcado de una línea que una persona o una prueba de snapshot pueden revisar. Fíjate también en la pequeña regla de que el campo `id` sigue a la clave primaria configurada. Sin ella, sobrescribir la clave dejaría en silencio a `id` apuntando a una columna que no existe. Las convenciones interactúan entre sí de maneras como esta, y por eso merecen sus propias pruebas.
 
 ## Cuándo usarlo
 
@@ -149,11 +149,11 @@ Fíjate en el último ciclo. Las convenciones ocultan decisiones, así que un bu
 
 ## Cuándo no usarlo
 
-- El dominio no tiene un caso dominante. Si la mitad de tus usuarios sobrescribe el valor por defecto, no es una convención, es un volado con pasos extra.
+- El dominio no tiene un caso dominante. Si la mitad de tus usuarios sobrescribe el valor por defecto, no es una convención, es lanzar una moneda al aire con pasos extra.
 - Los errores son caros y silenciosos. Las políticas de seguridad, la retención de datos y las reglas de facturación es mejor declararlas de forma explícita que inferirlas de un nombre de archivo.
 - El sistema es pequeño y de vida corta, y la maquinaria de convenciones pesaría más que la configuración que ahorra.
 - El comportamiento depende del entorno de despliegue. Esos valores pertenecen a la [Configuración externalizada](../configuración-externalizada/), no a reglas de nombres incrustadas en el código.
-- Tu equipo no puede ver ni probar lo que decidieron las convenciones, así que las fallas aparecen como misterios y no como errores.
+- Tu equipo no puede ver ni probar lo que decidieron las convenciones, así que los fallos aparecen como misterios y no como errores.
 
 ## Cómo aplicar el principio
 
@@ -169,9 +169,9 @@ Mantén estables las convenciones. Cambiar un valor por defecto es un cambio inc
 
 ## Mal uso y límites
 
-La falla más común es la «magia»: un comportamiento que ocurre por un nombre o una ubicación, sin un vínculo visible entre la causa y el efecto. Alguien renombra un archivo y una ruta desaparece. Un método llamado `before_save` se ejecuta en un momento que nadie del equipo sabe explicar. La cura no es abandonar las convenciones sino hacerlas observables y hacer ruidosas las violaciones. Las convenciones que sorprenden a la gente rompen el [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/); las buenas lo siguen, porque coinciden con lo que esperaría una persona razonable.
+El fallo más común es la «magia»: un comportamiento que ocurre por un nombre o una ubicación, sin un vínculo visible entre la causa y el efecto. Alguien renombra un archivo y una ruta desaparece. Un método llamado `before_save` se ejecuta en un momento que nadie del equipo sabe explicar. La cura no es abandonar las convenciones sino hacerlas observables y hacer ruidosas las violaciones. Las convenciones que sorprenden a la gente rompen el [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/); las buenas lo siguen, porque coinciden con lo que esperaría una persona razonable.
 
-Una segunda falla es una convención que codifica el gusto de un equipo en lugar de un consenso real. No ahorra tiempo, porque todo el mundo la sobrescribe, y agrega una capa más que depurar.
+Un segundo fallo es una convención que codifica el gusto de un equipo en lugar de un consenso real. No ahorra tiempo, porque todo el mundo la sobrescribe, y agrega una capa más que depurar.
 
 Una tercera es la incapacidad de desviarse. El mismo Hansson señala en la Rails Doctrine que la mayoría de las aplicaciones que vale la pena construir tienen alguna parte única, y que «lo difícil es saber cuándo apartarse de la convención». Un framework que hace dolorosa la desviación empuja a los equipos a hacer contorsiones, o a reimplementar el framework a un lado de sí mismo.
 

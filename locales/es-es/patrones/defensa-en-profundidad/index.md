@@ -3,7 +3,7 @@ title: Defensa en profundidad
 slug: defensa-en-profundidad
 category: security
 kind: pattern
-summary: Protege un activo con varias capas independientes de controles para que la falla de cualquiera de ellas no lo deje expuesto.
+summary: Protege un activo con varias capas independientes de controles para que el fallo de cualquiera de ellas no lo deje expuesto.
 aliases:
   - Seguridad en capas
   - Defensa en capas
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La defensa en profundidad pone varios controles de seguridad independientes entre una persona atacante y un activo, para que un solo error, una mala configuración o una credencial robada no lleven directo a una brecha. Cada capa supone que las que están delante de ella ya pudieron haber fallado. La meta es convertir «un error y ya nos vulneraron» en «varios errores sin relación, al mismo tiempo, antes de que alguien lo note».
+La defensa en profundidad pone varios controles de seguridad independientes entre una persona atacante y un activo, para que un solo error, una mala configuración o una credencial robada no lleven directo a una brecha. Cada capa supone que las que están delante de ella ya pudieron haber fallado. El objetivo es convertir «un error y ya nos vulneraron» en «varios errores sin relación, al mismo tiempo, antes de que alguien lo note».
 
 ## También conocido como
 
@@ -41,39 +41,39 @@ Hacer que la seguridad de un activo sea independiente de la corrección de cualq
 
 ## Problema
 
-Imagina un servicio de documentos para un despacho de abogados. Las personas clientes inician sesión mediante un front end web, que llama a una API interna, que lee archivos de un almacenamiento de objetos y metadatos de una base de datos. El equipo puso todo su esfuerzo de seguridad en un solo lugar: el API gateway revisa un token de sesión, y todo lo que está detrás del gateway confía en cada solicitud que recibe.
+Imagina un servicio de documentos para un despacho de abogados. Las personas clientes inician sesión mediante un front end web, que llama a una API interna, que lee archivos de un almacenamiento de objetos y metadatos de una base de datos. El equipo puso todo su esfuerzo de seguridad en un solo lugar: el API gateway comprueba un token de sesión, y todo lo que está detrás del gateway confía en cada solicitud que recibe.
 
-Luego pasan tres cosas ordinarias a lo largo de un año. Una persona desarrolladora agrega una ruta de depuración que una regla de ingress mal configurada expone directamente, saltándose el gateway. Un error de [falsificación de solicitudes del lado del servidor](https://en.wikipedia.org/wiki/Server-side_request_forgery) en un generador de miniaturas permite que una persona atacante haga que la API interna se llame a sí misma. Y el usuario de base de datos de la API, creado hace años «temporalmente», puede leer las filas de todos los clientes.
+Después ocurren tres cosas ordinarias a lo largo de un año. Una persona desarrolladora añade una ruta de depuración que una regla de ingress mal configurada expone directamente, saltándose el gateway. Un error de [falsificación de solicitudes del lado del servidor](https://en.wikipedia.org/wiki/Server-side_request_forgery) en un generador de miniaturas permite que una persona atacante haga que la API interna se llame a sí misma. Y el usuario de base de datos de la API, creado hace años «temporalmente», puede leer las filas de todos los clientes.
 
-Ninguna de estas es exótica. Lo que las vuelve catastróficas es que el gateway era el único control. Una vez que algo pasó más allá de él, nada más preguntaba si quien llamaba debía ver los documentos de este cliente. El diseño tenía un [punto único de falla](https://en.wikipedia.org/wiki/Single_point_of_failure), y los puntos únicos de falla de seguridad fallan en silencio: ninguna alarma suena cuando una persona atacante rodea el único muro que construiste.
+Ninguna de estas es exótica. Lo que las hace catastróficas es que el gateway era el único control. Una vez que algo pasó más allá de él, nada más preguntaba si quien llamaba debía ver los documentos de este cliente. El diseño tenía un [punto único de fallo](https://en.wikipedia.org/wiki/Single_point_of_failure), y los puntos únicos de fallo de seguridad fallan en silencio: ninguna alarma suena cuando una persona atacante rodea el único muro que construiste.
 
 ## Contexto y fuerzas
 
 - **Todo control tiene errores.** Las bibliotecas de autenticación tienen vulnerabilidades, las reglas de firewall se desvían y las revisiones de código pasan cosas por alto. No puedes hacer perfecta ninguna capa individual.
-- **Las personas atacantes encadenan debilidades.** Las brechas reales rara vez explotan una sola falla. Combinan un error pequeño con un rol permisivo y una alerta faltante.
-- **Las capas cuestan dinero y latencia.** Cada revisión agrega código que mantener, un poco de latencia y una cosa más que puede rechazar a una persona usuaria legítima.
-- **Las capas correlacionadas son profundidad falsa.** Tres revisiones que llaman a la misma función con errores, o que confían en el mismo encabezado, fallan juntas.
+- **Las personas atacantes encadenan debilidades.** Las brechas reales rara vez explotan un solo fallo. Combinan un error pequeño con un rol permisivo y una alerta faltante.
+- **Las capas cuestan dinero y latencia.** Cada comprobación añade código que mantener, un poco de latencia y una cosa más que puede rechazar a una persona usuaria legítima.
+- **Las capas correlacionadas son profundidad falsa.** Tres comprobaciones que llaman a la misma función con errores, o que confían en el mismo encabezado, fallan juntas.
 - **La detección importa tanto como la prevención.** Una brecha encontrada en una hora es mucho más barata que una encontrada en un año.
 - **Las personas operan el sistema.** Las capas que son dolorosas de usar se desactivan, se rodean o reciben excepciones generales.
 
 ## Solución
 
-Identifica el activo que vale la pena proteger, y luego acomoda controles de distintos tipos en distintos puntos de cada camino hacia él, para que una persona atacante tenga que vencer varios de ellos, y para que vencer uno probablemente se note.
+Identifica el activo que vale la pena proteger, y después coloca controles de distintos tipos en distintos puntos de cada camino hacia él, para que una persona atacante tenga que vencer varios de ellos, y para que vencer uno probablemente se note.
 
 Las capas caen en tres grandes familias:
 
-- **Controles preventivos**, que detienen una acción: segmentación de red, autenticación, revisiones de autorización, validación de entradas (consulta [Validación de entradas](../validación-de-entradas/)), permisos de base de datos, cifrado en reposo.
-- **Controles detectivos**, que notan una acción: una pista de auditoría (consulta [Pista de auditoría](../pista-de-auditoría/)), alertas de anomalías, monitoreo de integridad.
-- **Controles de respuesta**, que limitan el daño una vez que algo se detecta: revocación de credenciales, aislamiento automático, respaldos, límites de tasa que frenan la exfiltración masiva.
+- **Controles preventivos**, que detienen una acción: segmentación de red, autenticación, comprobaciones de autorización, validación de entradas (consulta [Validación de entradas](../validación-de-entradas/)), permisos de base de datos, cifrado en reposo.
+- **Controles detectivos**, que notan una acción: una pista de auditoría (consulta [Pista de auditoría](../pista-de-auditoría/)), alertas de anomalías, monitorización de integridad.
+- **Controles de respuesta**, que limitan el daño una vez que algo se detecta: revocación de credenciales, aislamiento automático, copias de seguridad, límites de tasa que frenan la exfiltración masiva.
 
 Los participantes son:
 
 - **Activo**: los datos o la capacidad que se protegen, como los documentos de las personas clientes.
 - **Capas**: controles independientes en el camino hacia el activo, cada uno aplicado por un mecanismo distinto e idealmente propiedad de un componente distinto.
-- **Fronteras de confianza**: puntos donde los datos o las solicitudes pasan de código menos confiable a código más confiable. Cada frontera es un lugar natural para una capa.
-- **Monitoreo**: la capa detectiva que convierte un control que falló en un incidente sobre el que alguien puede actuar.
+- **Fronteras de confianza**: puntos donde los datos o las solicitudes pasan de código menos fiable a código más fiable. Cada frontera es un lugar natural para una capa.
+- **Monitorización**: la capa detectiva que convierte un control que falló en un incidente sobre el que alguien puede actuar.
 
-La regla más importante es la independencia. Dos capas agregan profundidad real solo cuando la falla que rompe una es poco probable que rompa la otra. Una revisión de token en el gateway y una política a nivel de filas en la base de datos son independientes: una es middleware HTTP, la otra la hace cumplir el motor de base de datos. Dos funciones de middleware que leen `req.user` no lo son.
+La regla más importante es la independencia. Dos capas añaden profundidad real solo cuando es poco probable que el fallo que rompe una rompa la otra. Una comprobación de token en el gateway y una política a nivel de filas en la base de datos son independientes: una es middleware HTTP, la otra la hace cumplir el motor de base de datos. Dos funciones de middleware que leen `req.user` no lo son.
 
 ## Estructura
 
@@ -88,7 +88,7 @@ flowchart LR
     DB -.-> Audit
 ```
 
-Una solicitud cruza varias fronteras de confianza en su camino hacia los datos. El borde filtra el tráfico malformado y abusivo. El gateway establece quién es quien llama. El servicio revisa que quien llama pueda actuar sobre este objeto específico, usando entradas validadas. La base de datos hace cumplir su propia política basada en el inquilino, así que incluso un error del servicio que olvida una cláusula `WHERE` no devuelve nada que no deba. Cada capa escribe en el registro de auditoría, así que una solicitud que se escapa de una capa y es detenida por la siguiente deja rastro.
+Una solicitud cruza varias fronteras de confianza en su camino hacia los datos. El borde filtra el tráfico malformado y abusivo. El gateway establece quién es quien llama. El servicio comprueba que quien llama pueda actuar sobre este objeto específico, usando entradas validadas. La base de datos hace cumplir su propia política basada en el inquilino, así que incluso un error del servicio que olvida una cláusula `WHERE` no devuelve nada que no deba. Cada capa escribe en el registro de auditoría, así que una solicitud que se escapa de una capa y es detenida por la siguiente deja rastro.
 
 ## Ejemplo
 
@@ -212,7 +212,7 @@ test("a cross-tenant document is refused even if RLS is misconfigured", async ()
 });
 ```
 
-Fíjate en que la revisión de la aplicación en la capa 4 nunca debería dispararse en un sistema sano, porque la seguridad a nivel de filas ya filtró las filas. Esa redundancia es el punto. Cuando sí se dispara, te dice que una capa inferior está rota, así que la denegación se eleva como alerta.
+Fíjate en que la comprobación de la aplicación en la capa 4 nunca debería dispararse en un sistema sano, porque la seguridad a nivel de filas ya filtró las filas. Esa redundancia es el punto. Cuando sí se dispara, te dice que una capa inferior está rota, así que la denegación se eleva como alerta.
 
 ## Cuándo usarlo
 
@@ -220,12 +220,12 @@ Fíjate en que la revisión de la aplicación en la capa 4 nunca debería dispar
 - El sistema es grande o de larga vida, así que son probables la desviación de configuración y los nuevos caminos de código que rodean tu control principal.
 - Varios equipos son dueños de distintas partes del camino hacia los datos, y no puedes verificar cada cambio que hace cada uno.
 - Debes cumplir un marco de cumplimiento (NIST SP 800-53, ISO/IEC 27001, PCI DSS) que espera controles en capas y detectivos.
-- Ejecutas código o contenido no confiable, como plugins, archivos subidos o plantillas proporcionadas por las personas usuarias.
+- Ejecutas código o contenido que no es de confianza, como plugins, archivos subidos o plantillas proporcionadas por las personas usuarias.
 
 ## Cuándo no usarlo
 
-- Como pretexto para no arreglar una capa débil conocida. Un candado roto detrás de un buen candado sigue siendo un candado roto, y las personas atacantes encuentran el camino que supusiste que nadie tomaría.
-- Cuando las capas adicionales son copias de la misma revisión con los mismos puntos ciegos. Eso agrega costo sin agregar profundidad.
+- Como pretexto para no arreglar una capa débil conocida. Una cerradura rota detrás de una buena cerradura sigue siendo una cerradura rota, y las personas atacantes encuentran el camino que supusiste que nadie tomaría.
+- Cuando las capas adicionales son copias de la misma comprobación con los mismos puntos ciegos. Eso añade coste sin añadir profundidad.
 - Para herramientas internas de poco valor donde una brecha cuesta menos que la fricción de varios controles. Mantén una base sensata y detente ahí.
 - Cuando las capas harían el sistema tan complejo que nadie entendería la política general. Prefiere pocos controles independientes y bien entendidos, siguiendo la [Economía de mecanismos](../economía-de-mecanismos/).
 - Como sustituto de conocer tus amenazas. Poner capas sin un modelo de amenazas dispersa el esfuerzo; consulta [Modelado de amenazas](../modelado-de-amenazas/).
@@ -235,39 +235,39 @@ Fíjate en que la revisión de la aplicación en la capa 4 nunca debería dispar
 | Ventajas | Desventajas |
 | --- | --- |
 | Ningún error individual ni ninguna mala configuración expone el activo | Más controles que construir, configurar y mantener consistentes |
-| Frena a las personas atacantes y crea oportunidades para detectarlas | Cada capa agrega latencia y otra forma de rechazar a personas usuarias legítimas |
-| Las revisiones redundantes revelan cuando una capa inferior está rota | Es fácil crear «capas» correlacionadas que fallan juntas |
-| Encaja con la forma en que los reguladores y los auditores evalúan el riesgo | Puede fomentar la complacencia («otra capa lo atrapará») |
+| Frena a las personas atacantes y crea oportunidades para detectarlas | Cada capa añade latencia y otra forma de rechazar a personas usuarias legítimas |
+| Las comprobaciones redundantes revelan cuando una capa inferior está rota | Es fácil crear «capas» correlacionadas que fallan juntas |
+| Encaja con la forma en que los reguladores y los auditores evalúan el riesgo | Puede fomentar la complacencia («otra capa lo detectará») |
 | Limita el radio de impacto cuando un componente está comprometido | Depurar una denegación implica revisar varios lugares |
 
 La tensión central está entre la independencia y la simplicidad. Las capas solo ayudan cuando fallan por razones distintas, lo que te empuja hacia mecanismos distintos que son propiedad de componentes distintos. Pero cada mecanismo nuevo es algo más que tienes que entender, y una política de acceso repartida entre un gateway, un servicio, una base de datos y un bucket de almacenamiento es más difícil de razonar que una en un solo lugar. Resuélvelo eligiendo un número pequeño de capas en fronteras de confianza reales, haciendo simple cada una y probándolas de forma independiente, como lo hace la prueba de la «base de datos con fugas» del ejemplo.
 
 ## Notas de implementación
 
-- **Dibuja los caminos, no solo la puerta principal.** Enumera cada ruta hacia el activo: consolas de administración, trabajos por lotes, respaldos, exportaciones de analítica, herramientas de soporte. La defensa en profundidad falla más a menudo en el camino que nadie dibujó.
-- **Varía el mecanismo.** Combina revisiones en la aplicación con políticas en la base de datos, segmentación de red con autenticación mutua, y revisión de código con monitoreo en tiempo de ejecución.
-- **Trata como incidente que una capa inferior atrape algo.** Si la revisión de la aplicación niega algo que la seguridad a nivel de filas ya debería haber ocultado, algo está roto. Alerta sobre ello.
-- **Falla cerrado en cada capa.** Una capa que da error debería denegar, como se describe en [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/), o una persona atacante puede desactivarla haciéndola lanzar una excepción.
+- **Dibuja los caminos, no solo la puerta principal.** Enumera cada ruta hacia el activo: consolas de administración, trabajos por lotes, copias de seguridad, exportaciones de analítica, herramientas de soporte. La defensa en profundidad falla más a menudo en el camino que nadie dibujó.
+- **Varía el mecanismo.** Combina comprobaciones en la aplicación con políticas en la base de datos, segmentación de red con autenticación mutua, y revisión de código con monitorización en tiempo de ejecución.
+- **Trata como incidente que una capa inferior detecte algo.** Si la comprobación de la aplicación niega algo que la seguridad a nivel de filas ya debería haber ocultado, algo está roto. Alerta sobre ello.
+- **Falla en modo cerrado en cada capa.** Una capa que da error debería denegar, como se describe en [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/), o una persona atacante puede desactivarla haciéndola lanzar una excepción.
 - **Combínala con el mínimo privilegio.** Cada componente debería tener solo las credenciales que su capa necesita, como en el [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/), para que un componente comprometido no pueda quitar las capas que están detrás de él.
-- **No la confundas con la confianza cero.** La [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/) es una aplicación específica del pensamiento en capas a las redes: elimina la idea de una red interna confiable y autentica cada solicitud. La defensa en profundidad es el principio más amplio y también cubre los controles detectivos y de respuesta.
-- **Prueba quitando capas.** En las pruebas o en los game days, desactiva un control y comprueba que otro atrapa el ataque.
+- **No la confundas con la confianza cero.** La [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/) es una aplicación específica del pensamiento en capas a las redes: elimina la idea de una red interna de confianza y autentica cada solicitud. La defensa en profundidad es el principio más amplio y también cubre los controles detectivos y de respuesta.
+- **Prueba quitando capas.** En las pruebas o en los game days, desactiva un control y comprueba que otro detecta el ataque.
 
 ## Usos conocidos
 
 - La seguridad a nivel de filas de PostgreSQL suele combinarse con la autorización a nivel de aplicación para que el aislamiento entre inquilinos sobreviva a un filtro faltante en el código de la aplicación.
-- Los navegadores web combinan el aislamiento de sitios, los sandboxes de procesos, la [Content Security Policy](https://en.wikipedia.org/wiki/Content_Security_Policy) y las revisiones de mismo origen, para que un solo error del renderizador no comprometa los demás sitios de la persona usuaria.
-- Los proveedores de nube recomiendan combinar políticas de identidad, controles de red, cifrado con claves administradas por separado y registro, por ejemplo en las mejores prácticas de seguridad de AWS Identity and Access Management (IAM).
-- NIST SP 800-160, la guía de Estados Unidos sobre ingeniería de seguridad de sistemas, nombra la defensa en profundidad como un principio de diseño para sistemas confiables.
+- Los navegadores web combinan el aislamiento de sitios, los sandboxes de procesos, la [Content Security Policy](https://en.wikipedia.org/wiki/Content_Security_Policy) y las comprobaciones de mismo origen, para que un solo error del renderizador no comprometa los demás sitios de la persona usuaria.
+- Los proveedores de nube recomiendan combinar políticas de identidad, controles de red, cifrado con claves gestionadas por separado y registro, por ejemplo en las mejores prácticas de seguridad de AWS Identity and Access Management (IAM).
+- NIST SP 800-160, la guía de Estados Unidos sobre ingeniería de seguridad de sistemas, nombra la defensa en profundidad como un principio de diseño para sistemas fiables.
 
 ## Patrones relacionados
 
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): limita lo que puede hacer cada capa y cada componente, para que un compromiso no desbloquee el resto.
 - [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): la defensa en profundidad aplicada a la confianza en la red, con autenticación en cada salto.
-- [Mediación completa](../mediación-completa/): hace que cada capa revise cada acceso, en lugar de solo el primero.
+- [Mediación completa](../mediación-completa/): hace que cada capa compruebe cada acceso, en lugar de solo el primero.
 - [Validación de entradas](../validación-de-entradas/): una capa preventiva típica en cada frontera de confianza.
 - [Caja de arena](../caja-de-arena/): una capa de contención que limita el daño cuando el código está comprometido.
 - [Pista de auditoría](../pista-de-auditoría/): la capa detectiva que te dice que un control falló.
-- [Mamparo](../mamparo/): el análogo en resiliencia, que aísla fallas en lugar de ataques.
+- [Mamparo](../mamparo/): el análogo en resiliencia, que aísla fallos en lugar de ataques.
 - [Economía de mecanismos](../economía-de-mecanismos/): el contrapeso que mantiene cada capa lo bastante pequeña para hacerla bien.
 
 ## Referencias y lecturas adicionales

@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El modelo entidad-atributo-valor (EAV) guarda los datos como filas estrechas de tres partes: qué entidad, qué atributo y qué valor. Agregar un atributo nuevo significa insertar una fila en una tabla de metadatos, no alterar una tabla. Le queda bien a los atributos dispersos, que cambian rápido y que definen las personas usuarias, y es famoso por usarse mal: como esquema de propósito general renuncia a los tipos, las restricciones y las consultas simples, que es por lo que Bill Karwin lo incluye entre sus antipatrones de SQL.
+El modelo entidad-atributo-valor (EAV) guarda los datos como filas estrechas de tres partes: qué entidad, qué atributo y qué valor. Añadir un atributo nuevo significa insertar una fila en una tabla de metadatos, no alterar una tabla. Encaja bien con los atributos dispersos, que cambian rápido y que definen las personas usuarias, y es famoso por usarse mal: como esquema de propósito general renuncia a los tipos, las restricciones y las consultas simples, que es por lo que Bill Karwin lo incluye entre sus antipatrones de SQL.
 
 ## También conocido como
 
@@ -42,9 +42,9 @@ Permitir que una base de datos relacional guarde entidades cuyo conjunto de atri
 
 ## Problema
 
-Operas un marketplace en línea. Un portátil tiene tamaño de pantalla, RAM, CPU y duración de batería. Una playera tiene talla, color, tela y corte. Una bicicleta tiene tamaño de cuadro, diámetro de rueda y número de velocidades. Las personas que gestionan las categorías agregan categorías nuevas cada semana y quieren agregar atributos («frecuencia de actualización» para los monitores, «piel vegana» para los zapatos) sin esperar una migración de base de datos y un despliegue.
+Operas un marketplace en línea. Un portátil tiene tamaño de pantalla, RAM, CPU y duración de batería. Una camiseta tiene talla, color, tela y corte. Una bicicleta tiene tamaño de cuadro, diámetro de rueda y número de velocidades. Las personas que gestionan las categorías añaden categorías nuevas cada semana y quieren añadir atributos («frecuencia de actualización» para los monitores, «piel vegana» para los zapatos) sin esperar una migración de base de datos y un despliegue.
 
-El diseño relacional obvio, una columna por atributo en una tabla `product`, termina con cientos de columnas, casi todas nulas para cualquier fila dada. Una tabla por categoría es más limpia pero significa una migración cada vez que a alguien de categorías se le ocurre una idea, y una búsqueda entre categorías se vuelve una unión sobre docenas de tablas. Los sistemas clínicos enfrentan la misma forma a mayor escala: hay decenas de miles de posibles análisis de laboratorio y observaciones, y cualquier visita de un paciente registra un puñado.
+El diseño relacional obvio, una columna por atributo en una tabla `product`, termina con cientos de columnas, casi todas nulas para cualquier fila dada. Una tabla por categoría es más limpia pero significa una migración cada vez que a alguien de categorías se le ocurre una idea, y una búsqueda entre categorías se convierte en una unión sobre docenas de tablas. Los sistemas clínicos enfrentan la misma forma a mayor escala: hay decenas de miles de posibles análisis de laboratorio y observaciones, y cualquier visita de un paciente registra un puñado.
 
 Necesitas guardar atributos que el esquema no conoce de antemano, y aun así permitir que la gente filtre los productos por «RAM de al menos 16 GB».
 
@@ -54,18 +54,18 @@ Necesitas guardar atributos que el esquema no conoce de antemano, y aun así per
 - **Ritmo de cambio.** Aparecen atributos nuevos con frecuencia, definidos por personas expertas en el dominio en lugar de por personas desarrolladoras.
 - **Infraestructura relacional.** El resto del sistema (pedidos, inventario, informes) vive en una base de datos relacional con transacciones, y también quieres ahí los datos de los productos.
 - **Integridad.** Todavía quieres tipos, campos obligatorios y valores permitidos, que una definición de columna te habría dado gratis.
-- **Costo de las consultas.** Reconstruir una entidad, o filtrar por varios atributos, requiere pivotar las filas de vuelta en columnas.
-- **Informes.** Quienes analizan y las herramientas de inteligencia de negocios esperan una columna por atributo.
+- **Coste de las consultas.** Reconstruir una entidad, o filtrar por varios atributos, requiere pivotar las filas de vuelta en columnas.
+- **Informes.** Quienes analizan y las herramientas de inteligencia de negocio esperan una columna por atributo.
 
 ## Solución
 
 Divide los datos en tres tipos de tablas:
 
 - **Tabla de entidades.** Una fila por cosa (producto, visita de paciente), con los atributos que tiene toda entidad como columnas normales: identificador, categoría, fecha de creación.
-- **Tabla de atributos (metadatos).** Una fila por definición de atributo: código, etiqueta, tipo de dato, unidad, valores permitidos, si es obligatorio y a qué categoría aplica.
+- **Tabla de atributos (metadatos).** Una fila por definición de atributo: código, etiqueta, tipo de dato, unidad, valores permitidos, si es obligatorio y a qué categoría se aplica.
 - **Tabla de valores.** Una fila por entidad y atributo que tenga un valor: id de la entidad, id del atributo y el valor.
 
-El valor es la parte difícil. Una sola columna `TEXT` pierde los tipos y hace que `ORDER BY` y los filtros por rango estén mal. La corrección habitual es una columna con tipo por cada tipo de dato (`value_text`, `value_number`, `value_date`, `value_boolean`) con una revisión de que exactamente una esté asignada, o una tabla de valores por tipo de dato.
+El valor es la parte difícil. Una sola columna `TEXT` pierde los tipos y hace que `ORDER BY` y los filtros por rango estén mal. La corrección habitual es una columna con tipo por cada tipo de dato (`value_text`, `value_number`, `value_date`, `value_boolean`) con una comprobación de que exactamente una esté asignada, o una tabla de valores por tipo de dato.
 
 Las aplicaciones nunca dejan que las personas usuarias escriban nombres de atributo arbitrarios; cada valor hace referencia a un atributo definido, y la aplicación valida los valores contra los metadatos del atributo. Este enfoque dirigido por metadatos es lo que separa un diseño EAV disciplinado, como en los sistemas clínicos descritos por Prakash Nadkarni y sus colegas, del antipatrón del que advierte Karwin, donde una tabla `(entity, attr_name, value)` con nombres de texto libre reemplaza en silencio el esquema.
 
@@ -134,7 +134,7 @@ CREATE INDEX ON product_attribute_value (attribute_id, value_number);
 CREATE INDEX ON product_attribute_value (attribute_id, value_text);
 ```
 
-La capa de aplicación valida contra los metadatos, escribe los valores con tipo, vuelve a armar las entidades y construye las consultas de filtrado. Fíjate en que cada filtro agrega una unión.
+La capa de aplicación valida contra los metadatos, escribe los valores con tipo, reconstruye las entidades y construye las consultas de filtrado. Fíjate en que cada filtro añade una unión.
 
 ```typescript
 type DataType = "string" | "number" | "boolean" | "date";
@@ -284,7 +284,7 @@ El código de validación es el precio del EAV hecho visible: todo lo que un tip
 
 - El conjunto de atributos es grande y disperso, y la mayoría de las entidades usan pocos atributos: especificaciones de productos en muchas categorías, observaciones clínicas, resultados de laboratorio, metadatos de sensores.
 - Las personas expertas en el dominio, no las desarrolladoras, definen los atributos nuevos, y necesitan hacerlo sin migraciones de esquema.
-- De todos modos necesitas metadatos a nivel de atributo (etiquetas, unidades, valores permitidos, orden de despliegue) para dirigir formularios y filtros generados.
+- De todos modos necesitas metadatos a nivel de atributo (etiquetas, unidades, valores permitidos, orden de visualización) para dirigir formularios y filtros generados.
 - Necesitas auditoría o historia por valor, donde una fila por valor es una unidad natural para las marcas de tiempo y la autoría.
 - Tu base de datos carece de un buen tipo de documento, o las regulaciones exigen que los atributos sean filas direccionables y auditables de forma individual.
 
@@ -306,11 +306,11 @@ El código de validación es el precio del EAV hecho visible: todo lo que un tip
 | La auditoría y la historia por valor encajan de forma natural | El planificador de consultas tiene malas estadísticas sobre una tabla que mezcla todos los atributos |
 | Funciona en cualquier base de datos relacional | Es fácil deslizarse hacia el antipatrón: nombres de atributo de texto libre, valores sin tipo, todo el dominio en una tabla |
 
-La tensión central está entre la flexibilidad del esquema y todo lo que el esquema te da gratis. Cada garantía que proporciona una definición de columna (un tipo, una restricción, un índice con sentido, una consulta legible) tiene que reconstruirse a mano en un diseño EAV, y cada persona desarrolladora que escribe una consulta contra él tiene que conocer las reglas reconstruidas. Vale la pena pagar ese costo cuando los atributos de verdad son datos, definidos y cambiados por el negocio en tiempo de ejecución. No vale la pena pagarlo para evitar escribir migraciones. Hoy una columna JSON con tipos suele ser el mejor punto medio, y el EAV se gana su lugar sobre todo donde importan los metadatos por valor, la auditoría o la portabilidad.
+La tensión central está entre la flexibilidad del esquema y todo lo que el esquema te da gratis. Cada garantía que proporciona una definición de columna (un tipo, una restricción, un índice con sentido, una consulta legible) tiene que reconstruirse a mano en un diseño EAV, y cada persona desarrolladora que escribe una consulta contra él tiene que conocer las reglas reconstruidas. Vale la pena pagar ese coste cuando los atributos de verdad son datos, definidos y cambiados por el negocio en tiempo de ejecución. No vale la pena pagarlo para evitar escribir migraciones. Hoy una columna JSON con tipos suele ser el mejor punto medio, y el EAV se gana su lugar sobre todo donde importan los metadatos por valor, la auditoría o la portabilidad.
 
 ## Notas de implementación
 
-- **Usa columnas de valor con tipo,** o una tabla de valores por tipo. Una sola columna de texto hace que las comparaciones numéricas y el ordenamiento estén mal.
+- **Usa columnas de valor con tipo,** o una tabla de valores por tipo. Una sola columna de texto hace que las comparaciones numéricas y la ordenación estén mal.
 - **Nunca aceptes directamente nombres de atributo de las personas usuarias.** Resuélvelos siempre mediante la tabla de definiciones de atributos, por id, como hace el ejemplo.
 - **Indexa para los filtros que ofreces:** `(attribute_id, value_number)` y `(attribute_id, value_text)` permiten que el planificador encuentre rápido las entidades por el valor de un atributo.
 - **Pivota para las lecturas.** Construye una vista ancha materializada, o un índice de búsqueda como Elasticsearch u OpenSearch, para las páginas de listado y la búsqueda por facetas, y conserva el EAV como el sistema de registro.
@@ -321,14 +321,14 @@ La tensión central está entre la flexibilidad del esquema y todo lo que el esq
 ## Usos conocidos
 
 - Magento (Adobe Commerce) guarda los atributos del catálogo y de los clientes en tablas EAV divididas por tipo de dato.
-- OpenMRS, el sistema de expedientes médicos de código abierto, registra las observaciones clínicas como filas de concepto y valor.
+- OpenMRS, el sistema de historias clínicas de código abierto, registra las observaciones clínicas como filas de concepto y valor.
 - La plataforma de investigación clínica i2b2 guarda los hechos en una tabla central de observaciones con clave por paciente, concepto y tiempo.
 - WordPress guarda metadatos arbitrarios de publicaciones y de personas usuarias en las tablas de clave y valor `wp_postmeta` y `wp_usermeta`.
 
 ## Patrones relacionados
 
 - [LOB serializado](../lob-serializado/): guarda los atributos flexibles como un documento serializado por entidad; las columnas JSON de hoy son su sucesor y la alternativa habitual al EAV.
-- [Herencia de tabla única](../herencia-de-tabla-única/): maneja la variación entre unos cuantos subtipos conocidos con columnas que admiten nulos.
+- [Herencia de tabla única](../herencia-de-tabla-única/): gestiona la variación entre unos cuantos subtipos conocidos con columnas que admiten nulos.
 - [Herencia de tabla por clase](../herencia-de-tabla-por-clase/): una tabla por subtipo; mejor cuando los subtipos son estables.
 - [Herencia de tabla concreta](../herencia-de-tabla-concreta/): una tabla completa por subtipo concreto, una opción cuando los subtipos rara vez comparten consultas.
 - [Persistencia políglota](../persistencia-políglota/): pone los datos de atributos flexibles en un almacén de documentos en lugar de forzarlos en filas relacionales.

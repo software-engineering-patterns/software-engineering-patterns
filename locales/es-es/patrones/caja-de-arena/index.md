@@ -3,7 +3,7 @@ title: Caja de arena
 slug: caja-de-arena
 category: security
 kind: pattern
-summary: Ejecuta el código no confiable o riesgoso dentro de un entorno confinado cuyo acceso a archivos, red, llamadas al sistema, memoria y tiempo está limitado, para que, haga lo que haga, el daño se quede dentro de la caja.
+summary: Ejecuta el código no fiable o arriesgado dentro de un entorno confinado cuyo acceso a archivos, red, llamadas al sistema, memoria y tiempo está limitado, para que, haga lo que haga, el daño se quede dentro de la caja.
 aliases:
   - Sandboxing
   - Confinamiento
@@ -42,9 +42,9 @@ Contener los efectos del código que podría ser hostil o tener bugs ejecutándo
 
 ## Problema
 
-Imagina una plataforma de marketplace donde quienes venden escriben pequeñas funciones de JavaScript para personalizar los precios: «10% de descuento cuando el carrito tiene tres o más artículos de mi tienda», «envío gratis a Canadá los martes». A quienes venden les encanta. La primera implementación ejecuta su código con `new Function(source)` dentro del servicio de precios.
+Imagina una plataforma de marketplace donde quienes venden escriben pequeñas funciones de JavaScript para personalizar los precios: «10 % de descuento cuando el carrito tiene tres o más artículos de mi tienda», «envío gratis a Canadá los martes». A quienes venden les encanta. La primera implementación ejecuta su código con `new Function(source)` dentro del servicio de precios.
 
-En unas semanas, el servicio de precios tiene problemas. La regla de un vendedor contiene un ciclo infinito accidental, y cada checkout que toca sus productos se cuelga hasta que matan el pod. Otra regla reserva un arreglo enorme y el proceso se queda sin memoria, tumbando los checkouts de todos los demás vendedores. Luego una investigadora de seguridad envía una regla que lee `process.env`, encuentra la contraseña de la base de datos y la clave de API del proveedor de pagos, y las manda con `fetch` a un servidor que ella controla.
+En unas semanas, el servicio de precios tiene problemas. La regla de un vendedor contiene un bucle infinito accidental, y cada checkout que toca sus productos se cuelga hasta que matan el pod. Otra regla reserva un array enorme y el proceso se queda sin memoria, tumbando los checkouts de todos los demás vendedores. Después, una investigadora de seguridad envía una regla que lee `process.env`, encuentra la contraseña de la base de datos y la clave de API del proveedor de pagos, y las envía con `fetch` a un servidor que ella controla.
 
 El equipo prueba después el módulo `vm` de Node, que ejecuta código en un contexto global separado. La documentación de Node.js dice claramente que el módulo `vm` no es un mecanismo de seguridad, y unos cuantos trucos conocidos a través de cadenas de constructores llegan de todos modos al objeto `process` del host. El código está en el mismo proceso, con la misma memoria y los mismos derechos del sistema operativo, así que una cerca a nivel de lenguaje es lo único que separa a un vendedor de las claves de pagos.
 
@@ -54,12 +54,12 @@ El equipo prueba después el módulo `vm` de Node, que ejecuta código en un con
 - **El aislamiento debe resistir la intención.** Los bugs accidentales son fáciles de contener; un atacante decidido busca la capa más débil, incluidos los bugs del propio runtime del lenguaje.
 - **Las fronteras fuertes cuestan sobrecarga.** Una máquina virtual por ejecución es muy segura y lenta para arrancar. Ejecutar dentro del proceso es rápido y casi imposible de asegurar.
 - **El código en la caja necesita algunas capacidades.** Una regla de precios necesita el carrito; un renderizador de PDF necesita el archivo de entrada y un lugar donde escribir la salida. Muy poco acceso lo hace inútil.
-- **Los recursos son parte de la seguridad.** Una caja que no puede leer tus secretos pero sí puede comerse todos los núcleos de CPU igual te tumba.
+- **Los recursos son parte de la seguridad.** Una caja que no puede leer tus secretos pero sí puede comerse todos los núcleos de CPU aun así te tumba.
 - **Cada capa tiene bugs.** Los kernels, los runtimes y los hipervisores han tenido vulnerabilidades de escape, lo que argumenta a favor de apilar más de una.
 
 ## Solución
 
-Ejecuta el código no confiable en un dominio de protección separado cuyos permisos se fijan antes de que arranque el código y que hace cumplir algo que el código no puede alcanzar. Dale un conjunto explícito y mínimo de entradas, recoge una salida restringida y trata todo lo que devuelve como datos no confiables.
+Ejecuta el código no fiable$1 en un dominio de protección separado cuyos permisos se fijan antes de que arranque el código y que hace cumplir algo que el código no puede alcanzar. Dale un conjunto explícito y mínimo de entradas, recoge una salida restringida y trata todo lo que devuelve como datos no fiable$1.
 
 Una caja de arena tiene varias dimensiones, y una real atiende todas:
 
@@ -73,7 +73,7 @@ Los participantes son:
 
 - **Host**: tu aplicación de confianza, que prepara las entradas, lanza la caja, hace cumplir los plazos y valida las salidas.
 - **Caja de arena**: el entorno confinado y el mecanismo que hace cumplir sus límites.
-- **Invitado**: el código no confiable.
+- **Invitado**: el código no fiable$1.
 - **Intermediario** (opcional): un componente de confianza que realiza acciones privilegiadas específicas en nombre del invitado después de verificar cada solicitud.
 
 Una caja de arena está relacionada con la [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/), y es distinta de ella. La separación de privilegios divide tu propio programa en una parte privilegiada y una sin privilegios para que un bug en el código expuesto no pueda usar los privilegios. Una caja de arena confina código, a menudo ajeno, en una caja con límites explícitos. Se combinan de forma natural: el proceso de renderizado de Chromium es un hijo con privilegios separados que además corre dentro de una caja de arena del sistema operativo. Un [Mamparo](../mamparo/) aísla pools de recursos por resiliencia, no por seguridad; una caja de arena espera que el código de adentro ataque.
@@ -94,7 +94,7 @@ flowchart LR
     Box -. no network, read-only fs, no secrets, CPU and memory caps .-> Limits[(Kernel enforcement)]
 ```
 
-El servicio de precios escribe el carrito como JSON hacia la caja, arranca un temporizador y lee como máximo unos pocos kilobytes de salida. La caja no tiene namespace de red, solo ve una copia de solo lectura del runtime y del script ejecutor, tiene un entorno vacío y corre con límites de CPU y memoria. Si la regla entra en un ciclo infinito, el host mata la caja cuando pasa el plazo. Si la regla es maliciosa, no encuentra nada que valga la pena robar ni forma de enviarlo a ninguna parte.
+El servicio de precios escribe el carrito como JSON hacia la caja, arranca un temporizador y lee como máximo unos pocos kilobytes de salida. La caja no tiene namespace de red, solo ve una copia de solo lectura del runtime y del script ejecutor, tiene un entorno vacío y corre con límites de CPU y memoria. Si la regla entra en un bucle infinito, el host mata la caja cuando pasa el plazo. Si la regla es maliciosa, no encuentra nada que valga la pena robar ni forma de enviarlo a ninguna parte.
 
 ## Ejemplo
 
@@ -181,7 +181,7 @@ function parseAdjustments(raw: string, cart: Cart): Adjustment[] {
 }
 ```
 
-El código del checkout trata una falla de la caja como «sin descuento del vendedor» y sigue adelante, así que una regla rota no puede bloquear una compra:
+El código del checkout trata un fallo de la caja como «sin descuento del vendedor» y sigue adelante, así que una regla rota no puede bloquear una compra:
 
 ```typescript
 declare function loadRule(sellerId: string): Promise<string | undefined>;
@@ -207,13 +207,13 @@ export async function sellerAdjustments(cart: Cart): Promise<Adjustment[]> {
 }
 ```
 
-La infraestructura agrega las capas externas. El propio servicio de precios corre en un contenedor con un límite de memoria que hacen cumplir los grupos de control (cgroups), así que un heap de V8 desbocado queda topado dos veces. En una plataforma con necesidades más estrictas, reemplazarías bubblewrap con una microVM como Firecracker o un kernel en espacio de usuario como gVisor, con un costo de arranque mayor, y conservarías el mismo código del lado del host.
+La infraestructura añade las capas externas. El propio servicio de precios corre en un contenedor con un límite de memoria que hacen cumplir los grupos de control (cgroups), así que un heap de V8 desbocado queda topado dos veces. En una plataforma con necesidades más estrictas, reemplazarías bubblewrap con una microVM como Firecracker o un kernel en espacio de usuario como gVisor, con un coste de arranque mayor, y conservarías el mismo código del lado del host.
 
 ## Cuándo usarlo
 
 - Ejecutas código escrito por clientes, inquilinos o el público: plugins, funciones de scripting, notebooks, funciones serverless, trabajos de integración continua.
 - Analizas formatos complejos controlados por atacantes (imágenes, fuentes, PDFs, documentos de oficina, archivos comprimidos), donde los bugs de corrupción de memoria en los analizadores son comunes.
-- Renderizas contenido no confiable en un navegador, como HTML de personas usuarias en un iframe con el atributo `sandbox`, o widgets de terceros.
+- Renderizas contenido no fiable$1 en un navegador, como HTML de personas usuarias en un iframe con el atributo `sandbox`, o widgets de terceros.
 - Ejecutas dependencias o herramientas de terceros por cuya cadena de suministro no puedes responder del todo, y puedes confinarlas a un trabajo estrecho.
 - Necesitas límites de recursos estrictos por inquilino para que la carga de uno no deje sin recursos a los demás.
 
@@ -221,8 +221,8 @@ La infraestructura agrega las capas externas. El propio servicio de precios corr
 
 - Cuando el código es tuyo, de confianza, y simplemente necesita menos derechos. Reduce los privilegios o divide el programa con la [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/) en lugar de construir una caja de arena completa.
 - Cuando el invitado necesita legítimamente acceso amplio a datos sensibles. Una caja con las claves adentro no protege nada; rediseña para que un intermediario haga la parte sensible.
-- Cuando los presupuestos de latencia por llamada son más estrechos que el costo de arranque de la caja y no puedes agrupar ni reutilizar cajas de forma segura.
-- Como reemplazo de parchar y revisar tu propio código. Una caja de arena limita el daño; no hace correcto el código vulnerable.
+- Cuando los presupuestos de latencia por llamada son más estrechos que el coste de arranque de la caja y no puedes agrupar ni reutilizar cajas de forma segura.
+- Como reemplazo de parchear y revisar tu propio código. Una caja de arena limita el daño; no hace correcto el código vulnerable.
 - Cuando un mecanismo a nivel de lenguaje, como el módulo `vm` de Node o un evaluador de expresiones hecho en casa, es la única frontera. Usa una capa de aislamiento real o un lenguaje de reglas deliberadamente diminuto y no Turing completo.
 
 ## Ventajas y desventajas
@@ -230,28 +230,28 @@ La infraestructura agrega las capas externas. El propio servicio de precios corr
 | Ventajas | Desventajas |
 | --- | --- |
 | Contiene los exploits y los bugs en una caja sin acceso valioso | Sobrecarga de arranque, memoria y comunicación por ejecución |
-| Te permite ofrecer una extensibilidad poderosa a personas no confiables | Construir una caja de arena correcta es difícil; se encuentran escapes con regularidad en cada capa |
+| Te permite ofrecer una extensibilidad potente a personas que no son de confianza | Construir una caja de arena correcta es difícil; se encuentran escapes con regularidad en cada capa |
 | Hace cumplir límites de recursos, protegiendo a los demás inquilinos | Las restricciones rompen casos de uso legítimos y necesitan un ajuste cuidadoso |
 | Se apila bien con otras capas para la defensa en profundidad | Depurar dentro de una caja es más difícil: sin red, pocas herramientas, logs limitados |
 | La interfaz estrecha con el host es fácil de auditar | Complejidad operativa: funciones del kernel, imágenes y runtimes que mantener |
 
-La tensión central está entre la fuerza del aislamiento y el costo. El aislamiento dentro del proceso es rápido y frágil; las máquinas virtuales son fuertes y pesadas; los procesos y los contenedores quedan en medio. Elige la frontera que corresponda a qué tan hostil puede ser el código y qué tan valioso es el host, y luego apila una segunda capa, porque cada tecnología de caja de arena tiene un historial de bugs de escape. Supón siempre que el invitado ya está comprometido, y diseña la interfaz para que un invitado comprometido no pueda hacer nada peor que devolver una respuesta mala.
+La tensión central está entre la fuerza del aislamiento y el coste. El aislamiento dentro del proceso es rápido y frágil; las máquinas virtuales son fuertes y pesadas; los procesos y los contenedores quedan en medio. Elige la frontera que corresponda a lo hostil que puede ser el código y lo valioso que es el host, y después apila una segunda capa, porque cada tecnología de caja de arena tiene un historial de bugs de escape. Supón siempre que el invitado ya está comprometido, y diseña la interfaz para que un invitado comprometido no pueda hacer nada peor que devolver una respuesta mala.
 
 ## Notas de implementación
 
-- **Niega por defecto.** Empieza desde nada (sin red, sin archivos, sin entorno) y agrega solo lo que el invitado necesita. Cada capacidad concedida es una posible ruta de escape.
+- **Niega por defecto.** Empieza desde nada (sin red, sin archivos, sin entorno) y añade solo lo que el invitado necesita. Cada capacidad concedida es una posible ruta de escape.
 - **Nunca metas secretos.** Ni variables de entorno, ni credenciales montadas, ni tokens en la entrada. Si el invitado necesita llamar a una API, un intermediario del lado del host debe hacer la llamada después de verificar la solicitud.
 - **Acota todo.** CPU, tiempo de reloj, memoria, disco, tamaño de la salida, número de procesos y descriptores de archivo. Una caja de arena sin plazo es un vector de denegación de servicio.
 - **Trata la salida como hostil.** Valida la forma del resultado y aplica los límites de negocio, como hace `parseAdjustments`. Escápala al renderizar; ver [Codificación de salidas](../codificación-de-salidas/).
 - **Prefiere instancias nuevas.** Reutilizar una caja entre inquilinos permite que uno deje estado (archivos, globales, cachés envenenadas) para el siguiente. Si agrupas por velocidad, reinicia a fondo y nunca compartas entre inquilinos.
 - **Apila mecanismos.** Combina los namespaces con filtros seccomp, un usuario sin privilegios, sistemas de archivos de solo lectura y límites de recursos. Chromium, por ejemplo, apila varios mecanismos del sistema operativo por plataforma.
 - **Falla de forma segura.** Cuando la caja falla o se acaba el tiempo, toma el camino conservador (sin descuento, no renderizar nada, rechazar el archivo), como recomiendan los [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/).
-- **Monitorea los escapes y las anomalías.** Registra por inquilino las muertes de procesos, los timeouts y las llamadas al sistema negadas; un pico es o un bug o un ataque.
+- **Monitoriza los escapes y las anomalías.** Registra por inquilino las muertes de procesos, los timeouts y las llamadas al sistema negadas; un pico es o un bug o un ataque.
 
 ## Usos conocidos
 
-- Los navegadores web aíslan los procesos de renderizado en cajas de arena del sistema operativo; los documentos de diseño de Chromium describen a detalle sus procesos intermediario y objetivo.
-- El atributo `sandbox` de los `iframe` de HTML y la Content Security Policy confinan el contenido web no confiable dentro de una página.
+- Los navegadores web aíslan los procesos de renderizado en cajas de arena del sistema operativo; los documentos de diseño de Chromium describen en detalle sus procesos intermediario y objetivo.
+- El atributo `sandbox` de los `iframe` de HTML y la Content Security Policy confinan el contenido web no fiable$1 dentro de una página.
 - WebAssembly ejecuta los módulos en una caja de arena con seguridad de memoria y sin acceso ambiental al host; WASI concede las capacidades del sistema de forma explícita.
 - Cloudflare Workers ejecuta el código de los clientes en isolates de V8, con defensas adicionales a nivel de proceso.
 - AWS Lambda ejecuta las funciones en microVMs Firecracker; gVisor de Google ofrece un kernel en espacio de usuario para contenedores.
@@ -267,8 +267,8 @@ La tensión central está entre la fuerza del aislamiento y el costo. El aislami
 - [Defensa en profundidad](../defensa-en-profundidad/): las cajas de arena están diseñadas para ser una de varias capas.
 - [Mamparo](../mamparo/): aísla recursos para resistir la sobrecarga, no a los atacantes.
 - [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/): lo que hace el host cuando falla la caja de arena.
-- [Plugin](../plugin/): un mecanismo de extensión cuyos plugins, cuando no son confiables, deberían correr en una caja de arena.
-- [Codificación de salidas](../codificación-de-salidas/): maneja lo que sale de la caja cuando se renderiza.
+- [Plugin](../plugin/): un mecanismo de extensión cuyos plugins, cuando no son de confianza, deberían correr en una caja de arena.
+- [Codificación de salidas](../codificación-de-salidas/): trata lo que sale de la caja cuando se renderiza.
 
 ## Referencias y lecturas adicionales
 

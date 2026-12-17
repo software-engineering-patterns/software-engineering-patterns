@@ -34,9 +34,9 @@ Controlar el acoplamiento en las aplicaciones de negocio de larga vida haciendo 
 
 ## Problema
 
-Imagina un sistema de agenda para una clínica construido con las tres capas clásicas: interfaz de usuario arriba, lógica de negocio en medio, acceso a datos abajo. La capa de negocio hace referencia directa a la capa de acceso a datos, porque necesita cargar y guardar citas. Con el tiempo, la clase `Appointment` de la capa de negocio se convirtió en la entidad generada por el ORM, con colecciones de carga perezosa y anotaciones de base de datos. La regla «un profesional no puede tener citas que se traslapen» se impone en parte en un procedimiento almacenado y en parte en un método de servicio, y ese método abre una transacción de base de datos para hacerlo.
+Imagina un sistema de agenda para una clínica construido con las tres capas clásicas: interfaz de usuario arriba, lógica de negocio en medio, acceso a datos abajo. La capa de negocio hace referencia directa a la capa de acceso a datos, porque necesita cargar y guardar citas. Con el tiempo, la clase `Appointment` de la capa de negocio se convirtió en la entidad generada por el ORM, con colecciones de carga perezosa y anotaciones de base de datos. La regla «un profesional no puede tener citas que se solapen» se impone en parte en un procedimiento almacenado y en parte en un método de servicio, y ese método abre una transacción de base de datos para hacerlo.
 
-Ahora la clínica quiere reservaciones en línea a través de la API de un socio, cambiar a otra base de datos y una suite de pruebas confiable para las reglas de agenda. Nada de eso es fácil. La lógica de negocio no se puede compilar sin el proyecto de acceso a datos. Las pruebas necesitan una base de datos. Pasar a la base de datos nueva significa reescribir la capa de negocio, ya que está moldeada alrededor del ORM viejo.
+Ahora la clínica quiere reservas en línea a través de la API de un socio, cambiar a otra base de datos y una suite de pruebas fiable para las reglas de agenda. Nada de eso es fácil. La lógica de negocio no se puede compilar sin el proyecto de acceso a datos. Las pruebas necesitan una base de datos. Pasar a la base de datos nueva significa reescribir la capa de negocio, ya que está moldeada alrededor del ORM viejo.
 
 El diagnóstico de Palermo fue que las capas tradicionales tienen al revés la dirección de una dependencia. La capa de negocio no debería depender del acceso a datos; el acceso a datos debería depender de la capa de negocio.
 
@@ -50,14 +50,14 @@ El diagnóstico de Palermo fue que las capas tradicionales tienen al revés la d
 
 ## Solución
 
-Acomoda el código en anillos concéntricos e impón una regla: **todo el acoplamiento va hacia el centro**.
+Organiza el código en anillos concéntricos e impón una regla: **todo el acoplamiento va hacia el centro**.
 
 Los anillos originales de Palermo, de dentro hacia fuera, son:
 
 - **Modelo de dominio**: las entidades y los objetos de valor que representan el estado y el comportamiento del negocio. No depende de nada más en la aplicación. Ver [Modelo de dominio](../modelo-de-dominio/).
 - **Servicios de dominio**: la lógica de dominio que no pertenece a una sola entidad, más las interfaces que el dominio necesita del exterior, como las interfaces de [Repositorio](../repositorio/). Ver [Servicio de dominio](../servicio-de-dominio/).
 - **Servicios de aplicación**: los casos de uso que orquestan el dominio: cargan agregados mediante las interfaces de repositorio, llaman a la lógica de dominio y guardan los resultados. Ver [Servicio de aplicación](../servicio-de-aplicación/).
-- **Anillo exterior: interfaz de usuario, infraestructura, pruebas**: todo lo que toca el mundo exterior. Las implementaciones de repositorios, los controladores web, los manejadores de mensajes, los adaptadores de archivos y de correo, y la suite de pruebas viven aquí, lado a lado.
+- **Anillo exterior: interfaz de usuario, infraestructura, pruebas**: todo lo que toca el mundo exterior. Las implementaciones de repositorios, los controladores web, los manejadores de mensajes, los adaptadores de archivos y de correo, y la suite de pruebas conviven aquí.
 
 En la tercera parte de su serie, Palermo enumeró cuatro principios clave: la aplicación se construye alrededor de un modelo de objetos independiente; las capas interiores definen interfaces y las exteriores las implementan; la dirección del acoplamiento es hacia el centro; y todo el código del núcleo de la aplicación se puede compilar y ejecutar por separado de la infraestructura.
 
@@ -239,26 +239,26 @@ const id = await bookAppointment.execute({ practitionerId: "dr-okafor", patientI
 - En una aplicación de negocio de larga vida con reglas de dominio reales, donde el dominio sobrevivirá al framework y a la base de datos actuales.
 - En equipos que practican el diseño guiado por el dominio y quieren que el modelo de dominio se mantenga libre de preocupaciones de persistencia.
 - En proyectos donde puedes imponer mecánicamente las fronteras de los anillos, por ejemplo con paquetes o proyectos separados y reglas de lint sobre las importaciones.
-- En sistemas donde es probable que se reemplacen la base de datos o los proveedores externos, o donde las pruebas necesitan correr sin ellos.
+- En sistemas donde es probable que se reemplacen la base de datos o los proveedores externos, o donde las pruebas necesitan ejecutarse sin ellos.
 
 ## Cuándo no usarlo
 
 - En aplicaciones CRUD centradas en los datos con poco comportamiento. Los anillos envolverían getters y setters, y el mapeo entre anillos sería la mayor parte del código.
 - En herramientas de vida corta y prototipos.
-- Cuando el equipo trata los anillos como carpetas sin imponer la regla de dependencias. Eso produce el costo de la estructura sin nada de la protección.
+- Cuando el equipo trata los anillos como carpetas sin imponer la regla de dependencias. Eso produce el coste de la estructura sin nada de la protección.
 - Cuando solo necesitas la división entre interior y exterior. La [Arquitectura hexagonal](../arquitectura-hexagonal/) te da eso con menos capas prescritas.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El dominio compila y corre sin infraestructura | Más proyectos, interfaces y código de mapeo |
+| El dominio se compila y se ejecuta sin infraestructura | Más proyectos, interfaces y código de mapeo |
 | La infraestructura se puede reemplazar detrás de las interfaces de los anillos interiores | El mapeo entre filas de persistencia y objetos de dominio es repetitivo |
 | Una regla de dependencias clara y que se puede imponer | La línea entre servicios de dominio y servicios de aplicación se debate a menudo |
 | Las pruebas de las reglas son rápidas y no necesitan base de datos | Las interfaces de repositorio pueden volverse genéricas y con fugas si se diseñan sin cuidado |
 | Mantiene el ORM fuera del modelo de dominio | Es excesiva para un CRUD simple |
 
-La tensión central es la pureza frente al pragmatismo. Mantener el modelo de dominio libre de infraestructura compra longevidad y facilidad de prueba, y cuesta código de mapeo e indirección todos los días. Paga ese costo donde el dominio es rico; deja que las partes simples del sistema sean simples, incluso dentro de una base de código con forma de cebolla.
+La tensión central es la pureza frente al pragmatismo. Mantener el modelo de dominio libre de infraestructura compra longevidad y facilidad de prueba, y cuesta código de mapeo e indirección todos los días. Paga ese coste donde el dominio es rico; deja que las partes simples del sistema sean simples, incluso dentro de una base de código con forma de cebolla.
 
 ## Notas de implementación
 

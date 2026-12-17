@@ -33,7 +33,7 @@ Ordena, no preguntes es una pauta sobre dónde vive el comportamiento. En lugar 
 
 Andy Hunt y Dave Thomas, quienes popularizaron la frase, lo plantearon más o menos así: deberías decirles a los objetos qué hacer, no preguntarles por su estado, tomar una decisión en su nombre y luego decirles qué hacer. Reconocen que el contraste de fondo viene de *Smalltalk by Example* (1997) de Alec Sharp: el código procedimental obtiene información y luego toma decisiones, mientras que el código orientado a objetos les dice a los objetos que hagan cosas.
 
-Una reformulación práctica: cuando quien llama lee los campos de un objeto solo para decidir cómo cambiar ese mismo objeto, la decisión pertenece adentro del objeto.
+Una reformulación práctica: cuando quien llama lee los campos de un objeto solo para decidir cómo cambiar ese mismo objeto, la decisión pertenece al interior del objeto.
 
 ## Origen
 
@@ -47,13 +47,13 @@ La entrada de 2013 del bliki de Martin Fowler agrega una nota útil de cautela. 
 
 Mira la forma de una interacción de «preguntar». Quien llama lee dos o tres valores de un objeto, los combina con un `if`, calcula un valor nuevo y lo vuelve a escribir con un setter. Hay tres cosas mal en esa forma.
 
-Primero, la regla está en el lugar equivocado. La regla «una reservación no puede exceder las existencias disponibles» es un hecho sobre las existencias. Cuando vive en el controlador del pago, también necesita vivir en la herramienta de administración, en el trabajo de importación y en el flujo de devoluciones. Esas copias se desalinean, y un día el trabajo de importación olvida verificar.
+Primero, la regla está en el lugar equivocado. La regla «una reserva no puede exceder las existencias disponibles» es un hecho sobre las existencias. Cuando vive en el controlador del pago, también necesita vivir en la herramienta de administración, en el trabajo de importación y en el flujo de devoluciones. Esas copias se desalinean, y un día el trabajo de importación olvida verificar.
 
 Segundo, el objeto no puede proteger sus propias [invariantes](https://en.wikipedia.org/wiki/Class_invariant). Si cualquiera puede fijar `available` en cualquier número, entonces «available nunca es negativo» es una esperanza, no una garantía. Un objeto que expone un método `reserve(quantity)` en lugar de un setter puede imponer la regla en cada ruta, porque hay una sola ruta.
 
 Tercero, quien llama queda acoplado a la representación. Si las existencias después se dividen en «en mano» y «asignadas», cada llamador que leía `available` y hacía aritmética con él debe cambiar. A un llamador que solo dice `reserve(3)` no le importa.
 
-Una interacción de «ordenar» invierte esto. Quien llama expresa la intención en el vocabulario del dominio («reserva tres unidades para este pedido», «aplica este cupón», «marca esta factura como pagada»), y el objeto decide si eso está permitido y qué cambia. Quien llama todavía puede necesitar una respuesta, por ejemplo si la reservación tuvo éxito, y eso está bien: el objeto devuelve un resultado, no sus detalles internos.
+Una interacción de «ordenar» invierte esto. Quien llama expresa la intención en el vocabulario del dominio («reserva tres unidades para este pedido», «aplica este cupón», «marca esta factura como pagada»), y el objeto decide si eso está permitido y qué cambia. Quien llama todavía puede necesitar una respuesta, por ejemplo si la reserva tuvo éxito, y eso está bien: el objeto devuelve un resultado, no sus detalles internos.
 
 Ordena, no preguntes no es una prohibición de las consultas. Mostrar el total de una factura, renderizar un informe o enviar datos por la red leen el estado de forma legítima. La pauta apunta a un patrón específico: leer el estado de un objeto para tomar una decisión que cambia ese mismo objeto. Ese patrón es el code smell llamado [Envidia de funcionalidad](../envidia-de-funcionalidad/), y la cura habitual es [Mover función](../mover-función/).
 
@@ -86,9 +86,9 @@ class CheckoutService {
 }
 ```
 
-Las reglas sobre los artículos descontinuados y la disponibilidad ahora viven en `CheckoutService`. La pantalla de «reservación manual» del back-office tiene su propia copia, y el trimestre pasado alguien escribió un importador masivo que fija `reserved` directamente. Nada impide que `reserved` exceda `onHand`.
+Las reglas sobre los artículos descontinuados y la disponibilidad ahora viven en `CheckoutService`. La pantalla de «reserva manual» del back-office tiene su propia copia, y el trimestre pasado alguien escribió un importador masivo que fija `reserved` directamente. Nada impide que `reserved` exceda `onHand`.
 
-En la versión de «ordenar», el artículo en existencia es dueño de sus reglas y reporta los resultados como valores.
+En la versión de «ordenar», el artículo en existencia es dueño de sus reglas e informa de los resultados como valores.
 
 ```typescript
 type ReservationOutcome =
@@ -157,13 +157,13 @@ checkout.reserveLine(mug, "order-1042", 3); // "MUG-BLUE-350:order-1042"
 mug.reserve("order-1043", 4); // { kind: "insufficient", available: 2 }
 ```
 
-El servicio de pago todavía toma una decisión, pero es una decisión que le pertenece al pago: cómo reportarle cada resultado al cliente. Si hay existencias disponibles ahora se responde en exactamente un lugar. La representación también cambió (reservaciones por pedido en lugar de un solo contador) y el código del pago no lo notó, porque nunca lo supo.
+El servicio de pago todavía toma una decisión, pero es una decisión que le pertenece al pago: cómo comunicarle cada resultado al cliente. Si hay existencias disponibles ahora se responde en exactamente un lugar. La representación también cambió (reservas por pedido en lugar de un solo contador) y el código del pago no lo notó, porque nunca lo supo.
 
 ## Cuándo usarlo
 
 - Quien llama lee los campos de un objeto y luego vuelve a escribir en el mismo objeto según lo que leyó.
 - La misma regla de negocio (elegibilidad, límites, transiciones de estado) aparece en varios servicios o controladores.
-- Un objeto tiene una invariante que debe cumplirse sin importar quién lo cambie, como «el saldo nunca baja del límite de sobregiro».
+- Un objeto tiene una invariante que debe cumplirse sin importar quién lo cambie, como «el saldo nunca baja del límite de descubierto».
 - Estás modelando un dominio rico con entidades y agregados, donde el comportamiento debería estar con los datos.
 - Las pruebas de una clase necesitan mucha configuración de los campos de otro objeto, una señal de que la clase está haciendo el razonamiento de ese objeto.
 
@@ -207,11 +207,11 @@ La tensión central está entre la cohesión y la concentración. Mover las deci
 
 ## Patrones relacionados
 
-- [Ley de Deméter](../ley-de-deméter/): limita qué tan lejos llega quien llama dentro de un grafo de objetos; Ordena, no preguntes limita lo que hace con lo que encuentra.
+- [Ley de Deméter](../ley-de-deméter/): limita hasta dónde llega quien llama dentro de un grafo de objetos; Ordena, no preguntes limita lo que hace con lo que encuentra.
 - [Experto en información](../experto-en-información/): la pauta de GRASP que asigna una responsabilidad a la clase con la información, que es la misma idea formulada como regla de diseño.
 - [Envidia de funcionalidad](../envidia-de-funcionalidad/): el smell de un método más interesado en los datos de otro objeto, que Ordena, no preguntes cura.
 - [Modelo de dominio anémico](../modelo-de-dominio-anémico/): el antipatrón que resulta cuando cada decisión vive fuera de los objetos.
-- [Separación de comandos y consultas](../separación-de-comandos-y-consultas/): separa los métodos que cambian el estado de los que lo reportan; compatible, con una pequeña tensión sobre los valores de retorno.
+- [Separación de comandos y consultas](../separación-de-comandos-y-consultas/): separa los métodos que cambian el estado de los que lo consultan; compatible, con una pequeña tensión sobre los valores de retorno.
 - [Ocultamiento de información](../ocultamiento-de-información/): el principio más amplio de ocultar las decisiones de diseño, que Ordena, no preguntes impone a nivel de método.
 - [Mover función](../mover-función/): la refactorización que reubica una decisión en el objeto que es dueño de los datos.
 - [Principio de Hollywood](../principio-de-hollywood/): una inversión distinta, sobre quién controla el flujo de las llamadas y no sobre dónde viven las decisiones.

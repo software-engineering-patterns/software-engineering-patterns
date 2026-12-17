@@ -6,7 +6,7 @@ kind: pattern
 summary: Ata cada recurso a la vida de un objeto que lo adquiere al crearse y lo libera automáticamente cuando sale de su ámbito, para que la limpieza ocurra en cada ruta de salida.
 aliases:
   - RAII
-  - Administración de recursos ligada al ámbito
+  - Gestión de recursos ligada al ámbito
   - SBRM
   - Resource Acquisition Is Initialization
   - Scope-Bound Resource Management
@@ -27,11 +27,11 @@ related:
 
 ## Resumen
 
-La adquisición de recursos es inicialización (RAII, por sus siglas en inglés) ata un recurso, como un descriptor de archivo, un candado, una conexión de base de datos de un pool o una transacción abierta, a un objeto. Crear el objeto adquiere el recurso; el fin del ámbito del objeto lo libera, automáticamente, ya sea que el ámbito termine de forma normal, mediante un `return` anticipado o porque una excepción se está propagando. El idioma viene de C++, donde los destructores lo vuelven el estilo predeterminado. TypeScript y el JavaScript moderno ahora lo soportan directamente con las declaraciones `using` y `await using`.
+La adquisición de recursos es inicialización (RAII, por sus siglas en inglés) ata un recurso, como un descriptor de archivo, un cerrojo, una conexión de base de datos de un pool o una transacción abierta, a un objeto. Crear el objeto adquiere el recurso; el fin del ámbito del objeto lo libera, automáticamente, ya sea que el ámbito termine de forma normal, mediante un `return` anticipado o porque una excepción se está propagando. El modismo viene de C++, donde los destructores lo vuelven el estilo predeterminado. TypeScript y el JavaScript moderno ahora lo soportan directamente con las declaraciones `using` y `await using`.
 
 ## También conocido como
 
-RAII; Administración de recursos ligada al ámbito (Scope-Bound Resource Management, SBRM), un nombre que mucha gente encuentra más descriptivo. Las características de lenguaje muy relacionadas tienen otros nombres: `using` en C#, try-with-resources en Java, `with` en Python, `defer` en Go y Swift, y el trait `Drop` en Rust.
+RAII; Gestión de recursos ligada al ámbito (Scope-Bound Resource Management, SBRM), un nombre que mucha gente encuentra más descriptivo. Las características de lenguaje muy relacionadas tienen otros nombres: `using` en C#, try-with-resources en Java, `with` en Python, `defer` en Go y Swift, y el trait `Drop` en Rust.
 
 ## Intención
 
@@ -39,7 +39,7 @@ Hacer imposible olvidar la liberación de un recurso atándola a algo que el len
 
 ## Problema
 
-Un servicio de inventario mueve existencias entre almacenes. Cada transferencia toma prestada una conexión de un pool de base de datos, abre una transacción, bloquea dos filas de existencias, verifica las cantidades y actualiza ambas filas. Escrito en el estilo clásico, se ve así:
+Un servicio de inventario mueve existencias entre almacenes. Cada transferencia toma prestada una conexión de un pool de base de datos, abre una transacción, bloquea dos filas de existencias, verifica las cantidades y actualiza ambas filas. Escrito en el estilo clásico, tiene este aspecto:
 
 ```typescript
 async function transferStock(pool: Pool, sku: string, from: string, to: string, qty: number) {
@@ -62,15 +62,15 @@ async function transferStock(pool: Pool, sku: string, from: string, to: string, 
 }
 ```
 
-Mira el `return` anticipado por existencias insuficientes. Se salta tanto el `COMMIT` como el `ROLLBACK`, así que la conexión devuelve al pool con una transacción abierta que retiene candados de filas. La siguiente solicitud que tome prestada esa conexión hereda la transacción de alguien más. En producción esto aparece como esperas de candados misteriosas y, al final, como el agotamiento del pool durante un pico de tráfico, que tumba todo el servicio.
+Mira el `return` anticipado por existencias insuficientes. Se salta tanto el `COMMIT` como el `ROLLBACK`, así que la conexión vuelve al pool con una transacción abierta que retiene bloqueos de filas. La siguiente solicitud que tome prestada esa conexión hereda la transacción de otra persona. En producción esto aparece como esperas de bloqueos misteriosas y, al final, como el agotamiento del pool durante un pico de tráfico, que tumba todo el servicio.
 
-El error no es exótico. Cada función que toca el pool repite el mismo baile de `try`/`finally` anidados, y cada repetición es otra oportunidad de hacer mal una ruta de salida. La recolección de basura no ayuda, porque recupera la memoria en algún momento posterior no especificado y no sabe nada de conexiones de base de datos ni de candados.
+El error no es exótico. Cada función que toca el pool repite el mismo baile de `try`/`finally` anidados, y cada repetición es otra oportunidad de hacer mal una ruta de salida. La recolección de basura no ayuda, porque recupera la memoria en algún momento posterior no especificado y no sabe nada de conexiones de base de datos ni de cerrojos.
 
 ## Contexto y fuerzas
 
-- **Los recursos son escasos y externos.** Las conexiones, los descriptores de archivo, los candados y los sockets son limitados, y retenerlos demasiado tiempo perjudica a otras solicitudes.
+- **Los recursos son escasos y externos.** Las conexiones, los descriptores de archivo, los cerrojos y los sockets son limitados, y retenerlos demasiado tiempo perjudica a otras solicitudes.
 - **Las funciones tienen muchas rutas de salida.** Los retornos anticipados, los errores lanzados y las promesas rechazadas necesitan todos la misma limpieza.
-- **El orden de limpieza importa.** Una transacción debe revertirse antes de que su conexión devuelva al pool; los candados se liberan en el orden inverso al que se adquirieron.
+- **El orden de limpieza importa.** Una transacción debe revertirse antes de que su conexión vuelva al pool; los cerrojos se liberan en el orden inverso al que se adquirieron.
 - **La recolección de basura no es determinista.** Los finalizadores pueden ejecutarse tarde o nunca, así que no se les puede confiar nada más que la memoria.
 - **El código de limpieza duplicado se pudre.** Cuantos más lugares escriben `finally { release() }`, más lugares terminarán haciéndolo mal.
 - **La limpieza también puede fallar.** Un rollback puede lanzar un error mientras ya se propaga un error anterior, y quieres conservar ambos.
@@ -83,7 +83,7 @@ En C++, esa construcción es el destructor de una variable local. En TypeScript 
 
 Participantes:
 
-- **Recurso**: la cosa externa escasa (conexión, transacción, candado, archivo).
+- **Recurso**: la cosa externa escasa (conexión, transacción, cerrojo, archivo).
 - **Manejador del recurso**: el objeto que es dueño del recurso. Lo adquiere al crearse, lo libera al desecharse y a menudo es la única forma de usar el recurso.
 - **Ámbito**: el bloque cuyo fin dispara la liberación. Define exactamente cuánto tiempo se retiene el recurso.
 - **Cliente**: declara los manejadores en el ámbito y los usa, sin código de limpieza propio.
@@ -110,7 +110,7 @@ sequenceDiagram
     F->>C: [Symbol.dispose]() releases to pool
 ```
 
-La función adquiere una conexión y luego una transacción sobre ella. Pase lo que pase en el cuerpo, salir del bloque libera primero la transacción (revirtiéndola si no se confirmó) y después la conexión (regresándola al pool). El orden es el inverso a la declaración, que coincide con la dependencia entre ellas.
+La función adquiere una conexión y luego una transacción sobre ella. Pase lo que pase en el cuerpo, salir del bloque libera primero la transacción (revirtiéndola si no se confirmó) y después la conexión (devolviéndola al pool). El orden es el inverso a la declaración, que coincide con la dependencia entre ellas.
 
 ## Ejemplo
 
@@ -215,11 +215,11 @@ async function nightlyReorderReport(pool: Pool, record: (name: string, ms: numbe
 }
 ```
 
-Para compilar esto, apunta a un entorno de ejecución que soporte la administración explícita de recursos o incluye `esnext.disposable` en tu ajuste `lib` y aporta un polyfill para `Symbol.dispose`, `Symbol.asyncDispose` y `DisposableStack`, como describen las notas de la versión 5.2 de TypeScript.
+Para compilar esto, apunta a un entorno de ejecución que soporte la gestión explícita de recursos o incluye `esnext.disposable` en tu ajuste `lib` y aporta un polyfill para `Symbol.dispose`, `Symbol.asyncDispose` y `DisposableStack`, como describen las notas de la versión 5.2 de TypeScript.
 
 ## Cuándo usarlo
 
-- Cualquier recurso que deba liberarse de forma determinista: conexiones de un pool, transacciones, descriptores de archivo, sockets, candados, directorios temporales, suscripciones, procesos hijos.
+- Cualquier recurso que deba liberarse de forma determinista: conexiones de un pool, transacciones, descriptores de archivo, sockets, cerrojos, directorios temporales, suscripciones, procesos hijos.
 - Funciones con varias rutas de salida, sobre todo retornos anticipados y errores lanzados.
 - Varios recursos adquiridos en secuencia que deben liberarse en orden inverso.
 - API de bibliotecas donde quieres que quienes llaman no puedan olvidar la limpieza; devuelve un manejador desechable.
@@ -229,7 +229,7 @@ Para compilar esto, apunta a un entorno de ejecución que soporte la administrac
 
 - El recurso es memoria simple en un lenguaje con recolección de basura. Deja que el recolector haga su trabajo.
 - La vida del recurso no coincide con ningún ámbito léxico, como una conexión que retiene un objeto de servicio de larga vida o una sesión que abarca muchas solicitudes. Usa propiedad explícita, un [Pool de conexiones](../pool-de-conexiones/) o un [Arrendamiento](../arrendamiento/) con expiración.
-- La limpieza debe ocurrir entre procesos o máquinas. La salida de un ámbito en un proceso no puede liberar un candado distribuido si ese proceso se cae; eso necesita arrendamientos y tiempos límite.
+- La limpieza debe ocurrir entre procesos o máquinas. La salida de un ámbito en un proceso no puede liberar un cerrojo distribuido si ese proceso se cae; eso necesita arrendamientos y tiempos límite.
 - Tu entorno de ejecución y tus herramientas todavía no soportan `using` y no puedes usar un polyfill. Un auxiliar de tipo execute-around, como `withConnection(pool, async (conn) => ...)`, da la misma garantía mediante un callback.
 - El manejador escaparía del ámbito, por ejemplo al devolverse o guardarse. Un manejador liberado al que todavía se hace referencia es un error de uso después de liberar esperando a ocurrir.
 
@@ -241,7 +241,7 @@ Para compilar esto, apunta a un entorno de ejecución que soporte la administrac
 | La lógica de liberación se escribe una vez por tipo de recurso | La vida queda atada a un ámbito, lo que no encaja con todos los recursos |
 | La liberación en orden inverso coincide de forma natural con las dependencias | El trabajo oculto al final del ámbito puede sorprender a quienes leen, sobre todo la liberación asíncrona |
 | Hace explícita en el código la propiedad de los recursos | Los errores durante la liberación requieren un manejo cuidadoso (TypeScript los envuelve en `SuppressedError`) |
-| Se compone con pools, candados y transacciones | Un manejador que escapa de su ámbito se libera mientras todavía se le hace referencia |
+| Se compone con pools, cerrojos y transacciones | Un manejador que escapa de su ámbito se libera mientras todavía se le hace referencia |
 
 La tensión central está entre el control automático y el explícito. RAII saca la limpieza de la vista para que no puedas olvidarla, que es justo lo que hace el código más corto y más seguro, y también lo que hace que el fin de un bloque realice trabajo real, posiblemente lento o fallido. Mantén los métodos de liberación rápidos, idempotentes y silenciosos, y el trato está abrumadoramente a tu favor para cualquier recurso cuya vida tenga forma de ámbito.
 
@@ -251,20 +251,20 @@ La tensión central está entre el control automático y el explícito. RAII sac
 - **Adquiere en la fábrica, no después de ella.** Un manejador construido a medias que todavía no adquirió su recurso, o que lo adquirió pero falló más adelante en la construcción, es el error clásico de RAII. Usa una fábrica asíncrona estática y construye el manejador solo después de que la adquisición tenga éxito.
 - **No lances errores desde la liberación a la ligera.** Cuando el cuerpo ya lanzó un error, un segundo error de la liberación se envuelve en `SuppressedError` en JavaScript; en C++, lanzar desde un destructor durante la propagación termina el programa.
 - **Usa `await using` para la limpieza asíncrona.** Un `using` simple sobre un objeto que solo tiene `Symbol.asyncDispose` es un error de tipo, lo que resulta una barrera de protección útil.
-- **Los guardias de candados son el caso canónico.** El `std::lock_guard` de C++ y el patrón [Bloqueo con alcance](../bloqueo-con-alcance/) son RAII especializado en la exclusión mutua.
+- **Los guardias de cerrojos son el caso canónico.** El `std::lock_guard` de C++ y el patrón [Bloqueo con alcance](../bloqueo-con-alcance/) son RAII especializado en la exclusión mutua.
 - **Confirma de forma explícita, revierte de forma implícita.** Para las transacciones, el valor predeterminado seguro al salir del ámbito es revertir; el éxito debe ser un acto deliberado.
 - **Pruebas.** Usa un pool falso que cuente las conexiones pendientes y verifica que sea cero después de cada prueba, incluidas las pruebas que ejercitan las rutas de error.
 
 ## Usos conocidos
 
 - La biblioteca estándar de C++: `std::unique_ptr`, `std::shared_ptr`, `std::lock_guard`, `std::scoped_lock`, `std::fstream` y los contenedores liberan todos sus recursos en los destructores.
-- Rust aplica la idea a cada valor con dueño mediante el trait `Drop`; `MutexGuard` libera su candado cuando se desecha.
-- Las sentencias y declaraciones `using` de C# llaman a `IDisposable.Dispose`; el try-with-resources de Java llama a `AutoCloseable.close`; la sentencia `with` de Python llama a los métodos del administrador de contexto.
+- Rust aplica la idea a cada valor con dueño mediante el trait `Drop`; `MutexGuard` libera su cerrojo cuando se desecha.
+- Las sentencias y declaraciones `using` de C# llaman a `IDisposable.Dispose`; el try-with-resources de Java llama a `AutoCloseable.close`; la sentencia `with` de Python llama a los métodos del gestor de contexto.
 - TypeScript 5.2 agregó `using` y `await using`, y Node.js y los navegadores modernos han ido agregando soporte nativo para `Symbol.dispose` y `DisposableStack`.
 
 ## Patrones relacionados
 
-- [Bloqueo con alcance](../bloqueo-con-alcance/): RAII aplicado a los candados, para que una sección crítica termine exactamente donde termina su ámbito.
+- [Bloqueo con alcance](../bloqueo-con-alcance/): RAII aplicado a los cerrojos, para que una sección crítica termine exactamente donde termina su ámbito.
 - [Pool de conexiones](../pool-de-conexiones/) y [Pool de objetos](../pool-de-objetos/): los manejadores RAII son la forma segura de pedir prestado a un pool y garantizar la devolución.
 - [Arrendamiento](../arrendamiento/): propiedad acotada en el tiempo para recursos distribuidos donde no se puede confiar en la salida del ámbito.
 - [Concurrencia estructurada](../concurrencia-estructurada/): la misma idea ligada al ámbito aplicada a tareas concurrentes, que no pueden sobrevivir a su bloque.
@@ -272,7 +272,7 @@ La tensión central está entre el control automático y el explícito. RAII sac
 
 ## Referencias y lecturas adicionales
 
-- Bjarne Stroustrup, *The Design and Evolution of C++*, Addison-Wesley, 1994. Discute el origen del idioma y del nombre.
+- Bjarne Stroustrup, *The Design and Evolution of C++*, Addison-Wesley, 1994. Discute el origen del modismo y del nombre.
 - Bjarne Stroustrup, *The C++ Programming Language*, 4.ª edición, Addison-Wesley, 2013.
 - Bjarne Stroustrup, «Why doesn't C++ provide a 'finally' construct?», C++ Style and Technique FAQ. <https://www.stroustrup.com/bs_faq2.html#finally>
 - cppreference.com, «RAII». <https://en.cppreference.com/w/cpp/language/raii>

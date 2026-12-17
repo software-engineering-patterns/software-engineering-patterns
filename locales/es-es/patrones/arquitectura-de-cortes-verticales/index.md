@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La arquitectura de cortes verticales estructura una aplicación por funcionalidad en lugar de por capa técnica. Cada solicitud que maneja el sistema, como «hacer pedido» u «obtener resumen del pedido», es un corte que contiene su propio modelo de entrada, su validación, su lógica, su acceso a datos y su respuesta, normalmente en una carpeta o incluso en un archivo. Los cortes comparten entre sí lo menos posible, así que agregar o cambiar una funcionalidad significa tocar un corte en lugar de editar cada capa.
+La arquitectura de cortes verticales estructura una aplicación por funcionalidad en lugar de por capa técnica. Cada solicitud que gestiona el sistema, como «hacer pedido» u «obtener resumen del pedido», es un corte que contiene su propio modelo de entrada, su validación, su lógica, su acceso a datos y su respuesta, normalmente en una carpeta o incluso en un archivo. Los cortes comparten entre sí lo menos posible, así que agregar o cambiar una funcionalidad significa tocar un corte en lugar de editar cada capa.
 
 ## También conocido como
 
@@ -52,7 +52,7 @@ Las capas hicieron fácil encontrar cada tipo de código, pero repartieron cada 
 - **Las abstracciones compartidas atraen acoplamiento.** Un repositorio o un servicio genérico que usa cada funcionalidad hace que cada funcionalidad dependa de las necesidades de todas las demás.
 - **La duplicación también es un riesgo.** Sin código compartido, la misma validación o el mismo cálculo pueden desalinearse entre cortes.
 - **Los equipos necesitan convenciones.** La libertad total dentro de cada corte puede volver inconsistente la base de código.
-- **Las preocupaciones transversales siguen existiendo.** Los logs, la autorización, las transacciones y la validación aplican a cada solicitud.
+- **Las preocupaciones transversales siguen existiendo.** Los logs, la autorización, las transacciones y la validación se aplican a cada solicitud.
 
 ## Solución
 
@@ -249,7 +249,7 @@ Agregar tarjetas de regalo ahora significa agregar `apply-gift-card.ts` junto a 
 - El equipo tiene poca experiencia refactorizando y dejaría que las reglas de negocio duplicadas se desalinearan entre cortes.
 - El dominio está dominado por invariantes complejas y entrelazadas que tocan la mayoría de las operaciones; un modelo de dominio central y fuerte puede ser el mejor principio organizador, con cortes solo en el borde de la aplicación.
 - Necesitas capas técnicas estrictas e impuestas por razones regulatorias u organizacionales, por ejemplo equipos separados dueños de la interfaz de usuario y de la capa de datos.
-- La base de código es una biblioteca reutilizable y no una aplicación que maneja solicitudes; no hay «solicitudes» naturales por las cuales cortar.
+- La base de código es una biblioteca reutilizable y no una aplicación que atiende solicitudes; no hay «solicitudes» naturales por las cuales cortar.
 
 ## Ventajas y desventajas
 
@@ -268,7 +268,7 @@ La tensión central está entre la localidad y la reutilización. Las arquitectu
 
 - **Nombra los cortes según el comportamiento.** `place-order`, `cancel-order`, `get-order-summary`, no `order-service`.
 - **Mantén las preocupaciones transversales en un pipeline.** La autorización, la validación, los logs y las transacciones pertenecen al middleware o a los comportamientos del mediador, para que cada corte no los reinvente.
-- **Agrupa por área funcional.** Una carpeta por área de negocio (pedidos, facturación, catálogo) con los cortes adentro mantiene navegable el árbol. Esas áreas a menudo se vuelven los módulos de un [Monolito modular](../monolito-modular/).
+- **Agrupa por área funcional.** Una carpeta por área de negocio (pedidos, facturación, catálogo) con los cortes dentro mantiene navegable el árbol. Esas áreas a menudo se vuelven los módulos de un [Monolito modular](../monolito-modular/).
 - **Extrae el código de dominio de forma deliberada.** Cuando dos cortes necesitan la misma invariante, muévela a un objeto o a una función de dominio, como hace `Order.place` arriba.
 - **Prueba a nivel de corte.** Las pruebas de integración que envían una solicitud a un manejador y revisan la base de datos dan mucha confianza con pocos mocks, porque el corte es la unidad de comportamiento.
 - **Los cortes verticales son compatibles con puertos y adaptadores.** Todavía puedes mantener la infraestructura detrás de interfaces donde valga la pena; la diferencia es que el código se organiza primero por funcionalidad.

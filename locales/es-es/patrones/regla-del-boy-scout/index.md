@@ -42,28 +42,28 @@ Aplicado al código: cuando registras un módulo, debería estar un poco más li
 
 ## Origen
 
-La frase viene de los Boy Scouts, a quienes se les enseña a dejar un campamento más limpio de como lo encontraron, aunque el desorden fuera de alguien más. El mensaje de despedida de Robert Baden-Powell a los scouts se cita a menudo por la misma idea: intenta dejar el mundo un poco mejor de como lo encontraste.
+La frase viene de los Boy Scouts, a quienes se les enseña a dejar un campamento más limpio de como lo encontraron, aunque el desorden fuera de otra persona. El mensaje de despedida de Robert Baden-Powell a los scouts se cita a menudo por la misma idea: intenta dejar el mundo un poco mejor de como lo encontraste.
 
 En el software, la idea surgió de los movimientos de refactorización y ágiles de finales de los noventa. *The Pragmatic Programmer* (1999) de Andrew Hunt y David Thomas advertía contra vivir con «ventanas rotas», tomando prestada la [teoría de las ventanas rotas](https://en.wikipedia.org/wiki/Broken_windows_theory) de la criminología: el descuido visible invita a más descuido. *Refactoring* (1999) de Martin Fowler convirtió los cambios pequeños que preservan el comportamiento en una técnica rutinaria. *Clean Code* de Martin le dio al hábito su nombre pegajoso, y el artículo de Fowler de 2011 «Opportunistic Refactoring» describe la misma práctica, que él llama seguir la regla del campamento: «deja siempre el código en un mejor estado del que lo encontraste». Su charla y artículo posteriores «Workflows of Refactoring» distinguen varias de estas refactorizaciones pequeñas, incluida la refactorización de «recoger la basura», que es la Regla del Boy Scout con otro nombre.
 
 ## Explicación
 
-Las bases de código se degradan por defecto. Cada cambio lo hace bajo presión de tiempo alguien que entiende parte del sistema. Un nombre deja de encajar cuando cambia un requisito, una función crece un `if` más, una solución alterna se queda después de que se corrige el error que rodeaba. Nada de esto es grave por sí solo. Juntos producen [deuda técnica](https://en.wikipedia.org/wiki/Technical_debt) y, con el tiempo, una [Gran bola de lodo](../gran-bola-de-lodo/).
+Las bases de código se degradan por defecto. Cada cambio lo hace bajo presión de tiempo alguien que entiende parte del sistema. Un nombre deja de encajar cuando cambia un requisito, una función crece un `if` más, una solución alternativa se queda después de que se corrige el error que rodeaba. Nada de esto es grave por sí solo. Juntos producen [deuda técnica](https://en.wikipedia.org/wiki/Technical_debt) y, con el tiempo, una [Gran bola de lodo](../gran-bola-de-lodo/).
 
 Hay dos respuestas amplias. Una es la limpieza periódica: un «sprint de refactorización», un trimestre de deuda técnica o una [Reescritura total](../reescritura-total/). Son caras, difíciles de justificar ante las partes interesadas y se cancelan con frecuencia. La otra es continua: mejora el código como parte del trabajo que ya te trae a él. La Regla del Boy Scout es la respuesta continua.
 
 La regla tiene algunas propiedades útiles.
 
-- **El esfuerzo sigue al tráfico.** Solo limpias el código que ya estás tocando. El código que cambia seguido se limpia seguido; el código que nadie toca se queda como está, lo cual está bien, porque su desorden no le cuesta nada a nadie.
+- **El esfuerzo sigue al tráfico.** Solo limpias el código que ya estás tocando. El código que cambia a menudo se limpia a menudo; el código que nadie toca se queda como está, lo cual está bien, porque su desorden no le cuesta nada a nadie.
 - **El contexto está fresco.** Acabas de leer el código y entenderlo. Ese es el momento más barato para codificar tu comprensión en un mejor nombre o una estructura más clara. Fowler llama a esto refactorización de comprensión.
 - **Los incrementos son seguros.** Los cambios pequeños son fáciles de revisar, fáciles de probar y fáciles de revertir.
-- **Establece una norma.** Cuando todo el mundo limpia un poco, nadie siente que un área desordenada sea «problema de alguien más». Esto depende de la [Propiedad colectiva del código](../propiedad-colectiva-del-código/): quizá no se te permita ordenar código que no sientes que tienes derecho a cambiar.
+- **Establece una norma.** Cuando todo el mundo limpia un poco, nadie siente que un área desordenada sea «problema de otra persona». Esto depende de la [Propiedad colectiva del código](../propiedad-colectiva-del-código/): quizá no se te permita ordenar código que no sientes que tienes derecho a cambiar.
 
 La regla trata de algo *un poco* mejor. No es una licencia para rediseñar el módulo al que viniste a corregir una errata. Una mejora acotada mantiene revisable el diff y mantiene a tiempo tu tarea real.
 
 ## Ejemplo
 
-Te piden corregir un error en la calculadora de envíos de una tienda en línea: los pedidos de más de $50 deberían tener envío gratis, pero los clientes reportan que se les cobra de todos modos. Este es el código que encuentras.
+Te piden corregir un error en la calculadora de envíos de una tienda en línea: los pedidos de más de 50 $ deberían tener envío gratis, pero los clientes se quejan de que se les cobra de todos modos. Este es el código que encuentras.
 
 ```typescript
 export interface Item { sku: string; w: number; q: number; p: number } // kg, qty, cents
@@ -108,7 +108,7 @@ export function shippingCostCents(order: Order): number {
 export const calc = shippingCostCents;
 ```
 
-Fíjate en lo que *no* cambió. Los campos `w`, `q` y `p` de `Item` son igual de crípticos, pero forman parte de un tipo exportado que se usa en toda la base de código, y renombrarlos convertiría la corrección de un error en un cambio de gran alcance. Ese es un candidato para su propia tarea planeada. La función exportada recibió un mejor nombre, con un alias deprecado para que quienes la llaman sigan compilando. Las mejoras se quedaron dentro del campamento.
+Fíjate en lo que *no* cambió. Los campos `w`, `q` y `p` de `Item` son igual de crípticos, pero forman parte de un tipo exportado que se usa en toda la base de código, y renombrarlos convertiría la corrección de un error en un cambio de gran alcance. Ese es un candidato para su propia tarea planeada. La función exportada recibió un mejor nombre, con un alias obsoleto para que quienes la llaman sigan compilando. Las mejoras se quedaron dentro del campamento.
 
 Una prueba fija el error y el comportamiento deseado, así que la limpieza también queda protegida.
 
@@ -144,42 +144,42 @@ En el pull request, la historia más limpia tiene dos commits: uno que refactori
 - Cuando la limpieza «pequeña» se propaga a través de fronteras de módulos, API públicas o esquemas de base de datos. Eso es una refactorización planeada, no un hábito scout.
 - En código sin pruebas y con un comportamiento sutil, donde incluso un renombre podría esconder un cambio de significado. Agrega primero una prueba de caracterización o déjalo.
 - En código generado, incluido desde fuera o de terceros que se sobrescribirá.
-- Cuando el equipo no ha acordado cómo se ve algo «mejor». Los cambios de estilo unilaterales crean agitación y diffs ruidosos.
+- Cuando el equipo no ha acordado qué significa «mejor». Los cambios de estilo unilaterales crean agitación y diffs ruidosos.
 - En código que está por borrarse. Limpiar un edificio condenado es esfuerzo desperdiciado.
 
 ## Cómo aplicar el principio
 
-Ponle un límite de tiempo. Una regla práctica útil es que la limpieza debería tomar una fracción pequeña de la tarea principal. Si crece, detente, termina tu tarea y registra la idea más grande como un elemento del backlog.
+Ponle un límite de tiempo. Una regla práctica útil es que la limpieza debería ocupar una fracción pequeña de la tarea principal. Si crece, detente, termina tu tarea y registra la idea más grande como un elemento del backlog.
 
 Elige las mejoras que eliminan una trampa. Los mejores cambios del Boy Scout son los que habrían evitado el error o la confusión con la que te acabas de topar: [Renombrar variable](../renombrar-variable/) para un nombre engañoso, [Extraer función](../extraer-función/) para un bloque que necesitaba un comentario, [Reemplazar literal mágico](../reemplazar-literal-mágico/) para un número sin explicación, quitar una rama muerta que te confundió.
 
 Separa la refactorización del cambio de comportamiento. Usa commits separados, o al menos bloques claramente separados, para que quienes revisan puedan comprobar que la refactorización preserva el comportamiento y que la corrección hace lo que dice.
 
-Apóyate en las herramientas. Los renombres automáticos, los formateadores y los linters hacen que muchas limpiezas sean mecánicas y seguras. La [Integración continua](../integración-continua/) atrapa el error ocasional en minutos.
+Apóyate en las herramientas. Los renombres automáticos, los formateadores y los linters hacen que muchas limpiezas sean mecánicas y seguras. La [Integración continua](../integración-continua/) detecta el error ocasional en minutos.
 
-Hazlo una norma del equipo, no una cruzada personal. Acuérdenlo en un acuerdo de trabajo o una retrospectiva, y traten las limpiezas pequeñas en los pull requests como bienvenidas y no como un desbordamiento del alcance.
+Hazlo una norma del equipo, no una cruzada personal. Acordadlo en un acuerdo de trabajo o una retrospectiva, y tratad las limpiezas pequeñas en los pull requests como bienvenidas y no como un desbordamiento del alcance.
 
 ## Mal uso y límites
 
-El mal uso más común es el desbordamiento del alcance disfrazado de virtud. Alguien corrige un error de una línea y envía un diff de 900 líneas que reformatea el archivo, renombra la mitad del módulo y cambia una firma pública. La revisión toma días, la fusión choca con otras tres ramas y nadie puede saber qué línea corrigió el error. Eso es lo opuesto de dejar el campamento más limpio; es mudar el campamento.
+El mal uso más común es el desbordamiento del alcance disfrazado de virtud. Alguien corrige un error de una línea y envía un diff de 900 líneas que reformatea el archivo, renombra la mitad del módulo y cambia una firma pública. La revisión lleva días, la fusión choca con otras tres ramas y nadie puede saber qué línea corrigió el error. Eso es lo opuesto de dejar el campamento más limpio; es mudar el campamento.
 
 Un segundo mal uso es la agitación guiada por el gusto: reemplazar un estilo aceptable por otro porque lo prefieres. Si el equipo no ha acordado que la forma nueva es mejor, el cambio es ruido. Los debates de formato se resuelven mejor una sola vez, con un formateador.
 
 La regla también tiene límites. No puede corregir problemas estructurales que abarcan el sistema, como un grafo de dependencias enredado o un modelo de dominio equivocado. Esos necesitan trabajo deliberado y planeado, quizá una [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/) o una serie de refactorizaciones más grandes. Y la regla solo ayuda donde la gente trabaja. Un módulo descuidado que nadie toca nunca se limpiará con ella, lo cual suele estar bien, hasta que alguien necesita cambiarlo.
 
-Por último, la regla necesita espacio. Si cada tarea se estima como si la limpieza no existiera, la gente se la saltará. Los equipos que quieren el beneficio tienen que aceptar que la corrección de un error a veces toma veinte minutos más.
+Por último, la regla necesita espacio. Si cada tarea se estima como si la limpieza no existiera, la gente se la saltará. Los equipos que quieren el beneficio tienen que aceptar que la corrección de un error a veces lleva veinte minutos más.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Mejora continua y de bajo costo sin proyectos dedicados de limpieza | Cada cambio toma un poco más de tiempo |
+| Mejora continua y de bajo coste sin proyectos dedicados de limpieza | Cada cambio lleva un poco más de tiempo |
 | El esfuerzo va a donde el código de verdad está cambiando | Las áreas que nadie toca nunca mejoran |
 | Usa la comprensión fresca cuando es más barato registrarla | Mezclar refactorización y cambios de comportamiento puede confundir la revisión |
 | Incrementos pequeños, seguros y revisables | Se desliza fácilmente hacia el desbordamiento del alcance o la agitación de estilo |
 | Construye una cultura compartida de cuidado por la base de código | No puede corregir problemas estructurales de todo el sistema |
 
-La tensión central está entre el enfoque y el cuidado. Cada minuto dedicado a ordenar es un minuto que no se dedica a la tarea que te pidieron, y aun así un equipo que nunca ordena paga un impuesto creciente en cada tarea futura. La regla resuelve esto manteniendo cada mejora pequeña, local y atada a un trabajo que ya está en curso. Mantén la limpieza proporcional, mantenla separada en la historia y deja que las mejoras grandes se vuelvan trabajo planeado en lugar de pasajeros de aventón.
+La tensión central está entre el enfoque y el cuidado. Cada minuto dedicado a ordenar es un minuto que no se dedica a la tarea que te pidieron, y aun así un equipo que nunca ordena paga un impuesto creciente en cada tarea futura. La regla resuelve esto manteniendo cada mejora pequeña, local y atada a un trabajo que ya está en curso. Mantén la limpieza proporcional, mantenla separada en la historia y deja que las mejoras grandes se vuelvan trabajo planeado en lugar de polizones.
 
 ## Patrones relacionados
 
@@ -189,8 +189,8 @@ La tensión central está entre el enfoque y el cuidado. Cada minuto dedicado a 
 - [Renombrar variable](../renombrar-variable/): la forma más barata de registrar una comprensión nueva en el código.
 - [Reemplazar literal mágico](../reemplazar-literal-mágico/): convierte los números sin explicación en constantes con nombre, como en el ejemplo.
 - [Gran bola de lodo](../gran-bola-de-lodo/): el estado hacia el que derivan las bases de código cuando nadie limpia sobre la marcha.
-- [Reescritura total](../reescritura-total/): la alternativa cara y riesgosa a la mejora continua y pequeña.
-- [Integración continua](../integración-continua/): atrapa rápido los errores de los cambios pequeños y frecuentes.
+- [Reescritura total](../reescritura-total/): la alternativa cara y arriesgada a la mejora continua y pequeña.
+- [Integración continua](../integración-continua/): detecta rápido los errores de los cambios pequeños y frecuentes.
 
 ## Referencias y lecturas adicionales
 

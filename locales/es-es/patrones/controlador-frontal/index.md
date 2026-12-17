@@ -3,7 +3,7 @@ title: Controlador frontal
 slug: controlador-frontal
 category: enterprise-application
 kind: pattern
-summary: Encauza cada solicitud web a través de un solo objeto manejador que realiza una vez el trabajo compartido y luego despacha al comando que maneja esa solicitud específica.
+summary: Encauza cada solicitud web a través de un solo objeto manejador que realiza una vez el trabajo compartido y luego despacha al comando que gestiona esa solicitud específica.
 aliases:
   - Despachador
   - Despachador frontal
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un controlador frontal es un objeto que recibe cada solicitud HTTP de una aplicación web. Hace el trabajo que necesita cada solicitud (decodificación, autenticación, registro, idioma, manejo de errores), decide qué manejador aplica y le entrega la solicitud a ese manejador. El comportamiento que antes se copiaba en docenas de scripts de página vive en un solo lugar, y agregar una página nueva significa registrar un manejador nuevo, no repetir el código repetitivo.
+Un controlador frontal es un objeto que recibe cada solicitud HTTP de una aplicación web. Hace el trabajo que necesita cada solicitud (decodificación, autenticación, registro, idioma, gestión de errores), decide qué manejador corresponde y le entrega la solicitud a ese manejador. El comportamiento que antes se copiaba en docenas de scripts de página vive en un solo lugar, y agregar una página nueva significa registrar un manejador nuevo, no repetir el código repetitivo.
 
 ## También conocido como
 
@@ -38,21 +38,21 @@ Despachador (Dispatcher), despachador frontal (Front Dispatcher). En la mayoría
 
 ## Intención
 
-Proporcionar un punto de entrada único y centralizado para el manejo de solicitudes, para que el procesamiento transversal de las solicitudes se escriba una sola vez y la elección de qué código maneja una solicitud se haga en un solo lugar configurable.
+Proporcionar un punto de entrada único y centralizado para la gestión de solicitudes, para que el procesamiento transversal de las solicitudes se escriba una sola vez y la elección de qué código gestiona una solicitud se haga en un solo lugar configurable.
 
 ## Problema
 
 Imagina una aplicación web de gestión de pedidos que creció una página a la vez. Cada URL corresponde a su propio script: `/orders/list`, `/orders/view`, `/orders/cancel`, `/invoices/download`. Cada script empieza con las mismas veinte líneas: analizar la cookie de sesión, cargar a la persona usuaria, verificar que pertenezca al inquilino correcto, fijar el idioma, abrir una transacción de base de datos, escribir una línea en el log de acceso y envolver todo en un try/catch que muestra la página de error.
 
-Luego el equipo de seguridad pide una regla nueva: cada solicitud que cambia el estado debe llevar un token válido contra la [falsificación de solicitudes entre sitios](https://en.wikipedia.org/wiki/Cross-site_request_forgery). Buscas `POST` y encuentras 43 scripts. Parchas 41. Los dos que se te pasaron los encuentra después una persona que hace pruebas de penetración. Al siguiente trimestre, alguien agrega encabezados de rastreo, y empieza la misma cacería.
+Luego el equipo de seguridad pide una regla nueva: cada solicitud que cambia el estado debe llevar un token válido contra la [falsificación de solicitudes entre sitios](https://en.wikipedia.org/wiki/Cross-site_request_forgery). Buscas `POST` y encuentras 43 scripts. Parcheas 41. Los dos que se te pasaron los encuentra después una persona que hace pruebas de penetración. Al siguiente trimestre, alguien agrega encabezados de rastreo, y empieza la misma caza.
 
 La duplicación es solo la mitad del problema. Como cada script es su propio punto de entrada, no hay un solo lugar para ver qué URLs existen, ni un solo lugar para decidir qué pasa con una ruta desconocida, ni forma de probar el comportamiento compartido sin levantar cada página. La disposición de archivos del servidor web se ha convertido silenciosamente en tu tabla de enrutamiento.
 
 ## Contexto y fuerzas
 
-- **El comportamiento compartido es real y crece.** La autenticación, la autorización, la auditoría, la localización, la compresión y el manejo de errores aplican a casi cada solicitud.
+- **El comportamiento compartido es real y crece.** La autenticación, la autorización, la auditoría, la localización, la compresión y la gestión de errores se aplican a casi cada solicitud.
 - **La duplicación se desvía.** El código repetitivo copiado empieza idéntico y diverge a medida que se corrigen bugs en algunas copias y no en otras.
-- **El enrutamiento merece ser explícito.** Quieres un solo lugar que responda «¿qué maneja esta URL?» y que pueda cambiar sin mover archivos.
+- **El enrutamiento merece ser explícito.** Quieres un solo lugar que responda «¿qué gestiona esta URL?» y que pueda cambiar sin mover archivos.
 - **Los manejadores deberían seguir siendo pequeños.** El código que cancela un pedido debería tratar sobre cancelar pedidos, no sobre cookies.
 - **Flexibilidad frente a indirección.** Un despachador central agrega una capa entre la URL y el código. Demasiado ingenio en esa capa hace que la aplicación sea difícil de seguir.
 - **El rendimiento importa en el punto de entrada.** Todo lo que está en el controlador frontal se ejecuta en cada solicitud, así que debe ser barato.
@@ -64,7 +64,7 @@ Encauza todas las solicitudes a un solo objeto manejador, el controlador frontal
 Los participantes son:
 
 - **Controlador frontal (manejador)**: recibe cada solicitud, ejecuta el pipeline compartido y despacha.
-- **Filtros o interceptores**: pasos pequeños que envuelven el manejo de la solicitud (autenticación, registro, transacciones). A menudo se construyen como una [Cadena de responsabilidad](../cadena-de-responsabilidad/) o con [Interceptor](../interceptor/).
+- **Filtros o interceptores**: pasos pequeños que envuelven la gestión de la solicitud (autenticación, registro, transacciones). A menudo se construyen como una [Cadena de responsabilidad](../cadena-de-responsabilidad/) o con [Interceptor](../interceptor/).
 - **Despachador o enrutador**: asocia una solicitud (método, ruta y a veces encabezados) con un comando. La asociación puede ser una tabla estática, una convención de nombres o configuración.
 - **Comandos**: un objeto por acción, en el sentido del patrón [Comando](../comando/). Cada uno recibe un contexto de solicitud y produce un resultado.
 - **Vista**: genera la salida a partir del resultado, normalmente mediante [Vista de plantilla](../vista-de-plantilla/) o [Vista de transformación](../vista-de-transformación/).
@@ -260,9 +260,9 @@ Cuando el equipo de seguridad pide verificaciones contra la falsificación de so
 
 - Muchas solicitudes comparten pasos de procesamiento como la autenticación, la auditoría, las transacciones o la localización, y quieres escribirlos una sola vez.
 - Quieres una sola tabla de enrutamiento que se pueda inspeccionar en lugar de un espacio de URLs que refleja el sistema de archivos.
-- Necesitas un manejo consistente de rutas desconocidas, errores y negociación de contenido en toda la aplicación.
+- Necesitas una gestión consistente de rutas desconocidas, errores y negociación de contenido en toda la aplicación.
 - Distintos equipos agregan páginas, y quieres un contrato pequeño y uniforme (un comando) que implementen.
-- Planeas agregar comportamiento en tiempo de ejecución, como banderas de funcionalidad o filtros por inquilino, sin tocar cada manejador.
+- Tienes previsto agregar comportamiento en tiempo de ejecución, como banderas de funcionalidad o filtros por inquilino, sin tocar cada manejador.
 
 ## Cuándo no usarlo
 
@@ -287,7 +287,7 @@ La tensión central está entre la centralización y la transparencia. Llevar to
 ## Notas de implementación
 
 - **Mantén delgado el controlador.** Debería construir el contexto, ejecutar los filtros, despachar y generar la salida. Las decisiones de dominio pertenecen a los comandos y a los servicios que llaman.
-- **Haz explícito el orden de los filtros.** El manejo de errores normalmente va en la capa más externa, luego el registro y el rastreo, luego la autenticación, luego la autorización y luego las transacciones. Escribe ese orden en una sola lista.
+- **Haz explícito el orden de los filtros.** La gestión de errores normalmente va en la capa más externa, luego el registro y el rastreo, luego la autenticación, luego la autorización y luego las transacciones. Escribe ese orden en una sola lista.
 - **Corta el camino con limpieza.** Un filtro que rechaza una solicitud devuelve un resultado en lugar de lanzar una excepción, para que los filtros externos todavía puedan registrar y decorar la respuesta.
 - **Prefiere las rutas estáticas.** Las tablas de búsqueda son rápidas, fáciles de buscar con grep y seguras. Construir nombres de clase a partir de segmentos de la URL invita a bugs de manipulación de rutas y a sorpresas.
 - **Prueba en dos capas.** Haz pruebas unitarias de cada comando con un contexto construido a mano. Luego ejecuta unas cuantas pruebas de extremo a extremo a través del controlador frontal para verificar el enrutamiento y el orden de los filtros.

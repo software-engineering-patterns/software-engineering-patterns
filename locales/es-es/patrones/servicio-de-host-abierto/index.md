@@ -27,11 +27,11 @@ related:
 
 ## Resumen
 
-Un servicio de host abierto es un protocolo que un contexto delimitado abre a todos los que necesitan integrarse con él: un conjunto documentado y estable de operaciones y formas de datos, diseñado para los consumidores y mantenido aparte del modelo interno. En lugar de escribir un traductor único para cada consumidor nuevo, el equipo de río arriba mantiene una sola interfaz pública y la amplía cuando una necesidad nueva es común a muchos. Es la respuesta de río arriba a «todos quieren nuestros datos», y combina de forma natural con un [Lenguaje publicado](../lenguaje-publicado/).
+Un servicio de host abierto es un protocolo que un contexto delimitado abre a todos los que necesitan integrarse con él: un conjunto documentado y estable de operaciones y formas de datos, diseñado para los consumidores y mantenido aparte del modelo interno. En lugar de escribir un traductor único para cada consumidor nuevo, el equipo aguas arriba mantiene una sola interfaz pública y la amplía cuando una necesidad nueva es común a muchos. Es la respuesta aguas arriba a «todos quieren nuestros datos», y combina de forma natural con un [Lenguaje publicado](../lenguaje-publicado/).
 
 ## También conocido como
 
-OHS (Open Host Service), sobre todo en los diagramas del [Mapa de contextos](../mapa-de-contextos/), donde se escribe como etiqueta en el extremo de río arriba de una relación.
+OHS (Open Host Service), sobre todo en los diagramas del [Mapa de contextos](../mapa-de-contextos/), donde se escribe como etiqueta en el extremo aguas arriba de una relación.
 
 ## Intención
 
@@ -39,7 +39,7 @@ Hacer que sea barato integrarse con un [Contexto delimitado](../contexto-delimit
 
 ## Problema
 
-Imagina un equipo de inventario en una empresa minorista en crecimiento. Al principio, la tienda en línea necesita los niveles de existencias, así que el equipo de inventario agrega un endpoint con la forma exacta de lo que pide la tienda. Luego el sistema del almacén quiere eventos de reservación, así que agregan un tópico de mensajes con campos nombrados como le gusta al equipo del almacén. Luego la integración con el marketplace quiere un archivo nocturno. Luego finanzas quiere datos de valuación mediante una vista de la base de datos.
+Imagina un equipo de inventario en una empresa minorista en crecimiento. Al principio, la tienda en línea necesita los niveles de existencias, así que el equipo de inventario añade un endpoint con la forma exacta de lo que pide la tienda. Después el sistema del almacén quiere eventos de reserva, así que añaden un tópico de mensajes con campos nombrados como le gusta al equipo del almacén. Después la integración con el marketplace quiere un archivo nocturno. Después finanzas quiere datos de valoración mediante una vista de la base de datos.
 
 Dos años después, el equipo de inventario mantiene siete integraciones, cada una con sus propias formas de datos, convenciones de nombres y rarezas. Cada refactorización interna rompe alguna. Cada consumidor nuevo significa otro traductor a la medida y otra reunión. Peor aún, varios consumidores leen directamente las tablas internas, así que el equipo no puede renombrar una columna sin un congelamiento de cambios entre departamentos.
 
@@ -48,25 +48,25 @@ Cada integración tenía sentido por sí sola. Juntas convirtieron el modelo de 
 ## Contexto y fuerzas
 
 - **Muchos consumidores, necesidades parecidas.** Cuando tres o más equipos necesitan aproximadamente las mismas capacidades, las integraciones a la medida multiplican el trabajo sin multiplicar el valor.
-- **El modelo interno debe seguir evolucionando.** Si los consumidores se acoplan a las tablas o a las clases internas, el de río arriba pierde la capacidad de refactorizar su propio dominio.
+- **El modelo interno debe seguir evolucionando.** Si los consumidores se acoplan a las tablas o a las clases internas, el de aguas arriba pierde la capacidad de refactorizar su propio dominio.
 - **Los consumidores quieren estabilidad.** Necesitan un contrato que cambie poco, de forma predecible y con aviso.
-- **No toda solicitud merece un cambio de protocolo.** Una necesidad de verdad única de un consumidor puede manejarse mejor del lado de ese consumidor, por ejemplo, con su propia traducción.
+- **No toda solicitud merece un cambio de protocolo.** Una necesidad de verdad única de un consumidor puede gestionarse mejor del lado de ese consumidor, por ejemplo, con su propia traducción.
 - **Diseñar un protocolo público requiere cuidado.** Los nombres, la granularidad, el versionado y la documentación necesitan una atención deliberada que un endpoint rápido nunca recibe.
 - **El acoplamiento a nivel de protocolo sigue siendo acoplamiento.** Un protocolo público es una promesa; romperla sale caro para todos.
 
 ## Solución
 
-Define un protocolo que dé acceso a tu contexto delimitado como un conjunto de servicios. Ábrelo a todos los que necesiten integrarse. Cuando un consumidor nuevo tenga una necesidad, mejora y amplía el protocolo para que cubra el caso general, en lugar de agregar un camino privado. Cuando un consumidor tenga un requisito de verdad inusual, deja que ese consumidor use un traductor único de su lado en lugar de deformar el protocolo compartido.
+Define un protocolo que dé acceso a tu contexto delimitado como un conjunto de servicios. Ábrelo a todos los que necesiten integrarse. Cuando un consumidor nuevo tenga una necesidad, mejora y amplía el protocolo para que cubra el caso general, en lugar de añadir un camino privado. Cuando un consumidor tenga un requisito de verdad inusual, deja que ese consumidor use un traductor único de su lado en lugar de deformar el protocolo compartido.
 
 El protocolo puede ser una API [REST](https://en.wikipedia.org/wiki/REST) o gRPC, un conjunto de flujos de eventos o ambos. La tecnología importa menos que tres propiedades: está diseñado para los consumidores, está separado del modelo interno y está documentado y versionado.
 
 Los participantes son:
 
-- **Contexto anfitrión**: el contexto delimitado de río arriba que es dueño de la lógica y los datos del dominio.
+- **Contexto anfitrión**: el contexto delimitado aguas arriba que es dueño de la lógica y los datos del dominio.
 - **Protocolo público**: las operaciones y las formas de mensaje que usan los consumidores, a menudo expresadas en un [Lenguaje publicado](../lenguaje-publicado/) como un documento OpenAPI o AsyncAPI.
 - **Mapeo del protocolo**: código dentro del anfitrión que traduce entre el modelo interno y las representaciones públicas. Es una capa anticorrupción orientada hacia fuera, que protege a los consumidores de tus detalles internos y a tus detalles internos de los consumidores.
-- **Consumidores**: contextos de río abajo. Pueden conformarse al protocolo (consulta [Conformista](../conformista/)) o traducirlo mediante su propia [Capa anticorrupción](../capa-anticorrupción/).
-- **Política de versionado**: las reglas sobre cómo cambia el protocolo, cuánto tiempo viven las versiones viejas y cómo se avisa a los consumidores.
+- **Consumidores**: contextos aguas abajo. Pueden conformarse al protocolo (consulta [Conformista](../conformista/)) o traducirlo mediante su propia [Capa anticorrupción](../capa-anticorrupción/).
+- **Política de versionado**: las reglas sobre cómo cambia el protocolo, cuánto tiempo viven las versiones antiguas y cómo se avisa a los consumidores.
 
 Un servicio de host abierto es una idea estratégica a nivel de contexto. No es lo mismo que una [Pasarela de API](../pasarela-de-api/), que es un componente de infraestructura que enruta y asegura el tráfico hacia muchos servicios. Una pasarela puede estar al frente de un servicio de host abierto, pero la pasarela no hace que un protocolo esté bien diseñado.
 
@@ -86,11 +86,11 @@ flowchart LR
     Finance["Finance reporting"] --> Protocol
 ```
 
-Todos los consumidores llegan al contexto de inventario mediante el mismo protocolo público. Internamente el equipo puede dividir un `StockItem` en varios agregados, mover contenedores entre tablas o reescribir la lógica de reservaciones; mientras el mapeo del protocolo siga produciendo las mismas representaciones públicas, ningún consumidor lo nota. Cada consumidor decide luego de su lado si se conforma al protocolo o lo traduce.
+Todos los consumidores llegan al contexto de inventario mediante el mismo protocolo público. Internamente el equipo puede dividir un `StockItem` en varios agregados, mover contenedores entre tablas o reescribir la lógica de reservas; mientras el mapeo del protocolo siga produciendo las mismas representaciones públicas, ningún consumidor lo nota. Cada consumidor decide después de su lado si se conforma al protocolo o lo traduce.
 
 ## Ejemplo
 
-El contexto de inventario tiene un modelo interno rico con contenedores de almacén y reservaciones. Su protocolo público expone una vista más simple y orientada a los consumidores: disponibilidad por SKU, con formas de recurso versionadas. El manejador usa los tipos estándar `Request` y `Response`, que funcionan en Node.js 18 y posteriores, Deno y Bun.
+El contexto de inventario tiene un modelo interno rico con contenedores de almacén y reservas. Su protocolo público expone una vista más simple y orientada a los consumidores: disponibilidad por SKU, con formas de recurso versionadas. El gestor usa los tipos estándar `Request` y `Response`, que funcionan en Node.js 18 y posteriores, Deno y Bun.
 
 ```typescript
 // ----- Internal model: free to change -----
@@ -182,7 +182,7 @@ export function createInventoryHost(repository: StockRepository, clock: () => Da
 }
 ```
 
-Un consumidor usa el protocolo sin ver nunca los contenedores ni las reservaciones.
+Un consumidor usa el protocolo sin ver nunca los contenedores ni las reservas.
 
 ```typescript
 const repository: StockRepository = {
@@ -205,11 +205,11 @@ const availability = (await response.json()) as AvailabilityV1;
 console.log(availability); // { sku: "TEE-BLK-M", available: 3, status: "low_stock", shipsFrom: ["DAL1"], ... }
 ```
 
-Cuando el equipo de inventario introduce después la asignación por canal, cambia `StockItem` libremente. Si los marketplaces necesitan una disponibilidad que tome en cuenta la asignación, el equipo agrega un parámetro de consulta opcional `channel` a v1, porque es una necesidad general. Si solo un consumidor quiere un volcado crudo de los contenedores, el equipo dice que no y sugiere que ese consumidor se suscriba a los eventos y construya su propia vista.
+Cuando el equipo de inventario introduce después la asignación por canal, cambia `StockItem` libremente. Si los marketplaces necesitan una disponibilidad que tome en cuenta la asignación, el equipo añade un parámetro de consulta opcional `channel` a v1, porque es una necesidad general. Si solo un consumidor quiere un volcado crudo de los contenedores, el equipo dice que no y sugiere que ese consumidor se suscriba a los eventos y construya su propia vista.
 
 ## Cuándo usarlo
 
-- Varios contextos de río abajo necesitan integrarse con el tuyo, y sus necesidades se traslapan de forma considerable.
+- Varios contextos aguas abajo necesitan integrarse con el tuyo, y sus necesidades se solapan de forma considerable.
 - Tu modelo interno cambia rápido y necesitas una superficie estable para proteger a los consumidores de ese movimiento.
 - Los consumidores han estado metiéndose en tu base de datos o en tus clases internas, y necesitas darles algo mejor.
 - Eres un equipo de plataforma o de capacidad compartida cuyo trabajo es que otros se integren contigo.
@@ -217,10 +217,10 @@ Cuando el equipo de inventario introduce después la asignación por canal, camb
 
 ## Cuándo no usarlo
 
-- Tienes exactamente un consumidor y una relación de trabajo cercana con él. Un arreglo de [Asociación](../asociación/) o de [Cliente-proveedor](../cliente-proveedor/) con una interfaz a la medida es más barato.
+- Tienes exactamente un consumidor y una relación de trabajo cercana con él. Un acuerdo de [Asociación](../asociación/) o de [Cliente-proveedor](../cliente-proveedor/) con una interfaz a la medida es más barato.
 - Los dos contextos están tan entrelazados que un pequeño modelo compartido funciona mejor; consulta [Núcleo compartido](../núcleo-compartido/).
 - Tu modelo de dominio todavía se está descubriendo y cambia cada semana a nivel conceptual. Publicar un protocolo demasiado pronto congela los conceptos equivocados.
-- Las necesidades de los consumidores están en profundo conflicto. Un protocolo que trata de servirles a todos se vuelve un compromiso inflado; considera interfaces separadas por audiencia, como en [Backends para frontends](../backends-para-frontends/).
+- Las necesidades de los consumidores están en profundo conflicto. Un protocolo que trata de servirles a todos acaba siendo un compromiso inflado; considera interfaces separadas por audiencia, como en [Backends para frontends](../backends-para-frontends/).
 - La integración en realidad no se necesita. [Caminos separados](../caminos-separados/) puede ser la respuesta honesta.
 
 ## Ventajas y desventajas
@@ -230,10 +230,10 @@ Cuando el equipo de inventario introduce después la asignación por canal, camb
 | Una sola superficie de integración en lugar de una por consumidor | Diseñar un buen protocolo general requiere habilidad y tiempo |
 | El modelo interno puede refactorizarse libremente detrás del protocolo | El mapeo del protocolo es código extra que mantener |
 | Los consumidores obtienen estabilidad, documentación y versionado | Un protocolo general puede servir un poco peor a cada consumidor individual |
-| Los consumidores nuevos se incorporan sin reuniones | Los cambios incompatibles se vuelven caros y requieren una política de versionado |
-| Propiedad clara del contrato | La presión por agregar funcionalidades únicas puede inflar el protocolo con el tiempo |
+| Los consumidores nuevos se incorporan sin reuniones | Los cambios incompatibles resultan caros y requieren una política de versionado |
+| Propiedad clara del contrato | La presión por añadir funcionalidades únicas puede inflar el protocolo con el tiempo |
 
-La tensión central es la generalidad frente al ajuste. Entre más general el protocolo, a más consumidores sirve sin cambios, y con menos precisión sirve a cualquiera de ellos. Empuja demasiado hacia la generalidad y el protocolo se vuelve vago; cede ante cada consumidor y se vuelve un montón de casos especiales. La regla propia del patrón es una buena guía: amplía el protocolo para las necesidades comunes, y deja que un consumidor con una necesidad inusual traduzca de su propio lado.
+La tensión central es la generalidad frente al ajuste. Cuanto más general sea el protocolo, a más consumidores sirve sin cambios, y con menos precisión sirve a cualquiera de ellos. Empuja demasiado hacia la generalidad y el protocolo se queda vago; cede ante cada consumidor y acaba siendo un montón de casos especiales. La regla propia del patrón es una buena guía: amplía el protocolo para las necesidades comunes, y deja que un consumidor con una necesidad inusual traduzca de su propio lado.
 
 ## Notas de implementación
 
@@ -243,7 +243,7 @@ La tensión central es la generalidad frente al ajuste. Entre más general el pr
 - **Documenta el protocolo como un lenguaje publicado.** Un documento OpenAPI o AsyncAPI, con ejemplos y formatos de error, convierte el protocolo de conocimiento tribal en un contrato. Los cuerpos de error estándar como los problem details de RFC 9457 ayudan.
 - **Verifica con contratos dirigidos por el consumidor.** Los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) te dicen de qué partes del protocolo dependen de verdad los consumidores, lo que hace más seguras las decisiones de deprecación.
 - **Ofrece eventos además de solicitudes.** Muchos consumidores quieren reaccionar a los cambios en lugar de consultar periódicamente. Publicar eventos de dominio (consulta [Evento de dominio](../evento-de-dominio/)) mediante el mismo protocolo documentado a menudo reduce la carga y el acoplamiento.
-- **Cuidado con «un campo más».** Revisa los cambios al protocolo como revisarías la liberación de una biblioteca pública.
+- **Cuidado con «un campo más».** Revisa los cambios al protocolo como revisarías el lanzamiento de una biblioteca pública.
 
 ## Usos conocidos
 
@@ -254,10 +254,10 @@ La tensión central es la generalidad frente al ajuste. Entre más general el pr
 ## Patrones relacionados
 
 - [Lenguaje publicado](../lenguaje-publicado/): el lenguaje documentado en el que suele hablar un servicio de host abierto; los dos se usan juntos a menudo.
-- [Capa anticorrupción](../capa-anticorrupción/): la protección del de río abajo; un servicio de host abierto reduce cuánta traducción debe hacer una capa anticorrupción.
+- [Capa anticorrupción](../capa-anticorrupción/): la protección del de aguas abajo; un servicio de host abierto reduce cuánta traducción debe hacer una capa anticorrupción.
 - [Conformista](../conformista/): un consumidor que adopta directamente el protocolo abierto; un buen protocolo hace que esa sea una elección segura.
-- [Cliente-proveedor](../cliente-proveedor/): una relación donde las necesidades de un consumidor río abajo guían los planes de río arriba; un servicio de host abierto atiende por igual a muchos consumidores río abajo.
-- [Mapa de contextos](../mapa-de-contextos/): donde la etiqueta OHS se pega al extremo de río arriba de las relaciones.
+- [Cliente-proveedor](../cliente-proveedor/): una relación donde las necesidades de un consumidor aguas abajo guían los planes aguas arriba; un servicio de host abierto atiende por igual a muchos consumidores aguas abajo.
+- [Mapa de contextos](../mapa-de-contextos/): donde la etiqueta OHS se pega al extremo aguas arriba de las relaciones.
 - [Pasarela de API](../pasarela-de-api/): infraestructura para enrutar y asegurar el tráfico; puede exponer un servicio de host abierto pero no reemplaza su diseño.
 - [Versionado de API](../versionado-de-api/): la mecánica de hacer evolucionar el protocolo sin romper a los consumidores.
 - [Lector tolerante](../lector-tolerante/): la disciplina del lado del consumidor que permite que el protocolo crezca de forma aditiva.

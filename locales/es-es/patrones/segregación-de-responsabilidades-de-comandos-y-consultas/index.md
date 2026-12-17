@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-La segregación de responsabilidades de comandos y consultas (CQRS, por sus siglas en inglés) divide en dos el modelo de una aplicación: un *modelo de escritura* que valida y aplica los comandos, y uno o más *modelos de lectura* con la forma de las consultas que de verdad corren las pantallas y los informes. Los dos lados se mantienen sincronizados, a menudo de forma asíncrona mediante eventos. Obtienes lecturas más simples y rápidas y un modelo de escritura libre de preocupaciones de informes, y lo pagas con datos duplicados y [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency).
+La segregación de responsabilidades de comandos y consultas (CQRS, por sus siglas en inglés) divide en dos el modelo de una aplicación: un *modelo de escritura* que valida y aplica los comandos, y uno o más *modelos de lectura* con la forma de las consultas que de verdad ejecutan las pantallas y los informes. Los dos lados se mantienen sincronizados, a menudo de forma asíncrona mediante eventos. Obtienes lecturas más simples y rápidas y un modelo de escritura libre de preocupaciones de informes, y lo pagas con datos duplicados y [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency).
 
 ## También conocido como
 
@@ -38,40 +38,40 @@ Dejar de obligar a un solo modelo de datos a servir dos trabajos muy distintos. 
 
 ## Problema
 
-Un sistema de pedidos de mayoreo tiene un esquema relacional normalizado: `orders`, `order_lines`, `customers`, `products`, `shipments`. La clase `Order` de la capa de dominio protege las reglas: no puedes enviar un pedido que fue cancelado, y no puedes agregar líneas después de que se envió.
+Un sistema de pedidos de venta al por mayor tiene un esquema relacional normalizado: `orders`, `order_lines`, `customers`, `products`, `shipments`. La clase `Order` de la capa de dominio protege las reglas: no puedes enviar un pedido que fue cancelado, y no puedes agregar líneas después de que se envió.
 
-El problema empieza del lado de lectura. La página «Mis pedidos» del portal de clientes necesita el número de pedido, el nombre para mostrar del cliente, el número de artículos, el total, el estado del envío y el enlace de rastreo, para 50 pedidos a la vez, ordenados y filtrados. Construir eso desde el modelo de dominio significa cargar agregados `Order` completos con todas sus líneas, y luego hacer joins con clientes y envíos. La consulta lleva siete joins, el mapeador objeto-relacional lanza decenas de consultas extra y la página es lenta. Mientras tanto, el tablero de ventas quiere totales por región y día, y el almacén quiere una lista de preparación de pedidos agrupada por ubicación.
+El problema empieza del lado de lectura. La página «Mis pedidos» del portal de clientes necesita el número de pedido, el nombre para mostrar del cliente, el número de artículos, el total, el estado del envío y el enlace de rastreo, para 50 pedidos a la vez, ordenados y filtrados. Construir eso desde el modelo de dominio significa cargar agregados `Order` completos con todas sus líneas, y luego hacer joins con clientes y envíos. La consulta lleva siete joins, el mapeador objeto-relacional lanza decenas de consultas extra y la página es lenta. Mientras tanto, el panel de ventas quiere totales por región y día, y el almacén quiere una lista de preparación de pedidos agrupada por ubicación.
 
-El equipo intenta servir todo esto desde un solo modelo. Agregan columnas desnormalizadas a `orders` para el portal, que ahora el código de escritura debe acordarse de actualizar. Agregan a `Order` propiedades de carga perezosa que solo usa el tablero. Las lecturas son 50 veces más frecuentes que las escrituras, pero ambas comparten una base de datos, así que un informe pesado ralentiza la creación de pedidos. Cada cambio a una pantalla arriesga romper una regla de negocio, y cada cambio a una regla de negocio arriesga romper una pantalla.
+El equipo intenta servir todo esto desde un solo modelo. Agregan columnas desnormalizadas a `orders` para el portal, que ahora el código de escritura debe acordarse de actualizar. Agregan a `Order` propiedades de carga perezosa que solo usa el panel. Las lecturas son 50 veces más frecuentes que las escrituras, pero ambas comparten una base de datos, así que un informe pesado ralentiza la creación de pedidos. Cada cambio a una pantalla arriesga romper una regla de negocio, y cada cambio a una regla de negocio arriesga romper una pantalla.
 
 ## Contexto y fuerzas
 
 - **Las lecturas y las escrituras tienen formas distintas.** Las escrituras tocan un agregado y deben imponer invariantes. Las lecturas abarcan muchas entidades y quieren filas planas y precalculadas.
 - **Las lecturas y las escrituras tienen volúmenes distintos.** Muchos sistemas leen mucho más de lo que escriben, y quieren escalar ambas cosas de forma independiente.
 - **Un modelo que sirve a ambos se infla.** Acumula campos y métodos que solo le importan a un lado.
-- **La consistencia tiene un costo.** Mantener sincronizado un modelo de lectura separado introduce un retraso, que las personas usuarias y el código deben tolerar.
-- **La complejidad tiene un costo.** Dos modelos, un mecanismo de sincronización y sus modos de falla son más cosas que construir, operar y explicar.
+- **La consistencia tiene un coste.** Mantener sincronizado un modelo de lectura separado introduce un retraso, que las personas usuarias y el código deben tolerar.
+- **La complejidad tiene un coste.** Dos modelos, un mecanismo de sincronización y sus modos de fallo son más cosas que construir, operar y explicar.
 - **La mayor parte de un sistema es simple.** Las pantallas CRUD sin reglas de negocio reales no ganan nada con la división.
 
 ## Solución
 
 Divide la aplicación en un lado de comandos y un lado de consultas, cada uno con su propio modelo.
 
-- Un **comando** expresa la intención de cambiar el estado: `PlaceOrder`, `ShipOrder`. Los comandos se validan, se aplican al modelo de escritura y devuelven poco o nada más allá del éxito o la falla.
+- Un **comando** expresa la intención de cambiar el estado: `PlaceOrder`, `ShipOrder`. Los comandos se validan, se aplican al modelo de escritura y devuelven poco o nada más allá del éxito o el fallo.
 - Una **consulta** hace una pregunta y nunca cambia el estado: `ListOrdersForCustomer`. Las consultas leen de un modelo de lectura y no tocan para nada los objetos de dominio del modelo de escritura.
 
 Los participantes son:
 
 - **Los manejadores de comandos** cargan un [Agregado](../agregado/) del almacén de escritura, invocan comportamiento sobre él y lo guardan.
 - **Modelo de escritura**: los objetos de dominio y el almacén optimizados para actualizaciones consistentes, a menudo normalizados.
-- **Mecanismo de sincronización**: normalmente [Eventos de dominio](../evento-de-dominio/) publicados de forma confiable (por ejemplo con una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/)), a veces triggers de base de datos o captura de datos de cambios, y en su forma más simple una actualización síncrona en la misma transacción.
+- **Mecanismo de sincronización**: normalmente [Eventos de dominio](../evento-de-dominio/) publicados de forma fiable (por ejemplo con una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/)), a veces triggers de base de datos o captura de datos de cambios, y en su forma más simple una actualización síncrona en la misma transacción.
 - **Las proyecciones** (también llamadas proyectores o desnormalizadores) consumen los cambios y actualizan los modelos de lectura.
 - **Modelos de lectura**: tablas desnormalizadas, documentos o índices de búsqueda, cada uno con la forma de una pantalla o de una respuesta de API. Cada uno es un tipo de [Vista materializada](../vista-materializada/).
 - **Los manejadores de consultas** leen de los modelos de lectura y devuelven directamente objetos de transferencia de datos.
 
 El nombre viene de Greg Young, que generalizó el principio de [Separación de comandos y consultas](../separación-de-comandos-y-consultas/) de Bertrand Meyer de los métodos individuales a la arquitectura de un sistema. La separación de comandos y consultas dice que un solo método debería cambiar el estado o devolver un valor, no ambas cosas. CQRS dice que los *modelos* que cambian el estado y los que responden preguntas deberían estar separados. CQRS también se combina a menudo con la [Fuente de eventos](../fuente-de-eventos/), donde el modelo de escritura se guarda como una secuencia de eventos, pero ambos son independientes: el ejemplo de abajo guarda el estado actual de forma ordinaria y usa los eventos solo para actualizar el lado de lectura.
 
-La descripción de 2011 de Martin Fowler viene con una advertencia que aplica aquí también: para la mayoría de los sistemas, CQRS agrega una complejidad riesgosa. Aplícalo a [Contextos delimitados](../contexto-delimitado/) específicos donde las necesidades de lectura y escritura de verdad divergen, nunca como opción por defecto para todo un sistema.
+La descripción de 2011 de Martin Fowler viene con una advertencia que se aplica aquí también: para la mayoría de los sistemas, CQRS agrega una complejidad arriesgada. Aplícalo a [Contextos delimitados](../contexto-delimitado/) específicos donde las necesidades de lectura y escritura de verdad divergen, nunca como opción por defecto para todo un sistema.
 
 ## Estructura
 
@@ -86,7 +86,7 @@ flowchart LR
     QH --> RS
 ```
 
-Un comando viaja a través de un manejador hasta el modelo de escritura, que impone las reglas y guarda el estado nuevo junto con los eventos que describen el cambio. Una proyección consume esos eventos y actualiza uno o más almacenes de lectura. Las consultas van directo a un almacén de lectura y nunca cargan un objeto de dominio. El hueco entre guardar y proyectar es donde vive la consistencia eventual: una consulta emitida unos milisegundos después de un comando puede no ver todavía su efecto.
+Un comando viaja a través de un manejador hasta el modelo de escritura, que impone las reglas y guarda el estado nuevo junto con los eventos que describen el cambio. Una proyección consume esos eventos y actualiza uno o más almacenes de lectura. Las consultas van directamente a un almacén de lectura y nunca cargan un objeto de dominio. El hueco entre guardar y proyectar es donde vive la consistencia eventual: una consulta emitida unos milisegundos después de un comando puede no ver todavía su efecto.
 
 ## Ejemplo
 
@@ -235,18 +235,18 @@ Fíjate en lo que te compra la división. La clase `Order` no tiene campos de vi
 
 ## Cuándo usarlo
 
-- Las cargas de trabajo de lectura y escritura difieren mucho en forma, volumen o necesidades de escalamiento, y un solo modelo no sirve bien a ninguna.
+- Las cargas de trabajo de lectura y escritura difieren mucho en forma, volumen o necesidades de escalado, y un solo modelo no sirve bien a ninguna.
 - En un dominio colaborativo con reglas de negocio reales del lado de escritura, donde quieres agregados libres de preocupaciones de visualización y informes.
 - Varios consumidores necesitan vistas distintas de los mismos datos: una lista del portal, un índice de búsqueda, una tabla de analítica.
 - Ya publicas eventos de dominio, o usas la fuente de eventos, así que las proyecciones son un paso natural.
-- Las personas usuarias pueden tolerar un retraso corto entre hacer un cambio y verlo en todos lados, o la interfaz puede esconder ese retraso.
+- Las personas usuarias pueden tolerar un retraso corto entre hacer un cambio y verlo en todas partes, o la interfaz puede esconder ese retraso.
 
 ## Cuándo no usarlo
 
 - En pantallas CRUD simples donde la forma de lectura coincide con la de escritura. Un solo modelo con unas cuantas consultas bien elegidas es mucho más barato.
 - En todo el sistema por defecto. Aplica CQRS a los contextos delimitados que lo necesitan y deja el resto en paz.
 - Cuando las personas usuarias o los procesos posteriores requieren que cada lectura refleje la última escritura, y no puedes diseñar alrededor del retraso.
-- Con un equipo nuevo en mensajería, idempotencia y consistencia eventual, con una fecha límite encima. Los modos de falla son sutiles y la depuración es difícil.
+- Con un equipo nuevo en mensajería, idempotencia y consistencia eventual, con una fecha límite encima. Los modos de fallo son sutiles y la depuración es difícil.
 - Cuando una réplica de lectura o una [Vista materializada](../vista-materializada/) en la misma base de datos resolvería por sí sola el problema de rendimiento.
 
 ## Ventajas y desventajas
@@ -255,8 +255,8 @@ Fíjate en lo que te compra la división. La clase `Order` no tiene campos de vi
 | --- | --- |
 | Cada modelo es más simple y está enfocado en un trabajo | Dos modelos, más el código de sincronización, que construir y mantener |
 | Los modelos de lectura tienen la forma de cada pantalla, así que las consultas son rápidas y triviales | La consistencia eventual aparece como «lo guardé pero no lo veo» |
-| Las lecturas y las escrituras escalan de forma independiente, incluso en almacenes distintos | Las proyecciones deben manejar duplicados, reordenamientos y reconstrucciones |
-| Se pueden agregar vistas nuevas sin tocar la lógica de negocio | Más infraestructura: colas, retransmisores, monitoreo del retraso de las proyecciones |
+| Las lecturas y las escrituras escalan de forma independiente, incluso en almacenes distintos | Las proyecciones deben gestionar duplicados, reordenamientos y reconstrucciones |
+| Se pueden agregar vistas nuevas sin tocar la lógica de negocio | Más infraestructura: colas, retransmisores, supervisión del retraso de las proyecciones |
 | El modelo de escritura queda libre de preocupaciones de informes y visualización | Es fácil aplicarlo de más, convirtiendo funcionalidades simples en sistemas distribuidos |
 
 La tensión central está entre la claridad del modelo y la simplicidad del sistema. La división hace que cada mitad sea muchísimo más fácil de razonar, pero el conjunto se vuelve un pequeño sistema distribuido, con retraso, garantías de entrega y procedimientos de reconstrucción. Ese intercambio vale la pena cuando las necesidades de lectura y escritura de verdad divergen, y es malo cuando no. Un paso intermedio útil es mantener primero rutas de código separadas para comandos y consultas sobre una sola base de datos; obtienes la mayor parte de la claridad del código y puedes pasar a almacenes separados después si la carga lo exige.
@@ -264,11 +264,11 @@ La tensión central está entre la claridad del modelo y la simplicidad del sist
 ## Notas de implementación
 
 - **Empieza en una sola base de datos.** Rutas de código y tablas de lectura separadas en la misma base de datos, actualizadas en la misma transacción, te dan CQRS sin consistencia eventual. Pasa a proyecciones asíncronas solo cuando lo necesites.
-- **Publica los eventos de forma confiable.** Escribir el estado y luego publicar a un intermediario en dos pasos pierde eventos ante las caídas. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o captura de datos de cambios.
+- **Publica los eventos de forma fiable.** Escribir el estado y luego publicar a un intermediario en dos pasos pierde eventos ante las caídas. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o captura de datos de cambios.
 - **Haz las proyecciones idempotentes y reconstruibles.** Lleva la posición del último evento procesado por proyección, y conserva una forma de reproducir el historial hacia un modelo de lectura nuevo.
-- **Maneja en la interfaz la lectura de tus propias escrituras.** Devuelve desde el comando el identificador y la versión nuevos, y luego muestra un resultado optimista o consulta el modelo de lectura hasta que alcance esa versión.
+- **Gestiona en la interfaz la lectura de tus propias escrituras.** Devuelve desde el comando el identificador y la versión nuevos, y luego muestra un resultado optimista o consulta el modelo de lectura hasta que alcance esa versión.
 - **Mantén los comandos pequeños y que revelen la intención.** `ShipOrder` es mejor que `UpdateOrder` con un campo de estado, porque le dice al modelo de escritura qué regla imponer.
-- **Monitorea el retraso de las proyecciones** como una métrica de primera clase. Los modelos de lectura desactualizados son una caída que ningún log de errores reporta.
+- **Supervisa el retraso de las proyecciones** como una métrica de primera clase. Los modelos de lectura desactualizados son una caída que ningún log de errores notifica.
 
 ## Usos conocidos
 
@@ -283,7 +283,7 @@ La tensión central está entre la claridad del modelo y la simplicidad del sist
 - [Fuente de eventos](../fuente-de-eventos/): un compañero común que guarda el modelo de escritura como eventos; independiente de CQRS.
 - [Vista materializada](../vista-materializada/): los modelos de lectura de CQRS son vistas materializadas mantenidas desde el lado de escritura.
 - [Evento de dominio](../evento-de-dominio/): los mensajes habituales que llevan los cambios del modelo de escritura a las proyecciones.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica esos eventos de forma confiable junto con el cambio de estado.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica esos eventos de forma fiable junto con el cambio de estado.
 - [Agregado](../agregado/): la frontera de consistencia que cargan y guardan los manejadores de comandos.
 - [Contexto delimitado](../contexto-delimitado/): el alcance en el que hay que decidir si CQRS vale la pena.
 - [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/): el estilo más amplio al que pertenecen las proyecciones asíncronas.

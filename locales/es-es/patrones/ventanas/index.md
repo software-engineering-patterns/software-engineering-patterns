@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Las ventanas agrupan los eventos de un flujo ilimitado en trozos finitos, normalmente por tiempo, para que las operaciones que necesitan un principio y un fin (sumas, conteos, promedios, uniones, los N primeros) tengan algo finito sobre qué trabajar. Las tres formas de batalla son las ventanas fijas (tumbling), las ventanas de salto (hopping, o deslizantes) y las ventanas de sesión. Cada ventana recolecta eventos, guarda agregados parciales en el estado y emite un resultado cuando el sistema decide que la ventana está completa.
+Las ventanas agrupan los eventos de un flujo ilimitado en trozos finitos, normalmente por tiempo, para que las operaciones que necesitan un principio y un fin (sumas, conteos, promedios, uniones, los N primeros) tengan algo finito sobre qué trabajar. Las tres formas de batalla son las ventanas fijas (tumbling), las ventanas de salto (hopping, o deslizantes) y las ventanas de sesión. Cada ventana recoge eventos, guarda agregados parciales en el estado y emite un resultado cuando el sistema decide que la ventana está completa.
 
 ## También conocido como
 
@@ -40,9 +40,9 @@ Hacer que la agregación sobre un flujo interminable esté bien definida acotán
 
 ## Problema
 
-Supón que operas una plataforma de pagos con tarjeta y el equipo de fraude pide una regla simple: marcar cualquier tarjeta que haga más de cinco compras en diez minutos. Otro equipo quiere los ingresos por comercio por minuto en un tablero en vivo. Un tercero quiere saber cuánto tiempo navegan las personas compradoras antes de comprar.
+Supón que operas una plataforma de pagos con tarjeta y el equipo de fraude pide una regla simple: marcar cualquier tarjeta que haga más de cinco compras en diez minutos. Otro equipo quiere los ingresos por comercio por minuto en un cuadro de mando en vivo. Un tercero quiere saber cuánto tiempo navegan las personas compradoras antes de comprar.
 
-En un proceso por lotes esto es fácil: cargas los datos de ayer, agrupas por tarjeta y cubeta de diez minutos, y cuentas. En un flujo no hay «datos de ayer». Los eventos nunca dejan de llegar, así que «contar las compras por tarjeta» no tiene respuesta, solo una respuesta hasta ahora. Si mantienes un total corriente para siempre, el número crece sin límite y nunca te dice nada sobre los últimos diez minutos. Si usas el reloj de la máquina que procesa («contar lo que llegó en los últimos diez minutos»), la respuesta cambia según los retrasos de red, el rezago del consumidor y si estás repitiendo los datos de la semana pasada después de corregir un error. Un teléfono que guardó en un búfer tres compras mientras estaba sin conexión en un túnel las entrega veinte minutos tarde, y una ventana por tiempo de procesamiento las pone en la cubeta equivocada o se pierde por completo el patrón de fraude.
+En un proceso por lotes esto es fácil: cargas los datos de ayer, agrupas por tarjeta y cubo de diez minutos, y cuentas. En un flujo no hay «datos de ayer». Los eventos nunca dejan de llegar, así que «contar las compras por tarjeta» no tiene respuesta, solo una respuesta hasta ahora. Si mantienes un total corriente para siempre, el número crece sin límite y nunca te dice nada sobre los últimos diez minutos. Si usas el reloj de la máquina que procesa («contar lo que llegó en los últimos diez minutos»), la respuesta cambia según los retrasos de red, el rezago del consumidor y si estás repitiendo los datos de la semana pasada después de corregir un error. Un teléfono que guardó en un búfer tres compras mientras estaba sin conexión en un túnel las entrega veinte minutos tarde, y una ventana por tiempo de procesamiento las pone en el cubo equivocado o se pierde por completo el patrón de fraude.
 
 Necesitas una forma de decir «estos eventos van juntos» que sea precisa, acotada y basada en cuándo ocurrieron realmente las cosas.
 
@@ -50,9 +50,9 @@ Necesitas una forma de decir «estos eventos van juntos» que sea precisa, acota
 
 - **Entrada ilimitada.** Un [flujo](https://en.wikipedia.org/wiki/Stream_processing) no tiene fin, así que cualquier agregado debe limitarse a un pedazo finito de él.
 - **El tiempo del evento difiere del tiempo de procesamiento.** Los eventos llevan el momento en que ocurrieron; llegan después, a veces mucho después, y no en orden.
-- **La latencia importa.** Los tableros y las reglas de fraude quieren resultados en segundos, no después de un lote nocturno.
+- **La latencia importa.** Los cuadros de mando y las reglas de fraude quieren resultados en segundos, no después de un lote nocturno.
 - **La corrección también importa.** Finanzas quiere que los ingresos por minuto coincidan con el libro mayor, incluidos los eventos tardíos.
-- **El estado cuesta memoria.** Cada ventana abierta guarda agregados parciales para cada clave, y las ventanas largas o traslapadas multiplican ese estado.
+- **El estado cuesta memoria.** Cada ventana abierta guarda agregados parciales para cada clave, y las ventanas largas o solapadas multiplican ese estado.
 - **Las repeticiones deben coincidir con las ejecuciones en vivo.** Cuando reprocesas la historia después de corregir un error, quieres las mismas respuestas que habrías obtenido en vivo.
 - **Las preguntas de negocio vienen en formas distintas.** Los intervalos fijos de informe, las métricas móviles suavizadas y las ráfagas de actividad separadas por tiempo inactivo necesitan cada una una forma de ventana distinta.
 
@@ -62,7 +62,7 @@ Divide el flujo con un **asignador de ventanas**, guarda el estado por ventana y
 
 Las formas de ventana comunes son:
 
-- **Ventanas fijas (tumbling).** Tamaño fijo, sin traslape, sin huecos: de 12:00 a 12:01, de 12:01 a 12:02. Cada evento pertenece exactamente a una ventana. Úsalas para intervalos de informe como los ingresos por minuto.
+- **Ventanas fijas (tumbling).** Tamaño fijo, sin solapamiento, sin huecos: de 12:00 a 12:01, de 12:01 a 12:02. Cada evento pertenece exactamente a una ventana. Úsalas para intervalos de informe como los ingresos por minuto.
 - **Ventanas de salto (hopping).** Tamaño fijo, que avanzan por un paso más pequeño: diez minutos de largo, empezando cada minuto. Cada evento pertenece a tamaño entre paso ventanas (diez aquí). Úsalas para métricas móviles como «compras en los últimos diez minutos, actualizadas cada minuto». Apache Beam y Apache Flink las llaman ventanas deslizantes.
 - **Ventanas de sesión.** Tamaño variable, por clave, cerradas por un hueco de inactividad: una sesión termina cuando una persona usuaria no ha hecho nada durante treinta minutos. Las sesiones se fusionan cuando un evento nuevo une dos de ellas.
 - **Ventana global con disparadores personalizados.** Una ventana para todo el tiempo por clave, disparada por un conteo o un temporizador. Útil como válvula de escape, rara vez la primera opción.
@@ -74,7 +74,7 @@ Los participantes son:
 - **Estado de la ventana**: por clave y ventana, un agregado parcial (una suma corriente en lugar de una lista de eventos, cuando sea posible).
 - **Función de agregación**: un plegado incremental con `init`, `add` y, para las sesiones, `merge`.
 - **Disparador**: decide cuándo emitir. Normalmente «la [Marca de agua](../marca-de-agua/) pasó el final de la ventana», a veces con resultados especulativos tempranos o actualizaciones tardías.
-- **Política de tardanza**: qué hacer con un evento cuya ventana ya se disparó: descartarlo, mandarlo a una salida lateral o actualizar el resultado.
+- **Política de tardanza**: qué hacer con un evento cuya ventana ya se disparó: descartarlo, enviarlo a una salida lateral o actualizar el resultado.
 
 Las ventanas responden *dónde* en el tiempo del evento se calcula cada resultado. La marca de agua responde *cuándo* en el tiempo de procesamiento es seguro emitirlo. Necesitas ambas, que es por lo que son entradas separadas del catálogo.
 
@@ -301,13 +301,13 @@ fraudCheck.advanceWatermark(t0 + 11 * MINUTE); // fires the windows that ended b
 sessions.advanceWatermark(t0 + 51 * MINUTE);   // session ended at 12:50, so it fires
 ```
 
-Tres detalles importan. Las marcas de tiempo vienen de la terminal de pago, así que repetir los mismos eventos la semana siguiente produce las mismas ventanas. El estado por ventana es un número, no una lista de pagos, lo que mantiene la memoria proporcional a las claves por las ventanas abiertas y no al volumen de eventos. Y el generador de ventanas de sesión fusiona las sesiones que se traslapan, que es por lo que su agregación necesita una función `merge`.
+Tres detalles importan. Las marcas de tiempo vienen de la terminal de pago, así que repetir los mismos eventos la semana siguiente produce las mismas ventanas. El estado por ventana es un número, no una lista de pagos, lo que mantiene la memoria proporcional a las claves por las ventanas abiertas y no al volumen de eventos. Y el generador de ventanas de sesión fusiona las sesiones que se solapan, que es por lo que su agregación necesita una función `merge`.
 
 ## Cuándo usarlo
 
 - Agregas o unes sobre un flujo ilimitado y la pregunta de negocio tiene un alcance de tiempo natural: por minuto, por hora, en los últimos diez minutos, por visita.
 - Los eventos pueden llegar tarde o fuera de orden, y quieres resultados basados en cuándo ocurrieron las cosas.
-- Necesitas métricas casi en tiempo real para tableros, alertas, reglas de fraude o telemetría del Internet de las cosas (IoT).
+- Necesitas métricas casi en tiempo real para cuadros de mando, alertas, reglas de fraude o telemetría del Internet de las cosas (IoT).
 - Quieres que el reprocesamiento de los datos históricos produzca los mismos resultados que el pipeline en vivo, como en una [Arquitectura kappa](../arquitectura-kappa/).
 - Estás uniendo dos flujos (clics con impresiones, pedidos con envíos) y necesitas acotar cuánto esperas una coincidencia.
 
@@ -317,27 +317,27 @@ Tres detalles importan. Las marcas de tiempo vienen de la terminal de pago, así
 - Los datos están acotados y llegan en lotes que puedes procesar después. Un `GROUP BY` simple sobre una tabla es más sencillo.
 - Necesitas el valor actual de una entidad (el saldo de una cuenta, un conteo de inventario), no un resumen con alcance de tiempo. Eso es una tabla o un almacén de estado, no una ventana.
 - El orden por llegada es lo que el negocio realmente quiere decir, por ejemplo, limitar la tasa de las solicitudes a medida que el servidor las recibe. La lógica por tiempo de procesamiento es más simple y correcta ahí.
-- Las ventanas de salto con un paso diminuto sobre un tamaño largo (una ventana de 24 horas que avanza cada segundo) crearían decenas de miles de ventanas por evento. Usa una estructura distinta, como cubetas preagregadas que se suman al leer.
+- Las ventanas de salto con un paso diminuto sobre un tamaño largo (una ventana de 24 horas que avanza cada segundo) crearían decenas de miles de ventanas por evento. Usa una estructura distinta, como cubos preagregados que se suman al leer.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Convierte un flujo interminable en preguntas finitas que se pueden responder | Agrega estado por clave y ventana que debe guardarse en puntos de control y restaurarse |
+| Convierte un flujo interminable en preguntas finitas que se pueden responder | Añade estado por clave y ventana que debe guardarse en puntos de control y restaurarse |
 | Las ventanas por tiempo del evento dan resultados reproducibles entre repeticiones | Requiere una estrategia de marca de agua y una política de tardanza, ambas difíciles de ajustar |
 | La agregación incremental mantiene pequeña la memoria | Algunos agregados (conteos exactos de distintos, medianas) no se reducen a un acumulador pequeño |
 | Las formas de ventana se corresponden directamente con las preguntas de negocio | Las ventanas de salto multiplican el trabajo por tamaño entre paso |
 | Las ventanas de sesión capturan el comportamiento de las personas usuarias sin límites fijos | Las fusiones de sesiones complican el estado y hacen más difíciles de explicar los resultados |
 
-La tensión central está entre la latencia, la completitud y el costo, el mismo intercambio de tres vías que el artículo del Dataflow Model pone en su centro. Las ventanas cortas y el disparo temprano dan cifras frescas que pueden revisarse después. Esperar más a los rezagados da cifras completas que llegan tarde. Mantener las ventanas abiertas más tiempo, o conservar muchas que se traslapan, cuesta memoria. Elige la forma de la ventana según la pregunta que se hace, luego decide qué tan tarde estás dispuesto a llegar, y haz explícita esa decisión en el disparador y en la política de tardanza en lugar de esperar que los datos lleguen en orden.
+La tensión central está entre la latencia, la completitud y el coste, el mismo intercambio de tres vías que el artículo del Dataflow Model pone en su centro. Las ventanas cortas y el disparo temprano dan cifras frescas que pueden revisarse después. Esperar más a los rezagados da cifras completas que llegan tarde. Mantener las ventanas abiertas más tiempo, o conservar muchas que se solapan, cuesta memoria. Elige la forma de la ventana según la pregunta que se hace, después decide cuánto retraso estás dispuesto a asumir, y haz explícita esa decisión en el disparador y en la política de tardanza en lugar de esperar que los datos lleguen en orden.
 
 ## Notas de implementación
 
 - **Prefiere la agregación incremental.** Guarda un acumulador, no los eventos. Cuando el agregado no puede ser incremental (un percentil, un conteo de distintos), considera un sketch como HyperLogLog o t-digest.
 - **Alinea las ventanas a propósito.** Las ventanas fijas alineadas a la época ponen las ventanas de cada clave en los mismos límites, lo que produce ráfagas de salida en cada límite. La mayoría de los frameworks aceptan un desplazamiento para las zonas horarias (una ventana diaria alineada a la medianoche local).
-- **Trata las ventanas como intervalos semiabiertos.** `[start, end)` evita contar doble un evento que cae justo en un límite.
-- **Decide de antemano sobre los datos tardíos.** Las opciones son descartar, contar y descartar, salida lateral, o una tardanza permitida que vuelve a disparar un resultado actualizado. Los consumidores río abajo deben manejar las actualizaciones si eliges lo último, normalmente haciendo upsert por clave y ventana.
-- **Vigila el crecimiento del estado.** Las sesiones de millones de personas usuarias, o las ventanas de salto largas, pueden agotar la memoria. Usa un backend de estado que se desborde a disco (Flink usa RocksDB para esto) y monitorea el tamaño del estado.
+- **Trata las ventanas como intervalos semiabiertos.** `[start, end)` evita contar dos veces un evento que cae justo en un límite.
+- **Decide de antemano sobre los datos tardíos.** Las opciones son descartar, contar y descartar, salida lateral, o una tardanza permitida que vuelve a disparar un resultado actualizado. Los consumidores aguas abajo deben gestionar las actualizaciones si eliges lo último, normalmente haciendo upsert por clave y ventana.
+- **Vigila el crecimiento del estado.** Las sesiones de millones de personas usuarias, o las ventanas de salto largas, pueden agotar la memoria. Usa un backend de estado que se desborde a disco (Flink usa RocksDB para esto) y monitoriza el tamaño del estado.
 - **Prueba con un reloj controlable.** Alimenta eventos con marcas de tiempo explícitas y avanza la marca de agua a mano, como hace el ejemplo. Incluye eventos fuera de orden y tardíos en cada prueba.
 - **Usa ventanas por tiempo de procesamiento solo a propósito.** Están bien para métricas operativas como «mensajes consumidos por segundo», donde la llegada es lo que quieres decir.
 
@@ -357,7 +357,7 @@ La tensión central está entre la latencia, la completitud y el costo, el mismo
 - [Arquitectura lambda](../arquitectura-lambda/): combina una capa de velocidad con ventanas con una capa de lotes que la corrige después.
 - [Vista materializada](../vista-materializada/): un sumidero común para los resultados de las ventanas, y la alternativa cuando necesitas agregados de todo el tiempo.
 - [Captura de datos de cambios](../captura-de-datos-de-cambios/): una fuente frecuente de los flujos de eventos sobre los que se aplican ventanas.
-- [Contrapresión](../contrapresión/): evita que una agregación por ventanas lenta se vea abrumada cuando la entrada la rebasa.
+- [Contrapresión](../contrapresión/): evita que una agregación por ventanas lenta se vea abrumada cuando la entrada la supera.
 
 ## Referencias y lecturas adicionales
 

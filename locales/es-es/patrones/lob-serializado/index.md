@@ -43,16 +43,16 @@ Persistir un grafo de objetos complejo, profundamente anidado o irregular que la
 
 ## Problema
 
-Un producto de inteligencia de negocios permite que cada persona usuaria construya tableros. Un tablero tiene filas; cada fila tiene paneles; cada panel tiene un tipo (gráfica, tabla, mosaico de KPI, nota de texto) y configuraciones específicas del tipo: una gráfica tiene una métrica, una agrupación, una ventana de tiempo y una lista de colores de series; una nota de texto tiene Markdown; un mosaico de KPI tiene umbrales. Los paneles pueden contener grupos de pestañas anidados con más paneles adentro. Quienes gestionan el producto agregan un tipo de panel nuevo cada pocas semanas.
+Un producto de inteligencia de negocios permite que cada persona usuaria construya cuadros de mando. Un cuadro de mando tiene filas; cada fila tiene paneles; cada panel tiene un tipo (gráfico, tabla, mosaico de KPI, nota de texto) y configuraciones específicas del tipo: un gráfico tiene una métrica, una agrupación, una ventana de tiempo y una lista de colores de series; una nota de texto tiene Markdown; un mosaico de KPI tiene umbrales. Los paneles pueden contener grupos de pestañas anidados con más paneles dentro. Quienes gestionan el producto agregan un tipo de panel nuevo cada pocas semanas.
 
-Mapear esto a tablas es un suplicio. Necesitas `dashboard_rows`, `dashboard_panels`, una forma de guardar las configuraciones específicas de cada tipo (un mapeo de herencia por cada tipo de panel, o una tabla dispersa de columnas que admiten nulos), una clave foránea autorreferenciada para los grupos de pestañas anidados, columnas de orden por todos lados y una migración por cada tipo de panel nuevo. Cargar un tablero requiere media docena de consultas o un join enorme, y guardarlo implica comparar un árbol.
+Mapear esto a tablas es un suplicio. Necesitas `dashboard_rows`, `dashboard_panels`, una forma de guardar las configuraciones específicas de cada tipo (un mapeo de herencia por cada tipo de panel, o una tabla dispersa de columnas que admiten nulos), una clave foránea autorreferenciada para los grupos de pestañas anidados, columnas de orden por todas partes y una migración por cada tipo de panel nuevo. Cargar un cuadro de mando requiere media docena de consultas o un join enorme, y guardarlo implica comparar un árbol.
 
-Mientras tanto, la aplicación nunca le hace a la base de datos una pregunta sobre los paneles. Nadie ejecuta «encuentra todos los mosaicos de KPI con un umbral rojo mayor a 90». Las únicas operaciones son «carga el tablero 42» y «guarda el tablero 42». Toda esa estructura relacional no aportaría nada.
+Mientras tanto, la aplicación nunca le hace a la base de datos una pregunta sobre los paneles. Nadie ejecuta «encuentra todos los mosaicos de KPI con un umbral rojo mayor que 90». Las únicas operaciones son «carga el cuadro de mando 42» y «guarda el cuadro de mando 42». Toda esa estructura relacional no aportaría nada.
 
 ## Contexto y fuerzas
 
 - **La estructura es un árbol o un grafo que pertenece a una entidad.** Sus partes no tienen vida fuera del dueño.
-- **La estructura es irregular y cambia seguido.** Distintos tipos de nodos llevan distintos campos, y aparecen tipos nuevos con regularidad.
+- **La estructura es irregular y cambia a menudo.** Distintos tipos de nodos llevan distintos campos, y aparecen tipos nuevos con regularidad.
 - **Se lee y se escribe completa.** Ninguna consulta, informe o join necesita mirar dentro.
 - **Las migraciones de esquema son caras.** Cada cambio a un mapeo de una tabla por nodo toca el esquema de la base de datos, a menudo en producción.
 - **Los datos opacos son difíciles de trabajar.** Por defecto, los datos dentro del LOB no pueden restringirse, indexarse ni unirse con joins, y el análisis ad hoc se vuelve más difícil.
@@ -62,11 +62,11 @@ Mientras tanto, la aplicación nunca le hace a la base de datos una pregunta sob
 
 Elige una entidad dueña con su propia tabla e identidad. Agrega una sola columna LOB a esa tabla. Al guardar, el mapeador del dueño serializa el grafo dependiente en esa columna; al cargar, lee la columna y reconstruye el grafo.
 
-Prefiere un formato de texto que controles (normalmente JSON) sobre la serialización binaria nativa de un lenguaje. El texto es legible al depurar, sobrevive a las actualizaciones de lenguajes y bibliotecas, y puede consultarse parcialmente en bases de datos que lo entienden. Los formatos binarios nativos (la serialización de Java, `BinaryFormatter` de .NET, `pickle` de Python) atan los datos guardados a la disposición de las clases, se rompen cuando se renombran clases y, en varios casos, son peligrosos de deserializar desde fuentes no confiables.
+Prefiere un formato de texto que controles (normalmente JSON) sobre la serialización binaria nativa de un lenguaje. El texto es legible al depurar, sobrevive a las actualizaciones de lenguajes y bibliotecas, y puede consultarse parcialmente en bases de datos que lo entienden. Los formatos binarios nativos (la serialización de Java, `BinaryFormatter` de .NET, `pickle` de Python) atan los datos guardados a la disposición de las clases, se rompen cuando se renombran clases y, en varios casos, son peligrosos de deserializar desde fuentes no fiables.
 
 Escribe una versión de esquema explícita dentro de los datos serializados, y actualiza las versiones viejas al leerlas. Eso te da un camino de migración sin tocar el esquema de la base de datos.
 
-Mantén fuera del LOB todo lo que otros objetos referencien. Si un panel hace referencia a una definición de métrica guardada que otros tableros también usan, guarda dentro del LOB el ID de la métrica, no una copia de la métrica. De lo contrario, obtienes datos duplicados que se desincronizan, y un objeto dentro del LOB nunca puede ser el destino de una clave foránea.
+Mantén fuera del LOB todo lo que otros objetos referencien. Si un panel hace referencia a una definición de métrica guardada que otros cuadros de mando también usan, guarda dentro del LOB el ID de la métrica, no una copia de la métrica. De lo contrario, obtienes datos duplicados que se desincronizan, y un objeto dentro del LOB nunca puede ser el destino de una clave foránea.
 
 Participantes:
 
@@ -100,7 +100,7 @@ flowchart LR
   Row -- "parse + upgrade" --> Mapper
 ```
 
-Los datos consultables del dueño (dueño, título, fecha de actualización) viven en columnas ordinarias, porque la aplicación lista y filtra los tableros por ellos. Todo lo que está debajo del nodo de disposición es un solo valor JSON en una sola columna. El mapeador es el único lugar que sabe de versiones.
+Los datos consultables del dueño (dueño, título, fecha de actualización) viven en columnas ordinarias, porque la aplicación lista y filtra los cuadros de mando por ellos. Todo lo que está debajo del nodo de disposición es un solo valor JSON en una sola columna. El mapeador es el único lugar que sabe de versiones.
 
 ## Ejemplo
 
@@ -218,14 +218,14 @@ export async function addOnCallRow(db: Sql, dashboardId: string): Promise<void> 
 }
 ```
 
-Reescribir toda la columna en cada guardado es justamente la idea: el mapeador nunca compara el árbol. Las disposiciones de la versión 1 se actualizan en memoria al leerlas y se escriben como versión 2 la próxima vez que se guarda el tablero, así que los datos viejos migran de forma perezosa. La verificación de `updated_at` hace que las ediciones concurrentes fallen de forma ruidosa en lugar de que una persona usuaria sobrescriba en silencio la disposición de otra. Y `metricIds()` muestra en acción la única regla de referencias cruzadas: las métricas se comparten, así que el LOB guarda solo sus IDs.
+Reescribir toda la columna en cada guardado es justamente la idea: el mapeador nunca compara el árbol. Las disposiciones de la versión 1 se actualizan en memoria al leerlas y se escriben como versión 2 la próxima vez que se guarda el cuadro de mando, así que los datos viejos migran de forma perezosa. La verificación de `updated_at` hace que las ediciones concurrentes fallen de forma ruidosa en lugar de que una persona usuaria sobrescriba en silencio la disposición de otra. Y `metricIds()` muestra en acción la única regla de referencias cruzadas: las métricas se comparten, así que el LOB guarda solo sus IDs.
 
 ## Cuándo usarlo
 
-- Una estructura pertenece a una sola entidad y siempre se carga y se guarda con ella: disposiciones de tableros, definiciones de formularios, grafos de flujos de trabajo, preferencias de las personas usuarias, árboles de reglas de precios.
+- Una estructura pertenece a una sola entidad y siempre se carga y se guarda con ella: disposiciones de cuadros de mando, definiciones de formularios, grafos de flujos de trabajo, preferencias de las personas usuarias, árboles de reglas de precios.
 - La estructura es irregular o polimórfica, y un mapeo de una tabla por nodo necesitaría muchas tablas dispersas.
 - La forma evoluciona más rápido de lo que quieres ejecutar migraciones de esquema.
-- Necesitas una instantánea inmutable, como el contenido exacto del carrito y el desglose de precios al momento del pago, guardada para auditoría y nunca editada.
+- Necesitas una instantánea inmutable, como el contenido exacto del carrito y el desglose de precios en el momento del pago, guardada para auditoría y nunca editada.
 - La base de datos ofrece un tipo JSON, así que todavía puedes agregar índices o restricciones específicos más adelante si un campo se vuelve importante.
 
 ## Cuándo no usarlo
@@ -246,13 +246,13 @@ Reescribir toda la columna en cada guardado es justamente la idea: el mapeador n
 | Los cambios de forma necesitan código, no migraciones de esquema. | Los datos serializados viejos deben actualizarse con código para siempre, o migrarse en bloque. |
 | Fácil de guardar como instantánea y versionar como documento inmutable. | Los datos compartidos copiados en el LOB se desactualizan; la identidad dentro del LOB se pierde. |
 
-La tensión central es la flexibilidad contra las garantías de la base de datos. El LOB serializado saca la estructura del esquema y la mete en el código de la aplicación, lo que abarata los cambios y acelera la carga, y deja a la base de datos ciega a todo lo que hay dentro de la columna. Esa ceguera está bien para datos que solo lee la aplicación dueña. Se convierte en un costo serio cuando los informes, otros servicios o las reglas de integridad necesitan mirar dentro, así que elige la frontera con cuidado y mantén los datos consultables en columnas reales junto al LOB.
+La tensión central es la flexibilidad contra las garantías de la base de datos. El LOB serializado saca la estructura del esquema y la mete en el código de la aplicación, lo que abarata los cambios y acelera la carga, y deja a la base de datos ciega a todo lo que hay dentro de la columna. Esa ceguera está bien para datos que solo lee la aplicación dueña. Se convierte en un coste serio cuando los informes, otros servicios o las reglas de integridad necesitan mirar dentro, así que elige la frontera con cuidado y mantén los datos consultables en columnas reales junto al LOB.
 
 ## Notas de implementación
 
-- **Prefiere JSON u otro formato documentado** sobre la serialización nativa de objetos. Los formatos binarios nativos de los lenguajes se rompen con los cambios de clases y pueden ser un riesgo de seguridad; OWASP advierte sobre deserializar datos no confiables.
+- **Prefiere JSON u otro formato documentado** sobre la serialización nativa de objetos. Los formatos binarios nativos de los lenguajes se rompen con los cambios de clases y pueden ser un riesgo de seguridad; OWASP advierte sobre deserializar datos no fiables.
 - **Versiona cada documento.** Un campo `version` y una función de actualización por versión cuestan poco y te ahorran adivinar después. Combina las actualizaciones perezosas con una reescritura masiva ocasional para que las versiones viejas desaparezcan con el tiempo, de forma parecida a [Expandir y contraer](../expandir-y-contraer/) para columnas.
-- **Valida al leer.** Trata el JSON guardado como entrada no confiable; un validador de esquemas o una guarda de tipos detecta pronto las filas corruptas o editadas a mano.
+- **Valida al leer.** Trata el JSON guardado como entrada no fiable; un validador de esquemas o una guarda de tipos detecta pronto las filas corruptas o editadas a mano.
 - **Promueve campos cuando aparezcan consultas.** Si un campo empieza a aparecer en cláusulas `WHERE`, cópialo a una columna real (o a una columna generada, en las bases de datos que las admiten) e indexalo.
 - **Cuida el tamaño.** Las bases de datos guardan los valores grandes fuera de la fila (PostgreSQL lo llama TOAST), lo que hace que los LOBs muy grandes sean más lentos de leer y actualizar. Mantén los documentos en kilobytes, no en megabytes.
 - **Usa a propósito el soporte JSON de la base de datos.** Los índices y operadores de `jsonb` pueden rescatar una consulta ocasional, pero si dependes mucho de ellos, una base de datos de documentos podría convenirte más; consulta [Persistencia políglota](../persistencia-políglota/).
@@ -269,7 +269,7 @@ La tensión central es la flexibilidad contra las garantías de la base de datos
 - [Valor incrustado](../valor-incrustado/): aplana un valor pequeño en columnas tipadas; úsalo cuando necesites consultar los campos.
 - [Mapeo dependiente](../mapeo-dependiente/): mapea las hijas con dueño a su propia tabla, manteniéndolas consultables a costa de más código de mapeo.
 - [Mapeo de clave foránea](../mapeo-de-clave-foránea/): necesario para todo lo que otras entidades deban referenciar.
-- [Objeto de valor](../objeto-de-valor/): los grafos serializados son más fáciles de manejar cuando sus partes son valores inmutables.
+- [Objeto de valor](../objeto-de-valor/): los grafos serializados son más fáciles de gestionar cuando sus partes son valores inmutables.
 - [Modelo entidad-atributo-valor](../modelo-entidad-atributo-valor/): otra forma de escapar de un esquema fijo, con intercambios distintos y a menudo peores.
 - [Persistencia políglota](../persistencia-políglota/): cuando la mayoría de tus datos tienen forma de documento, un almacén de documentos puede ser un mejor hogar.
 - [Expandir y contraer](../expandir-y-contraer/): la disciplina de migración de esquemas que reflejan las actualizaciones de versión dentro del LOB.
@@ -279,7 +279,7 @@ La tensión central es la flexibilidad contra las garantías de la base de datos
 
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002. La fuente del patrón. <https://martinfowler.com/books/eaa.html>
 - Martin Fowler, «Serialized LOB», Catalog of Patterns of Enterprise Application Architecture. <https://martinfowler.com/eaaCatalog/serializedLOB.html>
-- Martin Fowler, «EmbeddedDocument», bliki de martinfowler.com. Sobre cómo manejar documentos JSON que pasan a través de una aplicación. <https://martinfowler.com/bliki/EmbeddedDocument.html>
+- Martin Fowler, «EmbeddedDocument», bliki de martinfowler.com. Sobre cómo gestionar documentos JSON que pasan a través de una aplicación. <https://martinfowler.com/bliki/EmbeddedDocument.html>
 - Documentación de PostgreSQL, «JSON Types». <https://www.postgresql.org/docs/current/datatype-json.html>
 - Documentación de PostgreSQL, «TOAST». <https://www.postgresql.org/docs/current/storage-toast.html>
 - Ruby on Rails API, «ActiveRecord::AttributeMethods::Serialization::ClassMethods». <https://api.rubyonrails.org/classes/ActiveRecord/AttributeMethods/Serialization/ClassMethods.html>

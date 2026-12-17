@@ -34,7 +34,7 @@ Separar el modelo de objetos en memoria del esquema de la base de datos, para qu
 
 ## Problema
 
-Tu dominio de pedidos ya les quedó grande a sus tablas. Un pedido tiene líneas; cada línea tiene un SKU (unidad de mantenimiento de inventario), una cantidad y un precio unitario; los precios son valores monetarios con una moneda, nunca números sueltos; el total del pedido se deriva de sus líneas; y hacer un pedido aplica reglas que miran todas las líneas juntas. En el código quieres un objeto `Order` que contenga una lista de objetos `OrderLine` y use un [Objeto de valor](../objeto-de-valor/) `Money`.
+Tu dominio de pedidos ya se les ha quedado grande a sus tablas. Un pedido tiene líneas; cada línea tiene un SKU (unidad de mantenimiento de inventario), una cantidad y un precio unitario; los precios son valores monetarios con una moneda, nunca números sueltos; el total del pedido se deriva de sus líneas; y hacer un pedido aplica reglas que miran todas las líneas juntas. En el código quieres un objeto `Order` que contenga una lista de objetos `OrderLine` y use un [Objeto de valor](../objeto-de-valor/) `Money`.
 
 Mientras tanto, la base de datos tiene una tabla `orders` y una tabla `order_lines`, los precios guardados en dos columnas (`unit_price_cents` y `currency`), y una columna de posición para mantener el orden de las líneas. Otros trabajos de informes leen las mismas tablas, así que no puedes cambiarles la forma para que se ajusten a tus clases.
 
@@ -44,9 +44,9 @@ Con [Registro activo](../registro-activo/), cada clase debe reflejar una tabla, 
 
 - **La lógica de dominio rica merece objetos simples.** Las reglas sobre los pedidos deberían poder expresarse con clases, colecciones y objetos de valor ordinarios, y probarse en milisegundos.
 - **El esquema tiene sus propias restricciones.** La normalización, las columnas heredadas, las necesidades de informes y otros consumidores de la misma base de datos le dan forma a las tablas.
-- **La traducción es trabajo real.** Dividir objetos de valor en columnas, armar colecciones hijas y convertir tipos tiene que ocurrir en algún lugar.
+- **La traducción es trabajo real.** Dividir objetos de valor en columnas, montar colecciones hijas y convertir tipos tiene que ocurrir en algún lugar.
 - **Más capas significan más código.** Un mapeador por agregado es más que escribir y mantener que métodos en los objetos.
-- **Las preocupaciones de persistencia no desaparecen.** El rastreo de cambios, la identidad, la carga diferida y las transacciones todavía deben manejarse, ahora fuera de los objetos.
+- **Las preocupaciones de persistencia no desaparecen.** El rastreo de cambios, la identidad, la carga diferida y las transacciones todavía deben gestionarse, ahora fuera de los objetos.
 - **Las dependencias deberían apuntar hacia dentro.** El código de negocio no debería importar código de base de datos; la capa de persistencia puede depender del dominio, no al revés.
 
 ## Solución
@@ -282,7 +282,7 @@ Eliminar y volver a insertar las líneas mantiene corto el mapeador. Un mapeador
 - Quieres probar unitariamente las reglas de negocio con rapidez y sin una base de datos.
 - El esquema es compartido, heredado o está afinado para otros consumidores, y tus objetos no deben quedar como rehenes de él.
 - Sigues una arquitectura en capas o hexagonal en la que el dominio no debe depender de la infraestructura.
-- Usas una biblioteca de mapeo objeto-relacional (ORM) que ya implementa el patrón, así que el costo de la capa extra ya está pagado en su mayor parte.
+- Usas una biblioteca de mapeo objeto-relacional (ORM) que ya implementa el patrón, así que el coste de la capa extra ya está pagado en su mayor parte.
 
 ## Cuándo no usarlo
 
@@ -301,11 +301,11 @@ Eliminar y volver a insertar las líneas mantiene corto el mapeador. Un mapeador
 | Puede mapear esquemas incómodos o heredados | Las implementaciones reales necesitan mapas de identidad, unidades de trabajo y carga diferida |
 | La tecnología de persistencia puede cambiar detrás del mapeador | Es más difícil razonar sobre qué SQL se ejecuta y cuándo, sobre todo con un ORM |
 
-La tensión central está entre la independencia y el costo. El mapeador de datos te compra un modelo de dominio que no le debe nada a la base de datos, y esa independencia rinde frutos justo cuando el dominio es complejo y de larga vida. En aplicaciones simples, esa misma independencia es una sobrecarga: pagas por traducir entre dos formas que siempre fueron la misma. Una segunda tensión, más silenciosa, es el encapsulamiento. El mapeador debe leer cada campo y reconstruir objetos sin ejecutar las reglas de negocio de los constructores, así que necesitas una puerta trasera deliberada, como `reconstitute`, un memento o reflexión. Elige una, documéntala y mantenla fuera del código de la aplicación.
+La tensión central está entre la independencia y el coste. El mapeador de datos te compra un modelo de dominio que no le debe nada a la base de datos, y esa independencia rinde frutos justo cuando el dominio es complejo y de larga vida. En aplicaciones simples, esa misma independencia es una sobrecarga: pagas por traducir entre dos formas que siempre fueron la misma. Una segunda tensión, más silenciosa, es el encapsulamiento. El mapeador debe leer cada campo y reconstruir objetos sin ejecutar las reglas de negocio de los constructores, así que necesitas una puerta trasera deliberada, como `reconstitute`, un memento o reflexión. Elige una, documéntala y mantenla fuera del código de la aplicación.
 
 ## Notas de implementación
 
-- **Mapea agregados, no tablas.** Escribe un mapeador por raíz de agregado y deja que maneje las tablas hijas. Mapear `order_lines` por separado invita a guardados parciales.
+- **Mapea agregados, no tablas.** Escribe un mapeador por raíz de agregado y deja que gestione las tablas hijas. Mapear `order_lines` por separado invita a guardados parciales.
 - **Dale al dominio un camino de reconstitución.** Una fábrica estática que acepte el estado guardado, o un [Memento](../memento/), evita ejecutar las reglas de creación (como «los pedidos nuevos empiezan como borradores») sobre datos cargados.
 - **Agrega pronto un mapa de identidad.** Sin uno, cargar dos veces el mismo pedido da dos objetos y, después, escrituras en conflicto.
 - **Prefiere el mapeo generado para modelos grandes.** Los mapeadores escritos a mano son claros para un puñado de clases; más allá de eso, usa [Mapeo de metadatos](../mapeo-de-metadatos/) a través de un ORM o un generador de código.

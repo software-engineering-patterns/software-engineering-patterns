@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Los datos bitemporales guardan cada hecho con dos periodos de tiempo. El tiempo de validez dice cuándo el hecho era verdad en el mundo del negocio. El tiempo de transacción (también llamado tiempo de registro o tiempo del sistema) dice cuándo la base de datos sostenía esa creencia. Las correcciones y los cambios retroactivos nunca sobrescriben nada: cierran la creencia vieja en el tiempo de transacción y agregan una nueva. Eso te permite responder tanto «¿qué era verdad el 1 de marzo?» como «¿qué creíamos, el 15 de marzo, que era verdad el 1 de marzo?», que es exactamente la pregunta que hacen quienes auditan, los reguladores y los sistemas de nómina.
+Los datos bitemporales guardan cada hecho con dos periodos de tiempo. El tiempo de validez dice cuándo el hecho era verdad en el mundo del negocio. El tiempo de transacción (también llamado tiempo de registro o tiempo del sistema) dice cuándo la base de datos sostenía esa creencia. Las correcciones y los cambios retroactivos nunca sobrescriben nada: cierran la creencia antigua en el tiempo de transacción y añaden una nueva. Eso te permite responder tanto «¿qué era verdad el 1 de marzo?» como «¿qué creíamos, el 15 de marzo, que era verdad el 1 de marzo?», que es exactamente la pregunta que hacen quienes auditan, los reguladores y los sistemas de nómina.
 
 ## También conocido como
 
@@ -42,20 +42,20 @@ Permitir que un sistema acepte información tardía, retroactiva y correctiva mi
 
 ## Problema
 
-Un sistema de nómina guarda el salario mensual de cada persona empleada. Dana gana $5,000 desde el 1 de enero. El 28 de febrero se ejecuta la nómina y le paga $5,000 por febrero. El 20 de marzo, la aprobación de su gerente por fin llega a recursos humanos (RR. HH.): el aumento de Dana a $5,500 era efectivo desde el 1 de febrero. RR. HH. lo captura.
+Un sistema de nómina guarda el salario mensual de cada persona empleada. Dana gana 5000 $ desde el 1 de enero. El 28 de febrero se ejecuta la nómina y le paga 5000 $ por febrero. El 20 de marzo, la aprobación de su gerente por fin llega a recursos humanos (RR. HH.): el aumento de Dana a 5500 $ era efectivo desde el 1 de febrero. RR. HH. lo introduce.
 
-Ahora mira lo que necesitan distintas personas. La nómina de marzo debe pagar $5,500, más $500 de pago retroactivo por febrero. Para calcular ese pago retroactivo, el sistema debe saber tanto cuál era en realidad el salario de febrero de Dana ($5,500, como sabemos ahora) como cuál se usó cuando se pagó febrero ($5,000, como sabíamos entonces). En junio, Dana disputa su recibo de nómina de febrero. Soporte debe reproducir el recibo exactamente como se produjo, a partir de los datos como estaban el 28 de febrero. Y en una auditoría el año siguiente, alguien preguntará por qué el asiento contable de febrero se ajustó después.
+Ahora mira lo que necesitan distintas personas. La nómina de marzo debe pagar 5500 $, más 500 $ de pago retroactivo por febrero. Para calcular ese pago retroactivo, el sistema debe saber tanto cuál era en realidad el salario de febrero de Dana (5500 $, como sabemos ahora) como cuál se usó cuando se pagó febrero (5000 $, como sabíamos entonces). En junio, Dana disputa su recibo de nómina de febrero. Soporte debe reproducir el recibo exactamente como se produjo, a partir de los datos como estaban el 28 de febrero. Y en una auditoría el año siguiente, alguien preguntará por qué el asiento contable de febrero se ajustó después.
 
-Con un diseño de una sola línea de tiempo, pierdes algo vayas por donde vayas. Si la captura de RR. HH. sobrescribe febrero, el recibo de febrero ya no puede reproducirse y el cálculo del pago retroactivo no tiene un «antes» con qué comparar. Si la captura de RR. HH. lleva fecha del 20 de marzo en una [Tabla temporal](../tabla-temporal/), la historia muestra que el registro cambió el 20 de marzo, pero el salario parece empezar en marzo, y el febrero retroactivo se pierde. Si la captura simplemente lleva fecha del 1 de febrero y se sobrescribe la fila vieja, sabes la verdad pero no que antes creías otra cosa.
+Con un diseño de una sola línea de tiempo, pierdes algo vayas por donde vayas. Si la entrada de RR. HH. sobrescribe febrero, el recibo de febrero ya no puede reproducirse y el cálculo del pago retroactivo no tiene un «antes» con qué comparar. Si la entrada de RR. HH. lleva fecha del 20 de marzo en una [Tabla temporal](../tabla-temporal/), la historia muestra que el registro cambió el 20 de marzo, pero el salario parece empezar en marzo, y el febrero retroactivo se pierde. Si la entrada simplemente lleva fecha del 1 de febrero y se sobrescribe la fila antigua, sabes la verdad pero no que antes creías otra cosa.
 
 ## Contexto y fuerzas
 
 - **El mundo y la base de datos no coinciden en el tiempo.** Los cambios a menudo se registran tarde (un contrato con fecha retroactiva), temprano (un cambio de precio programado para el mes siguiente) o mal y luego se corrigen.
 - **Las decisiones deben poder reproducirse.** Las facturas, los recibos de nómina, los informes de riesgo y las declaraciones regulatorias deben poder explicarse usando solo los datos disponibles en su momento.
 - **Las correcciones no deben destruir evidencia.** Arreglar un error no debería borrar el hecho de que el error existió y se actuó con base en él.
-- **Las consultas se vuelven más difíciles.** Dos periodos por fila significan que cada lectura debe elegir un punto (o un rango) en ambos ejes.
-- **Las escrituras se vuelven más difíciles.** Una sola corrección puede partir filas existentes en varios pedazos.
-- **La mayoría de la gente piensa en una sola línea de tiempo.** Las personas desarrolladoras y usuarias necesitan un vocabulario claro o el modelo se vuelve una fuente de errores.
+- **Las consultas se complican.** Dos periodos por fila significan que cada lectura debe elegir un punto (o un rango) en ambos ejes.
+- **Las escrituras se complican.** Una sola corrección puede partir filas existentes en varios pedazos.
+- **La mayoría de la gente piensa en una sola línea de tiempo.** Las personas desarrolladoras y usuarias necesitan un vocabulario claro o el modelo se convierte en una fuente de errores.
 
 ## Solución
 
@@ -66,12 +66,12 @@ Dale a cada fila cuatro marcas de tiempo, que forman dos intervalos semiabiertos
 
 Las filas nunca se actualizan en su lugar excepto para cerrar su tiempo de transacción. Para registrar un cambio en algún rango de tiempo de validez, el sistema:
 
-1. Encuentra las filas creídas actualmente (tiempo de transacción abierto) cuyo tiempo de validez se traslapa con el rango nuevo.
+1. Encuentra las filas creídas actualmente (tiempo de transacción abierto) cuyo tiempo de validez se solapa con el rango nuevo.
 2. Cierra su tiempo de transacción en «ahora».
-3. Vuelve a insertar, con un tiempo de transacción que empieza ahora, las partes de su tiempo de validez que el hecho nuevo no cubre, con sus valores viejos.
+3. Vuelve a insertar, con un tiempo de transacción que empieza ahora, las partes de su tiempo de validez que el hecho nuevo no cubre, con sus valores antiguos.
 4. Inserta el hecho nuevo para su rango de tiempo de validez, con un tiempo de transacción que empieza ahora.
 
-Las lecturas especifican ambas coordenadas. «A tiempo de validez V, según se sabía en el tiempo de transacción K» selecciona la fila cuyo intervalo de validez contiene V y cuyo intervalo de transacción contiene K. Los atajos comunes son «conocimiento actual» (K = ahora) y «como se reportó» (K = el momento en que se ejecutó un informe).
+Las lecturas especifican ambas coordenadas. «A tiempo de validez V, según se sabía en el tiempo de transacción K» selecciona la fila cuyo intervalo de validez contiene V y cuyo intervalo de transacción contiene K. Los atajos comunes son «conocimiento actual» (K = ahora) y «como se informó» (K = el momento en que se ejecutó un informe).
 
 Los participantes son:
 
@@ -97,7 +97,7 @@ flowchart TB
     Q2["Query: valid Feb 15, known now"] --> C
 ```
 
-Antes del 20 de marzo el sistema tiene una creencia, la fila A. El 20 de marzo el aumento retroactivo cierra A en el tiempo de transacción y la reemplaza con dos filas: B conserva la parte de la validez de A que el aumento no toca, y C registra el aumento desde el 1 de febrero. Una consulta sobre febrero según se sabía el 28 de febrero todavía encuentra A y devuelve $5,000. La misma pregunta hecha con el conocimiento actual encuentra C y devuelve $5,500. La diferencia entre esas dos respuestas es el pago retroactivo.
+Antes del 20 de marzo el sistema tiene una creencia, la fila A. El 20 de marzo el aumento retroactivo cierra A en el tiempo de transacción y la reemplaza con dos filas: B conserva la parte de la validez de A que el aumento no toca, y C registra el aumento desde el 1 de febrero. Una consulta sobre febrero según se sabía el 28 de febrero todavía encuentra A y devuelve 5000 $. La misma pregunta hecha con el conocimiento actual encuentra C y devuelve 5500 $. La diferencia entre esas dos respuestas es el pago retroactivo.
 
 ## Ejemplo
 
@@ -197,10 +197,10 @@ Cada pregunta del planteamiento del problema tiene una respuesta directa. El rec
 
 ## Cuándo usarlo
 
-- Los cambios retroactivos son rutina: contratos con fecha retroactiva, operaciones que llegan tarde, lecturas de medidores corregidas, endosos de pólizas de seguro.
+- Los cambios retroactivos son rutina: contratos con fecha retroactiva, operaciones que llegan tarde, lecturas de contadores corregidas, endosos de pólizas de seguro.
 - Debes reproducir salidas pasadas (estados de cuenta, recibos de nómina, informes regulatorios) exactamente como se produjeron, incluso después de corregir los datos subyacentes.
 - Debes calcular ajustes, como pagos retroactivos, devoluciones de primas o cifras reexpresadas, como la diferencia entre el conocimiento de «entonces» y el de «ahora».
-- Los cambios con fecha futura se capturan por adelantado, como un precio que entra en vigor el mes siguiente.
+- Los cambios con fecha futura se introducen por adelantado, como un precio que entra en vigor el mes siguiente.
 - Los reguladores o quienes auditan exigen que las correcciones sean visibles como correcciones, no como sobrescrituras silenciosas.
 
 ## Cuándo no usarlo
@@ -218,16 +218,16 @@ Cada pregunta del planteamiento del problema tiene una respuesta directa. El rec
 | Las correcciones y los cambios retroactivos nunca destruyen información | Dos intervalos en cada fila hacen más complejos las consultas y los índices |
 | Las salidas pasadas se pueden reproducir exactamente | Las escrituras deben partir y cerrar filas correctamente, lo que es fácil de hacer sutilmente mal |
 | Los ajustes salen solos como la diferencia de dos consultas | El almacenamiento crece con cada corrección, no solo con cada cambio |
-| Los cambios con fecha futura son de primera clase | Las personas desarrolladoras necesitan capacitación y un vocabulario compartido para dos tipos de tiempo |
+| Los cambios con fecha futura son de primera clase | Las personas desarrolladoras necesitan formación y un vocabulario compartido para dos tipos de tiempo |
 | Una historia de auditoría sólida: las creencias del sistema son en sí mismas historia | El soporte nativo de las bases de datos es limitado; mucho se construye a mano |
 
 La tensión central está entre la expresividad y la simplicidad cotidiana. Los datos bitemporales pueden responder cualquier pregunta sobre el pasado, incluidas las preguntas sobre los propios errores del sistema, pero hacen que cada pregunta simple («¿cuál es el salario de Dana?») lleve dos parámetros implícitos. Los equipos que tienen éxito esconden esa complejidad detrás de una capa de consultas pequeña y bien probada con valores predeterminados sensatos (tiempo de validez actual, conocimiento actual) y hacen explícito el parámetro «según se sabía en» solo en los lugares que lo necesitan, como la reproducción de informes y los cálculos de ajustes.
 
 ## Notas de implementación
 
-- **Usa intervalos semiabiertos.** `[from, to)` hace que los periodos adyacentes se toquen sin traslape ni huecos, y hace de «contiene» un simple par de comparaciones. Consulta el [álgebra de intervalos de Allen](https://en.wikipedia.org/wiki/Allen%27s_interval_algebra) para el conjunto completo de relaciones entre intervalos.
+- **Usa intervalos semiabiertos.** `[from, to)` hace que los periodos adyacentes se toquen sin solapamientos ni huecos, y hace de «contiene» un simple par de comparaciones. Consulta el [álgebra de intervalos de Allen](https://en.wikipedia.org/wiki/Allen%27s_interval_algebra) para el conjunto completo de relaciones entre intervalos.
 - **Sé dueño del reloj de transacciones.** Nunca dejes que quienes llaman proporcionen el tiempo de transacción. Usa la marca de tiempo de la transacción de la base de datos para que todas las filas escritas juntas compartan un mismo instante.
-- **Restringe los traslapes.** Dentro del conocimiento actual, una clave no debe tener dos filas con tiempo de validez traslapado. Las restricciones de exclusión de PostgreSQL con tipos de rango, o las claves primarias `WITHOUT OVERLAPS` agregadas en PostgreSQL 18, pueden hacer cumplir esto para un eje.
+- **Restringe los solapamientos.** Dentro del conocimiento actual, una clave no debe tener dos filas con tiempo de validez solapado. Las restricciones de exclusión de PostgreSQL con tipos de rango, o las claves primarias `WITHOUT OVERLAPS` añadidas en PostgreSQL 18, pueden hacer cumplir esto para un eje.
 - **Indexa para la consulta común.** La mayoría de las lecturas usan el conocimiento actual, así que un índice parcial sobre las filas con fin de transacción abierto las mantiene rápidas.
 - **Guarda el momento de conocimiento con las salidas.** Cuando generes un recibo de nómina o un informe, guarda el instante `knownAt` que usaste. Reproducirlo después es entonces una sola consulta.
 - **Prueba con tablas de escenarios.** Escribe las pruebas como cuadrículas: dadas estas afirmaciones en estos tiempos, consultar en (validez, conocimiento) devuelve este valor. Las correcciones que parten filas a la mitad son donde viven los errores.
@@ -238,7 +238,7 @@ La tensión central está entre la expresividad y la simplicidad cotidiana. Los 
 - IBM Db2 admite tablas bitemporales que combinan un periodo de tiempo del sistema y un periodo de tiempo de negocio, siguiendo SQL:2011.
 - XTDB es una base de datos diseñada alrededor de las consultas bitemporales, con tiempo de validez y tiempo del sistema en cada documento.
 - Teradata Database admite tablas temporales con tiempo de validez y tiempo de transacción.
-- Los sistemas de administración de pólizas de seguros, de nómina y de operaciones bursátiles suelen usar modelos bitemporales para manejar los endosos, los cambios de pago retroactivos y los registros tardíos de operaciones.
+- Los sistemas de gestión de pólizas de seguros, de nómina y de operaciones bursátiles suelen usar modelos bitemporales para gestionar los endosos, los cambios de pago retroactivos y los registros tardíos de operaciones.
 
 ## Patrones relacionados
 

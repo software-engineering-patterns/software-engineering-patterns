@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un fixture compartido se prepara una vez y luego lo usan varias pruebas, a veces una suite completa, en lugar de reconstruirlo para cada prueba. Existe por una razón: algunos fixtures son demasiado lentos de construir por prueba. El precio es el acoplamiento, porque cualquier prueba que cambie el fixture puede cambiar el resultado de cada prueba que corra después. Úsalo de forma deliberada, mantén inmutable la parte compartida siempre que puedas, y pon encima datos nuevos por prueba.
+Un fixture compartido se prepara una vez y después lo usan varias pruebas, a veces una suite completa, en lugar de reconstruirlo para cada prueba. Existe por una razón: algunos fixtures son demasiado lentos de construir por prueba. El precio es el acoplamiento, porque cualquier prueba que cambie el fixture puede cambiar el resultado de cada prueba que corra después. Úsalo de forma deliberada, mantén inmutable la parte compartida siempre que puedas, y pon encima datos nuevos por prueba.
 
 ## También conocido como
 
@@ -37,30 +37,30 @@ Contexto compartido (shared context), fixture reutilizado (reused fixture). Gera
 
 ## Intención
 
-Hacer que una suite de pruebas corra más rápido repartiendo el costo de un [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) caro entre muchas pruebas, mientras se contienen las interacciones entre esas pruebas.
+Hacer que una suite de pruebas corra más rápido repartiendo el coste de un [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) caro entre muchas pruebas, mientras se contienen las interacciones entre esas pruebas.
 
 ## Problema
 
-Un equipo de precios prueba un motor de cotizaciones que aplica descuentos, reglas de impuestos y conversión de moneda a los carritos. Las pruebas realistas necesitan el catálogo de productos real: 40,000 SKUs con categorías, clases de impuestos y definiciones de paquetes, cargados desde un archivo de snapshot e indexados para búsqueda. Cargar e indexar toma cuatro segundos. La suite tiene 600 pruebas.
+Un equipo de precios prueba un motor de cotizaciones que aplica descuentos, reglas de impuestos y conversión de moneda a los carritos. Las pruebas realistas necesitan el catálogo de productos real: 40 000 SKUs con categorías, clases de impuestos y definiciones de paquetes, cargados desde un archivo de snapshot e indexados para búsqueda. Cargar e indexar tarda cuatro segundos. La suite tiene 600 pruebas.
 
-Con un [Fixture nuevo](../fixture-nuevo/), la suite pasaría 40 minutos sin hacer nada más que volver a cargar el mismo catálogo. Quienes desarrollan dejarían de correrla en local, y la CI se volvería el único lugar donde alguien se entera de las regresiones.
+Con un [Fixture nuevo](../fixture-nuevo/), la suite pasaría 40 minutos sin hacer nada más que volver a cargar el mismo catálogo. Quienes desarrollan dejarían de ejecutarla en local, y la CI pasaría a ser el único lugar donde alguien se entera de las regresiones.
 
-El arreglo obvio, cargar el catálogo una vez en un hook de nivel superior, funciona de maravilla hasta el día en que alguien escribe una prueba que marca un producto como descontinuado para verificar que no se pueda cotizar. Esa prueba pasa. También pasa la siguiente corrida de la suite, pero ahora otras tres pruebas que cotizan ese producto fallan, aunque solo cuando corren después de la prueba de descontinuación, y solo en la CI, donde el orden es distinto. El equipo cambió pruebas lentas por pruebas erráticas.
+La solución obvia, cargar el catálogo una vez en un hook de nivel superior, funciona de maravilla hasta el día en que alguien escribe una prueba que marca un producto como descontinuado para verificar que no se pueda cotizar. Esa prueba pasa. También pasa la siguiente ejecución de la suite, pero ahora otras tres pruebas que cotizan ese producto fallan, aunque solo cuando corren después de la prueba de descontinuación, y solo en la CI, donde el orden es distinto. El equipo cambió pruebas lentas por pruebas erráticas.
 
 El reto es conservar la velocidad y perder el comportamiento errático.
 
 ## Contexto y fuerzas
 
 - **Alguna preparación es de verdad cara.** Cargar datos de referencia grandes, arrancar una base de datos o un navegador, levantar una aplicación, compilar o entrenar un modelo.
-- **Las suites lentas no se corren.** La retroalimentación que tarda minutos cambia para mal el comportamiento de quienes desarrollan.
-- **El estado mutable compartido acopla las pruebas.** Las escrituras de una prueba se vuelven las precondiciones de otra.
+- **Las suites lentas no se ejecutan.** La retroalimentación que tarda minutos cambia para mal el comportamiento de quienes desarrollan.
+- **El estado mutable compartido acopla las pruebas.** Las escrituras de una prueba pasan a ser las precondiciones de otra.
 - **El orden de las pruebas no está garantizado.** Los ejecutores pueden barajar, filtrar o paralelizar las pruebas.
-- **Los fixtures compartidos oscurecen las pruebas.** Cuando los datos de los que depende una prueba se construyeron en otro lado, quien lee no puede ver por qué los valores esperados son los que son.
-- **Los fixtures generales crecen.** Un fixture diseñado para servir a muchas pruebas acumula datos para todas ellas y se vuelve frágil ante el cambio.
+- **Los fixtures compartidos oscurecen las pruebas.** Cuando los datos de los que depende una prueba se construyeron en otro sitio, quien lee no puede ver por qué los valores esperados son los que son.
+- **Los fixtures generales crecen.** Un fixture diseñado para servir a muchas pruebas acumula datos para todas ellas y se hace frágil ante el cambio.
 
 ## Solución
 
-Crea el fixture una vez, con un alcance más amplio que una sola prueba (por archivo, por suite, por proceso trabajador o incluso antes de la corrida de pruebas), y dales acceso a él a las pruebas. Luego administra el riesgo con disciplina:
+Crea el fixture una vez, con un alcance más amplio que una sola prueba (por archivo, por suite, por proceso trabajador o incluso antes de la ejecución de pruebas), y dales acceso a él a las pruebas. Después gestiona el riesgo con disciplina:
 
 1. **Comparte solo lo que es caro.** El catálogo, el servidor de base de datos, el proceso del navegador. Mantén nuevos los datos baratos y específicos de cada prueba.
 2. **Haz inmutable la parte compartida**, o trátala como de solo lectura por convención y haz cumplir esa convención. Meszaros llama a esto un Immutable Shared Fixture (fixture compartido inmutable), y elimina la mayor parte del peligro.
@@ -69,11 +69,11 @@ Crea el fixture una vez, con un alcance más amplio que una sola prueba (por arc
 
 Meszaros describe varias formas de preparar el fixture:
 
-- **Fixture preconstruido**: creado antes de la corrida de pruebas, por ejemplo una imagen de base de datos con datos precargados.
+- **Fixture preconstruido**: creado antes de la ejecución de pruebas, por ejemplo una imagen de base de datos con datos precargados.
 - **Preparación diferida**: la primera prueba que necesita el fixture lo crea, y las pruebas posteriores lo reutilizan.
 - **Preparación del fixture de la suite**: un hook del framework como `beforeAll`, `@BeforeAll` o `setUpClass` lo construye una vez por grupo.
 - **Decorador de preparación**: un envoltorio alrededor de una suite que prepara antes y desmonta después.
-- **Pruebas encadenadas**: cada prueba usa el estado que dejó la anterior. Esta es la variante más riesgosa y rara vez es buena idea.
+- **Pruebas encadenadas**: cada prueba usa el estado que dejó la anterior. Esta es la variante más arriesgada y rara vez es buena idea.
 
 Los participantes son el fixture compartido mismo, el hook o el accesor diferido que lo crea, las pruebas que lo leen y, en los diseños más seguros, una capa nueva por prueba para cualquier cosa mutable.
 
@@ -222,27 +222,27 @@ La misma estructura funciona para la infraestructura. Una suite puede arrancar u
 - El fixture es barato. Construir un puñado de objetos en memoria por prueba cuesta microsegundos; compartirlos no compra nada y arriesga mucho. Usa un [Fixture nuevo](../fixture-nuevo/).
 - Las pruebas necesitan mutar el fixture y no puedes darles copias privadas ni claves aisladas.
 - El motivo es evitar escribir código de preparación, no ahorrar tiempo. Usa funciones auxiliares como una [Madre de objetos](../madre-de-objetos/); el código de preparación compartido está bien, el riesgo es el estado compartido.
-- Las pruebas corren en paralelo y el fixture es mutable. Los escritores concurrentes convierten las fallas ocasionales en constantes.
+- Las pruebas corren en paralelo y el fixture es mutable. Los escritores concurrentes convierten los fallos ocasionales en constantes.
 - Estás considerando pruebas encadenadas, donde cada una depende de lo que sobró de la prueba anterior. Escribe en su lugar una prueba de escenario más larga.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Suites mucho más rápidas cuando la preparación es cara | Las pruebas pueden interactuar a través del estado compartido y causar fallas erráticas |
-| Datos realistas y ricos que serían tediosos de construir por prueba | Las pruebas se vuelven más difíciles de leer porque sus precondiciones viven en otro lado |
-| Un solo lugar para mantener la preparación pesada | Los fixtures de propósito general crecen y se vuelven frágiles ante el cambio |
-| Funciona bien con infraestructura como contenedores y navegadores | La dependencia del orden esconde bugs y hace poco confiables las corridas de una sola prueba |
+| Suites mucho más rápidas cuando la preparación es cara | Las pruebas pueden interactuar a través del estado compartido y causar fallos erráticos |
+| Datos realistas y ricos que serían tediosos de construir por prueba | Las pruebas resultan más difíciles de leer porque sus precondiciones viven en otro sitio |
+| Un solo lugar para mantener la preparación pesada | Los fixtures de propósito general crecen y se hacen frágiles ante el cambio |
+| Funciona bien con infraestructura como contenedores y navegadores | La dependencia del orden esconde bugs y hace poco fiables las ejecuciones de una sola prueba |
 | Las variantes inmutables son casi tan seguras como los fixtures nuevos | El desmontaje de los recursos compartidos es fácil de olvidar o de hacer mal |
 
-La tensión central es velocidad contra independencia. Cada prueba que comparte un fixture renuncia a parte de su aislamiento a cambio de tiempo. La solución es compartir lo menos posible, de la forma más inmutable posible: comparte la base cara y estable (un servidor, un catálogo congelado), y mantén nuevo y privado todo lo que cambia una prueba. Trata cualquier estado mutable compartido como un defecto esperando a ocurrir, y corre la suite en orden aleatorio en la CI para que las dependencias escondidas salgan a la luz pronto y no en una mala semana.
+La tensión central es velocidad frente a independencia. Cada prueba que comparte un fixture renuncia a parte de su aislamiento a cambio de tiempo. La solución es compartir lo menos posible, de la forma más inmutable posible: comparte la base cara y estable (un servidor, un catálogo congelado), y mantén nuevo y privado todo lo que cambia una prueba. Trata cualquier estado mutable compartido como un defecto esperando a ocurrir, y corre la suite en orden aleatorio en la CI para que las dependencias escondidas salgan a la luz pronto y no en una mala semana.
 
 ## Notas de implementación
 
-- **Congélalo.** En TypeScript, los tipos `readonly` atrapan las mutaciones en tiempo de compilación y `Object.freeze` las atrapa en tiempo de ejecución. Usa ambos para los fixtures compartidos.
+- **Congélalo.** En TypeScript, los tipos `readonly` detectan las mutaciones en tiempo de compilación y `Object.freeze` las detecta en tiempo de ejecución. Usa ambos para los fixtures compartidos.
 - **Aleatoriza el orden.** Muchos ejecutores pueden barajar las pruebas. Hacerlo con regularidad expone la dependencia del orden que introduce un fixture compartido.
-- **Nombra el alcance con honestidad.** `beforeAll` en un archivo comparte dentro de ese archivo; la preparación global comparte en toda la corrida; una base de datos preconstruida comparte entre corridas. Entre más amplio el alcance, más fuerte debe ser la disciplina de inmutabilidad.
-- **Usa métodos de búsqueda.** Meszaros recomienda métodos de búsqueda con nombres que revelen la intención para reducir lo oscuro de las pruebas cuyos datos se construyeron en otro lado.
+- **Nombra el alcance con honestidad.** `beforeAll` en un archivo comparte dentro de ese archivo; la preparación global comparte en toda la ejecución; una base de datos preconstruida comparte entre ejecuciones. Cuanto más amplio el alcance, más fuerte debe ser la disciplina de inmutabilidad.
+- **Usa métodos de búsqueda.** Meszaros recomienda métodos de búsqueda con nombres que revelen la intención para reducir lo oscuro de las pruebas cuyos datos se construyeron en otro sitio.
 - **Corre pruebas individuales con regularidad.** Una prueba que falla sola pero pasa en la suite (una prueba solitaria) depende de una preparación que no hace.
 - **Aísla las escrituras por clave.** Cuando muchas pruebas escriben en una base de datos compartida, dale a cada prueba identificadores únicos para que las consultas limitadas a esos identificadores solo vean sus filas.
 - **Limpia el recurso compartido una vez.** Empareja cada `beforeAll` con un `afterAll`, y haz que el desmontaje tolere una preparación que falló a medias.
@@ -250,14 +250,14 @@ La tensión central es velocidad contra independencia. Cada prueba que comparte 
 ## Usos conocidos
 
 - `@BeforeAll` y `@AfterAll` de JUnit 5 preparan y desmontan los fixtures una vez por clase de prueba.
-- Los fixtures de pytest con `scope="module"` o `scope="session"` se comparten en un módulo o en toda la corrida.
-- Las opciones `globalSetup` y `globalTeardown` de Jest corren una vez por corrida de pruebas, comúnmente para arrancar bases de datos o servidores compartidos.
+- Los fixtures de pytest con `scope="module"` o `scope="session"` se comparten en un módulo o en toda la ejecución.
+- Las opciones `globalSetup` y `globalTeardown` de Jest corren una vez por ejecución de pruebas, comúnmente para arrancar bases de datos o servidores compartidos.
 - Los fixtures de Ruby on Rails cargan datos YAML en la base de datos de pruebas y se apoyan en transacciones por prueba para evitar que se filtren las escrituras.
-- La documentación de Testcontainers describe cómo compartir un contenedor entre clases de prueba para evitar el costo repetido de arranque.
+- La documentación de Testcontainers describe cómo compartir un contenedor entre clases de prueba para evitar el coste repetido de arranque.
 
 ## Patrones relacionados
 
-- [Fixture nuevo](../fixture-nuevo/): la estrategia opuesta; prefiérela a menos que el costo de preparación obligue a compartir.
+- [Fixture nuevo](../fixture-nuevo/): la estrategia opuesta; prefiérela a menos que el coste de preparación obligue a compartir.
 - [Prueba en cuatro fases](../prueba-en-cuatro-fases/): un fixture compartido saca parte de la fase de preparación de la prueba individual.
 - [Madre de objetos](../madre-de-objetos/): comparte código de preparación sin compartir estado, a menudo una mejor respuesta a la repetición.
 - [Objeto inmutable](../objeto-inmutable/): la técnica que hace seguro un fixture compartido.

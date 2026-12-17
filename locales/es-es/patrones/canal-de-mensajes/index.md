@@ -43,11 +43,11 @@ Darles a emisores y receptores una dirección compartida y estable por la que fl
 
 ## Problema
 
-Una tienda en línea adopta la [Mensajería](../mensajería/) y empieza en pequeño: una cola llamada `orders`. El servicio de pedidos pone ahí cada mensaje relacionado con pedidos: pedidos nuevos, cancelaciones, cambios de dirección y reembolsos, cada uno con un campo `type`. El servicio del almacén consume de `orders` y maneja los pedidos nuevos y las cancelaciones.
+Una tienda en línea adopta la [Mensajería](../mensajería/) y empieza en pequeño: una cola llamada `orders`. El servicio de pedidos pone ahí cada mensaje relacionado con pedidos: pedidos nuevos, cancelaciones, cambios de dirección y reembolsos, cada uno con un campo `type`. El servicio del almacén consume de `orders` y gestiona los pedidos nuevos y las cancelaciones.
 
-Luego el equipo de facturación también necesita los reembolsos y los pedidos nuevos, así que también consume de `orders`. En una hora, ambos equipos reportan mensajes faltantes. No faltan: una cola entrega cada mensaje a exactamente un consumidor, así que los servicios del almacén y de facturación compiten por los mismos mensajes, y cada uno ve aproximadamente la mitad. Facturación factura la mitad de los pedidos; el almacén envía la mitad.
+Luego el equipo de facturación también necesita los reembolsos y los pedidos nuevos, así que también consume de `orders`. En una hora, ambos equipos informan de mensajes que faltan. No faltan: una cola entrega cada mensaje a exactamente un consumidor, así que los servicios del almacén y de facturación compiten por los mismos mensajes, y cada uno ve aproximadamente la mitad. Facturación factura la mitad de los pedidos; el almacén envía la mitad.
 
-El equipo lo corrige haciendo que facturación vuelva a publicar lo que recibe, lo que crea un ciclo. Alguien sugiere que los consumidores «miren y devuelvan» lo que no quieren. Mientras tanto, el código del almacén tiene un `switch` sobre `type` cada vez más grande, y cada tipo de mensaje nuevo, incluso uno pensado solo para facturación, debe desplegarse primero en el almacén para que no falle con un tipo desconocido.
+El equipo lo corrige haciendo que facturación vuelva a publicar lo que recibe, lo que crea un bucle. Alguien sugiere que los consumidores «miren y devuelvan» lo que no quieren. Mientras tanto, el código del almacén tiene un `switch` sobre `type` cada vez más grande, y cada tipo de mensaje nuevo, incluso uno pensado solo para facturación, debe desplegarse primero en el almacén para que no falle con un tipo desconocido.
 
 El error de fondo es tratar «el canal» como un detalle de implementación. Qué canales existen, si cada uno entrega a un receptor o a todos, y qué lleva cada uno son decisiones de diseño, y aquí nadie las tomó.
 
@@ -56,7 +56,7 @@ El error de fondo es tratar «el canal» como un detalle de implementación. Qu�
 - **Los emisores no deberían conocer a los receptores.** Agregar un receptor nuevo no debe requerir cambiar al emisor.
 - **La semántica de entrega varía.** Algunos mensajes son trabajo que debe hacer una sola vez uno de muchos trabajadores; otros son noticias que toda parte interesada debería ver.
 - **Los receptores necesitan saber qué reciben.** Un canal que lleva muchos tipos no relacionados obliga a cada receptor a entenderlos todos.
-- **Los canales no son gratis.** Cada uno es configuración que crear, asegurar, monitorear y eventualmente retirar. Miles de canales improvisados son tan difíciles de manejar como un solo canal sobrecargado.
+- **Los canales no son gratis.** Cada uno es configuración que crear, asegurar, supervisar y eventualmente retirar. Miles de canales improvisados son tan difíciles de gestionar como un solo canal sobrecargado.
 - **Los canales son contratos de larga duración.** Renombrar uno implica coordinar a cada emisor y receptor.
 - **Los mensajes inválidos y no entregables necesitan un lugar a dónde ir**, o bloquean o desaparecen.
 
@@ -72,7 +72,7 @@ Los canales vienen en dos tipos fundamentales:
 El buen diseño de canales sigue unas cuantas reglas tomadas del catálogo de *Enterprise Integration Patterns*:
 
 - **Un tipo de datos por canal**, el patrón [Canal por tipo de datos](../canal-por-tipo-de-datos/), para que los receptores sepan qué recibirán según de dónde llega.
-- **Canales separados para las fallas**: un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) para los mensajes que un receptor no puede entender, y un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para los mensajes que el sistema de mensajería no puede entregar.
+- **Canales separados para los fallos**: un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) para los mensajes que un receptor no puede entender, y un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para los mensajes que el sistema de mensajería no puede entregar.
 - **Nombra los canales por los datos, no por el consumidor**: `sales.order-placed` sobrevive a la llegada de un tercer suscriptor; `warehouse-feed` no.
 
 Los participantes son:
@@ -98,7 +98,7 @@ flowchart LR
     P2P -. rejected .-> DL[["dead-letter"]]
 ```
 
-El servicio de pedidos ahora envía a dos canales con semánticas distintas. Un comando `ShipOrder` va a un canal punto a punto, donde exactamente un trabajador del almacén lo toma. Un evento `OrderPlaced` va a un canal de publicación-suscripción, y facturación, lealtad y analítica reciben cada uno su propia copia. Los mensajes que no pueden procesarse van a un canal de mensajes muertos en lugar de dar vueltas o desaparecer. Agregar un cuarto suscriptor implica crear una suscripción nueva, sin cambios en el servicio de pedidos.
+El servicio de pedidos ahora envía a dos canales con semánticas distintas. Un comando `ShipOrder` va a un canal punto a punto, donde exactamente un trabajador del almacén lo toma. Un evento `OrderPlaced` va a un canal de publicación-suscripción, y facturación, fidelización y analítica reciben cada uno su propia copia. Los mensajes que no pueden procesarse van a un canal de mensajes muertos en lugar de dar vueltas o desaparecer. Agregar un cuarto suscriptor implica crear una suscripción nueva, sin cambios en el servicio de pedidos.
 
 ## Ejemplo
 
@@ -229,7 +229,7 @@ await channels.receive(Channels.orderPlaced, "loyalty", async (order) => console
 await channels.receive(Channels.shipOrder, "warehouse", async (cmd) => console.info(`pick ${cmd.orderId}`));
 ```
 
-Observa que el tipo de `body` en cada manejador viene de la definición del canal: un canal por tipo de datos que el compilador hace cumplir del lado del emisor y el analizador del lado del receptor. Observa también que facturación y lealtad ya no compiten, porque el canal de publicación-suscripción le da a cada suscriptor su propia cola.
+Observa que el tipo de `body` en cada manejador viene de la definición del canal: un canal por tipo de datos que el compilador hace cumplir del lado del emisor y el analizador del lado del receptor. Observa también que facturación y fidelización ya no compiten, porque el canal de publicación-suscripción le da a cada suscriptor su propia cola.
 
 ## Cuándo usarlo
 
@@ -255,7 +255,7 @@ Observa que el tipo de `body` en cada manejador viene de la definición del cana
 | La semántica de entrega (uno o todos) es explícita | Demasiados canales se vuelven una carga operativa y de gobernanza |
 | Los canales tipados hacen a los receptores más simples y seguros | Muy pocos canales empujan el enrutamiento y las verificaciones de tipo a cada receptor |
 | Pueden agregarse receptores nuevos sin tocar a los emisores | Las diferencias entre productos (colas, exchanges, tópicos, particiones) se filtran si no se abstraen |
-| Las fallas tienen un destino definido | La topología de canales es invisible en el código a menos que mantengas un catálogo |
+| Los fallos tienen un destino definido | La topología de canales es invisible en el código a menos que mantengas un catálogo |
 
 La tensión central está entre pocos canales y muchos. Pocos canales de propósito general son fáciles de configurar y obligan a cada receptor a clasificar y filtrar. Muchos canales específicos hacen simples a los receptores y convierten la gestión de canales en trabajo real. Hohpe y Woolf observan que los canales normalmente se fijan en tiempo de diseño en lugar de crearse de forma dinámica, lo cual es el valor por defecto correcto: trata el conjunto de canales como una API, mantenlo en un catálogo como el objeto `Channels` de arriba y revisa sus cambios como revisarías un cambio de API.
 
@@ -267,7 +267,7 @@ La tensión central está entre pocos canales y muchos. Pocos canales de propós
 - **Separa lo inválido de lo no entregable.** Un mensaje mal formado pertenece a un canal de mensajes inválidos; un mensaje bien formado que sigue fallando pertenece a un canal de mensajes muertos. Muchos equipos los combinan; si lo haces, conserva el motivo en un encabezado.
 - **Cuida el orden.** Un canal punto a punto con consumidores en competencia no preserva el orden de procesamiento. Si el orden importa, particiona por clave o usa un solo consumidor por clave.
 - **Asegura por canal.** Dale a cada aplicación derechos de envío o de recepción solo en los canales que usa.
-- **Monitorea por canal.** La profundidad, la antigüedad del mensaje más viejo y el número de consumidores por canal son las métricas de salud centrales.
+- **Supervisa por canal.** La profundidad, la antigüedad del mensaje más antiguo y el número de consumidores por canal son las métricas de salud centrales.
 
 ## Usos conocidos
 

@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-El estado de sesión en el servidor guarda los datos de la conversación de una persona usuaria en el servidor y le da al cliente solo un identificador de sesión opaco, normalmente en una cookie. En cada solicitud, el servidor busca el identificador, carga el objeto de sesión, deja que la aplicación lo use y lo vuelve a guardar. El cliente no carga casi nada y no puede alterar lo que no puede ver, pero ahora el servidor es dueño del almacenamiento, de la expiración y de la pregunta de cuántas máquinas pueden llegar a ese almacenamiento.
+El estado de sesión en el servidor guarda los datos de la conversación de una persona usuaria en el servidor y le da al cliente solo un identificador de sesión opaco, normalmente en una cookie. En cada solicitud, el servidor busca el identificador, carga el objeto de sesión, deja que la aplicación lo use y lo vuelve a guardar. El cliente no lleva casi nada y no puede alterar lo que no puede ver, pero ahora el servidor es dueño del almacenamiento, de la expiración y de la pregunta de cuántas máquinas pueden llegar a ese almacenamiento.
 
 ## También conocido como
 
@@ -40,11 +40,11 @@ Guardar el estado de la sesión en un almacén del lado del servidor indexado po
 
 ## Problema
 
-Una tienda de abarrotes en línea permite que quienes compran llenen una canasta durante una visita larga. La canasta contiene docenas de artículos con sustituciones elegidas, un horario de entrega seleccionado que se aparta por 20 minutos, códigos de cupón aplicados y un total acumulado que depende de los precios de lealtad. Quienes compran esperan que la canasta sobreviva a una recarga de la página y aparezca en la siguiente solicitud sin importar qué servidor la maneje.
+Un supermercado en línea permite que quienes compran llenen una cesta durante una visita larga. La cesta contiene docenas de artículos con sustituciones elegidas, un horario de entrega seleccionado que se aparta por 20 minutos, códigos de cupón aplicados y un total acumulado que depende de los precios de fidelización. Quienes compran esperan que la cesta sobreviva a una recarga de la página y aparezca en la siguiente solicitud sin importar qué servidor la atienda.
 
-Poner todo esto en una cookie, como con el [Estado de sesión en el cliente](../estado-de-sesión-en-el-cliente/), superaría rápidamente los cerca de 4 KB que los navegadores garantizan por cookie, enviaría la canasta completa con cada solicitud de imagen y expondría los detalles de los precios de lealtad y los IDs de reservación del horario a cualquiera que inspeccione sus propias cookies. Firmarla ayuda contra las alteraciones pero no hace nada por el tamaño, y cifrarla no hace que una cookie de 30 KB quepa.
+Poner todo esto en una cookie, como con el [Estado de sesión en el cliente](../estado-de-sesión-en-el-cliente/), superaría rápidamente los cerca de 4 KB que los navegadores garantizan por cookie, enviaría la cesta completa con cada solicitud de imagen y expondría los detalles de los precios de fidelización y los IDs de reserva del horario a cualquiera que inspeccione sus propias cookies. Firmarla ayuda contra las alteraciones pero no hace nada por el tamaño, y cifrarla no hace que una cookie de 30 KB quepa.
 
-Sin embargo, la canasta tampoco es exactamente un dato de negocio. Hasta el pago, nada más en la empresa necesita verla, y la mayoría de las canastas se abandonan. Escribir cada una en las tablas de pedidos, con sus restricciones y informes, es excesivo. Lo que quieres es un espacio de trabajo privado por cada persona que compra, en el servidor, que desaparezca solo.
+Sin embargo, la cesta tampoco es exactamente un dato de negocio. Hasta el pago, nada más en la empresa necesita verla, y la mayoría de las cestas se abandonan. Escribir cada una en las tablas de pedidos, con sus restricciones y informes, es excesivo. Lo que quieres es un espacio de trabajo privado por cada persona que compra, en el servidor, que desaparezca solo.
 
 ## Contexto y fuerzas
 
@@ -53,7 +53,7 @@ Sin embargo, la canasta tampoco es exactamente un dato de negocio. Hasta el pago
 - **La simplicidad de programación importa.** Quienes desarrollan quieren `session.cart.add(item)`, no un códec y un presupuesto de tamaño.
 - **Los servidores van y vienen.** Las instancias se reinician, escalan y se reemplazan durante los despliegues.
 - **La memoria es finita.** Cada sesión viva y cada sesión abandonada consume espacio hasta que expira.
-- **Los balanceadores de carga prefieren la libertad.** Repartir el tráfico de forma pareja es más fácil cuando cualquier instancia puede atender cualquier solicitud.
+- **Los balanceadores de carga prefieren la libertad.** Repartir el tráfico de forma equilibrada es más fácil cuando cualquier instancia puede atender cualquier solicitud.
 
 ## Solución
 
@@ -89,7 +89,7 @@ sequenceDiagram
     W-->>B: 200 (cookie unchanged)
 ```
 
-El navegador solo guarda `sid`. El servidor web lo usa para traer la sesión del almacén, trabaja con el objeto deserializado y lo vuelve a escribir con un tiempo de vida renovado. Como el almacén es compartido, la siguiente solicitud puede ir a otra instancia y ver la misma canasta.
+El navegador solo guarda `sid`. El servidor web lo usa para traer la sesión del almacén, trabaja con el objeto deserializado y lo vuelve a escribir con un tiempo de vida renovado. Como el almacén es compartido, la siguiente solicitud puede ir a otra instancia y ver la misma cesta.
 
 ## Ejemplo
 
@@ -223,7 +223,7 @@ export const logIn = withSession(sessions, async (request, session) => {
 });
 ```
 
-La canasta sobrevive al inicio de sesión porque la regeneración conserva los datos y solo reemplaza el identificador. Un atacante que plantó un `sid` conocido antes del inicio de sesión no gana nada.
+La cesta sobrevive al inicio de sesión porque la regeneración conserva los datos y solo reemplaza el identificador. Un atacante que plantó un `sid` conocido antes del inicio de sesión no gana nada.
 
 ## Cuándo usarlo
 
@@ -236,16 +236,16 @@ La canasta sobrevive al inicio de sesión porque la regeneración conserva los d
 ## Cuándo no usarlo
 
 - Quieres un nivel web completamente sin estado, sin infraestructura de sesiones, y el estado es pequeño; usa el [Estado de sesión en el cliente](../estado-de-sesión-en-el-cliente/).
-- Otras personas usuarias o procesos de back office deben ver los datos en curso (una persona de soporte que ve una canasta, un informe de carritos abandonados); usa el [Estado de sesión en la base de datos](../estado-de-sesión-en-la-base-de-datos/).
-- Los datos deben sobrevivir a una ausencia larga o a un cambio de dispositivo. Un almacén de sesiones con un tiempo de inactividad de 30 minutos es el lugar equivocado para una canasta guardada.
-- Con sesiones en memoria en un entorno que reemplaza instancias seguido (autoescalado, despliegues frecuentes), a menos que perder sesiones sea aceptable.
+- Otras personas usuarias o procesos de back office deben ver los datos en curso (una persona de soporte que ve una cesta, un informe de carritos abandonados); usa el [Estado de sesión en la base de datos](../estado-de-sesión-en-la-base-de-datos/).
+- Los datos deben sobrevivir a una ausencia larga o a un cambio de dispositivo. Un almacén de sesiones con un tiempo de inactividad de 30 minutos es el lugar equivocado para una cesta guardada.
+- Con sesiones en memoria en un entorno que reemplaza instancias a menudo (autoescalado, despliegues frecuentes), a menos que perder sesiones sea aceptable.
 - Para clientes de API que autentican cada solicitud con un token y no tienen una conversación; una sesión agrega una búsqueda y una cookie para nada.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El cliente no puede leer ni alterar el estado | Necesita almacenamiento, expiración y planeación de capacidad en el servidor |
+| El cliente no puede leer ni alterar el estado | Necesita almacenamiento, expiración y planificación de capacidad en el servidor |
 | El estado puede ser grande y rico sin hacer lentas las solicitudes | Las sesiones en memoria necesitan enrutamiento pegajoso y desaparecen al reiniciar |
 | Fácil de programar: la sesión es solo un objeto | Un almacén compartido agrega un salto de red y una dependencia crítica |
 | Las sesiones pueden revocarse al instante borrándolas | Los blobs serializados son opacos para las consultas y los informes |
@@ -258,16 +258,16 @@ La tensión central está entre la comodidad y el estado. El estado de sesión e
 - **Trata el identificador como una credencial.** Genéralo a partir de una fuente criptográficamente segura con al menos 128 bits de entropía, envíalo solo por HTTPS con `HttpOnly` y `Secure`, y regenéralo al iniciar sesión y en los cambios de privilegios.
 - **Expira dos veces.** Usa un tiempo de inactividad (deslizante) y una duración absoluta, para que una sesión robada no pueda mantenerse viva para siempre.
 - **Mantén ligeras las sesiones.** Guarda identificadores y elecciones de la persona usuaria, no copias en caché de productos o precios que pueden quedar desactualizadas.
-- **Maneja la concurrencia.** Dos solicitudes paralelas pueden cargar la misma sesión, y gana el segundo guardado. Mantén las actualizaciones pequeñas e idempotentes, bloquea por sesión o guarda las partes que cambian seguido en claves separadas.
+- **Gestiona la concurrencia.** Dos solicitudes paralelas pueden cargar la misma sesión, y gana el segundo guardado. Mantén las actualizaciones pequeñas e idempotentes, bloquea por sesión o guarda las partes que cambian a menudo en claves separadas.
 - **Versiona la forma serializada.** Después de un despliegue, las sesiones viejas del almacén todavía deben poder deserializarse. Agrega un campo de versión o tolera las propiedades faltantes.
-- **Planea las caídas del almacén.** Decide si un almacén no disponible significa «sesión anónima y vacía» o una página de error, y pruébalo.
+- **Planifica las caídas del almacén.** Decide si un almacén no disponible significa «sesión anónima y vacía» o una página de error, y pruébalo.
 - **Separa la sesión de la identidad cuando puedas.** Para las APIs, un [Token de acceso](../token-de-acceso/) a menudo reemplaza por completo la búsqueda de la sesión.
 
 ## Usos conocidos
 
 - `HttpSession` de la Java Servlet API, con servidores de aplicaciones que ofrecen gestores de sesiones en memoria, replicados y persistentes.
 - Spring Session, que mueve los datos de `HttpSession` a Redis, JDBC o Hazelcast para que se compartan entre instancias.
-- El manejo de sesiones integrado de PHP, que guarda por defecto los datos de sesión serializados en archivos y admite manejadores personalizados.
+- La gestión de sesiones integrada de PHP, que guarda por defecto los datos de sesión serializados en archivos y admite manejadores personalizados.
 - El framework de sesiones de Django, con backends de base de datos, caché y archivos.
 - El estado de sesión de ASP.NET Core, respaldado por cualquier implementación de `IDistributedCache`.
 - El middleware `express-session` de Express, con almacenes intercambiables.

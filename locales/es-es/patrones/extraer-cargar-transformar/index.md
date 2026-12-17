@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Extraer, cargar, transformar (ELT) reordena el pipeline clásico: extraes los datos de las fuentes y los cargas en el destino casi tal cual, y luego ejecutas las transformaciones dentro del destino, normalmente como SQL, para construir tablas limpias y modeladas encima de las crudas. Los datos crudos siguen disponibles, así que puedes cambiar o agregar modelos después sin volver a las fuentes. ELT se volvió lo predeterminado para los almacenes de datos en la nube y los lakehouses porque su almacenamiento es barato y su cómputo es elástico.
+Extraer, cargar, transformar (ELT) reordena el pipeline clásico: extraes los datos de las fuentes y los cargas en el destino casi tal cual, y luego ejecutas las transformaciones dentro del destino, normalmente como SQL, para construir tablas limpias y modeladas encima de las crudas. Los datos crudos siguen disponibles, así que puedes cambiar o añadir modelos después sin volver a las fuentes. ELT se convirtió en lo predeterminado para los almacenes de datos en la nube y los lakehouses porque su almacenamiento es barato y su cómputo es elástico.
 
 ## También conocido como
 
@@ -44,14 +44,14 @@ Desacoplar el ingreso de los datos de la decisión sobre qué significan, para q
 
 Una empresa de software por suscripción ejecuta un proceso nocturno de [Extraer, transformar, cargar](../extraer-transformar-cargar/). Un servicio en Python extrae los clientes, las suscripciones y las facturas del sistema de facturación y de la base de datos del producto, los une y los limpia en un servidor dedicado, y carga una tabla terminada `monthly_recurring_revenue` en el almacén de datos.
 
-Funcionó un tiempo. Luego el equipo de crecimiento quiso el MRR desglosado por canal de adquisición, que vive en la herramienta de marketing y nunca se extrajo. El equipo de finanzas descubrió que el proceso llevaba seis meses tratando las suscripciones pausadas como canceladas y quiso corregir la historia. Ambas solicitudes significaban cambiar código de Python que solo entendía una persona ingeniera, agregar una extracción nueva y hacer un rellenado volviendo a leer medio año de datos de la API de facturación, que limita mucho la tasa de solicitudes. Las personas analistas que sabían exactamente lo que querían podían escribir el SQL en una tarde, pero no tenían datos crudos sobre los cuales ejecutarlo: el almacén de datos guardaba solo la tabla final.
+Funcionó un tiempo. Luego el equipo de crecimiento quiso el MRR desglosado por canal de adquisición, que vive en la herramienta de marketing y nunca se extrajo. El equipo de finanzas descubrió que el proceso llevaba seis meses tratando las suscripciones pausadas como canceladas y quiso corregir la historia. Ambas solicitudes significaban cambiar código de Python que solo entendía una persona ingeniera, añadir una extracción nueva y hacer un relleno histórico volviendo a leer medio año de datos de la API de facturación, que limita mucho la tasa de solicitudes. Las personas analistas que sabían exactamente lo que querían podían escribir el SQL en una tarde, pero no tenían datos crudos sobre los cuales ejecutarlo: el almacén de datos guardaba solo la tabla final.
 
 El almacén de datos tenía cómputo más que suficiente para hacer las uniones. La restricción era que los datos crudos nunca llegaban a él, y la lógica vivía en un lugar que quienes analizan no podían tocar.
 
 ## Contexto y fuerzas
 
 - **El cómputo del destino es elástico y lo bastante barato.** Los almacenes de datos columnares modernos y los lakehouses escalan horizontalmente para el SQL pesado.
-- **El almacenamiento es económico.** Conservar copias crudas de cada tabla de origen es costeable.
+- **El almacenamiento es económico.** Conservar copias crudas de cada tabla de origen es asequible.
 - **Los requisitos cambian más rápido que los pipelines.** Las preguntas nuevas necesitan datos que nadie ha modelado todavía.
 - **Quienes analizan conocen SQL y el negocio.** Dejar que sean dueños de las transformaciones elimina una entrega de manos.
 - **El gobierno sigue importando.** Los datos crudos en el destino incluyen datos personales y deben tener control de acceso.
@@ -86,11 +86,11 @@ flowchart LR
     MART --> BI[Dashboards and notebooks]
 ```
 
-Los conectores depositan los datos crudos sin lógica de negocio. Todo lo que sigue después de esa línea ocurre en el almacén de datos: los modelos de staging normalizan los nombres y los tipos, los modelos intermedios aplican las reglas y los marts sirven a los consumidores. Las pruebas se ejecutan después de cada capa, y una falla impide que los modelos río abajo se reconstruyan sobre datos malos.
+Los conectores depositan los datos crudos sin lógica de negocio. Todo lo que sigue después de esa línea ocurre en el almacén de datos: los modelos de staging normalizan los nombres y los tipos, los modelos intermedios aplican las reglas y los marts sirven a los consumidores. Las pruebas se ejecutan después de cada capa, y un fallo impide que los modelos aguas abajo se reconstruyan sobre datos malos.
 
 ## Ejemplo
 
-El TypeScript de abajo muestra ambas mitades. Un cargador genérico deposita filas JSON crudas con metadatos de carga. Luego un pequeño ejecutor corre los modelos SQL en orden de dependencia dentro del almacén de datos y ejecuta las pruebas de datos después de cada uno. Los equipos reales suelen usar una herramienta como dbt para la segunda mitad; el código muestra lo que hace una herramienta así.
+El TypeScript de abajo muestra ambas mitades. Un cargador genérico deposita filas JSON crudas con metadatos de carga. Después un pequeño ejecutor ejecuta los modelos SQL en orden de dependencia dentro del almacén de datos y ejecuta las pruebas de datos después de cada uno. Los equipos reales suelen usar una herramienta como dbt para la segunda mitad; el código muestra lo que hace una herramienta así.
 
 ```typescript
 interface Warehouse {
@@ -194,12 +194,12 @@ await loadRaw(warehouse, "billing-api", "billing_subscriptions", changed);
 await runTransformations(warehouse, models);
 ```
 
-El cargador no sabe nada de suscripciones, que es por lo que un solo conector puede servir a docenas de fuentes. Todo el significado vive en los modelos: la corrección de las suscripciones pausadas es un cambio de una línea en `marts.fct_mrr`, revisado como cualquier código, y la siguiente ejecución reconstruye la historia a partir de los datos crudos que ya están en el almacén de datos. El dialecto de SQL que se muestra se parece al de Snowflake; la forma es la misma en BigQuery, Redshift, Databricks SQL o DuckDB. El ejecutor de pruebas cambia el nombre del modelo por su tabla temporal, una simplificación que una herramienta real maneja con referencias adecuadas.
+El cargador no sabe nada de suscripciones, que es por lo que un solo conector puede servir a docenas de fuentes. Todo el significado vive en los modelos: la corrección de las suscripciones pausadas es un cambio de una línea en `marts.fct_mrr`, revisado como cualquier código, y la siguiente ejecución reconstruye la historia a partir de los datos crudos que ya están en el almacén de datos. El dialecto de SQL que se muestra se parece al de Snowflake; la forma es la misma en BigQuery, Redshift, Databricks SQL o DuckDB. El ejecutor de pruebas cambia el nombre del modelo por su tabla temporal, una simplificación que una herramienta real resuelve con referencias adecuadas.
 
 ## Cuándo usarlo
 
 - Tu destino es un almacén de datos en la nube o un lakehouse que puede guardar datos crudos de forma barata y escalar el cómputo para las transformaciones.
-- Los requisitos cambian seguido, y quieres responder preguntas nuevas a partir de datos ya cargados en lugar de construir extracciones nuevas.
+- Los requisitos cambian a menudo, y quieres responder preguntas nuevas a partir de datos ya cargados en lugar de construir extracciones nuevas.
 - Las personas analistas o ingenieras analíticas que saben SQL deberían ser dueñas de la lógica de negocio, con revisión de código y pruebas.
 - Necesitas reconstruir la historia después de cambios de lógica sin volver a leer fuentes lentas o con límites de tasa.
 - Ingieres muchas fuentes con conectores listos para usar y quieres que la ingesta siga siendo genérica.
@@ -216,13 +216,13 @@ El cargador no sabe nada de suscripciones, que es por lo que un solo conector pu
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los datos crudos se conservan, así que los modelos nuevos y los rellenados no necesitan volver a extraer | Los datos crudos, incluidos los personales, ahora viven en el destino y deben gobernarse |
+| Los datos crudos se conservan, así que los modelos nuevos y los rellenos históricos no necesitan volver a extraer | Los datos crudos, incluidos los personales, ahora viven en el destino y deben gobernarse |
 | La ingesta es genérica y simple; la lógica vive en un solo lugar | Las facturas de cómputo del almacén de datos pueden crecer rápido con modelos descuidados |
-| Las transformaciones son SQL, versionado, revisado y probado | Los grafos de modelos grandes se vuelven difíciles de entender sin herramientas de linaje |
+| Las transformaciones son SQL, versionado, revisado y probado | Los grafos de modelos grandes resultan difíciles de entender sin herramientas de linaje |
 | Usa el motor escalable del destino en lugar de un servidor separado | Acopla el código de transformación al dialecto de SQL de una sola plataforma |
 | Quienes analizan pueden ser dueños de la lógica de negocio y cambiarla directamente | Los datos malos se depositan antes de revisarse, así que las pruebas deben proteger los marts |
 
-La tensión central está entre la flexibilidad y el control. ELT mantiene abiertas todas las opciones: los datos crudos están ahí, y cualquiera con SQL puede construir sobre ellos. Esa misma apertura significa que datos crudos, sin validar y posiblemente sensibles quedan en tu plataforma analítica, y que el código de transformación puede expandirse sin control. La respuesta es conservar la flexibilidad de ELT pero agregar estructura: acceso restringido a los esquemas crudos, un grafo de modelos en capas, pruebas que bloqueen la promoción y monitoreo de costos por modelo.
+La tensión central está entre la flexibilidad y el control. ELT mantiene abiertas todas las opciones: los datos crudos están ahí, y cualquiera con SQL puede construir sobre ellos. Esa misma apertura significa que datos crudos, sin validar y posiblemente sensibles quedan en tu plataforma analítica, y que el código de transformación puede expandirse sin control. La respuesta es conservar la flexibilidad de ELT pero añadir estructura: acceso restringido a los esquemas crudos, un grafo de modelos en capas, pruebas que bloqueen la promoción y monitorización de costes por modelo.
 
 ## Notas de implementación
 

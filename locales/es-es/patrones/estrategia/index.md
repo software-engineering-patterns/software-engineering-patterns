@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La Estrategia pone cada variante de un algoritmo en su propio objeto detrás de una interfaz compartida, y deja que el código que necesita el algoritmo (el contexto) guarde una referencia a la variante que aplique. Cambiar el comportamiento se vuelve cuestión de pasar un objeto distinto, no de editar un bloque `if`/`switch` que no deja de crecer. En TypeScript, una estrategia a menudo es solo una función con un tipo bien elegido.
+La Estrategia pone cada variante de un algoritmo en su propio objeto detrás de una interfaz compartida, y deja que el código que necesita el algoritmo (el contexto) guarde una referencia a la variante que corresponda. Cambiar el comportamiento se vuelve cuestión de pasar un objeto distinto, no de editar un bloque `if`/`switch` que no deja de crecer. En TypeScript, una estrategia a menudo es solo una función con un tipo bien elegido.
 
 ## También conocido como
 
@@ -39,9 +39,9 @@ Definir una familia de algoritmos, encapsular cada uno y hacerlos intercambiable
 
 ## Problema
 
-Imagina el servicio de checkout de una tienda en línea. Necesita una cotización de envío para cada carrito. En la primera versión había una regla: una tarifa fija de $5.99. Luego el negocio agregó envío gratis por encima de $75. Después los artículos pesados necesitaron precios por peso. Luego una paquetería premium necesitó una cotización en vivo desde su API, y el equipo del marketplace quiso que los vendedores eligieran su propia regla.
+Imagina el servicio de checkout de una tienda en línea. Necesita una cotización de envío para cada carrito. En la primera versión había una regla: una tarifa fija de 5,99 $. Luego el negocio agregó envío gratis por encima de 75 $. Después los artículos pesados necesitaron precios por peso. Luego una empresa de mensajería premium necesitó una cotización en tiempo real desde su API, y el equipo del marketplace quiso que los vendedores eligieran su propia regla.
 
-La función ahora se ve así:
+La función ahora tiene este aspecto:
 
 ```typescript
 async function quoteShipping(cart: Cart, method: string): Promise<number> {
@@ -56,16 +56,16 @@ async function quoteShipping(cart: Cart, method: string): Promise<number> {
 }
 ```
 
-Cada regla nueva implica editar esta función, volver a probar cada rama y fusionar cambios alrededor de otros equipos que también la están editando. La integración con la paquetería arrastra asuntos de HTTP a un código que debería tratar de precios. Las pruebas unitarias de la tarifa fija tienen que esquivar la rama de red. Lo peor de todo: se hace `switch` sobre la misma cadena `method` en el correo de confirmación del pedido y en el tablero de administración, así que cada regla nueva toca tres lugares. Este es el olor [Switches repetidos](../switches-repetidos/), y es la puerta de entrada clásica a la Estrategia.
+Cada regla nueva implica editar esta función, volver a probar cada rama y fusionar cambios alrededor de otros equipos que también la están editando. La integración con la empresa de mensajería arrastra asuntos de HTTP a un código que debería tratar de precios. Las pruebas unitarias de la tarifa fija tienen que esquivar la rama de red. Lo peor de todo: se hace `switch` sobre la misma cadena `method` en el correo de confirmación del pedido y en el panel de administración, así que cada regla nueva toca tres lugares. Este es el olor [Switches repetidos](../switches-repetidos/), y es la puerta de entrada clásica a la Estrategia.
 
 ## Contexto y fuerzas
 
 - **Los algoritmos varían, el flujo que los rodea no.** El checkout siempre necesita una cotización, luego un total y luego un pago. Solo cambia la regla de cotización.
 - **Siguen llegando variantes nuevas.** Producto, ventas y los socios inventan reglas más rápido de lo que puedes publicar el servicio central.
 - **Las variantes tienen dependencias distintas.** Una necesita una tabla de tarifas, otra un cliente HTTP, otra nada en absoluto. Mezclar esas dependencias en una función hace que todo sea difícil de construir y probar.
-- **La elección se hace en tiempo de ejecución.** La configuración, el cliente, el vendedor o un experimento deciden qué regla aplica.
+- **La elección se hace en tiempo de ejecución.** La configuración, el cliente, el vendedor o un experimento deciden qué regla se aplica.
 - **A los llamadores no debería importarles.** El flujo de checkout no debería saber si un precio salió de aritmética o de una llamada remota.
-- **La indirección tiene un costo.** Cada interfaz es una cosa más que nombrar, encontrar y leer. Dos ramas estables rara vez justifican una.
+- **La indirección tiene un coste.** Cada interfaz es una cosa más que nombrar, encontrar y leer. Dos ramas estables rara vez justifican una.
 
 ## Solución
 
@@ -262,7 +262,7 @@ const result = await new Checkout(fixed, 0.1).total(cart);
 | --- | --- |
 | Elimina los condicionales repetidos; cada variante vive en un solo lugar | Más tipos y archivos; el flujo es más difícil de seguir leyendo de arriba abajo |
 | Se agregan variantes nuevas sin editar el contexto | Los clientes deben saber lo suficiente de las variantes para elegir una |
-| Cada variante es pequeña, enfocada y probable de forma unitaria por separado | La interfaz debe servir a cada variante, así que puede volverse demasiado amplia o demasiado vaga |
+| Cada variante es pequeña, enfocada y fácil de probar de forma unitaria por separado | La interfaz debe servir a cada variante, así que puede volverse demasiado amplia o demasiado vaga |
 | El comportamiento se puede intercambiar en tiempo de ejecución y componer con otros objetos | Pasar datos a estrategias que no los necesitan, o que las estrategias accedan de vuelta al contexto, agrega acoplamiento |
 | Las pruebas del contexto usan falsos triviales en lugar de dependencias reales | La indirección hace que «ir a la definición» aterrice en una interfaz en lugar del código que se ejecuta |
 

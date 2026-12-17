@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El Principio de robustez, a menudo llamado Ley de Postel, aconseja que un sistema sea estricto con lo que produce y tolerante con lo que recibe. Se escribió para los protocolos de red, donde implementaciones construidas de forma independiente deben funcionar juntas a pesar de pequeñas malas lecturas de la especificación. Ayudó a que creciera la internet temprana, y décadas de experiencia también han mostrado su costo: una tolerancia que nunca termina deja que los errores se vuelvan permanentes. La mejor práctica de hoy conserva la primera mitad sin reservas y aplica la segunda mitad de forma deliberada.
+El Principio de robustez, a menudo llamado Ley de Postel, aconseja que un sistema sea estricto con lo que produce y tolerante con lo que recibe. Se escribió para los protocolos de red, donde implementaciones construidas de forma independiente deben funcionar juntas a pesar de pequeñas malas lecturas de la especificación. Ayudó a que creciera la internet temprana, y décadas de experiencia también han mostrado su coste: una tolerancia que nunca termina deja que los errores se vuelvan permanentes. La mejor práctica de hoy conserva la primera mitad sin reservas y aplica la segunda mitad de forma deliberada.
 
 ## Enunciado
 
@@ -57,7 +57,7 @@ Las dos mitades del principio tienen perfiles de riesgo muy distintos.
 
 Otra tolerancia es peligrosa:
 
-- **Adivinar con entradas ambiguas.** Si un monto llega como `"1,234"`, ¿es mil doscientos treinta y cuatro o uno punto dos tres cuatro? Adivinar crea una corrupción de datos silenciosa.
+- **Adivinar con entradas ambiguas.** Si un importe llega como `"1,234"`, ¿es mil doscientos treinta y cuatro o uno coma dos tres cuatro? Adivinar crea una corrupción de datos silenciosa.
 - **Indulgencia relevante para la seguridad.** Cuando dos componentes analizan la misma entrada de forma distinta, los atacantes explotan la diferencia. El HTTP request smuggling explota desacuerdos entre proxies y servidores sobre la longitud de los mensajes; muchos ataques de inyección explotan analizadores indulgentes.
 - **Afianzar errores.** Si tu servicio acepta en silencio las marcas de tiempo mal formadas de un socio, el socio nunca se entera. Un año después, una docena de socios envía marcas de tiempo mal formadas, y tu «tolerancia» ahora es una parte no documentada del protocolo.
 
@@ -145,7 +145,7 @@ export function handleWebhook(channel: string, raw: unknown): { status: number; 
 }
 ```
 
-El analizador ignora los campos desconocidos y normaliza las mayúsculas de la moneda, porque ninguna de las dos cosas cambia el significado del pedido. Rechaza los montos ambiguos y las marcas de tiempo sin desfase, porque adivinar arriesgaría cobrar el monto equivocado o reservar el día equivocado. Reporta cada desviación tolerada como una métrica por canal, para que el equipo de integración pueda pedirle al canal que corrija sus cargas útiles. Y serializa los eventos de salida en una sola forma canónica.
+El analizador ignora los campos desconocidos y normaliza las mayúsculas de la moneda, porque ninguna de las dos cosas cambia el significado del pedido. Rechaza los importes ambiguos y las marcas de tiempo sin desfase, porque adivinar arriesgaría cobrar el importe equivocado o reservar el día equivocado. Notifica cada desviación tolerada como una métrica por canal, para que el equipo de integración pueda pedirle al canal que corrija sus cargas útiles. Y serializa los eventos de salida en una sola forma canónica.
 
 ## Cuándo usarlo
 
@@ -178,7 +178,7 @@ El principio es fácil de malinterpretar como «acepta cualquier cosa». Esa lec
 
 También choca con la seguridad. Cuando un componente indulgente está delante de uno estricto, o dos componentes indulgentes interpretan la entrada de forma distinta, los atacantes pueden fabricar mensajes que cada componente lee de manera diferente. Un análisis estricto, único y bien especificado es un control de seguridad, y por eso la [Validación de entradas](../validación-de-entradas/) favorece las listas de permitidos por encima de la tolerancia.
 
-Por último, la tolerancia les oculta las fallas a las personas que podrían corregirlas. Un emisor cuyos mensajes mal formados se aceptan en silencio no tiene ninguna razón para cambiar. Combina cualquier tolerancia con una retroalimentación visible.
+Por último, la tolerancia les oculta los fallos a las personas que podrían corregirlas. Un emisor cuyos mensajes mal formados se aceptan en silencio no tiene ninguna razón para cambiar. Combina cualquier tolerancia con una retroalimentación visible.
 
 ## Ventajas y desventajas
 
@@ -186,7 +186,7 @@ Por último, la tolerancia les oculta las fallas a las personas que podrían cor
 | --- | --- |
 | Interopera con implementaciones imperfectas | Deja que los errores se propaguen y se vuelvan estándares de facto |
 | Permite que quienes envían evolucionen sin romper a quienes reciben | El análisis indulgente crea vulnerabilidades de seguridad |
-| Suaviza las migraciones y las integraciones con socios | Empuja el costo de los errores ajenos hacia cada receptor |
+| Suaviza las migraciones y las integraciones con socios | Empuja el coste de los errores ajenos hacia cada receptor |
 | La salida conservadora funciona con los pares más estrictos | Les oculta los defectos a las personas que podrían corregirlos |
 | Mejora la disponibilidad cuando las entradas vienen un poco mal | Adivinar con entradas ambiguas causa corrupción silenciosa |
 
@@ -196,7 +196,7 @@ La tensión central está entre la interoperabilidad a corto plazo y la salud a 
 
 - [Lector tolerante](../lector-tolerante/): el patrón concreto de integración para la mitad «liberal», que lee solo lo que necesita e ignora el resto.
 - [Falla rápido](../falla-rápido/): el instinto opuesto, rechazar la entrada mala pronto y en voz alta; úsalo para los campos con significado y los contratos internos.
-- [Validación de entradas](../validación-de-entradas/): la práctica de seguridad que limita qué tan liberal puede ser la aceptación.
+- [Validación de entradas](../validación-de-entradas/): la práctica de seguridad que limita hasta qué punto puede ser liberal la aceptación.
 - [Analiza, no valides](../analiza-no-valides/): convierte la entrada suelta en tipos estrictos en la frontera.
 - [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/): permiten que los proveedores sepan exactamente de qué dependen los consumidores, lo que reduce la necesidad de adivinar.
 - [Versionado de API](../versionado-de-api/): maneja los cambios incompatibles de forma explícita en lugar de depender de la tolerancia.

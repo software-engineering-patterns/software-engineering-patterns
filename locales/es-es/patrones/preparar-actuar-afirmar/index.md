@@ -37,9 +37,9 @@ Hacer que cada prueba cuente una historia corta y predecible, para que quien la 
 
 ## Problema
 
-Imagina un archivo de pruebas de un servicio de inventario que ha crecido durante dos años. Una prueba recibe existencias, reserva algunas, verifica la disponibilidad, vuelve a reservar, verifica el error, libera una reserva y verifica la disponibilidad otra vez. Otra prueba crea el inventario a la mitad, después de dos aserciones sobre otro objeto. Una tercera llama al método que se prueba dentro de un argumento de `assert.equal`, así que la llamada y la verificación son una sola línea, y quien la lee tiene que descifrar qué parte es el comportamiento y qué parte es la expectativa.
+Imagina un archivo de pruebas de un servicio de inventario que ha crecido durante dos años. Una prueba recibe existencias, reserva algunas, verifica la disponibilidad, vuelve a reservar, verifica el error, libera una reserva y verifica la disponibilidad otra vez. Otra prueba crea el inventario a mitad de camino, después de dos aserciones sobre otro objeto. Una tercera llama al método que se prueba dentro de un argumento de `assert.equal`, así que la llamada y la verificación son una sola línea, y quien la lee tiene que descifrar qué parte es el comportamiento y qué parte es la expectativa.
 
-Cuando una de estas pruebas falla en la integración continua, la persona de guardia abre el archivo y ve una línea roja a la mitad de 40 líneas de preparación, llamadas y verificaciones entremezcladas. ¿La falla fue en la primera reserva o en la segunda? ¿El estado está mal por el comportamiento que se prueba o por un paso anterior? Nadie lo puede saber sin un depurador. Peor aún, nadie puede saber *para qué* era la prueba, así que nadie sabe si la corrección correcta va en el código o en la prueba.
+Cuando una de estas pruebas falla en la integración continua, la persona de guardia abre el archivo y ve una línea roja en mitad de 40 líneas de preparación, llamadas y verificaciones entremezcladas. ¿El fallo fue en la primera reserva o en la segunda? ¿El estado está mal por el comportamiento que se prueba o por un paso anterior? Nadie lo puede saber sin un depurador. Peor aún, nadie puede saber *para qué* era la prueba, así que nadie sabe si la corrección correcta va en el código o en la prueba.
 
 La causa de fondo no es el código malo que se prueba. Son pruebas sin una forma consistente. Cada una se escribió en el orden que se le ocurrió a quien la escribió, y cada una hace varias cosas.
 
@@ -48,9 +48,9 @@ La causa de fondo no es el código malo que se prueba. Son pruebas sin una forma
 - **Las pruebas se leen mucho con más frecuencia de lo que se escriben.** Se leen durante la revisión de código, cuando fallan, y cuando alguien quiere saber cómo se supone que se usa una clase.
 - **Una prueba debería verificar un comportamiento.** Una prueba que ejercita tres comportamientos falla por tres razones y no documenta claramente ninguno.
 - **La preparación suele ser larga; la acción casi nunca.** La línea interesante se pierde fácilmente entre los preparativos.
-- **La consistencia baja el costo de leer.** Si cada prueba en un código tiene la misma forma, la mirada de quien lee va directo al bloque de en medio.
+- **La consistencia baja el coste de leer.** Si cada prueba en un código tiene la misma forma, la mirada de quien lee va directo al bloque de en medio.
 - **Algunos comportamientos producen un valor, otros cambian el estado, otros lanzan excepciones.** La estructura tiene que funcionar para los tres.
-- **La ceremonia también es un costo.** Los comentarios obligatorios y las capas de funciones auxiliares en una prueba de tres líneas agregan ruido.
+- **La ceremonia también es un coste.** Los comentarios obligatorios y las capas de funciones auxiliares en una prueba de tres líneas añaden ruido.
 
 ## Solución
 
@@ -206,22 +206,22 @@ test("reservations for one SKU do not affect another", () => {
 ## Cuándo no usarlo
 
 - En escenarios que deben leer o escribir personas fuera del equipo. [Dado-cuando-entonces](../dado-cuando-entonces/) usa la misma idea de tres partes en lenguaje del dominio y se ajusta mejor a ese público.
-- En pruebas que necesitan limpiar explícitamente recursos externos como archivos temporales, filas de base de datos o servidores. Usa la [Prueba en cuatro fases](../prueba-en-cuatro-fases/), que agrega una fase de desmontaje, o apóyate en los hooks de fixtures.
+- En pruebas que necesitan limpiar explícitamente recursos externos como archivos temporales, filas de base de datos o servidores. Usa la [Prueba en cuatro fases](../prueba-en-cuatro-fases/), que añade una fase de desmontaje, o apóyate en los hooks de fixtures.
 - En pruebas de flujos deliberadamente secuenciales (un flujo de checkout de extremo a extremo, por ejemplo) donde el punto es la secuencia. Forzarlas a una sola acción esconde los pasos; nombra los pasos.
 - En las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/), donde el bloque de «preparar» es un generador y la forma es «para todas las entradas, esta propiedad se cumple».
-- En las pruebas de snapshot o [Pruebas de aprobación](../pruebas-de-aprobación/), donde el bloque de afirmar es una sola comparación contra un archivo aprobado y las etiquetas agregan poco.
+- En las pruebas de snapshot o [Pruebas de aprobación](../pruebas-de-aprobación/), donde el bloque de afirmar es una sola comparación contra un archivo aprobado y las etiquetas añaden poco.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Quien lee encuentra al instante el comportamiento que se prueba | Fomenta más pruebas y más pequeñas, algo que algunos equipos resisten como duplicación |
-| Cada prueba verifica un comportamiento, así que las fallas apuntan a una causa | La preparación compartida se copia entre pruebas a menos que extraigas funciones auxiliares |
+| Cada prueba verifica un comportamiento, así que los fallos apuntan a una causa | La preparación compartida se copia entre pruebas a menos que extraigas funciones auxiliares |
 | Una forma uniforme agiliza la revisión de código | Las etiquetas en pruebas triviales son ruido |
-| Los bloques de preparar largos se vuelven visibles, lo que te empuja hacia mejores fixtures | Los flujos de varios pasos no caben en una sola acción sin contorsiones |
+| Los bloques de preparar largos quedan a la vista, lo que te empuja hacia mejores fixtures | Los flujos de varios pasos no caben en una sola acción sin contorsiones |
 | Funciona con cualquier framework de pruebas y no necesita herramientas | No dice nada sobre la limpieza, que algunas pruebas necesitan |
 
-La tensión central está entre la legibilidad y la duplicación. Una sola prueba que ejercita todo un flujo es corta en líneas totales y difícil de leer; diez pruebas de preparar-actuar-afirmar son más largas en total y cada una es fácil. Normalmente gana la opción legible, porque las pruebas se leen cuando algo está roto y quien lee tiene prisa. Paga la duplicación con el [Constructor de datos de prueba](../constructor-de-datos-de-prueba/), la [Madre de objetos](../madre-de-objetos/) o pequeñas funciones fábrica, no volviendo a juntar las pruebas.
+La tensión central está entre la legibilidad y la duplicación. Una sola prueba que ejercita todo un flujo es corta en líneas totales y difícil de leer; diez pruebas de preparar-actuar-afirmar son más largas en total y cada una es fácil. Normalmente gana la opción legible, porque las pruebas se leen cuando algo está roto y quien lee tiene prisa. Paga la duplicación con el [Constructor de datos de prueba](../constructor-de-datos-de-prueba/), la [Madre de objetos](../madre-de-objetos/) o pequeñas funciones fábrica, no volviendo a unir las pruebas.
 
 ## Notas de implementación
 
@@ -231,7 +231,7 @@ La tensión central está entre la legibilidad y la duplicación. Una sola prueb
 - **Varias aserciones están bien cuando describen un solo resultado.** Verificar tanto el error lanzado como el estado sin cambios es un resultado. Verificar dos comportamientos sin relación son dos pruebas. Una [Aserción personalizada](../aserción-personalizada/) puede agrupar verificaciones relacionadas bajo un nombre con significado.
 - **Mantén honesto el bloque de preparar.** Prefiere un [Fixture nuevo](../fixture-nuevo/) por prueba; la preparación compartida escondida en `beforeEach` hace que el bloque de preparar mienta por omisión.
 - **Usa el nombre de la prueba para el «por qué».** Nombra la prueba según el comportamiento y la expectativa («rechaza reservas que superan las existencias disponibles»), para que los tres bloques solo tengan que mostrar el «cómo».
-- **Los linters pueden ayudar.** Algunas reglas de lint marcan las pruebas sin aserciones, o las aserciones en hooks; atrapan las formas más comunes de romper el patrón.
+- **Los linters pueden ayudar.** Algunas reglas de lint marcan las pruebas sin aserciones, o las aserciones en hooks; detectan las formas más comunes de romper el patrón.
 - **Las entradas que varían van en una tabla.** Cuando varias pruebas comparten una acción y solo difieren en los datos, una [Prueba parametrizada](../prueba-parametrizada/) conserva la estructura y elimina las copias.
 
 ## Usos conocidos
@@ -244,7 +244,7 @@ La tensión central está entre la legibilidad y la duplicación. Una sola prueb
 ## Patrones relacionados
 
 - [Dado-cuando-entonces](../dado-cuando-entonces/): la misma forma de tres partes expresada en lenguaje de negocio para escenarios guiados por comportamiento.
-- [Prueba en cuatro fases](../prueba-en-cuatro-fases/): la formulación de Meszaros, que agrega una fase explícita de desmontaje después de la verificación.
+- [Prueba en cuatro fases](../prueba-en-cuatro-fases/): la formulación de Meszaros, que añade una fase explícita de desmontaje después de la verificación.
 - [Aserción personalizada](../aserción-personalizada/): mantiene el bloque de afirmar corto y revelador de la intención.
 - [Constructor de datos de prueba](../constructor-de-datos-de-prueba/): mantiene corto el bloque de preparar cuando los objetos son complejos.
 - [Fixture nuevo](../fixture-nuevo/): le da a cada prueba su propia preparación para que las pruebas sigan siendo independientes.

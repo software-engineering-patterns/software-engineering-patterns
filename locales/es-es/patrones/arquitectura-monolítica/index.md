@@ -3,7 +3,7 @@ title: Arquitectura monolítica
 slug: arquitectura-monolítica
 category: architecture
 kind: pattern
-summary: Construye, prueba y despliega toda la aplicación como una sola unidad que corre en un solo proceso y normalmente comparte una base de datos.
+summary: Construye, prueba y despliega toda la aplicación como una sola unidad que se ejecuta en un solo proceso y normalmente comparte una base de datos.
 aliases:
   - Monolito
   - Unidad desplegable única
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Una arquitectura monolítica empaqueta todas las partes de una aplicación, el manejo de la interfaz de usuario, la lógica de negocio y el acceso a datos, en una sola unidad desplegable. Los componentes se llaman entre sí como funciones ordinarias en un solo proceso y normalmente comparten una base de datos. Es la forma más simple de construir, probar, desplegar y depurar un sistema, y es la opción por defecto correcta para la mayoría de las aplicaciones nuevas; sus costos aparecen a medida que crecen la base de código y el número de equipos.
+Una arquitectura monolítica empaqueta todas las partes de una aplicación, la gestión de la interfaz de usuario, la lógica de negocio y el acceso a datos, en una sola unidad desplegable. Los componentes se llaman entre sí como funciones ordinarias en un solo proceso y normalmente comparten una base de datos. Es la forma más simple de construir, probar, desplegar y depurar un sistema, y es la opción por defecto correcta para la mayoría de las aplicaciones nuevas; sus costes aparecen a medida que crecen la base de código y el número de equipos.
 
 ## También conocido como
 
@@ -42,22 +42,22 @@ Entregar una aplicación como una unidad cohesiva para que el desarrollo, las pr
 
 Un equipo de tres personas está construyendo un sistema de citas para una cadena de clínicas de fisioterapia. Los pacientes reservan citas en línea, el personal gestiona los horarios, el sistema envía recordatorios y cobra anticipos con tarjeta. El dominio todavía se está descubriendo; cada semana, alguien de la gerencia de una clínica explica una regla que nadie conocía («las valoraciones iniciales necesitan un espacio de 60 minutos, pero solo con terapeutas senior»).
 
-El equipo podría dividir el sistema desde el primer día en un servicio de agenda, un servicio de pacientes, un servicio de pagos y un servicio de notificaciones. Pero cada división necesitaría su propio repositorio, pipeline, despliegue, monitoreo y contrato de API, y reservar una cita se volvería una transacción distribuida entre tres de ellos. Cada vez que la gerencia de las clínicas reformulara una regla, el equipo estaría renegociando las fronteras de los servicios en lugar de cambiar una función.
+El equipo podría dividir el sistema desde el primer día en un servicio de agenda, un servicio de pacientes, un servicio de pagos y un servicio de notificaciones. Pero cada división necesitaría su propio repositorio, pipeline, despliegue, supervisión y contrato de API, y reservar una cita se volvería una transacción distribuida entre tres de ellos. Cada vez que la gerencia de las clínicas reformulara una regla, el equipo estaría renegociando las fronteras de los servicios en lugar de cambiar una función.
 
-Lo que el equipo necesita es el camino más corto entre «aprendimos una regla nueva» y «ya está corriendo en producción», con la menor cantidad de piezas móviles que puedan fallar.
+Lo que el equipo necesita es el camino más corto entre «aprendimos una regla nueva» y «ya funciona en producción», con la menor cantidad de piezas móviles que puedan fallar.
 
 ## Contexto y fuerzas
 
 - **Velocidad del desarrollo inicial.** Una base de código, un build y un despliegue le permiten a un equipo pequeño avanzar rápido.
 - **Fronteras poco claras.** En un dominio joven, todavía no sabes dónde están las costuras estables, y la división equivocada es cara.
 - **Consistencia.** Muchas operaciones de negocio piden de forma natural una transacción [ACID](https://en.wikipedia.org/wiki/ACID) sobre varios tipos de datos.
-- **Costo operativo.** Cada desplegable extra significa más infraestructura, monitoreo y carga de guardias.
+- **Coste operativo.** Cada desplegable extra significa más infraestructura, supervisión y carga de guardias.
 - **Crecimiento.** A medida que crecen el código y el equipo, una sola base de código puede ralentizar los builds, las pruebas y la coordinación.
-- **Perfil de escalamiento.** La mayoría de las aplicaciones pueden escalar corriendo más copias de todo detrás de un balanceador de carga, lo que funciona hasta que una parte tiene necesidades muy distintas del resto.
+- **Perfil de escalado.** La mayoría de las aplicaciones pueden escalar ejecutando más copias de todo detrás de un balanceador de carga, lo que funciona hasta que una parte tiene necesidades muy distintas del resto.
 
 ## Solución
 
-Construye la aplicación como un solo artefacto desplegable (un ejecutable, una imagen de contenedor, un archivo WAR, un bundle) que contiene todo el código. Córrelo como una o más instancias idénticas detrás de un balanceador de carga. Por dentro, organiza el código en componentes, lo más común con una [Arquitectura en capas](../arquitectura-en-capas/) (presentación, aplicación, dominio, acceso a datos) o con módulos alineados con el dominio. Todos los componentes comparten el proceso y normalmente una base de datos.
+Construye la aplicación como un solo artefacto desplegable (un ejecutable, una imagen de contenedor, un archivo WAR, un bundle) que contiene todo el código. Ejecútalo como una o más instancias idénticas detrás de un balanceador de carga. Por dentro, organiza el código en componentes, lo más común con una [Arquitectura en capas](../arquitectura-en-capas/) (presentación, aplicación, dominio, acceso a datos) o con módulos alineados con el dominio. Todos los componentes comparten el proceso y normalmente una base de datos.
 
 Los participantes son:
 
@@ -65,7 +65,7 @@ Los participantes son:
 - **Lógica de aplicación y de dominio**: clases y funciones ordinarias que se llaman directamente entre sí.
 - **Acceso a datos**: una sola base de datos, a la que se accede mediante repositorios o un mapeador objeto-relacional, con transacciones que abarcan lo que necesite el caso de uso.
 - **Unidad de despliegue**: el único artefacto que se construye, se prueba y se publica junto.
-- **Balanceador de carga**: reparte las solicitudes entre instancias idénticas para el escalamiento horizontal.
+- **Balanceador de carga**: reparte las solicitudes entre instancias idénticas para el escalado horizontal.
 
 El [Monolito modular](../monolito-modular/) es un monolito con fronteras internas impuestas y alineadas con el dominio; piénsalo como un refinamiento bien estructurado de este patrón y no como un modelo de despliegue distinto. Una [Arquitectura de microservicios](../arquitectura-de-microservicios/) es la elección opuesta en cuanto al despliegue: muchas unidades que se despliegan de forma independiente. La [Gran bola de lodo](../gran-bola-de-lodo/) es en lo que se convierte un monolito cuando nadie cuida su estructura interna. Ese deterioro no es inherente al estilo, pero el estilo no hace nada para evitarlo.
 
@@ -86,11 +86,11 @@ flowchart TB
     I2 --> DB
 ```
 
-Cada instancia corre el mismo artefacto con el mismo código. Una solicitud entra por un manejador HTTP, fluye por la lógica de negocio como llamadas simples a funciones y toca la base de datos dentro de una transacción. Los trabajos en segundo plano, como enviar recordatorios, corren en la misma base de código y comparten la misma lógica de dominio. Escalar significa agregar instancias; desplegar significa reemplazar todas las instancias con la versión nueva.
+Cada instancia ejecuta el mismo artefacto con el mismo código. Una solicitud entra por un manejador HTTP, fluye por la lógica de negocio como llamadas simples a funciones y toca la base de datos dentro de una transacción. Los trabajos en segundo plano, como enviar recordatorios, se ejecutan en la misma base de código y comparten la misma lógica de dominio. Escalar significa agregar instancias; desplegar significa reemplazar todas las instancias con la versión nueva.
 
 ## Ejemplo
 
-El sistema de citas, en una sola aplicación de TypeScript. El corazón del ejemplo es `bookAppointment`: verifica la disponibilidad, crea la reservación, registra el anticipo y programa un recordatorio en una sola transacción de base de datos. En un diseño distribuido esto necesitaría una [Saga](../saga/); aquí es una función.
+El sistema de citas, en una sola aplicación de TypeScript. El corazón del ejemplo es `bookAppointment`: verifica la disponibilidad, crea la reserva, registra el anticipo y programa un recordatorio en una sola transacción de base de datos. En un diseño distribuido esto necesitaría una [Saga](../saga/); aquí es una función.
 
 ```typescript
 // domain.ts
@@ -192,23 +192,23 @@ setInterval(() => {
 }, 60_000);
 ```
 
-Todo lo que alguien que desarrolla necesita para entender una reservación está en un solo repositorio, navegable con «ir a la definición», se puede probar con un comando y se despliega con un pipeline. Cuando la gerencia de una clínica cambia la regla de recordatorios, el cambio es una edición de una línea y un despliegue. Si más adelante el trabajo de recordatorios necesita escalar por separado, o un segundo equipo se hace cargo de él, se puede sacar con el enfoque de la [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/). En producción con varias instancias, corre el trabajo en una sola instancia (o usa un bloqueo de base de datos) para que los recordatorios no se envíen dos veces.
+Todo lo que alguien que desarrolla necesita para entender una reserva está en un solo repositorio, navegable con «ir a la definición», se puede probar con un comando y se despliega con un pipeline. Cuando la gerencia de una clínica cambia la regla de recordatorios, el cambio es una edición de una línea y un despliegue. Si más adelante el trabajo de recordatorios necesita escalar por separado, o un segundo equipo se hace cargo de él, se puede sacar con el enfoque de la [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/). En producción con varias instancias, ejecuta el trabajo en una sola instancia (o usa un bloqueo de base de datos) para que los recordatorios no se envíen dos veces.
 
 ## Cuándo usarlo
 
 - Estás empezando un producto nuevo o explorando un dominio nuevo y todavía no sabes dónde están las fronteras estables.
 - Un equipo pequeño, o unos cuantos equipos que se coordinan con facilidad, son dueños de toda la aplicación.
 - Las operaciones de negocio necesitan con frecuencia consistencia transaccional entre varios tipos de datos.
-- La carga se puede manejar corriendo más copias de toda la aplicación.
-- Quieres una sobrecarga operativa mínima: un pipeline, un despliegue, un juego de tableros.
+- La carga se puede gestionar ejecutando más copias de toda la aplicación.
+- Quieres una sobrecarga operativa mínima: un pipeline, un despliegue, un juego de paneles.
 - El sistema es una herramienta interna, una aplicación de línea de negocio o un producto cuya escala es modesta y predecible.
 
 ## Cuándo no usarlo
 
 - Muchos equipos se bloquean entre sí por sus publicaciones, y la coordinación, más que el código, se volvió el cuello de botella. Considera primero un [Monolito modular](../monolito-modular/), y luego la [Arquitectura de microservicios](../arquitectura-de-microservicios/) para las partes que necesitan independencia.
-- Una parte del sistema tiene necesidades de escalamiento, disponibilidad o seguridad radicalmente distintas, por ejemplo un pipeline de transcodificación de vídeo junto a un panel de administración.
+- Una parte del sistema tiene necesidades de escalado, disponibilidad o seguridad radicalmente distintas, por ejemplo un pipeline de transcodificación de vídeo junto a un panel de administración.
 - Distintas partes necesitan de verdad runtimes o lenguajes distintos.
-- Una falla en una funcionalidad no debe poder tumbar a las demás, y el aislamiento a nivel de proceso es la única garantía aceptable.
+- Un fallo en una funcionalidad no debe poder tumbar a las demás, y el aislamiento a nivel de proceso es la única garantía aceptable.
 - El ciclo de build y pruebas se volvió tan lento que quienes desarrollan esperan decenas de minutos por retroalimentación y las herramientas de build incremental no lo pueden arreglar.
 
 ## Ventajas y desventajas
@@ -216,10 +216,10 @@ Todo lo que alguien que desarrolla necesita para entender una reservación está
 | Ventajas | Desventajas |
 | --- | --- |
 | Lo más simple de desarrollar, probar, desplegar y depurar | Cada cambio vuelve a desplegar toda la aplicación |
-| Las llamadas dentro del proceso son rápidas y no pueden fallar parcialmente | Un solo dominio de fallas: una fuga o una caída afecta todo |
+| Las llamadas dentro del proceso son rápidas y no pueden fallar parcialmente | Un solo dominio de fallos: una fuga o una caída afecta todo |
 | Transacciones ACID locales en todo el dominio | Solo escala como un todo; no se pueden dimensionar las partes de forma independiente |
 | Refactorización fácil en toda la base de código con soporte del IDE | Sin disciplina, el acoplamiento interno crece hasta una gran bola de lodo |
-| Un solo juego de infraestructura, monitoreo y guardias | Las bases de código grandes ralentizan los builds, las pruebas y la incorporación de gente nueva |
+| Un solo juego de infraestructura, supervisión y guardias | Las bases de código grandes ralentizan los builds, las pruebas y la incorporación de gente nueva |
 | Pruebas de punta a punta directas | Una sola pila tecnológica, y las actualizaciones tienen que hacerse todas a la vez |
 
 La tensión central está entre la simplicidad ahora y la independencia después. Un monolito minimiza el número de piezas móviles, que es justo lo que necesitan un producto joven y un equipo pequeño. A medida que crece la organización, esa misma unidad se vuelve un recurso compartido alrededor del cual todos deben coordinarse: una publicación, una suite de pruebas, un esquema de base de datos. La respuesta rara vez es abandonar el monolito pronto. Invierte en la modularidad interna desde el principio, para que cuando una parte específica necesite independencia puedas extraerla a lo largo de una costura que ya existe. El consejo «Monolith First» de Fowler y el catálogo de Richardson presentan el monolito como un punto de partida legítimo, no como un error que haya que corregir.
@@ -229,14 +229,14 @@ La tensión central está entre la simplicidad ahora y la independencia después
 - **Estructura el interior.** Organiza por capacidad de negocio, no solo por capa técnica, y mantén explícitas las dependencias entre áreas. Eso deja abierta la opción de un [Monolito modular](../monolito-modular/) o de una extracción posterior.
 - **Mantén las instancias sin estado.** Guarda el estado de las sesiones y de los trabajos en la base de datos o en una caché compartida para que cualquier instancia pueda atender cualquier solicitud y puedas escalar horizontalmente (ver la [Aplicación de doce factores](../aplicación-de-doce-factores/)).
 - **Cuida la base de datos.** Un esquema compartido es una fortaleza hasta que cada módulo lee cada tabla. El antipatrón [Persistencia monolítica](../persistencia-monolítica/) describe lo que pasa cuando cargas de trabajo sin relación golpean todas el mismo almacén.
-- **Coordina el trabajo en segundo plano.** Cuando corren varias instancias, los trabajos programados necesitan elección de líder, un bloqueo o un rol de worker dedicado, o se ejecutarán varias veces.
+- **Coordina el trabajo en segundo plano.** Cuando se ejecutan varias instancias, los trabajos programados necesitan elección de líder, un bloqueo o un rol de worker dedicado, o se ejecutarán varias veces.
 - **Despliega con seguridad.** Como todo se publica junto, usa [Interruptores de funcionalidades](../interruptor-de-funcionalidades/), [Despliegue azul-verde](../despliegue-azul-verde/) o [Lanzamientos canario](../lanzamiento-canario/) para reducir el riesgo de cada publicación.
 - **Vigila los tiempos de build.** Los builds incrementales, la paralelización de las pruebas y una herramienta de build que entienda un [Monorepositorio](../monorepositorio/) pueden mantener rápida la retroalimentación mucho después de que crezca la base de código.
 
 ## Usos conocidos
 
-- Muchos productos grandes han corrido como monolitos durante años, incluidos la aplicación central de Ruby on Rails de Shopify y Stack Overflow, cuyo equipo ha descrito públicamente cómo atiende su tráfico con un número pequeño de servidores web que corren una sola aplicación.
-- Basecamp corre como una sola aplicación Rails, como describe «The Majestic Monolith» de David Heinemeier Hansson.
+- Muchos productos grandes han funcionado como monolitos durante años, incluidos la aplicación central de Ruby on Rails de Shopify y Stack Overflow, cuyo equipo ha descrito públicamente cómo atiende su tráfico con un número pequeño de servidores web que ejecutan una sola aplicación.
+- Basecamp funciona como una sola aplicación Rails, como describe «The Majestic Monolith» de David Heinemeier Hansson.
 - La mayoría de los frameworks web, como Ruby on Rails, Django, Laravel, ASP.NET Core y Spring Boot, usan por defecto una sola aplicación desplegable.
 
 ## Patrones relacionados

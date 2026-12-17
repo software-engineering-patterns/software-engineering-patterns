@@ -40,22 +40,22 @@ Obtener tanto resultados de baja latencia como una historia correcta y recalcula
 
 ## Problema
 
-Supón que operas un marketplace en línea y necesitas un tablero para vendedores que muestre los ingresos por vendedor por hora, actualizado en segundos. También necesitas que esas cifras sean correctas: las devoluciones llegan tarde, se corrige un error en la conversión de monedas, y finanzas quiere recalcular el trimestre pasado con la regla corregida.
+Supón que operas un marketplace en línea y necesitas un cuadro de mando para vendedores que muestre los ingresos por vendedor por hora, actualizado en segundos. También necesitas que esas cifras sean correctas: las devoluciones llegan tarde, se corrige un error en la conversión de monedas, y finanzas quiere recalcular el trimestre pasado con la regla corregida.
 
 La respuesta clásica, la Arquitectura lambda, ejecuta dos sistemas lado a lado. Una capa de lotes (digamos, procesos nocturnos de Spark sobre el lago de datos) recalcula todo a partir de los datos crudos y se trata como la verdad. Una capa de velocidad (un proceso de streaming) produce cifras recientes aproximadas hasta que los lotes se ponen al día. Una capa de servicio fusiona las dos.
 
-Después de un año, el equipo tiene dos implementaciones de «ingresos por vendedor por hora» en dos frameworks con dos suites de pruebas. La versión de streaming maneja las devoluciones de una forma y la versión de lotes de otra. Cada cambio se entrega dos veces, y el tablero de vez en cuando salta cuando la vista de lotes reemplaza a la vista de velocidad. Depurar una discrepancia significa leer ambas bases de código y preguntarse cuál está mal. La capa de lotes existe sobre todo porque nadie confiaba en que el proceso de streaming se pudiera reprocesar.
+Después de un año, el equipo tiene dos implementaciones de «ingresos por vendedor por hora» en dos frameworks con dos suites de pruebas. La versión de streaming trata las devoluciones de una forma y la versión de lotes de otra. Cada cambio se entrega dos veces, y el cuadro de mando de vez en cuando salta cuando la vista de lotes reemplaza a la vista de velocidad. Depurar una discrepancia significa leer ambas bases de código y preguntarse cuál está mal. La capa de lotes existe sobre todo porque nadie confiaba en que el proceso de streaming se pudiera reprocesar.
 
 La pregunta que hace Kappa es simple: si tu procesador de flujos puede leer toda la historia y producir resultados correctos, ¿para qué conservar la capa de lotes?
 
 ## Contexto y fuerzas
 
 - **Una lógica, un lugar.** La lógica de negocio duplicada entre el código de lotes y el de streaming se desvía, y la desviación aparece como cifras que no coinciden.
-- **La baja latencia importa.** Las personas usuarias esperan segundos, no mañana en la mañana.
+- **La baja latencia importa.** Las personas usuarias esperan segundos, no mañana por la mañana.
 - **La lógica cambia.** Los errores se corrigen y las definiciones cambian, así que debes poder recalcular la historia con código nuevo.
-- **El almacenamiento es barato; el cómputo al repetir no es gratis.** Conservar meses o años de eventos crudos en un registro es costeable, pero repetirlos toma tiempo y capacidad.
-- **El orden y los datos tardíos son reales.** Los eventos llegan fuera de orden, y un proceso de streaming correcto debe manejar eso con tiempo del evento, ventanas y marcas de agua.
-- **Simplicidad operativa contra herramientas especializadas.** Una sola pila es más fácil de operar, pero algunas cargas de trabajo (uniones ad hoc grandes, entrenamiento de modelos) son más naturales en motores de lotes.
+- **El almacenamiento es barato; el cómputo al repetir no es gratis.** Conservar meses o años de eventos crudos en un registro es asequible, pero repetirlos lleva tiempo y capacidad.
+- **El orden y los datos tardíos son reales.** Los eventos llegan fuera de orden, y un proceso de streaming correcto debe gestionar eso con tiempo del evento, ventanas y marcas de agua.
+- **Simplicidad operativa frente a herramientas especializadas.** Una sola pila es más fácil de operar, pero algunas cargas de trabajo (uniones ad hoc grandes, entrenamiento de modelos) son más naturales en motores de lotes.
 
 ## Solución
 
@@ -69,7 +69,7 @@ Los participantes son:
 - **Almacén de servicio**: una base de datos, un índice de búsqueda o una caché que guarda las tablas de salida del proceso para quienes leen.
 - **Interruptor de versión**: el mecanismo (un valor de configuración, una vista de base de datos, un alias) que le dice a quienes leen qué tabla de salida es la vigente.
 
-El reprocesamiento funciona así. Para cambiar la lógica, despliegas la versión 2 del proceso junto a la versión 1. La versión 2 empieza en el desplazamiento cero (o en el desplazamiento más viejo que necesites) y escribe en una tabla de salida nueva. Cuando se pone al día con la cabeza del registro, apuntas a quienes leen a la tabla nueva, luego detienes la versión 1 y eliminas su salida. Nada se muta en su lugar, así que revertir significa volver a apuntar a quienes leen.
+El reprocesamiento funciona así. Para cambiar la lógica, despliegas la versión 2 del proceso junto a la versión 1. La versión 2 empieza en el desplazamiento cero (o en el desplazamiento más antiguo que necesites) y escribe en una tabla de salida nueva. Cuando se pone al día con la cabeza del registro, apuntas a quienes leen a la tabla nueva, luego detienes la versión 1 y eliminas su salida. Nada se muta en su lugar, así que revertir significa volver a apuntar a quienes leen.
 
 ## Estructura
 
@@ -155,7 +155,7 @@ export async function runRevenueJob(log: EventLog, store: RevenueStore, fx: FxRa
 }
 ```
 
-Algunos detalles sostienen el patrón. `revenueDelta` usa `occurredAt`, no `Date.now()`, así que una repetición meses después pone cada evento en la misma cubeta por hora. El tipo de cambio se busca a fecha del momento del evento, que es por lo que corregir el error de conversión en v2 produce una historia corregida. Las escrituras son [idempotentes](https://en.wikipedia.org/wiki/Idempotence), con clave en `eventId` (consulta [Receptor idempotente](../receptor-idempotente/)), así que la entrega al menos una vez durante la repetición no puede contar doble. Y el cambio ocurre mediante un alias, nunca reescribiendo la tabla de v1.
+Algunos detalles sostienen el patrón. `revenueDelta` usa `occurredAt`, no `Date.now()`, así que una repetición meses después pone cada evento en el mismo cubo por hora. El tipo de cambio se busca a fecha del momento del evento, que es por lo que corregir el error de conversión en v2 produce una historia corregida. Las escrituras son [idempotentes](https://en.wikipedia.org/wiki/Idempotence), con clave en `eventId` (consulta [Receptor idempotente](../receptor-idempotente/)), así que la entrega al menos una vez durante la repetición no puede contar dos veces. Y el cambio ocurre mediante un alias, nunca reescribiendo la tabla de v1.
 
 En términos de infraestructura, el tópico `marketplace-events` necesita una retención que cubra todo tu horizonte de recálculo, suficientes particiones para repetir en paralelo y un grupo de consumidores por versión del proceso para que v1 y v2 mantengan desplazamientos independientes.
 
@@ -165,12 +165,12 @@ En términos de infraestructura, el tópico `marketplace-events` necesita una re
 - Ya operas, o estás dispuesto a operar, un registro durable con retención larga como infraestructura central.
 - Tienes una Arquitectura lambda cuyas capas de lotes y de velocidad siguen discrepando y quieres una sola implementación.
 - Los requisitos de latencia son de segundos a minutos, y los requisitos de corrección incluyen recalcular la historia después de cambios en la lógica.
-- Tus salidas son vistas que pueden reconstruirse lado a lado e intercambiarse, como tableros, índices de búsqueda, tablas de características o modelos de lectura.
+- Tus salidas son vistas que pueden reconstruirse lado a lado e intercambiarse, como cuadros de mando, índices de búsqueda, tablas de características o modelos de lectura.
 
 ## Cuándo no usarlo
 
 - La mayor parte de tu carga de trabajo es análisis ad hoc sobre grandes conjuntos de datos históricos (uniones complejas, SQL exploratorio). Un almacén de datos o un [Lakehouse de datos](../lakehouse-de-datos/) encaja mejor.
-- Repetir toda la historia tardaría días y no puedes costear capacidad paralela para dos versiones del proceso; considera instantáneas más una repetición parcial, o conserva un camino de lotes.
+- Repetir toda la historia tardaría días y no puedes permitirte capacidad paralela para dos versiones del proceso; considera instantáneas más una repetición parcial, o conserva un camino de lotes.
 - La fuente de verdad es una base de datos relacional mutable que nadie va a convertir en un flujo de eventos, y una frescura diaria basta. Un proceso programado de [Extraer, transformar, cargar](../extraer-transformar-cargar/) es más simple.
 - Tu lógica depende de un estado externo que no puede reproducirse al momento de la repetición (por ejemplo, llamar a una API de precios en vivo), así que una repetición no daría la misma respuesta.
 - Las regulaciones exigen borrar los datos personales de la historia, y no tienes un plan de crypto-shredding o de compactación para cumplirlo en un registro inmutable.
@@ -181,28 +181,28 @@ En términos de infraestructura, el tópico `marketplace-events` necesita una re
 | --- | --- |
 | Una sola implementación de la lógica de negocio en lugar de dos | Requiere una retención larga del registro y suficiente rendimiento para repetir rápido |
 | Salidas de baja latencia e historia correcta desde el mismo código | Las repeticiones compiten con el tráfico en vivo a menos que aprovisiones capacidad extra |
-| Los cambios de lógica se vuelven «despliega v2, repite, cambia el alias», con una reversión fácil | Los procesos de streaming deben ser deterministas y conscientes del tiempo del evento, lo que requiere disciplina |
-| Los almacenes derivados son desechables, así que puedes agregar vistas nuevas de forma barata | Algunas cargas de trabajo con forma de lotes son torpes como flujos |
+| Los cambios de lógica pasan a ser «despliega v2, repite, cambia el alias», con una reversión fácil | Los procesos de streaming deben ser deterministas y conscientes del tiempo del evento, lo que requiere disciplina |
+| Los almacenes derivados son desechables, así que puedes añadir vistas nuevas de forma barata | Algunas cargas de trabajo con forma de lotes son torpes como flujos |
 | Linaje claro: cada salida es una función del registro | Borrar datos de un registro inmutable es difícil |
 
-La tensión central está entre la simplicidad del código y el costo del reprocesamiento. Kappa quita la segunda base de código, pero mueve la carga al registro y al procesador de flujos: el registro debe guardar suficiente historia, y el procesador debe repetirla lo bastante rápido para que un cambio de lógica sea una tarde de rutina, no un proyecto de una semana. Mide pronto tu rendimiento de repetición. Si una repetición completa es rápida, Kappa suele ser una ganancia clara; si es dolorosamente lenta, invierte en instantáneas, compactación y paralelismo antes de borrar la capa de lotes.
+La tensión central está entre la simplicidad del código y el coste del reprocesamiento. Kappa quita la segunda base de código, pero mueve la carga al registro y al procesador de flujos: el registro debe guardar suficiente historia, y el procesador debe repetirla lo bastante rápido para que un cambio de lógica sea una tarde de rutina, no un proyecto de una semana. Mide pronto tu rendimiento de repetición. Si una repetición completa es rápida, Kappa suele ser una ganancia clara; si es dolorosamente lenta, invierte en instantáneas, compactación y paralelismo antes de borrar la capa de lotes.
 
 ## Notas de implementación
 
-- **Usa el tiempo del evento en todas partes.** Agrupar en cubetas por tiempo de procesamiento hace que las repeticiones produzcan resultados distintos. Combina el tiempo del evento con [Ventanas](../ventanas/) y [Marca de agua](../marca-de-agua/) para manejar las llegadas tardías.
+- **Usa el tiempo del evento en todas partes.** Agrupar en cubos por tiempo de procesamiento hace que las repeticiones produzcan resultados distintos. Combina el tiempo del evento con [Ventanas](../ventanas/) y [Marca de agua](../marca-de-agua/) para gestionar las llegadas tardías.
 - **Versiona juntos los procesos, los grupos de consumidores y las tablas de salida.** Un nombre compartido hace imposible la repetición lado a lado.
 - **Mantén reproducibles las búsquedas externas.** Si los datos de enriquecimiento cambian con el tiempo (tipos de cambio, catálogos de productos), ponlos también en el registro, o búscalos a fecha del momento del evento.
-- **Planea explícitamente la retención.** O conservas los eventos crudos para siempre en almacenamiento por niveles, o usas la compactación del registro para los tópicos con clave de entidad y aceptas que solo puedes reconstruir el estado más reciente, no cada valor intermedio.
+- **Planifica explícitamente la retención.** O conservas los eventos crudos para siempre en almacenamiento por niveles, o usas la compactación del registro para los tópicos con clave de entidad y aceptas que solo puedes reconstruir el estado más reciente, no cada valor intermedio.
 - **Limita las repeticiones.** Una repetición lee a toda velocidad y puede dejar sin ancho de banda del broker a los consumidores en vivo. Usa cuotas o un clúster separado para las lecturas históricas.
-- **Prueba con flujos grabados.** Alimenta una secuencia fija de eventos a la transformación pura y comprueba las salidas. Luego repite la misma secuencia revuelta dentro de tu tardanza permitida para demostrar que no depende del orden.
-- **Maneja los datos personales.** Cifra los campos personales con claves por titular para que puedas «olvidar» a una persona borrando la clave, una técnica que a menudo se llama crypto-shredding.
+- **Prueba con flujos grabados.** Alimenta una secuencia fija de eventos a la transformación pura y comprueba las salidas. Luego repite la misma secuencia desordenada dentro de tu tardanza permitida para demostrar que no depende del orden.
+- **Gestiona los datos personales.** Cifra los campos personales con claves por titular para que puedas «olvidar» a una persona borrando la clave, una técnica que a menudo se llama crypto-shredding.
 
 ## Usos conocidos
 
 - LinkedIn, donde Jay Kreps y sus colegas construyeron Apache Kafka y Apache Samza alrededor de la idea del registro como una abstracción unificadora.
 - Apache Kafka Streams y ksqlDB, que tratan las tablas como materializaciones de tópicos de registro de cambios que pueden reconstruirse repitiéndolos.
 - Apache Flink, cuya documentación lo posiciona para flujos tanto ilimitados como acotados con una sola API, el modelo de procesamiento en el que se apoya Kappa.
-- Uber ha descrito en su blog de ingeniería rellenados al estilo Kappa para los pipelines de streaming, reutilizando procesos de streaming sobre datos históricos en lugar de mantener código de lotes separado.
+- Uber ha descrito en su blog de ingeniería rellenos históricos (backfills) al estilo Kappa para los pipelines de streaming, reutilizando procesos de streaming sobre datos históricos en lugar de mantener código de lotes separado.
 
 ## Patrones relacionados
 

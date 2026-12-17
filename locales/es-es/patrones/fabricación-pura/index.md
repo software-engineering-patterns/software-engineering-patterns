@@ -41,7 +41,7 @@ Asignar un conjunto cohesivo de responsabilidades a una clase artificial de conv
 
 Parte del [Experto en información](../experto-en-información/), la primera regla de GRASP: dale una responsabilidad a la clase que tiene la información necesaria para cumplirla. Un `Order` conoce sus líneas, su cliente y su estado, así que según esa regla un `Order` debería saber guardarse a sí mismo. Tiene todos los datos.
 
-Sigue la regla al pie de la letra y la clase `Order` de una tienda en línea pronto tiene un método `save()` que construye SQL, un método estático `load(id)` que analiza filas, una dependencia de un driver de base de datos y conocimiento del esquema de la tabla `order_lines`. Luego alguien agrega `Customer.save()`, `Product.save()` y `Shipment.save()`, cada uno con su propia copia del manejo de conexiones, los reintentos y la lógica de transacciones. Un cambio en el cliente de base de datos toca cada clase de dominio. Una prueba unitaria de las reglas de descuento de `Order` ahora necesita una base de datos, o un mock de una, porque la clase no se puede construir sin su driver. El modelo de dominio se ha vuelto una capa de persistencia con algunas reglas de negocio escondidas adentro.
+Sigue la regla al pie de la letra y la clase `Order` de una tienda en línea pronto tiene un método `save()` que construye SQL, un método estático `load(id)` que analiza filas, una dependencia de un driver de base de datos y conocimiento del esquema de la tabla `order_lines`. Luego alguien agrega `Customer.save()`, `Product.save()` y `Shipment.save()`, cada uno con su propia copia del manejo de conexiones, los reintentos y la lógica de transacciones. Un cambio en el cliente de base de datos toca cada clase de dominio. Una prueba unitaria de las reglas de descuento de `Order` ahora necesita una base de datos, o un mock de una, porque la clase no se puede construir sin su driver. El modelo de dominio se ha vuelto una capa de persistencia con algunas reglas de negocio escondidas dentro.
 
 La persistencia es el caso clásico, pero no el único. ¿A dónde va la lógica que asigna el siguiente número de factura sin huecos? Eso necesita una secuencia compartida entre todas las facturas, que ningún `Invoice` por sí solo posee. ¿A dónde va el código que convierte un pedido en un PDF? ¿A dónde va el algoritmo que agrupa las líneas de un pedido en paquetes por almacén y peso? Cada respuesta desde el modelo de dominio es defendible con argumentos del Experto en información y dañina en todo lo demás.
 
@@ -56,9 +56,9 @@ La persistencia es el caso clásico, pero no el único. ¿A dónde va la lógica
 
 ## Solución
 
-Cuando el Experto en información pondría una responsabilidad en una clase de dominio y hacerlo dañaría la cohesión, el acoplamiento o la reutilización, crea una clase nueva cuya única razón de existir sea esa responsabilidad. Nómbrala por lo que hace (`OrderRepository`, `InvoiceNumberAllocator`, `ParcelPlanner`), dale una interfaz estrecha y deja que las clases de dominio dependan de ella o que ella las maneje.
+Cuando el Experto en información pondría una responsabilidad en una clase de dominio y hacerlo dañaría la cohesión, el acoplamiento o la reutilización, crea una clase nueva cuya única razón de existir sea esa responsabilidad. Nómbrala por lo que hace (`OrderRepository`, `InvoiceNumberAllocator`, `ParcelPlanner`), dale una interfaz estrecha y deja que las clases de dominio dependan de ella o que ella las gestione.
 
-Larman lo plantea como una elección entre dos tipos de descomposición. La descomposición representacional refleja el dominio: hay un `Order` porque el negocio habla de pedidos. La descomposición conductual agrupa el código por lo que hace: hay un `ParcelPlanner` porque planear paquetes es un trabajo coherente. La mayoría de los objetos de un buen diseño vienen del primer tipo. La Fabricación pura es la licencia para usar el segundo tipo cuando el primero falla.
+Larman lo plantea como una elección entre dos tipos de descomposición. La descomposición representacional refleja el dominio: hay un `Order` porque el negocio habla de pedidos. La descomposición conductual agrupa el código por lo que hace: hay un `ParcelPlanner` porque planificar paquetes es un trabajo coherente. La mayoría de los objetos de un buen diseño vienen del primer tipo. La Fabricación pura es la licencia para usar el segundo tipo cuando el primero falla.
 
 Los participantes son:
 
@@ -280,7 +280,7 @@ La tensión central está entre el Experto en información y la Alta cohesión. 
 
 - **Nombra las fabricaciones por su trabajo.** `OrderRepository`, `ParcelPlanner` e `InvoiceNumberAllocator` dicen lo que hacen. `OrderService` y `OrderManager` no dicen nada e invitan al desorden.
 - **Mantén al dominio sin saber de la fabricación donde puedas.** El `Order` de arriba nunca importa el repositorio. Los objetos de dominio que llaman directamente a las fabricaciones (`order.save()` delegando en un repositorio) traen de vuelta el acoplamiento en una forma nueva.
-- **Ponles una interfaz a las fabricaciones que tocan la infraestructura.** Esto convierte la fabricación en un punto de [Variaciones protegidas](../variaciones-protegidas/) y hace triviales los sustitutos en memoria. Fowler llama [Interfaz separada](../interfaz-separada/) al arreglo de la interfaz en un paquete y la implementación en otro.
+- **Ponles una interfaz a las fabricaciones que tocan la infraestructura.** Esto convierte la fabricación en un punto de [Variaciones protegidas](../variaciones-protegidas/) y hace triviales los sustitutos en memoria. Fowler llama [Interfaz separada](../interfaz-separada/) a la disposición de la interfaz en un paquete y la implementación en otro.
 - **Distingue los servicios de dominio de las fabricaciones técnicas.** En el diseño guiado por el dominio, un [Servicio de dominio](../servicio-de-dominio/) es una operación que forma parte del vocabulario del negocio pero no pertenece a ninguna entidad («transferir fondos entre cuentas»). Es una fabricación en el sentido de GRASP, pero habla el lenguaje del dominio. Un repositorio habla el lenguaje del almacenamiento. Mantenlos en módulos separados.
 - **Vigila la proporción.** Si la mayor parte de tu comportamiento vive en fabricaciones y tus entidades son getters y setters, empuja el comportamiento de vuelta hacia los expertos.
 - **Prueba la fabricación en su propia frontera.** Ejecuta las pruebas del repositorio contra una base de datos real en un contenedor, y ejecuta todo lo que está encima contra una versión en memoria.
@@ -302,7 +302,7 @@ La tensión central está entre el Experto en información y la Alta cohesión. 
 - [Variaciones protegidas](../variaciones-protegidas/): poner una fabricación detrás de una interfaz protege al dominio de los cambios en la infraestructura.
 - [Repositorio](../repositorio/): la fabricación concreta más común en las aplicaciones de negocio.
 - [Servicio de dominio](../servicio-de-dominio/): una fabricación que forma parte del lenguaje del dominio y no de la capa técnica.
-- [Modelo de dominio anémico](../modelo-de-dominio-anémico/): el modo de falla de fabricar con demasiado entusiasmo.
+- [Modelo de dominio anémico](../modelo-de-dominio-anémico/): el modo de fallo de fabricar con demasiado entusiasmo.
 
 ## Referencias y lecturas adicionales
 

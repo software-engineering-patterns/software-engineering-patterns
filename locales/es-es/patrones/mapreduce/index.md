@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-MapReduce es un modelo de programación para el procesamiento por lotes de datos demasiado grandes para una sola máquina. Escribes dos funciones: `map`, que convierte cada registro de entrada en cero o más pares clave-valor, y `reduce`, que recibe todos los valores de una clave y produce una salida. Un framework ejecuta muchos mapeadores en paralelo, redistribuye su salida para que cada valor de una clave dada llegue al mismo reductor, y se encarga por ti del particionado, la planificación y las fallas de las máquinas.
+MapReduce es un modelo de programación para el procesamiento por lotes de datos demasiado grandes para una sola máquina. Escribes dos funciones: `map`, que convierte cada registro de entrada en cero o más pares clave-valor, y `reduce`, que recibe todos los valores de una clave y produce una salida. Un framework ejecuta muchos mapeadores en paralelo, redistribuye su salida para que cada valor de una clave dada llegue al mismo reductor, y se encarga por ti del particionado, la planificación y los fallos de las máquinas.
 
 ## También conocido como
 
@@ -36,20 +36,20 @@ Map-Reduce, mapear y reducir (map and reduce). El nombre se toma de las operacio
 
 ## Intención
 
-Permitir que las personas desarrolladoras comunes expresen cómputos paralelos a gran escala como dos funciones simples y sin efectos secundarios, mientras el framework se encarga de la distribución, el movimiento de datos y la tolerancia a fallas.
+Permitir que las personas desarrolladoras comunes expresen cómputos paralelos a gran escala como dos funciones simples y sin efectos secundarios, mientras el framework se encarga de la distribución, el movimiento de datos y la tolerancia a fallos.
 
 ## Problema
 
-Una tienda en línea guarda dos años de registros de acceso de sus servidores web en un sistema de archivos distribuido: unos 40 terabytes en miles de archivos comprimidos. El equipo de comercialización hace una pregunta simple: para cada producto, ¿cuántos visitantes distintos vieron su página cada día, y cuántos de esos visitantes lo agregaron a su carrito?
+Una tienda en línea guarda dos años de registros de acceso de sus servidores web en un sistema de archivos distribuido: unos 40 terabytes en miles de archivos comprimidos. El equipo de comercialización hace una pregunta simple: para cada producto, ¿cuántos visitantes distintos vieron su página cada día, y cuántos de esos visitantes lo añadieron a su carrito?
 
-En una sola máquina, un script que lee 40 terabytes de forma secuencial a unos cuantos cientos de megabytes por segundo necesita días, antes de contar nada. Guardar en memoria los conjuntos de visitantes por producto y por día es imposible. Así que el equipo escribe un programa distribuido: repartir los archivos entre 200 máquinas, que cada una cuente localmente y luego combinar. En una semana están lidiando con divisiones desiguales, una máquina que muere a la mitad y pierde sus conteos parciales, un paso de combinación que a su vez es demasiado grande para una sola máquina, y la constatación de que la siguiente pregunta (los principales sitios de referencia por categoría) necesita escribir otra vez la misma plomería.
+En una sola máquina, un script que lee 40 terabytes de forma secuencial a unos cuantos cientos de megabytes por segundo necesita días, antes de contar nada. Guardar en memoria los conjuntos de visitantes por producto y por día es imposible. Así que el equipo escribe un programa distribuido: repartir los archivos entre 200 máquinas, que cada una cuente localmente y luego combinar. En una semana están lidiando con divisiones desiguales, una máquina que muere a la mitad y pierde sus conteos parciales, un paso de combinación que a su vez es demasiado grande para una sola máquina, y la constatación de que la siguiente pregunta (los principales sitios de referencia por categoría) necesita escribir otra vez la misma fontanería.
 
 La lógica de conteo son veinte líneas. La lógica de distribución, recuperación y movimiento de datos son miles, y es la misma para cada pregunta.
 
 ## Contexto y fuerzas
 
 - **Los datos exceden una máquina.** Tanto el tiempo de lectura como la memoria te obligan a repartir el trabajo.
-- **Las máquinas fallan.** Con cientos de nodos, una falla durante un proceso de varias horas es lo esperado, no lo excepcional.
+- **Las máquinas fallan.** Con cientos de nodos, un fallo durante un proceso de varias horas es lo esperado, no lo excepcional.
 - **Mover datos es caro.** El ancho de banda de red es más escaso que el ancho de banda del disco local, así que el cómputo debería ir hacia los datos.
 - **La mayoría de los análisis comparten una forma.** Extraer algo por registro, agrupar por una clave, agregar por grupo.
 - **Las personas desarrolladoras no son expertas en sistemas distribuidos.** El modelo debe ser lo bastante simple para que quienes desarrollan aplicaciones escriban procesos correctos.
@@ -66,7 +66,7 @@ Estructura el cómputo como dos funciones puras que proporciona la persona usuar
 Dos funciones opcionales mejoran la eficiencia:
 
 - **Combinador**: un reduce local por mapeador que preagrega antes de la redistribución, válido cuando la operación de reducción es [asociativa](https://en.wikipedia.org/wiki/Associative_property) y conmutativa (sumas, conteos, máximos).
-- **Particionador**: reemplaza el particionado por hash predeterminado, por ejemplo, para mandar todas las claves de un cliente a un solo reductor, o para equilibrar un espacio de claves sesgado.
+- **Particionador**: reemplaza el particionado por hash predeterminado, por ejemplo, para enviar todas las claves de un cliente a un solo reductor, o para equilibrar un espacio de claves sesgado.
 
 El framework proporciona el resto. Un coordinador (el artículo de Google lo llama el maestro) divide la entrada, planifica las tareas de map en las máquinas que ya tienen los datos (localidad de datos), rastrea el progreso, vuelve a ejecutar las tareas de los trabajadores que fallan e inicia tareas «de respaldo» duplicadas para las rezagadas cerca del final de un proceso. Como map y reduce son deterministas y sin efectos secundarios, volver a ejecutar una tarea siempre es seguro, que es lo que hace funcionar este modelo simple de recuperación.
 
@@ -89,7 +89,7 @@ flowchart LR
     C -.-> R1
 ```
 
-Cada división de la entrada va a una tarea de map. Cada tarea de map escribe su salida en R particiones en el disco local. En la redistribución, cada reductor extrae su partición de cada mapeador, las fusiona y las ordena por clave, y llama a `reduce` una vez por clave. El coordinador vigila todo y vuelve a planificar cualquier tarea cuyo trabajador desaparezca. La salida es un archivo por reductor.
+Cada división de la entrada va a una tarea de map. Cada tarea de map escribe su salida en R particiones en el disco local. En la redistribución, cada reductor obtiene su partición de cada mapeador, las fusiona y las ordena por clave, y llama a `reduce` una vez por clave. El coordinador vigila todo y vuelve a planificar cualquier tarea cuyo trabajador desaparezca. La salida es un archivo por reductor.
 
 ## Ejemplo
 
@@ -194,14 +194,14 @@ const report = await runMapReduce(productEngagementJob, splits, 8);
 console.log(report.get("sofa-oslo-3|2026-12-01"));
 ```
 
-Fíjate en lo que escribe quien crea el proceso: tres funciones pequeñas sin conocimiento de máquinas, redes ni fallas. El combinador es seguro porque a la unión de conjuntos no le importan ni el agrupamiento ni el orden. Fíjate también en una debilidad clásica: enviar los conjuntos de visitantes es caro para los productos populares. En producción emitirías `(productId, day, visitorId)` como clave en un primer proceso para deduplicar, y luego contarías en un segundo proceso, o usarías un contador aproximado de distintos como HyperLogLog.
+Fíjate en lo que escribe quien crea el proceso: tres funciones pequeñas sin conocimiento de máquinas, redes ni fallos. El combinador es seguro porque a la unión de conjuntos no le importan ni el agrupamiento ni el orden. Fíjate también en una debilidad clásica: enviar los conjuntos de visitantes es caro para los productos populares. En producción emitirías `(productId, day, visitorId)` como clave en un primer proceso para deduplicar, y luego contarías en un segundo proceso, o usarías un contador aproximado de distintos como HyperLogLog.
 
 ## Cuándo usarlo
 
 - Necesitas procesar conjuntos de datos demasiado grandes para una sola máquina, por lotes, con resultados en minutos u horas.
 - El cómputo encaja con la forma «transformar cada registro, agrupar por clave, agregar cada grupo», como contar, indexar, unir o construir índices invertidos.
 - El trabajo es [vergonzosamente paralelo](https://en.wikipedia.org/wiki/Embarrassingly_parallel) por registro, y la agregación por clave puede avanzar de forma independiente.
-- Ejecutas sobre máquinas comunes donde las fallas son rutina y deben manejarse automáticamente.
+- Ejecutas sobre máquinas comunes donde los fallos son rutina y deben gestionarse automáticamente.
 - Quieres un modelo simple y restringido que muchas personas desarrolladoras puedan usar correctamente.
 
 ## Cuándo no usarlo
@@ -217,20 +217,20 @@ Fíjate en lo que escribe quien crea el proceso: tres funciones pequeñas sin co
 | Ventajas | Desventajas |
 | --- | --- |
 | Escala a miles de máquinas con un modelo de programación muy simple | Latencia alta: cada proceso es un lote completo con escrituras a disco entre etapas |
-| Tolerancia a fallas automática volviendo a ejecutar tareas deterministas | Los algoritmos iterativos y de varias etapas se vuelven largas cadenas de procesos |
+| Tolerancia a fallos automática volviendo a ejecutar tareas deterministas | Los algoritmos iterativos y de varias etapas se convierten en largas cadenas de procesos |
 | Mueve el cómputo hacia los datos, ahorrando ancho de banda de red | La redistribución es cara y sensible al sesgo de las claves |
 | Las funciones puras hacen los procesos fáciles de probar y de razonar | Restrictivo: muchos cómputos necesitan contorsiones incómodas para encajar |
 | Funciona sobre hardware común y almacenamiento barato | En la práctica lo han reemplazado en gran medida los motores de flujo de datos y de SQL de más alto nivel |
 
-La tensión central es la simplicidad contra la expresividad. MapReduce tuvo éxito porque el modelo está tan restringido que un framework puede paralelizar y recuperar cualquier cosa escrita en él. La misma restricción hace torpes y lentos los pipelines de varios pasos, porque cada paso materializa su salida. Por eso la mayor parte del trabajo nuevo usa motores de flujo de datos (Spark, Flink, Apache Beam) o motores SQL que compilan las consultas en grafos de etapas al estilo de map y de reduce. El patrón sigue vivo dentro de esos sistemas aunque nadie escriba a mano una función `reduce`.
+La tensión central es la simplicidad frente a la expresividad. MapReduce tuvo éxito porque el modelo está tan restringido que un framework puede paralelizar y recuperar cualquier cosa escrita en él. La misma restricción hace torpes y lentos los pipelines de varios pasos, porque cada paso materializa su salida. Por eso la mayor parte del trabajo nuevo usa motores de flujo de datos (Spark, Flink, Apache Beam) o motores SQL que compilan las consultas en grafos de etapas al estilo de map y de reduce. El patrón sigue vivo dentro de esos sistemas aunque nadie escriba a mano una función `reduce`.
 
 ## Notas de implementación
 
 - **Mantén deterministas map y reduce.** Nada de números aleatorios, relojes ni llamadas externas cuyos resultados cambien, o las tareas que se vuelvan a ejecutar producirán una salida distinta.
 - **Usa combinadores para los agregados asociativos.** A menudo reducen el volumen de la redistribución en órdenes de magnitud.
-- **Cuidado con el sesgo.** Una clave muy caliente (un visitante bot, un ID de producto nulo) manda la mayoría de los datos a un solo reductor y atora el proceso. Filtra, agrega sal a la clave o usa un particionador personalizado.
+- **Cuidado con el sesgo.** Una clave muy caliente (un visitante bot, un ID de producto nulo) envía la mayoría de los datos a un solo reductor y atasca el proceso. Filtra, añade sal a la clave o usa un particionador personalizado.
 - **Escribe la salida de forma atómica.** Los reductores escriben en archivos temporales y los renombran al tener éxito, para que una tarea reintentada nunca deje una salida parcial.
-- **Encadena los procesos a propósito.** Los pipelines complejos se vuelven secuencias de procesos; un orquestador debería rastrear sus dependencias, como en [Tuberías y filtros](../tuberías-y-filtros/).
+- **Encadena los procesos a propósito.** Los pipelines complejos se convierten en secuencias de procesos; un orquestador debería rastrear sus dependencias, como en [Tuberías y filtros](../tuberías-y-filtros/).
 - **Prueba localmente.** Como el modelo es puro, un ejecutor en memoria como el de arriba es un excelente arnés de pruebas para la lógica de los procesos.
 
 ## Usos conocidos
@@ -243,7 +243,7 @@ La tensión central es la simplicidad contra la expresividad. MapReduce tuvo éx
 
 ## Patrones relacionados
 
-- [Bifurcación-unión](../bifurcación-unión/): divide el trabajo de forma recursiva entre hilos en una sola máquina; MapReduce lo divide entre máquinas y agrega una redistribución por clave.
+- [Bifurcación-unión](../bifurcación-unión/): divide el trabajo de forma recursiva entre hilos en una sola máquina; MapReduce lo divide entre máquinas y añade una redistribución por clave.
 - [Dispersión-recolección](../dispersión-recolección/): envía una solicitud a muchos respondedores y agrega las respuestas; MapReduce particiona datos, no solicitudes.
 - [Orquestador-trabajadores](../orquestador-trabajadores/): la forma de coordinador y trabajadores que siguen el maestro y las tareas de MapReduce.
 - [Procesamiento de flujos](../procesamiento-de-flujos/): la contraparte continua, que procesa datos ilimitados a medida que llegan.

@@ -35,7 +35,7 @@ La formulación más conocida aparece en *Refactoring* (1999) de Martin Fowler, 
 
 > La primera vez que haces algo, simplemente lo haces. La segunda vez que haces algo similar, haces una mueca ante la duplicación, pero haces lo duplicado de todos modos. La tercera vez que haces algo similar, refactorizas.
 
-La regla a menudo se abrevia como «tres strikes y refactorizas». No dice que dos copias sean buenas. Dice que dos copias normalmente no son evidencia suficiente para diseñar bien una abstracción compartida, y que el costo de tolerarlas un rato es menor que el costo de extraer lo equivocado.
+La regla a menudo se abrevia como «tres strikes y refactorizas». No dice que dos copias sean buenas. Dice que dos copias normalmente no son evidencia suficiente para diseñar bien una abstracción compartida, y que el coste de tolerarlas un rato es menor que el coste de extraer lo equivocado.
 
 ## Origen
 
@@ -49,7 +49,7 @@ La idea ganó nueva notoriedad con el ensayo de 2016 de Sandi Metz «The Wrong A
 
 La duplicación es costosa. Cuando una regla de negocio vive en tres lugares, un cambio a la regla debe hacerse tres veces, y alguien se saltará uno. Por eso el [Código duplicado](../código-duplicado/) fue el primer smell de la edición original del catálogo de Fowler y por eso [No te repitas](../no-te-repitas/) (DRY) es uno de los principios más citados del campo.
 
-Pero la abstracción también es costosa, de otra forma. Una abstracción es una apuesta sobre qué varía y qué se mantiene igual. Con un ejemplo, no tienes ninguna información sobre la variación. Con dos, puedes ver una diferencia, y no puedes saber si es el eje importante de cambio o un accidente. Si extraes una función compartida a partir de dos ejemplos, codificarás tu suposición en sus parámetros y en su nombre. Cuando llega el tercer caso y difiere de una forma que no previste, enfrentas una elección: doblar la abstracción con otro parámetro o bandera, o deshacerla. La mayoría la dobla, porque deshacerla se siente como retroceder. Después de unas cuantas rondas, la abstracción es una maraña de opciones al servicio de llamadores que tienen poco en común.
+Pero la abstracción también es costosa, de otra forma. Una abstracción es una apuesta sobre qué varía y qué se mantiene igual. Con un ejemplo, no tienes ninguna información sobre la variación. Con dos, puedes ver una diferencia, y no puedes saber si es el eje importante de cambio o un accidente. Si extraes una función compartida a partir de dos ejemplos, codificarás tu suposición en sus parámetros y en su nombre. Cuando llega el tercer caso y difiere de una forma que no previste, enfrentas una elección: doblar la abstracción con otro parámetro o bandera, o deshacerla. La mayoría la dobla, porque deshacerla parece un retroceso. Después de unas cuantas rondas, la abstracción es una maraña de opciones al servicio de llamadores que tienen poco en común.
 
 Tres ejemplos cambian las probabilidades. Con tres, normalmente puedes ver qué partes son de verdad comunes y cuáles varían, y puedes nombrar la abstracción según lo que realmente hace. La regla cambia un periodo breve de duplicación tolerada por una probabilidad mucho mejor de un diseño correcto.
 
@@ -75,7 +75,7 @@ export function shipmentLines(parcels: readonly { trackingNumber: string; declar
 }
 ```
 
-Luego la tienda se lanzó en Canadá y agregó los correos de reembolso. La tercera copia necesitaría montos negativos, una moneda distinta del dólar estadounidense y una configuración regional para el formato. Ahora los ejes reales de variación son visibles: la moneda, la configuración regional y el signo. Ninguno apareció en los dos primeros casos. Este es el momento de refactorizar.
+Luego la tienda se lanzó en Canadá y agregó los correos de reembolso. La tercera copia necesitaría importes negativos, una moneda distinta del dólar estadounidense y una configuración regional para el formato. Ahora los ejes reales de variación son visibles: la moneda, la configuración regional y el signo. Ninguno apareció en los dos primeros casos. Este es el momento de refactorizar.
 
 ```typescript
 // money/format-money.ts
@@ -130,7 +130,7 @@ Compara esto con lo que habría producido una extracción a partir de dos ejempl
 ## Cuándo no usarlo
 
 - El código duplicado codifica una sola regla de negocio que debe cambiar al unísono, como una tasa de impuestos o una regla de validación. Extráelo la segunda vez, o incluso la primera, porque el conocimiento ya está claro.
-- Las copias son grandes. Dos copias de una función de 300 líneas ya son caras y riesgosas; extrae en cuanto las entiendas.
+- Las copias son grandes. Dos copias de una función de 300 líneas ya son caras y arriesgadas; extrae en cuanto las entiendas.
 - La similitud es una coincidencia. Dos fragmentos de código que se parecen pero representan conceptos distintos deberían quedarse separados incluso con cinco copias.
 - Estás publicando una biblioteca o una API pública, donde la abstracción es el producto y debes diseñarla de forma deliberada, a menudo a partir de más de tres casos de uso.
 - Una corrección de error tuvo que aplicarse a ambas copias. Esa es evidencia suficiente de que las copias son un solo concepto.
@@ -139,23 +139,23 @@ Compara esto con lo que habría producido una extracción a partir de dos ejempl
 
 Deja una pista en la segunda copia. Un comentario corto como «similar a `orderConfirmationLines`» ayuda a quien escriba la tercera copia a ver el patrón. Algunos equipos prefieren un ticket o una etiqueta; el punto es hacer notoria la tercera aparición.
 
-En la tercera copia, compara las tres lado a lado antes de escribir nada. Marca lo que es idéntico, lo que difiere y por qué difiere. Las diferencias se vuelven parámetros o variaciones polimórficas; las partes idénticas se vuelven el cuerpo.
+En la tercera copia, compara las tres una junto a otra antes de escribir nada. Marca lo que es idéntico, lo que difiere y por qué difiere. Las diferencias se vuelven parámetros o variaciones polimórficas; las partes idénticas se vuelven el cuerpo.
 
 Prefiere refactorizaciones pequeñas y mecánicas. [Extraer función](../extraer-función/) sobre la parte común, luego [Parametrizar función](../parametrizar-función/) para las diferencias, y luego mueve a los llamadores uno por uno. Mantén las pruebas en verde entre los pasos.
 
 Nombra la abstracción según el concepto, no según el código. `formatMoney` describe lo que significa; `formatLine2` describe de dónde vino. Si no encuentras un buen nombre, quizá no has encontrado un concepto real, lo que es una razón para esperar.
 
-Está dispuesto a integrar en línea. Si una abstracción anterior ha acumulado banderas y casos especiales, intégrala de vuelta en sus llamadores y vuelve a empezar desde las copias. Metz recomienda exactamente esto, y a menudo es más rápido que desenredar en su lugar la abstracción equivocada.
+Estate dispuesto a integrar en línea. Si una abstracción anterior ha acumulado banderas y casos especiales, intégrala de vuelta en sus llamadores y vuelve a empezar desde las copias. Metz recomienda exactamente esto, y a menudo es más rápido que desenredar en su lugar la abstracción equivocada.
 
 ## Mal uso y límites
 
-El número tres es una heurística, no una ley. Tratarlo como un umbral rígido lleva a resultados absurdos: alguien se niega a extraer una invariante obviamente compartida porque «solo hay dos», o un equipo conserva una cuarta y una quinta copia porque nadie quiso ser quien refactorizara. El juicio debería imponerse al conteo en ambas direcciones.
+El número tres es una heurística, no una ley. Tratarlo como un umbral rígido lleva a resultados absurdos: alguien se niega a extraer una invariante obviamente compartida porque «solo hay dos», o un equipo conserva una cuarta y una quinta copia porque nadie quiso ser quien refactorizara. El juicio debería imponerse al recuento en ambas direcciones.
 
 La regla también puede volverse un pretexto para la [Programación de copiar y pegar](../programación-de-copiar-y-pegar/). «Refactorizaremos en la tercera» solo funciona si alguien de verdad lo hace. En la práctica, la tercera copia a menudo la escribe otra persona que nunca vio las dos primeras. La búsqueda de código, la revisión y las pistas hacen que la regla se pueda hacer cumplir.
 
 No dice nada sobre qué abstracción elegir. Tres ejemplos son mejores que dos, pero todavía pueden engañar. La regla mejora tus probabilidades; no reemplaza el pensamiento de diseño.
 
-Por último, la regla trata de la duplicación dentro de una base de código que controlas. La duplicación a través de fronteras entre servicios o equipos a veces es deliberada, para evitar el acoplamiento, y ahí el conteo correcto puede ser «nunca».
+Por último, la regla trata de la duplicación dentro de una base de código que controlas. La duplicación a través de fronteras entre servicios o equipos a veces es deliberada, para evitar el acoplamiento, y ahí el recuento correcto puede ser «nunca».
 
 ## Ventajas y desventajas
 
@@ -163,11 +163,11 @@ Por último, la regla trata de la duplicación dentro de una base de código que
 | --- | --- |
 | Las abstracciones se basan en la variación real y no en suposiciones | La duplicación temporal puede causar cambios que se pasan por alto |
 | Evita las «abstracciones equivocadas» plagadas de banderas | Depende de que alguien note la tercera aparición |
-| Un valor por defecto simple y memorable para todo un equipo | Un conteo fijo ignora el tamaño y el riesgo del código duplicado |
+| Un valor por defecto simple y memorable para todo un equipo | Un recuento fijo ignora el tamaño y el riesgo del código duplicado |
 | Mantiene el código temprano fácil de leer y de cambiar | Se puede usar para justificar los hábitos de copiar y pegar |
 | Se combina de forma natural con YAGNI y el diseño incremental | No ofrece ninguna guía sobre qué abstracción elegir |
 
-La tensión central está entre el costo de la duplicación y el costo de una abstracción equivocada. Los costos de la duplicación crecen con cada copia y con cada cambio a la regla. Las abstracciones equivocadas cuestan poco al principio y mucho después, porque se extienden por los llamadores y se resisten a que las quiten. La Regla de tres fija un punto de cruce por defecto que conviene en la mayoría de los casos pequeños y locales. Adelanta el punto cuando el código duplicado es grande o lleva conocimiento crítico, y atrásalo cuando la similitud podría ser una coincidencia.
+La tensión central está entre el coste de la duplicación y el coste de una abstracción equivocada. Los costes de la duplicación crecen con cada copia y con cada cambio a la regla. Las abstracciones equivocadas cuestan poco al principio y mucho después, porque se extienden por los llamadores y se resisten a que las quiten. La Regla de tres fija un punto de cruce por defecto que conviene en la mayoría de los casos pequeños y locales. Adelanta el punto cuando el código duplicado es grande o lleva conocimiento crítico, y atrásalo cuando la similitud podría ser una coincidencia.
 
 ## Patrones relacionados
 

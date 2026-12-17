@@ -44,14 +44,14 @@ async function bookAppointment(req: BookingRequest) {
 }
 ```
 
-Luego el backend móvil obtuvo su propio endpoint de reservas, luego la aplicación de escritorio de recepción, luego un trabajo de importación masiva. Cada uno llama a `new Appointment(...)` y lo mete en el arreglo. Uno de ellos olvida verificar los traslapes. Otro calcula la hora de fin con un redondeo distinto. Cuando el negocio agrega un margen entre citas, buscas en cuatro llamadores. Los manejadores dependen de `Schedule`, de `Appointment` y del arreglo interno que los conecta, así que cada llamador está acoplado a cada detalle de la construcción.
+Luego el backend móvil obtuvo su propio endpoint de reservas, luego la aplicación de escritorio de recepción, luego un trabajo de importación masiva. Cada uno llama a `new Appointment(...)` y lo mete en el array. Uno de ellos olvida verificar los solapamientos. Otro calcula la hora de fin con un redondeo distinto. Cuando el negocio agrega un margen entre citas, buscas en cuatro llamadores. Los manejadores dependen de `Schedule`, de `Appointment` y del array interno que los conecta, así que cada llamador está acoplado a cada detalle de la construcción.
 
 La pregunta que nadie hizo fue: ¿quién debería crear un `Appointment`?
 
 ## Contexto y fuerzas
 
 - **La creación es una de las actividades más comunes en un sistema orientado a objetos.** Cada `new` es una dependencia, así que dónde viven esas llamadas tiene un gran efecto en el acoplamiento.
-- **Los contenedores imponen reglas sobre su contenido.** Una agenda debe rechazar las citas que se traslapan. Si los de fuera crean e insertan citas, la agenda no puede garantizarlo.
+- **Los contenedores imponen reglas sobre su contenido.** Una agenda debe rechazar las citas que se solapan. Si los de fuera crean e insertan citas, la agenda no puede garantizarlo.
 - **La inicialización necesita datos.** El creador debe conocer los valores que necesita el objeto nuevo. Pasarlos a través de capas solo para llegar a un constructor lejano agrega ruido.
 - **Algunas creaciones son complejas.** Elegir una subclase, reutilizar instancias de un pool o construir a partir de la configuración es una preocupación aparte que quizá no pertenezca a ninguna clase de dominio.
 - **La facilidad de prueba importa.** Construir de forma fija colaboradores que llegan a la red hace que una clase sea difícil de probar.
@@ -65,7 +65,7 @@ La regla de Larman: asigna a la clase B la responsabilidad de crear instancias d
 3. B usa de cerca a A.
 4. B tiene los datos de inicialización de A (en cuyo caso B también es un [Experto en información](../experto-en-información/) para crear A).
 
-Cuando varias clases califican, elige la que contiene o agrega a A. Los participantes son simplemente:
+Cuando varias clases cumplen los requisitos, elige la que contiene o agrega a A. Los participantes son simplemente:
 
 - **Creador**: la clase que llama al constructor (aquí `Schedule`), normalmente exponiendo un método que revela la intención, como `book()`, en lugar de un `add()` público.
 - **Creado**: la clase que se instancia (aquí `Appointment`), cuyo constructor puede estar oculto para todos excepto su creador.
@@ -95,7 +95,7 @@ classDiagram
     Schedule "1" *-- "0..*" Appointment : creates and contains
 ```
 
-El servicio de reservas carga una agenda y le pide que reserve. La agenda es la única clase que llama a `new Appointment`. Contiene las citas, así que puede verificar los traslapes y los márgenes antes de agregar la nueva. El servicio depende solo de `Schedule`, no de cómo se construyen las citas.
+El servicio de reservas carga una agenda y le pide que reserve. La agenda es la única clase que llama a `new Appointment`. Contiene las citas, así que puede verificar los solapamientos y los márgenes antes de agregar la nueva. El servicio depende solo de `Schedule`, no de cómo se construyen las citas.
 
 ## Ejemplo
 
@@ -188,7 +188,7 @@ schedule.book("pat-22", new Date("2026-05-14T09:40:00Z"), 20); // fine: 10 minut
 // schedule.book("pat-31", new Date("2026-05-14T09:32:00Z"), 15); // throws: inside the 5-minute buffer
 ```
 
-Cada llamador (web, móvil, escritorio, trabajo de importación) pasa por `schedule.book()`, así que las reglas de traslape y de margen se imponen una sola vez. El generador de IDs se inyecta para que las pruebas sean deterministas; esa es la [Inyección de dependencias](../inyección-de-dependencias/) ayudando a que el Creador siga siendo fácil de probar.
+Cada llamador (web, móvil, escritorio, trabajo de importación) pasa por `schedule.book()`, así que las reglas de solape y de margen se imponen una sola vez. El generador de IDs se inyecta para que las pruebas sean deterministas; esa es la [Inyección de dependencias](../inyección-de-dependencias/) ayudando a que el Creador siga siendo fácil de probar.
 
 Si necesitas una protección más fuerte en TypeScript, que no tiene visibilidad privada de paquete, puedes dejar el constructor de `Appointment` fuera de las exportaciones públicas del módulo y exportar solo el tipo, para que solo `Schedule`, en el mismo módulo, pueda construir uno.
 
@@ -197,7 +197,7 @@ Si necesitas una protección más fuerte en TypeScript, que no tiene visibilidad
 - Existe una relación todo-parte: un pedido crea sus líneas, una factura sus partidas, una lista de reproducción sus entradas, una agenda sus citas.
 - Una clase lleva un registro o una bitácora de los objetos creados, como un libro mayor que crea asientos o una pista de auditoría que crea eventos de auditoría.
 - Una clase ya tiene la mayoría de los datos necesarios para inicializar el objeto nuevo, así que pasar esos datos a otro lado solo agregaría parámetros.
-- El contenedor debe imponer invariantes entre sus partes (sin traslapes, totales dentro de los límites, nombres únicos), así que debe controlar la inserción.
+- El contenedor debe imponer invariantes entre sus partes (sin solapamientos, totales dentro de los límites, nombres únicos), así que debe controlar la inserción.
 - Estás modelando un [Agregado](../agregado/) en el diseño guiado por el dominio: la raíz del agregado debería crear las entidades dentro de su frontera.
 
 ## Cuándo no usarlo

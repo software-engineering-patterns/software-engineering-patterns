@@ -29,7 +29,7 @@ Una unidad de trabajo rastrea cada objeto que una operación de negocio carga, c
 
 ## Intención
 
-Coordinar la escritura de todos los cambios hechos durante una transacción de negocio, para que lleguen a la base de datos de forma atómica, en el orden correcto, con la menor cantidad posible de viajes de ida y vuelta, y sin que cada objeto de dominio o servicio tenga que manejar la persistencia por su cuenta.
+Coordinar la escritura de todos los cambios hechos durante una transacción de negocio, para que lleguen a la base de datos de forma atómica, en el orden correcto, con la menor cantidad posible de viajes de ida y vuelta, y sin que cada objeto de dominio o servicio tenga que gestionar la persistencia por su cuenta.
 
 ## Problema
 
@@ -45,7 +45,7 @@ También hay contabilidad que hacer bien. ¿Qué objetos cambiaron? Un objeto ca
 - **Se espera atomicidad.** Las personas usuarias y otros sistemas suponen que una acción ocurrió o no ocurrió.
 - **Las transacciones de base de datos cortas son más sanas.** Retener bloqueos mientras se ejecuta lógica de negocio o llamadas remotas perjudica el rendimiento e invita a los interbloqueos.
 - **Los viajes de ida y vuelta cuestan tiempo.** Escribir cada cambio de campo de inmediato multiplica el tráfico de red.
-- **Los objetos de dominio no deberían manejar la persistencia.** Sobre todo con un [Mapeador de datos](../mapeador-de-datos/), los objetos no saben guardarse a sí mismos, así que algo más debe acordarse de guardarlos.
+- **Los objetos de dominio no deberían gestionar la persistencia.** Sobre todo con un [Mapeador de datos](../mapeador-de-datos/), los objetos no saben guardarse a sí mismos, así que algo más debe acordarse de guardarlos.
 - **El orden importa.** Las claves foráneas y las restricciones de unicidad requieren inserciones, actualizaciones y eliminaciones en una secuencia particular.
 
 ## Solución
@@ -61,7 +61,7 @@ Cuando la lógica de negocio termina, quien llama invoca `commit`. La unidad de 
 Hay tres formas en que la unidad de trabajo se entera de los cambios:
 
 - **Registro por quien llama**: el código que cambia un objeto también llama a `registerDirty`. Es explícito y fácil de olvidar.
-- **Registro por el objeto**: el objeto de dominio se registra a sí mismo desde sus propios setters o métodos. Es confiable, pero acopla el dominio a la unidad de trabajo.
+- **Registro por el objeto**: el objeto de dominio se registra a sí mismo desde sus propios setters o métodos. Es fiable, pero acopla el dominio a la unidad de trabajo.
 - **Comparación de instantáneas**: la unidad de trabajo guarda una copia del estado original de cada objeto cargado y compara al confirmar. Esto es lo que hacen la mayoría de los mapeadores objeto-relacionales (ORMs) modernos; no necesita llamadas de registro y cuesta memoria y CPU al confirmar.
 
 Los participantes son:
@@ -97,7 +97,7 @@ El servicio lee lo que necesita y cambia objetos libremente en memoria, informá
 
 ## Ejemplo
 
-La unidad de trabajo de abajo usa registro por quien llama, delega el SQL a mapeadores por tipo y abre una transacción de base de datos solo al momento de confirmar.
+La unidad de trabajo de abajo usa registro por quien llama, delega el SQL a mapeadores por tipo y abre una transacción de base de datos solo en el momento de confirmar.
 
 ```typescript
 export interface Database {
@@ -307,7 +307,7 @@ El orden de registro de los mapeadores funciona también como orden de dependenc
 | Un solo punto de enganche para bloqueos, auditoría y eventos | Las unidades de trabajo de larga vida acumulan objetos desactualizados y memoria |
 | No se escribe nada si la lógica de negocio falla a la mitad | Los errores aparecen al confirmar, lejos del código que los causó |
 
-La tensión central está entre la escritura diferida y la inmediatez. Diferir todas las escrituras a una sola confirmación da atomicidad, transacciones cortas y código de dominio limpio. Esa misma postergación significa que una violación de restricción o un conflicto de concurrencia aparece al confirmar, lejos de la línea que lo causó, y que las consultas ejecutadas antes de confirmar no ven los cambios pendientes a menos que la unidad de trabajo los vacíe primero. La mayoría de los equipos aceptan ese intercambio: acotan una unidad de trabajo por solicitud o comando, confirman una vez al final y tratan las fallas al confirmar como un resultado normal que maneja quien llama.
+La tensión central está entre la escritura diferida y la inmediatez. Diferir todas las escrituras a una sola confirmación da atomicidad, transacciones cortas y código de dominio limpio. Esa misma postergación significa que una violación de restricción o un conflicto de concurrencia aparece al confirmar, lejos de la línea que lo causó, y que las consultas ejecutadas antes de confirmar no ven los cambios pendientes a menos que la unidad de trabajo los vacíe primero. La mayoría de los equipos aceptan ese intercambio: acotan una unidad de trabajo por solicitud o comando, confirman una vez al final y tratan los fallos al confirmar como un resultado normal que gestiona quien llama.
 
 ## Notas de implementación
 
@@ -320,7 +320,7 @@ La tensión central está entre la escritura diferida y la inmediatez. Diferir t
 
 ## Usos conocidos
 
-- La `Session` de Hibernate y el `EntityManager` de JPA actúan como unidades de trabajo: las entidades administradas se revisan en busca de cambios y se vacían al confirmar.
+- La `Session` de Hibernate y el `EntityManager` de JPA actúan como unidades de trabajo: las entidades gestionadas se revisan en busca de cambios y se vacían al confirmar.
 - El `DbContext` de Entity Framework Core rastrea los cambios y los escribe en `SaveChanges`.
 - La `Session` de SQLAlchemy está documentada explícitamente como una unidad de trabajo, con `flush` y `commit`.
 - El `EntityManager` de Doctrine ORM se apoya en una clase llamada literalmente `UnitOfWork`.

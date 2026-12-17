@@ -182,12 +182,12 @@ Para este grafo, `findCycles({ orders: ["billing"], billing: ["customers"], cust
 - Mantienes un monorepo o un monolito modular y quieres que los paquetes se puedan seguir probando de forma independiente.
 - Los tiempos de compilación crecen porque cada cambio parece recompilar todo.
 - Planeas extraer después un componente a una biblioteca o a un servicio; los ciclos hacen imposible la extracción sin romperlos primero.
-- Quieres una regla de arquitectura barata y automatizable con un resultado claro de aprobado o reprobado.
+- Quieres una regla de arquitectura barata y automatizable con un resultado claro de aprobado o suspenso.
 
 ## Cuándo no usarlo
 
 - Dentro de un solo componente pequeño, entre clases que colaboran de cerca. Las referencias mutuas ahí (un padre y sus hijos, una lista doblemente enlazada) a menudo son naturales. El principio trata de las fronteras entre componentes.
-- En un prototipo o una exploración donde todavía no se conocen las fronteras de los componentes. Imponer la aciclicidad entre carpetas que vas a reacomodar la próxima semana es ceremonia desperdiciada.
+- En un prototipo o una exploración donde todavía no se conocen las fronteras de los componentes. Imponer la aciclicidad entre carpetas que vas a reorganizar la próxima semana es ceremonia desperdiciada.
 - Cuando dos componentes son de verdad un solo concepto. Si cada cambio toca a ambos, fusiónalos en lugar de contorsionar el diseño para mantenerlos separados.
 - Como razón para introducir una interfaz en cada arista. Rompe los ciclos reales; no inviertas dependencias de forma especulativa.
 
@@ -195,7 +195,7 @@ Para este grafo, `findCycles({ orders: ["billing"], billing: ["customers"], cust
 
 Mide primero. Genera el grafo de dependencias de los componentes y lista las componentes fuertemente conexas. En un sistema heredado puedes encontrar un solo nudo gigante; eso te dice por dónde empezar.
 
-Rompe los ciclos con la corrección más barata que preserve el significado. Los movimientos comunes, más o menos en orden de preferencia:
+Rompe los ciclos con la corrección más barata que preserve el significado. Los movimientos comunes, más o menos por orden de preferencia:
 
 1. Mueve el código problemático al componente al que pertenece, lo que a menudo revela que una función estaba en el lugar equivocado.
 2. Pasa los datos en lugar de ir a buscarlos de vuelta, como en el ejemplo.
@@ -213,7 +213,7 @@ Ser acíclico es necesario, no suficiente. Un grafo sin ciclos todavía puede te
 
 Romper un ciclo de forma mecánica puede esconderlo en lugar de quitarlo. Reemplazar una importación con una búsqueda de servicio por cadena, un bus de eventos global o una llamada por reflexión quita la flecha del grafo de importaciones y conserva el acoplamiento en tiempo de ejecución. Las herramientas se quedan calladas y el sistema sigue igual de enredado. Pregúntate si los dos componentes todavía necesitan cambiar juntos; si es así, el ciclo sigue ahí.
 
-El principio también se aplica a los servicios, pero con más costo. Un ciclo entre dos servicios desplegables significa que ninguno se puede desplegar con seguridad sin el otro, un síntoma de un [Monolito distribuido](../monolito-distribuido/). Ahí, romper los ciclos normalmente requiere volver a trazar las fronteras de los servicios en lugar de agregar una interfaz.
+El principio también se aplica a los servicios, pero con más coste. Un ciclo entre dos servicios desplegables significa que ninguno se puede desplegar con seguridad sin el otro, un síntoma de un [Monolito distribuido](../monolito-distribuido/). Ahí, romper los ciclos normalmente requiere volver a trazar las fronteras de los servicios en lugar de agregar una interfaz.
 
 Por último, cero ciclos a nivel de archivo es una meta más estricta que la que exige el ADP. A menudo vale la pena, porque los ciclos a nivel de archivo causan errores de inicialización de módulos en JavaScript, pero es una decisión aparte.
 
@@ -227,7 +227,7 @@ Por último, cero ciclos a nivel de archivo es una meta más estricta que la que
 | Es fácil de verificar automáticamente en la CI | Las reglas rígidas pueden empujar a los equipos a divisiones incómodas de un solo concepto |
 | Hace viable la extracción posterior a bibliotecas o servicios | Por sí solo no garantiza que las dependencias apunten en la dirección correcta |
 
-La tensión central está entre la comodidad local y la independencia global. Estirarse hacia otro componente por una función es lo más fácil en el momento, y cada estirón de esos parece inofensivo. El ciclo que crea lo paga todo el mundo, en compilaciones, pruebas, publicaciones y comprensión. El ADP te pide pagar un pequeño costo de diseño en el momento de la dependencia, pasando datos, invirtiendo una interfaz o moviendo código, a cambio de componentes que siguen siendo separables.
+La tensión central está entre la comodidad local y la independencia global. Estirarse hacia otro componente por una función es lo más fácil en el momento, y cada estirón de esos parece inofensivo. El ciclo que crea lo paga todo el mundo, en compilaciones, pruebas, publicaciones y comprensión. El ADP te pide pagar un pequeño coste de diseño en el momento de la dependencia, pasando datos, invirtiendo una interfaz o moviendo código, a cambio de componentes que siguen siendo separables.
 
 ## Patrones relacionados
 
@@ -245,7 +245,7 @@ La tensión central está entre la comodidad local y la independencia global. Es
 - Robert C. Martin, *Clean Architecture: A Craftsman's Guide to Software Structure and Design*, Prentice Hall, 2017. <https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsman-s-guide-to-software-structure-and-design/P200000009528>
 - Robert C. Martin, *Agile Software Development: Principles, Patterns, and Practices*, Prentice Hall, 2002.
 - Robert C. Martin, «Granularity», *C++ Report*, 1996.
-- John Lakos, *Large-Scale C++ Software Design*, Addison-Wesley, 1996. Un tratamiento temprano y detallado de la nivelación y del costo de las dependencias físicas cíclicas.
+- John Lakos, *Large-Scale C++ Software Design*, Addison-Wesley, 1996. Un tratamiento temprano y detallado de la nivelación y del coste de las dependencias físicas cíclicas.
 - Neal Ford, Rebecca Parsons y Patrick Kua, *Building Evolutionary Architectures*, O'Reilly Media, 2017. Introduce las funciones de aptitud de arquitectura, incluidas las verificaciones de ciclos.
 - Wikipedia, «Acyclic dependencies principle». <https://en.wikipedia.org/wiki/Acyclic_dependencies_principle>
 - Documentación y conjunto de reglas de dependency-cruiser, incluida `no-circular`. <https://github.com/sverweij/dependency-cruiser>

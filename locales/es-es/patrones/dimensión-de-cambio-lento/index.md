@@ -3,7 +3,7 @@ title: Dimensión de cambio lento
 slug: dimensión-de-cambio-lento
 category: data
 kind: pattern
-summary: Decide, atributo por atributo, cómo maneja una dimensión de un almacén de datos los cambios en los datos descriptivos, desde sobrescribir el valor hasta conservar una fila nueva versionada con fechas efectivas.
+summary: Decide, atributo por atributo, cómo gestiona una dimensión de un almacén de datos los cambios en los datos descriptivos, desde sobrescribir el valor hasta conservar una fila nueva versionada con fechas efectivas.
 aliases:
   - SCD
   - Dimensión de tipo 2
@@ -27,11 +27,11 @@ related:
 
 ## Resumen
 
-En un almacén de datos dimensional, los hechos (ventas, envíos, clics) se describen con dimensiones (cliente, producto, tienda). Esas descripciones cambian: la clientela se muda, los productos se recategorizan, las tiendas cambian de gerente. Una dimensión de cambio lento (SCD) es una dimensión cuyas filas están diseñadas a propósito para manejar esos cambios de una forma elegida. Las técnicas más conocidas son el tipo 1 (sobrescribir el atributo), el tipo 2 (agregar una versión de fila nueva con fechas efectivas y una clave sustituta nueva) y el tipo 3 (conservar el valor anterior en una columna extra).
+En un almacén de datos dimensional, los hechos (ventas, envíos, clics) se describen con dimensiones (cliente, producto, tienda). Esas descripciones cambian: la clientela se muda, los productos se recategorizan, las tiendas cambian de gerente. Una dimensión de cambio lento (SCD) es una dimensión cuyas filas están diseñadas a propósito para gestionar esos cambios de una forma elegida. Las técnicas más conocidas son el tipo 1 (sobrescribir el atributo), el tipo 2 (añadir una versión de fila nueva con fechas efectivas y una clave sustituta nueva) y el tipo 3 (conservar el valor anterior en una columna extra).
 
 ## También conocido como
 
-SCD (slowly changing dimension). En la práctica la gente suele decir «dimensión de tipo 2» (type 2 dimension) para referirse a una dimensión que conserva la historia completa, porque el tipo 2 es por mucho la técnica histórica más común.
+SCD (slowly changing dimension). En la práctica la gente suele decir «dimensión de tipo 2» (type 2 dimension) para referirse a una dimensión que conserva la historia completa, porque el tipo 2 es con diferencia la técnica histórica más común.
 
 ## Intención
 
@@ -39,11 +39,11 @@ Hacer que los resultados analíticos sean honestos respecto al tiempo, para que 
 
 ## Problema
 
-El almacén de datos de una tienda tiene una [tabla de hechos](https://en.wikipedia.org/wiki/Fact_table) de ventas y una [dimensión](https://en.wikipedia.org/wiki/Dimension_(data_warehouse)) de clientes con atributos como el nombre, el correo electrónico, la ciudad, la región de ventas y el nivel de lealtad. Un gerente regional hace una pregunta simple: «¿Cuánto vendió la región Oeste el año pasado?».
+El almacén de datos de una tienda tiene una [tabla de hechos](https://en.wikipedia.org/wiki/Fact_table) de ventas y una [dimensión](https://en.wikipedia.org/wiki/Dimension_(data_warehouse)) de clientes con atributos como el nombre, el correo electrónico, la ciudad, la región de ventas y el nivel de fidelización. Un gerente regional hace una pregunta simple: «¿Cuánto vendió la región Oeste el año pasado?».
 
-La clienta 8812 vivió en Denver (región Oeste) hasta julio y luego se mudó a Chicago (región Central). La carga nocturna desde el sistema de gestión de relaciones con clientes (CRM) simplemente sobrescribió su ciudad y su región. Ahora todas sus compras, incluidos los ocho meses que pasó en Denver, aparecen bajo Central. Las cifras de la región Oeste del año pasado bajan cada vez que un cliente se muda, y las de Central crecen. Las cifras del año pasado cambian según cuándo ejecutes el informe, y nadie puede reproducir los números que se presentaron en la junta del consejo.
+La clienta 8812 vivió en Denver (región Oeste) hasta julio y luego se mudó a Chicago (región Central). La carga nocturna desde el sistema de gestión de relaciones con clientes (CRM) simplemente sobrescribió su ciudad y su región. Ahora todas sus compras, incluidos los ocho meses que pasó en Denver, aparecen bajo Central. Las cifras de la región Oeste del año pasado bajan cada vez que un cliente se muda, y las de Central crecen. Las cifras del año pasado cambian según cuándo ejecutes el informe, y nadie puede reproducir los números que se presentaron en la reunión del consejo.
 
-El error opuesto es igual de real. Cuando una clienta corrige un error de dedo en su correo electrónico, nadie quiere una versión nueva de su historia; siempre fue la misma clienta con el mismo correo. Y cuando marketing renombra el nivel de lealtad «Gold» a «Premier», probablemente quiere que toda la historia muestre el nombre nuevo.
+El error opuesto es igual de real. Cuando una clienta corrige una errata en su correo electrónico, nadie quiere una versión nueva de su historia; siempre fue la misma clienta con el mismo correo. Y cuando marketing renombra el nivel de fidelización «Gold» a «Premier», probablemente quiere que toda la historia muestre el nombre nuevo.
 
 Así que la pregunta no es si conservar la historia, sino qué cambios importan históricamente, y cómo.
 
@@ -58,14 +58,14 @@ Así que la pregunta no es si conservar la historia, sino qué cambios importan 
 
 ## Solución
 
-Separa el identificador del negocio para una entidad (la clave natural, como el ID de cliente del CRM) del identificador del almacén de datos para una versión de ella (una [clave sustituta](https://en.wikipedia.org/wiki/Surrogate_key), normalmente un entero). Los hechos hacen referencia a la clave sustituta de la versión que estaba vigente cuando ocurrió el hecho. Luego elige un tipo de manejo de cambios para cada atributo:
+Separa el identificador del negocio para una entidad (la clave natural, como el ID de cliente del CRM) del identificador del almacén de datos para una versión de ella (una [clave sustituta](https://en.wikipedia.org/wiki/Surrogate_key), normalmente un entero). Los hechos hacen referencia a la clave sustituta de la versión que estaba vigente cuando ocurrió el hecho. Luego elige un tipo de gestión de cambios para cada atributo:
 
 - **Tipo 0, conservar el original.** El valor nunca cambia después de la primera carga, por ejemplo, la calificación crediticia original o la fecha de la primera compra.
 - **Tipo 1, sobrescribir.** Reemplaza el valor en cada versión de la entidad. La historia se reexpresa con el valor nuevo. Úsalo para las correcciones y para los atributos que nadie analiza históricamente.
-- **Tipo 2, agregar una fila nueva.** Vence la fila actual (asigna su fecha de fin y limpia su bandera de vigente) e inserta una fila nueva con una clave sustituta nueva, los valores nuevos y una fecha efectiva. Los hechos viejos siguen apuntando a la fila vieja; los hechos nuevos apuntan a la nueva.
-- **Tipo 3, agregar un atributo nuevo.** Conserva una columna de «valor anterior» junto al valor actual, por ejemplo, `current_region` y `previous_region`. Admite exactamente un nivel de comparación de «antes y después», normalmente alrededor de una reorganización planeada.
+- **Tipo 2, añadir una fila nueva.** Vence la fila actual (asigna su fecha de fin y limpia su bandera de vigente) e inserta una fila nueva con una clave sustituta nueva, los valores nuevos y una fecha efectiva. Los hechos antiguos siguen apuntando a la fila antigua; los hechos nuevos apuntan a la nueva.
+- **Tipo 3, añadir un atributo nuevo.** Conserva una columna de «valor anterior» junto al valor actual, por ejemplo, `current_region` y `previous_region`. Admite exactamente un nivel de comparación de «antes y después», normalmente alrededor de una reorganización planificada.
 - **Tipo 4, minidimensión.** Mueve los atributos que cambian rápido, como el rango de edad o el rango de ingresos, a una dimensión pequeña separada, para que la dimensión principal no explote.
-- **Tipo 6, híbrido.** Combina 1, 2 y 3: filas de tipo 2, más una columna de «valor actual» de tipo 1 en cada fila, para que puedas reportar por la región histórica o por la actual con una sola unión.
+- **Tipo 6, híbrido.** Combina 1, 2 y 3: filas de tipo 2, más una columna de «valor actual» de tipo 1 en cada fila, para que puedas obtener informes por la región histórica o por la actual con una sola unión.
 
 Los escritos posteriores de Kimball también nombran los tipos 5 y 7, que combinan una minidimensión o un doble camino de unión con los otros tipos.
 
@@ -106,7 +106,7 @@ Cada cliente puede tener varias filas de dimensión, una por versión, todas con
 
 ## Ejemplo
 
-Este cargador de dimensión en TypeScript se ejecuta en un proceso nocturno de extracción, transformación y carga ([ETL](https://en.wikipedia.org/wiki/Extract,_transform,_load)). La ciudad y la región son de tipo 2, el nombre y el correo electrónico son de tipo 1, y `currentRegion` es la capa de tipo 6. El almacén en memoria mantiene autocontenido el ejemplo; en producción la misma lógica se vuelve un `MERGE` de SQL o un snapshot de dbt.
+Este cargador de dimensión en TypeScript se ejecuta en un proceso nocturno de extracción, transformación y carga ([ETL](https://en.wikipedia.org/wiki/Extract,_transform,_load)). La ciudad y la región son de tipo 2, el nombre y el correo electrónico son de tipo 1, y `currentRegion` es la capa de tipo 6. El almacén en memoria mantiene autocontenido el ejemplo; en producción la misma lógica se convierte en un `MERGE` de SQL o un snapshot de dbt.
 
 ```typescript
 type IsoDate = string; // "YYYY-MM-DD"
@@ -257,30 +257,30 @@ La venta de marzo se queda en la región Oeste para siempre, así que el informe
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los hechos se reportan en el contexto que era verdad cuando ocurrieron | Las dimensiones de tipo 2 crecen con cada cambio rastreado |
+| Los hechos se presentan en el contexto que era verdad cuando ocurrieron | Las dimensiones de tipo 2 crecen con cada cambio rastreado |
 | Los informes históricos se mantienen estables y reproducibles | Las cargas de hechos necesitan una búsqueda por rango de fechas en lugar de una simple coincidencia de clave |
 | Las uniones se mantienen simples: una clave sustituta por hecho | Contar entidades distintas requiere la clave natural, no la sustituta |
 | La elección por atributo coincide con el significado de negocio | Elegir mal los tipos reexpresa la historia en silencio o infla la tabla |
 | Una técnica muy conocida, admitida por las herramientas convencionales | Los hechos que llegan tarde y los cambios con fecha retroactiva complican las fechas efectivas |
 
-La tensión central está entre la exactitud histórica y la simplicidad. Cada atributo de tipo 2 que agregas hace más veraz algún informe y un poco más difícil cada consulta: los conteos deben usar la clave natural, las uniones deben entender las banderas de vigencia, y la dimensión crece. Decide el tipo por atributo con las personas dueñas del negocio que leerán los informes, anota esas decisiones y resiste la tentación de rastrear la historia de atributos por los que nadie ha preguntado.
+La tensión central está entre la exactitud histórica y la simplicidad. Cada atributo de tipo 2 que añades hace más veraz algún informe y un poco más difícil cada consulta: los conteos deben usar la clave natural, las uniones deben entender las banderas de vigencia, y la dimensión crece. Decide el tipo por atributo con las personas dueñas del negocio que leerán los informes, anota esas decisiones y resiste la tentación de rastrear la historia de atributos por los que nadie ha preguntado.
 
 ## Notas de implementación
 
 - **Usa un hash de cambios.** Comparar un hash de los atributos de tipo 2, guardado en cada fila, es más rápido y menos propenso a errores que comparar las columnas una por una en las cargas grandes.
 - **Elige las fechas efectivas a propósito.** La fecha de carga es simple pero puede atribuir mal los hechos que ocurrieron entre el cambio real y la carga. Prefiere una fecha efectiva de negocio desde la fuente cuando exista.
-- **Maneja los hechos que llegan tarde.** Un hecho con fecha anterior a la versión actual debe buscar la versión válida en la fecha de su evento, que es por lo que las búsquedas usan rangos de fechas en lugar de `is_current`.
-- **Maneja los miembros de dimensión que llegan tarde.** Si llega un hecho de un cliente que la dimensión no ha visto, inserta una fila provisional «inferida» y actualízala en su lugar cuando lleguen los detalles.
+- **Gestiona los hechos que llegan tarde.** Un hecho con fecha anterior a la versión actual debe buscar la versión válida en la fecha de su evento, que es por lo que las búsquedas usan rangos de fechas en lugar de `is_current`.
+- **Gestiona los miembros de dimensión que llegan tarde.** Si llega un hecho de un cliente que la dimensión no ha visto, inserta una fila provisional «inferida» y actualízala en su lugar cuando lleguen los detalles.
 - **Mantén consistentes ambas convenciones de fin.** Usa rangos semiabiertos (`valid_from <= d < valid_to`) y una fecha de fin fija en un futuro lejano, nunca `NULL`, para mantener simples las uniones por rango.
 - **Cuenta con la clave natural.** «Cuántos clientes compraron en 2025» debe contar los `customer_id` distintos, no los `customer_key`.
-- **Deja que las herramientas hagan la plomería.** Muchas herramientas de transformación implementan el tipo 2 directamente, lo que reduce la lógica de fusión escrita a mano.
+- **Deja que las herramientas hagan el trabajo de fontanería.** Muchas herramientas de transformación implementan el tipo 2 directamente, lo que reduce la lógica de fusión escrita a mano.
 
 ## Usos conocidos
 
-- Los snapshots de dbt implementan la historia de tipo 2 sobre tablas de origen mutables, agregando automáticamente las columnas de validez.
+- Los snapshots de dbt implementan la historia de tipo 2 sobre tablas de origen mutables, añadiendo automáticamente las columnas de validez.
 - SQL Server Integration Services (SSIS) incluye desde hace mucho una transformación de dimensión de cambio lento.
 - La guía de Microsoft sobre los esquemas de estrella en Power BI trata las dimensiones de cambio lento de tipo 1 y de tipo 2.
-- Los almacenes de datos al estilo Kimball en el comercio minorista, la banca, los seguros y la salud usan de forma rutinaria dimensiones de clientes, productos y proveedores de tipo 2.
+- Los almacenes de datos al estilo Kimball en el comercio minorista, la banca, los seguros y la sanidad usan de forma rutinaria dimensiones de clientes, productos y proveedores de tipo 2.
 
 ## Patrones relacionados
 

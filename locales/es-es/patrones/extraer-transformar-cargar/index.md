@@ -34,7 +34,7 @@ Extraer, transformar, cargar (ETL) mueve los datos de los sistemas operativos a 
 
 ## También conocido como
 
-ETL. Cuando las transformaciones se ejecutan dentro del destino después de cargar, el patrón se vuelve [Extraer, cargar, transformar](../extraer-cargar-transformar/) (ELT), que tiene su propia página.
+ETL. Cuando las transformaciones se ejecutan dentro del destino después de cargar, el patrón se convierte en [Extraer, cargar, transformar](../extraer-cargar-transformar/) (ELT), que tiene su propia página.
 
 ## Intención
 
@@ -42,7 +42,7 @@ Entregar datos consistentes, conformados y listos para el análisis a un almacé
 
 ## Problema
 
-Una mueblería vende a través de su tienda web, un sistema de punto de venta en cuarenta tiendas y un socio de marketplace. Cada sistema registra las ventas de forma distinta. La tienda web guarda los precios en centavos sin impuestos; las tiendas registran euros con impuestos incluidos como decimal; el marketplace envía un CSV nocturno con sus propios códigos de producto y marcas de tiempo locales. La clientela aparece en los tres con identificadores distintos.
+Una tienda de muebles vende a través de su tienda web, un sistema de punto de venta en cuarenta tiendas y un socio de marketplace. Cada sistema registra las ventas de forma distinta. La tienda web guarda los precios en céntimos sin impuestos; las tiendas registran euros con impuestos incluidos como decimal; el marketplace envía un CSV nocturno con sus propios códigos de producto y marcas de tiempo locales. La clientela aparece en los tres con identificadores distintos.
 
 El equipo de finanzas quiere un solo informe de ventas: ingresos por categoría de producto, región y semana, sin impuestos, en una sola moneda. Una persona analista intenta construirlo consultando directamente los tres sistemas. Las consultas son lentas y dañan la base de datos del punto de venta durante el horario de las tiendas. Cada informe reimplementa las reglas de impuestos y de moneda de forma un poco distinta, así que dos informes de la misma semana no coinciden. Los códigos de producto del marketplace no coinciden con el catálogo, así que una quinta parte de los ingresos del marketplace cae en «desconocido». Nadie puede decir qué informe es el correcto.
 
@@ -55,15 +55,15 @@ La organización necesita un solo lugar donde las reglas de «ingresos netos», 
 - **El destino es estricto o costoso.** Un almacén de datos tradicional puede cobrar por cómputo, hacer cumplir esquemas o estar compartido por muchas personas usuarias que nunca deben ver datos a medio procesar.
 - **Algunos datos no deben llegar al destino.** Los datos personales pueden necesitar enmascararse, y las regulaciones pueden prohibir copiar registros crudos a la analítica.
 - **Las reglas cambian.** El tratamiento de impuestos, los mapeos de categorías y las reglas de moneda evolucionan, y la historia puede necesitar reprocesarse.
-- **Frescura contra costo.** Ejecutar seguido es caro; ejecutar rara vez deja los datos desactualizados.
+- **Frescura frente a coste.** Ejecutar a menudo es caro; ejecutar rara vez deja los datos desactualizados.
 
 ## Solución
 
 Divide el pipeline en tres etapas distintas con un área de preparación en medio.
 
-- **Extraer** lee de cada fuente con el menor impacto posible, de preferencia de forma incremental: solo las filas cambiadas desde la última ejecución, usando una columna de fecha de actualización, un registro de cambios o la [Captura de datos de cambios](../captura-de-datos-de-cambios/). Las extracciones crudas se depositan en un área de preparación (archivos o tablas de preparación) que las personas usuarias del destino no pueden ver.
-- **Transformar** se ejecuta en un motor fuera del destino, como un servidor de ETL dedicado, un clúster de Spark o código de aplicación. Analiza, valida, deduplica, convierte unidades, mapea los códigos a un vocabulario compartido (conformación), busca o crea las claves sustitutas de las dimensiones, maneja la [Dimensión de cambio lento](../dimensión-de-cambio-lento/) y calcula los valores derivados. Las filas que fallan la validación van a un área de rechazos con un motivo.
-- **Cargar** escribe los registros terminados en el modelo destino, normalmente un [Esquema de estrella](../esquema-de-estrella/) de tablas de hechos y de dimensiones, usando cargas masivas y un intercambio atómico o una fusión para que quienes leen vean los datos viejos o los nuevos, nunca una mezcla.
+- **Extraer** lee de cada fuente con el menor impacto posible, preferiblemente de forma incremental: solo las filas cambiadas desde la última ejecución, usando una columna de fecha de actualización, un registro de cambios o la [Captura de datos de cambios](../captura-de-datos-de-cambios/). Las extracciones crudas se depositan en un área de preparación (archivos o tablas de preparación) que las personas usuarias del destino no pueden ver.
+- **Transformar** se ejecuta en un motor fuera del destino, como un servidor de ETL dedicado, un clúster de Spark o código de aplicación. Analiza, valida, deduplica, convierte unidades, mapea los códigos a un vocabulario compartido (conformación), busca o crea las claves sustitutas de las dimensiones, gestiona la [Dimensión de cambio lento](../dimensión-de-cambio-lento/) y calcula los valores derivados. Las filas que fallan la validación van a un área de rechazos con un motivo.
+- **Cargar** escribe los registros terminados en el modelo destino, normalmente un [Esquema de estrella](../esquema-de-estrella/) de tablas de hechos y de dimensiones, usando cargas masivas y un intercambio atómico o una fusión para que quienes leen vean los datos antiguos o los nuevos, nunca una mezcla.
 
 Los participantes son los conectores de las fuentes, el área de preparación, el motor de transformación, el almacén de rechazos, el destino y un orquestador que programa las ejecuciones, rastrea las marcas de nivel máximo y reintenta los pasos fallidos. Ralph Kimball y Joe Caserta describen este flujo como extraer, limpiar, conformar y entregar, que es una lista de verificación más fina y útil para la etapa de transformación.
 
@@ -84,7 +84,7 @@ flowchart LR
     O -.-> L
 ```
 
-El orquestador inicia cada ejecución y recuerda hasta dónde llegó en cada fuente. La extracción copia las filas cambiadas a la preparación, el motor de transformación produce filas conformadas o rechazos, y la carga escribe las filas conformadas en el almacén de datos en un solo paso atómico. El almacén de datos guarda solo datos modelados; el desorden se queda río arriba.
+El orquestador inicia cada ejecución y recuerda hasta dónde llegó en cada fuente. La extracción copia las filas cambiadas a la preparación, el motor de transformación produce filas conformadas o rechazos, y la carga escribe las filas conformadas en el almacén de datos en un solo paso atómico. El almacén de datos guarda solo datos modelados; el desorden se queda aguas arriba.
 
 ## Ejemplo
 
@@ -204,7 +204,7 @@ export async function runNightlySalesEtl(src: Sources, dims: Dimensions, wh: War
 }
 ```
 
-Las funciones de transformación reciben arreglos simples y devuelven arreglos simples, así que las pruebas unitarias no necesitan una base de datos. La fusión con clave en `sourceRef` hace seguro volver a ejecutar el proceso después de una falla, y la marca de nivel máximo se mueve solo después de que la carga tiene éxito. Los datos personales (`customerEmail`) se quitan en la etapa de transformación, así que nunca llegan al almacén de datos; con ELT llegarían ahí primero.
+Las funciones de transformación reciben arrays simples y devuelven arrays simples, así que las pruebas unitarias no necesitan una base de datos. La fusión con clave en `sourceRef` hace seguro volver a ejecutar el proceso después de un fallo, y la marca de nivel máximo se mueve solo después de que la carga tiene éxito. Los datos personales (`customerEmail`) se quitan en la etapa de transformación, así que nunca llegan al almacén de datos; con ELT llegarían ahí primero.
 
 ## Cuándo usarlo
 
@@ -229,18 +229,18 @@ Las funciones de transformación reciben arreglos simples y devuelven arreglos s
 | El destino guarda solo datos limpios, conformados y modelados | Los datos crudos no se conservan en el destino, así que las preguntas nuevas pueden necesitar una extracción nueva |
 | Los datos sensibles pueden quitarse antes de guardarse | Un motor de transformación separado que construir, operar y escalar |
 | El procesamiento pesado no consume cómputo del destino | La lógica a menudo vive en herramientas o en código que quienes analizan no pueden cambiar fácilmente |
-| Los rechazos y las revisiones de calidad de datos ocurren en un solo lugar controlado | Las ventanas de lotes agregan latencia, y los procesos largos pueden excederlas |
+| Los rechazos y las comprobaciones de calidad de datos ocurren en un solo lugar controlado | Las ventanas de lotes añaden latencia, y los procesos largos pueden excederlas |
 | Herramientas, prácticas y guías de modelado dimensional maduras | Reprocesar la historia después de un cambio de reglas requiere volver a extraer de las fuentes |
 
 La tensión central está entre el control y la flexibilidad. ETL decide por adelantado qué contendrá el destino y garantiza su calidad, que es exactamente lo que quieres para un informe financiero gobernado y exactamente lo que te frena cuando una persona analista hace una pregunta que nadie modeló. Si tu destino puede guardar barato los datos crudos y ejecutar las transformaciones por sí mismo, gran parte del control puede moverse al destino sin perder calidad, y ese es el intercambio de ELT.
 
 ## Notas de implementación
 
-- **Extrae de forma incremental.** Las extracciones completas se vuelven más lentas cada mes. Usa columnas de fecha de actualización con un traslape de seguridad, o la captura de datos de cambios cuando las fuentes la admitan.
-- **Lee de las réplicas.** Apunta la extracción a réplicas de lectura o a respaldos, nunca a la primaria durante las horas pico.
+- **Extrae de forma incremental.** Las extracciones completas son más lentas cada mes. Usa columnas de fecha de actualización con un solapamiento de seguridad, o la captura de datos de cambios cuando las fuentes la admitan.
+- **Lee de las réplicas.** Apunta la extracción a réplicas de lectura o a copias de seguridad, nunca a la primaria durante las horas punta.
 - **Haz idempotentes las cargas.** Fusiona sobre una clave natural o de origen, o reemplaza particiones completas, para que volver a ejecutar no duplique filas (consulta [Receptor idempotente](../receptor-idempotente/)).
 - **Mantén puras las transformaciones.** Separa la E/S de la lógica para que las reglas de impuestos, moneda y mapeo se puedan probar unitariamente con datos de prueba.
-- **Nunca descartes en silencio las filas malas.** Mándalas a una tabla de rechazos con un motivo y alerta cuando la tasa de rechazos salte.
+- **Nunca descartes en silencio las filas malas.** Envíalas a una tabla de rechazos con un motivo y alerta cuando la tasa de rechazos salte.
 - **Avanza las marcas de agua al final.** Mueve la marca de nivel máximo solo después de una carga exitosa, o una ejecución fallida pierde datos.
 - **Piensa en etapas.** ETL es un pipeline de [Tuberías y filtros](../tuberías-y-filtros/): los pasos pequeños y componibles son más fáciles de volver a ejecutar y de razonar que un solo script gigante.
 

@@ -36,7 +36,7 @@ PAC, agentes PAC. El estilo modelo-vista-controlador jerárquico (HMVC), descrit
 
 ## Intención
 
-Dividir un sistema interactivo grande en agentes semiindependientes que manejan cada uno una responsabilidad de la interacción con la persona usuaria, para que los agentes se puedan desarrollar, cambiar y reemplazar sin perturbarse entre sí, y para que la coordinación entre ellos tenga un hogar explícito.
+Dividir un sistema interactivo grande en agentes semiindependientes que gestionan cada uno una responsabilidad de la interacción con la persona usuaria, para que los agentes se puedan desarrollar, cambiar y reemplazar sin perturbarse entre sí, y para que la coordinación entre ellos tenga un hogar explícito.
 
 ## Problema
 
@@ -52,7 +52,7 @@ El problema es que la interfaz no es una sola cosa. Es un conjunto de partes que
 - **Las partes cambian a ritmos distintos.** Un panel nuevo no debería obligar a editar el modelo de datos central ni paneles sin relación.
 - **La coordinación necesita un hogar.** Cuando un reabastecimiento en un panel debe actualizar el resumen de arriba, algo tiene que enrutar ese mensaje.
 - **Distintos niveles necesitan distintas vistas de los mismos datos.** El resumen de la empresa quiere totales; el panel del almacén quiere partidas.
-- **El toolkit de interfaz de usuario cambia con más frecuencia que el dominio.** El código de presentación debería poder reemplazarse sin tocar el manejo de datos.
+- **El toolkit de interfaz de usuario cambia con más frecuencia que el dominio.** El código de presentación debería poder reemplazarse sin tocar la gestión de datos.
 - **Demasiada estructura cuesta.** Dividir cada widget en tres objetos y un protocolo de mensajes puede enterrar una funcionalidad pequeña bajo la ceremonia.
 
 ## Solución
@@ -67,7 +67,7 @@ Los agentes caen en tres roles, siguiendo la descripción de *Pattern-Oriented S
 
 - **Agente de nivel superior**: es dueño del modelo de datos global y de la funcionalidad central. Su presentación a menudo es delgada o no existe.
 - **Agentes de nivel intermedio**: agrupan y coordinan a los agentes inferiores, y a menudo representan una combinación de vistas o un subsistema.
-- **Agentes de nivel inferior**: conceptos autocontenidos con los que la persona usuaria trabaja directamente, como un panel, una gráfica o un editor.
+- **Agentes de nivel inferior**: conceptos autocontenidos con los que la persona usuaria trabaja directamente, como un panel, un gráfico o un editor.
 
 La información fluye solo a lo largo del árbol a través de los controles. Un agente de nivel inferior que necesita datos globales le pregunta al control de su padre, que puede pasar la solicitud hacia arriba. Un cambio en la parte superior se difunde hacia abajo, y cada control decide si a su propia abstracción le importa. Esta es la idea del [Mediador](../mediador/) aplicada de forma recursiva, y es una forma fuerte de [separación de responsabilidades](https://en.wikipedia.org/wiki/Separation_of_concerns).
 
@@ -238,7 +238,7 @@ class ConsoleAgent extends PacAgent {
 }
 ```
 
-Cablear el árbol y alimentarlo con eventos se ve así:
+Cablear el árbol y alimentarlo con eventos tiene este aspecto:
 
 ```typescript
 const display: Display = { render: (region, lines) => console.log(`[${region}]`, lines.join(" | ")) };
@@ -265,13 +265,13 @@ Agregar un panel de devoluciones al almacén A ahora es un agente de nivel infer
 - La interfaz se descompone de forma natural en una jerarquía: espacio de trabajo, documento, panel; o empresa, región, sitio.
 - Distintas partes de la interfaz las construyen distintas personas o equipos y necesitan costuras claras.
 - Varias partes comparten datos, y necesitas un lugar explícito donde ocurran ese compartir y esa coordinación.
-- Esperas agregar, quitar o reemplazar seguido funcionalidades completas de la interfaz.
-- Partes del sistema pueden correr en procesos distintos o en máquinas distintas, y quieres que la frontera de mensajes ya exista.
+- Esperas agregar, quitar o reemplazar a menudo funcionalidades completas de la interfaz.
+- Partes del sistema pueden ejecutarse en procesos distintos o en máquinas distintas, y quieres que la frontera de mensajes ya exista.
 
 ## Cuándo no usarlo
 
 - La interfaz son unos cuantos formularios sobre un solo modelo de datos. Una sola tríada de [Modelo-vista-controlador](../modelo-vista-controlador/) o de [Modelo-vista-presentador](../modelo-vista-presentador/) es más simple.
-- Tu framework de interfaz ya te da un árbol de componentes con un flujo de datos claro (por ejemplo, una arquitectura de flujo de datos en un solo sentido con un almacén central). Poner PAC encima duplica la plomería.
+- Tu framework de interfaz ya te da un árbol de componentes con un flujo de datos claro (por ejemplo, una arquitectura de flujo de datos en un solo sentido con un almacén central). Poner PAC encima duplica la fontanería.
 - La latencia entre partes importa y los mensajes tendrían que saltar por varios niveles en cada tecla.
 - El equipo no logra ponerse de acuerdo en un vocabulario de mensajes. Sin uno, los agentes terminan rodeando sus controles y la estructura se degrada.
 
@@ -298,7 +298,7 @@ La tensión central está entre la independencia y la indirección. Cada agente 
 
 ## Usos conocidos
 
-- Joëlle Coutaz introdujo PAC en 1987 como un modelo para el diseño de diálogos en sistemas interactivos, y moldeó trabajos posteriores en la interacción humano-computadora.
+- Joëlle Coutaz introdujo PAC en 1987 como un modelo para el diseño de diálogos en sistemas interactivos, y moldeó trabajos posteriores en la interacción persona-ordenador.
 - PAC-Amodeus, de Laurence Nigay y Joëlle Coutaz, combinó los agentes PAC con el modelo Arch para estructurar sistemas interactivos multimodales.
 - El enfoque modelo-vista-controlador jerárquico (HMVC), publicado en JavaWorld en 2000 y adoptado después por algunos frameworks de PHP, usa un árbol de tríadas cuyo dueño es el controlador y que se parece mucho a PAC.
 
@@ -309,7 +309,7 @@ La tensión central está entre la independencia y la indirección. Cada agente 
 - [Modelo de presentación](../modelo-de-presentación/): una forma de construir la abstracción del estado de visualización de un solo agente.
 - [Mediador](../mediador/): cada control media entre su presentación, su abstracción y los agentes vecinos.
 - [Compuesto](../compuesto/): el árbol de agentes es un compuesto donde los mensajes se propagan por la estructura.
-- [Microfrontends](../microfrontends/): una forma moderna y orientada a equipos de dividir una interfaz en partes independientes, a menudo con un shell que juega el rol de nivel superior.
+- [Microfrontends](../microfrontends/): una forma moderna y orientada a equipos de dividir una interfaz en partes independientes, a menudo con un shell que desempeña el papel de nivel superior.
 - [Arquitectura en capas](../arquitectura-en-capas/): la otra forma de POSA1 de separar responsabilidades, que corta por nivel técnico en lugar de por concepto interactivo.
 
 ## Referencias y lecturas adicionales

@@ -41,9 +41,9 @@ Definir una dependencia de uno a muchos entre objetos para que, cuando un objeto
 
 ## Problema
 
-Toma el libro de inventario de una pequeña tienda en línea. Registra cada ajuste de existencias: mercancía recibida, pedidos surtidos, artículos dañados dados de baja. Cuando se escribió el libro por primera vez, hacía una sola cosa después de cada ajuste: guardar la nueva cantidad.
+Toma el libro de inventario de una pequeña tienda en línea. Registra cada ajuste de existencias: mercancía recibida, pedidos preparados, artículos dañados dados de baja. Cuando se escribió el libro por primera vez, hacía una sola cosa después de cada ajuste: guardar la nueva cantidad.
 
-Luego compras pidió una alerta cuando un producto baja de su punto de reorden. El equipo de la tienda necesitaba limpiar la caché de la página del producto para que los clientes dejaran de ver «disponible» en artículos agotados. Finanzas quería una pista de auditoría. Atención a clientes quería un tablero en vivo. Cada petición agregó una línea a `adjust()`:
+Luego compras pidió una alerta cuando un producto baja de su punto de reposición. El equipo de la tienda necesitaba limpiar la caché de la página del producto para que los clientes dejaran de ver «disponible» en artículos agotados. Finanzas quería una pista de auditoría. Atención al cliente quería un panel en directo. Cada petición agregó una línea a `adjust()`:
 
 ```typescript
 adjust(sku: string, delta: number, reason: string): void {
@@ -62,9 +62,9 @@ El libro ahora importa código de compras, caché, auditoría y websockets. No p
 
 - **Un cambio, muchas reacciones.** Un solo cambio de estado le importa a varias partes del sistema, y la lista sigue creciendo.
 - **La fuente debería mantenerse ignorante.** El objeto que cambia no debería depender de las funcionalidades que reaccionan, o se vuelve un concentrador que todos los equipos editan.
-- **Las reacciones van y vienen en tiempo de ejecución.** Un tablero se suscribe cuando un usuario lo abre y debe detenerse cuando se cierra la pestaña.
+- **Las reacciones van y vienen en tiempo de ejecución.** Un panel se suscribe cuando un usuario lo abre y debe detenerse cuando se cierra la pestaña.
 - **La consistencia importa.** Los observadores necesitan ver el estado después del cambio, no a la mitad.
-- **Las fallas no deben propagarse.** Una reacción rota no debería detener a las demás ni corromper el cambio mismo.
+- **Los fallos no deben propagarse.** Una reacción rota no debería detener a las demás ni corromper el cambio mismo.
 - **El flujo implícito es difícil de seguir.** Cuanto más desacoplas, más difícil es responder leyendo el código «¿qué pasa cuando cambian las existencias?».
 
 ## Solución
@@ -76,7 +76,7 @@ Los participantes son:
 - **Sujeto**: conoce a sus observadores y ofrece las operaciones `subscribe` y `unsubscribe`. En el ejemplo es el `StockLedger`.
 - **Observador**: la interfaz de notificación, a menudo un solo método o, en TypeScript, un tipo de función como `(event: StockChanged) => void`.
 - **Sujeto concreto**: guarda el estado de interés y notifica a los observadores cuando cambia.
-- **Observadores concretos**: las reacciones, como la alerta de reorden y la invalidación de caché. Cada uno guarda el estado que necesite para mantenerse consistente con el sujeto.
+- **Observadores concretos**: las reacciones, como la alerta de reposición y la invalidación de caché. Cada uno guarda el estado que necesite para mantenerse consistente con el sujeto.
 
 Hay dos formas de entregar la noticia. En el **modelo push** el sujeto envía los detalles del cambio (qué producto, cantidad antes y después). En el **modelo pull** solo envía «algo cambió» y los observadores consultan al sujeto lo que necesitan. Push es más eficiente y evita que los observadores dependan de la interfaz de consulta del sujeto; pull mantiene pequeña la notificación y deja que cada observador lea exactamente lo que quiere. La mayor parte del código moderno hace push de un objeto de evento tipado.
 
@@ -114,7 +114,7 @@ El libro es dueño de un `Subject` y lo expone al mundo exterior solo como un `O
 
 ## Ejemplo
 
-Primero, un pequeño sujeto reutilizable. Devuelve un manejador de suscripción en lugar de pedir a quienes llaman que guarden una referencia a su función, soporta la cancelación mediante un `AbortSignal`, itera sobre una instantánea para que los listeners puedan desuscribirse durante una notificación y aísla las fallas para que un listener malo no deje sin atender a los demás.
+Primero, un pequeño sujeto reutilizable. Devuelve un manejador de suscripción en lugar de pedir a quienes llaman que guarden una referencia a su función, soporta la cancelación mediante un `AbortSignal`, itera sobre una instantánea para que los listeners puedan desuscribirse durante una notificación y aísla los fallos para que un listener malo no deje sin atender a los demás.
 
 ```typescript
 type Listener<E> = (event: E) => void;
@@ -225,7 +225,7 @@ console.log(productPageCache.size); // 0
 console.log(auditTrail.length);     // 3
 ```
 
-El libro ya no importa nada de compras, caché ni auditoría. Sus pruebas verifican cantidades y, si les importa, suscriben un listener que registra los eventos en un arreglo.
+El libro ya no importa nada de compras, caché ni auditoría. Sus pruebas verifican cantidades y, si les importa, suscriben un listener que registra los eventos en un array.
 
 ## Cuándo usarlo
 
@@ -233,12 +233,12 @@ El libro ya no importa nada de compras, caché ni auditoría. Sus pruebas verifi
 - El conjunto de interesados varía en tiempo de ejecución: las vistas se abren y se cierran, los plugins se cargan, las sesiones empiezan y terminan.
 - Varias funcionalidades independientes reaccionan al mismo evento en proceso y pertenecen a personas distintas.
 - Estás construyendo una interfaz de usuario donde las vistas deben mantenerse sincronizadas con un modelo, el hogar original del patrón en [Modelo-vista-controlador](../modelo-vista-controlador/).
-- Una capa inferior necesita informar a una capa superior sin depender de ella, por ejemplo un objeto de dominio que reporta un [Evento de dominio](../evento-de-dominio/) al código de aplicación.
+- Una capa inferior necesita informar a una capa superior sin depender de ella, por ejemplo un objeto de dominio que notifica un [Evento de dominio](../evento-de-dominio/) al código de aplicación.
 
 ## Cuándo no usarlo
 
 - Hay exactamente una reacción y es parte del mismo caso de uso. Una llamada directa a un método es más clara y más fácil de depurar.
-- La reacción debe tener éxito para que el cambio cuente (cobrar la tarjeta y luego marcar el pedido como pagado). Ocultar un paso obligatorio detrás de una notificación hace fácil ignorar las fallas; llámalo explícitamente o usa una transacción.
+- La reacción debe tener éxito para que el cambio cuente (cobrar la tarjeta y luego marcar el pedido como pagado). Ocultar un paso obligatorio detrás de una notificación hace fácil ignorar los fallos; llámalo explícitamente o usa una transacción.
 - Los listeners viven en otros procesos o deben sobrevivir a los reinicios. Usa un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) con un intermediario, que agrega durabilidad, reintentos y garantías de entrega que una lista en memoria no te puede dar.
 - Muchos objetos necesitan coordinarse entre sí de formas complejas. Muchos observadores observándose unos a otros se vuelve una red de llamadas ocultas; un [Mediador](../mediador/) centraliza esa lógica.
 - Estás derivando valores a partir de otros valores en una interfaz de usuario. Las [Señales](../señales/) y primitivas reactivas similares rastrean las dependencias automáticamente y evitan recálculos redundantes, cosa que los observadores escritos a mano no hacen.
@@ -251,7 +251,7 @@ El libro ya no importa nada de compras, caché ni auditoría. Sus pruebas verifi
 | Se agregan reacciones nuevas sin editar al sujeto | Las suscripciones olvidadas mantienen vivos a los objetos y siguen ejecutándose (el problema del listener caducado) |
 | Los observadores se pueden agregar y quitar en tiempo de ejecución | El orden de notificación normalmente no está especificado, y el código que depende de él en silencio se rompe después |
 | Cada reacción es pequeña y se puede probar por separado | Un cambio barato puede disparar una cascada costosa de actualizaciones, incluidos bucles de actualización |
-| La difusión es natural: una sola emisión llega a cada interesado | El manejo de errores es incómodo: ¿quién se entera de una falla en un listener que el sujeto nunca conoció? |
+| La difusión es natural: una sola emisión llega a cada interesado | El manejo de errores es incómodo: ¿quién se entera de un fallo en un listener que el sujeto nunca conoció? |
 
 La tensión central es desacoplamiento contra trazabilidad. El Observador hace que el sujeto ignore a sus dependientes, que es justamente el punto, y esa misma ignorancia hace más difícil ver el comportamiento del sistema. Una llamada directa se puede seguir con «ir a la definición»; una notificación no. Usa el Observador en fronteras reales donde la fuente de verdad no deba conocer las reacciones, mantén los tipos de evento explícitos y pocos, y dale a cada observador un solo trabajo claro para que el grafo oculto siga siendo lo bastante pequeño para tenerlo en la cabeza.
 
@@ -263,7 +263,7 @@ La tensión central es desacoplamiento contra trazabilidad. El Observador hace q
 - **Protégete contra la reentrada y los bucles.** Si un observador cambia al sujeto, el sujeto vuelve a emitir mientras sigue emitiendo. Prohíbelo, encola las notificaciones anidadas hasta que termine la pasada actual o haz idempotentes las actualizaciones para que los bucles se extingan.
 - **Decide entre entrega síncrona o asíncrona.** La entrega síncrona es predecible y deja que las excepciones salgan a la superficie; la asíncrona (con `queueMicrotask` o una cola) mantiene rápido al sujeto pero pierde el orden y las trazas de pila. El `EventEmitter` de Node.js es síncrono por diseño.
 - **Agrupa a los sujetos ruidosos.** Una importación masiva que cambia diez mil filas no debería enviar diez mil notificaciones. Combina los cambios y emite una vez por lote.
-- **Tipa los eventos.** Una unión discriminada o un sujeto por tipo de evento da a los observadores verificación en tiempo de compilación. Los nombres de eventos como cadenas sueltas son donde se esconden los errores de tecleo de los listeners.
+- **Tipa los eventos.** Una unión discriminada o un sujeto por tipo de evento da a los observadores verificación en tiempo de compilación. Los nombres de eventos como cadenas sueltas son donde se esconden los erratas de los listeners.
 - **Prueba los observadores como funciones simples.** Pásales un evento y verifica el resultado. Prueba al sujeto suscribiendo un espía y revisando lo que recibió.
 
 ## Usos conocidos

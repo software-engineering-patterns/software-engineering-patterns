@@ -42,18 +42,18 @@ Representar cada clase concreta como una tabla completa e independiente, para qu
 
 ## Problema
 
-Imagina una tienda que vende dos tipos muy distintos de producto. Los productos físicos tienen un peso, las dimensiones del paquete, una clase de envío y un casillero en el almacén. Los productos digitales tienen una URL de descarga, un tamaño de archivo y una cantidad de licencias. Ambos comparten un SKU (unidad de mantenimiento de inventario), un nombre, un precio y un indicador de activo, así que en el código modelas un `Product` abstracto con `PhysicalProduct` y `DigitalProduct` debajo.
+Imagina una tienda que vende dos tipos muy distintos de producto. Los productos físicos tienen un peso, las dimensiones del paquete, una clase de envío y una ubicación en el almacén. Los productos digitales tienen una URL de descarga, un tamaño de archivo y una cantidad de licencias. Ambos comparten un SKU (unidad de mantenimiento de inventario), un nombre, un precio y un indicador de activo, así que en el código modelas un `Product` abstracto con `PhysicalProduct` y `DigitalProduct` debajo.
 
-El servicio de preparación de pedidos solo trata con productos físicos: los recoge, los empaca y los pesa, miles de veces por hora. El servicio de licencias solo trata con productos digitales. Ninguno quiere ver las filas ni las columnas del otro.
+El servicio de preparación de pedidos solo trata con productos físicos: los recoge, los embala y los pesa, miles de veces por hora. El servicio de licencias solo trata con productos digitales. Ninguno quiere ver las filas ni las columnas del otro.
 
-Con herencia de tabla única, ambos servicios leen una tabla `products` ancha llena de columnas vacías en la mitad de las filas, y no puedes hacer `weight_grams` `NOT NULL`. Con herencia de tabla por clase, cada búsqueda de preparación de pedidos hace join de `products` con `physical_products`, y cada inserción toca dos tablas. Ambos pagan un costo por un [polimorfismo](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) que estos servicios nunca usan.
+Con herencia de tabla única, ambos servicios leen una tabla `products` ancha llena de columnas vacías en la mitad de las filas, y no puedes hacer `weight_grams` `NOT NULL`. Con herencia de tabla por clase, cada búsqueda de preparación de pedidos hace join de `products` con `physical_products`, y cada inserción toca dos tablas. Ambos pagan un coste por un [polimorfismo](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) que estos servicios nunca usan.
 
 Lo que quieres es que «un producto físico» sea una fila en una tabla, con cada columna con significado y restringida, y que el `Product` abstracto exista en el código sin forzar una tabla propia.
 
 ## Contexto y fuerzas
 
 - **La mayor parte del acceso es por tipo concreto conocido.** Cada funcionalidad, pantalla o servicio trabaja con un tipo de objeto.
-- **Cada tabla debería describirse por sí misma.** Cada columna aplica a cada fila, así que las restricciones `NOT NULL` y `CHECK` son honestas.
+- **Cada tabla debería describirse por sí misma.** Cada columna se aplica a cada fila, así que las restricciones `NOT NULL` y `CHECK` son honestas.
 - **Los joins y las escrituras en varias tablas agregan latencia y contención de bloqueos.** Evitarlos ayuda en las rutas críticas.
 - **Algunas preguntas todavía abarcan la jerarquía.** Buscar por nombre, «¿este SKU ya está ocupado?» o un informe de precios de todo el sitio necesitan todos los productos.
 - **La identidad debe ser única en toda la jerarquía.** Una línea de pedido que dice «producto 9f3c...» tiene que significar un solo producto, viva en la tabla que viva.
@@ -167,7 +167,7 @@ export class DigitalProduct extends Product {
 }
 ```
 
-Cada clase concreta tiene un mapeador simple de una sola tabla. Una clase base compartida maneja las columnas heredadas para que no se escriban dos veces.
+Cada clase concreta tiene un mapeador simple de una sola tabla. Una clase base compartida gestiona las columnas heredadas para que no se escriban dos veces.
 
 ```typescript
 export interface Sql {
@@ -332,8 +332,8 @@ El nombre de la tabla en el mapeador viene de una constante, nunca de la entrada
 
 - Otras tablas necesitan una clave foránea a «cualquier producto» (líneas de pedido, reseñas, listas de deseos). Sin una tabla compartida no hay nada que referenciar; [Herencia de tabla por clase](../herencia-de-tabla-por-clase/) te da una.
 - Las consultas polimórficas son comunes, como listar colecciones mixtas en un solo feed ordenado y paginado. Las uniones sobre muchas tablas son lentas de escribir, difíciles de indexar y penosas de paginar.
-- La superclase cambia seguido. Cada campo compartido nuevo es una migración en cada tabla concreta, y es fácil equivocarse.
-- La jerarquía es pequeña y las subclases difieren en una o dos columnas. [Herencia de tabla única](../herencia-de-tabla-única/) es más simple y admite consultas polimórficas sin costo.
+- La superclase cambia a menudo. Cada campo compartido nuevo es una migración en cada tabla concreta, y es fácil equivocarse.
+- La jerarquía es pequeña y las subclases difieren en una o dos columnas. [Herencia de tabla única](../herencia-de-tabla-única/) es más simple y admite consultas polimórficas sin coste.
 - Los objetos cambian de clase concreta durante su vida, lo que aquí significa mover una fila de una tabla a otra.
 
 ## Ventajas y desventajas
@@ -341,7 +341,7 @@ El nombre de la tabla en el mapeador viene de una constante, nunca de la entrada
 | Ventajas | Desventajas |
 | --- | --- |
 | Un objeto es una fila en una tabla; sin joins para el acceso a una sola clase | Las consultas sobre toda la jerarquía necesitan `UNION ALL` entre todas las tablas concretas |
-| Cada columna aplica a cada fila, así que las restricciones son honestas | No hay una tabla única que referenciar, así que no son posibles las claves foráneas al tipo base |
+| Cada columna se aplica a cada fila, así que las restricciones son honestas | No hay una tabla única que referenciar, así que no son posibles las claves foráneas al tipo base |
 | Cada tabla puede indexarse, particionarse y afinarse para su propia carga de trabajo | Los identificadores y las claves de negocio deben mantenerse únicos entre tablas por otros medios |
 | Mapeadores simples, inserciones simples, sin transacciones de varias tablas para un objeto | Las columnas compartidas se duplican; un cambio en la superclase es una migración en cada tabla |
 | Agregar una clase concreta agrega una tabla sin tocar las demás | Mover un objeto a otra clase implica mover su fila entre tablas |
@@ -353,7 +353,7 @@ La tensión central está entre el acceso rápido e independiente a cada tipo co
 
 - **Haz que las claves primarias sean únicas entre tablas.** Usa UUIDs o una sola secuencia compartida de la base de datos para todas las tablas concretas. Los contadores de autoincremento separados por tabla repartirán el mismo `id` dos veces, y un [Mapa de identidad](../mapa-de-identidad/) indexado solo por `id` confundirá entonces dos objetos.
 - **Protege explícitamente las claves de negocio.** Se necesita una pequeña tabla de claves (como `product_skus` arriba), un trigger o una verificación en un solo servicio para mantener únicos entre tablas valores como los SKUs.
-- **Maneja a propósito las referencias al tipo base.** Las opciones comunes son un par de columnas (`product_kind`, `product_id`) sin clave foránea impuesta por la base de datos, o una columna de clave foránea que admite nulos por cada tabla concreta con un `CHECK` de que exactamente una tenga valor. Ambas son soluciones alternativas, así que cuenta cuántas necesitas antes de elegir este patrón.
+- **Gestiona a propósito las referencias al tipo base.** Las opciones comunes son un par de columnas (`product_kind`, `product_id`) sin clave foránea impuesta por la base de datos, o una columna de clave foránea que admite nulos por cada tabla concreta con un `CHECK` de que exactamente una tenga valor. Ambas son soluciones alternativas, así que cuenta cuántas necesitas antes de elegir este patrón.
 - **Mantén la unión en un solo lugar.** Pon las consultas sobre toda la jerarquía en un buscador o en una vista de base de datos, para que una tabla concreta nueva se agregue en un solo sitio. Selecciona solo las columnas compartidas, rellenando con `NULL` todo lo demás, y lista las columnas explícitamente en lugar de depender del orden de columnas de `SELECT *`.
 - **Automatiza las columnas compartidas.** Un cambio de campo en la superclase debe llegar a cada tabla; genera las migraciones a partir de las definiciones de clase o de un [Mapeo de metadatos](../mapeo-de-metadatos/) en lugar de editar cada una a mano.
 - **Conoce lo que trae integrado tu base de datos.** La herencia de tablas de PostgreSQL permite que una tabla padre consulte automáticamente a sus hijas, lo que se parece a este patrón, pero su documentación advierte que las restricciones de unicidad y las claves foráneas no abarcan a la padre y sus hijas.

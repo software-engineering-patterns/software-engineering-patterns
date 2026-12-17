@@ -37,13 +37,13 @@ P2P, red entre pares, red de pares. Red superpuesta (overlay) describe la red l�
 
 ## Intención
 
-Distribuir el almacenamiento, el ancho de banda y el cómputo entre muchos participantes iguales para que el sistema escale con el número de participantes, sobreviva a la pérdida de cualquiera de ellos y no dependa de un solo dueño ni de un punto único de falla.
+Distribuir el almacenamiento, el ancho de banda y el cómputo entre muchos participantes iguales para que el sistema escale con el número de participantes, sobreviva a la pérdida de cualquiera de ellos y no dependa de un solo dueño ni de un punto único de fallo.
 
 ## Problema
 
 Una cadena minorista tiene 900 tiendas, cada una con una docena de quioscos de autopago y pantallas de precios. Cada lunes por la mañana, la oficina central publica una actualización de 2 GB: el catálogo nuevo, las imágenes de los productos y un parche de software. Cada dispositivo la descarga de un servidor central de actualizaciones a través de la modesta conexión a internet de cada tienda.
 
-El resultado es predecible. A las 6 a.m. unos 10,000 dispositivos golpean juntos el servidor de actualizaciones. El ancho de banda del servidor se satura y las descargas se arrastran. El enlace de cada tienda carga doce copias idénticas del mismo archivo de 2 GB, una por quiosco, así que los pagos con tarjeta de la tienda se ralentizan durante la actualización. La factura de salida de datos de la nube es enorme. Cuando el servidor de actualizaciones tiene una interrupción, ninguna tienda recibe la actualización.
+El resultado es predecible. A las 6:00 unos 10 000 dispositivos golpean juntos el servidor de actualizaciones. El ancho de banda del servidor se satura y las descargas se arrastran. El enlace de cada tienda carga doce copias idénticas del mismo archivo de 2 GB, una por quiosco, así que los pagos con tarjeta de la tienda se ralentizan durante la actualización. La factura de salida de datos de la nube es enorme. Cuando el servidor de actualizaciones tiene una interrupción, ninguna tienda recibe la actualización.
 
 Los quioscos de una tienda están en la misma red local y la mayor parte del día tienen disco y ancho de banda de sobra. Si cada quiosco pudiera obtener partes de la actualización de sus vecinos, la tienda descargaría la actualización una sola vez, y el servidor central atendería una fracción del tráfico.
 
@@ -70,7 +70,7 @@ Dale a cada nodo el mismo software y las mismas responsabilidades. Cada par:
 El RFC 5694 caracteriza un sistema P2P como uno donde los elementos que comparten recursos se proveen servicios y se los solicitan entre sí. Dentro de esa definición amplia, los diseños difieren en cómo encuentran las cosas:
 
 - **Las redes superpuestas no estructuradas** conectan a los pares más o menos al azar. Las búsquedas inundan o hacen caminatas aleatorias entre vecinos, como hacía el primer [Gnutella](https://en.wikipedia.org/wiki/Gnutella). Son simples y robustas ante la rotación, pero las búsquedas son caras y no tienen garantía de éxito.
-- **Las redes superpuestas estructuradas** acomodan a los pares para que cada clave tenga un hogar determinista, normalmente mediante una [tabla hash distribuida](https://en.wikipedia.org/wiki/Distributed_hash_table) (DHT) como Chord o [Kademlia](https://en.wikipedia.org/wiki/Kademlia). Cualquier clave se encuentra en un número logarítmico de saltos.
+- **Las redes superpuestas estructuradas** organizan a los pares para que cada clave tenga un hogar determinista, normalmente mediante una [tabla hash distribuida](https://en.wikipedia.org/wiki/Distributed_hash_table) (DHT) como Chord o [Kademlia](https://en.wikipedia.org/wiki/Kademlia). Cualquier clave se encuentra en un número logarítmico de saltos.
 - **Los diseños híbridos** conservan un pequeño elemento central para una tarea (indexar, arrancar o coordinar) y hacen el trabajo pesado entre pares. Napster tenía un índice central con transferencias entre pares; BitTorrent usa trackers o una DHT para encontrar pares, y luego intercambia directamente las partes de los archivos.
 
 La diferencia que define frente a la [Arquitectura cliente-servidor](../arquitectura-cliente-servidor/) es la simetría. Un servidor nunca le pide nada a un cliente; un par le pide cosas rutinariamente al mismo par al que atendió un momento antes. También difiere de un [Intermediario](../intermediario/), donde un intermediario enruta cada solicitud: los pares hablan directamente una vez que se encontraron.
@@ -99,7 +99,7 @@ Cada quiosco primero obtiene el manifiesto de la actualización: una lista de pa
 
 ## Ejemplo
 
-Este par en TypeScript comparte una actualización dividida en partes de tamaño fijo. El transporte de red se abstrae detrás de una interfaz para que el ejemplo corra en memoria; en producción iría sobre TCP, QUIC o canales de datos de WebRTC. El manifiesto, que lista los hashes de las partes, viene de la oficina central y es el ancla de confianza: los pares no son confiables, las partes se verifican.
+Este par en TypeScript comparte una actualización dividida en partes de tamaño fijo. El transporte de red se abstrae detrás de una interfaz para que el ejemplo se ejecute en memoria; en producción iría sobre TCP, QUIC o canales de datos de WebRTC. El manifiesto, que lista los hashes de las partes, viene de la oficina central y es el ancla de confianza: los pares no son fiables, las partes se verifican.
 
 ```typescript
 import { createHash } from "node:crypto";
@@ -244,7 +244,7 @@ El origen envió cada parte una vez; el enlace de la tienda cargó una copia de 
 ## Cuándo no usarlo
 
 - Necesitas una sola respuesta con autoridad, consistencia estricta o transacciones sobre datos compartidos. Un servidor central con replicación, como en la [Arquitectura cliente-servidor](../arquitectura-cliente-servidor/), es mucho más simple.
-- Los participantes son pocos, estables y bien equipados. Un servidor maneja esa carga sin esfuerzo.
+- Los participantes son pocos, estables y bien equipados. Un servidor soporta esa carga sin esfuerzo.
 - Debes controlar exactamente quién ve qué datos y auditar cada acceso. Los datos se extienden a pares que tú no elegiste.
 - Los dispositivos funcionan con batería o con conexiones medidas, y las personas usuarias objetarían que sus recursos se usen para otros.
 - Tu equipo no puede permitirse depurar un sistema cuyo estado está repartido en miles de máquinas que no opera.
@@ -254,13 +254,13 @@ El origen envió cada parte una vez; el enlace de la tienda cargó una copia de 
 | Ventajas | Desventajas |
 | --- | --- |
 | La capacidad crece con el número de participantes | El descubrimiento, el enrutamiento y el cruce de NAT agregan una complejidad considerable |
-| Ningún punto único de falla o de control | Ninguna autoridad única, así que la consistencia es débil o cara |
-| Usa los recursos ociosos del borde y baja los costos centrales | La seguridad es más difícil: los pares pueden mentir, aprovecharse o inundar (ataques Sybil) |
+| Ningún punto único de fallo o de control | Ninguna autoridad única, así que la consistencia es débil o cara |
+| Usa los recursos ociosos del borde y baja los costes centrales | La seguridad es más difícil: los pares pueden mentir, aprovecharse o inundar (ataques Sybil) |
 | Sobrevive a la rotación y a la pérdida de la fuente original | El rendimiento es desigual y difícil de predecir |
-| Caminos cortos entre pares cercanos | Es difícil de monitorear, depurar, actualizar y gobernar |
+| Caminos cortos entre pares cercanos | Es difícil de supervisar, depurar, actualizar y gobernar |
 | Resistente al apagado y a la censura | Exposición legal y de privacidad para los participantes que retransmiten datos |
 
-La tensión central está entre la descentralización y el control. Quitar el servidor quita el cuello de botella, el punto único de falla y el centro de costos, y también quita el único lugar donde podrías imponer reglas, verlo todo y arreglar las cosas. Muchos sistemas exitosos se quedan en un híbrido: un elemento central delgado para la confianza (manifiestos firmados, identidad, arranque) y pares para el trabajo pesado. Pregúntate qué tarea necesita de verdad un centro y conserva solo esa.
+La tensión central está entre la descentralización y el control. Quitar el servidor quita el cuello de botella, el punto único de fallo y el centro de costes, y también quita el único lugar donde podrías imponer reglas, verlo todo y arreglar las cosas. Muchos sistemas exitosos se quedan en un híbrido: un elemento central delgado para la confianza (manifiestos firmados, identidad, arranque) y pares para el trabajo pesado. Pregúntate qué tarea necesita de verdad un centro y conserva solo esa.
 
 ## Notas de implementación
 
@@ -268,7 +268,7 @@ La tensión central está entre la descentralización y el control. Quitar el se
 - **Planea para el NAT y los firewalls.** Usa una técnica estándar de [cruce de NAT](https://en.wikipedia.org/wiki/NAT_traversal) como ICE (Interactive Connectivity Establishment, RFC 8445), y ofrece retransmisores para los pares que no pueden conectarse directamente.
 - **Arranca de alguna manera.** Un par nuevo necesita al menos una dirección para empezar: una lista de nodos semilla, un tracker, el descubrimiento en la red local o un nombre DNS.
 - **Detecta las salidas.** Usa un [Latido](../latido/) o la expulsión tras solicitudes fallidas para que los pares muertos salgan de la vista.
-- **Coloca los datos de forma determinista cuando necesites búsquedas.** El [Hashing consistente](../hashing-consistente/), la base de las DHT, asigna cada clave a pares cercanos y limita el reacomodo cuando los pares se unen o se van.
+- **Coloca los datos de forma determinista cuando necesites búsquedas.** El [Hashing consistente](../hashing-consistente/), la base de las DHT, asigna cada clave a pares cercanos y limita la reorganización cuando los pares se unen o se van.
 - **Espera conflictos cuando los pares escriben.** Para los datos compartidos mutables, usa la [Replicación sin líder](../replicación-sin-líder/) con un [Vector de versiones](../vector-de-versiones/) para detectar actualizaciones concurrentes, o un [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/) para fusionarlas automáticamente.
 - **Desalienta a los aprovechados.** El estrangulamiento de ojo por ojo de BitTorrent recompensa a los pares que suben; sin algún incentivo, muchos pares solo consumen.
 - **Prueba con rotación.** Simula pares que se unen, se van y mienten en grandes cantidades; la corrección en una red estable demuestra poco.
@@ -279,7 +279,7 @@ La tensión central está entre la descentralización y el control. Quitar el se
 - IPFS (InterPlanetary File System) guarda y recupera datos direccionados por contenido entre pares usando una DHT.
 - Bitcoin y muchas otras blockchains propagan transacciones y bloques sobre una red entre pares sin servidor central.
 - WebRTC permite que los navegadores intercambien audio, vídeo y datos directamente, usando servidores solo para la señalización y la retransmisión cuando hace falta.
-- Windows Delivery Optimization puede obtener actualizaciones de Windows de otras PC en la red local o en internet.
+- Windows Delivery Optimization puede obtener actualizaciones de Windows de otros PC en la red local o en internet.
 - Dynamo de Amazon y Apache Cassandra usan nodos de almacenamiento simétricos, parecidos a pares, con membresía basada en chismes.
 
 ## Patrones relacionados
@@ -289,7 +289,7 @@ La tensión central está entre la descentralización y el control. Quitar el se
 - [Hashing consistente](../hashing-consistente/): el esquema de colocación detrás de las tablas hash distribuidas.
 - [Replicación sin líder](../replicación-sin-líder/): replicación al estilo de los pares, donde cualquier nodo acepta escrituras.
 - [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/): tipos de datos que los pares pueden actualizar de forma independiente y fusionar sin coordinación.
-- [Vector de versiones](../vector-de-versiones/): da seguimiento a la causalidad entre las actualizaciones hechas en distintos pares.
+- [Vector de versiones](../vector-de-versiones/): registra la causalidad entre las actualizaciones hechas en distintos pares.
 - [Latido](../latido/): detecta a los pares que se fueron o fallaron.
 - [Intermediario](../intermediario/): enruta cada solicitud a través de un intermediario, mientras que los pares hablan directamente una vez que se encontraron.
 

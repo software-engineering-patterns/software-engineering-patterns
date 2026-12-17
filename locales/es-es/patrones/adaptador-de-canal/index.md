@@ -269,7 +269,7 @@ La tensión central está entre no ser intrusivo y la fidelidad. Cuanto menos to
 
 - **Avanza el punto de control después de publicar.** Avanza el punto de control solo después de que el mensaje se confirme. Tendrás duplicados ocasionales, nunca huecos, y los consumidores deberían ser idempotentes.
 - **Usa puntos de control compuestos.** Una marca de tiempo sola se salta las filas que comparten marca de tiempo entre los límites de consulta. Combínala con una clave única y creciente.
-- **Cuídate del reloj y de la visibilidad de las transacciones.** Una fila consolidada tarde con una marca de tiempo anterior puede quedar detrás del punto de control. Usa una pequeña ventana de traslape, una secuencia de la base de datos o la captura de datos de cambios desde el log de transacciones.
+- **Cuídate del reloj y de la visibilidad de las transacciones.** Una fila consolidada tarde con una marca de tiempo anterior puede quedar detrás del punto de control. Usa una pequeña ventana de solape, una secuencia de la base de datos o la captura de datos de cambios desde el log de transacciones.
 - **Mantén la traducción en el borde.** Mapea a un [Modelo de datos canónico](../modelo-de-datos-canónico/) dentro del adaptador, para que los consumidores nunca vean códigos heredados.
 - **Haz idempotente el lado de entrada.** Pásale a la aplicación una referencia estable (como `RSV_REF` arriba) para que los comandos reentregados no creen efectos duplicados.
 - **Respeta la capacidad de la aplicación.** Un adaptador de entrada puede saturar un sistema heredado durante un atraso. Limita la concurrencia y la tasa.

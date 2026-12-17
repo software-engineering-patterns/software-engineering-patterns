@@ -40,7 +40,7 @@ Conectar una aplicación con un canal de mensajería mediante una capa dedicada 
 
 ## Problema
 
-Considera un servicio de inventario que debe reaccionar a los pedidos nuevos apartando inventario y debe anunciar cuando el inventario está bajo. La primera implementación llama directamente a la biblioteca cliente del broker desde el código del dominio. La función `reserveStock` abre un canal, analiza un búfer JSON, revisa un encabezado para encontrar la versión del mensaje, llama a la lógica de negocio, confirma el delivery tag y atrapa los errores para decidir si vuelve a encolar. La función `adjustStock`, tres archivos más allá, construye a mano una carga JSON, fija un tipo de contenido, genera un ID de mensaje y publica en un nombre de exchange fijo en el código.
+Considera un servicio de inventario que debe reaccionar a los pedidos nuevos reservando inventario y debe anunciar cuando el inventario está bajo. La primera implementación llama directamente a la biblioteca cliente del broker desde el código del dominio. La función `reserveStock` abre un canal, analiza un búfer JSON, revisa un encabezado para encontrar la versión del mensaje, llama a la lógica de negocio, confirma el delivery tag y captura los errores para decidir si vuelve a encolar. La función `adjustStock`, tres archivos más allá, construye a mano una carga JSON, fija un tipo de contenido, genera un ID de mensaje y publica en un nombre de exchange fijo en el código.
 
 Seis meses después, el equipo quiere pasar de un broker a otro. Cada archivo que toca la lógica de inventario importa la biblioteca del broker, y cada prueba unitaria necesita un broker falso. Peor aún, la lógica de confirmación se copió en cuatro manejadores, y uno de ellos confirma antes de que se consolide la escritura en la base de datos, así que una caída en el momento equivocado pierde una reserva en silencio.
 
@@ -48,12 +48,12 @@ El código del dominio debería tratar de inventario. Los detalles de mensajerí
 
 ## Contexto y fuerzas
 
-- **Las APIs de mensajería son de bajo nivel.** Las conexiones, los canales, los delivery tags, los conteos de prefetch y los modos de confirmación no tienen nada que ver con tu negocio.
+- **Las APIs de mensajería son de bajo nivel.** Las conexiones, los canales, los delivery tags, los recuentos de prefetch y los modos de confirmación no tienen nada que ver con tu negocio.
 - **Las aplicaciones piensan en términos del dominio.** Un servicio quiere llamar a `reserve(orderId, lines)`, no decodificar un búfer de bytes.
-- **La corrección vive en los detalles.** Cuándo confirmar, cómo manejar los mensajes venenosos y cómo propagar los IDs de correlación son cosas fáciles de hacer mal cuando cada manejador las hace a mano.
+- **La corrección vive en los detalles.** Cuándo confirmar, cómo gestionar los mensajes venenosos y cómo propagar los IDs de correlación son cosas fáciles de hacer mal cuando cada manejador las hace a mano.
 - **Facilidad de prueba.** La lógica del dominio debería poder probarse sin un broker. El comportamiento de mensajería debería poder probarse sin el dominio.
 - **Portabilidad.** Los brokers cambian. Cuantos menos archivos importen la biblioteca cliente, más barato es el cambio.
-- **El encapsulamiento tiene un costo.** Una envoltura delgada que solo renombra la API del broker agrega indirección sin valor.
+- **El encapsulamiento tiene un coste.** Una envoltura delgada que solo renombra la API del broker agrega indirección sin valor.
 
 ## Solución
 
@@ -63,16 +63,16 @@ Un extremo de envío:
 
 1. Acepta un comando o un evento del dominio desde la aplicación.
 2. Lo convierte en un mensaje: elige un formato de cuerpo, agrega encabezados (tipo, versión, ID de correlación, marca de tiempo) y serializa. El paso de conversión a menudo es un [Mapeador de mensajería](../mapeador-de-mensajería/).
-3. Lo publica en el canal e informa el éxito o la falla en términos del dominio.
+3. Lo publica en el canal e informa del éxito o el fallo en términos del dominio.
 
 Un extremo de recepción:
 
-1. Toma los mensajes del canal, ya sea jalándolos ([Consumidor por sondeo](../consumidor-por-sondeo/)) o siendo llamado ([Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/)).
-2. Valida y deserializa el mensaje, rechazando lo que no puede manejar.
+1. Toma los mensajes del canal, ya sea extrayéndolos ([Consumidor por sondeo](../consumidor-por-sondeo/)) o siendo llamado ([Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/)).
+2. Valida y deserializa el mensaje, rechazando lo que no puede gestionar.
 3. Invoca a la aplicación, normalmente un método de servicio. Un extremo que hace esto es un [Activador de servicios](../activador-de-servicios/).
 4. Confirma, reintenta o rechaza el mensaje según el resultado, a menudo dentro de una transacción ([Cliente transaccional](../cliente-transaccional/)).
 
-El extremo de mensajes es el término general. La mayoría de los patrones nombrados arriba describen un aspecto de un extremo: cómo se presenta ante la aplicación ([Pasarela de mensajería](../pasarela-de-mensajería/)), cómo consume ([Consumidor por sondeo](../consumidor-por-sondeo/), [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/), [Consumidores en competencia](../consumidores-en-competencia/), [Consumidor selectivo](../consumidor-selectivo/)), cómo maneja las transacciones y los duplicados ([Cliente transaccional](../cliente-transaccional/), [Receptor idempotente](../receptor-idempotente/)) y cómo invoca a la aplicación ([Activador de servicios](../activador-de-servicios/)). Un [Adaptador de canal](../adaptador-de-canal/) es un extremo que conectas a una aplicación que nunca se diseñó para la mensajería, como una base de datos o un sistema heredado.
+El extremo de mensajes es el término general. La mayoría de los patrones nombrados arriba describen un aspecto de un extremo: cómo se presenta ante la aplicación ([Pasarela de mensajería](../pasarela-de-mensajería/)), cómo consume ([Consumidor por sondeo](../consumidor-por-sondeo/), [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/), [Consumidores en competencia](../consumidores-en-competencia/), [Consumidor selectivo](../consumidor-selectivo/)), cómo gestiona las transacciones y los duplicados ([Cliente transaccional](../cliente-transaccional/), [Receptor idempotente](../receptor-idempotente/)) y cómo invoca a la aplicación ([Activador de servicios](../activador-de-servicios/)). Un [Adaptador de canal](../adaptador-de-canal/) es un extremo que conectas a una aplicación que nunca se diseñó para la mensajería, como una base de datos o un sistema heredado.
 
 ## Estructura
 
@@ -256,13 +256,13 @@ Ahora `InventoryService` puede probarse unitariamente con un `StockLevelEvents` 
 | Un hogar natural para las convenciones: IDs, correlación, rastreo, versionado | Muchos canales implican muchos extremos, lo que puede sentirse repetitivo |
 | Una costura clara para las pruebas de contrato y de integración | Ocultar demasiado bien la mensajería puede hacer que el comportamiento asíncrono parezca síncrono |
 
-La tensión central está entre el aislamiento y la fidelidad. Un buen extremo aísla al dominio de la mensajería tan a fondo que el dominio podría manejarse en su lugar con HTTP o con un arnés de pruebas. Pero la mensajería tiene una semántica real (entrega al menos una vez, orden, latencia, modos de falla) que la aplicación todavía debe respetar. Los mejores extremos ocultan la mecánica y exponen la semántica: se encargan de los bytes y las confirmaciones, mientras sus interfaces dejan claro que una llamada puede entregarse dos veces, más tarde o nunca.
+La tensión central está entre el aislamiento y la fidelidad. Un buen extremo aísla al dominio de la mensajería tan a fondo que el dominio podría controlarse en su lugar con HTTP o con un arnés de pruebas. Pero la mensajería tiene una semántica real (entrega al menos una vez, orden, latencia, modos de fallo) que la aplicación todavía debe respetar. Los mejores extremos ocultan la mecánica y exponen la semántica: se encargan de los bytes y las confirmaciones, mientras sus interfaces dejan claro que una llamada puede entregarse dos veces, más tarde o nunca.
 
 ## Notas de implementación
 
 - **Confirma después de que se consolida el efecto secundario.** Si confirmas demasiado pronto, una caída pierde el mensaje; si lo haces demasiado tarde, lo procesas dos veces. Combina la entrega al menos una vez con un [Receptor idempotente](../receptor-idempotente/).
-- **Distingue las fallas venenosas de las transitorias.** Los mensajes mal formados o permanentemente inválidos deberían ir de inmediato a un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) o a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/). Las fallas transitorias merecen un reintento, con un límite.
-- **Publica de forma confiable.** Publicar un evento después de una consolidación en la base de datos puede perder el evento si el proceso se cae entre ambos. El patrón [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) hace que el extremo escriba en la base de datos y deje que un relevo publique.
+- **Distingue los fallos venenosos de los transitorios.** Los mensajes mal formados o permanentemente inválidos deberían ir de inmediato a un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) o a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/). Los fallos transitorios merecen un reintento, con un límite.
+- **Publica de forma fiable.** Publicar un evento después de una consolidación en la base de datos puede perder el evento si el proceso se cae entre ambos. El patrón [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) hace que el extremo escriba en la base de datos y deje que un relevo publique.
 - **Mantén asíncrona la interfaz del dominio.** Devuelve promesas y evita los métodos de solicitud de apariencia síncrona que se bloquean esperando una respuesta, a menos que implementes explícitamente la [Solicitud-respuesta](../solicitud-respuesta/).
 - **Un extremo, un canal, una dirección.** Separar el envío y la recepción en clases distintas mantiene cada una pequeña y fácil de probar.
 - **Propaga el contexto.** Copia los IDs de correlación y el contexto de rastreo de los mensajes entrantes a los salientes. Estándares como CloudEvents y W3C Trace Context te dan nombres compartidos para ellos.

@@ -41,8 +41,8 @@ Definir un objeto que encapsule cómo interactúa un conjunto de objetos. El Med
 
 Piensa en el formulario de checkout de una tienda en línea. Tiene un selector de país, un selector de región, un selector de método de envío, un campo de código promocional, una casilla de «es un regalo» con un campo de mensaje de regalo y un botón Pagar. Los campos no son independientes:
 
-- Cambiar el país recarga la lista de regiones, limpia la región si ya no aplica y deshabilita el selector de región para países sin regiones.
-- El país también decide qué métodos de envío existen. El exprés no se ofrece en todas partes, y una selección existente puede volverse inválida.
+- Cambiar el país recarga la lista de regiones, limpia la región si ya no procede y deshabilita el selector de región para países sin regiones.
+- El país también decide qué métodos de envío existen. El envío exprés no se ofrece en todas partes, y una selección existente puede volverse inválida.
 - El campo de mensaje de regalo está habilitado solo mientras la casilla de regalo está marcada, y se limpia cuando se desmarca.
 - Un código promocional desconocido muestra un error.
 - Pagar está habilitado solo cuando cada campo obligatorio es válido.
@@ -65,7 +65,7 @@ Introduce un objeto mediador que conozca a todos los colegas. Cada colega guarda
 
 Los participantes son:
 
-- **Mediador**: la interfaz que usan los colegas para reportar eventos, como `notify(sender, event)`.
+- **Mediador**: la interfaz que usan los colegas para notificar eventos, como `notify(sender, event)`.
 - **Mediador concreto**: implementa las reglas de cooperación y guarda referencias a los colegas, como `CheckoutForm`.
 - **Colegas**: los objetos participantes, como `SelectField`, `TextField`, `Checkbox` y `Button`. Cada uno conoce a su mediador y nada de sus pares.
 
@@ -279,7 +279,7 @@ class CheckoutForm implements Mediator {
 }
 ```
 
-Manejar el formulario muestra los efectos en cadena, todos orquestados por un solo objeto:
+Interactuar con el formulario muestra los efectos en cadena, todos orquestados por un solo objeto:
 
 ```typescript
 const form = new CheckoutForm((selection) => console.log("submitting", selection));
@@ -306,11 +306,11 @@ form.pay.click();
 // submitting { country: "DE", region: null, shipping: "international", promoCode: "WINTER10", giftMessage: "Happy holidays, Sam!" }
 ```
 
-`SelectField` ahora se puede reutilizar en la página de configuración de la cuenta con un mediador distinto, y la regla «Pagar requiere un método de envío» existe exactamente una vez. Probar las reglas significa manejar los widgets y verificar el estado, sin necesidad de renderizar.
+`SelectField` ahora se puede reutilizar en la página de configuración de la cuenta con un mediador distinto, y la regla «Pagar requiere un método de envío» existe exactamente una vez. Probar las reglas significa manipular los widgets y verificar el estado, sin necesidad de renderizar.
 
 ## Cuándo usarlo
 
-- Un conjunto de objetos se comunica de formas bien definidas pero complejas, y la red de referencias resultante es difícil de entender. Los formularios, diálogos y tableros con controles interdependientes son el caso clásico.
+- Un conjunto de objetos se comunica de formas bien definidas pero complejas, y la red de referencias resultante es difícil de entender. Los formularios, diálogos y paneles con controles interdependientes son el caso clásico.
 - Quieres reutilizar componentes que actualmente no se pueden separar de sus vecinos.
 - El comportamiento repartido entre varias clases debería poder personalizarse sin crear subclases de cada una; en su lugar reemplazas al mediador.
 - Varios servicios o módulos deben coordinarse a través de un flujo de varios pasos, y quieres ese flujo definido en un solo lugar (la versión a nivel de servicios es la [Orquestación](../orquestación/) o un [Gestor de procesos](../gestor-de-procesos/)).

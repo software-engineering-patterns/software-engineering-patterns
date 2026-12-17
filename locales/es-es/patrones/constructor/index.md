@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-El Constructor traslada la construcción de un objeto complicado a un objeto aparte que reúne las partes un paso a la vez y produce el resultado al final. Quienes lo llaman fijan solo lo que necesitan, en un orden legible, y el constructor verifica que el conjunto sea válido antes de entregarlo. Los mismos pasos de construcción también pueden dirigir distintos constructores para producir distintas representaciones de la misma cosa.
+El Constructor traslada la construcción de un objeto complicado a un objeto aparte que reúne las partes paso a paso y produce el resultado al final. Quienes lo llaman fijan solo lo que necesitan, en un orden legible, y el constructor verifica que el conjunto sea válido antes de entregarlo. Los mismos pasos de construcción también pueden dirigir distintos constructores para producir distintas representaciones de la misma cosa.
 
 ## Intención
 
@@ -50,7 +50,7 @@ Luego finanzas pide los mismos datos de factura generados como PDF, como documen
 ## Contexto y fuerzas
 
 - **Muchas partes, la mayoría opcionales.** Un constructor con una docena de argumentos posicionales es ilegible y frágil.
-- **El objeto terminado debe ser válido y, de preferencia, inmutable.** Quieres verificar las invariantes una vez, al crearlo, y no en cada uso.
+- **El objeto terminado debe ser válido y, preferiblemente, inmutable.** Quieres verificar las invariantes una vez, al crearlo, y no en cada uso.
 - **La construcción tiene un orden o reglas.** Algunas partes dependen de otras y algunas combinaciones son ilegales.
 - **Los mismos pasos de ensamblado pueden apuntar a salidas distintas.** Un documento, un correo y un archivo de datos pueden construirse con el mismo recorrido sobre los datos.
 - **La legibilidad en el lugar de llamada importa.** El código de construcción se lee mucho más de lo que se escribe, con frecuencia en pruebas.
@@ -280,14 +280,14 @@ Agregar un formato XML de facturación electrónica significa un constructor nue
 | Los mismos pasos pueden producir representaciones distintas | La forma con director e interfaz de constructor agrega indirección para salidas simples |
 | Excelente para datos de prueba con valores predeterminados | Es fácil abusar de él para objetos que un objeto literal describiría |
 
-La tensión central está entre la seguridad y la ceremonia. Un constructor convierte la construcción en un proceso protegido y legible y permite que el producto se mantenga inmutable y válido, a costa de duplicar la forma del producto en otra clase. En TypeScript, donde los objetos de opciones con nombre son baratos y se verifican por tipo, la vara para usar un constructor es más alta que en Java: recurre a él cuando la construcción tiene reglas reales, etapas reales o varias salidas, no solo muchos campos.
+La tensión central está entre la seguridad y la ceremonia. Un constructor convierte la construcción en un proceso protegido y legible y permite que el producto se mantenga inmutable y válido, a costa de duplicar la forma del producto en otra clase. En TypeScript, donde los objetos de opciones con nombre son baratos y se verifican por tipo, el listón para usar un constructor está más alto que en Java: recurre a él cuando la construcción tiene reglas reales, etapas reales o varias salidas, no solo muchos campos.
 
 ## Notas de implementación
 
-- **Los campos obligatorios van en el constructor del Constructor.** `Invoice.builder(customerId, currency)` no se puede llamar sin ellos, así que el compilador atrapa lo que de otro modo atraparía `build()`.
+- **Los campos obligatorios van en el constructor del Constructor.** `Invoice.builder(customerId, currency)` no se puede llamar sin ellos, así que el compilador detecta lo que de otro modo detectaría `build()`.
 - **Constructores con estado de tipo.** Para garantías más estrictas, codifica el avance en los tipos para que `build()` solo exista una vez que ocurrieron los pasos obligatorios. Este es el patrón [Estado de tipo](../estado-de-tipo/); es poderoso y también más difícil de leer, así que resérvalo para API públicas.
-- **Copia al construir.** Copia arreglos y fechas dentro del producto, como hace el ejemplo. De lo contrario, nuevas llamadas al constructor pueden mutar un objeto que ya entregaste.
-- **Decide si un constructor es reutilizable.** Reinícialo en `build()`, documenta que puede construir muchos productos o lanza un error en una segunda llamada. Compartir en silencio los arreglos internos es el error clásico.
+- **Copia al construir.** Copia arrays y fechas dentro del producto, como hace el ejemplo. De lo contrario, nuevas llamadas al constructor pueden mutar un objeto que ya entregaste.
+- **Decide si un constructor es reutilizable.** Reinícialo en `build()`, documenta que puede construir muchos productos o lanza un error en una segunda llamada. Compartir en silencio los arrays internos es el error clásico.
 - **Devuelve `this` con el tipo polimórfico `this`** para que las subclases de un constructor conserven sus propios métodos en una cadena.
 - **Evita los «constructores dios».** Si un constructor tiene cuarenta métodos, el producto probablemente hace demasiado; considera dividirlo con [Extraer clase](../extraer-clase/).
 - **El director es opcional.** Usa uno cuando varias salidas comparten un recorrido no trivial; de lo contrario, deja que quienes llaman guíen al constructor directamente.

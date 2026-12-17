@@ -41,9 +41,9 @@ Eliminar la capa de traducción entre cómo habla el negocio de su trabajo y có
 
 ## Problema
 
-Imagina a un equipo que construye software de agenda para una red de clínicas de fisioterapia. Quienes administran las clínicas hablan de *citas*, *reservas*, *inasistencias*, *cancelaciones tardías* y la *lista de espera*. Las personas desarrolladoras hablan de *slots*, *registros* y una columna *status* con valores del 0 al 6. La persona dueña del producto escribe los tickets en un tercer dialecto: «Cuando el usuario cancele el slot con menos de 24 h, activa la bandera para que facturación lo tome».
+Imagina a un equipo que construye software de agenda para una red de clínicas de fisioterapia. Quienes gestionan las clínicas hablan de *citas*, *reservas*, *inasistencias*, *cancelaciones tardías* y la *lista de espera*. Las personas desarrolladoras hablan de *slots*, *registros* y una columna *status* con valores del 0 al 6. La persona dueña del producto escribe los tickets en un tercer dialecto: «Cuando el usuario cancele el slot con menos de 24 h, activa la bandera para que facturación lo recoja».
 
-Cada conversación necesita un traductor. Una administradora dice: «Una inasistencia después de una reprogramación tardía sigue contando como cancelación tardía para el cargo», y una persona desarrolladora tiene que mapear eso a «status 4 después de status 2 con `modifiedAt` dentro de las 24 horas antes de `slotStart`». Algunas de esas traducciones están mal, y nadie lo nota porque quienes administran no pueden leer el código y quienes desarrollan no entienden del todo la política. El error aparece tres meses después como un paciente al que se le cobró dos veces.
+Cada conversación necesita un traductor. Una administradora dice: «Una inasistencia después de una reprogramación tardía sigue contando como cancelación tardía para el cargo», y una persona desarrolladora tiene que mapear eso a «status 4 después de status 2 con `modifiedAt` dentro de las 24 horas antes de `slotStart`». Algunas de esas traducciones están mal, y nadie lo nota porque quienes gestionan no pueden leer el código y quienes desarrollan no entienden del todo la política. El error aparece tres meses después como un paciente al que se le cobró dos veces.
 
 Peor aún, las palabras de quienes desarrollan se alejan de la realidad. «Slot» en el código significa tanto un periodo abierto en el calendario de un terapeuta como una cita reservada, según un `patientId` que admite nulos. Cuando el negocio pide sesiones grupales, donde un periodo tiene varios pacientes, no hay un lugar limpio para poner el cambio, porque el código nunca tuvo el concepto de una cita como algo distinto de la disponibilidad. El modelo se construyó sobre un vocabulario que el dominio nunca usó, así que no puede crecer como crece el dominio.
 
@@ -91,11 +91,11 @@ flowchart LR
     Tests -- "failing scenarios refine terms" --> Talk
 ```
 
-El lenguaje nace en la conversación entre las personas expertas y las desarrolladoras, a menudo durante talleres como [Event Storming](../event-storming/). Fluye hacia el código, las pruebas y los documentos. La fricción en el código (un nombre de método que no puedes explicarle a una persona experta, un escenario de prueba que la persona experta disputa) vuelve a la conversación, que refina el lenguaje. El ciclo nunca termina realmente; se desacelera a medida que el modelo madura.
+El lenguaje nace en la conversación entre las personas expertas y las desarrolladoras, a menudo durante talleres como [Event Storming](../event-storming/). Fluye hacia el código, las pruebas y los documentos. La fricción en el código (un nombre de método que no puedes explicar a una persona experta, un escenario de prueba que la persona experta disputa) vuelve a la conversación, que refina el lenguaje. El ciclo nunca termina realmente; se ralentiza a medida que el modelo madura.
 
 ## Ejemplo
 
-Este es el código de agenda antes de que el equipo adoptara el vocabulario de las personas expertas. Funciona, pero nadie que administre una clínica podría revisarlo.
+Este es el código de agenda antes de que el equipo adoptara el vocabulario de las personas expertas. Funciona, pero nadie que gestione una clínica podría revisarlo.
 
 ```typescript
 // Before: developer vocabulary
@@ -114,7 +114,7 @@ function updateSlot(slot: Slot, newStatus: number, now: Date): Slot {
 }
 ```
 
-Después de varias sesiones con quienes administran las clínicas, el equipo acordó estos términos: una *ventana de disponibilidad* es tiempo que ofrece un terapeuta; una *cita* es la reserva de un paciente en ese tiempo; una cita puede estar *reservada*, *reprogramada*, *cancelada*, *atendida* o ser una *inasistencia*; una cancelación con menos de 24 horas antes del inicio es una *cancelación tardía*, que genera un *cargo por cancelación tardía*. El código ahora dice exactamente eso.
+Después de varias sesiones con quienes gestionan las clínicas, el equipo acordó estos términos: una *ventana de disponibilidad* es tiempo que ofrece un terapeuta; una *cita* es la reserva de un paciente en ese tiempo; una cita puede estar *reservada*, *reprogramada*, *cancelada*, *atendida* o ser una *inasistencia*; una cancelación con menos de 24 horas antes del inicio es una *cancelación tardía*, que genera un *cargo por cancelación tardía*. El código ahora dice exactamente eso.
 
 ```typescript
 type AppointmentId = string & { readonly __brand: "AppointmentId" };
@@ -222,13 +222,13 @@ test("canceling two days ahead is not a late cancellation", () => {
 });
 ```
 
-Mira lo que cambió. Los números mágicos se volvieron estados con nombre que las personas expertas reconocen. Una regla que vivía en la cabeza de alguien («una inasistencia después de una reprogramación tardía cuenta como cancelación tardía») se volvió una línea de código visible con las palabras de las personas expertas. Los eventos se nombran en pasado, como el personal de la clínica describe lo que pasó, lo que los vuelve ejemplos naturales de [Evento de dominio](../evento-de-dominio/). Y la idea separada de una ventana de disponibilidad ahora queda libre para modelarse por su cuenta, que es exactamente lo que necesitarán las sesiones grupales.
+Mira lo que cambió. Los números mágicos se convirtieron en estados con nombre que las personas expertas reconocen. Una regla que vivía en la cabeza de alguien («una inasistencia después de una reprogramación tardía cuenta como cancelación tardía») se convirtió en una línea de código visible con las palabras de las personas expertas. Los eventos se nombran en pasado, como el personal de la clínica describe lo que pasó, lo que los convierte en ejemplos naturales de [Evento de dominio](../evento-de-dominio/). Y la idea separada de una ventana de disponibilidad ahora queda libre para modelarse por su cuenta, que es exactamente lo que necesitarán las sesiones grupales.
 
 ## Cuándo usarlo
 
 - Estás construyendo un [Modelo de dominio](../modelo-de-dominio/) para un dominio con reglas reales y personas expertas reales, donde equivocarse en las reglas sale caro.
 - Las personas desarrolladoras y el negocio se malinterpretan una y otra vez, o los errores se remontan a un requisito que «todos entendieron distinto».
-- La revisión de código se atora una y otra vez en «¿qué significa en realidad esta bandera?».
+- La revisión de código se atasca una y otra vez en «¿qué significa en realidad esta bandera?».
 - Estás empezando trabajo de diseño guiado por el dominio (DDD): el lenguaje va primero, y los patrones tácticos se construyen sobre él.
 - Varios equipos o departamentos usan las mismas palabras con significados distintos, y necesitas descubrir dónde están las fronteras.
 
@@ -245,15 +245,15 @@ Mira lo que cambió. Los números mágicos se volvieron estados con nombre que l
 | --- | --- |
 | Menos malentendidos entre el negocio y las personas desarrolladoras | Requiere tiempo sostenido de las personas expertas en el dominio, que suelen estar ocupadas |
 | Las personas expertas pueden leer y cuestionar las pruebas e incluso el código | Acordar términos precisos puede ser lento y políticamente delicado |
-| Los huecos del modelo salen a la luz temprano como oraciones torpes | Renombrar el código cuando cambia el lenguaje tiene un costo real de refactorización |
+| Los huecos del modelo salen a la luz temprano como oraciones torpes | Renombrar el código cuando cambia el lenguaje tiene un coste real de refactorización |
 | Las personas nuevas en el equipo aprenden juntos el dominio y el código | Los términos del dominio pueden chocar con términos técnicos o nombres de frameworks |
 | Hace visibles las fronteras de contexto donde las palabras cambian de significado | Un glosario que nadie mantiene se desvía y da una falsa confianza |
 
-La tensión central está entre la precisión y el esfuerzo. Un lenguaje de verdad compartido exige conversación, renombrado y refactorización continuos, lo que compite con entregar funcionalidades. Los equipos que tratan el glosario como un documento que se escribe una vez pagan el costo sin el beneficio. Pon el esfuerzo donde el dominio es complejo y valioso, tu [Dominio central](../dominio-central/), y acepta un toque más ligero para las áreas de apoyo.
+La tensión central está entre la precisión y el esfuerzo. Un lenguaje de verdad compartido exige conversación, renombrado y refactorización continuos, lo que compite con entregar funcionalidades. Los equipos que tratan el glosario como un documento que se escribe una vez pagan el coste sin el beneficio. Pon el esfuerzo donde el dominio es complejo y valioso, tu [Dominio central](../dominio-central/), y acepta un toque más ligero para las áreas de apoyo.
 
 ## Notas de implementación
 
-- **Escucha la traducción.** Cuando alguien dice «eso es básicamente un...» o «en el código le decimos...», encontraste un hueco.
+- **Escucha la traducción.** Cuando alguien dice «eso es básicamente un...» o «en el código lo llamamos...», has encontrado un hueco.
 - **Deja que las personas expertas ganen las disputas de nombres en el modelo de dominio.** Las personas desarrolladoras son dueñas de los nombres técnicos (adaptadores, repositorios, controladores); las expertas son dueñas de los nombres del dominio.
 - **Prefiere las palabras específicas a las genéricas.** `Manager`, `Processor`, `Data`, `Info` y `Status` con códigos numéricos son señales de alerta. Consulta [Interfaz que revela la intención](../interfaz-que-revela-la-intención/).
 - **Escribe las pruebas de aceptación en el lenguaje.** Los escenarios Given/When/Then en términos del dominio sirven también como un glosario vivo que no puede alejarse del código.

@@ -38,21 +38,21 @@ Darle un hogar explícito en el modelo al comportamiento de dominio importante q
 
 ## Problema
 
-Una tienda en línea envía desde cuatro almacenes regionales. Cuando se hace un pedido, el sistema debe decidir qué almacén o almacenes lo surten. Las reglas vienen del equipo de operaciones: preferir un solo almacén que pueda enviarlo todo, porque los envíos divididos cuestan más; entre esos, elegir el que tenga el menor costo de envío a la región de la persona cliente; si ninguno puede enviarlo todo, dividir el pedido, surtiendo tanto como sea posible primero desde el almacén más barato; nunca asignar existencias reservadas para los niveles de seguridad.
+Una tienda en línea envía desde cuatro almacenes regionales. Cuando se hace un pedido, el sistema debe decidir qué almacén o almacenes lo sirven. Las reglas vienen del equipo de operaciones: preferir un solo almacén que pueda enviarlo todo, porque los envíos divididos cuestan más; entre esos, elegir el que tenga el menor coste de envío a la región de la persona cliente; si ninguno puede enviarlo todo, dividir el pedido, sirviendo tanto como sea posible primero desde el almacén más barato; nunca asignar existencias reservadas para los niveles de seguridad.
 
 ¿Dónde va esa lógica? El equipo probó tres lugares, y todos se sintieron mal.
 
-Primero pusieron `allocate()` en `Order`. Pero entonces `Order` necesitaba acceso a las existencias de cada almacén y a la tabla de costos de envío, lo que arrastró conceptos de inventario y logística al modelo de pedidos e hizo imposible cargar un pedido sin cargar media red de almacenes.
+Primero pusieron `allocate()` en `Order`. Pero entonces `Order` necesitaba acceso a las existencias de cada almacén y a la tabla de costes de envío, lo que arrastró conceptos de inventario y logística al modelo de pedidos e hizo imposible cargar un pedido sin cargar media red de almacenes.
 
 Luego la pusieron en `Warehouse`. Pero la asignación no trata de un almacén; los compara a todos. Un método `Warehouse.allocate(order, otherWarehouses)` era una confesión de que el método no pertenecía ahí.
 
-Por último la pusieron en el `PlaceOrderController`, junto al análisis de HTTP, la transacción y el envío de correos. Eso funcionó, hasta que el proceso por lotes de reasignación y la herramienta de atención a clientes necesitaron cada uno las mismas reglas y las copiaron. Seis meses después las tres copias no coincidían sobre las existencias de seguridad.
+Por último la pusieron en el `PlaceOrderController`, junto al análisis de HTTP, la transacción y el envío de correos. Eso funcionó, hasta que el proceso por lotes de reasignación y la herramienta de atención al cliente necesitaron cada uno las mismas reglas y las copiaron. Seis meses después las tres copias no coincidían sobre las existencias de seguridad.
 
 Las reglas de asignación son un concepto de dominio real, uno del que el equipo de operaciones habla constantemente. Simplemente no pertenecen a ninguna cosa en particular.
 
 ## Contexto y fuerzas
 
-- **Algunas operaciones de dominio son actividades, no cosas.** «Asignar», «transferir», «fijar precio», «rutear» y «emparejar» describen procesos que involucran varios objetos.
+- **Algunas operaciones de dominio son actividades, no cosas.** «Asignar», «transferir», «fijar precio», «enrutar» y «emparejar» describen procesos que involucran varios objetos.
 - **Forzar el comportamiento sobre una entidad la deforma.** Una entidad que alcanza objetos sin relación pierde cohesión y gana dependencias.
 - **La lógica fuera de la capa de dominio se filtra y se duplica.** Las reglas en los controladores o en los servicios de aplicación se copian entre puntos de entrada y se van separando.
 - **Los servicios son fáciles de usar de más.** Cualquier método puede moverse a un servicio, lo que lleva directo a un [Modelo de dominio anémico](../modelo-de-dominio-anémico/) donde las entidades son bolsas de datos.
@@ -61,7 +61,7 @@ Las reglas de asignación son un concepto de dominio real, uno del que el equipo
 
 ## Solución
 
-Cuando un proceso o una transformación importante del dominio no es una responsabilidad natural de una entidad o un objeto de valor, agrega una operación al modelo como una interfaz independiente declarada como servicio. Evans describe tres características de un buen servicio de dominio:
+Cuando un proceso o una transformación importante del dominio no es una responsabilidad natural de una entidad o un objeto de valor, añade una operación al modelo como una interfaz independiente declarada como servicio. Evans describe tres características de un buen servicio de dominio:
 
 1. La operación se relaciona con un concepto de dominio que no es una parte natural de una entidad ni de un objeto de valor.
 2. La interfaz se define en términos de otros elementos del modelo de dominio.
@@ -89,7 +89,7 @@ flowchart LR
     App -- "save, publish events" --> Repo
 ```
 
-El servicio de aplicación hace la plomería: carga el pedido, una instantánea de los niveles de existencias y la tabla de tarifas de envío, y luego le pide una asignación al servicio de dominio. El servicio de dominio aplica las reglas de negocio y devuelve un objeto de valor `Allocation`. El servicio de aplicación le entrega ese valor al agregado `Order`, que lo valida y lo registra, y luego guarda. Solo el servicio de dominio conoce las reglas de asignación; solo el agregado protege los invariantes propios del pedido.
+El servicio de aplicación hace la fontanería: carga el pedido, una instantánea de los niveles de existencias y la tabla de tarifas de envío, y luego le pide una asignación al servicio de dominio. El servicio de dominio aplica las reglas de negocio y devuelve un objeto de valor `Allocation`. El servicio de aplicación le entrega ese valor al agregado `Order`, que lo valida y lo registra, y luego guarda. Solo el servicio de dominio conoce las reglas de asignación; solo el agregado protege los invariantes propios del pedido.
 
 ## Ejemplo
 
@@ -183,7 +183,7 @@ export class FulfillmentAllocator {
 }
 ```
 
-El agregado `Order` no sabe cómo funciona la asignación, pero sí protege sus propias reglas para aceptar una: todavía debe estar esperando surtirse, y la asignación debe cubrir exactamente lo que se pidió.
+El agregado `Order` no sabe cómo funciona la asignación, pero sí protege sus propias reglas para aceptar una: todavía debe estar pendiente de servirse, y la asignación debe cubrir exactamente lo que se pidió.
 
 ```typescript
 export class Order {
@@ -266,11 +266,11 @@ test("prefers one warehouse that can ship everything, even if not the cheapest",
 });
 ```
 
-Fíjate en el resultado: el este es más barato, pero su último tono es existencia de seguridad, así que el asignador elige el centro para evitar una división. Esa regla ahora vive exactamente en un lugar, y el proceso por lotes y la herramienta de atención a clientes llaman al mismo `FulfillmentAllocator`.
+Fíjate en el resultado: el este es más barato, pero su última pantalla (shade) forma parte de las existencias de seguridad, así que el asignador elige el centro para evitar una división. Esa regla ahora vive exactamente en un lugar, y el proceso por lotes y la herramienta de atención al cliente llaman al mismo `FulfillmentAllocator`.
 
 ## Cuándo usarlo
 
-- Una operación de negocio involucra varias entidades o agregados y no pertenece de forma natural a ninguno de ellos (asignación, emparejamiento, transferencia entre cuentas, ruteo, precios sobre una canasta).
+- Una operación de negocio involucra varias entidades o agregados y no pertenece de forma natural a ninguno de ellos (asignación, emparejamiento, transferencia entre cuentas, enrutamiento, precios sobre una cesta).
 - Las personas expertas en el dominio nombran la operación como una actividad por derecho propio.
 - Poner el comportamiento en una entidad obligaría a esa entidad a depender de objetos fuera de su responsabilidad natural.
 - Las mismas reglas se necesitan desde varios puntos de entrada (API, proceso por lotes, herramienta de administración) y se están separando en el código de aplicación.
@@ -291,7 +291,7 @@ Fíjate en el resultado: el este es más barato, pero su último tono es existen
 | Les da un hogar único y con nombre a las reglas de negocio entre objetos | Es fácil usarlo de más, vaciando de comportamiento a las entidades |
 | Mantiene a las entidades cohesivas y libres de dependencias sin relación | El nombre «servicio» confunde los roles de dominio, de aplicación y de infraestructura |
 | Sin estado y puro, así que es rápido y simple de probar | La lógica repartida entre servicios y entidades puede ser más difícil de encontrar |
-| Reutilizable entre casos de uso y puntos de entrada | Los servicios que crecen hasta volverse «managers» se convierten en código procedimental |
+| Reutilizable entre casos de uso y puntos de entrada | Los servicios que crecen hasta convertirse en «managers» se convierten en código procedimental |
 | Hace visible una actividad del dominio en el lenguaje | Necesita disciplina para mantener fuera la E/S y la orquestación |
 
 La tensión central está entre un modelo rico y uno cómodo. Los servicios de dominio son una parte legítima de un modelo rico cuando el concepto de verdad es una actividad que abarca objetos. También son la salida de emergencia más común hacia el código procedimental, porque cualquier método puede moverse a uno. Una prueba útil: si puedes explicarle la operación a una persona experta en el dominio como «el X hace Y», pertenece a X; si la explicación es «hacemos Y, considerando estos X y Z», probablemente es un servicio de dominio.
@@ -299,7 +299,7 @@ La tensión central está entre un modelo rico y uno cómodo. Los servicios de d
 ## Notas de implementación
 
 - **Mantenlo sin estado.** Inyecta solo colaboradores de solo lectura como políticas y tablas de tarifas. No guardes en caché datos por solicitud en campos.
-- **Prefiere funciones puras donde puedas.** Haz que el servicio de aplicación cargue los datos y los pase, para que el servicio de dominio no haga E/S. Si el servicio debe consultar (por ejemplo, para revisar la unicidad), haz que dependa de una interfaz definida en el dominio.
+- **Prefiere funciones puras donde puedas.** Haz que el servicio de aplicación cargue los datos y los pase, para que el servicio de dominio no haga E/S. Si el servicio debe consultar (por ejemplo, para comprobar la unicidad), haz que dependa de una interfaz definida en el dominio.
 - **Devuelve valores y luego deja que los agregados los apliquen.** Devolver una `Allocation` que el `Order` acepta mantiene a cada agregado a cargo de sus propios invariantes.
 - **Respeta las fronteras de los agregados.** Un servicio de dominio que modifica dos agregados en una transacción socava las reglas del [Agregado](../agregado/). Si ambos deben cambiar, prefiere los eventos y la consistencia eventual, a menos que las personas expertas insistan en la atomicidad y los agregados compartan un almacén.
 - **Nómbralo por la actividad.** `FulfillmentAllocator`, `TransferFunds`, `PremiumCalculator`; no `OrderManager` ni `OrderHelper`.
@@ -308,7 +308,7 @@ La tensión central está entre un modelo rico y uno cómodo. Los servicios de d
 
 ## Usos conocidos
 
-- *Domain-Driven Design* de Evans usa una transferencia de fondos entre cuentas y un servicio de ruteo de carga como ejemplos de servicios de dominio.
+- *Domain-Driven Design* de Evans usa una transferencia de fondos entre cuentas y un servicio de enrutamiento de carga como ejemplos de servicios de dominio.
 - *Implementing Domain-Driven Design* de Vernon dedica un capítulo a los servicios y muestra servicios de dominio para autenticación y cálculos, separándolos de los servicios de aplicación.
 - La guía de microservicios .NET de Microsoft distingue los servicios de dominio de los servicios de aplicación en su diseño de microservicio DDD por capas.
 

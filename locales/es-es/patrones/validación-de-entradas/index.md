@@ -43,7 +43,7 @@ Asegurar que solo entren al sistema datos bien formados y semánticamente plausi
 
 Imagina la API de pedidos de una tienda en línea. El endpoint acepta JSON con un SKU, una cantidad, un país de envío, un código de cupón y una nota de regalo opcional. La primera implementación lee `req.body` y pasa los campos tal cual.
 
-En un mes empiezan a pasar cosas raras. Alguien envía una cantidad de `-3`, y el total del pedido se vuelve negativo, lo que emite un reembolso a una tarjeta a la que nunca se le cobró. Alguien envía una cantidad de `"10"` como cadena, y el servicio de inventario concatena en lugar de sumar. Una nota de regalo de 4 MB llena una columna de la base de datos y vuelve lentísimo el generador de hojas de empaque. Una solicitud con `"isStaff": true` en el cuerpo resulta copiarse directo al registro del pedido, lo que da un descuento de personal; esto es una [vulnerabilidad de asignación masiva](https://en.wikipedia.org/wiki/Mass_assignment_vulnerability). Un código de cupón con una comilla simple rompe una cadena SQL armada a mano.
+En un mes empiezan a pasar cosas raras. Alguien envía una cantidad de `-3`, y el total del pedido pasa a ser negativo, lo que emite un reembolso a una tarjeta a la que nunca se le cobró. Alguien envía una cantidad de `"10"` como cadena, y el servicio de inventario concatena en lugar de sumar. Una nota de regalo de 4 MB llena una columna de la base de datos y hace lentísimo el generador de albaranes. Una solicitud con `"isStaff": true` en el cuerpo resulta copiarse directo al registro del pedido, lo que da un descuento de personal; esto es una [vulnerabilidad de asignación masiva](https://en.wikipedia.org/wiki/Mass_assignment_vulnerability). Un código de cupón con una comilla simple rompe una cadena SQL construida a mano.
 
 Cada bug vive en un lugar distinto, y cada corrección es un `if` disperso en lo profundo del código de negocio. Nadie puede decir qué acepta realmente la API, porque la respuesta es «lo que llegue a sobrevivir».
 
@@ -67,9 +67,9 @@ La validación ocurre en dos capas:
 
 Los participantes son:
 
-- **Frontera de confianza**: el lugar donde entran datos de una fuente menos confiable, como un manejador HTTP, un consumidor de mensajes o un importador de archivos.
+- **Frontera de confianza**: el lugar donde entran datos de una fuente menos fiable, como un gestor HTTP, un consumidor de mensajes o un importador de archivos.
 - **Esquema**: la descripción declarativa y positiva de la entrada aceptable, incluidos los límites y los valores permitidos.
-- **Validador**: aplica el esquema, junta todas las violaciones y devuelve un valor tipado y confiable o un rechazo estructurado.
+- **Validador**: aplica el esquema, reúne todas las violaciones y devuelve un valor tipado y fiable o un rechazo estructurado.
 - **Lógica de negocio**: recibe solo el valor validado y nunca toca la entrada cruda.
 
 Idealmente, el validador no solo dice sí o no, sino que devuelve un valor nuevo con un tipo más preciso. Esa idea tiene su propia entrada, [Analiza, no valides](../analiza-no-valides/): validar decide si la entrada es aceptable, y analizarla le entrega a quien llama la prueba de que se verificó.
@@ -90,7 +90,7 @@ flowchart LR
     Semantic -- yes --> Domain[Business logic with typed value]
 ```
 
-Las verificaciones baratas corren primero: el tamaño de la solicitud y el tipo de contenido, antes de siquiera analizar el cuerpo. Luego el esquema verifica la estructura y descarta o rechaza los campos desconocidos. Las verificaciones semánticas que necesitan una consulta a la base de datos corren al final, sobre datos que ya se sabe que están bien formados. La lógica de negocio recibe un objeto tipado y nunca el cuerpo crudo.
+Las verificaciones baratas corren primero: el tamaño de la solicitud y el tipo de contenido, antes de siquiera analizar el cuerpo. Después, el esquema verifica la estructura y descarta o rechaza los campos desconocidos. Las verificaciones semánticas que necesitan una consulta a la base de datos corren al final, sobre datos que ya se sabe que están bien formados. La lógica de negocio recibe un objeto tipado y nunca el cuerpo crudo.
 
 ## Ejemplo
 
@@ -202,11 +202,11 @@ async function handleCreateOrder(rawBody: string, deps: { catalog: Catalog; coup
 }
 ```
 
-Fíjate en lo que el validador no hace. No le quita las comillas al código de cupón ni los corchetes angulares a la nota de regalo para volverlos «seguros». El patrón del cupón excluye las comillas porque los códigos de cupón reales nunca las tienen, lo cual es una regla de negocio. La nota de regalo puede contener `<3`, y está bien: el generador de hojas de empaque la va a codificar para HTML, y la capa de base de datos la va a ligar como parámetro.
+Fíjate en lo que el validador no hace. No le quita las comillas al código de cupón ni los corchetes angulares a la nota de regalo para volverlos «seguros». El patrón del cupón excluye las comillas porque los códigos de cupón reales nunca las tienen, lo cual es una regla de negocio. La nota de regalo puede contener `<3`, y está bien: el generador de albaranes la va a codificar para HTML, y la capa de base de datos la va a ligar como parámetro.
 
 ## Cuándo usarlo
 
-- En cada frontera de confianza: APIs públicas, manejadores de formularios, consumidores de mensajes, importadores de archivos y CSV, receptores de webhooks y herramientas de línea de comandos que leen archivos de las personas usuarias.
+- En cada frontera de confianza: APIs públicas, gestores de formularios, consumidores de mensajes, importadores de archivos y CSV, receptores de webhooks y herramientas de línea de comandos que leen archivos de las personas usuarias.
 - En las respuestas de servicios de terceros, que pueden cambiar de forma o estar comprometidos.
 - Cuando los valores alimentan operaciones sensibles: dinero, cantidades, rutas de archivos, redirecciones e identificadores usados en búsquedas de autorización.
 - Cuando el conjunto de valores válidos es conocido y pequeño (enums, códigos de país, monedas). Entonces una lista permitida es fácil y hermética a la vez.
@@ -227,7 +227,7 @@ Fíjate en lo que el validador no hace. No le quita las comillas al código de c
 | Rechaza los datos mal formados y hostiles antes de que lleguen a la lógica de negocio | Las reglas pueden alejarse de las reglas de negocio reales si no se mantienen cerca de ellas |
 | Le da a la API un contrato explícito y documentado | Las reglas demasiado estrictas rechazan a personas usuarias legítimas |
 | Reduce la superficie de ataque para la inyección, los desbordamientos y la asignación masiva | Da una falsa sensación de seguridad si se trata como la única defensa |
-| El código posterior es más simple porque puede confiar en formas y rangos | Las verificaciones semánticas pueden necesitar consultas a la base de datos, lo que agrega latencia |
+| El código posterior es más simple porque puede confiar en formas y rangos | Las verificaciones semánticas pueden necesitar consultas a la base de datos, lo que añade latencia |
 | Los errores claros ayudan a los clientes honestos a corregir sus solicitudes | La validación duplicada en el cliente y el servidor puede no coincidir |
 
 La tensión central está entre la rigidez y la tolerancia. Un validador estricto bloquea más ataques y más bugs, y también a más personas legítimas con nombres, direcciones y escrituras poco comunes. Un validador tolerante deja entrar más del mundo real y más basura. Resuélvela siendo estricto con la estructura (tipos, longitudes, enums, campos desconocidos) y cuidadoso con el texto libre, donde limitas la longitud y los caracteres de control pero dejas en paz el contenido, confiando en defensas específicas del contexto donde se usa el texto.
@@ -235,20 +235,20 @@ La tensión central está entre la rigidez y la tolerancia. Un validador estrict
 ## Notas de implementación
 
 - **Valida en el servidor.** Las verificaciones del lado del cliente mejoran la experiencia de usuario y no protegen nada, porque un atacante puede saltarse el cliente por completo.
-- **Limita el tamaño primero.** Pon un tope a los cuerpos de las solicitudes, al tamaño de los headers, a la longitud de los arreglos y a la profundidad de anidamiento antes de analizar, o una carga enorme se vuelve un ataque de denegación de servicio.
+- **Limita el tamaño primero.** Pon un tope a los cuerpos de las solicitudes, al tamaño de los headers, a la longitud de los arrays y a la profundidad de anidamiento antes de analizar, o una carga enorme se convierte en un ataque de denegación de servicio.
 - **Rechaza los campos desconocidos** o descártalos de forma explícita. Ligar los cuerpos crudos de las solicitudes a objetos de dominio es como ocurre la asignación masiva; la OWASP Mass Assignment Cheat Sheet lo trata.
-- **Normaliza antes de verificar.** Aplica la [normalización de Unicode](https://en.wikipedia.org/wiki/Unicode_equivalence) (NFC o NFKC) y decodifica el percent-encoding exactamente una vez, y luego valida. Verificar antes de decodificar es un rodeo clásico.
+- **Normaliza antes de verificar.** Aplica la [normalización de Unicode](https://en.wikipedia.org/wiki/Unicode_equivalence) (NFC o NFKC) y decodifica el percent-encoding exactamente una vez, y después valida. Verificar antes de decodificar es un rodeo clásico.
 - **Cuidado con las expresiones regulares.** Ánclalas con `^` y `$`, y evita los cuantificadores anidados que permiten la [denegación de servicio por expresiones regulares](https://en.wikipedia.org/wiki/Regular_expression_denial_of_service) (ReDoS).
 - **Valida las cargas de archivos por su contenido, no por su nombre.** Verifica el tamaño, detecta el tipo real, genera tus propios nombres de archivo y guarda las cargas fuera de la raíz web.
 - **Usa una biblioteca de esquemas en los sistemas reales.** Los validadores de JSON Schema como Ajv, o las bibliotecas pensadas primero para TypeScript como Zod, te dan esquemas declarativos, tipos derivados de ellos y informes de errores consistentes.
-- **Manda los mensajes malos a un lugar visible.** En los sistemas de mensajería, envía los mensajes inválidos a un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) en lugar de descartarlos o tumbar al consumidor.
-- **Falla cerrado.** Si un validador lanza una excepción inesperada, rechaza la entrada; ver [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/).
+- **Envía los mensajes malos a un lugar visible.** En los sistemas de mensajería, envía los mensajes inválidos a un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) en lugar de descartarlos o tumbar al consumidor.
+- **Falla en modo cerrado.** Si un validador lanza una excepción inesperada, rechaza la entrada; ver [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/).
 
 ## Usos conocidos
 
 - OpenAPI y JSON Schema describen los cuerpos de las solicitudes de forma declarativa, y muchos gateways de API y frameworks validan las solicitudes contra ellos automáticamente.
 - Ajv valida JSON Schema en JavaScript; Zod, Valibot y bibliotecas parecidas hacen lo mismo con inferencia de tipos de TypeScript.
-- Jakarta Bean Validation (antes JSR 380) agrega validación basada en anotaciones a los objetos de Java; la validación de modelos de ASP.NET Core hace lo mismo para .NET.
+- Jakarta Bean Validation (antes JSR 380) añade validación basada en anotaciones a los objetos de Java; la validación de modelos de ASP.NET Core hace lo mismo para .NET.
 - Los strong parameters de Ruby on Rails exigen que los controladores permitan los atributos de forma explícita, una contramedida directa contra la asignación masiva.
 - CWE-20, «Improper Input Validation», ha aparecido repetidamente en la lista anual CWE Top 25 Most Dangerous Software Weaknesses de MITRE.
 

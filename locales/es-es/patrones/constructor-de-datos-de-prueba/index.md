@@ -41,13 +41,13 @@ Hacer que la preparación de las pruebas sea corta, revele la intención y resis
 
 ## Problema
 
-Imagina el servicio de pedidos de una tienda en línea. Un `Order` guarda un cliente, una dirección de envío, una lista de partidas con precios en centavos, una moneda, un estado y una marca de tiempo de creación. El constructor lo valida todo: la moneda debe coincidir con cada partida, las cantidades deben ser positivas y la dirección debe tener un código postal. Ese es buen código de producción. También es un impuesto sobre cada prueba.
+Imagina el servicio de pedidos de una tienda en línea. Un `Order` guarda un cliente, una dirección de envío, una lista de partidas con precios en céntimos, una moneda, un estado y una marca de tiempo de creación. El constructor lo valida todo: la moneda debe coincidir con cada partida, las cantidades deben ser positivas y la dirección debe tener un código postal. Ese es buen código de producción. También es un impuesto sobre cada prueba.
 
-Una prueba de «los pedidos de más de $100 tienen envío gratis» tiene que construir un pedido completo y válido. Así que escribe un cliente con correo, una dirección con calle, ciudad y código postal, dos partidas con SKUs y cantidades, una moneda, un estado y una fecha. Treinta líneas de preparación rodean un solo hecho interesante: el subtotal es mayor a $100. Quien lee tiene que recorrer las treinta líneas para encontrarlo, y no puede saber cuáles de los otros valores son deliberados y cuáles son relleno.
+Una prueba de «los pedidos de más de 100 $ tienen envío gratis» tiene que construir un pedido completo y válido. Así que escribe un cliente con correo, una dirección con calle, ciudad y código postal, dos partidas con SKUs y cantidades, una moneda, un estado y una fecha. Treinta líneas de preparación rodean un solo hecho interesante: el subtotal es mayor que 100 $. Quien lee tiene que recorrer las treinta líneas para encontrarlo, y no puede saber cuáles de los otros valores son deliberados y cuáles son relleno.
 
-Ahora multiplica eso por las doscientas pruebas que tocan pedidos. Cuando el equipo agrega un campo obligatorio `channel` («web», «mobile», «store»), cada una de esas pruebas deja de compilar. A la mayoría no les importa el canal en absoluto. Esta es la fragilidad que describió Nat Pryce: el código de preparación duplicado entre pruebas acopla cada prueba a la forma del constructor.
+Ahora multiplica eso por las doscientas pruebas que tocan pedidos. Cuando el equipo añade un campo obligatorio `channel` («web», «mobile», «store»), cada una de esas pruebas deja de compilar. A la mayoría no les importa el canal en absoluto. Esta es la fragilidad que describió Nat Pryce: el código de preparación duplicado entre pruebas acopla cada prueba a la forma del constructor.
 
-Un primer arreglo común es un [Test Utility Method](http://xunitpatterns.com/Test%20Utility%20Method.html) como `createOrder()`, o una madre de objetos con métodos fábrica con nombre: `TestOrders.freeShippingOrder()`, `TestOrders.canceledByCustomerOrder()`. Ayudan, pero cada nueva combinación de valores interesantes necesita un método nuevo, y los métodos esconden qué valores hacen especial al objeto. Seis meses después, la madre de objetos tiene cuarenta métodos casi duplicados y nadie se atreve a cambiar uno.
+Una primera solución común es un [Test Utility Method](http://xunitpatterns.com/Test%20Utility%20Method.html) como `createOrder()`, o una madre de objetos con métodos fábrica con nombre: `TestOrders.freeShippingOrder()`, `TestOrders.canceledByCustomerOrder()`. Ayudan, pero cada nueva combinación de valores interesantes necesita un método nuevo, y los métodos esconden qué valores hacen especial al objeto. Seis meses después, la madre de objetos tiene cuarenta métodos casi duplicados y nadie se atreve a cambiar uno.
 
 ## Contexto y fuerzas
 
@@ -60,7 +60,7 @@ Un primer arreglo común es un [Test Utility Method](http://xunitpatterns.com/Te
 
 ## Solución
 
-Para cada tipo del dominio que las pruebas construyen seguido, escribe un constructor de datos con tres propiedades.
+Para cada tipo del dominio que las pruebas construyen a menudo, escribe un constructor de datos con tres propiedades.
 
 1. **Cada campo tiene un valor predeterminado seguro.** Un constructor recién creado, sin nada sobrescrito, produce un objeto válido y sin nada notable: un cliente de aspecto real, una partida, una moneda normal.
 2. **Cada campo se puede sobrescribir con un método que revela la intención.** `withShippingCountry("CA")`, `withLines(...)`, `placedAt(date)`. Estos métodos forman una pequeña [Interfaz fluida](../interfaz-fluida/) que se lee como una descripción del objeto.
@@ -306,14 +306,14 @@ describe("shipping cost", () => {
 });
 ```
 
-Cuando el equipo después agrega un campo obligatorio `channel` a `Order.create`, el cambio cae en un solo lugar: `OrderBuilder.default()` gana `channel: "web"`, más un método `viaChannel()` para las pocas pruebas a las que les importa. Las cinco pruebas de arriba no cambian.
+Cuando el equipo después añade un campo obligatorio `channel` a `Order.create`, el cambio cae en un solo lugar: `OrderBuilder.default()` gana `channel: "web"`, más un método `viaChannel()` para las pocas pruebas a las que les importa. Las cinco pruebas de arriba no cambian.
 
 ## Cuándo usarlo
 
 - Los objetos del dominio tienen varios campos obligatorios, objetos de valor anidados o validación que los hace tediosos de crear.
 - Muchas pruebas construyen variaciones del mismo tipo, y a cada una le importa un campo distinto.
-- Los constructores o los campos obligatorios cambian seguido, y estás harto de arreglar docenas de pruebas por cambio.
-- Tu madre de objetos creció hasta volverse una larga lista de métodos fábrica casi duplicados.
+- Los constructores o los campos obligatorios cambian a menudo, y estás harto de arreglar docenas de pruebas por cambio.
+- Tu madre de objetos creció hasta convertirse en una larga lista de métodos fábrica casi duplicados.
 - Quieres pruebas que sirvan también de documentación: la línea de preparación debería leerse como la razón del resultado esperado.
 
 ## Cuándo no usarlo
@@ -338,20 +338,20 @@ La tensión central está entre la brevedad y la explicitud. Los valores predete
 
 ## Notas de implementación
 
-- **Prefiere constructores inmutables.** Un constructor cuyos métodos `with...` mutan `this` es más fácil de escribir, pero compartirlo entre pruebas (o entre casos de una prueba parametrizada) causa fallas que dependen del orden.
+- **Prefiere constructores inmutables.** Un constructor cuyos métodos `with...` mutan `this` es más fácil de escribir, pero compartirlo entre pruebas (o entre casos de una prueba parametrizada) causa fallos que dependen del orden.
 - **Nombra los métodos según el dominio.** `shippingTo("CA")` y `withSubtotal(...)` dicen más que `setAddressCountry`. Los métodos de más alto nivel que fijan varios campos a la vez están bien si su nombre explica la intención.
 - **Haz que `build()` pase por la fábrica real.** Si las pruebas necesitan objetos inválidos para probar el rechazo, construye los datos de entrada inválidos, no un objeto del dominio inválido.
 - **Mantén los valores predeterminados válidos y sin nada notable.** Un valor predeterminado que dispara un caso especial (un cliente gold, una dirección extranjera) hará que pruebas sin relación pasen por la razón equivocada.
-- **Haz deterministas los valores generados.** Usa contadores en lugar de valores aleatorios para los IDs, y fechas fijas en lugar de `new Date()`, para que las fallas se puedan reproducir.
+- **Haz deterministas los valores generados.** Usa contadores en lugar de valores aleatorios para los IDs, y fechas fijas en lugar de `new Date()`, para que los fallos se puedan reproducir.
 - **Genéralos si tienes muchos.** Para modelos grandes, las bibliotecas y los generadores de código pueden producir constructores a partir de los tipos, pero los escritos a mano te dan un mejor vocabulario del dominio. Empieza a mano con los cinco tipos que más construyes.
 - **Combínalo con la aserción personalizada.** Los constructores acortan el paso de «preparar»; una [Aserción personalizada](../aserción-personalizada/) acorta el paso de «afirmar». Juntos le dejan a la [Prueba en cuatro fases](../prueba-en-cuatro-fases/) solo las líneas interesantes.
-- **Objetos nuevos por prueba.** Los constructores soportan de forma natural un [Fixture nuevo](../fixture-nuevo/), ya que cada `build()` devuelve un grafo de objetos nuevo.
+- **Objetos nuevos por prueba.** Los constructores admiten de forma natural un [Fixture nuevo](../fixture-nuevo/), ya que cada `build()` devuelve un grafo de objetos nuevo.
 
 ## Usos conocidos
 
 - *Growing Object-Oriented Software, Guided by Tests* usa constructores de datos de prueba en todo su ejemplo trabajado y le dedica al patrón su propio capítulo sobre datos de prueba.
 - Bibliotecas de Java como Lombok (`@Builder` con `toBuilder`) e Immutables generan clases constructoras que los equipos usan como base para los constructores de prueba.
-- En el ecosistema .NET, AutoFixture automatiza la parte de los «valores predeterminados válidos» generando valores anónimos para cualquier tipo, y soporta personalizaciones por prueba.
+- En el ecosistema .NET, AutoFixture automatiza la parte de los «valores predeterminados válidos» generando valores anónimos para cualquier tipo, y admite personalizaciones por prueba.
 - En JavaScript y TypeScript, bibliotecas de fábricas como Fishery y factory.ts ofrecen el estilo de valores predeterminados más sobrescrituras para los datos de prueba.
 
 ## Patrones relacionados

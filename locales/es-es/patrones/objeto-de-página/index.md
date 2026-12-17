@@ -34,7 +34,7 @@ Un objeto de página (page object) es una clase que representa una página, o un
 
 ## También conocido como
 
-Modelo de objetos de página (Page Object Model, POM). Martin Fowler señala que la idea es más antigua que su nombre enfocado en la web; él la había descrito antes para aplicaciones de escritorio como un driver de ventana (window driver). En el mundo de las pruebas web, el nombre se difundió a través del proyecto Selenium, cuya documentación ha recomendado el patrón durante muchos años.
+Modelo de objetos de página (Page Object Model, POM). Martin Fowler señala que la idea es más antigua que su nombre centrado en la web; él la había descrito antes para aplicaciones de escritorio como un driver de ventana (window driver). En el mundo de las pruebas web, el nombre se difundió a través del proyecto Selenium, cuya documentación ha recomendado el patrón durante muchos años.
 
 ## Intención
 
@@ -51,9 +51,9 @@ await page.click("#cart > div.summary > form > button:nth-child(3)");
 await expect(page.locator("div.summary span.total-amount")).toHaveText("$45.00");
 ```
 
-Sesenta pruebas se ven así. Luego diseño lanza un nuevo layout del carrito: el resumen se mueve a un componente de barra lateral y el campo del cupón recibe un nuevo envoltorio. Cuarenta pruebas fallan, ninguna por un defecto real. Arreglarlas significa buscar los mismos selectores en cuarenta archivos, y cada persona que los arregla elige reemplazos ligeramente distintos.
+Sesenta pruebas tienen este aspecto. Después, el equipo de diseño lanza un nuevo layout del carrito: el resumen se mueve a un componente de barra lateral y el campo del cupón recibe un nuevo envoltorio. Cuarenta pruebas fallan, ninguna por un defecto real. Arreglarlas significa buscar los mismos selectores en cuarenta archivos, y cada persona que los arregla elige reemplazos ligeramente distintos.
 
-La legibilidad también sufre. Una gerente de producto que revisa una prueba que falla no puede saber qué intentaba hacer. Tampoco, después de unos meses, puede saberlo quien la escribió. Las esperas y los reintentos para la solicitud del cupón se copian y pegan de forma inconsistente, así que algunas pruebas son intermitentes en las máquinas de CI lentas y otras no. Cada prueba vuelve a codificar un conocimiento sobre la página que debería existir en exactamente un lugar.
+La legibilidad también sufre. Una responsable de producto que revisa una prueba que falla no puede saber qué intentaba hacer. Tampoco, después de unos meses, puede saberlo quien la escribió. Las esperas y los reintentos para la solicitud del cupón se copian y pegan de forma inconsistente, así que algunas pruebas son intermitentes en las máquinas de CI lentas y otras no. Cada prueba vuelve a codificar un conocimiento sobre la página que debería existir en exactamente un lugar.
 
 Este es el problema de la [Prueba frágil](../prueba-frágil/) en su forma de interfaz: pruebas que se rompen cuando cambia la interfaz, aunque el comportamiento no haya cambiado.
 
@@ -63,8 +63,8 @@ Este es el problema de la [Prueba frágil](../prueba-frágil/) en su forma de in
 - **Las pruebas de interfaz son caras.** Son lentas y difíciles de depurar, así que cada una debe justificar su existencia y ser barata de mantener. La [Pirámide de pruebas](../pirámide-de-pruebas/) las mantiene pocas por esta razón.
 - **La asincronía está en todas partes.** Los elementos aparecen tarde, los botones se deshabilitan mientras corren las solicitudes, y esperar con descuido convierte las pruebas en una fábrica de [Pruebas intermitentes](../prueba-intermitente/).
 - **Las pruebas deberían leerse como la intención de la persona usuaria.** Alguien que conoce el producto debería poder seguir una prueba sin saber CSS.
-- **El encapsulamiento puede ir demasiado lejos.** Un objeto de página que afirma resultados o esconde pasos importantes vuelve opacas las pruebas.
-- **Las páginas no son la unidad correcta en las aplicaciones modernas.** Las aplicaciones de una sola página son composiciones de componentes; una clase por URL a menudo se vuelve un [Objeto dios](../objeto-dios/).
+- **El encapsulamiento puede ir demasiado lejos.** Un objeto de página que afirma resultados o esconde pasos importantes hace opacas las pruebas.
+- **Las páginas no son la unidad correcta en las aplicaciones modernas.** Las aplicaciones de una sola página son composiciones de componentes; una clase por URL a menudo se convierte en un [Objeto dios](../objeto-dios/).
 
 ## Solución
 
@@ -76,7 +76,7 @@ Para cada página, o cada componente importante de una página, escribe una clas
 4. **Exponga el estado observable** en términos de usuario: un total, una lista de partidas, un mensaje de error.
 5. **Devuelva el siguiente objeto de página** cuando una acción navega, para que la prueba se lea como un recorrido: `await cart.proceedToCheckout()` devuelve un `CheckoutPage`.
 
-La regla práctica de Fowler es que un objeto de página debería permitir que una prueba haga cualquier cosa y vea cualquier cosa que puede una persona, mediante una interfaz que esconda los widgets. La documentación de Selenium agrega una guía muy adoptada: los objetos de página no deberían hacer aserciones por sí mismos; dan la información y dejan la verificación a la prueba. Eso mantiene visibles en la prueba las expectativas de cada prueba.
+La regla práctica de Fowler es que un objeto de página debería permitir que una prueba haga cualquier cosa y vea cualquier cosa que puede una persona, mediante una interfaz que esconda los widgets. La documentación de Selenium añade una guía muy adoptada: los objetos de página no deberían hacer aserciones por sí mismos; dan la información y dejan la verificación a la prueba. Eso mantiene visibles en la prueba las expectativas de cada prueba.
 
 Los participantes son:
 
@@ -290,7 +290,7 @@ Cuando el carrito se mueve a una barra lateral, solo cambia `CartPage`. Cuando e
 - Tienes solo un puñado de pruebas de humo de interfaz que rara vez cambian; las llamadas directas y legibles a localizadores están bien.
 - El comportamiento se puede probar por debajo de la interfaz. Baja la prueba en la [Pirámide de pruebas](../pirámide-de-pruebas/) en lugar de invertir en abstracciones de interfaz.
 - Tu suite creció hasta tener flujos largos con varios roles a través de muchas páginas, y los objetos de página se inflaron hasta ser clases dios; considera el [Patrón Screenplay](../patrón-screenplay/).
-- Las pruebas a nivel de componente (por ejemplo con Testing Library) ya consultan por rol y etiqueta dentro de un solo componente; un objeto de página sobre un componente agrega poco.
+- Las pruebas a nivel de componente (por ejemplo con Testing Library) ya consultan por rol y etiqueta dentro de un solo componente; un objeto de página sobre un componente añade poco.
 - Usarías el objeto de página para esconder aserciones y preparación al punto de que las pruebas ya no muestren qué verifican.
 
 ## Ventajas y desventajas
@@ -301,15 +301,15 @@ Cuando el carrito se mueve a una barra lateral, solo cambia `CartPage`. Cuando e
 | Las pruebas se leen como la intención de la persona usuaria | Los objetos de página crecen hasta ser clases dios en las páginas complejas |
 | La lógica de espera y sincronización queda centralizada | Los métodos que devuelven la navegación pueden ser incómodos con flujos condicionales |
 | Fomenta la reutilización entre pruebas y equipos | Fomenta hacerlo todo a través de la interfaz, incluso la preparación |
-| Fácil de adoptar de forma incremental | Las jerarquías de páginas basadas en herencia se vuelven rígidas |
+| Fácil de adoptar de forma incremental | Las jerarquías de páginas basadas en herencia se hacen rígidas |
 
-La tensión central está entre una API amplia y cómoda y una enfocada y mantenible. Los equipos tienden a agregar al objeto de página de esa página cada función auxiliar que alguien necesita, y después de un año `CheckoutPage` tiene 80 métodos, algunos de ellos ejecutando flujos completos. Resístelo modelando componentes en lugar de páginas, manteniendo los métodos al nivel de acciones individuales de la persona usuaria, y moviendo los flujos de varios pasos a la prueba o a una capa superior (una tarea, en términos de Screenplay). Un objeto de página debería ser lo bastante pequeño para leerlo de una sentada.
+La tensión central está entre una API amplia y cómoda y una centrada y mantenible. Los equipos tienden a añadir al objeto de página de esa página cada función auxiliar que alguien necesita, y después de un año `CheckoutPage` tiene 80 métodos, algunos de ellos ejecutando flujos completos. Resístelo modelando componentes en lugar de páginas, manteniendo los métodos al nivel de acciones individuales de la persona usuaria, y moviendo los flujos de varios pasos a la prueba o a una capa superior (una tarea, en términos de Screenplay). Un objeto de página debería ser lo bastante pequeño para leerlo de una sentada.
 
 ## Notas de implementación
 
 - **Prefiere localizadores visibles para la persona usuaria.** Los roles, las etiquetas y el texto visible sobreviven mejor a los cambios de marcado que las rutas CSS y además verifican un poco la accesibilidad. Usa IDs de prueba donde no exista un asidero estable visible para la persona usuaria.
 - **Mantén las aserciones en las pruebas.** Expón estado, no veredictos. Un método como `isCouponApplied()` es aceptable como consulta, pero un `verifyCouponApplied()` que lanza una excepción esconde la expectativa.
-- **Devuelve localizadores o valores a propósito.** Devolver un `Locator` permite que las pruebas usen aserciones con espera automática; devolver una cadena ya leída toma una foto de la página en un momento que puede ser demasiado temprano.
+- **Devuelve localizadores o valores a propósito.** Devolver un `Locator` permite que las pruebas usen aserciones con espera automática; devolver una cadena ya leída saca una foto de la página en un momento que puede ser demasiado temprano.
 - **Modela componentes.** Fowler señala que los objetos de página normalmente deberían representar elementos importantes de una página y no la página completa. Un objeto de componente `ProductCard` o `AddressForm` se reutiliza entre páginas.
 - **Compón, no heredes.** Un `BasePage` compartido con unas cuantas funciones auxiliares está bien; los árboles de herencia profundos de páginas no.
 - **Prepara el estado fuera de la interfaz.** Pobla los datos mediante APIs o la base de datos. Usa la interfaz solo para el comportamiento que se prueba; hace las pruebas más rápidas y menos intermitentes.
@@ -322,7 +322,7 @@ La tensión central está entre una API amplia y cómoda y una enfocada y manten
 - La documentación de Playwright incluye una guía de modelos de objetos de página construida sobre sus tipos `Page` y `Locator`.
 - La documentación y los proyectos base de WebdriverIO usan objetos de página como la estructura predeterminada.
 - Las pruebas móviles con Appium suelen seguir el mismo patrón con el nombre de «screen objects».
-- Serenity BDD soporta objetos de página y también ofrece el Patrón Screenplay como alternativa para suites más grandes.
+- Serenity BDD admite objetos de página y también ofrece el Patrón Screenplay como alternativa para suites más grandes.
 
 ## Patrones relacionados
 

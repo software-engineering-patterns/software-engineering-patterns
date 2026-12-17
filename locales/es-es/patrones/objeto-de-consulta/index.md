@@ -41,18 +41,18 @@ Permitir que el código exprese consultas con el vocabulario del dominio, como o
 
 ## Problema
 
-Manejas el back office de una tienda en línea. La pantalla de búsqueda de pedidos tiene una docena de filtros opcionales: estado, total mínimo, fecha de colocación posterior a, correo del cliente que contiene, país de envío y unos cuantos más. Cada combinación produce una cláusula `WHERE` distinta.
+Gestionas el back office de una tienda en línea. La pantalla de búsqueda de pedidos tiene una docena de filtros opcionales: estado, total mínimo, fecha de realización posterior a, correo del cliente que contiene, país de envío y unos cuantos más. Cada combinación produce una cláusula `WHERE` distinta.
 
 La primera versión concatena cadenas: `if (filters.status) sql += " AND status = '" + filters.status + "'"`. Funciona hasta que alguien busca a un cliente llamado O'Brien y la consulta se rompe, que es también cuando te das cuenta de que siempre fue un hueco de [inyección SQL](https://en.wikipedia.org/wiki/SQL_injection). La segunda versión usa marcadores de posición, pero ahora el código es una maraña de contadores de índices, los nombres de columnas (`total_cents`, `placed_at`, `ship_country`) están dispersos por la capa de servicio, y cuando el equipo de base de datos renombra `ship_country` a `shipping_country_code`, te toca buscar literales de cadena por toda la base de código.
 
-Luego el equipo de informes quiere los mismos filtros para una exportación CSV, y la herramienta de atención a clientes quiere «pedidos de este cliente que siguen abiertos», que es otra vez la misma lógica. Cada copia del código que arma cadenas se desvía un poco. Lo que necesitas es una forma de describir «pedidos pendientes o pagados, de más de 100 dólares, colocados este mes» como un valor, pasarlo de un lado a otro, reutilizarlo, probarlo, y dejar que una sola pieza de código lo convierta en SQL correcto.
+Luego el equipo de informes quiere los mismos filtros para una exportación CSV, y la herramienta de atención al cliente quiere «pedidos de este cliente que siguen abiertos», que es otra vez la misma lógica. Cada copia del código que monta cadenas se desvía un poco. Lo que necesitas es una forma de describir «pedidos pendientes o pagados, de más de 100 dólares, realizados este mes» como un valor, pasarlo de un lado a otro, reutilizarlo, probarlo, y dejar que una sola pieza de código lo convierta en SQL correcto.
 
 ## Contexto y fuerzas
 
-- **Las consultas se arman de forma dinámica.** Los filtros opcionales, los órdenes elegidos por la persona usuaria y la paginación significan que el texto SQL no se conoce hasta el tiempo de ejecución.
-- **Las cadenas SQL son frágiles.** Las cadenas armadas a mano invitan a bugs de inyección, errores de dedo y desajustes de marcadores de posición que solo aparecen cuando se ejecuta una consulta.
+- **Las consultas se montan de forma dinámica.** Los filtros opcionales, los órdenes elegidos por la persona usuaria y la paginación significan que el texto SQL no se conoce hasta el tiempo de ejecución.
+- **Las cadenas SQL son frágiles.** Las cadenas montadas a mano invitan a bugs de inyección, errores tipográficos y desajustes de marcadores de posición que solo aparecen cuando se ejecuta una consulta.
 - **Quienes llaman piensan en términos del dominio.** La capa de servicio sabe de «pedidos» y de «total», no de `orders.total_cents`.
-- **El conocimiento del esquema debería estar en un solo lugar.** Los nombres de columnas dispersos por el código convierten cada renombre en una cacería.
+- **El conocimiento del esquema debería estar en un solo lugar.** Los nombres de columnas dispersos por el código convierten cada renombre en una caza.
 - **Las consultas deberían poder reutilizarse y probarse.** Los mismos criterios deberían servir a una pantalla, una exportación y una prueba, idealmente sin una base de datos.
 - **La abstracción puede tener fugas o costar.** Un lenguaje de consulta propio puede ocultar qué SQL se ejecuta realmente, y nunca cubre todo lo que puede hacer SQL.
 
@@ -346,10 +346,10 @@ El apóstrofo en el correo es inofensivo porque cada valor es un parámetro enla
 | Ventajas | Desventajas |
 | --- | --- |
 | Consultas expresadas en términos del dominio, independientes de los nombres de columnas | Otra abstracción que aprender; quienes desarrollan deben saber qué SQL produce |
-| Parámetros enlazados por construcción, lo que elimina los bugs de inyección por armar cadenas | Nunca cubre todo SQL; las consultas complejas necesitan una salida de emergencia |
+| Parámetros enlazados por construcción, lo que elimina los bugs de inyección por montar cadenas | Nunca cubre todo SQL; las consultas complejas necesitan una salida de emergencia |
 | Los criterios se componen, así que los filtros se reutilizan entre pantallas y trabajos | El SQL generado puede ser más difícil de afinar que el SQL escrito a mano |
 | Un solo lugar que cambiar cuando cambia el esquema o el dialecto | Escribir un objeto de consulta completo es un trabajo grande; normalmente no deberías hacerlo |
-| Las consultas son valores: fáciles de registrar, guardar en caché, probar y pasar de un lado a otro | Las interpretaciones en memoria y en SQL pueden no coincidir (collation, manejo de nulos, mayúsculas) |
+| Las consultas son valores: fáciles de registrar, guardar en caché, probar y pasar de un lado a otro | Las interpretaciones en memoria y en SQL pueden no coincidir (collation, tratamiento de nulos, mayúsculas) |
 | Varios renderizadores pueden apuntar a distintos back ends | La seguridad de tipos de los nombres de campos y los valores requiere un tipado genérico cuidadoso |
 
 La tensión central está entre la abstracción y el acceso a todo el poder de la base de datos. Un objeto de consulta te da seguridad, reutilización y un vocabulario del dominio, y oculta la base de datos lo suficiente como para que olvides lo que está haciendo. El punto ideal es la gran clase de listas y búsquedas filtradas del día a día, donde los criterios son simples y la composición importa. Cuando una consulta necesita verdadero oficio de SQL, sal del objeto de consulta, escribe el SQL y dale un nombre en el repositorio. Fowler señala que un objeto de consulta completo es sofisticado de construir y que la mayoría de los equipos obtienen uno de una herramienta de mapeo en lugar de escribirlo. Ese consejo vale aún más hoy, cuando existen constructores de consultas y ORMs maduros en todos los lenguajes principales.

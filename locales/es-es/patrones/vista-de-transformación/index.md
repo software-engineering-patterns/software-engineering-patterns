@@ -43,7 +43,7 @@ Convertir los datos del dominio en presentación transformando cada elemento de 
 
 El equipo de contenido de una tienda escribe las descripciones de los productos en un editor estructurado. Una descripción no es una cadena plana: es un árbol de encabezados, párrafos, listas con viñetas, texto enfatizado, enlaces a otros productos, tablas de tallas y recuadros destacados como «Instrucciones de cuidado» o «Aviso de retiro». Cada página de producto, la app móvil, el boletín por correo y el feed del marketplace deben mostrar estas descripciones.
 
-El primer intento usó una [Vista de plantilla](../vista-de-plantilla/) para la página de producto. Funcionó para un layout fijo, pero la estructura de una descripción no es fija: una tiene tres párrafos, otra un encabezado, una lista anidada dentro de un recuadro y una tabla. La plantilla se llenó de ciclos sobre «bloques» y una larga cadena de condicionales `if block.type === ...`, cada rama con su propio ciclo anidado para los hijos. Luego el equipo de correo necesitó las mismas descripciones con estilos en línea y sin íconos en los recuadros, y el feed del marketplace necesitó texto plano. Cada salida copió la cadena de condicionales. Un tipo de bloque nuevo, «vídeo incrustado», tuvo que agregarse en cuatro lugares, y en dos se les pasó, lo que eliminó en silencio el vídeo del boletín.
+El primer intento usó una [Vista de plantilla](../vista-de-plantilla/) para la página de producto. Funcionó para un layout fijo, pero la estructura de una descripción no es fija: una tiene tres párrafos, otra un encabezado, una lista anidada dentro de un recuadro y una tabla. La plantilla se llenó de bucles sobre «bloques» y una larga cadena de condicionales `if block.type === ...`, cada rama con su propio bucle anidado para los hijos. Luego el equipo de correo necesitó las mismas descripciones con estilos en línea y sin iconos en los recuadros, y el feed del marketplace necesitó texto plano. Cada salida copió la cadena de condicionales. Un tipo de bloque nuevo, «vídeo incrustado», tuvo que agregarse en cuatro lugares, y en dos se olvidó, lo que eliminó en silencio el vídeo del boletín.
 
 La forma de la salida depende de la forma de la entrada. Una plantilla con forma de página es la herramienta equivocada para eso.
 
@@ -54,7 +54,7 @@ La forma de la salida depende de la forma de la entrada. Una plantilla con forma
 - **Las reglas son locales.** Cómo generar un elemento de lista rara vez depende de algo más que el elemento de lista y sus hijos.
 - **Los elementos desconocidos ocurren.** El contenido creado por un editor más nuevo puede contener tipos que un renderizador más viejo nunca ha visto.
 - **Legibilidad de la salida.** Con una plantilla puedes ver la página; con transformaciones ves reglas, y la página final solo surge cuando se ejecutan.
-- **El escape y la seguridad siguen aplicando.** Los nodos de texto de los editores deben escaparse, y los enlaces deben validarse.
+- **El escape y la seguridad siguen importando.** Los nodos de texto de los editores deben escaparse, y los enlaces deben validarse.
 
 ## Solución
 
@@ -67,7 +67,7 @@ Los participantes son:
 - **Transformador**: el motor que recorre la entrada, selecciona las reglas y une los resultados. En XSLT es el procesador que aplica plantillas por patrón de coincidencia.
 - **Regla de respaldo**: qué hacer con un tipo de elemento que no tiene regla.
 
-La descripción de Fowler en *Patterns of Enterprise Application Architecture* contrasta directamente las dos familias. Una [Vista de plantilla](../vista-de-plantilla/) se organiza alrededor de la salida: escribes la página y jalas datos hacia ella. Una vista de transformación se organiza alrededor de la entrada: visitas cada pieza de datos y empujas hacia fuera lo que debería llegar a ser. Ninguna es mejor en general; encajan en formas distintas de problema.
+La descripción de Fowler en *Patterns of Enterprise Application Architecture* contrasta directamente las dos familias. Una [Vista de plantilla](../vista-de-plantilla/) se organiza alrededor de la salida: escribes la página y atraes datos hacia ella. Una vista de transformación se organiza alrededor de la entrada: visitas cada pieza de datos y empujas hacia fuera lo que debería llegar a ser. Ninguna es mejor en general; encajan en formas distintas de problema.
 
 La vista de transformación es cercana en espíritu a [Visitante](../visitante/) y a [Intérprete](../intérprete/): los tres recorren una estructura y hacen algo por cada tipo de nodo. La diferencia es el propósito. Visitante es una forma general de agregar operaciones a una estructura de objetos; Intérprete evalúa un lenguaje; la vista de transformación convierte específicamente datos en presentación.
 
@@ -87,7 +87,7 @@ flowchart TB
     R4 --> O
 ```
 
-El transformador recibe el nodo raíz y despacha según su tipo. Una regla que tiene hijos, como una lista o un recuadro destacado, vuelve a llamar al transformador por cada hijo, así que la recursión sigue el anidamiento de la entrada. Los fragmentos devuelven hacia arriba y se unen. Cambiar el conjunto de reglas cambia el formato de salida sin tocar la entrada ni el recorrido.
+El transformador recibe el nodo raíz y despacha según su tipo. Una regla que tiene hijos, como una lista o un recuadro destacado, vuelve a llamar al transformador por cada hijo, así que la recursión sigue el anidamiento de la entrada. Los fragmentos se devuelven hacia arriba y se unen. Cambiar el conjunto de reglas cambia el formato de salida sin tocar la entrada ni el recorrido.
 
 ## Ejemplo
 
@@ -134,7 +134,7 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 ```
 
-Ahora dos conjuntos de reglas: uno para el sitio web y otro para el feed del marketplace, que necesita texto plano. Cada regla maneja exactamente un elemento y delega los hijos de vuelta al transformador.
+Ahora dos conjuntos de reglas: uno para el sitio web y otro para el feed del marketplace, que necesita texto plano. Cada regla gestiona exactamente un elemento y delega los hijos de vuelta al transformador.
 
 ```typescript
 const productUrl = (sku: string) => `/products/${encodeURIComponent(sku)}`;
@@ -213,10 +213,10 @@ Cuando el equipo de contenido agrega un bloque «videoEmbed», lo agregas a la u
 
 ## Cuándo no usarlo
 
-- La salida tiene un layout fijo y diseñado (un tablero, una factura, una página de pago) con datos vertidos en espacios. Una [Vista de plantilla](../vista-de-plantilla/) es mucho más fácil de leer y diseñar.
+- La salida tiene un layout fijo y diseñado (un panel, una factura, una página de pago) con datos vertidos en espacios. Una [Vista de plantilla](../vista-de-plantilla/) es mucho más fácil de leer y diseñar.
 - Quienes diseñan son dueños del marcado y necesitan ver la página en un solo archivo. Un conjunto de reglas dispersa la página en muchas funciones pequeñas.
 - La transformación necesita mucho contexto entre elementos, como numeración, tablas de contenido o notas al pie que se refieren entre sí. Las transformaciones pueden hacerlo, pero necesitarás varias pasadas o estado acumulado, y la simplicidad desaparece.
-- Te tienta introducir XSLT solo por introducirlo en un stack sin XML. La curva de aprendizaje y el costo de las herramientas rara vez valen la pena.
+- Te tienta introducir XSLT solo por introducirlo en un stack sin XML. La curva de aprendizaje y el coste de las herramientas rara vez valen la pena.
 - Necesitas un layout para todo el sitio alrededor del contenido transformado. Combínala con una [Vista en dos pasos](../vista-en-dos-pasos/) en lugar de enterrar el layout en las reglas.
 
 ## Ventajas y desventajas
@@ -226,7 +226,7 @@ Cuando el equipo de contenido agrega un bloque «videoEmbed», lo agregas a la u
 | La salida se adapta de forma natural a entradas con estructura arbitraria | La página final no se ve en ninguna parte del código fuente |
 | Cada regla es pequeña, local y fácil de probar | A quienes diseñan les cuesta editar los conjuntos de reglas |
 | Los formatos de salida nuevos son conjuntos de reglas nuevos, sin cambios en la entrada | Las funcionalidades entre elementos necesitan pasadas extra o estado |
-| Las tablas de reglas tipadas o los esquemas pueden garantizar que cada elemento se maneje | XSLT, el motor clásico, tiene una curva de aprendizaje empinada y una sintaxis verbosa |
+| Las tablas de reglas tipadas o los esquemas pueden garantizar que cada elemento se gestione | XSLT, el motor clásico, tiene una curva de aprendizaje empinada y una sintaxis verbosa |
 | Evita las plantillas cargadas de lógica y llenas de verificaciones de tipo | La recursión profunda en documentos muy grandes necesita cuidado |
 
 La tensión central es la visibilidad contra la adaptabilidad. Una plantilla te muestra la página, que es exactamente lo que quieres cuando la página tiene un diseño fijo. La vista de transformación te muestra las reglas, que es exactamente lo que quieres cuando la entrada decide la forma. Si te encuentras escribiendo condicionales de despacho por tipo dentro de una plantilla, la entrada está guiando la salida y deberías cambiar a transformaciones. Si te encuentras escribiendo transformaciones cuya salida es una sola página fija, vuelve a las plantillas.
@@ -237,7 +237,7 @@ La tensión central es la visibilidad contra la adaptabilidad. Una plantilla te 
 - **Escapa en las reglas hoja.** Los nodos de texto y los valores de atributos son los únicos lugares por donde el texto de las personas usuarias entra a la salida; escapa ahí, una sola vez.
 - **Valida los enlaces.** Las reglas que emiten URLs deberían construirlas, como hace `productUrl`, en lugar de copiar entradas arbitrarias a atributos `href`.
 - **Prefiere el tipado exhaustivo.** Un tipo mapeado sobre una unión discriminada, como en el ejemplo, convierte una regla faltante en un error de compilación.
-- **Planea pronto las necesidades de varias pasadas.** Si necesitas una tabla de contenido o notas al pie, agrega una primera pasada que las reúna en un objeto de contexto que se pase a las reglas.
+- **Planifica pronto las necesidades de varias pasadas.** Si necesitas una tabla de contenido o notas al pie, agrega una primera pasada que las reúna en un objeto de contexto que se pase a las reglas.
 - **Detalles de XSLT.** Con XSLT, `xsl:apply-templates` es la llamada recursiva de «transforma a mis hijos» y `xsl:template match=` declara una regla. Los navegadores exponen una API `XSLTProcessor`, aunque el procesamiento del lado del servidor es más común.
 
 ## Usos conocidos

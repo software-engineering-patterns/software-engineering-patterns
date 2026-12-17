@@ -36,24 +36,24 @@ Pruebas de golden master (golden master testing), sobre todo cuando el archivo a
 
 ## Intención
 
-Abaratar la verificación de salidas complejas y estructuradas dejando que una persona juzgue una vez un resultado generado, guardando ese juicio y haciendo que la máquina compare contra él cada corrida posterior.
+Abaratar la verificación de salidas complejas y estructuradas dejando que una persona juzgue una vez un resultado generado, guardando ese juicio y haciendo que la máquina compare contra él cada ejecución posterior.
 
 ## Problema
 
-Tu servicio de logística imprime hojas de empaque. Una hoja tiene un encabezado con el almacén y el pedido, una tabla de artículos agrupados por ubicación con cantidades y pesos, avisos de materiales peligrosos para baterías y aerosoles, una sección de aduana para los pedidos internacionales y los totales. Necesitas cambiar la lógica de agrupación, y quieres pruebas.
+Tu servicio de logística imprime albaranes. Un albarán tiene un encabezado con el almacén y el pedido, una tabla de artículos agrupados por ubicación con cantidades y pesos, avisos de materiales peligrosos para baterías y aerosoles, una sección de aduana para los pedidos internacionales y los totales. Necesitas cambiar la lógica de agrupación, y quieres pruebas.
 
-Escribir aserciones para esto es una tortura. Una prueba exhaustiva verificaría docenas de hechos: que la segunda línea tenga el número de pedido, que a la línea de baterías la siga el aviso correcto, que la línea de totales redondee a un decimal. Cada aserción toma un fragmento, así que la prueba es larga, frágil ante lo que no debe (números de línea exactos) y ciega a todo lo que no menciona. Una línea duplicada por error pasaría. Peor aún, cuando el formato cambia a propósito, tienes que reescribir a mano cada aserción de fragmento.
+Escribir aserciones para esto es una tortura. Una prueba exhaustiva verificaría docenas de hechos: que la segunda línea tenga el número de pedido, que a la línea de baterías la siga el aviso correcto, que la línea de totales redondee a un decimal. Cada aserción cubre un fragmento, así que la prueba es larga, frágil ante lo que no debe (números de línea exactos) y ciega a todo lo que no menciona. Una línea duplicada por error pasaría. Peor aún, cuando el formato cambia a propósito, tienes que reescribir a mano cada aserción de fragmento.
 
-Mientras tanto, la pregunta que de verdad te importa, «¿esta hoja se ve bien?», una persona la responde en segundos con solo mirarla.
+Mientras tanto, la pregunta que de verdad te importa, «¿este albarán está bien?», una persona la responde en segundos con solo mirarla.
 
 ## Contexto y fuerzas
 
 - **La salida es grande y estructurada.** Los informes, los documentos, el HTML generado, las respuestas de API serializadas y las transcripciones de logs son difíciles de describir con un puñado de verificaciones de igualdad.
 - **Las personas juzgan bien la corrección a simple vista.** Ver la salida completa revela errores que las aserciones de fragmentos pasan por alto.
 - **Los valores esperados son tediosos de escribir.** Copiar un informe de 60 líneas en un literal de prueba es lento y propenso a errores.
-- **Los cambios intencionales deben ser baratos.** Cuando el formato cambia a propósito, actualizar la expectativa debería tomar una acción, no una tarde.
+- **Los cambios intencionales deben ser baratos.** Cuando el formato cambia a propósito, actualizar la expectativa debería requerir una acción, no una tarde.
 - **Los cambios no intencionales deben ser ruidosos.** Cualquier cosa que se mueva en la salida debería hacer fallar la prueba con una diferencia legible.
-- **Parte de la salida es inestable.** Las marcas de tiempo, los IDs generados y las colecciones sin orden cambian entre corridas y deben normalizarse.
+- **Parte de la salida es inestable.** Las marcas de tiempo, los IDs generados y las colecciones sin orden cambian entre ejecuciones y deben normalizarse.
 
 ## Solución
 
@@ -62,7 +62,7 @@ Separa la prueba en tres partes: producir la salida, compararla y aprobarla.
 1. **Producir.** La prueba llama al código y convierte el resultado en una forma estable y legible para personas: texto simple, JSON con formato o una imagen. Diseña esta representación para la revisión, porque la gente la va a leer en diferencias.
 2. **Limpiar.** Reemplaza los valores inestables (marcas de tiempo, UUIDs, rutas temporales) con marcadores de posición, para que la salida sea determinista.
 3. **Comparar.** Escribe la salida en un archivo `*.received.*` y compárala con el archivo `*.approved.*` guardado junto a la prueba. Si son iguales, pasa; el archivo recibido se borra.
-4. **Reportar.** Ante una diferencia, haz fallar la prueba y abre una [diferencia](https://en.wikipedia.org/wiki/Diff) entre el recibido y el aprobado, en una terminal o en una herramienta de diferencias.
+4. **Informar.** Ante una diferencia, haz fallar la prueba y abre una [diferencia](https://en.wikipedia.org/wiki/Diff) entre el recibido y el aprobado, en una terminal o en una herramienta de diferencias.
 5. **Aprobar.** Si la nueva salida es correcta, quien desarrolla renombra o copia el archivo recibido sobre el aprobado y hace commit. El archivo aprobado ahora registra la nueva expectativa, y la revisión de código ve el cambio como una diferencia legible.
 
 Los participantes son:
@@ -71,12 +71,12 @@ Los participantes son:
 - **Impresor**: representa el resultado como texto estable y revisable.
 - **Limpiador**: reemplaza los valores no deterministas.
 - **Aprobador**: compara los archivos recibido y aprobado.
-- **Reportero**: le muestra la diferencia a una persona.
+- **Informador**: le muestra la diferencia a una persona.
 - **Archivo aprobado**: el [oráculo de prueba](https://en.wikipedia.org/wiki/Test_oracle) guardado, en el control de versiones.
 
-**Pruebas de aprobación contra pruebas de snapshot.** El mecanismo es el mismo, pero el comportamiento predeterminado difiere. ApprovalTests falla la primera vez que corre una prueba, porque no existe un archivo aprobado: alguien debe ver la salida y aprobarla. Las pruebas de snapshot de Jest y Vitest escriben el snapshot automáticamente en la primera corrida y pasan. Ese comportamiento predeterminado es cómodo y peligroso, porque nada obliga a nadie a leer lo que se registró. Uses la herramienta que uses, adopta la disciplina de aprobación: revisa cada snapshot nuevo o cambiado con el mismo cuidado que el código.
+**Pruebas de aprobación frente a pruebas de snapshot.** El mecanismo es el mismo, pero el comportamiento predeterminado difiere. ApprovalTests falla la primera vez que corre una prueba, porque no existe un archivo aprobado: alguien debe ver la salida y aprobarla. Las pruebas de snapshot de Jest y Vitest escriben el snapshot automáticamente en la primera ejecución y pasan. Ese comportamiento predeterminado es cómodo y peligroso, porque nada obliga a nadie a leer lo que se registró. Uses la herramienta que uses, adopta la disciplina de aprobación: revisa cada snapshot nuevo o cambiado con el mismo cuidado que el código.
 
-**Pruebas de aprobación contra pruebas de caracterización.** Una [Prueba de caracterización](../prueba-de-caracterización/) es un propósito: registrar lo que hace hoy el código heredado. Las pruebas de aprobación son un mecanismo, y funcionan también para código nuevo, donde la primera aprobación es un verdadero acto de juicio. Las herramientas de aprobación resultan ser una forma excelente de escribir pruebas de caracterización para salidas grandes.
+**Pruebas de aprobación frente a pruebas de caracterización.** Una [Prueba de caracterización](../prueba-de-caracterización/) es un propósito: registrar lo que hace hoy el código heredado. Las pruebas de aprobación son un mecanismo, y funcionan también para código nuevo, donde la primera aprobación es un verdadero acto de juicio. Las herramientas de aprobación resultan ser una forma excelente de escribir pruebas de caracterización para salidas grandes.
 
 ## Estructura
 
@@ -97,7 +97,7 @@ El archivo aprobado es la única expectativa. Una persona lo escribe una vez, me
 
 ## Ejemplo
 
-Una función auxiliar de aprobación mínima muestra la mecánica. Bibliotecas como ApprovalTests para Node.js agregan reporteros con herramientas de diferencias, funciones auxiliares para combinaciones y convenciones, pero el núcleo es corto.
+Una función auxiliar de aprobación mínima muestra la mecánica. Bibliotecas como ApprovalTests para Node.js añaden informadores con herramientas de diferencias, funciones auxiliares para combinaciones y convenciones, pero el núcleo es corto.
 
 ```typescript
 // approvals.ts
@@ -136,7 +136,7 @@ export function verify(testDir: string, name: string, output: string, scrubbers:
 }
 ```
 
-El impresor convierte el resultado del dominio en texto diseñado para la revisión. Aquí el generador de hojas ya produce texto; para una API JSON, el formato con claves ordenadas cumple el mismo papel.
+El impresor convierte el resultado del dominio en texto diseñado para la revisión. Aquí el generador de albaranes ya produce texto; para una API JSON, el formato con claves ordenadas cumple el mismo papel.
 
 ```typescript
 // packing-slip.approval.test.ts
@@ -166,7 +166,7 @@ describe("renderPackingSlip", () => {
 });
 ```
 
-La primera corrida falla, porque `international-slip.approved.txt` no existe. Abres el archivo recibido y lo lees como lo haría una persona surtidora del almacén.
+La primera ejecución falla, porque `international-slip.approved.txt` no existe. Abres el archivo recibido y lo lees como lo haría un preparador de pedidos del almacén.
 
 ```text
 PACKING SLIP  SO-20931
@@ -184,9 +184,9 @@ Hazard notice: contains lithium batteries. Do not ship by air without UN3481 lab
 Customs: 3 lines, commercial invoice required.
 ```
 
-Se ve bien, así que lo renombras a `.approved.txt` y haces commit. Después, cuando alguien cambia la agrupación por ubicación, la prueba falla con una diferencia que muestra exactamente qué líneas se movieron. Si el cambio era intencional, aprobarlo es un renombrado, y quien revisa ve la nueva hoja en el pull request.
+Parece correcto, así que lo renombras a `.approved.txt` y haces commit. Después, cuando alguien cambia la agrupación por ubicación, la prueba falla con una diferencia que muestra exactamente qué líneas se movieron. Si el cambio era intencional, aprobarlo es un renombrado, y quien revisa ve el nuevo albarán en el pull request.
 
-Las **aprobaciones de combinaciones** llevan esto más lejos. En lugar de una entrada, representa en un solo archivo aprobado una tabla de salidas para cada combinación de unos cuantos valores de entrada (nacional e internacional, con y sin materiales peligrosos, un artículo y muchos). ApprovalTests ofrece funciones auxiliares para esto; un par de ciclos anidados hace lo mismo con el `verify` de arriba. Un solo archivo documenta entonces docenas de casos, lo que es una forma barata de caracterizar el espacio de entradas del código heredado.
+Las **aprobaciones de combinaciones** llevan esto más lejos. En lugar de una entrada, representa en un solo archivo aprobado una tabla de salidas para cada combinación de unos cuantos valores de entrada (nacional e internacional, con y sin materiales peligrosos, un artículo y muchos). ApprovalTests ofrece funciones auxiliares para esto; un par de bucles anidados hace lo mismo con el `verify` de arriba. Un solo archivo documenta entonces docenas de casos, lo que es una forma barata de caracterizar el espacio de entradas del código heredado.
 
 ## Cuándo usarlo
 
@@ -200,7 +200,7 @@ Las **aprobaciones de combinaciones** llevan esto más lejos. En lugar de una en
 
 - El resultado es un solo número o un valor pequeño. Una aserción simple es más clara.
 - La salida no es determinista y no se puede limpiar para darle una forma estable.
-- El equipo aprueba los cambios sin leerlos. Entonces los archivos aprobados se vuelven un sello automático y las pruebas no demuestran nada. Las herramientas de snapshot que registran automáticamente en la primera corrida hacen que esta falla sea especialmente fácil.
+- El equipo aprueba los cambios sin leerlos. Entonces los archivos aprobados pasan a ser un sello automático y las pruebas no demuestran nada. Las herramientas de snapshot que registran automáticamente en la primera ejecución hacen que este fallo sea especialmente fácil.
 - Te importa una regla específica más que una representación completa (por ejemplo, «el total es igual a la suma de las líneas»). Enuncia la regla con una [Aserción personalizada](../aserción-personalizada/) o una [propiedad](../pruebas-basadas-en-propiedades/).
 - La salida es enorme y cambia con cada función nueva. Las diferencias demasiado grandes para revisar entrenan a la gente a aprobar a ciegas; acota el impresor a la parte que se prueba.
 
@@ -208,19 +208,19 @@ Las **aprobaciones de combinaciones** llevan esto más lejos. En lugar de una en
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Verifica la salida completa, atrapando cambios que ninguna aserción de fragmentos notaría | Cada cambio intencional en la salida significa volver a aprobar archivos |
+| Verifica la salida completa, detectando cambios que ninguna aserción de fragmentos notaría | Cada cambio intencional en la salida significa volver a aprobar archivos |
 | Las pruebas son cortas; la expectativa vive en un archivo legible | La calidad de la aprobación depende por completo de la atención de quien revisa |
 | Actualizar las expectativas es un renombrado, revisado como diferencia | Los valores inestables necesitan limpiadores, y olvidar uno causa pruebas intermitentes |
 | Excelente para caracterizar rápido la salida heredada | Una prueba que falla dice «algo cambió», no qué regla se rompió |
 | Los archivos aprobados sirven también de documentación de salidas reales | Los archivos aprobados pueden derivar en miles de líneas que nadie lee |
 
-La tensión central está entre la amplitud y la intención. Una prueba de aprobación verifica todo a la vez, que es por lo que atrapa sorpresas; tampoco afirma nada en particular, que es por lo que sus fallas necesitan interpretación humana y por lo que puede fijar errores. Mantén los impresores enfocados en lo que trata la prueba, mantén los archivos aprobados lo bastante pequeños para leerlos, y combina las pruebas de aprobación con unas cuantas aserciones que revelen la intención para las reglas que más importan.
+La tensión central está entre la amplitud y la intención. Una prueba de aprobación verifica todo a la vez, que es por lo que detecta sorpresas; tampoco afirma nada en particular, que es por lo que sus fallos necesitan interpretación humana y por lo que puede fijar errores. Mantén los impresores centrados en lo que trata la prueba, mantén los archivos aprobados lo bastante pequeños para leerlos, y combina las pruebas de aprobación con unas cuantas aserciones que revelen la intención para las reglas que más importan.
 
 ## Notas de implementación
 
 - **Diseña el impresor para las diferencias.** Un hecho por línea, un orden estable, columnas alineadas y nada de ruido incidental. Un buen impresor hace que una diferencia que falla se explique sola.
 - **Limpia de forma consistente.** Asigna a cada ID distinto un marcador numerado, como hace `scrubUuids`, para que las relaciones entre IDs sigan siendo visibles.
-- **Ignora los archivos recibidos en git.** Agrega `*.received.*` a `.gitignore` para que nunca se haga commit de ellos por accidente.
+- **Ignora los archivos recibidos en git.** Añade `*.received.*` a `.gitignore` para que nunca se haga commit de ellos por accidente.
 - **Normaliza los finales de línea y las codificaciones.** De lo contrario, las máquinas con Windows y con Unix no se ponen de acuerdo sobre salidas idénticas.
 - **Prefiere un archivo aprobado por escenario.** Los archivos más pequeños producen diferencias más claras y te permiten ver de un vistazo qué escenario cambió.
 - **Trata la aprobación como revisión de código.** Las actualizaciones de snapshots en un pull request merecen el mismo escrutinio que el código; herramientas como `vitest -u` o `jest -u` aceptan todo de una vez, así que úsalas solo después de leer las diferencias.

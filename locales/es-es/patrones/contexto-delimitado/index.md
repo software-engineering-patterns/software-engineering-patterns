@@ -39,9 +39,9 @@ Mantener comprensibles los sistemas grandes renunciando a un modelo unificado pa
 
 ## Problema
 
-Piensa en una tienda en línea cuyos sistemas comparten todos una sola clase `Product` y una sola tabla `products`. Merchandising necesita que un producto tenga textos de marketing, imágenes, categorías y un precio. El almacén necesita dimensiones, peso, ubicaciones de contenedor y existencias. Envíos necesita banderas de materiales peligrosos y las paqueterías autorizadas para moverlo. Finanzas necesita un código de impuesto y una base de costo.
+Piensa en una tienda en línea cuyos sistemas comparten todos una sola clase `Product` y una sola tabla `products`. Merchandising necesita que un producto tenga textos de marketing, imágenes, categorías y un precio. El almacén necesita dimensiones, peso, ubicaciones de contenedor y existencias. Envíos necesita banderas de materiales peligrosos y las empresas de transporte autorizadas para moverlo. Finanzas necesita un código de impuesto y una base de coste.
 
-En cinco años, `Product` creció hasta 140 campos. La mitad admite nulos porque aplica solo a algunos departamentos. El equipo del almacén quiere que «producto» signifique una unidad de inventario física (SKU), así que una playera en tres tallas son tres productos; merchandising quiere que signifique la playera, con las tallas como variantes. Ambos significados están en el código, distinguidos por un `parentId` y mucha lógica condicional. Cada cambio a `Product` necesita la aprobación de cuatro equipos, y cada despliegue se arriesga a romper un departamento al que nadie consultó.
+En cinco años, `Product` creció hasta 140 campos. La mitad admite nulos porque se aplica solo a algunos departamentos. El equipo del almacén quiere que «producto» signifique una unidad de inventario física (SKU), así que una camiseta en tres tallas son tres productos; merchandising quiere que signifique la camiseta, con las tallas como variantes. Ambos significados están en el código, distinguidos por un `parentId` y mucha lógica condicional. Cada cambio a `Product` necesita la aprobación de cuatro equipos, y cada despliegue se arriesga a romper un departamento al que nadie consultó.
 
 Cada departamento tiene razón sobre lo que es un producto, para su propio trabajo. El error es suponer que debe haber un solo modelo. Esa suposición produce un modelo que está mal para todos, más un cuello de botella de coordinación a su alrededor.
 
@@ -50,20 +50,20 @@ Cada departamento tiene razón sobre lo que es un producto, para su propio traba
 - **Los dominios grandes contienen varios modelos válidos.** Palabras como «producto», «cliente» y «cuenta» tienen significados legítimamente distintos en diferentes partes de un negocio.
 - **Un modelo unificado es caro.** Conciliar la visión de cada departamento requiere una negociación interminable y produce un compromiso inflado.
 - **Los equipos necesitan autonomía.** Un equipo debería poder cambiar su modelo sin coordinarse con todos los demás equipos.
-- **El negocio todavía necesita integración.** Un pedido hecho en ventas debe volverse un envío en el almacén y una factura en finanzas.
+- **El negocio todavía necesita integración.** Un pedido hecho en ventas debe convertirse en un envío en el almacén y una factura en finanzas.
 - **Las fronteras cuestan algo.** Cada frontera significa traducción, datos duplicados y posible inconsistencia entre contextos.
-- **Las fronteras poco claras son el peor caso.** Los modelos que se mezclan sin que nadie lo note (una [Gran bola de lodo](../gran-bola-de-lodo/)) te dan los costos de la integración y nada de la claridad.
+- **Las fronteras poco claras son el peor caso.** Los modelos que se mezclan sin que nadie lo note (una [Gran bola de lodo](../gran-bola-de-lodo/)) te dan los costes de la integración y nada de la claridad.
 
 ## Solución
 
-Define explícitamente el contexto dentro del cual aplica un modelo. La guía de Evans es fijar las fronteras en términos de la organización de los equipos, del uso dentro de partes específicas de la aplicación y de manifestaciones físicas como las bases de código y los esquemas de base de datos, y mantener el modelo estrictamente consistente dentro de esos límites sin distraerse con asuntos de fuera.
+Define explícitamente el contexto dentro del cual se aplica un modelo. La guía de Evans es fijar las fronteras en términos de la organización de los equipos, del uso dentro de partes específicas de la aplicación y de manifestaciones físicas como las bases de código y los esquemas de base de datos, y mantener el modelo estrictamente consistente dentro de esos límites sin distraerse con asuntos de fuera.
 
 Los movimientos esenciales son:
 
-- **Nombra el contexto.** «Catálogo», «Almacén», «Envíos», «Facturación». El nombre se vuelve parte de cómo habla la organización.
+- **Nombra el contexto.** «Catálogo», «Almacén», «Envíos», «Facturación». El nombre pasa a formar parte de cómo habla la organización.
 - **Dale un modelo y un lenguaje.** Dentro de Almacén, «producto» puede significar el SKU físico, y punto.
 - **Dale un dueño.** Idealmente un equipo es dueño de un contexto. Varios equipos compartiendo un contexto recrean el problema de coordinación. (Un equipo puede ser dueño de más de un contexto.)
-- **Haz física la frontera donde puedas.** Un módulo o paquete aparte, un esquema aparte, un desplegable aparte, un repositorio aparte. Entre más fuerte la frontera, menos se erosiona, y más cuesta la integración.
+- **Haz física la frontera donde puedas.** Un módulo o paquete aparte, un esquema aparte, un desplegable aparte, un repositorio aparte. Cuanto más fuerte es la frontera, menos se erosiona, y más cuesta la integración.
 - **Integra de forma explícita.** Los contextos se comunican mediante contratos publicados: eventos, API o archivos, con traducción en el borde. Registra las relaciones en un [Mapa de contextos](../mapa-de-contextos/).
 
 Los participantes son:
@@ -73,7 +73,7 @@ Los participantes son:
 - **El equipo dueño**.
 - **Los puntos de integración**: interfaces publicadas y traductores, como una [Capa anticorrupción](../capa-anticorrupción/) o un [Servicio de host abierto](../servicio-de-host-abierto/).
 
-Ayuda separar el espacio del problema del espacio de la solución. Un *subdominio* (consulta [Descomposición por subdominio](../descomposición-por-subdominio/) y [Dominio central](../dominio-central/)) es una parte del negocio. Un contexto delimitado es una parte del software. A menudo coinciden uno a uno, y esa es una buena meta, pero un contexto heredado puede abarcar varios subdominios, y un subdominio complejo puede ser atendido por más de un contexto.
+Ayuda separar el espacio del problema del espacio de la solución. Un *subdominio* (consulta [Descomposición por subdominio](../descomposición-por-subdominio/) y [Dominio central](../dominio-central/)) es una parte del negocio. Un contexto delimitado es una parte del software. A menudo coinciden uno a uno, y ese es un buen objetivo, pero un contexto heredado puede abarcar varios subdominios, y un subdominio complejo puede ser atendido por más de un contexto.
 
 ## Estructura
 
@@ -92,7 +92,7 @@ flowchart LR
     Warehouse -- "StockReserved event" --> Shipping
 ```
 
-Cada caja es un modelo distinto de una realidad que se traslapa. El `Product` del catálogo y el `StockItem` del almacén se refieren a la misma playera, pero ninguno de los dos modelos contiene los campos del otro. Comparten solo un identificador (el SKU) y se comunican mediante eventos cuya forma es un contrato deliberado. Dentro de cada caja, el equipo puede renombrar, dividir y refactorizar libremente mientras se respete el contrato.
+Cada caja es un modelo distinto de una realidad que se solapa. El `Product` del catálogo y el `StockItem` del almacén se refieren a la misma camiseta, pero ninguno de los dos modelos contiene los campos del otro. Comparten solo un identificador (el SKU) y se comunican mediante eventos cuya forma es un contrato deliberado. Dentro de cada caja, el equipo puede renombrar, dividir y refactorizar libremente mientras se respete el contrato.
 
 ## Ejemplo
 
@@ -223,19 +223,19 @@ medium?.receive(40);
 console.log(medium?.label, medium?.available); // "Harbor Tee / M / navy" 40
 ```
 
-El catálogo ahora puede agregar campos de SEO, productos en paquete o renombrar `title` sin que el almacén lo note, mientras `ProductVariantPublishedV1` se mantenga estable. El almacén puede agregar números de lote y fechas de caducidad sin inflar el catálogo. En un monolito modular real, harías cumplir la regla «almacén importa solo `catalog/contract`» con una regla de lint o una prueba de arquitectura, porque la frontera es tan fuerte como su cumplimiento. En los microservicios, el evento viajaría por un broker, y la frontera la harían cumplir la red y la [Base de datos por servicio](../base-de-datos-por-servicio/).
+El catálogo ahora puede añadir campos de SEO, productos en paquete o renombrar `title` sin que el almacén lo note, mientras `ProductVariantPublishedV1` se mantenga estable. El almacén puede añadir números de lote y fechas de caducidad sin inflar el catálogo. En un monolito modular real, harías cumplir la regla «almacén importa solo `catalog/contract`» con una regla de lint o una prueba de arquitectura, porque la frontera es tan fuerte como su cumplimiento. En los microservicios, el evento viajaría por un broker, y la frontera la harían cumplir la red y la [Base de datos por servicio](../base-de-datos-por-servicio/).
 
 ## Cuándo usarlo
 
 - El sistema es lo bastante grande para que un solo modelo tenga que servir a departamentos con visiones en conflicto de los mismos conceptos.
 - Oyes la misma palabra usada con significados distintos en distintas reuniones («cuenta» en facturación frente a «cuenta» en identidad).
 - Varios equipos trabajan en el sistema y se pisan los cambios en clases o tablas compartidas.
-- Estás planeando una descomposición en servicios y necesitas fronteras que sigan al negocio en lugar de a la tecnología.
+- Estás planificando una descomposición en servicios y necesitas fronteras que sigan al negocio en lugar de a la tecnología.
 - Te integras con un sistema heredado o de terceros cuyo modelo no quieres adoptar.
 
 ## Cuándo no usarlo
 
-- Una aplicación pequeña con un equipo y un vocabulario coherente. Un contexto es todo el sistema; trazar fronteras internas agrega traducción sin beneficio.
+- Una aplicación pequeña con un equipo y un vocabulario coherente. Un contexto es todo el sistema; trazar fronteras internas añade traducción sin beneficio.
 - Para dividir por capa técnica (un «contexto de UI» y un «contexto de base de datos»). Los contextos siguen a los modelos y al lenguaje, no a los niveles; para esa preocupación consulta [Arquitectura en capas](../arquitectura-en-capas/).
 - Cuando las fronteras se trazan antes de que alguien entienda el dominio. Las fronteras duras y prematuras (sobre todo como servicios separados) son caras de mover; empieza con módulos y endurécelas después.
 - Como excusa para duplicar un concepto de verdad compartido y estable en el que ambos lados deberían estar de acuerdo. A veces un pequeño [Núcleo compartido](../núcleo-compartido/) es más barato que dos modelos más traducción.
@@ -250,7 +250,7 @@ El catálogo ahora puede agregar campos de SEO, productos en paquete o renombrar
 | Costuras naturales para módulos, servicios y propiedad de los equipos | Las fronteras equivocadas son caras de mover, sobre todo una vez distribuidas |
 | Los modelos heredados y de terceros pueden aislarse | Requiere acuerdo organizacional sobre la propiedad |
 
-La tensión central está entre la autonomía y la integración. Las fronteras fuertes y explícitas permiten que cada contexto evolucione rápido y mantenga limpio su modelo, pero cada frontera necesita traducción, datos duplicados y contratos que alguien debe mantener. Las fronteras débiles abaratan la integración hoy y convierten el sistema en un solo modelo enredado mañana. Elige las fronteras donde cambia el lenguaje y donde la propiedad de los equipos se divide de forma natural, y haz que su fuerza sea proporcional a qué tan independientemente necesitan moverse los dos lados.
+La tensión central está entre la autonomía y la integración. Las fronteras fuertes y explícitas permiten que cada contexto evolucione rápido y mantenga limpio su modelo, pero cada frontera necesita traducción, datos duplicados y contratos que alguien debe mantener. Las fronteras débiles abaratan la integración hoy y convierten el sistema en un solo modelo enredado mañana. Elige las fronteras donde cambia el lenguaje y donde la propiedad de los equipos se divide de forma natural, y haz que su fuerza sea proporcional a la independencia con la que necesitan moverse los dos lados.
 
 ## Notas de implementación
 
@@ -274,11 +274,11 @@ La tensión central está entre la autonomía y la integración. Las fronteras f
 - [Lenguaje ubicuo](../lenguaje-ubicuo/): el lenguaje cuyo alcance define un contexto delimitado.
 - [Mapa de contextos](../mapa-de-contextos/): el mapa de los contextos y las relaciones entre ellos.
 - [Capa anticorrupción](../capa-anticorrupción/): una frontera traductora que protege a un contexto de un modelo ajeno.
-- [Núcleo compartido](../núcleo-compartido/): un traslape deliberado y pequeño entre dos contextos.
+- [Núcleo compartido](../núcleo-compartido/): un solapamiento deliberado y pequeño entre dos contextos.
 - [Descomposición por subdominio](../descomposición-por-subdominio/): usa los subdominios y los contextos para encontrar las fronteras de los servicios.
 - [Dominio central](../dominio-central/): el subdominio cuyo contexto merece la mayor inversión en modelado.
 - [Monolito modular](../monolito-modular/): un solo desplegable con los contextos como módulos cuyo aislamiento se hace cumplir.
-- [Arquitectura de microservicios](../arquitectura-de-microservicios/): un estilo donde los contextos a menudo se vuelven servicios desplegables de forma independiente.
+- [Arquitectura de microservicios](../arquitectura-de-microservicios/): un estilo donde los contextos a menudo se convierten en servicios desplegables de forma independiente.
 
 ## Referencias y lecturas adicionales
 

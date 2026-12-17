@@ -35,7 +35,7 @@ Proporcionar una interfaz unificada para un conjunto de interfaces de un subsist
 
 Realizar un pedido en tu tienda involucra cinco módulos, cada uno a cargo de un equipo distinto: inventario (reservar existencias), precios (calcular impuestos y descuentos), pagos (autorizar una tarjeta), preparación de pedidos (crear un envío) y notificaciones (enviar el correo de confirmación). Cada módulo tiene su propia API razonable. El problema está en los llamadores.
 
-El controlador del checkout web llama a los cinco en el orden correcto, con las compensaciones correctas: si la autorización del pago falla, libera la reserva de existencias; si falla la creación del envío, anula la autorización y libera las existencias. Luego la API móvil necesitó el checkout y copió el controlador. Después atención a clientes construyó una pantalla para «realizar un pedido en nombre del cliente» y lo copió otra vez. Luego el proceso de renovación de suscripciones lo copió una cuarta vez, pero olvidó liberar las reservas cuando el pago falla, así que cada noche se fugan existencias del inventario vendible.
+El controlador del checkout web llama a los cinco en el orden correcto, con las compensaciones correctas: si la autorización del pago falla, libera la reserva de existencias; si falla la creación del envío, anula la autorización y libera las existencias. Luego la API móvil necesitó el checkout y copió el controlador. Después atención al cliente construyó una pantalla para «realizar un pedido en nombre del cliente» y lo copió otra vez. Luego el proceso de renovación de suscripciones lo copió una cuarta vez, pero olvidó liberar las reservas cuando el pago falla, así que cada noche se fugan existencias del inventario vendible.
 
 Cuatro llamadores conocen ahora la coreografía interna de cinco subsistemas. Cuando pagos cambió su API de autorización, se rompieron cuatro lugares. Nadie puede decir con seguridad cuál es la secuencia canónica para realizar un pedido, porque hay cuatro.
 
@@ -43,7 +43,7 @@ Cuatro llamadores conocen ahora la coreografía interna de cinco subsistemas. Cu
 
 - **Los subsistemas son ricos por buenas razones.** Inventario, pagos y preparación de pedidos necesitan operaciones de grano fino para sus propios casos de uso.
 - **La mayoría de los clientes quiere la tarea común.** Los llamadores web, móvil, de soporte y de renovación quieren todos «realizar un pedido», no los cinco pasos detrás.
-- **La coreografía es conocimiento.** El orden de las llamadas y las compensaciones ante fallas son reglas de negocio y pertenecen a un solo lugar.
+- **La coreografía es conocimiento.** El orden de las llamadas y las compensaciones ante fallos son reglas de negocio y pertenecen a un solo lugar.
 - **El acoplamiento se extiende.** Cada cliente que llama directamente a clases del subsistema es un lugar más que se rompe cuando esas clases cambian.
 - **Algunos clientes necesitan los detalles.** La herramienta del almacén realmente necesita la API de reservas de grano fino de inventario, así que ocultar el subsistema por completo sería un error.
 - **Una capa más es una cosa más que mantener.** Una fachada que solo renombra métodos agrega indirección sin beneficio.
@@ -95,7 +95,7 @@ classDiagram
     OrderPlacement --> NotificationService
 ```
 
-Todas las flechas apuntan hacia adentro, de los clientes a la fachada, y hacia afuera, de la fachada al subsistema. Ninguna flecha apunta de vuelta a la fachada desde una clase del subsistema, y eso es lo que separa una fachada de un [Mediador](../mediador/), cuyos colegas conocen y llaman al mediador.
+Todas las flechas apuntan hacia dentro, de los clientes a la fachada, y hacia fuera, de la fachada al subsistema. Ninguna flecha apunta de vuelta a la fachada desde una clase del subsistema, y eso es lo que separa una fachada de un [Mediador](../mediador/), cuyos colegas conocen y llaman al mediador.
 
 ## Ejemplo
 
@@ -193,7 +193,7 @@ export class OrderPlacement {
 }
 ```
 
-Cada cliente se reduce a una llamada. Este es el controlador web; el proceso de renovación y la herramienta de soporte se ven igual:
+Cada cliente se reduce a una llamada. Este es el controlador web; el proceso de renovación y la herramienta de soporte son iguales:
 
 ```typescript
 declare const orderPlacement: OrderPlacement; // built once by the composition root
@@ -239,11 +239,11 @@ La tensión central está entre la simplicidad para la mayoría de los llamadore
 ## Notas de implementación
 
 - **Nombra los métodos según las tareas.** `placeOrder`, `refundOrder`, `renewSubscription`; no `callInventoryThenPayments`.
-- **Devuelve resultados de dominio, no tipos del subsistema.** La fachada de arriba devuelve `PlaceOrderResult` en lugar de filtrar `Authorization` a los clientes, para que los tipos del subsistema puedan cambiar sin propagarse hacia afuera.
+- **Devuelve resultados de dominio, no tipos del subsistema.** La fachada de arriba devuelve `PlaceOrderResult` en lugar de filtrar `Authorization` a los clientes, para que los tipos del subsistema puedan cambiar sin propagarse hacia fuera.
 - **Mantén la fachada sin estado.** Inyecta las dependencias del subsistema por el constructor y conserva los datos de cada solicitud en los parámetros de los métodos, para que una sola instancia sirva a todos los llamadores.
 - **Varias fachadas están bien.** Un subsistema grande puede tener una fachada por grupo de clientes (checkout, back office, informes) en lugar de una sola fachada que lo hace todo.
 - **Conoce a los vecinos.** La [Fachada envolvente](../fachada-envolvente/) envuelve en clases API de bajo nivel no orientadas a objetos, como los sockets de C. La [Pasarela](../pasarela/) envuelve el acceso a un sistema externo. La [Capa de servicio](../capa-de-servicio/) es una frontera de operaciones para toda la aplicación, a menudo hecha de fachadas. La [Capa anticorrupción](../capa-anticorrupción/) traduce entre modelos de dominio, algo que una fachada no intenta.
-- **La coreografía distribuida es otra cosa.** Una vez que los subsistemas son servicios separados con sus propias bases de datos, las compensaciones del ejemplo se convierten en una saga con estado persistente, reintentos y tiempos de espera. Una fachada en proceso no alcanza.
+- **La coreografía distribuida es otra cosa.** Una vez que los subsistemas son servicios separados con sus propias bases de datos, las compensaciones del ejemplo se convierten en una saga con estado persistente, reintentos y tiempos de espera. Una fachada en proceso no basta.
 
 ## Usos conocidos
 

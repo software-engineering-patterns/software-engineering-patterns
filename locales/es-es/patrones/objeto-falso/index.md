@@ -3,7 +3,7 @@ title: Objeto falso
 slug: objeto-falso
 category: testing
 kind: pattern
-summary: Reemplaza en las pruebas una dependencia pesada por una implementación pequeña y funcional de la misma interfaz, como un repositorio en memoria, que se comporta de forma consistente sin el costo ni los efectos secundarios de lo real.
+summary: Reemplaza en las pruebas una dependencia pesada por una implementación pequeña y funcional de la misma interfaz, como un repositorio en memoria, que se comporta de forma consistente sin el coste ni los efectos secundarios de lo real.
 aliases:
   - Falso
   - Falso en memoria
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un objeto falso es una implementación real y funcional de la interfaz de una dependencia que toma un atajo que la versión de producción no puede tomar: guarda los datos en un mapa en lugar de una base de datos, envía el «correo» a un arreglo, o lee la hora de una variable en lugar del reloj del sistema. El código que se prueba habla con él exactamente como hablaría con lo real, y el falso responde de forma consistente, así que un valor escrito en una llamada devuelve en la siguiente. Obtienes pruebas rápidas y deterministas que aun así ejercitan secuencias de comportamiento realistas.
+Un objeto falso es una implementación real y funcional de la interfaz de una dependencia que toma un atajo que la versión de producción no puede tomar: guarda los datos en un mapa en lugar de una base de datos, envía el «correo» a un array, o lee la hora de una variable en lugar del reloj del sistema. El código que se prueba habla con él exactamente como hablaría con lo real, y el falso responde de forma consistente, así que un valor escrito en una llamada devuelve en la siguiente. Obtienes pruebas rápidas y deterministas que aun así ejercitan secuencias de comportamiento realistas.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ Falso (fake), falso en memoria. Gerard Meszaros lo cataloga como uno de los cinc
 
 ## Intención
 
-Permitir que las pruebas ejerciten el sistema bajo prueba (SUT) contra una dependencia que se comporta como la real, sin la lentitud, el costo, el no determinismo ni los efectos secundarios de la implementación real.
+Permitir que las pruebas ejerciten el sistema bajo prueba (SUT) contra una dependencia que se comporta como la real, sin la lentitud, el coste, el no determinismo ni los efectos secundarios de la implementación real.
 
 ## Problema
 
@@ -45,11 +45,11 @@ Considera un servicio de pedidos. Hacer un pedido reserva existencias, guarda el
 
 Puedes probar esto contra la base de datos real, pero entonces cada prueba necesita un servidor corriendo, migraciones de esquema y limpieza, y la suite tarda minutos. Puedes reemplazar el repositorio con un stub que devuelve valores predefinidos, pero la prueba de cancelación tiene un problema: necesita encontrar el pedido que el paso de «hacer pedido» acaba de guardar, con el estado que ese paso fijó. Un stub configurado con `findById.mockResolvedValue(someOrder)` devuelve lo que le dijiste, sin importar lo que escribió el SUT. La prueba ahora codifica la suposición de quien la escribió sobre las escrituras del SUT en lugar de las escrituras reales del SUT, y un bug en el que el servicio olvida guardar el cambio de estado pasa sin problema.
 
-Los frameworks de simulación empeoran esto conforme crece el escenario. Una prueba de «hacer el pedido, luego enviar una parte, luego cancelar el resto» termina con una docena de líneas `when(...).thenReturn(...)` que reflejan la implementación paso a paso. Refactoriza el servicio para que llame a `save` una vez en lugar de dos, y la prueba falla aunque el comportamiento sea idéntico. Ese es el mal olor de la [Prueba frágil](../prueba-frágil/), y viene de pedirle a un doble con guion que cumpla un papel con estado.
+Los frameworks de simulación empeoran esto conforme crece el escenario. Una prueba de «hacer el pedido, después enviar una parte, después cancelar el resto» termina con una docena de líneas `when(...).thenReturn(...)` que reflejan la implementación paso a paso. Refactoriza el servicio para que llame a `save` una vez en lugar de dos, y la prueba falla aunque el comportamiento sea idéntico. Ese es el mal olor de la [Prueba frágil](../prueba-frágil/), y viene de pedirle a un doble con guion que cumpla un papel con estado.
 
 ## Contexto y fuerzas
 
-- **Las dependencias reales son lentas o no están disponibles.** Las bases de datos, los brokers de mensajes, las pasarelas de pago y las APIs de terceros agregan segundos por prueba, necesitan credenciales o cuestan dinero por llamada.
+- **Las dependencias reales son lentas o no están disponibles.** Las bases de datos, los brokers de mensajes, las pasarelas de pago y las APIs de terceros añaden segundos por prueba, necesitan credenciales o cuestan dinero por llamada.
 - **Las dependencias reales no son deterministas.** Los relojes avanzan, los IDs son aleatorios, las redes pierden paquetes.
 - **El SUT sostiene una conversación con la dependencia.** Escribe, vuelve a leer, actualiza y consulta. Los valores que pasa antes deben devolver después.
 - **Los dobles con guion acoplan las pruebas a secuencias de llamadas.** Cada valor de retorno con stub es una afirmación sobre cómo está implementado el SUT.
@@ -60,7 +60,7 @@ Los frameworks de simulación empeoran esto conforme crece el escenario. Una pru
 
 Escribe una implementación ligera de la interfaz de la dependencia que dé el mismo comportamiento observable para las operaciones que usa tu código, dejando fuera las cualidades que las pruebas no necesitan: durabilidad, escalabilidad, seguridad, transporte por red. Instálala en el SUT por la misma costura que usa la implementación real, normalmente la [Inyección de dependencias](../inyección-de-dependencias/) por constructor.
 
-A diferencia de un stub o un simulado, un falso no se configura en cada prueba con llamadas o valores de retorno esperados. Las pruebas lo ponen en un estado inicial (a menudo con un método de «puerta trasera» exclusivo para pruebas, como `seed`), ejecutan el SUT y luego inspeccionan los resultados del SUT o el estado resultante del falso.
+A diferencia de un stub o un simulado, un falso no se configura en cada prueba con llamadas o valores de retorno esperados. Las pruebas lo ponen en un estado inicial (a menudo con un método de «puerta trasera» exclusivo para pruebas, como `seed`), ejecutan el SUT y después inspeccionan los resultados del SUT o el estado resultante del falso.
 
 Los participantes son:
 
@@ -273,25 +273,25 @@ orderRepositoryContract("InMemoryOrderRepository", async () => new InMemoryOrder
 - El camino que se prueba nunca usa realmente la dependencia. Pasa un [Objeto ficticio](../objeto-ficticio/).
 - El comportamiento que necesitas verificar vive en la dependencia real misma: la semántica de las consultas SQL, el aislamiento de transacciones, las restricciones de unicidad, el ranking de texto completo. Prueba contra lo real, por ejemplo en un contenedor.
 - Escribir un falso fiel es más difícil que correr lo real. Una base de datos real y ligera en un contenedor suele ser más simple que reimplementar un lenguaje de consultas.
-- La interfaz es enorme y el código usa una rebanada diminuta de ella. Primero estrecha la interfaz (un adaptador que sea tuyo) y luego haz el falso de esa.
+- La interfaz es enorme y el código usa una rebanada diminuta de ella. Primero estrecha la interfaz (un adaptador que sea tuyo) y después haz el falso de esa.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Rápido y determinista: las pruebas corren en milisegundos sin red | El falso puede alejarse del comportamiento real y dar una falsa confianza |
-| Soporta escenarios realistas con estado sin guiones por prueba | Cuesta un esfuerzo de ingeniería real construirlo y mantenerlo |
+| Admite escenarios realistas con estado sin guiones por prueba | Cuesta un esfuerzo de ingeniería real construirlo y mantenerlo |
 | Las pruebas afirman sobre resultados, así que sobreviven a la refactorización de las secuencias de llamadas | Esconde el comportamiento que el falso no modela (restricciones, aislamiento, latencia) |
 | Un falso sirve a cientos de pruebas y al desarrollo local | Un bug en el falso puede enmascarar un bug en el SUT |
-| Fomenta una interfaz limpia alrededor de la dependencia | Es tentador agregar funciones exclusivas de pruebas que se filtran a la interfaz |
+| Fomenta una interfaz limpia alrededor de la dependencia | Es tentador añadir funciones exclusivas de pruebas que se filtran a la interfaz |
 
-La tensión central es fidelidad contra costo. Un falso se gana su lugar por ser más barato que la dependencia real, y solo sigue siendo confiable mientras se comporte como la dependencia real. Resuélvelo haciendo el falso de una interfaz estrecha que sea tuya en lugar de la interfaz extensa de un proveedor, corriendo una suite de pruebas de contrato compartida contra el falso y contra la implementación real, y manteniendo un pequeño conjunto de pruebas de integración que usen lo real para el comportamiento que el falso deliberadamente omite.
+La tensión central es fidelidad frente a coste. Un falso se gana su lugar por ser más barato que la dependencia real, y solo sigue siendo fiable mientras se comporte como la dependencia real. Resuélvelo haciendo el falso de una interfaz estrecha que sea tuya en lugar de la interfaz extensa de un proveedor, corriendo una suite de pruebas de contrato compartida contra el falso y contra la implementación real, y manteniendo un pequeño conjunto de pruebas de integración que usen lo real para el comportamiento que el falso deliberadamente omite.
 
 ## Notas de implementación
 
 - **Que sea tuya la interfaz de la que haces el falso.** Haz el falso de tu `OrderRepository`, no del driver de la base de datos. Hacer un falso de un driver o un ORM te arrastra a reimplementar SQL.
 - **Copia al entrar y al salir.** Los falsos en memoria que devuelven la misma referencia de objeto dejan pasar una prueba cuando el SUT muta una entidad y olvida guardarla. El almacenamiento real habría perdido ese cambio.
-- **Modela las fallas que importan.** Si el repositorio real lanza una excepción ante una clave duplicada, el falso también debería. Considera un interruptor para hacer fallar al falso cuando lo pidas, para que los caminos de error sean comprobables.
+- **Modela los fallos que importan.** Si el repositorio real lanza una excepción ante una clave duplicada, el falso también debería. Considera un interruptor para hacer fallar al falso cuando lo pidas, para que los caminos de error sean comprobables.
 - **Mantén las puertas traseras fuera de la interfaz.** Métodos como `seed` y `clear` pertenecen solo a la clase falsa.
 - **Distribuye los falsos junto a la implementación real.** Cuando el equipo dueño de una biblioteca cliente también publica su falso, es mucho más probable que el falso siga siendo correcto. El libro de pruebas de Google argumenta justo esto.
 - **Variaciones.** Meszaros nombra las bases de datos falsas, las bases de datos en memoria, los servicios web falsos y las capas de servicio falsas. Los proxies que graban respuestas reales para reproducirlas (el «self-initializing fake» de Martin Fowler) quedan entre un falso y la [Virtualización de servicios](../virtualización-de-servicios/).

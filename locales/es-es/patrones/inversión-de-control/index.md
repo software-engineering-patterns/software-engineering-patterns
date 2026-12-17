@@ -36,11 +36,11 @@ IoC, y el [Principio de Hollywood](../principio-de-hollywood/) («No nos llames,
 
 ## Intención
 
-Mover el flujo genérico de una aplicación (cuándo empezar, qué hacer después, cómo manejar las fallas, cuándo detenerse) a código reutilizable, y dejar que el código específico de la aplicación se conecte a ese flujo en puntos de extensión definidos.
+Mover el flujo genérico de una aplicación (cuándo empezar, qué hacer después, cómo gestionar los fallos, cuándo detenerse) a código reutilizable, y dejar que el código específico de la aplicación se conecte a ese flujo en puntos de extensión definidos.
 
 ## Problema
 
-Tu equipo ejecuta una docena de workers en segundo plano. Cada uno envía facturas, sincroniza inventario o expira carritos. Cada uno se escribió como un script con su propio bucle:
+Tu equipo ejecuta una docena de workers en segundo plano. Cada uno envía facturas, sincroniza inventario o hace caducar carritos. Cada uno se escribió como un script con su propio bucle:
 
 ```typescript
 while (true) {
@@ -56,9 +56,9 @@ while (true) {
 }
 ```
 
-Cada copia es ligeramente distinta. Uno reintenta para siempre, otro nunca reintenta, otro olvida confirmar después del éxito y vuelve a procesar cada mensaje. Ninguno se apaga limpiamente con `SIGTERM`, así que los despliegues pierden el trabajo en curso. Agregar métricas significa editar doce bucles. La parte interesante de cada worker (qué hacer con un mensaje de factura) son cinco líneas, enterradas en cincuenta líneas de plomería que todos reescriben y nadie hace del todo bien.
+Cada copia es ligeramente distinta. Uno reintenta para siempre, otro nunca reintenta, otro olvida confirmar después del éxito y vuelve a procesar cada mensaje. Ninguno se apaga limpiamente con `SIGTERM`, así que los despliegues pierden el trabajo en curso. Agregar métricas significa editar doce bucles. La parte interesante de cada worker (qué hacer con un mensaje de factura) son cinco líneas, enterradas en cincuenta líneas de fontanería que todos reescriben y nadie hace del todo bien.
 
-La plomería debería escribirse una vez. La pregunta es cómo llegan a ejecutarse dentro de ella esas cinco líneas interesantes.
+La fontanería debería escribirse una vez. La pregunta es cómo llegan a ejecutarse dentro de ella esas cinco líneas interesantes.
 
 ## Contexto y fuerzas
 
@@ -263,8 +263,8 @@ La tensión central está entre reutilizar el control y ver el control. Un frame
 - **Prefiere la composición sobre la herencia para los ganchos.** Las interfaces de callback y los manejadores inyectados son más fáciles de probar y combinar que una jerarquía profunda de [Método plantilla](../método-plantilla/). Usa ganchos por subclases cuando el framework realmente necesite un esqueleto de algoritmo fijo.
 - **Pasa un objeto de contexto.** Da a los manejadores lo que necesitan del framework (número de intento, señal de cancelación, logger) mediante un parámetro explícito en lugar de globales. Agrega campos al contexto sin romper las firmas de los manejadores.
 - **Define el contrato para los errores y la cancelación.** Di qué pasa cuando un manejador lanza un error, se cuelga o ignora un `AbortSignal`. La mayoría de los errores de los frameworks son errores del ciclo de vida.
-- **Documenta el ciclo de vida como una secuencia.** Un diagrama de qué se llama, en qué orden y en qué ruta de falla hace más por quienes lo usan que las páginas de referencia de la API.
-- **No iguales IoC con los contenedores de DI.** Fowler escribió el artículo de 2004 que nombró la Inyección de dependencias precisamente porque «contenedor IoC» era demasiado vago: todo framework invierte el control de alguna forma. Usa IoC para la idea general y DI para el caso del cableado de dependencias.
+- **Documenta el ciclo de vida como una secuencia.** Un diagrama de qué se llama, en qué orden y en qué ruta de fallo hace más por quienes lo usan que las páginas de referencia de la API.
+- **No equipares IoC con los contenedores de DI.** Fowler escribió el artículo de 2004 que nombró la Inyección de dependencias precisamente porque «contenedor IoC» era demasiado vago: todo framework invierte el control de alguna forma. Usa IoC para la idea general y DI para el caso del cableado de dependencias.
 - **Prueba ambos lados.** Prueba los manejadores directamente como objetos simples. Prueba el framework con manejadores falsos que lanzan errores, se cuelgan y tienen éxito, para demostrar sus políticas.
 
 ## Usos conocidos
@@ -272,7 +272,7 @@ La tensión central está entre reutilizar el control y ver el control. Un frame
 - Los frameworks web como Express, ASP.NET Core y Spring MVC son dueños del bucle del servidor HTTP y llaman a tus manejadores de rutas y middleware.
 - Los toolkits de interfaz y el DOM del navegador ejecutan un bucle de eventos e invocan los listeners registrados; React llama a tus componentes cuando decide renderizar.
 - Los ejecutores de pruebas (JUnit, xUnit, Jest, `node:test`) descubren tus funciones de prueba y las llaman, con ganchos de preparación y limpieza alrededor de cada una.
-- Los contenedores de servlets administran el ciclo de vida de los servlets mediante los callbacks `init`, `service` y `destroy`.
+- Los contenedores de servlets gestionan el ciclo de vida de los servlets mediante los callbacks `init`, `service` y `destroy`.
 - Spring, Angular, NestJS y el host genérico de .NET combinan ciclos de vida impulsados por el framework con contenedores de inyección de dependencias.
 - Los sistemas operativos invierten el control para los manejadores de señales y las rutinas de servicio de interrupciones.
 

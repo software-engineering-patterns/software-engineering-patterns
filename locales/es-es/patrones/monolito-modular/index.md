@@ -41,16 +41,16 @@ Conservar la simplicidad operativa de una [Arquitectura monolítica](../arquitec
 
 ## Problema
 
-Una empresa de cajas por suscripción opera una sola aplicación en TypeScript: catálogo, suscripciones, facturación, preparación de pedidos y atención a clientes, todo en una base de código sobre una base de datos. A los dos años, un cambio en cómo facturación calcula el prorrateo rompe el tablero de atención a clientes, porque el código de atención lee directamente la tabla `invoices` y depende de una columna que facturación acaba de renombrar. El código de preparación de pedidos importa una función auxiliar de lo más profundo de la carpeta de suscripciones, así que una refactorización ahí hace fallar las pruebas de preparación de pedidos. Nadie sabe decir qué código es «dueño» de la dirección de un cliente.
+Una empresa de cajas por suscripción opera una sola aplicación en TypeScript: catálogo, suscripciones, facturación, preparación de pedidos y atención al cliente, todo en una base de código sobre una base de datos. A los dos años, un cambio en cómo facturación calcula el prorrateo rompe el panel de atención al cliente, porque el código de atención lee directamente la tabla `invoices` y depende de una columna que facturación acaba de renombrar. El código de preparación de pedidos importa una función auxiliar de lo más profundo de la carpeta de suscripciones, así que una refactorización ahí hace fallar las pruebas de preparación de pedidos. Nadie sabe decir qué código es «dueño» de la dirección de un cliente.
 
-El equipo considera los microservicios. Pero son quince ingenieros, despliegan muchas veces al día sin problemas, y la idea de reemplazar una transacción SQL («cobra la tarjeta y marca la caja como pagada») por una saga distribuida entre dos servicios no les atrae. Su problema no es el despliegue ni el escalamiento. Su problema es que nada impide que una parte del código dependa de los detalles internos de cualquier otra.
+El equipo considera los microservicios. Pero son quince ingenieros, despliegan muchas veces al día sin problemas, y la idea de reemplazar una transacción SQL («cobra la tarjeta y marca la caja como pagada») por una saga distribuida entre dos servicios no les atrae. Su problema no es el despliegue ni el escalado. Su problema es que nada impide que una parte del código dependa de los detalles internos de cualquier otra.
 
 ## Contexto y fuerzas
 
 - **El acoplamiento es el dolor real.** Los cambios se propagan de forma impredecible porque no hay fronteras impuestas.
-- **La distribución es cara.** Los microservicios agregarían fallas de red, consistencia eventual y una plataforma de operaciones que el equipo todavía no necesita.
+- **La distribución es cara.** Los microservicios agregarían fallos de red, consistencia eventual y una plataforma de operaciones que el equipo todavía no necesita.
 - **Las fronteras todavía se están descubriendo.** Mover una responsabilidad entre módulos debería ser una refactorización, no una migración entre equipos.
-- **Flexibilidad futura.** Algún día una capacidad podría necesitar escalamiento o propiedad independientes, así que su extracción debería ser posible sin reescribirla.
+- **Flexibilidad futura.** Algún día una capacidad podría necesitar escalado o propiedad independientes, así que su extracción debería ser posible sin reescribirla.
 - **Límites del lenguaje.** La mayoría de los lenguajes, TypeScript incluido, no impiden que una carpeta importe otra; las fronteras necesitan herramientas y disciplina.
 - **La tentación de la base de datos compartida.** Una sola base de datos facilita los joins entre módulos, y esos joins son justo el acoplamiento que quieres evitar.
 
@@ -99,7 +99,7 @@ flowchart TB
     FI --> FDB[(fulfillment schema)]
 ```
 
-Los tres módulos corren en un solo proceso y comparten un servidor de base de datos, pero cada uno es dueño de un esquema separado. Suscripciones llama a facturación solo mediante la API pública de facturación. Facturación anuncia `InvoicePaid` en el bus dentro del proceso, y preparación de pedidos reacciona, así que facturación no depende para nada de preparación de pedidos. El host conecta todo y es dueño de los puntos de entrada.
+Los tres módulos se ejecutan en un solo proceso y comparten un servidor de base de datos, pero cada uno es dueño de un esquema separado. Suscripciones llama a facturación solo mediante la API pública de facturación. Facturación anuncia `InvoicePaid` en el bus dentro del proceso, y preparación de pedidos reacciona, así que facturación no depende para nada de preparación de pedidos. El host conecta todo y es dueño de los puntos de entrada.
 
 ## Ejemplo
 
@@ -227,7 +227,7 @@ Por último, haz que la regla se pueda ejecutar. Una regla de lint como `no-rest
 
 ## Cuándo no usarlo
 
-- Distintas partes del sistema necesitan ya un despliegue, un escalamiento, un runtime o un aislamiento de fallas de verdad independientes. Para eso es la [Arquitectura de microservicios](../arquitectura-de-microservicios/).
+- Distintas partes del sistema necesitan ya un despliegue, un escalado, un runtime o un aislamiento de fallos de verdad independientes. Para eso es la [Arquitectura de microservicios](../arquitectura-de-microservicios/).
 - Los equipos son tantos que un pipeline compartido de build y publicación es en sí mismo el cuello de botella, incluso con buenas fronteras.
 - La aplicación es pequeña y simple. La ceremonia de módulos para una app CRUD con tres pantallas es [Generalidad especulativa](../generalidad-especulativa/); una [Arquitectura monolítica](../arquitectura-monolítica/) simple está bien.
 - No tienes forma de imponer las fronteras (ni herramientas ni disciplina de revisión). Un monolito modular sin imposición se vuelve un monolito ordinario con más carpetas.
@@ -236,21 +236,21 @@ Por último, haz que la regla se pueda ejecutar. Una regla de lint como `no-rest
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Un build, un despliegue, un proceso que operar y depurar | Todos los módulos comparten un ritmo de publicación y un dominio de fallas |
-| Llamadas dentro del proceso: rápidas, tipadas, sin modos de falla de red | Las fronteras dependen de las herramientas y la disciplina, no de la física |
-| Las transacciones locales siguen disponibles donde de verdad se necesitan | El escalamiento es todo o nada para el proceso |
+| Un build, un despliegue, un proceso que operar y depurar | Todos los módulos comparten un ritmo de publicación y un dominio de fallos |
+| Llamadas dentro del proceso: rápidas, tipadas, sin modos de fallo de red | Las fronteras dependen de las herramientas y la disciplina, no de la física |
+| Las transacciones locales siguen disponibles donde de verdad se necesitan | El escalado es todo o nada para el proceso |
 | Las fronteras son baratas de mover mientras todavía se aprende el dominio | Un solo runtime y un solo lenguaje para todo |
 | Propiedad clara y menor radio de impacto de los cambios de código | Un servidor de base de datos compartido tienta a los equipos a hacer joins entre esquemas |
 | Un camino listo para extraer servicios a lo largo de costuras probadas | Requiere pensar en el dominio desde el principio, algo que un monolito simple se salta |
 
-La tensión central está entre la imposición y la comodidad. Cada frontera que impones hace un poco más difícil algún cambio hoy: debes agregar un método a una API pública en lugar de meter la mano en el repositorio de otro módulo. Esa fricción es el punto, porque mantiene predecible el costo del cambio de mañana. Si la fricción es demasiado baja (sin verificaciones), el acoplamiento vuelve a colarse; si es demasiado alta (cada módulo un paquete separado con publicaciones versionadas), reconstruiste la sobrecarga de coordinación de los microservicios sin sus beneficios de despliegue. Apunta a verificaciones automatizadas que fallen rápido y a una cultura donde cambiar la API de un módulo sea normal y pase por revisión.
+La tensión central está entre la imposición y la comodidad. Cada frontera que impones hace un poco más difícil algún cambio hoy: debes agregar un método a una API pública en lugar de meter la mano en el repositorio de otro módulo. Esa fricción es el punto, porque mantiene predecible el coste del cambio de mañana. Si la fricción es demasiado baja (sin verificaciones), el acoplamiento vuelve a colarse; si es demasiado alta (cada módulo un paquete separado con publicaciones versionadas), habrás reconstruido la sobrecarga de coordinación de los microservicios sin sus beneficios de despliegue. Apunta a verificaciones automatizadas que fallen rápido y a una cultura donde cambiar la API de un módulo sea normal y pase por revisión.
 
 ## Notas de implementación
 
 - **Corta por dominio, no por capa.** Las carpetas llamadas `controllers`, `services` y `repositories` en el primer nivel son una [Arquitectura en capas](../arquitectura-en-capas/). Pon las capas dentro de los módulos si las quieres. La [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/) puede organizar el interior de cada módulo.
 - **Separa los esquemas.** Dale a cada módulo su propio esquema de base de datos y, si es posible, su propio usuario de base de datos con acceso solo a ese esquema. Eso hace que la propia base de datos pueda imponer la regla de los datos.
 - **Prefiere eventos para las reacciones y llamadas para las preguntas.** Usa la API pública cuando un módulo necesite una respuesta; usa eventos cuando anuncie un hecho. Eso mantiene acíclico el grafo de dependencias.
-- **Ten cuidado con las transacciones entre módulos.** Es tentador envolver las escrituras de dos módulos en una sola transacción. Hazlo pocas veces y a propósito, porque es el acoplamiento más difícil de quitar al momento de extraer.
+- **Ten cuidado con las transacciones entre módulos.** Es tentador envolver las escrituras de dos módulos en una sola transacción. Hazlo pocas veces y a propósito, porque es el acoplamiento más difícil de quitar en el momento de extraer.
 - **Prueba a nivel de módulo.** Las pruebas de cada módulo usan su API pública con detalles internos reales y vecinos falsos. Unas cuantas pruebas de punta a punta cubren la composición.
 - **Escríbelo.** Mantén un mapa de módulos y las reglas de dependencias en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/), y verifícalos con una [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/).
 - **Reutiliza el soporte del framework donde exista.** Spring Modulith (Java) verifica la estructura de los módulos y publica eventos; los proyectos de .NET a menudo usan ensamblados separados con visibilidad `internal`.

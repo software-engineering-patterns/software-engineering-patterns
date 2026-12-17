@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El estado de sesión en el cliente guarda los datos de la interacción en curso de una persona usuaria en el cliente y hace que el cliente los envíe de vuelta con cada solicitud. El servidor lee el estado, hace su trabajo y devuelve una copia actualizada, sin guardar nada entre una solicitud y otra. Como ninguna instancia del servidor recuerda nada, cualquier instancia puede atender cualquier solicitud, lo que simplifica el escalamiento y la conmutación por error. El precio es que debes proteger datos que ya no controlas, mantenerlos pequeños y pagar por moverlos en cada solicitud.
+El estado de sesión en el cliente guarda los datos de la interacción en curso de una persona usuaria en el cliente y hace que el cliente los envíe de vuelta con cada solicitud. El servidor lee el estado, hace su trabajo y devuelve una copia actualizada, sin guardar nada entre una solicitud y otra. Como ninguna instancia del servidor recuerda nada, cualquier instancia puede atender cualquier solicitud, lo que simplifica el escalado y la conmutación por error. El precio es que debes proteger datos que ya no controlas, mantenerlos pequeños y pagar por moverlos en cada solicitud.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ Sesión en cookie (cookie session), sesión sin estado (stateless session). Los 
 
 ## Intención
 
-Liberar al servidor del estado conversacional de cada persona usuaria moviendo ese estado al cliente, para que cualquier servidor pueda manejar las solicitudes y no se pierda nada cuando un servidor se reinicia.
+Liberar al servidor del estado conversacional de cada persona usuaria moviendo ese estado al cliente, para que cualquier servidor pueda atender las solicitudes y no se pierda nada cuando un servidor se reinicia.
 
 ## Problema
 
@@ -45,7 +45,7 @@ HTTP es un [protocolo sin estado](https://en.wikipedia.org/wiki/Stateless_protoc
 
 Piensa en un asistente de cotización de seguros de coche. El paso uno recoge la edad y el código postal de quien conduce, el paso dos el vehículo, el paso tres las opciones de cobertura y el paso cuatro muestra el precio. Cada paso necesita las respuestas de los anteriores. Ejecutas el sitio en doce contenedores detrás de un balanceador de carga que rota el tráfico libremente, y el equipo de plataforma reemplaza contenedores varias veces al día durante los despliegues.
 
-Si guardas las respuestas del asistente en la memoria del contenedor que atendió el paso uno, la solicitud del paso dos puede llegar a otro contenedor que nunca ha oído de ellas. Podrías fijar a cada persona usuaria a un contenedor, pero entonces cada despliegue tira las cotizaciones en curso, y el balanceador de carga ya no puede repartir el tráfico de forma pareja. Podrías escribir las respuestas en una base de datos, pero entonces un visitante anónimo que abandona el formulario después del paso uno deja una fila atrás, y necesitas una tarea de limpieza para millones de cotizaciones a medias. Los datos son pequeños y pertenecen a esta única persona usuaria. ¿Por qué no dejar que ella los cargue?
+Si guardas las respuestas del asistente en la memoria del contenedor que atendió el paso uno, la solicitud del paso dos puede llegar a otro contenedor que nunca ha oído de ellas. Podrías fijar a cada persona usuaria a un contenedor, pero entonces cada despliegue tira las cotizaciones en curso, y el balanceador de carga ya no puede repartir el tráfico de forma equilibrada. Podrías escribir las respuestas en una base de datos, pero entonces un visitante anónimo que abandona el formulario después del paso uno deja una fila atrás, y necesitas una tarea de limpieza para millones de cotizaciones a medias. Los datos son pequeños y pertenecen a esta única persona usuaria. ¿Por qué no dejar que los lleve ella?
 
 ## Contexto y fuerzas
 
@@ -215,26 +215,26 @@ export async function handleVehicleStep(request: Request): Promise<Response> {
 - El estado es grande (un carrito grande con los detalles completos de los productos, un borrador de documento). Superará los límites de las cookies o hará lenta cada solicitud.
 - Debes poder revocar una sesión al instante. Una cookie sellada sigue siendo válida hasta que expira, a menos que agregues una lista de denegación del lado del servidor, lo que trae de vuelta el estado en el servidor.
 - Los datos son tan sensibles que no los quieres en el dispositivo en absoluto, ni siquiera cifrados, por razones regulatorias o de políticas.
-- Varios dispositivos o pestañas del navegador deben compartir y actualizar la misma sesión. Cada cliente tiene su propia copia, y gana quien escribe al último.
+- Varios dispositivos o pestañas del navegador deben compartir y actualizar la misma sesión. Cada cliente tiene su propia copia, y gana el último en escribir.
 - Otras partes del sistema necesitan leer la sesión, por ejemplo, una persona de soporte que ve el carrito de un cliente; usa el [Estado de sesión en la base de datos](../estado-de-sesión-en-la-base-de-datos/).
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los servidores no guardan nada, así que cualquier instancia puede atender cualquier solicitud | Los datos deben firmarse (y normalmente cifrarse) porque el cliente no es confiable |
+| Los servidores no guardan nada, así que cualquier instancia puede atender cualquier solicitud | Los datos deben firmarse (y normalmente cifrarse) porque el cliente no es fiable |
 | Sobrevive a los reinicios y los despliegues del servidor | El tamaño es limitado y la carga viaja en cada solicitud |
 | Las sesiones abandonadas no cuestan nada y no necesitan limpieza | Revocar antes de la expiración necesita estado extra del lado del servidor |
-| No hay almacén de sesiones que operar, escalar o respaldar | La rotación de claves y el versionado del formato deben planearse |
+| No hay almacén de sesiones que operar, escalar o copiar | La rotación de claves y el versionado del formato deben planificarse |
 | Funciona de forma natural entre regiones y clústeres | Las pestañas concurrentes pueden sobrescribir los cambios unas de otras |
 
-La tensión central está entre la simplicidad del servidor y la confianza. Mover el estado al cliente elimina un nivel completo de infraestructura y hace trivial el escalamiento horizontal, pero le entrega tus datos a un adversario por defecto. Cada beneficio se sostiene solo mientras se sostengan tu criptografía y tu disciplina con el tamaño. Si te encuentras agregando una lista de denegación, una caché del lado del servidor con los valores «reales» o trucos de compresión para caber en 4 KB, el patrón te está diciendo que el estado pertenece al servidor.
+La tensión central está entre la simplicidad del servidor y la confianza. Mover el estado al cliente elimina un nivel completo de infraestructura y hace trivial el escalado horizontal, pero le entrega tus datos a un adversario por defecto. Cada beneficio se sostiene solo mientras se sostengan tu criptografía y tu disciplina con el tamaño. Si te encuentras agregando una lista de denegación, una caché del lado del servidor con los valores «reales» o trucos de compresión para caber en 4 KB, el patrón te está diciendo que el estado pertenece al servidor.
 
 ## Notas de implementación
 
 - **Sella, no solo codifiques.** Base64 no es protección. Usa un cifrado autenticado o al menos un HMAC, y compara las firmas en tiempo constante si las verificas tú.
 - **Guarda las entradas, recalcula las salidas.** Conserva en el estado las respuestas y los identificadores de la persona usuaria; recalcula en el servidor los precios, los permisos y los totales.
-- **Planea la rotación de claves.** Acepta una lista de claves para abrir y usa solo la más nueva para sellar, para que puedas rotar sin cerrar la sesión de todo el mundo.
+- **Planifica la rotación de claves.** Acepta una lista de claves para abrir y usa solo la más nueva para sellar, para que puedas rotar sin cerrar la sesión de todo el mundo.
 - **Versiona el formato.** Un campo de versión te permite rechazar o migrar el estado escrito por versiones anteriores.
 - **Expira en ambos lados.** El `Max-Age` de la cookie controla el navegador; el `exp` incrustado controla el servidor, que no debe confiar en que el navegador borre nada.
 - **Cuida la repetición.** Una cookie sellada puede copiarse y reenviarse. Si reenviar un estado viejo hace daño (por ejemplo, un descuento de un solo uso), guarda un pequeño registro del lado del servidor de los valores consumidos.

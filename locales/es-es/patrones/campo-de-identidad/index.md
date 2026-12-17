@@ -103,7 +103,7 @@ Un [Supertipo de capa](../supertipo-de-capa/) contiene el campo de identidad y l
 
 ## Ejemplo
 
-Los tipos string con marca evitan que se pase un `OrderId` donde se espera un `CustomerId`, sin costo en tiempo de ejecución. Las claves se generan en la aplicación como UUIDs ordenados por tiempo, así que cada objeto tiene su id desde el momento en que se construye.
+Los tipos string con marca evitan que se pase un `OrderId` donde se espera un `CustomerId`, sin coste en tiempo de ejecución. Las claves se generan en la aplicación como UUIDs ordenados por tiempo, así que cada objeto tiene su id desde el momento en que se construye.
 
 ```typescript
 // ids.ts
@@ -261,7 +261,7 @@ El lado del esquema es sencillo: `orders.id` es una clave primaria `uuid`, `orde
 ## Cuándo usarlo
 
 - Todo objeto persistente que sea una entidad: cualquier cosa que actualices, elimines o referencies por identidad.
-- Usas un [Mapeador de datos](../mapeador-de-datos/) o una [Unidad de trabajo](../unidad-de-trabajo/) y necesitas una forma confiable de hacer coincidir objetos con filas.
+- Usas un [Mapeador de datos](../mapeador-de-datos/) o una [Unidad de trabajo](../unidad-de-trabajo/) y necesitas una forma fiable de hacer coincidir objetos con filas.
 - Mantienes un [Mapa de identidad](../mapa-de-identidad/), que necesita una clave para indexar los objetos.
 - Los objetos se referencian entre tablas, servicios, URLs o mensajes, y esas referencias deben seguir siendo válidas durante años.
 
@@ -270,7 +270,7 @@ El lado del esquema es sencillo: `orders.id` es una clave primaria `uuid`, `orde
 - Para objetos de valor como dinero, direcciones o rangos de fechas. Se definen por sus atributos; guárdalos con [Valor incrustado](../valor-incrustado/) o [LOB serializado](../lob-serializado/) y no les des id.
 - No expongas una clave natural con significado como campo de identidad cuando el valor de negocio puede cambiar (correos, números de teléfono, códigos de producto). Mantenla como un atributo ordinario con una restricción de unicidad.
 - No uses ids enteros secuenciales en URLs públicas cuando filtran el volumen del negocio o permiten enumerar los registros de otros clientes. Usa un identificador público aleatorio u opaco.
-- En modelos de lectura puros y informes que nunca actualizan filas. Una columna id puede seguir siendo útil, pero no hay identidad que administrar.
+- En modelos de lectura puros y informes que nunca actualizan filas. Una columna id puede seguir siendo útil, pero no hay identidad que gestionar.
 
 ## Ventajas y desventajas
 
@@ -290,7 +290,7 @@ La tensión central está entre el significado y la estabilidad. Las claves que 
 - **Usa ids tipados.** Los tipos con marca o las clases envoltorio diminutas detectan en tiempo de compilación «se pasó un id de cliente donde iba un id de pedido».
 - **Decide cómo se detecta lo «nuevo».** Con claves generadas por la base de datos, un id nulo a menudo significa «todavía no insertado». Con claves de la aplicación, rastrea por separado si es nuevo, por ejemplo mediante la [Unidad de trabajo](../unidad-de-trabajo/).
 - **Cuida la localidad del índice.** Los UUIDs aleatorios de versión 4 dispersan las inserciones por todo un B-tree; los esquemas ordenados por tiempo, como UUID versión 7 o los [Snowflake IDs](https://en.wikipedia.org/wiki/Snowflake_ID), mantienen juntas las inserciones recientes.
-- **Alcance de la unicidad de la clave.** Lo normal son claves únicas por tabla. Las claves únicas en toda la base de datos (o en todo el sistema) simplifican los mapas de identidad, las bitácoras de auditoría y la fusión de datos de varias fuentes.
+- **Alcance de la unicidad de la clave.** Lo normal son claves únicas por tabla. Las claves únicas en toda la base de datos (o en todo el sistema) simplifican los mapas de identidad, los registros de auditoría y la fusión de datos de varias fuentes.
 - **Mantén honesta la igualdad.** Dos entidades con el mismo tipo e id son la misma entidad. Las entidades sin guardar con claves generadas por la base de datos todavía no tienen id, así que compáralas por referencia.
 
 ## Usos conocidos

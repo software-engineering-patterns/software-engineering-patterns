@@ -60,7 +60,7 @@ La misma prueba de tipo aparece en el cumplimiento, las devoluciones, el envío,
 ## Contexto y fuerzas
 
 - **El comportamiento de verdad difiere según el tipo.** Enviar, devolver y cumplir una tarjeta de regalo no son variaciones de un parámetro; son procedimientos distintos.
-- **Siguen llegando tipos nuevos.** Las suscripciones, los paquetes y las rentas están en la hoja de ruta.
+- **Siguen llegando tipos nuevos.** Las suscripciones, los paquetes y los alquileres están en la hoja de ruta.
 - **Los condicionales dispersan el conocimiento.** Cada `if (kind === ...)` es una copia de la lista de tipos, y las copias se desalinean.
 - **Los datos específicos de cada tipo vienen incluidos.** Cada tipo tiene campos que los demás no tienen. Ponerlos todos en una sola forma invita combinaciones inválidas.
 - **También llegan operaciones nuevas.** Si las operaciones cambian más a menudo que los tipos, poner las operaciones en los tipos significa editar cada tipo por cada operación nueva.
@@ -239,8 +239,8 @@ La tensión central es el problema de la expresión. El Polimorfismo organiza el
 
 - **Prefiere las interfaces a las clases base.** Una interfaz restringe el comportamiento sin compartir la implementación, así que las variantes se mantienen independientes. Usa una clase abstracta solo para código compartido real.
 - **Pasa los servicios, no los guardes.** En el ejemplo, `fulfill` recibe `FulfillmentServices` en lugar de que cada línea guarde un cliente del almacén. Eso mantiene los objetos de dominio libres de infraestructura y fáciles de construir.
-- **Crea las variantes en un solo lugar.** En algún lado, los datos crudos (una fila de base de datos, una carga útil JSON) deben convertirse en la clase correcta. Mantén ese mapeo en una sola fábrica para que sea la única prueba de tipo que quede.
-- **Evita los métodos «no aplica».** Si la mitad de las variantes devuelve `0` o `false` para una operación, pregúntate si pertenece a la interfaz compartida o a una más estrecha, según el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
+- **Crea las variantes en un solo lugar.** En algún lado, los datos en bruto (una fila de base de datos, una carga útil JSON) deben convertirse en la clase correcta. Mantén ese mapeo en una sola fábrica para que sea la única prueba de tipo que quede.
+- **Evita los métodos «no procede».** Si la mitad de las variantes devuelve `0` o `false` para una operación, pregúntate si pertenece a la interfaz compartida o a una más estrecha, según el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
 - **No generalices de más.** Larman advierte contra «blindar el futuro» con polimorfismo para una variación especulativa. Introdúcelo cuando la variación sea real o claramente probable.
 - **Llega mediante la refactorización.** [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) es la ruta segura y paso a paso desde un switch de tipos hasta este diseño.
 

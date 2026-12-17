@@ -3,7 +3,7 @@ title: Ruta materializada
 slug: ruta-materializada
 category: data
 kind: pattern
-summary: Guarda la cadena completa de ancestros de cada nodo de un árbol como una columna de texto, para que las consultas de subárboles y de ancestros se vuelvan coincidencias de prefijo simples.
+summary: Guarda la cadena completa de ancestros de cada nodo de un árbol como una columna de texto, para que las consultas de subárboles y de ancestros pasen a ser coincidencias de prefijo simples.
 aliases:
   - Enumeración de rutas
   - Columna de linaje
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Una ruta materializada guarda, en cada fila de un árbol, la secuencia de claves desde la raíz hasta esa fila, por ejemplo `/1/4/9/`. Encontrar todos los descendientes de un nodo se vuelve una coincidencia de prefijo sobre esa columna, y encontrar todos los ancestros es cuestión de dividir la cadena. Es una de las cuatro formas clásicas de poner un árbol en una tabla relacional, y la que con más frecuencia da en el punto justo entre simplicidad y poder de consulta.
+Una ruta materializada guarda, en cada fila de un árbol, la secuencia de claves desde la raíz hasta esa fila, por ejemplo `/1/4/9/`. Encontrar todos los descendientes de un nodo se convierte en una coincidencia de prefijo sobre esa columna, y encontrar todos los ancestros es cuestión de dividir la cadena. Es una de las cuatro formas clásicas de poner un árbol en una tabla relacional, y la que con más frecuencia da en el punto justo entre simplicidad y poder de consulta.
 
 ## También conocido como
 
@@ -39,18 +39,18 @@ Hacer que las consultas jerárquicas comunes (subárbol completo, todos los ance
 
 ## Problema
 
-Administras el catálogo de productos de una tienda en línea. Las categorías se anidan: Electronics contiene Audio, que contiene Headphones, que contiene Wireless y Wired. Marketing agrega niveles nuevos cuando quiere, así que la profundidad no es fija.
+Gestionas el catálogo de productos de una tienda en línea. Las categorías se anidan: Electronics contiene Audio, que contiene Headphones, que contiene Wireless y Wired. Marketing añade niveles nuevos cuando quiere, así que la profundidad no es fija.
 
 El primer esquema es el obvio: una tabla `categories` con una columna `parent_id`, la [Lista de adyacencia](../lista-de-adyacencia/). Es fácil insertar en ella y fácil de entender. Luego la página de listado de productos necesita «todos los productos de Audio, incluida cada subcategoría a cualquier profundidad». La ruta de navegación en la parte superior de cada página de producto necesita «Electronics > Audio > Headphones > Wireless». Las facetas de búsqueda necesitan «cuántos productos hay bajo cada categoría de primer nivel».
 
-Con solo `parent_id`, cada una de estas necesita un ciclo en el código de aplicación (una consulta por nivel, la forma clásica de las «N+1 consultas») o una expresión de tabla común recursiva. Las CTE recursivas funcionan, pero son difíciles de indexar bien, difíciles de leer, se comportan distinto entre bases de datos y se ejecutan en cada vista de página para datos que cambian quizá dos veces por semana. La página que lista los productos de Audio ahora cuesta diez veces lo que cuesta un listado plano, y el costo crece con la profundidad del árbol.
+Con solo `parent_id`, cada una de estas necesita un bucle en el código de aplicación (una consulta por nivel, la forma clásica de las «N+1 consultas») o una expresión de tabla común recursiva. Las CTE recursivas funcionan, pero son difíciles de indexar bien, difíciles de leer, se comportan distinto entre bases de datos y se ejecutan en cada vista de página para datos que cambian quizá dos veces por semana. La página que lista los productos de Audio ahora cuesta diez veces lo que cuesta un listado plano, y el coste crece con la profundidad del árbol.
 
 Lo que quieres es una forma de pedir «todo lo que está bajo Audio» tan barata como pedir «todo lo que tiene la categoría 4».
 
 ## Contexto y fuerzas
 
-- **Las lecturas superan por mucho a las escrituras.** Los árboles de categorías, los organigramas, las estructuras de carpetas y los comentarios en hilos se leen en cada solicitud y se reestructuran rara vez.
-- **La profundidad no tiene límite.** No puedes agregar una columna por nivel.
+- **Las lecturas superan con creces a las escrituras.** Los árboles de categorías, los organigramas, las estructuras de carpetas y los comentarios en hilos se leen en cada solicitud y se reestructuran rara vez.
+- **La profundidad no tiene límite.** No puedes añadir una columna por nivel.
 - **Las consultas de subárboles dominan.** «Todo lo que está bajo X» y «la ruta hasta X» son las dos preguntas que se hacen con más frecuencia.
 - **La integridad referencial importa.** Una clave foránea `parent_id` simple permite que la base de datos garantice que cada padre existe. Las codificaciones desnormalizadas renuncian a parte de eso.
 - **Los movimientos suceden.** Tarde o temprano alguien moverá Headphones de Audio a Accessories, y todo el subárbol debe seguirlo.
@@ -58,21 +58,21 @@ Lo que quieres es una forma de pedir «todo lo que está bajo Audio» tan barata
 
 ## Solución
 
-Agrega una columna `path` a cada fila. Su valor es la lista de claves desde la raíz hasta la fila misma, unidas con un delimitador y, por convención, envueltas en delimitadores para que cada ruta empiece y termine con uno: Electronics es `/1/`, Audio es `/1/4/`, Headphones es `/1/4/9/`.
+Añade una columna `path` a cada fila. Su valor es la lista de claves desde la raíz hasta la fila misma, unidas con un delimitador y, por convención, envueltas en delimitadores para que cada ruta empiece y termine con uno: Electronics es `/1/`, Audio es `/1/4/`, Headphones es `/1/4/9/`.
 
 Las operaciones se desprenden de esa codificación:
 
-- **Insertar un hijo**: lee la ruta del padre y agrega al final la clave del nodo nuevo.
+- **Insertar un hijo**: lee la ruta del padre y añade al final la clave del nodo nuevo.
 - **Descendientes de X**: cada fila cuya ruta empieza con la ruta de X. Con el delimitador final, `/1/4/` no puede coincidir por accidente con `/1/40/`.
 - **Ancestros de X**: divide la ruta de X en sus claves y búscalas por clave primaria, o pide cada fila cuya ruta sea un prefijo de la ruta de X.
 - **Profundidad**: cuenta los delimitadores.
-- **Mover un subárbol**: un solo `UPDATE` que reemplaza el prefijo viejo por el nuevo en cada fila que empieza con él.
+- **Mover un subárbol**: un solo `UPDATE` que reemplaza el prefijo antiguo por el nuevo en cada fila que empieza con él.
 - **Orden en profundidad**: ordena por la ruta, siempre que las claves se ordenen correctamente como cadenas (rellénalas a un ancho fijo).
 
 Los participantes son:
 
 - **Tabla de nodos**: las filas del árbol, cada una con su propia clave, una ruta y normalmente un `parent_id` que se conserva al lado por integridad y comodidad.
-- **Columna de ruta**: el linaje desnormalizado (consulta [Desnormalización](../desnormalización/)), indexado para que las búsquedas por prefijo se vuelvan recorridos por rango.
+- **Columna de ruta**: el linaje desnormalizado (consulta [Desnormalización](../desnormalización/)), indexado para que las búsquedas por prefijo se conviertan en recorridos por rango.
 - **Servicio de árbol**: el único código al que se le permite escribir rutas, para que las inserciones y los movimientos mantengan consistente cada ruta.
 
 ## Estructura
@@ -225,7 +225,7 @@ const accessories = await tree.create("Accessories", null);
 await tree.move(headphones.id, accessories.id); // Headphones and Wireless follow
 ```
 
-Tres detalles sostienen el diseño. La diagonal final mantiene los prefijos sin ambigüedad. `FOR UPDATE` sobre las filas que se leen serializa los movimientos concurrentes del mismo subárbol. Y la protección en `move` se niega a hacer que un nodo sea su propio ancestro, algo que la columna de ruta por sí sola no puede impedir.
+Tres detalles sostienen el diseño. La barra final mantiene los prefijos sin ambigüedad. `FOR UPDATE` sobre las filas que se leen serializa los movimientos concurrentes del mismo subárbol. Y la protección en `move` se niega a hacer que un nodo sea su propio ancestro, algo que la columna de ruta por sí sola no puede impedir.
 
 ## Cuándo usarlo
 
@@ -237,8 +237,8 @@ Tres detalles sostienen el diseño. La diagonal final mantiene los prefijos sin 
 
 ## Cuándo no usarlo
 
-- El árbol se reestructura constantemente. Cada movimiento reescribe cada fila del subárbol movido; una [Tabla de clausura](../tabla-de-clausura/) o una [Lista de adyacencia](../lista-de-adyacencia/) simple maneja mejor los cambios constantes.
-- Necesitas integridad referencial estricta en cada enlace de ancestro. La base de datos no puede revisar que `/1/4/9/` nombre filas reales; una tabla de clausura sí puede.
+- El árbol se reestructura constantemente. Cada movimiento reescribe cada fila del subárbol movido; una [Tabla de clausura](../tabla-de-clausura/) o una [Lista de adyacencia](../lista-de-adyacencia/) simple gestiona mejor los cambios constantes.
+- Necesitas integridad referencial estricta en cada enlace de ancestro. La base de datos no puede comprobar que `/1/4/9/` nombre filas reales; una tabla de clausura sí puede.
 - El grafo no es un árbol. Un nodo con dos padres (un producto en dos categorías, una persona con dos jefes) necesita una tabla de asociación aparte, no dos rutas.
 - Tus consultas son sobre todo «los hijos directos de X». Un `parent_id` indexado responde eso igual de bien sin maquinaria extra.
 - La base de datos ya ofrece buenas consultas recursivas y el árbol es pequeño. Una CTE recursiva sobre unos cuantos cientos de filas es lo bastante rápida y mantiene normalizado el esquema.
@@ -250,10 +250,10 @@ Tres detalles sostienen el diseño. La diagonal final mantiene los prefijos sin 
 | Las consultas de subárboles y de ancestros son consultas únicas e indexables | Las rutas están desnormalizadas; la base de datos no puede hacer cumplir que sean correctas |
 | Fácil de entender y de inspeccionar a simple vista | Mover un subárbol reescribe cada fila dentro de él |
 | La profundidad, las rutas de navegación y el orden en profundidad salen casi gratis | La longitud de la ruta crece con la profundidad; algunas bases de datos limitan la longitud de las cadenas indexadas |
-| Funciona igual en SQL y en almacenes de documentos | El orden por cadena necesita claves rellenadas con ceros para coincidir con el orden numérico |
-| Las inserciones solo tocan la fila nueva | Los movimientos concurrentes necesitan candados para evitar prefijos corruptos |
+| Funciona igual en SQL y en almacenes de documentos | El orden por cadena necesita claves rellenas con ceros para coincidir con el orden numérico |
+| Las inserciones solo tocan la fila nueva | Los movimientos concurrentes necesitan bloqueos para evitar prefijos corruptos |
 
-La tensión central está entre la velocidad de lectura y la integridad de escritura. La columna de ruta es una respuesta en caché a «¿dónde está este nodo?», y como toda caché puede quedar desactualizada si algo que no sea el servicio de árbol la escribe. Acepta eso canalizando cada escritura por un solo camino de código, conservando `parent_id` como la fuente de verdad normalizada y agregando una revisión periódica de consistencia que recalcule las rutas a partir de `parent_id` y informe las desviaciones.
+La tensión central está entre la velocidad de lectura y la integridad de escritura. La columna de ruta es una respuesta en caché a «¿dónde está este nodo?», y como toda caché puede quedar desactualizada si algo que no sea el servicio de árbol la escribe. Acepta eso canalizando cada escritura por un solo camino de código, conservando `parent_id` como la fuente de verdad normalizada y añadiendo una comprobación periódica de consistencia que recalcule las rutas a partir de `parent_id` y informe las desviaciones.
 
 ## Notas de implementación
 
@@ -263,7 +263,7 @@ La tensión central está entre la velocidad de lectura y la integridad de escri
 - **Rellena para ordenar.** Si necesitas que `ORDER BY path` produzca el orden de los hermanos, guarda segmentos de ancho fijo (`/0001/0004/`) o una clave de orden por nivel.
 - **Escapa los comodines.** Si los segmentos pueden contener `%` o `_`, escápalos antes de construir un patrón `LIKE`. Las claves numéricas evitan el problema por completo.
 - **Cuida la intercalación.** Algunas intercalaciones ignoran la puntuación o no comparan byte a byte, lo que rompe los recorridos por rango de prefijo; usa una intercalación binaria o C, o una clase de operadores como `text_pattern_ops`.
-- **Prueba más a fondo el camino de los movimientos.** Las pruebas basadas en propiedades que crean y mueven nodos al azar, y luego recalculan cada ruta a partir de `parent_id` y comparan, atrapan casi todos los errores.
+- **Prueba más a fondo el camino de los movimientos.** Las pruebas basadas en propiedades que crean y mueven nodos al azar, y luego recalculan cada ruta a partir de `parent_id` y comparan, detectan casi todos los errores.
 
 ## Usos conocidos
 
@@ -279,7 +279,7 @@ La tensión central está entre la velocidad de lectura y la integridad de escri
 - [Tabla de clausura](../tabla-de-clausura/): guarda cada relación de ancestro como su propia fila, cambiando almacenamiento por integridad y movimientos baratos.
 - [Modelo de conjuntos anidados](../modelo-de-conjuntos-anidados/): codifica el árbol como números izquierdos y derechos; más rápido para algunas lecturas, mucho peor para las inserciones.
 - [Desnormalización](../desnormalización/): la técnica general que este patrón aplica a las jerarquías.
-- [Tabla de índices](../tabla-de-índices/): otra forma de agregar una estructura secundaria con la forma de las consultas junto a los datos primarios.
+- [Tabla de índices](../tabla-de-índices/): otra forma de añadir una estructura secundaria con la forma de las consultas junto a los datos primarios.
 - [Vista materializada](../vista-materializada/): precalcula los resultados de las consultas a nivel de vista en lugar de por fila.
 
 ## Referencias y lecturas adicionales

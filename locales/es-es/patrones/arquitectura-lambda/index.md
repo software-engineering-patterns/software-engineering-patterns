@@ -38,19 +38,19 @@ Dar respuestas de baja latencia sobre conjuntos de datos muy grandes y en crecim
 
 ## Problema
 
-Una plataforma de publicidad debe mostrarle a cada anunciante cuántas impresiones y clics recibieron sus campañas, por hora, en los últimos 90 días. El tráfico ronda el millón de eventos por segundo. Los anunciantes esperan que las cifras de hoy se actualicen en segundos, y se les factura a partir de esas mismas cifras, así que los totales deben ser correctos.
+Una plataforma de publicidad debe mostrar a cada anunciante cuántas impresiones y clics recibieron sus campañas, por hora, en los últimos 90 días. El tráfico ronda el millón de eventos por segundo. Los anunciantes esperan que las cifras de hoy se actualicen en segundos, y se les factura a partir de esas mismas cifras, así que los totales deben ser correctos.
 
-El primer diseño usaba un procesador de flujos incremental que actualizaba contadores en una base de datos por cada evento. Era rápido, y falló exactamente de las formas en que fallan los sistemas incrementales. Un despliegue con un error contó doble los clics durante dos horas; los contadores corruptos no pudieron repararse porque los eventos crudos no se habían conservado. Una partición de red causó reintentos que se aplicaron dos veces. Cada cambio de esquema requería una migración cuidadosa en su lugar de miles de millones de contadores mutables.
+El primer diseño usaba un procesador de flujos incremental que actualizaba contadores en una base de datos por cada evento. Era rápido, y falló exactamente de las formas en que fallan los sistemas incrementales. Un despliegue con un error contó dos veces los clics durante dos horas; los contadores corruptos no pudieron repararse porque los eventos crudos no se habían conservado. Una partición de red causó reintentos que se aplicaron dos veces. Cada cambio de esquema requería una migración cuidadosa en su lugar de miles de millones de contadores mutables.
 
-Un diseño puramente por lotes, que recalculara todo a partir de los registros crudos cada pocas horas con [MapReduce](../mapreduce/), sería correcto y reparable pero iría horas atrás, lo que el producto no puede aceptar.
+Un diseño puramente por lotes, que recalculara todo a partir de los registros crudos cada pocas horas con [MapReduce](../mapreduce/), sería correcto y reparable pero iría horas por detrás, lo que el producto no puede aceptar.
 
 ## Contexto y fuerzas
 
-- **Latencia contra corrección.** Las personas usuarias quieren cifras frescas; la facturación las quiere exactas.
+- **Latencia frente a corrección.** Las personas usuarias quieren cifras frescas; la facturación las quiere exactas.
 - **Tolerancia a los errores humanos.** Los errores van a llegar a producción. Si la única copia de la verdad es un estado mutable que un error corrompió, la recuperación es imposible.
 - **Escala.** El volumen de datos descarta recalcular todo en cada consulta.
-- **Las herramientas de la época.** Cuando se describió el patrón (alrededor de 2011), los procesadores de flujos como [Apache Storm](https://en.wikipedia.org/wiki/Apache_Storm) ofrecían entrega al menos una vez y poco soporte para un estado exactamente una vez o para el reprocesamiento, mientras que los procesos por lotes de [Apache Hadoop](https://en.wikipedia.org/wiki/Apache_Hadoop) eran confiables pero lentos.
-- **Costo operativo.** Cada camino de procesamiento adicional debe construirse, desplegarse, monitorearse y mantenerse consistente con los demás.
+- **Las herramientas de la época.** Cuando se describió el patrón (alrededor de 2011), los procesadores de flujos como [Apache Storm](https://en.wikipedia.org/wiki/Apache_Storm) ofrecían entrega al menos una vez y poco soporte para un estado exactamente una vez o para el reprocesamiento, mientras que los procesos por lotes de [Apache Hadoop](https://en.wikipedia.org/wiki/Apache_Hadoop) eran fiables pero lentos.
+- **Coste operativo.** Cada camino de procesamiento adicional debe construirse, desplegarse, monitorizarse y mantenerse consistente con los demás.
 
 ## Solución
 
@@ -193,14 +193,14 @@ La entrega duplicada muestra en miniatura la promesa del patrón. La capa de vel
 
 - Necesitas tanto resultados de baja latencia como resultados exactos y reproducibles sobre el mismo conjunto de datos grande, y tu pila de streaming no puede proporcionar por sí sola un estado exactamente una vez y reprocesable.
 - El recálculo por lotes a partir de datos crudos es tu principal defensa contra los errores, y quieres cifras frescas entre ejecuciones.
-- La lógica por lotes ya existe (por ejemplo, en un pipeline maduro de Spark o SQL) y estás agregando una vista en tiempo real para las horas más recientes.
-- Las cifras aproximadas en tiempo real son aceptables siempre que se corrijan después, por ejemplo, tableros que muestran valores «provisionales» para hoy.
+- La lógica por lotes ya existe (por ejemplo, en un pipeline maduro de Spark o SQL) y estás añadiendo una vista en tiempo real para las horas más recientes.
+- Las cifras aproximadas en tiempo real son aceptables siempre que se corrijan después, por ejemplo, cuadros de mando que muestran valores «provisionales» para hoy.
 
 ## Cuándo no usarlo
 
 - Tu procesador de flujos admite estado exactamente una vez, ventanas por tiempo del evento y repetición desde un registro retenido. Entonces un solo camino de streaming, la [Arquitectura kappa](../arquitectura-kappa/), da la misma corrección con una sola base de código.
 - La latencia de los lotes es aceptable. Si los resultados con unas cuantas horas de antigüedad están bien, ejecuta solo la capa de lotes.
-- El equipo no puede mantener dos implementaciones de la misma lógica de negocio y mantenerlas consistentes. La divergencia entre el código de lotes y el de velocidad es la falla más común de Lambda.
+- El equipo no puede mantener dos implementaciones de la misma lógica de negocio y mantenerlas consistentes. La divergencia entre el código de lotes y el de velocidad es el fallo más común de Lambda.
 - Tu plataforma es un [Lakehouse de datos](../lakehouse-de-datos/) cuyas tablas aceptan escrituras en streaming y sirven lecturas por lotes; un solo pipeline con procesamiento incremental normalmente cubre ambas necesidades.
 - Los volúmenes de datos son lo bastante modestos como para que una sola base de datos con vistas materializadas (consulta [Vista materializada](../vista-materializada/)) pueda responder las consultas rápidamente.
 
@@ -209,18 +209,18 @@ La entrega duplicada muestra en miniatura la promesa del patrón. La capa de vel
 | Ventajas | Desventajas |
 | --- | --- |
 | El conjunto de datos maestro inmutable hace que los errores se puedan recuperar mediante el recálculo | La misma lógica implementada dos veces, en dos frameworks, que se van separando |
-| Resultados de baja latencia desde la capa de velocidad | La lógica de fusión en el momento de la consulta agrega complejidad y errores sutiles en los límites |
-| Los errores de la capa de velocidad son temporales; los lotes los sobrescriben | Dos sistemas que desplegar, monitorear, escalar y pagar |
+| Resultados de baja latencia desde la capa de velocidad | La lógica de fusión en el momento de la consulta añade complejidad y errores sutiles en los límites |
+| Los errores de la capa de velocidad son temporales; los lotes los sobrescriben | Dos sistemas que desplegar, monitorizar, escalar y pagar |
 | Las vistas de lotes son simples de servir (carga masiva, sin escrituras aleatorias) | Las cifras en tiempo real pueden cambiar de forma visible cuando los resultados de lotes las reemplazan |
 | Funciona con herramientas de streaming que carecen de garantías de exactamente una vez | Gran parte de su motivación original la eliminaron los procesadores de flujos más nuevos |
 
-La tensión central está entre la corrección mediante el recálculo y el costo de hacer el trabajo dos veces. Lambda acepta una doble implementación para obtener tanto frescura como un camino confiable hacia las respuestas correctas. La crítica de Jay Kreps de 2014, que introdujo la Arquitectura kappa, argumentó que el camino de lotes existe solo porque los procesadores de flujos eran débiles, y que un procesador de flujos capaz de repetir un registro retenido puede hacer ambos trabajos. Desde entonces, motores como [Apache Flink](https://en.wikipedia.org/wiki/Apache_Flink) y Spark Structured Streaming han fortalecido ese argumento. Lambda sigue siendo razonable cuando ya tienes un pipeline por lotes confiable y necesitas solo una capa de velocidad delgada y desechable encima.
+La tensión central está entre la corrección mediante el recálculo y el coste de hacer el trabajo dos veces. Lambda acepta una doble implementación para obtener tanto frescura como un camino fiable hacia las respuestas correctas. La crítica de Jay Kreps de 2014, que introdujo la Arquitectura kappa, argumentó que el camino de lotes existe solo porque los procesadores de flujos eran débiles, y que un procesador de flujos capaz de repetir un registro retenido puede hacer ambos trabajos. Desde entonces, motores como [Apache Flink](https://en.wikipedia.org/wiki/Apache_Flink) y Spark Structured Streaming han fortalecido ese argumento. Lambda sigue siendo razonable cuando ya tienes un pipeline por lotes fiable y necesitas solo una capa de velocidad delgada y desechable encima.
 
 ## Notas de implementación
 
 - **Comparte la lógica de negocio.** Escribe las transformaciones centrales una vez y ejecútalas en ambas capas, por ejemplo, con un framework que admita lotes y streaming desde el mismo código (Apache Beam, Spark), o generando ambas a partir de una definición declarativa.
 - **Define con precisión el horizonte.** Las vistas de lotes deben decir exactamente qué eventos incluyen. Alinea los horizontes con ventanas completas, como hace el ejemplo con las horas, para que ninguna ventana quede dividida entre capas.
-- **Elige el tiempo del evento sobre el tiempo de procesamiento.** Los eventos tardíos deben caer en la ventana correcta; la capa de lotes los maneja de forma natural, y la capa de velocidad necesita una política para ellos.
+- **Elige el tiempo del evento sobre el tiempo de procesamiento.** Los eventos tardíos deben caer en la ventana correcta; la capa de lotes los trata de forma natural, y la capa de velocidad necesita una política para ellos.
 - **Haz el conjunto de datos maestro inmutable y completo.** Guarda los eventos crudos, nunca los agregados. La zona cruda de un [Lago de datos](../lago-de-datos/) o un registro de retención larga es el hogar habitual.
 - **Intercambia las vistas de lotes de forma atómica.** Publica una versión nueva y cambia a quienes leen hacia ella; nunca actualices una vista de servicio en su lugar.
 - **Concilia de forma continua.** Compara los resultados de la capa de velocidad con los de lotes una vez que los lotes se ponen al día, y alerta ante las desviaciones. Eso mide cuánto ven cambiar sus cifras las personas usuarias.

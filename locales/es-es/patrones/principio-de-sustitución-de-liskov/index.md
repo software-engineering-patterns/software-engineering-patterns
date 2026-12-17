@@ -56,7 +56,7 @@ El [subtipado](https://en.wikipedia.org/wiki/Subtyping) en un verificador de tip
 
 Las reglas de comportamiento son más fáciles de recordar como un contrato entre un método y quienes lo llaman:
 
-- **Las precondiciones no pueden reforzarse.** Si el supertipo acepta cualquier monto positivo, el subtipo no puede exigir que el monto sea igual al saldo completo. Quienes llaman no saben que deben cumplir la regla más estricta.
+- **Las precondiciones no pueden reforzarse.** Si el supertipo acepta cualquier importe positivo, el subtipo no puede exigir que el importe sea igual al saldo completo. Quienes llaman no saben que deben cumplir la regla más estricta.
 - **Las postcondiciones no pueden debilitarse.** Si el supertipo promete devolver un identificador de reembolso, el subtipo no puede devolver `undefined` ni no hacer nada en silencio.
 - **Las invariantes deben preservarse.** Si el supertipo garantiza que el saldo nunca es negativo, el subtipo también debe garantizarlo.
 - **La restricción de historia.** Un subtipo no debe permitir cambios de estado que el supertipo prohíbe. Un tipo `Money` inmutable no puede tener un subtipo mutable, porque el código que conservó un valor lo vería cambiar.
@@ -203,7 +203,7 @@ async function compensateReturnedItem(payment: PaymentMethod, itemPriceCents: nu
 }
 ```
 
-La postcondición ahora es «el cliente recibe una compensación por exactamente este monto», que ambas implementaciones cumplen. La diferencia entre ellas es visible en el tipo de resultado, donde el cliente puede manejarla de forma explícita, en lugar de quedar escondida en una excepción.
+La postcondición ahora es «el cliente recibe una compensación por exactamente este importe», que ambas implementaciones cumplen. La diferencia entre ellas es visible en el tipo de resultado, donde el cliente puede manejarla de forma explícita, en lugar de quedar escondida en una excepción.
 
 Una prueba de contrato hace exigible la sustituibilidad. Cada implementación ejecuta la misma suite:
 
@@ -233,7 +233,7 @@ export async function paymentMethodContract(make: Factory, assert: (ok: boolean,
 
 - Estás reutilizando código sin intención de sustitución, por ejemplo una clase auxiliar privada. Usa la composición, y el LSP nunca entra en juego.
 - Un conjunto cerrado de variantes se modela mejor como una [unión discriminada](https://en.wikipedia.org/wiki/Tagged_union) que el cliente maneja de forma exhaustiva, sin un contrato de comportamiento compartido que cumplir.
-- Los dobles de prueba que rompen el contrato a propósito para simular fallas. Son herramientas de la prueba, no subtipos de producción.
+- Los dobles de prueba que rompen el contrato a propósito para simular fallos. Son herramientas de la prueba, no subtipos de producción.
 - Prototipos desechables donde ningún cliente depende todavía de la abstracción.
 
 ## Cómo aplicar el principio
@@ -251,7 +251,7 @@ export async function paymentMethodContract(make: Factory, assert: (ok: boolean,
 - **Exigir un comportamiento idéntico.** Se supone que los subtipos difieren. Un reembolso con tarjeta y un crédito de tienda hacen cosas distintas. El LSP solo exige que cumplan las promesas de las que depende el cliente.
 - **Contratos demasiado vagos.** Si el tipo base no promete nada, cada subtipo lo cumple trivialmente y los clientes se rompen de todos modos. Los contratos poco especificados son un problema de diseño, no un aprobado del LSP.
 - **Contratos demasiado estrictos.** Un tipo base que promete un tiempo de ejecución específico o efectos secundarios internos específicos no deja espacio para la variación legítima.
-- **Confiar de más en el compilador.** El tipado estructural y la bivarianza de métodos de TypeScript atrapan algunos problemas de firmas y se pierden por completo los de comportamiento.
+- **Confiar de más en el compilador.** El tipado estructural y la bivarianza de métodos de TypeScript detectan algunos problemas de firmas y se pierden por completo los de comportamiento.
 
 ## Ventajas y desventajas
 
@@ -259,11 +259,11 @@ export async function paymentMethodContract(make: Factory, assert: (ok: boolean,
 | --- | --- |
 | Los clientes pueden usar cualquier implementación sin casos especiales | Requiere contratos explícitos y bien pensados |
 | Hace alcanzable el Principio abierto-cerrado | Puede obligar a rediseñar una jerarquía intuitiva pero equivocada |
-| Las pruebas de contrato atrapan pronto las implementaciones rotas | Parte de la variación del mundo real es incómoda de expresar en un solo contrato |
+| Las pruebas de contrato detectan pronto las implementaciones rotas | Parte de la variación del mundo real es incómoda de expresar en un solo contrato |
 | Elimina las verificaciones `instanceof` dispersas por el código | Ampliar los tipos de resultado para exponer la variación agrega manejo en los clientes |
 | Los plugins y las implementaciones de terceros se vuelven seguros de aceptar | Las reglas de comportamiento no las puede verificar por completo un sistema de tipos |
 
-La tensión central está entre la reutilización y la honestidad. La herencia te invita a decir «esto es una clase de aquello» para tomar prestado código o encajar en una jerarquía, y el costo aparece después en clientes que no pueden confiar en la abstracción. El LSP te pide aceptar un contrato más pequeño y veraz, o un modelo completamente distinto, en lugar de uno conveniente que algunas implementaciones rompen en silencio.
+La tensión central está entre la reutilización y la honestidad. La herencia te invita a decir «esto es una clase de aquello» para tomar prestado código o encajar en una jerarquía, y el coste aparece después en clientes que no pueden confiar en la abstracción. El LSP te pide aceptar un contrato más pequeño y veraz, o un modelo completamente distinto, en lugar de uno conveniente que algunas implementaciones rompen en silencio.
 
 ## Patrones relacionados
 

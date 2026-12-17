@@ -49,16 +49,16 @@ Podrías afirmar sobre una bandeja de correo real, pero eso es lento y frágil. 
 
 ## Contexto y fuerzas
 
-- **Los efectos secundarios importan.** Muchos requisitos tratan sobre lo que una unidad causa en otro lado, no sobre lo que devuelve.
+- **Los efectos secundarios importan.** Muchos requisitos tratan sobre lo que una unidad causa en otro sitio, no sobre lo que devuelve.
 - **Las pruebas se leen mejor como preparar, actuar, afirmar.** La verificación va después de la acción, junto a las demás aserciones.
 - **Algunos argumentos son impredecibles.** Los IDs generados, las marcas de tiempo y los totales calculados son más fáciles de verificar a posteriori, extrayéndolos y comparándolos con las demás salidas del SUT.
-- **Verificar de más vuelve frágiles las pruebas.** Cada llamada registrada sobre la que afirmas es una afirmación sobre la implementación. Afirma sobre demasiadas y la refactorización rompe las pruebas.
-- **Las fallas deberían ser legibles.** Una falla de prueba que muestra «se esperaba un correo a `ana@example.com`, hubo cero» vale mucho más que un stack trace desde dentro del SUT.
-- **El SUT puede tragarse las excepciones.** Si el SUT atrapa los errores de sus dependencias, un simulado que lanza una excepción ante una llamada inesperada puede no sacar nunca a la luz la falla.
+- **Verificar de más hace frágiles las pruebas.** Cada llamada registrada sobre la que afirmas es una afirmación sobre la implementación. Afirma sobre demasiadas y la refactorización rompe las pruebas.
+- **Los fallos deberían ser legibles.** Un fallo de prueba que muestra «se esperaba un correo a `ana@example.com`, hubo cero» vale mucho más que un stack trace desde dentro del SUT.
+- **El SUT puede tragarse las excepciones.** Si el SUT captura los errores de sus dependencias, un simulado que lanza una excepción ante una llamada inesperada puede no sacar nunca a la luz el fallo.
 
 ## Solución
 
-Construye un doble que implemente la interfaz de la dependencia, registre cada llamada en una lista que la prueba pueda leer, y devuelva algo inofensivo (o, combinado con un [Stub de prueba](../stub-de-prueba/), algo configurado). Instálalo en el SUT, ejecuta la acción, y luego consulta lo grabado y afirma sobre ello.
+Construye un doble que implemente la interfaz de la dependencia, registre cada llamada en una lista que la prueba pueda leer, y devuelva algo inofensivo (o, combinado con un [Stub de prueba](../stub-de-prueba/), algo configurado). Instálalo en el SUT, ejecuta la acción, y después consulta lo grabado y afirma sobre ello.
 
 Los participantes son:
 
@@ -67,7 +67,7 @@ Los participantes son:
 - **Espía de prueba**: una implementación del DOC que registra las llamadas. Meszaros llama interfaz de recuperación a los accesores que exponen lo grabado.
 - **Método de prueba**: prepara el espía, ejercita el SUT y afirma sobre las llamadas registradas.
 
-La diferencia con un objeto simulado está en cuándo y dónde ocurre la verificación. A un simulado se le dice de antemano qué esperar y verifica durante o al final de la corrida, a menudo lanzando una excepción desde dentro del SUT. Un espía no espera nada; es un punto de observación pasivo, y la prueba hace todo el juicio después.
+La diferencia con un objeto simulado está en cuándo y dónde ocurre la verificación. A un simulado se le dice de antemano qué esperar y verifica durante o al final de la ejecución, a menudo lanzando una excepción desde dentro del SUT. Un espía no espera nada; es un punto de observación pasivo, y la prueba hace todo el juicio después.
 
 ## Estructura
 
@@ -209,14 +209,14 @@ test("approving a refund writes an audit record naming the approver", async () =
 });
 ```
 
-Fíjate en cómo la primera prueba maneja el ID de reembolso impredecible: toma el valor que devolvió el SUT y lo usa en el aviso esperado. Un simulado configurado antes del paso de actuar no podría hacer eso sin matchers de argumentos.
+Fíjate en cómo la primera prueba trata el ID de reembolso impredecible: toma el valor que devolvió el SUT y lo usa en el aviso esperado. Un simulado configurado antes del paso de actuar no podría hacer eso sin matchers de argumentos.
 
 ## Cuándo usarlo
 
 - Un requisito trata sobre un efecto secundario: un mensaje enviado, un evento publicado, un log o una métrica escritos, una caché invalidada.
 - Quieres que las aserciones aparezcan después del paso de actuar, en el orden que espera quien lee.
 - Los argumentos contienen valores que solo conoces después de que corre el SUT, como IDs generados o marcas de tiempo.
-- El SUT atrapa las excepciones de sus dependencias, así que un simulado que lanza excepciones ante llamadas inesperadas quedaría silenciado.
+- El SUT captura las excepciones de sus dependencias, así que un simulado que lanza excepciones ante llamadas inesperadas quedaría silenciado.
 - La llamada ocurre en otro hilo, en un callback o dentro de un framework, donde fallar rápido desde dentro del doble no llegaría al ejecutor de pruebas.
 - Necesitas verificar «no se llamó» con la misma claridad que «se llamó»: un registro vacío es fácil de afirmar.
 
@@ -234,18 +234,18 @@ Fíjate en cómo la primera prueba maneja el ID de reembolso impredecible: toma 
 | Ventajas | Desventajas |
 | --- | --- |
 | Hace comprobables los efectos secundarios invisibles | Cada llamada afirmada acopla la prueba a cómo está construido el SUT |
-| Mantiene la verificación en la fase de afirmar, así que las pruebas se leen de arriba abajo | Es fácil verificar de más: afirmar sobre cada llamada vuelve frágiles las pruebas |
-| Maneja los argumentos impredecibles verificándolos a posteriori | Las fallas salen tarde, después de que corrió el SUT, en lugar de en la llamada defectuosa |
+| Mantiene la verificación en la fase de afirmar, así que las pruebas se leen de arriba abajo | Es fácil verificar de más: afirmar sobre cada llamada hace frágiles las pruebas |
+| Trata los argumentos impredecibles verificándolos a posteriori | Los fallos salen tarde, después de que corrió el SUT, en lugar de en la llamada defectuosa |
 | Funciona cuando el SUT se traga las excepciones o corre código de forma asíncrona | Los espías genéricos registran llamadas con tipos laxos a menos que inviertas en tiparlos |
 | Los espías escritos a mano dan una interfaz de recuperación legible y propia del dominio | Espiar objetos reales parciales mezcla de forma confusa el comportamiento real y el grabado |
 
-La tensión central es visibilidad contra acoplamiento. Un espía te deja ver todo lo que el SUT les dice a sus vecinos, y la tentación es verificarlo todo. Verifica solo las llamadas salientes que son parte del contrato de la unidad con el mundo exterior, las que una persona dueña del producto reconocería como requisitos («se notifica al cliente»), y deja sin afirmar las llamadas incidentales. La guía de Freeman y Pryce en *Growing Object-Oriented Software, Guided by Tests*, «permite las consultas; espera los comandos», aplica igual de bien a los espías: deja que las lecturas ocurran libremente y verifica solo las llamadas que cambian el mundo.
+La tensión central es visibilidad frente a acoplamiento. Un espía te deja ver todo lo que el SUT les dice a sus vecinos, y la tentación es verificarlo todo. Verifica solo las llamadas salientes que son parte del contrato de la unidad con el mundo exterior, las que una persona dueña del producto reconocería como requisitos («se notifica al cliente»), y deja sin afirmar las llamadas incidentales. La guía de Freeman y Pryce en *Growing Object-Oriented Software, Guided by Tests*, «permite las consultas; espera los comandos», se aplica igual de bien a los espías: deja que las lecturas ocurran libremente y verifica solo las llamadas que cambian el mundo.
 
 ## Notas de implementación
 
 - **Prefiere una recuperación con forma de dominio.** `notifier.refundNotices` se lee mejor que `notifier.calls[0][1].details`. Envuelve los espías genéricos en una [Aserción personalizada](../aserción-personalizada/) cuando se repiten las mismas verificaciones.
-- **Afirma sobre la lista completa de llamadas cuando es pequeña.** `deepEqual` contra un arreglo de un elemento atrapa tanto «se llamó dos veces» como «argumentos equivocados».
-- **Combina con stubs a propósito.** Un espía también puede devolver valores configurados, lo que lo vuelve un stub que graba. Está bien, pero mantén claros los dos papeles en la redacción de la prueba.
+- **Afirma sobre la lista completa de llamadas cuando es pequeña.** `deepEqual` contra un array de un elemento detecta tanto «se llamó dos veces» como «argumentos equivocados».
+- **Combina con stubs a propósito.** Un espía también puede devolver valores configurados, lo que lo convierte en un stub que graba. Está bien, pero mantén claros los dos papeles en la redacción de la prueba.
 - **Self Shunt.** Meszaros y otros describen una variación en la que la propia clase de prueba implementa la interfaz de la dependencia y le pasa `this` al SUT. En TypeScript, un objeto literal dentro de la prueba suele cumplir el mismo propósito de forma más limpia.
 - **Espiar objetos reales.** `jest.spyOn` y `vi.spyOn` envuelven un método real y registran las llamadas sin dejar de llamar al original. Úsalo con moderación; restaura el original después (`mockRestore`) o el espía se filtra a pruebas posteriores.
 - **Reinicia entre pruebas.** Un espía creado a nivel de módulo acumula llamadas entre pruebas. Crea los espías dentro de cada prueba o reinícialos en un hook `beforeEach`, en línea con un [Fixture nuevo](../fixture-nuevo/).
@@ -255,7 +255,7 @@ La tensión central es visibilidad contra acoplamiento. Un espía te deja ver to
 - `jest.fn()` y `jest.spyOn()` de Jest registran las llamadas en `mock.calls` y `mock.results` para aserciones posteriores.
 - `vi.fn()` y `vi.spyOn()` de Vitest ofrecen el mismo modelo.
 - Sinon.JS ofrece espías independientes para JavaScript, con métodos de inspección de llamadas como `calledWith`.
-- Mockito para Java soporta la verificación al estilo espía con `verify` después del paso de actuar, y `ArgumentCaptor` para extraer argumentos.
+- Mockito para Java admite la verificación al estilo espía con `verify` después del paso de actuar, y `ArgumentCaptor` para extraer argumentos.
 - `unittest.mock.Mock` de Python registra `call_args_list` para aserciones a posteriori.
 
 ## Patrones relacionados
@@ -265,7 +265,7 @@ La tensión central es visibilidad contra acoplamiento. Un espía te deja ver to
 - [Stub de prueba](../stub-de-prueba/): controla las entradas indirectas; los espías observan las salidas indirectas, y un solo doble a menudo hace ambas cosas.
 - [Objeto falso](../objeto-falso/): una implementación funcional; las pruebas afirman sobre su estado en lugar de sobre llamadas registradas.
 - [Objeto ficticio](../objeto-ficticio/): nunca se llama; si un ficticio empieza a recibir llamadas, probablemente necesitas un espía o un stub.
-- [Preparar-actuar-afirmar](../preparar-actuar-afirmar/): la forma de prueba que los espías soportan de manera natural.
+- [Preparar-actuar-afirmar](../preparar-actuar-afirmar/): la forma de prueba que los espías admiten de manera natural.
 - [Aserción personalizada](../aserción-personalizada/): empaqueta verificaciones repetidas sobre lo grabado por un espía.
 - [Observador](../observador/): un espía a menudo es simplemente un observador de prueba suscrito a los eventos del SUT.
 

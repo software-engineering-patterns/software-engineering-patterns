@@ -37,13 +37,13 @@ Motor de reglas de negocio, sistema de reglas de producción. *Domain-Specific L
 
 ## Intención
 
-Separar *lo que decide el negocio* de *cómo corre el programa*, para que un cuerpo grande y volátil de lógica de decisión se pueda expresar como una lista de reglas declarativas, evaluadas por un solo motor genérico, y se pueda cambiar, probar y explicar regla por regla.
+Separar *lo que decide el negocio* de *cómo se ejecuta el programa*, para que un cuerpo grande y volátil de lógica de decisión se pueda expresar como una lista de reglas declarativas, evaluadas por un solo motor genérico, y se pueda cambiar, probar y explicar regla por regla.
 
 ## Problema
 
 Una tienda en línea revisa cada pedido en busca de fraude antes de enviarlo. La primera versión era una sola función: si el cliente es nuevo y el pedido es grande, retenlo. Luego el equipo antifraude pidió una regla sobre los reexpedidores de carga. Luego una sobre los clientes con contracargos pasados. Luego una excepción para las fiestas, un umbral por país, una regla temporal para una línea de productos de la que abusaban los revendedores y una excepción para las cuentas empresariales verificadas.
 
-Dos años después, `screenOrder` mide 600 líneas de sentencias `if` anidadas. Nadie puede responder la pregunta que el equipo antifraude hace con más frecuencia: «¿Por qué se retuvo el pedido 81723?». Cada cambio necesita a alguien de desarrollo, una revisión de código y un despliegue, así que el equipo antifraude espera días para reaccionar a un ataque que está ocurriendo esta misma tarde. Peor aún, las condiciones interactúan de formas que nadie planeó. Mover una verificación arriba de otra cambia qué pedidos se rechazan, y la única documentación de la política es el propio código.
+Dos años después, `screenOrder` mide 600 líneas de sentencias `if` anidadas. Nadie puede responder la pregunta que el equipo antifraude hace con más frecuencia: «¿Por qué se retuvo el pedido 81723?». Cada cambio necesita a alguien de desarrollo, una revisión de código y un despliegue, así que el equipo antifraude espera días para reaccionar a un ataque que está ocurriendo esta misma tarde. Peor aún, las condiciones interactúan de formas que nadie previó. Mover una verificación por encima de otra cambia qué pedidos se rechazan, y la única documentación de la política es el propio código.
 
 El problema de fondo es que la lógica no es realmente un algoritmo. Es una pila creciente de enunciados pequeños y en su mayoría independientes de la forma «cuando se cumplan estos hechos, concluye esto». Codificar esa pila como flujo de control imperativo te obliga a decidir a mano un orden de evaluación, y esconde cada regla dentro del orden que elegiste.
 
@@ -54,21 +54,21 @@ El problema de fondo es que la lógica no es realmente un algoritmo. Es una pila
 - **Las reglas interactúan.** La conclusión de una regla a menudo es la premisa de otra, así que el orden de evaluación y el encadenamiento son preocupaciones reales.
 - **La generalidad cuesta claridad.** Un motor genérico es más difícil de leer que una función simple, y depurar cadenas de reglas es de verdad difícil.
 - **Personas que no desarrollan podrían escribir reglas,** pero las reglas siguen siendo código disfrazado: necesitan revisión, versionado y pruebas.
-- **El rendimiento puede importar.** Miles de reglas evaluadas contra conjuntos de hechos grandes necesitan un emparejamiento más inteligente que un ciclo ingenuo.
+- **El rendimiento puede importar.** Miles de reglas evaluadas contra conjuntos de hechos grandes necesitan un emparejamiento más inteligente que un bucle ingenuo.
 
 ## Solución
 
-Modela cada pieza de la política como una *regla*: un conjunto de condiciones sobre hechos con nombre más una acción. Dale a un motor las reglas y un conjunto inicial de hechos. El motor encuentra una y otra vez las reglas cuyas condiciones se cumplen, elige una según una estrategia de resolución de conflictos (normalmente la prioridad, a veces llamada saliencia) y la dispara. Disparar puede agregar o cambiar hechos, lo que puede hacer que más reglas se cumplan. Este ciclo se llama [encadenamiento hacia adelante](https://en.wikipedia.org/wiki/Forward_chaining); se detiene cuando ninguna regla sin disparar se cumple. El motor registra cada disparo, lo que te da la explicación gratis.
+Modela cada pieza de la política como una *regla*: un conjunto de condiciones sobre hechos con nombre más una acción. Dale a un motor las reglas y un conjunto inicial de hechos. El motor encuentra una y otra vez las reglas cuyas condiciones se cumplen, elige una según una estrategia de resolución de conflictos (normalmente la prioridad, a veces llamada saliencia) y la dispara. Disparar puede agregar o cambiar hechos, lo que puede hacer que más reglas se cumplan. Este bucle se llama [encadenamiento hacia adelante](https://en.wikipedia.org/wiki/Forward_chaining); se detiene cuando ninguna regla sin disparar se cumple. El motor registra cada disparo, lo que te da la explicación gratis.
 
 Los participantes son:
 
 - **Hechos** (memoria de trabajo): los datos sobre los que razonan las reglas, como el total del pedido, la antigüedad del cliente y las conclusiones alcanzadas hasta el momento.
 - **Reglas**: pares de condición y acción, cada uno con un identificador, una descripción y una prioridad.
 - **Repositorio de reglas**: donde se guardan y versionan las reglas, que pueden ser archivos fuente, una base de datos o un servicio de decisiones.
-- **Motor** (motor de inferencia): empareja las reglas con los hechos, resuelve los conflictos, dispara las acciones y protege contra los ciclos infinitos.
+- **Motor** (motor de inferencia): empareja las reglas con los hechos, resuelve los conflictos, dispara las acciones y protege contra los bucles infinitos.
 - **Rastro**: el registro ordenado de qué reglas se dispararon y qué cambiaron.
 
-La idea viene de los [sistemas de producción](https://en.wikipedia.org/wiki/Production_system_(computer_science)) de la investigación en inteligencia artificial de los años setenta y ochenta. Los motores comerciales usan el [algoritmo Rete](https://en.wikipedia.org/wiki/Rete_algorithm), publicado por Charles Forgy, para evitar volver a evaluar cada condición después de cada cambio. La mayoría de las aplicaciones de negocio no necesitan Rete; un ciclo directo sobre unos cuantos cientos de reglas es lo bastante rápido.
+La idea viene de los [sistemas de producción](https://en.wikipedia.org/wiki/Production_system_(computer_science)) de la investigación en inteligencia artificial de los años setenta y ochenta. Los motores comerciales usan el [algoritmo Rete](https://en.wikipedia.org/wiki/Rete_algorithm), publicado por Charles Forgy, para evitar volver a evaluar cada condición después de cada cambio. La mayoría de las aplicaciones de negocio no necesitan Rete; un bucle directo sobre unos cuantos cientos de reglas es lo bastante rápido.
 
 La nota de 2009 de Fowler sobre los motores de reglas da la advertencia esencial: es fácil montar un motor de reglas y difícil mantener comprensible su comportamiento una vez que las reglas empiezan a encadenarse. Mantén cada motor en un dominio acotado, mantén pequeño el lenguaje de reglas y prueba las reglas con la misma seriedad que el código.
 
@@ -86,7 +86,7 @@ flowchart LR
     Result --> Caller
 ```
 
-Quien llama provee los hechos y recibe las conclusiones más un rastro. El motor carga las reglas desde un repositorio que quienes son dueños de las políticas pueden cambiar con revisión. Dentro del motor, el ciclo de emparejar, elegir y disparar se repite hasta que los hechos dejan de cambiar. Como cada regla disparada puede habilitar otras, el resultado final depende de todo el conjunto de reglas y no de una sola regla, lo que es la fuente tanto del poder del patrón como de su costo de depuración.
+Quien llama provee los hechos y recibe las conclusiones más un rastro. El motor carga las reglas desde un repositorio que quienes son dueños de las políticas pueden cambiar con revisión. Dentro del motor, el bucle de emparejar, elegir y disparar se repite hasta que los hechos dejan de cambiar. Como cada regla disparada puede habilitar otras, el resultado final depende de todo el conjunto de reglas y no de una sola regla, lo que es la fuente tanto del poder del patrón como de su coste de depuración.
 
 ## Ejemplo
 
@@ -236,10 +236,10 @@ El rastro responde directamente «¿por qué se retuvo el pedido 81723?», y gua
 
 ## Cuándo usarlo
 
-- La lógica de decisión es un conjunto grande de condiciones pequeñas y en su mayoría independientes que cambian seguido, como precios, elegibilidad, revisión de fraude, suscripción de seguros o promociones.
+- La lógica de decisión es un conjunto grande de condiciones pequeñas y en su mayoría independientes que cambian a menudo, como precios, elegibilidad, revisión de fraude, suscripción de seguros o promociones.
 - Quienes son dueños de las políticas necesitan ajustar las reglas a su propio ritmo, mediante un flujo de trabajo con revisión, sin una publicación completa de la aplicación.
 - Cada decisión debe poder explicarse y auditarse, con un registro de qué reglas se dispararon bajo qué versión del conjunto de reglas.
-- Las mismas reglas deben correr en varios lugares (un pago web, un trabajo por lotes, una herramienta de back office), así que centralizarlas evita que se desalineen.
+- Las mismas reglas deben ejecutarse en varios lugares (un pago web, un trabajo por lotes, una herramienta de back office), así que centralizarlas evita que se desalineen.
 - Las conclusiones se construyen unas sobre otras, y de otro modo codificarías a mano un orden de evaluación frágil.
 
 ## Cuándo no usarlo
@@ -247,7 +247,7 @@ El rastro responde directamente «¿por qué se retuvo el pedido 81723?», y gua
 - La lógica es un algoritmo estable con un puñado de ramas. Una función con buen nombre o una [Estrategia](../estrategia/) es más clara y más fácil de depurar.
 - Necesitas combinar unos cuantos predicados reutilizables en el código. El patrón [Especificación](../especificación/) te da condiciones componibles y con verificación de tipos sin un motor.
 - La motivación principal es «las personas de negocio escribirán las reglas ellas mismas» y nadie planea revisarlas, versionarlas ni probarlas. Eso produce código sin probar en un lenguaje peor.
-- Al lenguaje de reglas le están creciendo ciclos, variables y llamadas a funciones. Estás construyendo un lenguaje de programación dentro de tu programa, el [Efecto de plataforma interna](../efecto-de-plataforma-interna/).
+- Al lenguaje de reglas le están creciendo bucles, variables y llamadas a funciones. Estás construyendo un lenguaje de programación dentro de tu programa, el [Efecto de plataforma interna](../efecto-de-plataforma-interna/).
 - Las decisiones son de autorización o de políticas de infraestructura. Un motor dedicado de [Políticas como código](../políticas-como-código/) encaja mejor que un motor general de reglas de negocio.
 
 ## Ventajas y desventajas
@@ -258,16 +258,16 @@ El rastro responde directamente «¿por qué se retuvo el pedido 81723?», y gua
 | La política puede cambiar sin editar el flujo de control | Un segundo «lenguaje» que aprender, versionar, revisar y desplegar |
 | Explicación integrada mediante el rastro de disparos | Depurar cadenas de reglas necesita herramientas especiales y paciencia |
 | Un conjunto de reglas puede servir a varias aplicaciones | Los mapas de hechos genéricos pierden la verificación de tipos del compilador |
-| La resolución de conflictos y el encadenamiento se manejan una sola vez, en el motor | Es fácil derivar hacia una plataforma interna imposible de mantener |
+| La resolución de conflictos y el encadenamiento se gestionan una sola vez, en el motor | Es fácil derivar hacia una plataforma interna imposible de mantener |
 
-La tensión central es la flexibilidad frente a la comprensibilidad. Cada paso que hace más fácil cambiar las reglas de forma aislada (menos código, menos ceremonia, sin despliegue) hace más difícil ver el comportamiento general del sistema. La salida es tratar el conjunto de reglas como un artefacto de primera clase: mantenlo en control de versiones o en un almacén con historial, exige revisión para los cambios, corre una suite de regresión de casos reales contra cada versión nueva, y mantén el alcance del motor lo bastante acotado para que alguien todavía pueda tener todas las reglas en la cabeza.
+La tensión central es la flexibilidad frente a la comprensibilidad. Cada paso que hace más fácil cambiar las reglas de forma aislada (menos código, menos ceremonia, sin despliegue) hace más difícil ver el comportamiento general del sistema. La salida es tratar el conjunto de reglas como un artefacto de primera clase: mantenlo en control de versiones o en un almacén con historial, exige revisión para los cambios, ejecuta una suite de regresión de casos reales contra cada versión nueva, y mantén el alcance del motor lo bastante acotado para que alguien todavía pueda tener todas las reglas en la cabeza.
 
 ## Notas de implementación
 
 - **Versiona el conjunto de reglas y registra la versión** con cada decisión. Sin eso, el rastro no se puede reproducir después de un cambio.
-- **Prueba con casos dorados.** Mantén una biblioteca de entradas reales y anonimizadas con sus decisiones esperadas, y córrela contra cada cambio de reglas propuesto. Las diferencias sorprendentes son el objetivo del ejercicio.
-- **Valida las reglas al cargarlas.** Verifica que cada nombre de hecho sea conocido, que los operadores coincidan con los tipos de los hechos y que los identificadores sean únicos. Las reglas JSON sin tipos son una fuente común de fallas silenciosas.
-- **Protégete contra los ciclos.** Disparar cada regla como máximo una vez (refracción) es la protección más simple. Si las reglas pueden dispararse varias veces, limita el número de ciclos y falla de forma ruidosa.
+- **Prueba con casos dorados.** Mantén una biblioteca de entradas reales y anonimizadas con sus decisiones esperadas, y ejecútala contra cada cambio de reglas propuesto. Las diferencias sorprendentes son el objetivo del ejercicio.
+- **Valida las reglas al cargarlas.** Verifica que cada nombre de hecho sea conocido, que los operadores coincidan con los tipos de los hechos y que los identificadores sean únicos. Las reglas JSON sin tipos son una fuente común de fallos silenciosos.
+- **Protégete contra los bucles.** Disparar cada regla como máximo una vez (refracción) es la protección más simple. Si las reglas pueden dispararse varias veces, limita el número de iteraciones y falla de forma ruidosa.
 - **Prefiere las tablas de decisión** para la lógica plana y sin encadenamiento. Una [tabla de decisión](https://en.wikipedia.org/wiki/Decision_table), tal como la estandariza la especificación Decision Model and Notation (DMN), es más fácil de leer para el negocio que un conjunto de reglas encadenadas.
 - **Mantén los hechos inmutables desde fuera.** El motor debería ser dueño de la memoria de trabajo durante una ejecución; quienes llaman leen el resultado después.
 - **Separa decidir de hacer.** Deja que las reglas produzcan conclusiones, y que el código de la aplicación actúe sobre ellas (envíe el correo, cobre la tarjeta). Las reglas con efectos secundarios son difíciles de probar e imposibles de reproducir.

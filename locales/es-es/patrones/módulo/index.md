@@ -41,9 +41,9 @@ Darle a una pieza de funcionalidad cohesiva un hogar único y con nombre, con un
 
 ## Problema
 
-Imagina el front end de un tablero de inventario escrito antes de que tu equipo adoptara cualquier estructura. Un archivo llamado `stock.js` declara un objeto global `cache`, una marca de tiempo global `lastSync` y una docena de funciones: `loadStock`, `reserve`, `release`, `formatQuantity`, `syncWithWarehouse`. Un segundo archivo, escrito por otra persona, también declara un `cache` global para las imágenes de los productos. Según el orden de los scripts, uno sobrescribe en silencio al otro, y la vista de existencias empieza a mostrar URL de imágenes como cantidades.
+Imagina el front end de un panel de inventario escrito antes de que tu equipo adoptara cualquier estructura. Un archivo llamado `stock.js` declara un objeto global `cache`, una marca de tiempo global `lastSync` y una docena de funciones: `loadStock`, `reserve`, `release`, `formatQuantity`, `syncWithWarehouse`. Un segundo archivo, escrito por otra persona, también declara un `cache` global para las imágenes de los productos. Según el orden de los scripts, uno sobrescribe en silencio al otro, y la vista de existencias empieza a mostrar URL de imágenes como cantidades.
 
-Aun sin choques de nombres, nada impide que la página de informes escriba `cache["SKU-1"] = 0` directamente para «arreglar» una falla de visualización. Ahora la caché no coincide con el almacén, las reservas se calculan sobre una ficción, y cuando intentas convertir la caché en un `Map` con expiración, descubres otros cuatro archivos que hurgan en sus detalles internos. Cada función es en la práctica pública, así que cada función forma parte de un contrato implícito que nunca aceptaste.
+Aun sin choques de nombres, nada impide que la página de informes escriba `cache["SKU-1"] = 0` directamente para «arreglar» un fallo de visualización. Ahora la caché no coincide con el almacén, las reservas se calculan sobre una ficción, y cuando intentas convertir la caché en un `Map` con expiración, descubres otros cuatro archivos que hurgan en sus detalles internos. Cada función es en la práctica pública, así que cada función forma parte de un contrato implícito que nunca aceptaste.
 
 Lo que necesitas es una forma de decir «este es el componente de existencias, estas tres funciones son la forma de usarlo y todo lo demás es mío». Esa frontera es de lo que trata el [ocultamiento de información](https://en.wikipedia.org/wiki/Information_hiding), y el patrón Módulo es su expresión más directa en código.
 
@@ -51,7 +51,7 @@ Lo que necesitas es una forma de decir «este es el componente de existencias, e
 
 - **Los espacios de nombres compartidos chocan.** En un solo ámbito global (scripts del navegador, un archivo único grande, un anfitrión de plugins), dos piezas de código pueden elegir el mismo nombre.
 - **Quienes llaman se aferran a todo lo que pueden alcanzar.** Si el estado interno es alcanzable, alguien lo leerá o lo escribirá, y no podrás cambiarlo sin ir a buscarlos.
-- **Las cosas relacionadas van juntas.** Las funciones que comparten estado y cambian por las mismas razones son más fáciles de entender lado a lado, que es la [Alta cohesión](../alta-cohesión/).
+- **Las cosas relacionadas van juntas.** Las funciones que comparten estado y cambian por las mismas razones son más fáciles de entender una junto a otra, que es la [Alta cohesión](../alta-cohesión/).
 - **Las superficies públicas pequeñas son más baratas de mantener estables.** Cada nombre exportado es una promesa; menos promesas significan más libertad para refactorizar.
 - **El estado a nivel de módulo es en la práctica un singleton.** Un módulo se evalúa una vez por programa (por realm), así que cualquier estado que guarde lo comparten todos los que lo importan, lo cual es cómodo y también una fuente de acoplamiento oculto y de contaminación entre pruebas.
 - **Las pruebas quieren costuras.** Un módulo completamente cerrado es difícil de probar de forma aislada a menos que diseñes sus dependencias para que se pasen desde fuera.
@@ -265,7 +265,7 @@ La forma de fábrica es el patrón de módulo revelador con sus dependencias pas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Superficie pública clara; los detalles internos pueden cambiar libremente | Los miembros privados no se pueden parchar ni extender desde fuera, aun cuando quisieras |
+| Superficie pública clara; los detalles internos pueden cambiar libremente | Los miembros privados no se pueden parchear ni extender desde fuera, aun cuando quisieras |
 | Sin choques de nombres globales | El estado a nivel de módulo lo comparten todos los que lo importan, como un singleton oculto |
 | Fomenta la cohesión: el código relacionado vive en un solo lugar | Las importaciones fijas hacen incómoda la sustitución en las pruebas sin una fábrica o sin simular módulos |
 | Las herramientas hacen cumplir las fronteras y eliminan las exportaciones sin usar | Demasiados módulos diminutos dispersan una idea en muchos archivos |
@@ -287,7 +287,7 @@ La tensión central está entre el encapsulamiento y la flexibilidad. Cuanto má
 
 - Los módulos de ECMAScript (`import` y `export`), estandarizados en ES2015 y soportados de forma nativa por los navegadores y Node.js.
 - CommonJS (`module.exports` y `require`) en Node.js, donde el cargador envuelve cada archivo en un ámbito de función.
-- jQuery y muchas bibliotecas de finales de los 2000 se distribuían como una IIFE que adjuntaba un nombre al objeto global.
+- jQuery y muchas bibliotecas de finales de la década de 2000 se distribuían como una IIFE que adjuntaba un nombre al objeto global.
 - Los cargadores Asynchronous Module Definition (AMD) como RequireJS formalizaron el patrón para los navegadores antes de que existieran los módulos nativos.
 - Los módulos de Python, los paquetes de Go y los módulos de Rust ofrecen la misma frontera entre público y privado a nivel del lenguaje.
 

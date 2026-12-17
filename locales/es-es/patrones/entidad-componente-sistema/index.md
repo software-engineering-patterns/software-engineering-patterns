@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-El patrón Entidad-Componente-Sistema (ECS) separa la identidad, los datos y el comportamiento en tres cosas distintas. Una entidad es solo un ID. Los componentes son estructuras de datos simples asociadas a las entidades, como \`Position\`, \`Velocity\` o \`Health\`. Los sistemas son funciones que corren en cada cuadro o tick sobre todas las entidades que tienen una combinación particular de componentes. El resultado es una composición flexible sin jerarquías de clases, y datos acomodados de una forma que los procesadores modernos pueden recorrer rápido.
+El patrón Entidad-Componente-Sistema (ECS) separa la identidad, los datos y el comportamiento en tres cosas distintas. Una entidad es solo un ID. Los componentes son estructuras de datos simples asociadas a las entidades, como \`Position\`, \`Velocity\` o \`Health\`. Los sistemas son funciones que se ejecutan en cada fotograma o tick sobre todas las entidades que tienen una combinación particular de componentes. El resultado es una composición flexible sin jerarquías de clases, y datos dispuestos de una forma que los procesadores modernos pueden recorrer rápido.
 
 ## También conocido como
 
@@ -38,16 +38,16 @@ Permitirte construir muchos tipos de objetos de juego o de simulación combinand
 
 ## Problema
 
-Supón que estás construyendo un juego de acción con una jerarquía orientada a objetos. Empiezas con \`GameObject\`, luego \`Character extends GameObject\`, \`Player extends Character\`, \`Enemy extends Character\`. Luego diseño pide una caja rompible que tiene salud pero no se mueve, una torreta que dispara pero no se mueve, un misil teledirigido que se mueve y explota pero no tiene salud, y una «caja poseída» que se mueve como un enemigo y se rompe como una caja. Cada idea nueva te obliga a reacomodar la jerarquía o a duplicar código, porque la herencia solo puede compartir comportamiento a lo largo de un eje. Pronto \`GameObject\` tiene treinta campos opcionales y un método \`update\` lleno de banderas. Este es el clásico problema del diamante y la mancha que empujó a los estudios de juegos hacia la [composición sobre herencia](https://en.wikipedia.org/wiki/Composition_over_inheritance).
+Supón que estás construyendo un juego de acción con una jerarquía orientada a objetos. Empiezas con \`GameObject\`, luego \`Character extends GameObject\`, \`Player extends Character\`, \`Enemy extends Character\`. Luego diseño pide una caja rompible que tiene salud pero no se mueve, una torreta que dispara pero no se mueve, un misil teledirigido que se mueve y explota pero no tiene salud, y una «caja poseída» que se mueve como un enemigo y se rompe como una caja. Cada idea nueva te obliga a reorganizar la jerarquía o a duplicar código, porque la herencia solo puede compartir comportamiento a lo largo de un eje. Pronto \`GameObject\` tiene treinta campos opcionales y un método \`update\` lleno de banderas. Este es el clásico problema del diamante y la mancha que empujó a los estudios de juegos hacia la [composición sobre herencia](https://en.wikipedia.org/wiki/Composition_over_inheritance).
 
-El primer arreglo, poner objetos componente con sus propios métodos \`update\` dentro de cada objeto de juego, resuelve el problema de modelado pero deja otro. Con diez mil objetos, cada cuadro llama diez mil métodos \`update\` virtuales, cada uno persiguiendo punteros a componentes dispersos por el heap. El procesador pasa buena parte de su tiempo esperando a la memoria, porque nada está acomodado para la [localidad de referencia](https://en.wikipedia.org/wiki/Locality_of_reference). El juego es lento aunque cada actualización haga muy poco.
+La primera solución, poner objetos componente con sus propios métodos \`update\` dentro de cada objeto de juego, resuelve el problema de modelado pero deja otro. Con diez mil objetos, cada fotograma llama diez mil métodos \`update\` virtuales, cada uno persiguiendo punteros a componentes dispersos por el heap. El procesador pasa buena parte de su tiempo esperando a la memoria, porque nada está dispuesto para la [localidad de referencia](https://en.wikipedia.org/wiki/Locality_of_reference). El juego es lento aunque cada actualización haga muy poco.
 
 ## Contexto y fuerzas
 
 - **Los tipos de objetos se multiplican de forma combinatoria.** Quienes diseñan quieren mezclar capacidades con libertad, a menudo desde archivos de datos, sin cambios por parte de quienes programan.
 - **La herencia comparte a lo largo de un solo eje.** Las capacidades transversales (se mueve, se quema, se puede recoger) no caben en un árbol.
-- **Miles de objetos se actualizan en cada cuadro.** Un presupuesto de 60 cuadros por segundo son unos 16 milisegundos para todo.
-- **El acceso a memoria domina el rendimiento.** Iterar arreglos compactos es mucho más rápido que seguir punteros, debido a las [cachés del CPU](https://en.wikipedia.org/wiki/CPU_cache).
+- **Miles de objetos se actualizan en cada fotograma.** Un presupuesto de 60 fotogramas por segundo son unos 16 milisegundos para todo.
+- **El acceso a memoria domina el rendimiento.** Iterar arrays compactos es mucho más rápido que seguir punteros, debido a las [cachés de la CPU](https://en.wikipedia.org/wiki/CPU_cache).
 - **El comportamiento a menudo abarca varios componentes.** El movimiento necesita posición y velocidad; el daño necesita salud y un efecto.
 - **El orden de las actualizaciones importa.** La entrada antes que el movimiento, el movimiento antes que las colisiones, las colisiones antes que el renderizado.
 
@@ -59,10 +59,10 @@ Los participantes son:
 
 - **Entidad**: un identificador único, a menudo solo un entero (a veces con un contador de generación para detectar IDs obsoletos). No tiene datos ni comportamiento propios.
 - **Componente**: un registro de datos simple de un aspecto, como la posición, la velocidad, la salud, el sprite o «controlado por quien juega». Los componentes no tienen métodos más allá de auxiliares triviales. El «tipo» de una entidad es simplemente el conjunto de componentes que tiene.
-- **Sistema**: una función que consulta todas las entidades con un conjunto dado de componentes y las procesa. El sistema de movimiento lee \`Velocity\` y escribe \`Position\` para cada entidad que tiene ambos. Los sistemas corren en un orden definido en cada tick.
-- **Mundo** (o registro): es dueño de todas las entidades y del almacenamiento de componentes, responde las consultas y maneja la creación y la destrucción.
+- **Sistema**: una función que consulta todas las entidades con un conjunto dado de componentes y las procesa. El sistema de movimiento lee \`Velocity\` y escribe \`Position\` para cada entidad que tiene ambos. Los sistemas se ejecutan en un orden definido en cada tick.
+- **Mundo** (o registro): es dueño de todas las entidades y del almacenamiento de componentes, responde las consultas y gestiona la creación y la destrucción.
 
-El almacenamiento es donde más difieren las implementaciones de ECS. En los diseños basados en arquetipos (Unity Entities, Bevy, Flecs), las entidades con el mismo conjunto de componentes se guardan juntas en tablas con una columna por componente, así que una consulta recorre arreglos contiguos. En los diseños de conjuntos dispersos (EnTT, y el ejemplo de abajo), cada tipo de componente tiene su propio arreglo compacto más un índice de entidad a posición. Ambos convierten «actualiza todas las cosas que se mueven» en un ciclo ajustado sobre datos compactos, que es el corazón del [diseño orientado a datos](https://en.wikipedia.org/wiki/Data-oriented_design).
+El almacenamiento es donde más difieren las implementaciones de ECS. En los diseños basados en arquetipos (Unity Entities, Bevy, Flecs), las entidades con el mismo conjunto de componentes se guardan juntas en tablas con una columna por componente, así que una consulta recorre arrays contiguos. En los diseños de conjuntos dispersos (EnTT, y el ejemplo de abajo), cada tipo de componente tiene su propio array compacto más un índice de entidad a posición. Ambos convierten «actualiza todas las cosas que se mueven» en un bucle ajustado sobre datos compactos, que es el corazón del [diseño orientado a datos](https://en.wikipedia.org/wiki/Data-oriented_design).
 
 ## Estructura
 
@@ -82,7 +82,7 @@ flowchart LR
     L[Game loop] --> S1 --> S2 --> S3 --> S4
 ```
 
-El ciclo del juego llama a cada sistema en orden una vez por cuadro. Los sistemas nunca se llaman entre sí y nunca guardan el estado de las entidades; leen y escriben los almacenes de componentes mediante consultas. La entidad 3 podría tener solo una \`Position\` (una caja estática), así que el sistema de movimiento nunca la ve, mientras que el sistema de renderizado sí la dibuja. Agregar una capacidad nueva significa agregar un componente y, si hace falta, un sistema, sin tocar ninguna «clase» de entidad existente.
+El bucle del juego llama a cada sistema en orden una vez por fotograma. Los sistemas nunca se llaman entre sí y nunca guardan el estado de las entidades; leen y escriben los almacenes de componentes mediante consultas. La entidad 3 podría tener solo una \`Position\` (una caja estática), así que el sistema de movimiento nunca la ve, mientras que el sistema de renderizado sí la dibuja. Agregar una capacidad nueva significa agregar un componente y, si hace falta, un sistema, sin tocar ninguna «clase» de entidad existente.
 
 ## Ejemplo
 
@@ -283,7 +283,7 @@ Algunas cosas que notar. La caja no tiene `Velocity`, así que el sistema de mov
 
 ## Cuándo usarlo
 
-- Estás construyendo un juego o una simulación con muchos tipos de objetos que comparten capacidades de formas traslapadas y no jerárquicas.
+- Estás construyendo un juego o una simulación con muchos tipos de objetos que comparten capacidades de formas solapadas y no jerárquicas.
 - De miles a millones de entidades se actualizan en cada tick, y el rendimiento depende de iterar los datos de forma eficiente.
 - Quienes diseñan o hacen mods deberían poder definir tipos de objetos nuevos desde datos combinando componentes.
 - El comportamiento funciona de forma natural sobre conjuntos de objetos (física, IA, renderizado, replicación en red) en lugar de dentro de un solo objeto.
@@ -293,16 +293,16 @@ Algunas cosas que notar. La caja no tiene `Velocity`, así que el sistema de mov
 
 - En aplicaciones de negocio construidas alrededor de solicitudes y transacciones, como pedidos o facturas. Sus objetos tienen formas estables y bien entendidas, y un [Modelo de dominio](../modelo-de-dominio/) o servicios simples sirven mejor.
 - En juegos pequeños o prototipos con un puñado de tipos de objetos. Unas cuantas clases, u objetos con componentes como en [Composición sobre herencia](../composición-sobre-herencia/), son más simples.
-- En lógica que es sobre todo dirigida por eventos y dispersa (un juego de cartas por turnos), donde iterar cada entidad en cada cuadro desperdicia esfuerzo.
+- En lógica que es sobre todo dirigida por eventos y dispersa (un juego de cartas por turnos), donde iterar cada entidad en cada fotograma desperdicia esfuerzo.
 - En código cuyas invariantes deben imponerse mediante el encapsulamiento. ECS expone a propósito los datos de los componentes a cada sistema, así que pierdes al objeto como guardián de su propio estado.
-- Cuando trabajas dentro de un motor cuyo modelo principal no es ECS; pelear contra el motor cuesta más de lo que ahorra ECS.
+- Cuando trabajas dentro de un motor cuyo modelo principal no es ECS; luchar contra el motor cuesta más de lo que ahorra ECS.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Composición libre de capacidades sin jerarquías de clases | El comportamiento de una «cosa» está repartido entre muchos sistemas, lo que es más difícil de seguir |
-| Disposición de datos amigable con la caché y ciclos ajustados sobre arreglos compactos | Sin encapsulamiento: cualquier sistema puede cambiar los datos de cualquier componente |
+| Disposición de datos amigable con la caché y bucles ajustados sobre arrays compactos | Sin encapsulamiento: cualquier sistema puede cambiar los datos de cualquier componente |
 | Los sistemas son pequeños, enfocados y fáciles de probar de forma aislada | El orden de los sistemas y las dependencias implícitas entre ellos requieren una gestión cuidadosa |
 | Los tipos de objetos nuevos se pueden definir en datos, en tiempo de ejecución | Los cambios estructurales (agregar o quitar componentes) pueden ser costosos en el almacenamiento por arquetipos |
 | Encaja de forma natural con la ejecución en paralelo cuando los sistemas tocan componentes disjuntos | Las herramientas de depuración deben reconstruir «¿qué es esta entidad?» a partir de datos dispersos |
@@ -336,7 +336,7 @@ La tensión central está entre la flexibilidad y el rendimiento por un lado y e
 - [Peso ligero](../peso-ligero/): comparte entre entidades los datos inmutables pesados, como las mallas y las texturas.
 - [Pool de objetos](../pool-de-objetos/): la reutilización de los IDs de entidad y del almacenamiento de componentes.
 - [Objeto de extensión](../objeto-de-extensión/): agrega capacidades a los objetos en tiempo de ejecución, el primo orientado a objetos de agregar componentes.
-- [Observador](../observador/): se usa a menudo junto con ECS para los eventos dispersos (una entidad murió) que no deberían consultarse en cada cuadro.
+- [Observador](../observador/): se usa a menudo junto con ECS para los eventos dispersos (una entidad murió) que no deberían consultarse en cada fotograma.
 
 ## Referencias y lecturas adicionales
 

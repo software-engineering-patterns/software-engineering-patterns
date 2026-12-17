@@ -39,7 +39,7 @@ Cada rutina tiene un contrato hecho de tres tipos de aserción:
 - **[Postcondición](https://en.wikipedia.org/wiki/Postcondition)**: lo que la rutina garantiza cuando devuelve normalmente. Es la obligación de la rutina y el beneficio de quien llama.
 - **[Invariante de clase](https://en.wikipedia.org/wiki/Class_invariant)**: lo que es cierto de cada instancia siempre que no se esté ejecutando ninguna de sus rutinas. Cada rutina pública puede suponerla al entrar y debe restaurarla al salir.
 
-De ahí se siguen dos reglas. Una rutina no debe verificar su propia precondición de forma defensiva y luego hacer otra cosa; si se viola la precondición, quien llama tiene un error y la respuesta correcta es reportarlo. Y cuando una subclase redefine una rutina, solo puede debilitar la precondición y fortalecer la postcondición, para que el código escrito contra el contrato del padre siga funcionando.
+De ahí se siguen dos reglas. Una rutina no debe verificar su propia precondición de forma defensiva y luego hacer otra cosa; si se viola la precondición, quien llama tiene un error y la respuesta correcta es notificarlo. Y cuando una subclase redefine una rutina, solo puede debilitar la precondición y fortalecer la postcondición, para que el código escrito contra el contrato del padre siga funcionando.
 
 ## Origen
 
@@ -57,12 +57,12 @@ El DbC la responde con una división del trabajo. Toma un libro de existencias c
 
 | | Obligaciones | Beneficios |
 | --- | --- | --- |
-| **Quien llama** | Pasar un SKU conocido y una cantidad positiva no mayor que la disponible | Las existencias quedan reservadas y el conteo disponible baja exactamente esa cantidad |
-| **El libro** | Reservar exactamente esa cantidad y mantener consistentes los conteos | No necesita manejar SKU desconocidos, cero ni cantidades negativas |
+| **Quien llama** | Pasar un SKU conocido y una cantidad positiva no mayor que la disponible | Las existencias quedan reservadas y el recuento disponible baja exactamente esa cantidad |
+| **El libro** | Reservar exactamente esa cantidad y mantener consistentes los recuentos | No necesita manejar SKU desconocidos, cero ni cantidades negativas |
 
-La precondición del libro es problema de quien llama. Si quien llama podría pasar una cantidad no disponible, verifica primero (con una consulta como `available(sku)`) o usa otra operación diseñada para ese caso (como `tryReserve`, cuyo contrato permite la falla y la reporta como un resultado). De cualquier forma, la decisión vive en un solo lugar.
+La precondición del libro es problema de quien llama. Si quien llama podría pasar una cantidad no disponible, verifica primero (con una consulta como `available(sku)`) o usa otra operación diseñada para ese caso (como `tryReserve`, cuyo contrato permite el fallo y lo comunica como un resultado). De cualquier forma, la decisión vive en un solo lugar.
 
-Esto contrasta de forma tajante con la [programación defensiva](https://en.wikipedia.org/wiki/Defensive_programming), que dice que cada rutina debería protegerse contra cualquier entrada. Meyer sostuvo que las verificaciones defensivas redundantes agregan complejidad sin agregar corrección: si una precondición forma parte del contrato, verificarla dentro de la rutina y «manejar» la violación esconde un error de quien llama en lugar de corregirlo. El DbC todavía verifica la precondición (al menos durante el desarrollo), pero trata una violación como un error que hay que reportar en voz alta, que es el principio [Falla rápido](../falla-rápido/) aplicado a los contratos.
+Esto contrasta de forma tajante con la [programación defensiva](https://en.wikipedia.org/wiki/Defensive_programming), que dice que cada rutina debería protegerse contra cualquier entrada. Meyer sostuvo que las verificaciones defensivas redundantes agregan complejidad sin agregar corrección: si una precondición forma parte del contrato, verificarla dentro de la rutina y «manejar» la violación esconde un error de quien llama en lugar de corregirlo. El DbC todavía verifica la precondición (al menos durante el desarrollo), pero trata una violación como un error que hay que notificar en voz alta, que es el principio [Falla rápido](../falla-rápido/) aplicado a los contratos.
 
 También difiere del [Principio de robustez](../principio-de-robustez/) («sé liberal en lo que aceptas»). El principio de robustez es una postura para los protocolos en las fronteras de confianza, donde no puedes corregir al otro lado. El DbC es para el código cuyos llamadores forman parte del mismo programa y se pueden corregir. En una frontera de confianza (entrada de personas usuarias, solicitudes de red, archivos), validas y devuelves errores; detrás de ella, enuncias contratos y los afirmas.
 
@@ -166,7 +166,7 @@ export class StockLedger {
 }
 ```
 
-En la frontera, un manejador HTTP valida la entrada no confiable y convierte los problemas en respuestas. Detrás de la frontera, el código se apoya en los contratos.
+En la frontera, un manejador HTTP valida la entrada no fiable y convierte los problemas en respuestas. Detrás de la frontera, el código se apoya en los contratos.
 
 ```typescript
 // reserve-handler.ts
@@ -197,7 +197,7 @@ Puedes mover algunas precondiciones al sistema de tipos. Un [Tipo con marca](../
 - En la lógica de dominio con reglas reales (niveles de existencias, saldos de cuentas, agendas) donde una regla violada en silencio corrompe los datos.
 - En las API de bibliotecas y módulos que usan otras personas, donde las obligaciones precisas evitan el mal uso y el echarse la culpa.
 - En las jerarquías de clases y las implementaciones de interfaces, para hacer explícitas y verificables las reglas de sustituibilidad.
-- En las rutas de código difíciles de probar de forma exhaustiva, donde las postcondiciones y las invariantes verificadas en tiempo de ejecución atrapan errores durante el uso y las pruebas ordinarias.
+- En las rutas de código difíciles de probar de forma exhaustiva, donde las postcondiciones y las invariantes verificadas en tiempo de ejecución detectan errores durante el uso y las pruebas ordinarias.
 - Al refactorizar código heredado, donde agregar aserciones documenta lo que has aprendido (ver [Introducir aserción](../introducir-aserción/)).
 
 ## Cuándo no usarlo
@@ -214,17 +214,17 @@ Puedes mover algunas precondiciones al sistema de tipos. Un [Tipo con marca](../
 2. **Escribe precondiciones que quien llama pueda verificar.** Una precondición debe ser algo que quien llama pueda establecer o probar usando consultas públicas. De otro modo, no puede ser honestamente una obligación de quien llama.
 3. **Enuncia las postcondiciones en términos de cambios observables.** Captura los valores de «antes» que necesitas (como `before` en el ejemplo) y compara después.
 4. **Verifica la invariante al final de cada rutina pública que modifica.** Mantenla barata o hazla desactivable.
-5. **Decide qué se ejecuta en producción.** Muchos equipos mantienen siempre activas las precondiciones (suelen ser baratas y atrapan errores de integración) y desactivan las postcondiciones y las invariantes caras fuera de las pruebas. Haz explícita la decisión, como lo hace la bandera `CONTRACTS`.
+5. **Decide qué se ejecuta en producción.** Muchos equipos mantienen siempre activas las precondiciones (suelen ser baratas y detectan errores de integración) y desactivan las postcondiciones y las invariantes caras fuera de las pruebas. Haz explícita la decisión, como lo hace la bandera `CONTRACTS`.
 6. **Respeta la regla de subcontratación.** Una implementación de una interfaz o una subclase puede aceptar más y prometer más, nunca aceptar menos ni prometer menos.
-7. **Haz ruidosas las violaciones.** Una violación de contrato es un error. Regístrala con contexto, haz fallar la solicitud o el trabajo y genera una alerta. Nunca atrapes `ContractViolation` para seguir adelante.
+7. **Haz ruidosas las violaciones.** Una violación de contrato es un error. Regístrala con contexto, haz fallar la solicitud o el trabajo y genera una alerta. Nunca captures `ContractViolation` para seguir adelante.
 
 ## Mal uso y límites
 
-El mal uso más común es convertir en precondiciones las reglas de negocio que pueden fallar legítimamente, y luego atrapar la violación para mostrar un mensaje a la persona usuaria. Eso hace que las excepciones lleven el flujo de control normal (ver [Excepciones como control de flujo](../excepciones-como-control-de-flujo/)) y borra la línea entre los errores y los resultados esperados.
+El mal uso más común es convertir en precondiciones las reglas de negocio que pueden fallar legítimamente, y luego capturar la violación para mostrar un mensaje a la persona usuaria. Eso hace que las excepciones lleven el flujo de control normal (ver [Excepciones como control de flujo](../excepciones-como-control-de-flujo/)) y borra la línea entre los errores y los resultados esperados.
 
 Otro es poner efectos secundarios dentro de las aserciones. Si un contrato llama a algo que cambia el estado, desactivar los contratos cambia el comportamiento. Los contratos deben usar solo consultas puras.
 
-Los contratos verificados en tiempo de ejecución son tan buenos como las rutas que ejercitas. Atrapan las violaciones cuando ocurren, no antes. La verificación estática de contratos existe (herramientas alrededor de Eiffel, Ada SPARK, Dafny) pero es rara en el código de aplicaciones convencional.
+Los contratos verificados en tiempo de ejecución son tan buenos como las rutas que ejercitas. Detectan las violaciones cuando ocurren, no antes. La verificación estática de contratos existe (herramientas alrededor de Eiffel, Ada SPARK, Dafny) pero es rara en el código de aplicaciones convencional.
 
 En los lenguajes sin soporte nativo, los contratos son invisibles para las herramientas: no aparecen en la documentación generada y no se heredan automáticamente. En TypeScript, una subclase que sobrescribe un método no hereda las llamadas `precondition` del padre; tienes que estructurar el código (por ejemplo, un método público en la clase base que verifica el contrato y llama a un gancho abstracto protegido) para que los contratos se mantengan.
 
@@ -233,17 +233,17 @@ En los lenguajes sin soporte nativo, los contratos son invisibles para las herra
 | Ventajas | Desventajas |
 | --- | --- |
 | División clara de la responsabilidad entre quien llama y la rutina | Código extra que escribir y mantener sincronizado con el comportamiento |
-| Los errores salen a la luz cerca de su causa, con la culpa asignada | Costo en tiempo de ejecución, que obliga a decidir qué verificar en producción |
+| Los errores salen a la luz cerca de su causa, con la culpa asignada | Coste en tiempo de ejecución, que obliga a decidir qué verificar en producción |
 | Los contratos sirven a la vez como documentación precisa y ejecutable | Sin soporte del lenguaje, las herramientas no heredan ni extraen los contratos |
-| Elimina las verificaciones defensivas redundantes entre capas | Mal usado para fallas esperadas, empuja las excepciones al flujo normal |
+| Elimina las verificaciones defensivas redundantes entre capas | Mal usado para fallos esperados, empuja las excepciones al flujo normal |
 | Hace explícitas las reglas de sustituibilidad para subclases e implementaciones | Solo verifica las rutas que ejecutas; no es una demostración |
 
-La tensión central está entre la precisión y el costo. Cada contrato que escribes fija el comportamiento con más exactitud y atrapa más errores, y cada contrato es código que debe mantenerse y, si se verifica en tiempo de ejecución, ejecutarse. Invierte en contratos donde las suposiciones violadas corromperían los datos o engañarían a quienes llaman, apóyate en el sistema de tipos donde pueda cargar la condición y deja en paz el código trivial.
+La tensión central está entre la precisión y el coste. Cada contrato que escribes fija el comportamiento con más exactitud y detecta más errores, y cada contrato es código que debe mantenerse y, si se verifica en tiempo de ejecución, ejecutarse. Invierte en contratos donde las suposiciones violadas corromperían los datos o engañarían a quienes llaman, apóyate en el sistema de tipos donde pueda cargar la condición y deja en paz el código trivial.
 
 ## Patrones relacionados
 
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): la regla de subtipado que la regla de subcontratación del DbC hace concreta.
-- [Falla rápido](../falla-rápido/): cómo responder a una violación de contrato: detente y reporta, no sigas cojeando.
+- [Falla rápido](../falla-rápido/): cómo responder a una violación de contrato: detente e informa, no sigas cojeando.
 - [Introducir aserción](../introducir-aserción/): la refactorización que agrega verificaciones de contrato al código existente.
 - [Separación de comandos y consultas](../separación-de-comandos-y-consultas/): el principio compañero de Meyer; las consultas puras hacen posibles los contratos.
 - [Principio de robustez](../principio-de-robustez/): la postura opuesta, apropiada en las fronteras de los protocolos y no dentro de un programa.

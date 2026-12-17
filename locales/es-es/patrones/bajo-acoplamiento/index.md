@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-El Bajo acoplamiento es el principio GRASP (General Responsibility Assignment Software Patterns) que te pide elegir, entre las formas posibles de asignar una responsabilidad, la que crea las dependencias más escasas y más débiles entre las clases. El [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) mide qué tan fuerte está conectado un elemento con otros, cuánto sabe de ellos o cuánto depende de ellos. Tener menos significa que los cambios se quedan en su lugar, que las clases son más fáciles de entender por separado y que las partes se pueden reutilizar y probar sin arrastrar al resto del sistema.
+El Bajo acoplamiento es el principio GRASP (General Responsibility Assignment Software Patterns) que te pide elegir, entre las formas posibles de asignar una responsabilidad, la que crea las dependencias más escasas y más débiles entre las clases. El [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) mide con qué fuerza está conectado un elemento con otros, cuánto sabe de ellos o cuánto depende de ellos. Tener menos significa que los cambios se quedan en su lugar, que las clases son más fáciles de entender por separado y que las partes se pueden reutilizar y probar sin arrastrar al resto del sistema.
 
 ## Intención
 
@@ -33,7 +33,7 @@ Mantener bajos el número y la fuerza de las dependencias entre los elementos de
 
 ## Problema
 
-Un sistema de inventario para una cadena de ferreterías tiene un trabajo nocturno que vuelve a pedir existencias. Su clase `ReorderJob` se ve así:
+Un sistema de inventario para una cadena de ferreterías tiene un trabajo nocturno que vuelve a pedir existencias. Su clase `ReorderJob` tiene este aspecto:
 
 ```typescript
 class ReorderJob {
@@ -57,7 +57,7 @@ Esta sola clase conoce el driver de la base de datos, el esquema SQL de dos tabl
 - **Las dependencias son inevitables.** Los objetos colaboran conociéndose entre sí. Un diseño con cero acoplamiento no hace nada útil.
 - **Algunas dependencias son estables, otras volátiles.** Depender de la biblioteca estándar del lenguaje es barato. Depender del SDK de un proveedor, de un esquema de base de datos o de una clase interna de otro equipo es caro.
 - **Los tipos de acoplamiento difieren en fuerza.** Conocer el nombre de un tipo es más débil que llamar a sus métodos, que es más débil que leer sus campos, que es más débil que heredar de él o compartir con él estado global mutable.
-- **Desacoplar tiene un costo.** Las interfaces, los eventos y los adaptadores agregan indirección, archivos y conceptos. Demasiado de eso hace el código difícil de seguir.
+- **Desacoplar tiene un coste.** Las interfaces, los eventos y los adaptadores agregan indirección, archivos y conceptos. Demasiado de eso hace el código difícil de seguir.
 - **Otros principios tiran en sentido contrario.** Poner el comportamiento con los datos ([Experto en información](../experto-en-información/)) normalmente reduce el acoplamiento, pero dividir clases para enfocarlas ([Alta cohesión](../alta-cohesión/)) puede aumentar el número de conexiones.
 
 ## Solución
@@ -207,11 +207,11 @@ Cuenta lo que sabe ahora cada clase. `ReorderPolicy` conoce dos números. `Reord
 
 ## Cuándo no usarlo
 
-- La dependencia es hacia algo estable y fundamental: la biblioteca estándar del lenguaje, un tipo de colección maduro, un framework bien establecido con el que te comprometiste. Ocultar `Array` o `Date` detrás de interfaces agrega costo y ningún beneficio.
+- La dependencia es hacia algo estable y fundamental: la biblioteca estándar del lenguaje, un tipo de colección maduro, un framework bien establecido con el que te comprometiste. Ocultar `Array` o `Date` detrás de interfaces agrega coste y ningún beneficio.
 - Dos clases siempre cambian juntas y pertenecen al mismo concepto. Forzar una interfaz entre ellas oculta su relación real; fusiónalas o mantenlas en un solo módulo.
 - El código es un script de vida corta, un prototipo o una migración de una sola vez donde no se esperan cambios.
 - Desacoplar requeriría interfaces especulativas para una variación que nadie ha pedido. Eso es [Generalidad especulativa](../generalidad-especulativa/).
-- Bucles internos críticos para el rendimiento donde la indirección de las interfaces o los eventos tiene un costo medido.
+- Bucles internos críticos para el rendimiento donde la indirección de las interfaces o los eventos tiene un coste medido.
 
 ## Ventajas y desventajas
 
@@ -223,11 +223,11 @@ Cuenta lo que sabe ahora cada clase. `ReorderPolicy` conoce dos números. `Reord
 | Las partes se pueden reutilizar y reemplazar de forma independiente | La indirección puede oscurecer las características de rendimiento |
 | Los equipos pueden trabajar y publicar de forma más independiente | Empujar el acoplamiento hacia abajo a veces solo lo mueve a la configuración o al cableado en tiempo de ejecución |
 
-La tensión central es que el acoplamiento no es un mal que haya que eliminar sino un costo que hay que gastar con sabiduría. Parte del acoplamiento es el propósito del diseño: un pedido debe conocer sus líneas. El Bajo acoplamiento te pide gastar ese presupuesto en cosas estables y en relaciones que reflejan el dominio, y evitar gastarlo en detalles volátiles o en conocimiento incidental. Combínalo con la Alta cohesión: los dos juntos describen módulos fuertes por dentro y sueltos entre sí.
+La tensión central es que el acoplamiento no es un mal que haya que eliminar sino un coste que hay que gastar con sabiduría. Parte del acoplamiento es el propósito del diseño: un pedido debe conocer sus líneas. El Bajo acoplamiento te pide gastar ese presupuesto en cosas estables y en relaciones que reflejan el dominio, y evitar gastarlo en detalles volátiles o en conocimiento incidental. Combínalo con la Alta cohesión: los dos juntos describen módulos fuertes por dentro y sueltos entre sí.
 
 ## Notas de implementación
 
-- **Mide las dependencias, no solo las clases.** Las herramientas de análisis estático reportan el acoplamiento aferente y eferente (cuántos dependen de un módulo y de cuántos depende él). Un módulo con valores altos en ambos es frágil y central.
+- **Mide las dependencias, no solo las clases.** Las herramientas de análisis estático informan del acoplamiento aferente y eferente (cuántos dependen de un módulo y de cuántos depende él). Un módulo con valores altos en ambos es frágil y central.
 - **Fíjate en la fuerza, no solo en la cantidad.** Cinco llamadas a través de una interfaz estrecha son mejores que un acceso directo a un campo de los detalles internos de otro módulo.
 - **Haz tuyas las interfaces de las que dependes.** Define `StockLevels` en el módulo de inventario, no en el módulo de base de datos. Eso mantiene la flecha de dependencia apuntando hacia la política estable.
 - **Los eventos reducen el acoplamiento temporal y de llamadas.** Publicar «existencias pedidas de nuevo» en lugar de llamar directamente a compras permite que aparezcan listeners nuevos sin cambiar al publicador, a costa de un rastreo más difícil.

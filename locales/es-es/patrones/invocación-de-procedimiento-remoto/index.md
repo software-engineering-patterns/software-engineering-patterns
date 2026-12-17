@@ -40,9 +40,9 @@ Permitir que una aplicación use la funcionalidad y los datos de otra invocando 
 
 ## Problema
 
-El proceso de pago de una tienda en línea necesita apartar inventario antes de cobrar. El inventario vive en la aplicación de inventario, de otro equipo. Exportar los niveles de inventario como un archivo nocturno es demasiado desactualizado: para la tarde, la mitad de los artículos «disponibles» ya no están. Leer directamente la base de datos de inventario funcionaría hoy, pero el equipo de inventario perdería la capacidad de cambiar su esquema, y el pago tendría que reimplementar las reglas de reserva (inventario de seguridad, asignación por almacén, apartados para la recolección en tienda) que ya existen en el código de inventario.
+El proceso de pago de una tienda en línea necesita reservar inventario antes de cobrar. El inventario vive en la aplicación de inventario, de otro equipo. Exportar los niveles de inventario como un archivo nocturno es demasiado desactualizado: para la tarde, la mitad de los artículos «disponibles» ya no están. Leer directamente la base de datos de inventario funcionaría hoy, pero el equipo de inventario perdería la capacidad de cambiar su esquema, y el pago tendría que reimplementar las reglas de reserva (inventario de seguridad, asignación por almacén, reservas para la recogida en tienda) que ya existen en el código de inventario.
 
-Lo que el pago quiere realmente es decir «aparta dos unidades de KETTLE-1 para el pedido 8812» y recibir «apartado, reserva R-551, expira en 15 minutos» o «no hay suficiente inventario». Quiere pedirle al dueño de los datos que haga la operación, y quiere la respuesta antes de pasar al cobro.
+Lo que el pago quiere realmente es decir «reserva dos unidades de KETTLE-1 para el pedido 8812» y recibir «reservado, reserva R-551, expira en 15 minutos» o «no hay suficiente inventario». Quiere pedirle al dueño de los datos que haga la operación, y quiere la respuesta antes de pasar al cobro.
 
 ## Contexto y fuerzas
 
@@ -67,7 +67,7 @@ Los participantes son:
 - **Implementación del servicio**: la lógica de negocio del dueño, que conserva el control exclusivo de sus datos.
 - **Contrato de la interfaz**: las operaciones, los tipos de sus argumentos y resultados, y sus códigos de error.
 
-La diferencia clave con la [Base de datos compartida](../base-de-datos-compartida/) es lo que se comparte: comportamiento en lugar de datos. La diferencia clave con la [Mensajería](../mensajería/) es el tiempo: quien llama espera, y ambos lados deben estar arriba a la vez. La mensajería también puede transportar una solicitud y su respuesta, como el patrón [Solicitud-respuesta](../solicitud-respuesta/), pero ahí la solicitud queda a salvo en un canal si el proveedor está caído; con la invocación de procedimiento remoto, falla.
+La diferencia clave con la [Base de datos compartida](../base-de-datos-compartida/) es lo que se comparte: comportamiento en lugar de datos. La diferencia clave con la [Mensajería](../mensajería/) es el tiempo: quien llama espera, y ambos lados deben estar activos a la vez. La mensajería también puede transportar una solicitud y su respuesta, como el patrón [Solicitud-respuesta](../solicitud-respuesta/), pero ahí la solicitud queda a salvo en un canal si el proveedor está caído; con la invocación de procedimiento remoto, falla.
 
 ## Estructura
 
@@ -225,7 +225,7 @@ createServer(async (req, res) => {
 }).listen(8080);
 ```
 
-Y el pago usa el stub como si el inventario fuera un objeto local, sin dejar de manejar las fallas que lo hacen remoto:
+Y el pago usa el stub como si el inventario fuera un objeto local, sin dejar de gestionar los fallos que lo hacen remoto:
 
 ```typescript
 const inventory = createRpcClient<InventoryService>("http://inventory.internal:8080/rpc", {
@@ -247,20 +247,20 @@ export async function reserveForCheckout(orderId: string, sku: string, quantity:
 }
 ```
 
-Las líneas interesantes son las que una llamada local nunca necesitaría: un tiempo de espera, un código de error explícito para un resultado de negocio y un `reserve` idempotente para que un reintento después de una falla ambigua no pueda apartar el inventario dos veces.
+Las líneas interesantes son las que una llamada local nunca necesitaría: un tiempo de espera, un código de error explícito para un resultado de negocio y un `reserve` idempotente para que un reintento después de un fallo ambiguo no pueda reservar el inventario dos veces.
 
 ## Cuándo usarlo
 
 - Quien llama necesita una respuesta antes de poder continuar: una cotización de precio, una verificación de crédito, una reserva de inventario, una autorización.
 - La aplicación dueña debe conservar el control de sus datos y sus reglas, y quienes llaman deberían ver operaciones en lugar de tablas.
 - La interacción es una consulta o un comando con una carga pequeña y un resultado claro.
-- Ambos lados se ejecutan en la misma organización, con redes confiables y objetivos de disponibilidad comparables.
+- Ambos lados se ejecutan en la misma organización, con redes fiables y objetivos de disponibilidad comparables.
 - Estás exponiendo una API pública a clientes que esperan un protocolo de solicitud y respuesta, como los front ends web y móviles.
 
 ## Cuándo no usarlo
 
 - Quien llama no necesita el resultado de inmediato, por ejemplo, al enviar un correo de confirmación o al actualizar un índice de búsqueda. Usa [Mensajería](../mensajería/) para que el trabajo sobreviva a que el receptor esté caído.
-- Una cadena larga de llamadas síncronas haría que tu disponibilidad fuera el producto de la disponibilidad de cada servicio. Cinco servicios al 99.9 por ciento cada uno te dan, en el mejor caso, cerca del 99.5 por ciento.
+- Una cadena larga de llamadas síncronas haría que tu disponibilidad fuera el producto de la disponibilidad de cada servicio. Cinco servicios al 99,9 por ciento cada uno te dan, en el mejor caso, cerca del 99,5 por ciento.
 - La operación tarda minutos. Usa [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/) o mensajería en lugar de mantener una conexión abierta.
 - Un evento necesita llegar a muchas aplicaciones interesadas. Llamar a cada una por turno acopla al emisor con cada receptor; publica un evento en su lugar.
 - Necesitas mover datos en bloque, como extracciones nocturnas de millones de filas. La [Transferencia de archivos](../transferencia-de-archivos/) es más barata.
@@ -271,21 +271,21 @@ Las líneas interesantes son las que una llamada local nunca necesitaría: un ti
 | --- | --- |
 | Encapsula los datos y las reglas detrás de operaciones | Quien llama y el proveedor deben estar disponibles al mismo tiempo |
 | Respuestas inmediatas y síncronas | La latencia se acumula a lo largo de las cadenas de llamadas |
-| Modelo de programación conocido con herramientas sólidas | Oculta los modos de falla de la red detrás de una llamada de apariencia local |
-| Los contratos pueden tiparse y generarse con código | Las fallas ambiguas requieren operaciones idempotentes |
+| Modelo de programación conocido con herramientas sólidas | Oculta los modos de fallo de la red detrás de una llamada de apariencia local |
+| Los contratos pueden tiparse y generarse con código | Los fallos ambiguos requieren operaciones idempotentes |
 | Es fácil razonar sobre una sola interacción | Las interfaces conversadoras rinden mal a través de la red |
-| Funciona bien con balanceadores de carga, pasarelas y cachés | Fallas en cascada cuando una dependencia se vuelve lenta |
+| Funciona bien con balanceadores de carga, pasarelas y cachés | Fallos en cascada cuando una dependencia se vuelve lenta |
 
-La tensión central está entre la comodidad y la honestidad sobre la red. La invocación de procedimiento remoto tiene éxito porque una llamada remota parece una local, y falla por la misma razón. Jim Waldo y sus colegas lo argumentaron en «A Note on Distributed Computing»: la latencia, la falla parcial y la concurrencia hacen que las llamadas remotas y las locales sean fundamentalmente distintas, y una interfaz que oculta la diferencia invita a los bugs. Usa el patrón, pero diseña las interfaces para la red: operaciones de grano grueso, tiempos de espera explícitos, códigos de error tipados y escrituras idempotentes.
+La tensión central está entre la comodidad y la honestidad sobre la red. La invocación de procedimiento remoto tiene éxito porque una llamada remota parece una local, y falla por la misma razón. Jim Waldo y sus colegas lo argumentaron en «A Note on Distributed Computing»: la latencia, el fallo parcial y la concurrencia hacen que las llamadas remotas y las locales sean fundamentalmente distintas, y una interfaz que oculta la diferencia invita a los bugs. Usa el patrón, pero diseña las interfaces para la red: operaciones de grano grueso, tiempos de espera explícitos, códigos de error tipados y escrituras idempotentes.
 
 ## Notas de implementación
 
 - **Fija siempre un tiempo de espera.** Cada llamada remota necesita un [Tiempo de espera](../tiempo-de-espera/), y una fecha límite que se propague por las llamadas posteriores para que una solicitud no siga trabajando después de que quien la hizo se rindió.
-- **Haz idempotentes las escrituras.** Usa claves naturales o una [Clave de idempotencia](../clave-de-idempotencia/) para que reintentar después de una falla ambigua sea seguro.
+- **Haz idempotentes las escrituras.** Usa claves naturales o una [Clave de idempotencia](../clave-de-idempotencia/) para que reintentar después de un fallo ambiguo sea seguro.
 - **Reintenta de forma selectiva.** Aplica [Reintento](../reintento/) con espera creciente a los errores transitorios, nunca a los errores de negocio como «sin inventario».
 - **Protégete de las dependencias lentas.** Envuelve las llamadas en un [Interruptor automático](../interruptor-automático/) y ofrece un plan alternativo cuando tenga sentido.
-- **Diseña operaciones de grano grueso.** Una llamada que aparta todo un carrito es mejor que diez llamadas que apartan una línea cada una.
-- **Versiona el contrato.** Agrega campos en lugar de cambiarlos, conserva las operaciones viejas durante las migraciones y usa herramientas (la numeración de campos de Protocol Buffers, la comparación de OpenAPI) para detectar los cambios incompatibles.
+- **Diseña operaciones de grano grueso.** Una llamada que reserva todo un carrito es mejor que diez llamadas que reservan una línea cada una.
+- **Versiona el contrato.** Agrega campos en lugar de cambiarlos, conserva las operaciones antiguas durante las migraciones y usa herramientas (la numeración de campos de Protocol Buffers, la comparación de OpenAPI) para detectar los cambios incompatibles.
 - **No filtres los detalles internos.** Mapea las excepciones internas a códigos de error estables; nunca les envíes trazas de pila a quienes llaman.
 - **Pruebas.** Las pruebas de contrato, ejecutadas tanto contra el stub como contra el despachador real, detectan las desviaciones que las pruebas unitarias de cualquiera de los dos lados pasan por alto.
 

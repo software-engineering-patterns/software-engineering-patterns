@@ -37,33 +37,33 @@ Contexto nuevo (fresh context), fixture privado (private fixture). Gerard Meszar
 
 ## Intención
 
-Hacer que cada prueba sea independiente de todas las demás, y de sus propias corridas anteriores, construyendo un [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) completamente nuevo para su uso exclusivo.
+Hacer que cada prueba sea independiente de todas las demás, y de sus propias ejecuciones anteriores, construyendo un [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) completamente nuevo para su uso exclusivo.
 
 ## Problema
 
-Un equipo prueba un servicio de reserva de citas para una cadena de clínicas. Para ahorrar esfuerzo, las primeras pruebas comparten un objeto de calendario creado al inicio del archivo. La prueba «reserva el horario de las 9:00» corre primero y pasa. La prueba «lista los horarios libres del lunes» espera ocho horarios y también pasa, pero solo porque le toca correr en segundo lugar y su autora contó la reserva de las 9:00 al escribirla. Meses después, alguien agrega una prueba que cancela una reserva, el orden del ejecutor cambia, y «lista los horarios libres» empieza a fallar los martes en la integración continua pero nunca en el portátil de nadie.
+Un equipo prueba un servicio de reserva de citas para una cadena de clínicas. Para ahorrar esfuerzo, las primeras pruebas comparten un objeto de calendario creado al inicio del archivo. La prueba «reserva el horario de las 9:00» corre primero y pasa. La prueba «lista los horarios libres del lunes» espera ocho horarios y también pasa, pero solo porque le toca correr en segundo lugar y su autora contó la reserva de las 9:00 al escribirla. Meses después, alguien añade una prueba que cancela una reserva, el orden del ejecutor cambia, y «lista los horarios libres» empieza a fallar los martes en la integración continua pero nunca en el portátil de nadie.
 
-Meszaros cataloga esta familia de fallas bajo el mal olor de la prueba errática. Las pruebas que interactúan fallan cuando otra prueba cambia el estado compartido. Una prueba solitaria pasa en la suite completa pero falla cuando corre sola, porque dependía en secreto de una preparación que hizo otra prueba. Una prueba irrepetible pasa en la primera corrida y falla en la segunda, porque la primera corrida dejó datos en una base de datos. Cada una desperdicia horas, y cada una erosiona la confianza en la suite hasta que la gente empieza a volver a correr las fallas en lugar de leerlas, que es como empieza una cultura de [Prueba intermitente](../prueba-intermitente/).
+Meszaros cataloga esta familia de fallos bajo el mal olor de la prueba errática. Las pruebas que interactúan fallan cuando otra prueba cambia el estado compartido. Una prueba solitaria pasa en la suite completa pero falla cuando corre sola, porque dependía en secreto de una preparación que hizo otra prueba. Una prueba irrepetible pasa en la primera ejecución y falla en la segunda, porque la primera ejecución dejó datos en una base de datos. Cada una desperdicia horas, y cada una erosiona la confianza en la suite hasta que la gente empieza a volver a ejecutar las pruebas fallidas en lugar de leerlas, que es como empieza una cultura de [Prueba intermitente](../prueba-intermitente/).
 
 La causa de fondo en cada caso es la misma: estado que sobrevive a una sola prueba.
 
 ## Contexto y fuerzas
 
-- **El aislamiento les da significado a las fallas.** Si una prueba solo puede fallar por su propio código y el SUT, una prueba en rojo siempre significa algo.
+- **El aislamiento les da significado a los fallos.** Si una prueba solo puede fallar por su propio código y el SUT, una prueba en rojo siempre significa algo.
 - **La preparación cuesta tiempo.** Construir un fixture por prueba repite trabajo, y para bases de datos o sistemas externos eso puede ser lento.
 - **Las pruebas deberían poder leerse solas.** Quien lee debería entender el estado inicial de una prueba sin desplazarse por otras pruebas ni recordar qué corrió antes.
-- **El paralelismo necesita independencia.** Los ejecutores modernos corren las pruebas de forma concurrente; el estado mutable compartido lo vuelve inseguro.
+- **El paralelismo necesita independencia.** Los ejecutores modernos corren las pruebas de forma concurrente; el estado mutable compartido lo hace inseguro.
 - **Algunos fixtures persisten por sí solos.** Cualquier cosa escrita en una base de datos, un sistema de archivos o una cola sobrevive a la prueba a menos que alguien la quite.
-- **La repetición se cuela.** Construir todo por prueba puede llevar a preparación copiada y pegada, que es un costo de mantenimiento en sí.
+- **La repetición se cuela.** Construir todo por prueba puede llevar a preparación copiada y pegada, que es un coste de mantenimiento en sí.
 
 ## Solución
 
-Diseña cada prueba para que el fixture que usa se cree durante la corrida de esa prueba y nunca se reutilice, ni por pruebas posteriores ni por corridas posteriores. Constrúyelo en la fase de preparación de la [Prueba en cuatro fases](../prueba-en-cuatro-fases/), úsalo en las fases de ejercicio y verificación, y deja que el desmontaje lo elimine.
+Diseña cada prueba para que el fixture que usa se cree durante la ejecución de esa prueba y nunca se reutilice, ni por pruebas posteriores ni por ejecuciones posteriores. Constrúyelo en la fase de preparación de la [Prueba en cuatro fases](../prueba-en-cuatro-fases/), úsalo en las fases de ejercicio y verificación, y deja que el desmontaje lo elimine.
 
 Meszaros distingue dos variantes según cómo muere el fixture:
 
 - **Fixture nuevo transitorio.** El fixture vive solo en memoria: objetos simples, [Objetos falsos](../objeto-falso/), almacenes en memoria. Cuando termina la prueba, se sueltan las referencias y la recolección de basura es el desmontaje. Este es el caso barato y común.
-- **Fixture nuevo persistente.** El fixture incluye algo que sobrevive a las referencias del proceso, típicamente filas en una base de datos o archivos en disco. La prueba de todas formas debe usarlo una vez, pero hay que desmontarlo explícitamente (borrando filas, revirtiendo una transacción, eliminando un esquema) o hacerlo único para que las corridas posteriores no choquen con él.
+- **Fixture nuevo persistente.** El fixture incluye algo que sobrevive a las referencias del proceso, típicamente filas en una base de datos o archivos en disco. La prueba de todas formas debe usarlo una vez, pero hay que desmontarlo explícitamente (borrando filas, revirtiendo una transacción, eliminando un esquema) o hacerlo único para que las ejecuciones posteriores no choquen con él.
 
 La preparación misma se puede hacer en tres estilos:
 
@@ -136,7 +136,7 @@ export class InMemoryAppointmentStore implements AppointmentStore {
 }
 ```
 
-Un fixture nuevo transitorio. `beforeEach` construye un almacén nuevo, una secuencia de IDs nueva y un servicio nuevo para cada prueba. Luego cada prueba prepara el estado extra que necesite, en su propio cuerpo.
+Un fixture nuevo transitorio. `beforeEach` construye un almacén nuevo, una secuencia de IDs nueva y un servicio nuevo para cada prueba. Después, cada prueba prepara el estado extra que necesite, en su propio cuerpo.
 
 ```typescript
 import { test, describe, beforeEach } from "node:test";
@@ -174,7 +174,7 @@ describe("BookingService", () => {
 });
 ```
 
-Un fixture nuevo persistente para el almacén respaldado por PostgreSQL. Cada prueba recibe su propio esquema, creado y migrado antes de la prueba y eliminado después, para que las pruebas puedan correr en paralelo contra un solo servidor de base de datos y una corrida que se cayó no deje nada con lo que una corrida posterior pueda tropezar.
+Un fixture nuevo persistente para el almacén respaldado por PostgreSQL. Cada prueba recibe su propio esquema, creado y migrado antes de la prueba y eliminado después, para que las pruebas puedan correr en paralelo contra un solo servidor de base de datos y una ejecución que se cayó no deje nada con lo que una ejecución posterior pueda tropezar.
 
 ```typescript
 import { randomUUID } from "node:crypto";
@@ -224,14 +224,14 @@ Crear un esquema y correr las migraciones por prueba es la opción más lenta. L
 - Por defecto, para las pruebas unitarias. Construir objetos en memoria es lo bastante rápido como para que compartirlos rara vez valga el riesgo.
 - Siempre que las pruebas muten el fixture: reservar, cancelar, actualizar saldos, consumir mensajes.
 - Cuando las pruebas corren en paralelo o en orden aleatorio, algo que los ejecutores modernos hacen cada vez más por defecto.
-- Cuando te han mordido las pruebas que interactúan, solitarias o irrepetibles y necesitas recuperar la confianza en la suite.
+- Cuando te han dado problemas las pruebas que interactúan, solitarias o irrepetibles y necesitas recuperar la confianza en la suite.
 - Cuando la prueba debería documentar sus propias precondiciones para que quien lee pueda entenderla de forma aislada.
 - Para pruebas de integración contra una base de datos, usando la variante persistente con reversión de transacciones o claves únicas.
 
 ## Cuándo no usarlo
 
 - El fixture es de verdad caro y de solo lectura, por ejemplo un conjunto de datos de referencia grande, un servidor de aplicaciones arrancado o un modelo compilado. Un [Fixture compartido](../fixture-compartido/), idealmente inmutable, es el mejor intercambio.
-- El costo de la preparación domina tanto la suite que quienes desarrollan dejan de correr las pruebas. Mide primero, luego comparte solo la parte cara e inmutable.
+- El coste de la preparación domina tanto la suite que quienes desarrollan dejan de ejecutar las pruebas. Mide primero, después comparte solo la parte cara e inmutable.
 - La prueba es un escenario deliberado de extremo a extremo cuyos pasos se construyen unos sobre otros. Hazla una prueba con varios pasos en lugar de varias pruebas que dependen en secreto unas de otras.
 - El entorno no se puede recrear de forma barata en absoluto, como una cuenta de sandbox de un tercero. Aísla con claves únicas dentro de él en lugar de recrearlo.
 
@@ -239,13 +239,13 @@ Crear un esquema y correr las migraciones por prueba es la opción más lenta. L
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las pruebas son independientes: el orden, el paralelismo y las nuevas corridas no importan | La preparación corre una vez por prueba, lo que es lento para fixtures pesados |
-| Las fallas apuntan a la prueba y al SUT, nunca a un vecino | Los fixtures persistentes necesitan un desmontaje confiable o claves únicas |
+| Las pruebas son independientes: el orden, el paralelismo y las nuevas ejecuciones no importan | La preparación corre una vez por prueba, lo que es lento para fixtures pesados |
+| Los fallos apuntan a la prueba y al SUT, nunca a un vecino | Los fixtures persistentes necesitan un desmontaje fiable o claves únicas |
 | Cada prueba documenta su propio estado inicial | El código de preparación repetido puede crecer a menos que se factorice en funciones auxiliares |
 | Fomenta fixtures pequeños y mínimos | La preparación implícita en `beforeEach` puede esconder de qué depende una prueba |
 | Hace seguro correr cualquier prueba sola | Las bases de datos o contenedores por prueba pueden saturar los recursos de CI |
 
-La tensión central es aislamiento contra velocidad. Un fixture nuevo compra la certeza de que el resultado de una prueba depende solo de la prueba, y lo paga con tiempo de preparación. Para fixtures en memoria ese costo es despreciable y la decisión es fácil. Para fixtures persistentes, reduce el costo antes de renunciar al aislamiento: revierte transacciones en lugar de recrear esquemas, usa claves únicas en lugar de limpieza, comparte solo las partes inmutables y caras (un servidor de base de datos, un contenedor) mientras mantienes nuevos los datos dentro de ellas. Ese híbrido te da la mayor parte de la velocidad de un fixture compartido con la mayor parte de la seguridad de un fixture nuevo.
+La tensión central es aislamiento frente a velocidad. Un fixture nuevo compra la certeza de que el resultado de una prueba depende solo de la prueba, y lo paga con tiempo de preparación. Para fixtures en memoria ese coste es despreciable y la decisión es fácil. Para fixtures persistentes, reduce el coste antes de renunciar al aislamiento: revierte transacciones en lugar de recrear esquemas, usa claves únicas en lugar de limpieza, comparte solo las partes inmutables y caras (un servidor de base de datos, un contenedor) mientras mantienes nuevos los datos dentro de ellas. Ese híbrido te da la mayor parte de la velocidad de un fixture compartido con la mayor parte de la seguridad de un fixture nuevo.
 
 ## Notas de implementación
 
@@ -267,7 +267,7 @@ La tensión central es aislamiento contra velocidad. Un fixture nuevo compra la 
 ## Patrones relacionados
 
 - [Fixture compartido](../fixture-compartido/): la estrategia opuesta, que reutiliza un fixture entre pruebas por velocidad.
-- [Prueba en cuatro fases](../prueba-en-cuatro-fases/): preparación, ejercicio, verificación, desmontaje; un fixture nuevo vive por completo dentro de una corrida de estas fases.
+- [Prueba en cuatro fases](../prueba-en-cuatro-fases/): preparación, ejercicio, verificación, desmontaje; un fixture nuevo vive por completo dentro de una ejecución de estas fases.
 - [Preparar-actuar-afirmar](../preparar-actuar-afirmar/): el paso de preparar es donde se construye un fixture nuevo.
 - [Madre de objetos](../madre-de-objetos/): una función auxiliar de preparación delegada que entrega objetos de fixture ya hechos.
 - [Constructor de datos de prueba](../constructor-de-datos-de-prueba/): construye objetos de fixture nuevos con solo los detalles relevantes explícitos.

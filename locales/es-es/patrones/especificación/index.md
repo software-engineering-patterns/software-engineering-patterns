@@ -3,7 +3,7 @@ title: Especificación
 slug: especificación
 category: object-oriented-design
 kind: pattern
-summary: Envuelve en su propio objeto una regla de negocio que responde "¿este objeto califica?", para que la regla pueda nombrarse, combinarse con and, or y not, y reutilizarse para verificar, consultar y construir.
+summary: Envuelve en su propio objeto una regla de negocio que responde "¿este objeto cumple los requisitos?", para que la regla pueda nombrarse, combinarse con and, or y not, y reutilizarse para verificar, consultar y construir.
 aliases:
   - Objeto especificación
   - Criterios
@@ -41,9 +41,9 @@ Separar la declaración de cómo hacer coincidir a un candidato del candidato mi
 
 ## Problema
 
-Imagina un sistema de gestión de almacenes para una tienda en línea. El negocio promete despacho el mismo día para los pedidos que están pagados, se hicieron antes del corte de las 2 p.m., se envían a Estados Unidos o Canadá y no tienen artículos peligrosos (que necesitan un manejo especial y salen en un camión aparte).
+Imagina un sistema de gestión de almacenes para una tienda en línea. El negocio promete despacho el mismo día para los pedidos que están pagados, se hicieron antes del corte de las 14:00, se envían a Estados Unidos o Canadá y no tienen artículos peligrosos (que necesitan un manejo especial y salen en un camión aparte).
 
-Esa regla aparece en al menos cuatro lugares. La página de pago muestra una insignia de «se envía hoy». Un trabajo programado saca de la base de datos todos los pedidos que califican a las 2:05 p.m. y se los entrega al equipo de preparación de pedidos. La estación de empaque vuelve a revisar un pedido antes de imprimir una etiqueta, porque un pedido puede cancelarse o editarse después de surtirse. Y el panel de atención a clientes filtra los pedidos de la misma manera para que los agentes puedan responder «¿por qué el mío no se envió hoy?».
+Esa regla aparece en al menos cuatro lugares. La página de pago muestra una insignia de «se envía hoy». Un trabajo programado saca de la base de datos todos los pedidos que cumplen los requisitos a las 14:05 y se los entrega al equipo de preparación de pedidos. El puesto de embalaje vuelve a revisar un pedido antes de imprimir una etiqueta, porque un pedido puede cancelarse o editarse después de prepararse. Y el panel de atención al cliente filtra los pedidos de la misma manera para que los agentes puedan responder «¿por qué el mío no se envió hoy?».
 
 En la primera versión, cada lugar tiene su propia copia:
 
@@ -55,7 +55,7 @@ const shipsToday = order.status === "paid" && order.placedAt < cutoff && ["US", 
 const rows = await db.query("SELECT * FROM orders WHERE status = 'paid' AND placed_at < ? AND shipping_country IN ('US','CA')", [cutoff]);
 ```
 
-Encuentra el error: la versión SQL olvidó la condición de artículos peligrosos. Nadie lo notó hasta que un palé de baterías de litio apareció en el camión equivocado. Luego marketing agrega una regla de que los clientes de nivel oro tienen despacho el mismo día hasta las 4 p.m., y el cambio tiene que hacerse en cuatro archivos escritos por tres equipos, con la copia SQL en un lenguaje distinto al del resto. La regla existe en el negocio, todo el mundo habla de ella por su nombre y, aun así, el código no tiene un solo lugar que diga qué es.
+Encuentra el error: la versión SQL olvidó la condición de artículos peligrosos. Nadie lo notó hasta que un palé de baterías de litio apareció en el camión equivocado. Luego marketing agrega una regla de que los clientes de nivel oro tienen despacho el mismo día hasta las 16:00, y el cambio tiene que hacerse en cuatro archivos escritos por tres equipos, con la copia SQL en un lenguaje distinto al del resto. La regla existe en el negocio, todo el mundo habla de ella por su nombre y, aun así, el código no tiene un solo lugar que diga qué es.
 
 ## Contexto y fuerzas
 
@@ -74,7 +74,7 @@ Eric Evans y Martin Fowler, quienes describieron primero el patrón, identifican
 
 1. **Validación**: verificar si un solo objeto cumple una regla («¿este pedido sigue siendo elegible?»).
 2. **Selección**: encontrar todos los objetos de una colección o un almacén que cumplen una regla («dame cada pedido elegible»).
-3. **Construcción a la medida**: describir lo que un objeto nuevo debe cumplir, y dejar que un generador o un planificador cree uno que encaje («arma un envío que cumpla estas restricciones»).
+3. **Construcción a medida**: describir lo que un objeto nuevo debe cumplir, y dejar que un generador o un planificador cree uno que encaje («construye un envío que cumpla estas restricciones»).
 
 Los participantes son:
 
@@ -320,7 +320,7 @@ export class OrderRepository {
 }
 ```
 
-Aquí está la misma especificación usada para la selección por el trabajo de despacho y para la validación en la estación de empaque:
+Aquí está la misma especificación usada para la selección por el trabajo de despacho y para la validación en el puesto de embalaje:
 
 ```typescript
 declare const db: Database;
@@ -344,13 +344,13 @@ for (const order of batch) {
 }
 ```
 
-El error de la sección del problema no puede repetirse: la condición de artículos peligrosos existe una sola vez, y tanto el SQL como la verificación en memoria salen del mismo árbol. Las pruebas también son directas. Cada hoja recibe un puñado de pruebas guiadas por tablas, y `sameDayDispatch` recibe pruebas que se leen como la regla de negocio («un pedido oro hecho a las 3 p.m. hacia Canadá califica»), sin ninguna base de datos de por medio.
+El error de la sección del problema no puede repetirse: la condición de artículos peligrosos existe una sola vez, y tanto el SQL como la verificación en memoria salen del mismo árbol. Las pruebas también son directas. Cada hoja recibe un puñado de pruebas guiadas por tablas, y `sameDayDispatch` recibe pruebas que se leen como la regla de negocio («un pedido oro hecho a las 15:00 hacia Canadá cumple los requisitos»), sin ninguna base de datos de por medio.
 
 ## Cuándo usarlo
 
 - Una regla de negocio que clasifica objetos tiene un nombre en el dominio y aparece en más de un lugar, como una insignia de la interfaz, un trabajo por lotes y un validador.
 - Necesitas la misma regla tanto para verificar un objeto como para seleccionar muchos del almacenamiento, y quieres que una sola definición impulse ambas cosas.
-- Las reglas se arman a partir de condiciones más pequeñas que son útiles por sí solas, y las personas usuarias o la configuración las combinan (búsquedas guardadas, reglas de elegibilidad, segmentación de promociones).
+- Las reglas se construyen a partir de condiciones más pequeñas que son útiles por sí solas, y las personas usuarias o la configuración las combinan (búsquedas guardadas, reglas de elegibilidad, segmentación de promociones).
 - A un [Repositorio](../repositorio/) le está brotando un método `findBy...` por cada combinación de condiciones.
 - Quieres probar las reglas de elegibilidad o validación como unidades simples sin levantar almacenamiento ni un servicio.
 - Necesitas describir las restricciones para construir un objeto nuevo, por ejemplo los requisitos que debe cumplir un envío, un horario o una asignación de contenedores generados.
@@ -378,10 +378,10 @@ La tensión central está entre la expresividad y lo directo. Una expresión boo
 ## Notas de implementación
 
 - **Mantén puras las especificaciones.** `isSatisfiedBy` debería leer el candidato y sus propios parámetros, nada más. Pasa el reloj, el corte o el inquilino mediante el constructor o una fábrica para que los resultados se puedan repetir y las pruebas no necesiten mocks.
-- **Prueba las traducciones unas contra otras.** Para cada especificación, pasa un conjunto de objetos de prueba por `isSatisfiedBy` y por el SQL contra una base de datos de prueba real, y verifica que ambos devuelvan el mismo conjunto. Esto atrapa desalineaciones como diferencias en el manejo de zonas horarias o de `NULL`.
-- **Decide qué hacer con las reglas que no se pueden traducir.** Algunas reglas, como «la dirección pasa la API de validación de la paquetería», no pueden convertirse en SQL. Divide la especificación en una parte de almacenamiento y una parte en memoria, o haz que `toSql` lance un error para que nadie reciba en silencio resultados equivocados.
+- **Prueba las traducciones unas contra otras.** Para cada especificación, pasa un conjunto de objetos de prueba por `isSatisfiedBy` y por el SQL contra una base de datos de prueba real, y verifica que ambos devuelvan el mismo conjunto. Esto detecta desalineaciones como diferencias en el manejo de zonas horarias o de `NULL`.
+- **Decide qué hacer con las reglas que no se pueden traducir.** Algunas reglas, como «la dirección pasa la API de validación de la empresa de mensajería», no pueden convertirse en SQL. Divide la especificación en una parte de almacenamiento y una parte en memoria, o haz que `toSql` lance un error para que nadie reciba en silencio resultados equivocados.
 - **Considera un visitante en lugar de `toSql` en cada clase.** Poner el SQL dentro de cada especificación acopla las reglas de dominio a una sola tecnología de almacenamiento. Exponer el árbol a un [Visitante](../visitante/), o a un traductor que lo recorra, te permite agregar traducciones (SQL, un filtro de índice de búsqueda, una cadena de consulta REST) sin editar cada regla. Quienes usan Entity Framework a menudo obtienen esto gratis haciendo que las especificaciones expongan árboles de expresiones de LINQ.
-- **Explica las fallas cuando la gente pregunte «¿por qué no?».** Una variante devuelve una lista de los nombres de las hojas no cumplidas en lugar de un booleano desnudo. Es barata de agregar a `And` e invaluable para los paneles de soporte y los mensajes de validación.
+- **Explica los fallos cuando la gente pregunte «¿por qué no?».** Una variante devuelve una lista de los nombres de las hojas no cumplidas en lugar de un booleano desnudo. Es barata de agregar a `And` e invaluable para los paneles de soporte y los mensajes de validación.
 - **Usa funciones para la forma ligera.** En TypeScript, `type Spec<T> = (candidate: T) => boolean` más unos pequeños auxiliares `and`/`or`/`not` te dan reglas en memoria componibles casi sin ceremonia. Pasa a objetos cuando necesites traducción, nombres para los logs o parámetros que puedas inspeccionar.
 - **La subsunción es una opción avanzada.** Evans y Fowler describen preguntar si una especificación es más general que otra («¿todo pedido que cumple A también cumple B?»). Es útil para el caché y para comparar requisitos, y las implementaciones reales la restringen a tipos de hoja simples porque el caso general es difícil.
 - **Vigila la forma del árbol.** Un árbol de especificaciones es un diminuto [Intérprete](../intérprete/) de un lenguaje booleano. Si las personas usuarias pueden construir árboles arbitrarios, limita la profundidad y valida los tipos de hoja que aceptas antes de traducirlos a consultas.
@@ -406,7 +406,7 @@ La tensión central está entre la expresividad y lo directo. Una expresión boo
 
 ## Referencias y lecturas adicionales
 
-- Eric Evans y Martin Fowler, «Specifications», 1997. El artículo que describió primero el patrón, incluidos la validación, la selección, la construcción a la medida y la subsunción. <https://martinfowler.com/apsupp/spec.pdf>
+- Eric Evans y Martin Fowler, «Specifications», 1997. El artículo que describió primero el patrón, incluidos la validación, la selección, la construcción a medida y la subsunción. <https://martinfowler.com/apsupp/spec.pdf>
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, Addison-Wesley, 2003. Presenta Specification en el capítulo «Making Implicit Concepts Explicit» y desarrolla las especificaciones combinables en la discusión del diseño flexible. <https://www.domainlanguage.com/ddd/>
 - Vaughn Vernon, *Implementing Domain-Driven Design*, Addison-Wesley, 2013.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002. Ver «Query Object» y «Repository». <https://martinfowler.com/eaaCatalog/queryObject.html>

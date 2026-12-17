@@ -35,16 +35,16 @@ Darle a la aplicación un único punto de contacto, hecho a la medida, con un re
 
 Una tienda de muebles en línea hace sus envíos con una transportista de carga. La API de tarifas de la transportista es típica de los servicios externos. Espera los pesos en libras con un decimal, las dimensiones en pulgadas y los códigos postales divididos en un `zip5` y un `zip4`. Devuelve los precios como cadenas decimales en dólares estadounidenses, las estimaciones de entrega como «días hábiles» relativos a una hora de corte no documentada y los errores como respuestas HTTP 200 con un campo `errorCode`. Sus niveles de servicio tienen códigos como `LTL-STD` y `WG-2MAN` (entrega premium, con dos personas).
 
-La primera persona que la integra llama a la API directamente desde el código del pago. La segunda copia ese código en la pantalla de administración de pedidos. Una tercera agrega una llamada en el flujo de devoluciones. Cada una convierte gramos a libras de forma un poco distinta; una redondea, otra trunca. Cada una analiza la cadena del precio como un número de punto flotante. Cuando la transportista publica la versión 3 de su API, con unidades métricas y un esquema de autenticación nuevo, el cambio toca once archivos en cuatro módulos de tres equipos.
+La primera persona que la integra llama a la API directamente desde el código del pago. La segunda copia ese código en la pantalla de administración de pedidos. Una tercera agrega una llamada en el flujo de devoluciones. Cada una convierte gramos a libras de forma un poco distinta; una redondea, otra trunca. Cada una analiza la cadena del precio como un número de coma flotante. Cuando la transportista publica la versión 3 de su API, con unidades métricas y un esquema de autenticación nuevo, el cambio toca once archivos en cuatro módulos de tres equipos.
 
-Las pruebas están peor. Cada prueba que ejercita el pago llama al sandbox real de la transportista, que es lento y a veces está caído, o simula `fetch` con JSON armado a mano que se aleja de lo que la transportista realmente envía.
+Las pruebas están peor. Cada prueba que ejercita el pago llama al sandbox real de la transportista, que es lento y a veces está caído, o simula `fetch` con JSON montado a mano que se aleja de lo que la transportista realmente envía.
 
 ## Contexto y fuerzas
 
 - **Las APIs externas están diseñadas para todo el mundo, no para ti.** Sus tipos, unidades y nombres reflejan el modelo del proveedor.
 - **Los conceptos ajenos se extienden.** En cuanto un módulo usa los códigos de servicio de la transportista, otros empiezan a pasarlos de un lado a otro.
 - **Los sistemas externos cambian a su propio ritmo.** Las actualizaciones de versión, las deprecaciones y los cambios de proveedor son inevitables.
-- **Las llamadas remotas son lentas y poco confiables en las pruebas.** Quieres pruebas rápidas y deterministas que no dependan del sandbox de alguien más.
+- **Las llamadas remotas son lentas y poco fiables en las pruebas.** Quieres pruebas rápidas y deterministas que no dependan del sandbox de otra persona.
 - **La lógica de traducción necesita un hogar.** La conversión de unidades, el mapeo de errores y la autenticación son código real que debería escribirse y probarse una sola vez.
 - **Envolver cuesta algo.** Cada capa extra es código que mantener, y un envoltorio demasiado genérico aporta poco.
 
@@ -52,12 +52,12 @@ Las pruebas están peor. Cada prueba que ejercita el pago llama al sandbox real 
 
 Escribe un objeto (o un módulo de funciones) que sea el único código autorizado para hablar con el recurso externo. Define primero su interfaz desde el punto de vista de quien llama: ¿qué necesita preguntar la aplicación, en sus propios términos? Luego implementa la pasarela para traducir esas solicitudes a la API ajena y traducir los resultados de vuelta.
 
-La pasarela debería contener traducción y nada más. Las decisiones de negocio (qué transportista elegir, si aplica el envío gratis) pertenecen al dominio o a una [Capa de servicio](../capa-de-servicio/). El artículo de Fowler de 2021 sobre el patrón sugiere dividir la pasarela en dos partes:
+La pasarela debería contener traducción y nada más. Las decisiones de negocio (qué transportista elegir, si procede el envío gratis) pertenecen al dominio o a una [Capa de servicio](../capa-de-servicio/). El artículo de Fowler de 2021 sobre el patrón sugiere dividir la pasarela en dos partes:
 
 - **Pasarela**: la interfaz que llama tu aplicación. Convierte los parámetros a la representación ajena, llama a la conexión y convierte el resultado de vuelta. Esta parte contiene la lógica interesante y es fácil de probar unitariamente.
 - **Conexión**: un envoltorio delgado alrededor de la llamada real (una solicitud HTTP, una llamada a una biblioteca cliente). Hace lo menos posible, para que reemplazarla por un stub en las pruebas no pierda casi nada.
 
-Cuando la interfaz se define en el dominio y se implementa en otro lado, la pasarela se vuelve una [Interfaz separada](../interfaz-separada/), y un [Stub de servicio](../stub-de-servicio/) puede ocupar su lugar durante las pruebas o el desarrollo local.
+Cuando la interfaz se define en el dominio y se implementa en otro sitio, la pasarela se vuelve una [Interfaz separada](../interfaz-separada/), y un [Stub de servicio](../stub-de-servicio/) puede ocupar su lugar durante las pruebas o el desarrollo local.
 
 La pasarela es fácil de confundir con tres patrones clásicos, y vale la pena explicar las diferencias:
 
@@ -90,7 +90,7 @@ classDiagram
     CarrierConnection <|.. StubCarrierConnection
 ```
 
-El pago depende de `ShippingRates`, una interfaz escrita en los términos de la tienda: gramos, centímetros, centavos enteros, fechas de entrega. `FreightCarrierGateway` la implementa traduciendo hacia y desde los términos de la transportista. La conexión hace el trabajo crudo de HTTP; en las pruebas, una conexión stub devuelve respuestas grabadas para que la lógica de traducción de la pasarela se ejecute sin red.
+El pago depende de `ShippingRates`, una interfaz escrita en los términos de la tienda: gramos, centímetros, céntimos enteros, fechas de entrega. `FreightCarrierGateway` la implementa traduciendo hacia y desde los términos de la transportista. La conexión hace el trabajo en bruto de HTTP; en las pruebas, una conexión stub devuelve respuestas grabadas para que la lógica de traducción de la pasarela se ejecute sin red.
 
 ## Ejemplo
 
@@ -226,7 +226,7 @@ Cuando la transportista publica la versión 3 con unidades métricas, solo cambi
 - Tu código llama a cualquier sistema externo: una API de terceros, un servicio heredado, un SDK de la nube, un formato de archivo, un dispositivo de hardware.
 - La API externa usa tipos, unidades, nombres o convenciones de errores distintos de los tuyos.
 - Varias partes de tu código necesitan la misma capacidad externa.
-- Quieres pruebas rápidas y confiables que no dependan de que el sistema externo esté disponible.
+- Quieres pruebas rápidas y fiables que no dependan de que el sistema externo esté disponible.
 - Esperas actualizar, reemplazar o agregar proveedores para la capacidad externa.
 
 ## Cuándo no usarlo
@@ -244,7 +244,7 @@ Cuando la transportista publica la versión 3 con unidades métricas, solo cambi
 | Los tipos y las peculiaridades ajenas se quedan en un solo lugar | Una capa más que escribir y mantener |
 | La aplicación habla su propio vocabulario en todas partes | Una interfaz estrecha puede ocultar funcionalidades del proveedor que necesites después |
 | Cambiar o actualizar el sistema externo toca un solo módulo | Los stubs pueden alejarse del comportamiento del sistema real |
-| Una conexión stub hace que las pruebas sean rápidas y deterministas | Las pasarelas mal acotadas se vuelven tiraderos de lógica de negocio |
+| Una conexión stub hace que las pruebas sean rápidas y deterministas | Las pasarelas mal acotadas se vuelven cajones de sastre de lógica de negocio |
 | Un lugar natural para los tiempos de espera, los reintentos y el mapeo de errores | Las pasarelas genéricas para varios proveedores terminan sin la forma de ninguno |
 
 La tensión central está entre el aislamiento y la fidelidad. Cuanto más a fondo traduce la pasarela el sistema ajeno a tus términos, mejor protegido queda tu código del cambio, y más dependes de que tu traducción sea correcta. Los stubs agudizan esto: una pasarela con stub te da pruebas rápidas, pero también deja que tus pruebas pasen contra un proveedor imaginario. Equilíbralo con un pequeño conjunto de pruebas de contrato o de integración que ejecuten la conexión real contra el sandbox del proveedor, y mantén delgado el objeto de conexión para que la parte sin probar sea pequeña.
@@ -253,7 +253,7 @@ La tensión central está entre el aislamiento y la fidelidad. Cuanto más a fon
 
 - **Diseña la interfaz desde el lado de quien llama.** Escribe la llamada que te gustaría tener y luego implementa la pasarela para hacerla realidad.
 - **Mantén fuera la lógica de negocio.** La conversión de unidades, el mapeo de errores y la autenticación pertenecen a la pasarela; las reglas de precios y la selección de transportista no.
-- **Traduce también los errores.** Mapea las fallas específicas del proveedor a un pequeño conjunto de excepciones de la aplicación, como `ShippingUnavailableError`, para que quienes llaman las manejen de una sola forma.
+- **Traduce también los errores.** Mapea los fallos específicos del proveedor a un pequeño conjunto de excepciones de la aplicación, como `ShippingUnavailableError`, para que quienes llaman los gestionen de una sola forma.
 - **Pon la resiliencia en el borde.** Los tiempos de espera y la lógica de [Reintento](../reintento/) y de [Interruptor automático](../interruptor-automático/) encajan de forma natural dentro o alrededor de la pasarela.
 - **Nómbrala por la capacidad o por el proveedor.** `ShippingRates` para la interfaz y `FreightCarrierGateway` para la implementación hacen evidente el punto de sustitución.
 - **Existen formas especializadas.** La [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) y la [Pasarela de datos de fila](../pasarela-de-datos-de-fila/) son pasarelas a tablas y filas de base de datos; la [Pasarela de mensajería](../pasarela-de-mensajería/) envuelve un sistema de mensajería detrás de métodos específicos del dominio.
@@ -270,7 +270,7 @@ La tensión central está entre el aislamiento y la fidelidad. Cuanto más a fon
 - [Fachada](../fachada/): simplifica un subsistema para uso general y la escribe su proveedor; una pasarela la escribe su cliente.
 - [Capa anticorrupción](../capa-anticorrupción/): una frontera de traducción más grande entre contextos delimitados, normalmente construida con pasarelas.
 - [Stub de servicio](../stub-de-servicio/): un reemplazo de una pasarela para pruebas o desarrollo.
-- [Interfaz separada](../interfaz-separada/): permite que el dominio sea dueño de la interfaz de la pasarela mientras la implementación vive en otro lado.
+- [Interfaz separada](../interfaz-separada/): permite que el dominio sea dueño de la interfaz de la pasarela mientras la implementación vive en otro sitio.
 - [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/): una pasarela especializada para una tabla de base de datos.
 - [Pasarela de mensajería](../pasarela-de-mensajería/): una pasarela que oculta un sistema de mensajería detrás de métodos específicos de la aplicación.
 - [Pasarela de API](../pasarela-de-api/): un punto de entrada en el borde de la red para muchos clientes; más cercano a una fachada que a este patrón.

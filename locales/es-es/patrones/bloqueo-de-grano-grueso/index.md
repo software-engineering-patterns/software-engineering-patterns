@@ -257,7 +257,7 @@ try {
 }
 ```
 
-Con versiones por fila, ambos guardados habrían tenido éxito y el pedido quedaría en $10,300. Con una sola versión compartida, el segundo guardado falla, y la invariante se vuelve a verificar contra el estado actual real.
+Con versiones por fila, ambos guardados habrían tenido éxito y el pedido quedaría en 10 300 $. Con una sola versión compartida, el segundo guardado falla, y la invariante se vuelve a verificar contra el estado actual real.
 
 Para la forma pesimista, resuelve cualquier miembro hasta su raíz y bloquea la raíz mediante tu gestor de [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/):
 
@@ -276,8 +276,8 @@ async function lockOrderForLine(db: Tx, locks: { acquire(type: string, id: strin
 
 - Los objetos forman un grupo que se carga, se edita y se guarda junto, como un pedido y sus líneas o una póliza y sus coberturas.
 - Las invariantes de negocio abarcan varios objetos del grupo y deben verificarse contra un estado consistente.
-- De otro modo necesitarías muchos bloqueos de grano fino por transacción de negocio, con el costo y el riesgo de interbloqueo que eso trae.
-- Los objetos hijos se crean y se borran seguido, así que no hay nada estable que bloquear a nivel de fila.
+- De otro modo necesitarías muchos bloqueos de grano fino por transacción de negocio, con el coste y el riesgo de interbloqueo que eso trae.
+- Los objetos hijos se crean y se borran a menudo, así que no hay nada estable que bloquear a nivel de fila.
 - Tu modelo de dominio ya define agregados ([Agregado](../agregado/)) con raíces claras.
 
 ## Cuándo no usarlo

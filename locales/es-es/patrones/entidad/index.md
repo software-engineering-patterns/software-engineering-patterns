@@ -39,7 +39,7 @@ Representar las cosas que el dominio rastrea como individuos a lo largo del tiem
 
 ## Problema
 
-Un programa de lealtad guarda a sus miembros como registros simples con clave por dirección de correo. Funciona hasta que un miembro cambia su correo. El equipo de soporte actualiza el registro y, de pronto, el historial de puntos del miembro, que tenía como clave el correo viejo, no le pertenece a nadie. Otro miembro se registra con la dirección reciclada de una cuenta cerrada y hereda los puntos de esa persona. Una migración de datos fusiona a dos miembros «duplicados» que comparten nombre y fecha de nacimiento, y en realidad son gemelos.
+Un programa de fidelización guarda a sus miembros como registros simples con clave por dirección de correo. Funciona hasta que un miembro cambia su correo. El equipo de soporte actualiza el registro y, de pronto, el historial de puntos del miembro, que tenía como clave el correo antiguo, no le pertenece a nadie. Otro miembro se registra con la dirección reciclada de una cuenta cerrada y hereda los puntos de esa persona. Una migración de datos fusiona a dos miembros «duplicados» que comparten nombre y fecha de nacimiento, y en realidad son gemelos.
 
 Cada uno de esos errores tiene la misma causa: el sistema confundió *cómo se ve un miembro* con *qué miembro es*. Los atributos como el correo, el nombre y la dirección pueden cambiar, y distintos individuos pueden compartirlos. El programa necesita una noción de igualdad que sobreviva al cambio y no dependa de la coincidencia.
 
@@ -48,15 +48,15 @@ Un segundo problema, más silencioso, está en el mismo código. Las actualizaci
 ## Contexto y fuerzas
 
 - **Algunas cosas se rastrean como individuos.** Al dominio le importa qué cliente, qué envío, qué cuenta bancaria, no solo los valores que contienen.
-- **Los atributos cambian.** Los nombres, las direcciones, los estados y los saldos cambian, a veces seguido; la cosa debe seguir siendo reconocible en todo momento.
+- **Los atributos cambian.** Los nombres, las direcciones, los estados y los saldos cambian, a veces a menudo; la cosa debe seguir siendo reconocible en todo momento.
 - **Existen cosas parecidas.** Dos pedidos de los mismos artículos al mismo precio siguen siendo dos pedidos.
 - **La identidad debe ser estable entre sistemas y a lo largo del tiempo.** El mismo miembro aparece en la base de datos, en los eventos, en otros contextos (consulta [Contexto delimitado](../contexto-delimitado/)) y en tickets de soporte años después.
-- **La identidad es cara.** Cada entidad necesita generación de ID, búsqueda, gestión del ciclo de vida y cuidado con la modificación concurrente. Hacer todo una entidad multiplica ese costo.
-- **Las reglas del ciclo de vida tienen que vivir en algún lado.** «Una cuenta cerrada no puede ganar puntos» es una regla sobre el estado de un individuo a lo largo del tiempo.
+- **La identidad es cara.** Cada entidad necesita generación de ID, búsqueda, gestión del ciclo de vida y cuidado con la modificación concurrente. Hacer todo una entidad multiplica ese coste.
+- **Las reglas del ciclo de vida tienen que vivir en algún sitio.** «Una cuenta cerrada no puede ganar puntos» es una regla sobre el estado de un individuo a lo largo del tiempo.
 
 ## Solución
 
-Cuando un objeto se distingue por su identidad y no por sus atributos, haz que esa identidad sea primordial en el modelo. Mantén la definición de la clase enfocada en la continuidad del ciclo de vida y en la identidad: dale un identificador que sea único dentro del alcance relevante y que nunca cambie, define la igualdad solo en términos de ese identificador y deja que los atributos evolucionen mediante métodos que hagan cumplir las reglas del dominio.
+Cuando un objeto se distingue por su identidad y no por sus atributos, haz que esa identidad sea primordial en el modelo. Mantén la definición de la clase centrada en la continuidad del ciclo de vida y en la identidad: dale un identificador que sea único dentro del alcance relevante y que nunca cambie, define la igualdad solo en términos de ese identificador y deja que los atributos evolucionen mediante métodos que hagan cumplir las reglas del dominio.
 
 Las decisiones clave son:
 
@@ -265,7 +265,7 @@ const reloaded = Member.fromSnapshot(ana.toSnapshot());
 console.log(reloaded.equals(ana)); // true: different object in memory, same entity
 ```
 
-Fíjate en la separación entre `enroll` y `fromSnapshot`. Crear un miembro nuevo es un evento de dominio con reglas; cargar uno existente no lo es, así que la reconstitución se salta la validación que solo aplica a los miembros nuevos y no genera eventos. Y fíjate en que `twinA` y `twinB` comparten un correo aquí solo para ilustrar el punto; si el correo debe ser único entre los miembros es una regla aparte que una sola entidad no puede hacer cumplir por sí misma, porque abarca a muchos miembros (consulta [Servicio de dominio](../servicio-de-dominio/) y [Agregado](../agregado/)).
+Fíjate en la separación entre `enroll` y `fromSnapshot`. Crear un miembro nuevo es un evento de dominio con reglas; cargar uno existente no lo es, así que la reconstitución se salta la validación que solo se aplica a los miembros nuevos y no genera eventos. Y fíjate en que `twinA` y `twinB` comparten un correo aquí solo para ilustrar el punto; si el correo debe ser único entre los miembros es una regla aparte que una sola entidad no puede hacer cumplir por sí misma, porque abarca a muchos miembros (consulta [Servicio de dominio](../servicio-de-dominio/) y [Agregado](../agregado/)).
 
 ## Cuándo usarlo
 
@@ -302,7 +302,7 @@ La tensión central está entre la identidad y la simplicidad. La identidad es l
 - **Evita los setters públicos.** Nombra las operaciones según las acciones del dominio para que el [Lenguaje ubicuo](../lenguaje-ubicuo/) aparezca en la API y las reglas tengan un solo hogar. Una entidad con solo getters y setters es un síntoma de un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
 - **Separa la creación de la reconstitución.** Valida y genera eventos al crear; sáltate ambas cosas al cargar desde el almacenamiento.
 - **Cuida el alcance de la unicidad.** Un número de línea de pedido es único solo dentro de su pedido. Esas identidades locales pertenecen a entidades dentro de un [Agregado](../agregado/), referenciadas mediante la raíz del agregado.
-- **Concurrencia.** Agrega un número de versión y usa el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) cuando varias personas usuarias pueden editar la misma entidad.
+- **Concurrencia.** Añade un número de versión y usa el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) cuando varias personas usuarias pueden editar la misma entidad.
 - **Mapeo de persistencia.** Un [Campo de identidad](../campo-de-identidad/) guarda el ID de la entidad en su fila de la base de datos; el mapeo no debería dictar el modelo.
 
 ## Usos conocidos

@@ -39,7 +39,7 @@ Definir una interfaz para crear un objeto, pero dejar que las subclases decidan 
 
 ## Problema
 
-Tu sistema de almacén importa cada noche los niveles de inventario de los proveedores. El flujo de importación es siempre el mismo: abrir la fuente, leer los registros uno por uno, validar SKU y cantidades, insertarlos o actualizarlos en lotes de 500 y producir un resumen con conteos y filas rechazadas. Ese flujo ha ido incorporando un manejo cuidadoso de fallas parciales, métricas e idempotencia, y está bien probado.
+Tu sistema de almacén importa cada noche los niveles de inventario de los proveedores. El flujo de importación es siempre el mismo: abrir la fuente, leer los registros uno por uno, validar SKU y cantidades, insertarlos o actualizarlos en lotes de 500 y producir un resumen con recuentos y filas rechazadas. Ese flujo ha ido incorporando un gestión cuidadosa de fallos parciales, métricas e idempotencia, y está bien probado.
 
 El primer proveedor enviaba archivos CSV, así que la clase de importación creaba directamente un lector de CSV:
 
@@ -108,7 +108,7 @@ classDiagram
     JsonLinesInventoryImport ..> JsonLinesRecordReader : creates
 ```
 
-`InventoryImport.run()` llama a `createReader()` y luego habla solo con `RecordReader`. Cada creador concreto sobrescribe ese único método. Las dos jerarquías corren en paralelo: una subclase de creador por cada clase de producto. Esa estructura paralela es a la vez la fortaleza del patrón (cada emparejamiento es explícito) y su principal costo.
+`InventoryImport.run()` llama a `createReader()` y luego habla solo con `RecordReader`. Cada creador concreto sobrescribe ese único método. Las dos jerarquías corren en paralelo: una subclase de creador por cada clase de producto. Esa estructura paralela es a la vez la fortaleza del patrón (cada emparejamiento es explícito) y su principal coste.
 
 ## Ejemplo
 
@@ -191,7 +191,7 @@ class JsonLinesInventoryImport extends InventoryImport {
 }
 ```
 
-Uso: el planificador elige el creador concreto una vez por proveedor, y todos los proveedores obtienen la misma validación, el mismo manejo por lotes y los mismos informes.
+Uso: el planificador elige el creador concreto una vez por proveedor, y todos los proveedores obtienen la misma validación, el mismo procesamiento por lotes y los mismos informes.
 
 ```typescript
 const store: StockStore = { upsertMany: async (levels) => { /* INSERT ... ON CONFLICT DO UPDATE */ } };

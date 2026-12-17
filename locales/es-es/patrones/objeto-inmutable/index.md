@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un [objeto inmutable](https://en.wikipedia.org/wiki/Immutable_object) no puede cambiar después de construirse. Su constructor valida y asigna todo, no tiene setters, y cada operación que parece una modificación devuelve un objeto nuevo mientras el original se queda como estaba. Como nada puede cambiar debajo de ti, un objeto inmutable se puede compartir entre funciones, hilos, cachés y callbacks asíncronos sin copias, candados ni código defensivo.
+Un [objeto inmutable](https://en.wikipedia.org/wiki/Immutable_object) no puede cambiar después de construirse. Su constructor valida y asigna todo, no tiene setters, y cada operación que parece una modificación devuelve un objeto nuevo mientras el original se queda como estaba. Como nada puede cambiar debajo de ti, un objeto inmutable se puede compartir entre funciones, hilos, cachés y callbacks asíncronos sin copias, bloqueos ni código defensivo.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Hacer que el estado de un objeto quede fijo durante toda su vida para que razona
 
 La página de checkout de una tienda en línea guarda un objeto `Order`. Cuando el cliente hace clic en «Pagar», la página le pasa el pedido a un servicio de pagos, que lee el total, llama al proveedor de pagos y, después de que el proveedor responde, escribe un recibo con las líneas del pedido.
 
-El `Order` es mutable. Mientras la llamada de pago está en curso, el cliente, impaciente, cambia una cantidad en otra pestaña sincronizada con el mismo estado de la página. La página actualiza en su lugar la misma instancia de `Order`. El proveedor autorizó $43.19, pero el recibo, construido con las líneas mutadas después del await, lista artículos por $56.24. Soporte recibe un ticket, finanzas recibe una discrepancia de conciliación y nadie lo puede reproducir porque depende de los tiempos.
+El `Order` es mutable. Mientras la llamada de pago está en curso, el cliente, impaciente, cambia una cantidad en otra pestaña sincronizada con el mismo estado de la página. La página actualiza en su lugar la misma instancia de `Order`. El proveedor autorizó 43,19 $, pero el recibo, construido con las líneas mutadas después del await, lista artículos por 56,24 $. Soporte recibe un ticket, finanzas recibe una discrepancia de conciliación y nadie lo puede reproducir porque depende de los tiempos.
 
 La misma familia de errores aparece de muchas formas:
 
@@ -73,7 +73,7 @@ Diseña la clase para que su estado se asigne una vez y nunca más:
 4. Copia las entradas mutables al entrar, y nunca entregues referencias a algo mutable al salir.
 5. Opcionalmente congela la instancia en tiempo de ejecución e impide las subclases que podrían agregar estado mutable.
 
-Las instancias viejas siguen siendo válidas y sin cambios. El código que necesita el estado nuevo usa la referencia nueva; el código que tiene la referencia vieja conserva una instantánea consistente. Las instancias nuevas pueden compartir las partes sin cambios con las viejas (compartición estructural), lo que mantiene bajo el costo de «copiar».
+Las instancias viejas siguen siendo válidas y sin cambios. El código que necesita el estado nuevo usa la referencia nueva; el código que tiene la referencia vieja conserva una instantánea consistente. Las instancias nuevas pueden compartir las partes sin cambios con las viejas (compartición estructural), lo que mantiene bajo el coste de «copiar».
 
 Participantes:
 
@@ -250,7 +250,7 @@ El estado de la página guarda el `Order` vigente y lo reemplaza en cada edició
 - Datos que cruzan fronteras asíncronas, hilos o workers, donde la mutación intercalada sería una condición de carrera.
 - Claves en mapas y conjuntos, y entradas a cachés y a la [memoización](https://en.wikipedia.org/wiki/Memoization), que se rompen si las claves cambian.
 - Tipos de dominio con invariantes que quieres garantizadas durante toda la vida del objeto.
-- Administración de estado donde necesitas historial, deshacer, instantáneas o detección barata de cambios por referencia.
+- Gestión de estado donde necesitas historial, deshacer, instantáneas o detección barata de cambios por referencia.
 - Tipos de API pública, donde no puedes confiar en que quienes llaman no modifiquen lo que les entregas.
 
 ## Cuándo no usarlo
@@ -265,23 +265,23 @@ El estado de la página guarda el `Order` vigente y lo reemplaza en cada edició
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Seguro de compartir entre hilos, callbacks y cachés sin candados ni copias | Cada cambio asigna un objeto nuevo; las implementaciones ingenuas copian demasiado |
+| Seguro de compartir entre hilos, callbacks y cachés sin bloqueos ni copias | Cada cambio asigna un objeto nuevo; las implementaciones ingenuas copian demasiado |
 | Las invariantes se verifican una vez y se cumplen para siempre | Actualizar datos profundamente anidados es verboso sin auxiliares |
 | Razonar es más fácil: un valor leído una vez sigue siendo cierto | `readonly` y `Object.freeze` son superficiales; la inmutabilidad profunda requiere disciplina |
 | Detección barata de cambios por referencia (`===`) | El código que guarda una referencia vieja puede actuar sobre datos desactualizados |
 | Habilita gratis el historial, deshacer y las instantáneas | Algunas API y ORM esperan objetos mutables con setters |
 
-La tensión central está entre la seguridad y el costo del cambio. La inmutabilidad convierte en imposibles toda una clase de errores de tiempos y de alias, y a cambio cada modificación crea algo nuevo. Con compartición estructural, objetos pequeños y recolectores de basura modernos, ese costo suele ser despreciable; el consejo de Bloch es hacer las clases inmutables a menos que haya una muy buena razón para hacerlas mutables, y limitar la mutabilidad lo más posible cuando la haya. Mide antes de cambiar seguridad por rendimiento.
+La tensión central está entre la seguridad y el coste del cambio. La inmutabilidad convierte en imposibles toda una clase de errores de tiempos y de alias, y a cambio cada modificación crea algo nuevo. Con compartición estructural, objetos pequeños y recolectores de basura modernos, ese coste suele ser despreciable; el consejo de Bloch es hacer las clases inmutables a menos que haya una muy buena razón para hacerlas mutables, y limitar la mutabilidad lo más posible cuando la haya. Mide antes de cambiar seguridad por rendimiento.
 
 ## Notas de implementación
 
-- **Lo superficial es la trampa.** `readonly` en TypeScript y `Object.freeze` en JavaScript protegen solo el nivel superior. Haz inmutables también los objetos anidados, o cópialos, y tipa los arreglos como `readonly T[]` para que `push` sea un error de compilación.
-- **Copia las entradas mutables.** Si aceptas un `Date` o un arreglo, cópialo antes de guardarlo. Prefiere entradas inmutables, como milisegundos desde la época o valores `Temporal` donde estén disponibles.
+- **Lo superficial es la trampa.** `readonly` en TypeScript y `Object.freeze` en JavaScript protegen solo el nivel superior. Haz inmutables también los objetos anidados, o cópialos, y tipa los arrays como `readonly T[]` para que `push` sea un error de compilación.
+- **Copia las entradas mutables.** Si aceptas un `Date` o un array, cópialo antes de guardarlo. Prefiere entradas inmutables, como milisegundos desde la época o valores `Temporal` donde estén disponibles.
 - **Usa la compartición estructural.** Copia solo el camino que cambia y reutiliza el resto. Las estructuras de datos persistentes, como las describe Okasaki, llevan esto a su conclusión lógica.
 - **Impide las subclases hostiles.** En Java, declara la clase `final`. En TypeScript, un constructor privado más una fábrica estática tiene un efecto parecido.
 - **Los constructores mutables combinan bien con productos inmutables.** Cuando construir un objeto requiere muchos pasos, usa un [Constructor](../constructor/) y congela el resultado.
 - **Guarda en caché los valores derivados con seguridad.** Como el estado nunca cambia, un hash o un total calculado de forma perezosa se puede guardar sin lógica de invalidación.
-- **Pruebas.** Verifica que los métodos de derivación dejan sin cambios el original. Una simple verificación de `Object.isFrozen` atrapa regresiones donde alguien olvida congelar.
+- **Pruebas.** Verifica que los métodos de derivación dejan sin cambios el original. Una simple verificación de `Object.isFrozen` detecta regresiones donde alguien olvida congelar.
 
 ## Usos conocidos
 
@@ -296,7 +296,7 @@ La tensión central está entre la seguridad y el costo del cambio. La inmutabil
 - [Objeto de valor](../objeto-de-valor/): inmutable y comparado por su contenido; el Objeto inmutable es la propiedad más amplia en la que se apoyan los objetos de valor.
 - [Datos privados de clase](../datos-privados-de-clase/): congela solo algunos atributos de una clase que por lo demás es mutable.
 - [Copia en escritura](../copia-en-escritura/): una técnica de implementación que hace barato copiar hasta que ocurre una escritura, usada a menudo detrás de API que parecen inmutables.
-- [Constructor](../constructor/): un auxiliar mutable para armar paso a paso un objeto inmutable.
+- [Constructor](../constructor/): un auxiliar mutable para construir paso a paso un objeto inmutable.
 - [Función pura](../función-pura/): las funciones que ni mutan sus entradas ni dependen de estado mutable combinan de forma natural con los objetos inmutables.
 - [Datos mutables](../datos-mutables/) y [Estado mutable compartido](../estado-mutable-compartido/): el olor y el antipatrón que este patrón elimina.
 - [Cambiar referencia a valor](../cambiar-referencia-a-valor/): la refactorización que convierte una referencia mutable compartida en un valor inmutable.

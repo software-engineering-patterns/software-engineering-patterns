@@ -29,14 +29,14 @@ El Intérprete le da a cada regla de un lenguaje pequeño su propia clase, de mo
 
 ## Intención
 
-Dado un lenguaje, definir una representación de su gramática junto con un intérprete que use esa representación para interpretar oraciones del lenguaje. Esa es la definición del libro [Design Patterns](https://en.wikipedia.org/wiki/Design_Patterns). En términos cotidianos: cuando un problema devuelve una y otra vez como «combinaciones de las mismas pocas condiciones», escribe un lenguaje diminuto para esas combinaciones y deja que un árbol de objetos lo evalúe.
+Dado un lenguaje, definir una representación de su gramática junto con un intérprete que use esa representación para interpretar oraciones del lenguaje. Esa es la definición del libro [Design Patterns](https://en.wikipedia.org/wiki/Design_Patterns). En términos cotidianos: cuando un problema vuelve una y otra vez en forma de «combinaciones de las mismas pocas condiciones», escribe un lenguaje diminuto para esas combinaciones y deja que un árbol de objetos lo evalúe.
 
 ## Problema
 
 Piensa en el motor de promociones de una tienda en línea. Marketing lanza varias campañas por semana, cada una con su propia regla de elegibilidad:
 
-- Envío gratis cuando el subtotal es de al menos $50 y el destino no es Alaska ni Hawái.
-- 15% de descuento para clientes de nivel oro, o para cualquiera en su primer pedido.
+- Envío gratis cuando el subtotal es de al menos 50 $ y el destino no es Alaska ni Hawái.
+- 15 % de descuento para clientes de nivel oro, o para cualquiera en su primer pedido.
 - Un regalo con la compra cuando el carrito contiene un SKU específico y el pedido se hace desde la app móvil.
 
 Las primeras reglas se escribieron como funciones de TypeScript. Cada campaña nueva implicaba un ticket a ingeniería, una revisión de código y un despliegue. Marketing pidió un formulario donde pudiera elegir condiciones, e ingeniería respondió con un conjunto creciente de banderas booleanas en la tabla de campañas: `requiresGoldTier`, `minSubtotalCents`, `excludeRegions`, `firstOrderOnly`. Cada combinación nueva («nivel oro *o* primer pedido») necesitaba otra bandera o un caso especial en el código, porque las banderas planas solo expresan «y». En un año, la verificación de elegibilidad era una función de 200 líneas que leía veinte columnas que podían ser nulas, y nadie podía decir qué requería realmente una campaña sin ejecutarla.
@@ -54,7 +54,7 @@ Esa es una oración en un pequeño [lenguaje de dominio específico](https://en.
 
 - **Los mismos bloques se recombinan sin fin.** Las comparaciones unidas con «y», «o» y «no» cubren la mayoría de las reglas, pero las combinaciones no tienen límite.
 - **Las reglas cambian más rápido que el código.** Deberían vivir en los datos y cambiar sin un despliegue.
-- **Las reglas deben poder explicarse.** Soporte y marketing necesitan leer una regla y ver por qué un pedido calificó o no.
+- **Las reglas deben poder explicarse.** Soporte y marketing necesitan leer una regla y ver por qué un pedido cumplía los requisitos o no.
 - **La gramática es pequeña y estable.** Un puñado de tipos de nodo, que difícilmente crecerá mucho.
 - **El rendimiento no es la primera preocupación.** Las reglas se ejecutan una vez por checkout, no millones de veces por segundo.
 - **Los lenguajes tienden a crecer.** Cada lenguaje pequeño está a una petición de funcionalidad de tener variables, funciones y bucles. Por ese camino se termina construyendo un lenguaje de programación por accidente.
@@ -343,15 +343,15 @@ El árbol se imprime de vuelta en una forma normalizada, lo que le da al persona
 | Los árboles se pueden imprimir, inspeccionar, explicar y transformar | Ahora eres dueño de un lenguaje: mensajes de error, versionado, documentación y herramientas |
 | Se combina de forma natural con Compuesto, Visitante y Peso ligero | Los usuarios pedirán más poder, y cada adición hace más difícil razonar sobre el lenguaje |
 
-La tensión central está entre el poder expresivo y el costo de ser dueño del lenguaje. Un lenguaje diminuto con tres combinadores es un regalo: las reglas se vuelven datos, los datos se vuelven explicables y el evaluador cabe en una pantalla. Cada funcionalidad agregada después (variables, aritmética, funciones, bucles) hace el lenguaje más capaz y te acerca a mantener un lenguaje de programación sin ninguna de las herramientas que tienen los reales. Mantén la gramática deliberadamente pequeña, y cuando deje de serlo, cambia a un analizador y un evaluador de verdad, o a un lenguaje de expresiones establecido.
+La tensión central está entre el poder expresivo y el coste de ser dueño del lenguaje. Un lenguaje diminuto con tres combinadores es un regalo: las reglas se vuelven datos, los datos se vuelven explicables y el evaluador cabe en una pantalla. Cada funcionalidad agregada después (variables, aritmética, funciones, bucles) hace el lenguaje más capaz y te acerca a mantener un lenguaje de programación sin ninguna de las herramientas que tienen los reales. Mantén la gramática deliberadamente pequeña, y cuando deje de serlo, cambia a un analizador y un evaluador de verdad, o a un lenguaje de expresiones establecido.
 
 ## Notas de implementación
 
-- **Separa el análisis de la interpretación.** El patrón empieza una vez que tienes un árbol. Mantén el analizador en su propio módulo para que también puedas construir árboles desde JSON o desde una interfaz para armar reglas.
+- **Separa el análisis de la interpretación.** El patrón empieza una vez que tienes un árbol. Mantén el analizador en su propio módulo para que también puedas construir árboles desde JSON o desde una interfaz para construir reglas.
 - **Analiza una vez, evalúa muchas.** Analiza y valida las reglas cuando se guardan o se cargan, y guarda el árbol en caché. Rechazar reglas malas al guardarlas te ahorra sorpresas en el checkout.
 - **Haz el contexto explícito y tipado donde puedas.** Los campos faltantes deberían fallar ruidosamente, como hace `Comparison`, en lugar de compararse en silencio contra `undefined`. Valida al guardar los nombres de campo referenciados contra un esquema conocido.
 - **Cortocircuita.** `And` y `Or` de arriba usan `&&` y `||` de JavaScript, así que el lado derecho solo se ejecuta cuando hace falta. Eso importa cuando las hojas son costosas.
-- **Planea para más operaciones.** El [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) muerde rápido: agregar `fields()`, `toSql()` o `explain()` implica editar cada clase. Si esperas varias operaciones, modela los nodos como una unión discriminada y escribe cada operación como una función con un `switch` exhaustivo, o usa un Visitante.
+- **Prevé más operaciones.** El [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) muerde rápido: agregar `fields()`, `toSql()` o `explain()` implica editar cada clase. Si esperas varias operaciones, modela los nodos como una unión discriminada y escribe cada operación como una función con un `switch` exhaustivo, o usa un Visitante.
 - **Comparte los nodos terminales.** Las hojas idénticas se pueden compartir entre árboles usando un [Peso ligero](../peso-ligero/), como sugiere el libro del GoF para los símbolos terminales.
 - **Compila cuando el recorrido del árbol se vuelva lento.** Un paso siguiente común es convertir el árbol una vez en un árbol de clausuras y luego llamar a la clausura en cada solicitud. La estructura se mantiene; el despacho en cada llamada desaparece.
 - **Protégete contra el abuso.** Si usuarios no confiables escriben reglas, limita la profundidad y el tamaño para evitar denegación de servicio por expresiones profundamente anidadas.

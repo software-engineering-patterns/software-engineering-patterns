@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-La fuente de eventos guarda la historia de una entidad en lugar de su estado más reciente. Cada cambio se registra como un evento inmutable, como `StockReceived` o `StockReserved`, que se agrega a un flujo por entidad, y el estado actual se calcula reproduciendo el flujo. Ganas una historia completa y confiable, la posibilidad de preguntar cuál era el estado en cualquier momento pasado y una fuente natural de eventos para otras partes del sistema. Lo pagas con un modelo de persistencia muy distinto que es más difícil de consultar, de evolucionar y de explicar.
+La fuente de eventos guarda la historia de una entidad en lugar de su estado más reciente. Cada cambio se registra como un evento inmutable, como `StockReceived` o `StockReserved`, que se agrega a un flujo por entidad, y el estado actual se calcula reproduciendo el flujo. Ganas una historia completa y fiable, la posibilidad de preguntar cuál era el estado en cualquier momento pasado y una fuente natural de eventos para otras partes del sistema. Lo pagas con un modelo de persistencia muy distinto que es más difícil de consultar, de evolucionar y de explicar.
 
 ## Intención
 
@@ -34,24 +34,24 @@ Hacer de la secuencia de hechos de negocio el sistema de registro, para que el e
 
 ## Problema
 
-Una empresa de distribución lleva los niveles de existencias por producto y por almacén en una tabla `stock` con una fila por artículo y una columna `on_hand`. Los pedidos reservan existencias, las recepciones las aumentan y los conteos cíclicos las corrigen. Cada operación lee la fila, calcula un número nuevo y lo vuelve a escribir.
+Una empresa de distribución lleva los niveles de existencias por producto y por almacén en una tabla `stock` con una fila por artículo y una columna `on_hand`. Los pedidos reservan existencias, las recepciones las aumentan y los recuentos cíclicos las corrigen. Cada operación lee la fila, calcula un número nuevo y lo vuelve a escribir.
 
-Un lunes, el almacén reporta que hay físicamente un palé de 240 taladros en el estante mientras el sistema dice 12. Finanzas quiere saber cuándo se descompuso el número y qué operación lo hizo. La tabla no lo puede decir: solo contiene el valor más reciente. El equipo agrega una tabla `audit` escrita por un trigger, y luego descubre que algunas rutas de código se saltan el trigger, que las filas de auditoría registran cambios de columnas en lugar de la intención de negocio («on_hand cambió de 252 a 12» en lugar de «se confirmó la reservación del pedido 5531»), y que nadie confía en la tabla de auditoría tanto como en la principal, porque es un efecto secundario.
+Un lunes, el almacén informa de que hay físicamente un palé de 240 taladros en el estante mientras el sistema dice 12. Finanzas quiere saber cuándo se estropeó el número y qué operación lo hizo. La tabla no lo puede decir: solo contiene el valor más reciente. El equipo agrega una tabla `audit` escrita por un trigger, y luego descubre que algunas rutas de código se saltan el trigger, que las filas de auditoría registran cambios de columnas en lugar de la intención de negocio («on_hand cambió de 252 a 12» en lugar de «se confirmó la reserva del pedido 5531»), y que nadie confía en la tabla de auditoría tanto como en la principal, porque es un efecto secundario.
 
-Se acumulan otras solicitudes. Quienes analizan datos quieren saber cuánto tiempo suelen pasar reservadas las existencias antes de enviarse. Un servicio de informes nuevo necesita un feed de cada cambio de existencias. Un error en el código de reservaciones sobrerreservó existencias durante tres días, y el equipo necesita recalcular cuáles habrían sido los niveles correctos. Todas son preguntas sobre la historia, y un modelo que sobrescribe el estado ya tiró esa historia a la basura.
+Se acumulan otras solicitudes. Quienes analizan datos quieren saber cuánto tiempo suelen pasar reservadas las existencias antes de enviarse. Un servicio de informes nuevo necesita un feed de cada cambio de existencias. Un error en el código de reservas sobrerreservó existencias durante tres días, y el equipo necesita recalcular cuáles habrían sido los niveles correctos. Todas son preguntas sobre la historia, y un modelo que sobrescribe el estado ya tiró esa historia a la basura.
 
 ## Contexto y fuerzas
 
 - **La historia tiene valor de negocio.** La auditoría, la resolución de disputas, la analítica y la depuración quieren saber qué pasó, en orden y por qué.
 - **Un rastro de auditoría separado se desalinea.** Cuando el log es un subproducto del estado, ambos pueden discrepar, y el estado gana por defecto.
-- **Otros sistemas necesitan notificaciones de cambios.** Publicar los cambios de forma confiable junto con las actualizaciones de estado es difícil cuando son dos escrituras separadas.
-- **Las consultas quieren el estado actual.** La mayoría de las pantallas preguntan «¿cuántas hay ahora?», lo que un log de eventos crudo responde mal.
+- **Otros sistemas necesitan notificaciones de cambios.** Publicar los cambios de forma fiable junto con las actualizaciones de estado es difícil cuando son dos escrituras separadas.
+- **Las consultas quieren el estado actual.** La mayoría de las pantallas preguntan «¿cuántas hay ahora?», lo que un log de eventos en bruto responde mal.
 - **Los eventos son para siempre.** Una vez registrado, la forma de un evento debe seguir siendo legible, aunque el modelo de dominio cambie durante años.
-- **La concurrencia sigue importando.** Dos reservaciones no deben tener éxito ambas sobre la última unidad en existencia.
+- **La concurrencia sigue importando.** Dos reservas no deben tener éxito ambas sobre la última unidad en existencia.
 
 ## Solución
 
-Trata los eventos como la fuente de verdad. Para cada entidad (normalmente un [Agregado](../agregado/)) mantén un flujo de eventos de solo agregado. Para manejar un comando, carga el flujo, pliega los eventos en el estado actual, decide qué eventos nuevos produce el comando y agrégalos. Nunca actualices ni borres un evento; las correcciones son eventos nuevos, como el asiento de ajuste de un contador y no una goma de borrar.
+Trata los eventos como la fuente de verdad. Para cada entidad (normalmente un [Agregado](../agregado/)) mantén un flujo de eventos de solo agregado. Para gestionar un comando, carga el flujo, pliega los eventos en el estado actual, decide qué eventos nuevos produce el comando y agrégalos. Nunca actualices ni borres un evento; las correcciones son eventos nuevos, como el asiento de ajuste de un contador y no una goma de borrar.
 
 Los participantes son:
 
@@ -214,13 +214,13 @@ const asOfVersion = (events: RecordedEvent[], n: number) =>
 console.log(available(asOfVersion(await store.read(drills), 2))); // 12
 ```
 
-Cada pregunta de la sección del problema tiene ahora una respuesta directa. El flujo muestra exactamente qué operaciones cambiaron las existencias y por qué. Una proyección suscrita al almacén puede alimentar al servicio de informes. Y si el código de reservaciones tenía un error, puedes arreglar `reserve`, conservar los eventos históricos y reproducirlos hacia modelos de lectura corregidos.
+Cada pregunta de la sección del problema tiene ahora una respuesta directa. El flujo muestra exactamente qué operaciones cambiaron las existencias y por qué. Una proyección suscrita al almacén puede alimentar al servicio de informes. Y si el código de reservas tenía un error, puedes arreglar `reserve`, conservar los eventos históricos y reproducirlos hacia modelos de lectura corregidos.
 
 ## Cuándo usarlo
 
-- La historia de los cambios es parte del negocio: libros contables, inventario, reservaciones, siniestros, pedidos, cualquier cosa donde la gente pregunta «¿cómo llegamos aquí?».
-- Necesitas un [rastro de auditoría](https://en.wikipedia.org/wiki/Audit_trail) confiable que no pueda desalinearse de los datos que describe.
-- Varios consumidores posteriores necesitan cada cambio, y publicar esos cambios de forma confiable desde un modelo basado en estado está resultando difícil.
+- La historia de los cambios es parte del negocio: libros contables, inventario, reservas, siniestros, pedidos, cualquier cosa donde la gente pregunta «¿cómo llegamos aquí?».
+- Necesitas un [rastro de auditoría](https://en.wikipedia.org/wiki/Audit_trail) fiable que no pueda desalinearse de los datos que describe.
+- Varios consumidores posteriores necesitan cada cambio, y publicar esos cambios de forma fiable desde un modelo basado en estado está resultando difícil.
 - Quieres responder preguntas temporales («¿qué sabíamos el 3 de marzo?») o reconstruir vistas con lógica corregida.
 - El dominio ya está modelado alrededor de [Eventos de dominio](../evento-de-dominio/), y el equipo entiende los agregados y la consistencia eventual.
 
@@ -236,13 +236,13 @@ Cada pregunta de la sección del problema tiene ahora una respuesta directa. El 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Historia y rastro de auditoría completos y confiables por construcción | Un modelo de persistencia poco familiar para la mayoría de quienes desarrollan y de las herramientas |
+| Historia y rastro de auditoría completos y fiables por construcción | Un modelo de persistencia poco familiar para la mayoría de quienes desarrollan y de las herramientas |
 | Se puede reconstruir el estado en cualquier punto del tiempo | Las consultas del estado actual necesitan proyecciones, así que las lecturas son eventualmente consistentes |
 | Los eventos alimentan directamente proyecciones, integraciones y analítica | Los esquemas de los eventos son permanentes y necesitan versionado y upcasting |
 | Los errores se pueden arreglar y las vistas reconstruir reproduciendo | Los flujos largos cargan lento sin instantáneas |
 | Las adiciones son simples y la contención es visible mediante las versiones | Borrar datos personales, y arreglar eventos malos, requieren técnicas especiales |
 
-La tensión central está entre el valor de la historia y el costo de vivir con ella. Sobrescribir el estado es simple porque olvida; la fuente de eventos recuerda todo, y por eso cada decisión sobre el nombre y la forma de un evento se vuelve un compromiso a largo plazo. Los equipos a los que les va bien con ella mantienen los eventos pequeños, nombrados en el lenguaje del negocio y versionados de forma deliberada, e invierten pronto en herramientas de proyección. Los equipos que batallan normalmente la adoptaron en todas partes por su elegancia y no donde la historia se ganaba su lugar.
+La tensión central está entre el valor de la historia y el coste de vivir con ella. Sobrescribir el estado es simple porque olvida; la fuente de eventos recuerda todo, y por eso cada decisión sobre el nombre y la forma de un evento se vuelve un compromiso a largo plazo. Los equipos a los que les va bien con ella mantienen los eventos pequeños, nombrados en el lenguaje del negocio y versionados de forma deliberada, e invierten pronto en herramientas de proyección. Los equipos que tienen dificultades normalmente la adoptaron en todas partes por su elegancia y no donde la historia se ganaba su lugar.
 
 ## Notas de implementación
 
@@ -269,7 +269,7 @@ La tensión central está entre el valor de la historia y el costo de vivir con 
 - [Agregado](../agregado/): la frontera de consistencia que es dueña de cada flujo de eventos.
 - [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/): usa los eventos para comunicarse; complementaria pero distinta de usarlos para almacenar.
 - [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/): eventos de integración que llevan el estado a otros servicios.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publicación confiable cuando el almacén de eventos y el intermediario están separados.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publicación fiable cuando el almacén de eventos y el intermediario están separados.
 - [Memento](../memento/): captura instantáneas del estado para deshacer; la fuente de eventos captura en cambio los cambios.
 
 ## Referencias y lecturas adicionales

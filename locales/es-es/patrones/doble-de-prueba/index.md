@@ -43,7 +43,7 @@ Aislar al sistema bajo prueba (SUT) de los colaboradores que son lentos, no dete
 
 El servicio de restablecimiento de contraseñas de una tienda busca a una persona usuaria por correo, crea un token de un solo uso, lo guarda, envía por correo un enlace de restablecimiento y escribe una entrada de auditoría. En producción, la búsqueda del usuario consulta una base de datos, el correo pasa por un proveedor externo, el log de auditoría se transmite a un sistema de seguridad, y la expiración del token depende de la hora actual.
 
-Intenta hacer pruebas unitarias de eso con los colaboradores reales. Cada prueba necesita una base de datos con datos precargados. Cada corrida envía correo real, lo que cuesta dinero y molesta a quien sea dueño de la bandeja de prueba. La aserción sobre la expiración es intermitente porque el reloj avanza entre la llamada y la verificación. No puedes probar «el proveedor de correo está caído» sin tirar el proveedor. Y cuando quieres saber si se envió un correo, no hay a quién preguntarle: el enviador real devuelve `void` y el mensaje ya se fue.
+Intenta hacer pruebas unitarias de eso con los colaboradores reales. Cada prueba necesita una base de datos con datos precargados. Cada ejecución envía correo real, lo que cuesta dinero y molesta a quien sea dueño de la bandeja de prueba. La aserción sobre la expiración es intermitente porque el reloj avanza entre la llamada y la verificación. No puedes probar «el proveedor de correo está caído» sin tumbar el proveedor. Y cuando quieres saber si se envió un correo, no hay a quién preguntarle: el enviador real devuelve `void` y el mensaje ya se fue.
 
 Lo que necesitas es una forma de poner sustitutos donde están esos colaboradores: unos que respondan lo que tú elijas, recuerden lo que se les preguntó y corran en microsegundos.
 
@@ -58,15 +58,15 @@ Lo que necesitas es una forma de poner sustitutos donde están esos colaboradore
 
 ## Solución
 
-Dale al SUT sus colaboradores desde afuera, mediante un parámetro del constructor, un argumento de función u otra [Costura](../costura/), y en las pruebas pásale objetos que implementan la misma interfaz pero están construidos para la prueba. La [Inyección de dependencias](../inyección-de-dependencias/) es la forma habitual de crear esa costura.
+Dale al SUT sus colaboradores desde fuera, mediante un parámetro del constructor, un argumento de función u otra [Costura](../costura/), y en las pruebas pásale objetos que implementan la misma interfaz pero están construidos para la prueba. La [Inyección de dependencias](../inyección-de-dependencias/) es la forma habitual de crear esa costura.
 
-Luego elige el tipo de doble según lo que la prueba necesita del colaborador:
+Después elige el tipo de doble según lo que la prueba necesita del colaborador:
 
 - **Objeto ficticio**: se pasa solo para satisfacer una lista de parámetros; nunca se usa realmente. Si se usa, la prueba debería fallar.
 - **Stub de prueba**: entrega respuestas predefinidas a las llamadas del SUT, para controlar sus *entradas indirectas* (los valores que recibe de los colaboradores).
 - **Espía de prueba**: registra las llamadas que recibe, para que la prueba pueda inspeccionar después las *salidas indirectas* del SUT (las llamadas que hace a los colaboradores).
 - **Objeto simulado**: se configura de antemano con las llamadas que debería recibir, y las verifica por sí mismo, haciendo fallar la prueba ante una llamada inesperada o faltante.
-- **Objeto falso**: una implementación funcional y simplificada, como un repositorio en memoria, que se comporta como lo real sin su costo.
+- **Objeto falso**: una implementación funcional y simplificada, como un repositorio en memoria, que se comporta como lo real sin su coste.
 
 Una guía aproximada: los stubs y los falsos alimentan al SUT; los espías y los simulados lo observan. Un solo doble escrito a mano puede cumplir varios papeles, y muchos «mocks» de bibliotecas son en realidad espías que también pueden hacer de stub. Lo que importa es que la intención de la prueba sea clara.
 
@@ -144,7 +144,7 @@ export class PasswordResetService {
 }
 ```
 
-Aquí hay un doble de cada tipo, escritos a mano para que se vean las diferencias:
+Aquí hay un doble de cada tipo, escritos a mano para que se noten las diferencias:
 
 ```typescript
 // doubles.ts
@@ -275,7 +275,7 @@ La última prueba no tiene aserción y no la necesita: los objetos ficticios lan
 
 ## Cuándo no usarlo
 
-- El colaborador real es un objeto de valor o una función pura, rápidos y deterministas. Úsalo; un doble agrega código y solo puede ser menos fiel.
+- El colaborador real es un objeto de valor o una función pura, rápidos y deterministas. Úsalo; un doble añade código y solo puede ser menos fiel.
 - Estás probando la integración misma, como consultas SQL o la serialización HTTP. Los dobles no pueden encontrar bugs en el código que reemplazan; usa infraestructura real, un contenedor o la [Virtualización de servicios](../virtualización-de-servicios/).
 - Hacer dobles finos de tipos que no son tuyos (un driver de base de datos, un SDK de nube). Envuélvelos en tu propia interfaz y haz un doble de esa, o usa un falso en la frontera.
 - Cuando casi todos los colaboradores de una prueba son dobles y la prueba afirma sobre llamadas internas. La prueba ahora verifica la forma de la implementación y se va a romper con cada refactorización; ver [Prueba frágil](../prueba-frágil/).
@@ -285,12 +285,12 @@ La última prueba no tiene aserción y no la necesita: los objetos ficticios lan
 | Ventajas | Desventajas |
 | --- | --- |
 | Pruebas rápidas, deterministas e independientes del entorno | Los dobles pueden alejarse del comportamiento real, así que las pruebas pasan y producción falla |
-| Control preciso sobre las entradas indirectas, incluidas las fallas | Código extra (o configuración de biblioteca) que escribir y mantener |
-| Las salidas indirectas se vuelven observables | Los dobles centrados en interacciones acoplan las pruebas a detalles de implementación |
+| Control preciso sobre las entradas indirectas, incluidos los fallos | Código extra (o configuración de biblioteca) que escribir y mantener |
+| Las salidas indirectas pasan a ser observables | Los dobles centrados en interacciones acoplan las pruebas a detalles de implementación |
 | El desarrollo puede avanzar antes de que existan las dependencias | El abuso esconde bugs de integración que solo revelan los colaboradores reales |
 | Empuja el diseño hacia dependencias explícitas e interfaces estrechas | Las pruebas llenas de dobles pueden ser difíciles de leer |
 
-La tensión central está entre el aislamiento y la fidelidad. Entre más reemplazas, más rápida y enfocada es la prueba, y menos te dice sobre el sistema tal como corre realmente. Usa dobles para lo que de verdad es incómodo (el tiempo, la aleatoriedad, la red, los efectos secundarios), prefiere objetos reales para todo lo demás, y respalda los dobles con un conjunto más pequeño de pruebas de integración o de contrato que verifiquen que los colaboradores reales se comportan como suponen los dobles.
+La tensión central está entre el aislamiento y la fidelidad. Cuanto más reemplazas, más rápida y centrada es la prueba, y menos te dice sobre el sistema tal como corre realmente. Usa dobles para lo que de verdad es incómodo (el tiempo, la aleatoriedad, la red, los efectos secundarios), prefiere objetos reales para todo lo demás, y respalda los dobles con un conjunto más pequeño de pruebas de integración o de contrato que verifiquen que los colaboradores reales se comportan como suponen los dobles.
 
 ## Notas de implementación
 
@@ -300,7 +300,7 @@ La tensión central está entre el aislamiento y la fidelidad. Entre más reempl
 - **Haz dobles solo de los tipos que son tuyos.** El consejo de Freeman y Pryce en *Growing Object-Oriented Software, Guided by Tests*: pon tu propia interfaz adaptadora delante de las APIs de terceros y haz un doble de esa.
 - **Mantén honestos los dobles.** Corre la misma suite de pruebas de contrato contra el falso y contra la implementación real, o usa [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) para los servicios remotos.
 - **Escritos a mano o hechos con biblioteca.** Los dobles escritos a mano son explícitos y se verifican por tipos; las bibliotecas (`fn` de Jest y de Vitest, Sinon, Mockito, Moq, NSubstitute) ahorran tecleo cuando los dobles son numerosos. Cualquiera funciona; el vocabulario es el mismo.
-- **Inyecta el tiempo y la aleatoriedad.** Los parámetros de reloj y de generador de IDs, como en el ejemplo, eliminan las fuentes más comunes de intermitencia casi sin costo.
+- **Inyecta el tiempo y la aleatoriedad.** Los parámetros de reloj y de generador de IDs, como en el ejemplo, eliminan las fuentes más comunes de intermitencia casi sin coste.
 
 ## Usos conocidos
 
@@ -318,7 +318,7 @@ La tensión central está entre el aislamiento y la fidelidad. Entre más reempl
 - [Objeto simulado](../objeto-simulado/): un doble precargado con expectativas que verifica sus propias llamadas.
 - [Objeto falso](../objeto-falso/): un doble con una implementación funcional y ligera.
 - [Inyección de dependencias](../inyección-de-dependencias/): la forma habitual de permitir que una prueba le pase un doble al SUT.
-- [Costura](../costura/): un lugar donde se puede cambiar el comportamiento sin editar el código ahí, donde se conectan los dobles.
+- [Costura](../costura/): un lugar donde se puede cambiar el comportamiento sin editar el código en ese punto, donde se conectan los dobles.
 - [Virtualización de servicios](../virtualización-de-servicios/): dobles a nivel de red, que sustituyen servicios remotos completos.
 
 ## Referencias y lecturas adicionales

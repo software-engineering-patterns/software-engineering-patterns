@@ -3,7 +3,7 @@ title: Expandir y contraer
 slug: expandir-y-contraer
 category: data
 kind: pattern
-summary: Haz un cambio incompatible de esquema o de interfaz en tres pasos compatibles hacia atrás (agrega la forma nueva, migra todo a ella y luego quita la forma vieja) para que ningún despliegue rompa nunca una versión en ejecución.
+summary: Haz un cambio incompatible de esquema o de interfaz en tres pasos compatibles hacia atrás (añade la forma nueva, migra todo a ella y luego quita la forma antigua) para que ningún despliegue rompa nunca una versión en ejecución.
 aliases:
   - Cambio paralelo
   - Expandir/Migrar/Contraer
@@ -29,25 +29,25 @@ related:
 
 ## Resumen
 
-Expandir y contraer divide un cambio incompatible en una secuencia de cambios [compatibles hacia atrás](https://en.wikipedia.org/wiki/Backward_compatibility). Primero expandes: agregas la columna, el campo o el método nuevo junto al viejo. Luego migras: mueves a quienes escriben, los datos y a quienes leen, uno a la vez. Por último contraes: borras la forma vieja una vez que nada la usa. En cada punto intermedio, tanto la versión vieja como la nueva de la aplicación pueden ejecutarse contra la misma base de datos, que es lo que hace posibles los despliegues sin tiempo de inactividad.
+Expandir y contraer divide un cambio incompatible en una secuencia de cambios [compatibles hacia atrás](https://en.wikipedia.org/wiki/Backward_compatibility). Primero expandes: añades la columna, el campo o el método nuevo junto al antiguo. Luego migras: mueves a quienes escriben, los datos y a quienes leen, uno a la vez. Por último contraes: borras la forma antigua una vez que nada la usa. En cada punto intermedio, tanto la versión antigua como la nueva de la aplicación pueden ejecutarse contra la misma base de datos, que es lo que hace posibles los despliegues sin tiempo de inactividad.
 
 ## También conocido como
 
-Cambio paralelo (Parallel Change), el nombre que le dio Danilo Sato en martinfowler.com. Expandir/Migrar/Contraer (Expand/Migrate/Contract) hace explícita la fase intermedia. En *Refactoring Databases*, Scott Ambler y Pramod Sadalage describen la misma idea como un «periodo de transición» durante el cual coexisten el esquema viejo y el nuevo.
+Cambio paralelo (Parallel Change), el nombre que le dio Danilo Sato en martinfowler.com. Expandir/Migrar/Contraer (Expand/Migrate/Contract) hace explícita la fase intermedia. En *Refactoring Databases*, Scott Ambler y Pramod Sadalage describen la misma idea como un «periodo de transición» durante el cual coexisten el esquema antiguo y el nuevo.
 
 ## Intención
 
-Cambiar una interfaz compartida (un esquema de base de datos, una API, un formato de mensaje, la firma de una función) sin coordinar una actualización simultánea de cada consumidor, manteniendo disponibles lado a lado la forma vieja y la nueva hasta que el último consumidor se haya movido.
+Cambiar una interfaz compartida (un esquema de base de datos, una API, un formato de mensaje, la firma de una función) sin coordinar una actualización simultánea de cada consumidor, manteniendo disponibles lado a lado la forma antigua y la nueva hasta que el último consumidor se haya movido.
 
 ## Problema
 
-Tu servicio de pagos guarda los montos en una columna `payments.amount` de tipo `numeric(10,2)`, en dólares. Siguen apareciendo errores de redondeo en los informes, y el equipo decide guardar centavos enteros en una columna nueva, `amount_cents bigint`, y eliminar la vieja.
+Tu servicio de pagos guarda los importes en una columna `payments.amount` de tipo `numeric(10,2)`, en dólares. Siguen apareciendo errores de redondeo en los informes, y el equipo decide guardar céntimos enteros en una columna nueva, `amount_cents bigint`, y eliminar la antigua.
 
-El cambio ingenuo es una sola migración: agregar `amount_cents`, copiar los datos, eliminar `amount` y desplegar el código que usa `amount_cents`. En un mundo con un servidor y una ventana de mantenimiento, eso funciona. En tu mundo no:
+El cambio ingenuo es una sola migración: añadir `amount_cents`, copiar los datos, eliminar `amount` y desplegar el código que usa `amount_cents`. En un mundo con un servidor y una ventana de mantenimiento, eso funciona. En tu mundo no:
 
-- Ejecutas doce instancias detrás de un balanceador de carga y despliegas con un [Despliegue gradual](../despliegue-gradual/). Durante varios minutos, las instancias viejas y las nuevas atienden tráfico juntas. Si la migración se ejecuta primero, las instancias viejas fallan por la columna `amount` que falta. Si el código sale primero, las instancias nuevas fallan por la `amount_cents` que falta.
+- Ejecutas doce instancias detrás de un balanceador de carga y despliegas con un [Despliegue gradual](../despliegue-gradual/). Durante varios minutos, las instancias antiguas y las nuevas atienden tráfico juntas. Si la migración se ejecuta primero, las instancias antiguas fallan por la columna `amount` que falta. Si el código sale primero, las instancias nuevas fallan por la `amount_cents` que falta.
 - El proceso de conciliación que pertenece al equipo de finanzas lee `amount` directamente. Se despliega con su propio calendario.
-- Si el código nuevo tiene un error, quieres revertirlo. Después de `DROP COLUMN`, revertir significa restaurar un respaldo.
+- Si el código nuevo tiene un error, quieres revertirlo. Después de `DROP COLUMN`, revertir significa restaurar una copia de seguridad.
 - La tabla tiene 80 millones de filas. Copiarlas en una sola sentencia la bloquea el tiempo suficiente para causar una caída.
 
 El cambio es pequeño. El problema es que el esquema y el código no pueden desplegarse en el mismo instante, y cada consumidor del esquema es un despliegue aparte.
@@ -59,22 +59,22 @@ El cambio es pequeño. El problema es que el esquema y el código no pueden desp
 - **Revertir debe seguir siendo barato.** Un paso destructivo quita tu salida de emergencia.
 - **Los consumidores son independientes.** Otros servicios, informes y procesos por lotes leen la misma tabla y avanzan a su propio ritmo.
 - **Los datos grandes no pueden moverse de una vez.** Los rellenos de datos deben hacerse por lotes para evitar bloqueos largos y rezago de replicación.
-- **La complejidad temporal tiene un costo.** Las escrituras dobles y el código de compatibilidad son deuda que debe pagarse, o la «transición» se vuelve permanente.
+- **La complejidad temporal tiene un coste.** Las escrituras dobles y el código de compatibilidad son deuda que debe pagarse, o la «transición» pasa a ser permanente.
 
 ## Solución
 
 Divide el cambio en fases. Cada fase es un despliegue aparte, y cada una es compatible con la fase anterior y con la siguiente.
 
-1. **Expandir.** Agrega la forma nueva sin quitar nada. Agrega `amount_cents` como una columna que admite nulos. El código viejo la ignora.
+1. **Expandir.** Añade la forma nueva sin quitar nada. Añade `amount_cents` como una columna que admite nulos. El código antiguo la ignora.
 2. **Escritura doble.** Despliega código que escribe tanto `amount` como `amount_cents` en cada inserción y actualización, y que todavía lee `amount`.
-3. **Relleno de datos.** Copia los datos históricos a la forma nueva en lotes pequeños hasta que cada fila tenga `amount_cents`. Luego, si corresponde, agrega la restricción `NOT NULL`.
+3. **Relleno de datos.** Copia los datos históricos a la forma nueva en lotes pequeños hasta que cada fila tenga `amount_cents`. Luego, si corresponde, añade la restricción `NOT NULL`.
 4. **Cambiar las lecturas.** Despliega código que lee `amount_cents`. Sigue escribiendo ambas, para que revertir al paso 2 sea seguro. Mueve también en esta fase a los otros consumidores, como el proceso de conciliación.
-5. **Dejar de escribir la forma vieja.** Despliega código que escribe solo `amount_cents`. Primero haz que `amount` admita nulos si no lo hacía.
+5. **Dejar de escribir la forma antigua.** Despliega código que escribe solo `amount_cents`. Primero haz que `amount` admita nulos si no lo hacía.
 6. **Contraer.** Una vez que ningún código desplegado y ningún consumidor externo toque `amount`, elimínala.
 
 Los participantes son:
 
-- **Forma vieja y forma nueva**: las dos formas coexistentes de la interfaz.
+- **Forma antigua y forma nueva**: las dos formas coexistentes de la interfaz.
 - **Scripts de migración**: normalmente aplicados mediante [Migraciones de base de datos versionadas](../migraciones-de-base-de-datos-versionadas/), uno por fase de esquema.
 - **Capa de compatibilidad**: el código de aplicación que escribe ambas y lee una, a menudo controlado por un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/).
 - **Proceso de relleno**: mueve los datos históricos por lotes.
@@ -217,7 +217,7 @@ export const amountCentsMigrations = [
 // Deploy D: after a full release cycle with no reads of amount, migration 44.
 ```
 
-Fíjate en el orden de las migraciones 42 y 43 en relación con las fases. `NOT NULL` en la columna nueva solo es seguro después de que cada escritor la llena y el relleno de datos termina. Quitar `NOT NULL` de la columna vieja debe ocurrir antes de que cualquier código deje de escribirla. Acertar en esos dos órdenes es la mayor parte del oficio. En PostgreSQL, agregar `NOT NULL` a una tabla grande la recorre completa; agregar una restricción `CHECK (amount_cents IS NOT NULL) NOT VALID` y validarla por separado evita un bloqueo exclusivo largo.
+Fíjate en el orden de las migraciones 42 y 43 en relación con las fases. `NOT NULL` en la columna nueva solo es seguro después de que cada escritor la llena y el relleno de datos termina. Quitar `NOT NULL` de la columna antigua debe ocurrir antes de que cualquier código deje de escribirla. Acertar en esos dos órdenes es la mayor parte del oficio. En PostgreSQL, añadir `NOT NULL` a una tabla grande la recorre completa; añadir una restricción `CHECK (amount_cents IS NOT NULL) NOT VALID` y validarla por separado evita un bloqueo exclusivo largo.
 
 ## Cuándo usarlo
 
@@ -239,29 +239,29 @@ Fíjate en el orden de las migraciones 42 y 43 en relación con las fases. `NOT 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Sin tiempo de inactividad y sin despliegues en sincronía | Un cambio se vuelve de cuatro a seis despliegues repartidos en días o semanas |
-| Cada paso puede revertirse | Las escrituras dobles y el código de compatibilidad agregan complejidad temporal |
+| Sin tiempo de inactividad y sin despliegues en sincronía | Un cambio se convierte en entre cuatro y seis despliegues repartidos en días o semanas |
+| Cada paso puede revertirse | Las escrituras dobles y el código de compatibilidad añaden complejidad temporal |
 | Los consumidores migran a su propio ritmo | La fase de contracción es fácil de olvidar, dejando columnas muertas para siempre |
-| Los rellenos de datos grandes se ejecutan en segundo plano, por lotes | Los datos viejos y los nuevos pueden desviarse si algún escritor se salta la escritura doble |
+| Los rellenos de datos grandes se ejecutan en segundo plano, por lotes | Los datos antiguos y los nuevos pueden desviarse si algún escritor se salta la escritura doble |
 | Funciona igual para esquemas, API, eventos y firmas de código | Requiere disciplina y seguimiento entre equipos |
 
-La tensión central está entre la seguridad y la velocidad. Expandir y contraer convierte un paso riesgoso en varios seguros, lo que cuesta tiempo de calendario y atención. El modo de falla no es un despliegue roto; es la migración que se estanca después de la fase de expansión y deja ambas formas en su lugar durante años. Trata el paso de contracción como parte del trabajo, dale un ticket y una persona responsable cuando empieces, y verifica con los registros de consultas o con auditoría a nivel de columna que nada siga leyendo la forma vieja antes de eliminarla.
+La tensión central está entre la seguridad y la velocidad. Expandir y contraer convierte un paso riesgoso en varios seguros, lo que cuesta tiempo de calendario y atención. El modo de fallo no es un despliegue roto; es la migración que se estanca después de la fase de expansión y deja ambas formas en su lugar durante años. Trata el paso de contracción como parte del trabajo, dale un ticket y una persona responsable cuando empieces, y verifica con los registros de consultas o con auditoría a nivel de columna que nada siga leyendo la forma antigua antes de eliminarla.
 
 ## Notas de implementación
 
-- **Los triggers de base de datos pueden hacer la escritura doble.** Un trigger que copia `amount` en `amount_cents` mantiene consistentes los caminos de código viejos sin un cambio de código. Esconde comportamiento en la base de datos, así que documéntalo y quítalo en la fase de contracción.
+- **Los triggers de base de datos pueden hacer la escritura doble.** Un trigger que copia `amount` en `amount_cents` mantiene consistentes los caminos de código antiguos sin un cambio de código. Esconde comportamiento en la base de datos, así que documéntalo y quítalo en la fase de contracción.
 - **Verifica antes de cambiar las lecturas.** Ejecuta una consulta de comparación (filas donde las dos columnas no coinciden) y alerta ante cualquier resultado. Para las transformaciones riesgosas, lee ambas y compara en producción, al estilo de la [Ejecución en paralelo](../ejecución-en-paralelo/).
-- **Los renombres son el caso clásico.** Renombrar una columna o una tabla siempre es un cambio de expandir y contraer. Algunos equipos agregan una vista con el nombre viejo como parte de la fase de expansión.
-- **Las API funcionan igual.** Agrega el campo nuevo, haz que los clientes se muevan a él mientras los servidores devuelven ambos, y luego quita el campo viejo. Un [Lector tolerante](../lector-tolerante/) hace que la fase de expansión sea invisible para los clientes.
+- **Los renombres son el caso clásico.** Renombrar una columna o una tabla siempre es un cambio de expandir y contraer. Algunos equipos añaden una vista con el nombre antiguo como parte de la fase de expansión.
+- **Las API funcionan igual.** Añade el campo nuevo, haz que los clientes se muevan a él mientras los servidores devuelven ambos, y luego quita el campo antiguo. Un [Lector tolerante](../lector-tolerante/) hace que la fase de expansión sea invisible para los clientes.
 - **Mantén cada migración pequeña y en línea.** Usa las opciones de tu base de datos para crear índices en línea y validar restricciones; un solo `ALTER` bloqueante deshace el beneficio.
-- **Rastrea las fases en un solo lugar.** Una lista de verificación corta en el pull request o en el ticket (expandir, escritura doble, relleno, cambiar lecturas, dejar de escribir lo viejo, contraer) mantiene visible la secuencia a lo largo de semanas.
+- **Rastrea las fases en un solo lugar.** Una lista de verificación corta en el pull request o en el ticket (expandir, escritura doble, relleno, cambiar lecturas, dejar de escribir lo antiguo, contraer) mantiene visible la secuencia a lo largo de semanas.
 
 ## Usos conocidos
 
 - El artículo «ParallelChange» de Danilo Sato en martinfowler.com describe el patrón para código e interfaces.
-- *Refactoring Databases* cataloga docenas de refactorizaciones de bases de datos (Rename Column, Split Table, Replace Type Code) con un periodo de transición explícito en el que coexisten el esquema viejo y el nuevo.
+- *Refactoring Databases* cataloga docenas de refactorizaciones de bases de datos (Rename Column, Split Table, Replace Type Code) con un periodo de transición explícito en el que coexisten el esquema antiguo y el nuevo.
 - Las herramientas de migración de esquemas en línea como gh-ost de GitHub y pt-online-schema-change de Percona automatizan para MySQL una forma relacionada, con tabla sombra, de la secuencia de expandir, copiar y hacer el corte.
-- Herramientas de PostgreSQL como pgroll están construidas alrededor de ejecutar migraciones de expandir y contraer sirviendo lado a lado las versiones vieja y nueva del esquema.
+- Herramientas de PostgreSQL como pgroll están construidas alrededor de ejecutar migraciones de expandir y contraer sirviendo lado a lado las versiones antigua y nueva del esquema.
 
 ## Patrones relacionados
 
@@ -271,7 +271,7 @@ La tensión central está entre la seguridad y la velocidad. Expandir y contraer
 - [Despliegue gradual](../despliegue-gradual/): el estilo de despliegue que hace obligatoria la compatibilidad entre versiones mezcladas.
 - [Despliegue azul-verde](../despliegue-azul-verde/): necesita la misma compatibilidad, porque ambos entornos comparten la base de datos.
 - [Lector tolerante](../lector-tolerante/): permite que los consumidores de API y de mensajes sobrevivan intactos a la fase de expansión.
-- [Ejecución en paralelo](../ejecución-en-paralelo/): ejecuta juntos los caminos viejo y nuevo y compara los resultados para ganar confianza antes del cambio.
+- [Ejecución en paralelo](../ejecución-en-paralelo/): ejecuta juntos los caminos antiguo y nuevo y compara los resultados para ganar confianza antes del cambio.
 - [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/): reemplazo incremental a la escala de todo un sistema.
 
 ## Referencias y lecturas adicionales

@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La herencia de tabla única mapea toda una jerarquía de clases a una sola tabla. La tabla tiene una columna por cada campo de cada clase de la jerarquía, más una columna de tipo (a menudo llamada discriminador) que registra qué clase concreta representa cada fila. Cargar una fila significa leer el tipo, instanciar la subclase correspondiente e ignorar las columnas que no le aplican.
+La herencia de tabla única mapea toda una jerarquía de clases a una sola tabla. La tabla tiene una columna por cada campo de cada clase de la jerarquía, más una columna de tipo (a menudo llamada discriminador) que registra qué clase concreta representa cada fila. Cargar una fila significa leer el tipo, instanciar la subclase correspondiente e ignorar las columnas que no se le aplican.
 
 ## También conocido como
 
@@ -40,7 +40,7 @@ Representar la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-orie
 
 ## Problema
 
-Un sistema de facturación permite que los clientes guarden varios métodos de pago. Hay tres tipos: tarjetas (marca, últimos cuatro dígitos, mes y año de vencimiento), cuentas bancarias (nombre del banco, últimos cuatro dígitos de la cuenta, número de ruta bancaria) y billeteras digitales (proveedor y correo de la cuenta). El modelo de dominio es una jerarquía natural: un `PaymentMethod` abstracto con un ID, un cliente, un apodo y un indicador de predeterminado, y tres subclases que agregan sus propios campos y su propio comportamiento (una tarjeta puede vencer, una cuenta bancaria necesita verificación, una billetera no necesita ninguna de las dos cosas).
+Un sistema de facturación permite que los clientes guarden varios métodos de pago. Hay tres tipos: tarjetas (marca, últimos cuatro dígitos, mes y año de vencimiento), cuentas bancarias (nombre del banco, últimos cuatro dígitos de la cuenta, número de ruta bancaria) y carteras digitales (proveedor y correo de la cuenta). El modelo de dominio es una jerarquía natural: un `PaymentMethod` abstracto con un ID, un cliente, un apodo y un indicador de predeterminado, y tres subclases que agregan sus propios campos y su propio comportamiento (una tarjeta puede vencer, una cuenta bancaria necesita verificación, una cartera no necesita ninguna de las dos cosas).
 
 Las bases de datos relacionales no tienen herencia. Y sin embargo la consulta más común es polimórfica: «muéstrame todos los métodos de pago del cliente 81, el predeterminado primero». Cualquier mapeo que elijas debe responder eso rápido, debe permitirte agregar un cuarto tipo el próximo trimestre y debe permitir que las facturas tengan una clave foránea a «un método de pago» sin importar de qué tipo.
 
@@ -283,7 +283,7 @@ Las aserciones de no nulo (`!`) en los cargadores se justifican por esa restricc
 - La jerarquía es poco profunda y las subclases agregan solo unos cuantos campos cada una, así que la tabla no se vuelve absurdamente ancha.
 - Dominan las consultas polimórficas («todos los métodos de pago», «todas las cuentas»), y quieres que sean lecturas de una sola tabla.
 - Otras tablas necesitan una clave foránea al tipo base, y quieres que esa clave apunte a una sola tabla.
-- La jerarquía cambia seguido (campos que se mueven entre clases, subclases nuevas) y quieres que esos cambios sean adiciones de columnas, no reestructuraciones de tablas.
+- La jerarquía cambia a menudo (campos que se mueven entre clases, subclases nuevas) y quieres que esos cambios sean adiciones de columnas, no reestructuraciones de tablas.
 - Usas un framework de [Registro activo](../registro-activo/) como Rails, donde la herencia de tabla única es el camino integrado y bien transitado.
 
 ## Cuándo no usarlo
@@ -311,7 +311,7 @@ La tensión central es la velocidad y la simplicidad contra la precisión del es
 - **Elige con cuidado los códigos de tipo.** Guarda códigos estables (`card`) en lugar de nombres de clase (`CardPaymentMethod`). Rails guarda por defecto el nombre de la clase, lo que convierte renombrar una clase en una migración de datos.
 - **Indexa la columna de tipo con sus acompañantes habituales.** Un índice compuesto como `(type, card_exp_year, card_exp_month)` o un índice parcial sobre `WHERE type = 'card'` sirve bien a las consultas por subclase.
 - **Escribe restricciones check por tipo.** Son la principal defensa contra las filas corruptas; genéralas a partir de los metadatos del mapeo si la jerarquía es grande.
-- **Maneja explícitamente los códigos de tipo desconocidos.** Un cargador que encuentra un código que no reconoce (de un despliegue más nuevo, por ejemplo) debería fallar con un error claro, no instanciar la clase base.
+- **Gestiona explícitamente los códigos de tipo desconocidos.** Un cargador que encuentra un código que no reconoce (de un despliegue más nuevo, por ejemplo) debería fallar con un error claro, no instanciar la clase base.
 - **Mezcla estrategias cuando haga falta.** Algunos ORMs permiten que una jerarquía use una sola tabla para la mayoría de las subclases y una tabla secundaria para una con muchos campos.
 - **¿Vienes de un campo de código de tipo?** Si la tabla ya tiene una columna `type` y el código está lleno de switches sobre ella, aplica [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/) en memoria y conserva este mapeo en disco.
 

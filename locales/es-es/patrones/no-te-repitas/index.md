@@ -50,7 +50,7 @@ En la edición del 20.º aniversario (2019), Hunt y Thomas señalaron que muchos
 
 ## Explicación
 
-El costo del conocimiento duplicado aparece al momento de cambiar. Una regla copiada en cuatro lugares tiene que encontrarse y actualizarse en cuatro lugares, por alguien que sabe que son cuatro. Si se te pasa una, el sistema no está de acuerdo consigo mismo: el carrito dice que el envío es gratis y la factura lo cobra. Estos errores son difíciles de encontrar porque cada copia se ve correcta por sí sola. El code smell de esto es la [Cirugía de escopeta](../cirugía-de-escopeta/), donde un cambio conceptual requiere ediciones en muchos archivos.
+El coste del conocimiento duplicado aparece en el momento de cambiar. Una regla copiada en cuatro lugares tiene que encontrarse y actualizarse en cuatro lugares, por alguien que sabe que son cuatro. Si se te pasa una, el sistema no está de acuerdo consigo mismo: el carrito dice que el envío es gratis y la factura lo cobra. Estos errores son difíciles de encontrar porque cada copia parece correcta por sí sola. El code smell de esto es la [Cirugía de escopeta](../cirugía-de-escopeta/), donde un cambio conceptual requiere ediciones en muchos archivos.
 
 Los cuatro tipos de duplicación de Hunt y Thomas siguen siendo una lista de verificación útil:
 
@@ -61,7 +61,7 @@ Los cuatro tipos de duplicación de Hunt y Thomas siguen siendo una lista de ver
 
 Los remedios son igual de reconocibles. Extrae el conocimiento a una función, un tipo o una constante, y llámalo desde cada lugar que lo necesite. Cuando el conocimiento debe aparecer en varias formas (un tipo de TypeScript, un JSON Schema para la API, una restricción SQL, un texto de ayuda), elige una forma autorizada y genera las demás, con un generador de código o en tiempo de ejecución. Cuando la duplicación está en los datos, guarda el hecho una vez y calcula los valores derivados.
 
-La parte difícil es distinguir la duplicación de conocimiento de la similitud coincidental. Dos funciones que verifican `length >= 8`, una para contraseñas y otra para códigos de producto, se ven idénticas y representan decisiones distintas tomadas por personas distintas. Fusionarlas crea un acoplamiento que no existía: cuando seguridad sube el mínimo de las contraseñas a 12, los códigos de producto también cambian. Esta es la trampa que describe Sandi Metz en «The Wrong Abstraction» (2016), donde sostiene que la duplicación es mucho más barata que la abstracción equivocada. El [Principio de responsabilidad única](../principio-de-responsabilidad-única/) da la prueba: si las dos copias cambiarían por razones distintas, son conocimiento distinto, y deberían quedarse separadas.
+La parte difícil es distinguir la duplicación de conocimiento de la similitud coincidental. Dos funciones que verifican `length >= 8`, una para contraseñas y otra para códigos de producto, parecen idénticas y representan decisiones distintas tomadas por personas distintas. Fusionarlas crea un acoplamiento que no existía: cuando seguridad sube el mínimo de las contraseñas a 12, los códigos de producto también cambian. Esta es la trampa que describe Sandi Metz en «The Wrong Abstraction» (2016), donde sostiene que la duplicación es mucho más barata que la abstracción equivocada. El [Principio de responsabilidad única](../principio-de-responsabilidad-única/) da la prueba: si las dos copias cambiarían por razones distintas, son conocimiento distinto, y deberían quedarse separadas.
 
 ## Ejemplo
 
@@ -91,7 +91,7 @@ export const MAX_QTY = 10;
 export const footer = "Free shipping on orders over $50. Limit 10 per item.";
 ```
 
-Marketing sube el umbral a 75 USD para las fiestas. Alguien actualiza el manejador y el banner, se le pasa el pie del correo, y la cola de atención a clientes se llena de «tu correo prometía envío gratis». El límite de cantidad tiene el mismo problema, con el giro adicional de que `5000` y `50_00` ni siquiera se parecen cuando buscas.
+Marketing sube el umbral a 75 USD para las fiestas. Alguien actualiza el manejador y el banner, se le pasa el pie del correo, y la cola de atención al cliente se llena de «tu correo prometía envío gratis». El límite de cantidad tiene el mismo problema, con el giro adicional de que `5000` y `50_00` ni siquiera se parecen cuando buscas.
 
 La corrección es darle a la política un solo hogar autorizado, y derivar el resto de él.
 
@@ -168,7 +168,7 @@ Estos parecen duplicación y no lo son. Fusionarlos en `hasMinimumLength10` har�
 - La misma regla de negocio, el mismo límite o el mismo cálculo aparece en más de un módulo, servicio o lenguaje.
 - Un cambio conceptual requiere con regularidad ediciones en varios archivos, y los errores vienen de los que se pasaron por alto.
 - La misma estructura se describe a mano en varias formas: tipos de la aplicación, esquemas de la API, DDL de la base de datos, documentación.
-- Los datos derivados (totales, conteos, estados) se guardan junto a los datos de los que se derivan, sin un mecanismo para mantenerlos consistentes.
+- Los datos derivados (totales, recuentos, estados) se guardan junto a los datos de los que se derivan, sin un mecanismo para mantenerlos consistentes.
 - Dos equipos han escrito de forma independiente la misma lógica de integración, formato o validación.
 
 ## Cuándo no usarlo
@@ -194,7 +194,7 @@ Estos parecen duplicación y no lo son. Fusionarlos en `hasMinimumLength10` har�
 - **Abstracción prematura.** Extraer un auxiliar genérico después de ver dos líneas parecidas fija una suposición sobre qué varía. La duplicación es más fácil de eliminar después que una abstracción equivocada.
 - **Bibliotecas compartidas de más.** Un paquete «común» de toda la empresa del que todo depende convierte cada cambio en un problema de coordinación. Esta es una forma de acoplamiento que DRY nunca pretendió fomentar.
 - **Indirección ilegible.** Reemplazar un bloque claro de tres líneas repetido con una llamada a un mini-framework configurable puede hacer el código más difícil de entender. La claridad también es una meta.
-- **Ignorar la duplicación fuera del código.** DRY aplica a la documentación, la configuración y los datos. Un runbook que vuelve a enunciar los tiempos de espera del archivo de configuración se desactualizará igual que el código duplicado.
+- **Ignorar la duplicación fuera del código.** DRY se aplica a la documentación, la configuración y los datos. Un runbook que vuelve a enunciar los tiempos de espera del archivo de configuración se desactualizará igual que el código duplicado.
 
 ## Ventajas y desventajas
 

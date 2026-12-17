@@ -28,11 +28,11 @@ related:
 
 ## Resumen
 
-Un objeto simulado (mock object) es un [Doble de prueba](../doble-de-prueba/) que verifica el comportamiento. Antes de que la prueba ejercite el código, le dices al simulado qué llamadas debería recibir y con qué argumentos; durante la prueba, el simulado revisa cada llamada conforme llega; al final, le pides al simulado que verifique que no falte nada de lo esperado. Los simulados prueban las *salidas indirectas* de un objeto, los comandos que envía a sus vecinos, que a menudo son el único resultado observable del código que estás probando.
+Un objeto simulado (mock object) es un [Doble de prueba](../doble-de-prueba/) que verifica el comportamiento. Antes de que la prueba ejercite el código, le dices al simulado qué llamadas debería recibir y con qué argumentos; durante la prueba, el simulado comprobueba cada llamada conforme llega; al final, le pides al simulado que verifique que no falte nada de lo esperado. Los simulados prueban las *salidas indirectas* de un objeto, los comandos que envía a sus vecinos, que a menudo son el único resultado observable del código que estás probando.
 
 ## También conocido como
 
-Mock, doble de prueba basado en expectativas. En el uso cotidiano, «mock» se ha vuelto sinónimo de cualquier doble de prueba, y muchas bibliotecas llaman mock a todo doble que crean. Esta entrada usa el significado estrecho de Mackinnon, Freeman y Craig y de Meszaros: un doble con expectativas preprogramadas que se verifica a sí mismo.
+Mock, doble de prueba basado en expectativas. En el uso cotidiano, «mock» se ha convertido en sinónimo de cualquier doble de prueba, y muchas bibliotecas llaman mock a todo doble que crean. Esta entrada usa el significado estrecho de Mackinnon, Freeman y Craig y de Meszaros: un doble con expectativas preprogramadas que se verifica a sí mismo.
 
 ## Intención
 
@@ -40,19 +40,19 @@ Permitir que una prueba especifique y verifique cómo un objeto habla con sus co
 
 ## Problema
 
-Un sistema de almacenes tiene un servicio de preparación de pedidos. Cuando se libera un pedido, el servicio revisa los niveles de inventario en los almacenes, elige uno que pueda enviar el pedido completo y le manda un comando de «programar envío» al programador de ese almacén. Si ningún almacén puede enviarlo, el servicio no debe programar nada y, en cambio, debe notificar al cliente que el pedido está en espera de existencias.
+Un sistema de almacenes tiene un servicio de preparación de pedidos. Cuando se libera un pedido, el servicio comprobueba los niveles de inventario en los almacenes, elige uno que pueda enviar el pedido completo y le envía un comando de «programar envío» al programador de ese almacén. Si ningún almacén puede enviarlo, el servicio no debe programar nada y, en cambio, debe notificar al cliente que el pedido está en espera de existencias.
 
-Nada de eso deja estado en el servicio de preparación de pedidos. Devuelve `void`. Todo su valor está en qué comandos envía y a quién. Una prueba que solo verifica el valor devuelto no prueba nada. Podrías conectar un programador real e inspeccionar una base de datos de envíos, pero entonces la prueba es lenta, necesita una base de datos y falla por razones que no tienen nada que ver con la lógica de selección. Y los casos que más importan son sobre lo que *no* debe pasar: un artículo en espera nunca debe programarse, y un envío nunca debe programarse dos veces, porque cada envío programado pone a una persona surtidora a caminar por el almacén.
+Nada de eso deja estado en el servicio de preparación de pedidos. Devuelve `void`. Todo su valor está en qué comandos envía y a quién. Una prueba que solo verifica el valor devuelto no prueba nada. Podrías conectar un programador real e inspeccionar una base de datos de envíos, pero entonces la prueba es lenta, necesita una base de datos y falla por razones que no tienen nada que ver con la lógica de selección. Y los casos que más importan son sobre lo que *no* debe pasar: un artículo en espera nunca debe programarse, y un envío nunca debe programarse dos veces, porque cada envío programado pone a un preparador de pedidos a recorrer por el almacén.
 
 Necesitas un sustituto del programador y del notificador que pueda decir: «Esperaba exactamente esta llamada, y recibí otra cosa».
 
 ## Contexto y fuerzas
 
 - **Algunos objetos son pura interacción.** Los coordinadores, los controladores y los servicios que siguen [Ordena, no preguntes](../ordena-no-preguntes/) producen efectos en sus vecinos, no valores.
-- **Las llamadas equivocadas son caras.** Los pagos duplicados, los envíos dobles y los correos a la persona equivocada son fallas de interacción, no de cálculo.
+- **Las llamadas equivocadas son caras.** Los pagos duplicados, los envíos dobles y los correos a la persona equivocada son fallos de interacción, no de cálculo.
 - **«No debe llamarse» es un requisito real.** Afirmar la ausencia de una llamada necesita un doble que note las llamadas.
-- **Las pruebas de interacción se acoplan al diseño.** Entre más llamadas especifica una prueba, más la rompe una refactorización inofensiva de esas llamadas.
-- **Fallar temprano ayuda al diagnóstico.** Un simulado que falla en la llamada inesperada muestra el stack trace del código culpable; una aserción al final solo reporta que los totales estaban mal.
+- **Las pruebas de interacción se acoplan al diseño.** Cuantas más llamadas especifica una prueba, más la rompe una refactorización inofensiva de esas llamadas.
+- **Fallar temprano ayuda al diagnóstico.** Un simulado que falla en la llamada inesperada muestra el stack trace del código culpable; una aserción al final solo informa de que los totales estaban mal.
 - **Quien lee necesita ver la intención.** Un muro de configuración de expectativas puede enterrar de qué trata la prueba.
 
 ## Solución
@@ -60,19 +60,19 @@ Necesitas un sustituto del programador y del notificador que pueda decir: «Espe
 Define al colaborador como una interfaz de la que depende el sistema bajo prueba (SUT), y en la prueba pásale un simulado que la implemente. Usa el simulado en tres pasos que se alinean con las fases de una [Prueba en cuatro fases](../prueba-en-cuatro-fases/):
 
 1. **Fija las expectativas** durante la preparación: las llamadas que el SUT debería hacer, con sus argumentos y, opcionalmente, su orden y número. Cualquier valor de retorno que necesite el SUT también se configura aquí.
-2. **Ejercita** el SUT. Cada llamada entrante se revisa de inmediato contra las expectativas. Una llamada inesperada falla en ese momento.
+2. **Ejercita** el SUT. Cada llamada entrante se comprobueba de inmediato contra las expectativas. Una llamada inesperada falla en ese momento.
 3. **Verifica** después del ejercicio: el simulado confirma que ocurrió cada llamada esperada. Las llamadas faltantes fallan aquí.
 
 Los participantes son:
 
 - **Sistema bajo prueba**: el objeto cuyas llamadas salientes se especifican.
 - **Interfaz del colaborador**: el papel con el que habla el SUT, como `ShipmentScheduler`.
-- **Objeto simulado**: implementa la interfaz, guarda las expectativas, revisa las llamadas conforme llegan y verifica al final.
+- **Objeto simulado**: implementa la interfaz, guarda las expectativas, comprobueba las llamadas conforme llegan y verifica al final.
 - **Prueba**: fija las expectativas, ejercita el SUT y llama a verify (o deja que la biblioteca lo haga automáticamente).
 
 Lo que separa a un simulado de sus parientes es dónde ocurre la verificación. Un [Espía de prueba](../espía-de-prueba/) registra las llamadas y deja la verificación a aserciones que la prueba escribe después. Un [Stub de prueba](../stub-de-prueba/) solo entrega respuestas y no verifica nada. Un [Objeto falso](../objeto-falso/) es una implementación funcional cuyo estado inspeccionas. Un simulado lleva dentro de sí el comportamiento esperado.
 
-El artículo original sobre los objetos simulados, «Endo-Testing» de Tim Mackinnon, Steve Freeman y Philip Craig, los presentó como una forma de probar desde adentro; más tarde, Freeman, Mackinnon, Nat Pryce y Joe Walnes argumentaron en «Mock Roles, not Objects» que su verdadero valor está en el diseño: escribir primero las expectativas te hace descubrir los papeles que un objeto necesita de sus vecinos antes de que esos vecinos existan.
+El artículo original sobre los objetos simulados, «Endo-Testing» de Tim Mackinnon, Steve Freeman y Philip Craig, los presentó como una forma de probar desde dentro; más tarde, Freeman, Mackinnon, Nat Pryce y Joe Walnes argumentaron en «Mock Roles, not Objects» que su verdadero valor está en el diseño: escribir primero las expectativas te hace descubrir los papeles que un objeto necesita de sus vecinos antes de que esos vecinos existan.
 
 ## Estructura
 
@@ -89,7 +89,7 @@ sequenceDiagram
     Mock-->>Test: pass, or fail listing missing calls
 ```
 
-La prueba habla con el simulado dos veces, una antes y otra después del ejercicio. En medio, el simulado tiene el control: es quien decide si cada llamada es aceptable. Por eso los simulados dan buenas ubicaciones de falla, y también por eso acoplan las pruebas a la conversación exacta entre objetos.
+La prueba habla con el simulado dos veces, una antes y otra después del ejercicio. En medio, el simulado tiene el control: es quien decide si cada llamada es aceptable. Por eso los simulados dan buenas ubicaciones de fallo, y también por eso acoplan las pruebas a la conversación exacta entre objetos.
 
 ## Ejemplo
 
@@ -138,7 +138,7 @@ export class FulfillmentService {
 }
 ```
 
-Aquí hay un simulado pequeño escrito a mano. Falla rápido ante llamadas inesperadas, revisa los argumentos en orden y reporta las llamadas faltantes en `verify`. A un simulado estricto como este a menudo se le llama simulado «estricto» u «ordenado».
+Aquí hay un simulado pequeño escrito a mano. Falla rápido ante llamadas inesperadas, comprobueba los argumentos en orden e informa de las llamadas faltantes en `verify`. A un simulado estricto como este a menudo se le llama simulado «estricto» u «ordenado».
 
 ```typescript
 // expectation-mock.ts
@@ -257,7 +257,7 @@ Ambas son legítimas. La versión con espía se lee en el orden conocido de prep
 
 - El comportamiento que se prueba es un comando enviado a un colaborador: cobrar una tarjeta, programar un envío, publicar un evento, enviar un correo.
 - Un requisito dice que algo *no* debe pasar, y una llamada de más sería costosa.
-- Estás diseñando de afuera hacia adentro con el [Desarrollo guiado por pruebas](../desarrollo-guiado-por-pruebas/) y quieres descubrir las interfaces que un objeto necesita de vecinos que todavía no existen.
+- Estás diseñando de fuera hacia dentro con el [Desarrollo guiado por pruebas](../desarrollo-guiado-por-pruebas/) y quieres descubrir las interfaces que un objeto necesita de vecinos que todavía no existen.
 - Los efectos del colaborador no se pueden observar de forma barata de ninguna otra manera, y un falso costaría más trabajo del que vale.
 - El orden o el número exacto de llamadas es parte del contrato, como con un pago que debe autorizarse antes de capturarse.
 
@@ -267,7 +267,7 @@ Ambas son legítimas. La versión con espía se lee en el orden conocido de prep
 - Cuando un [Objeto falso](../objeto-falso/) da una prueba basada en estado más clara, por ejemplo un repositorio en memoria que puedes consultar después de la acción.
 - Para tipos que no son tuyos, como un cliente HTTP o un driver de base de datos. Simular sus métodos codifica tu suposición sobre cómo se comportan; envuélvelos en tu propia interfaz y simula esa, o pruébalos de verdad.
 - Para objetos de valor y funciones puras. Usa lo real.
-- Cuando una prueba necesita muchas expectativas en muchos simulados. Eso es un mal olor de diseño en el SUT (demasiados colaboradores) o una prueba que especifica la implementación, y se va a volver una [Prueba frágil](../prueba-frágil/).
+- Cuando una prueba necesita muchas expectativas en muchos simulados. Eso es un mal olor de diseño en el SUT (demasiados colaboradores) o una prueba que especifica la implementación, y va a convertirse en una [Prueba frágil](../prueba-frágil/).
 
 ## Ventajas y desventajas
 
@@ -276,10 +276,10 @@ Ambas son legítimas. La versión con espía se lee en el orden conocido de prep
 | Prueba objetos que no tienen estado observable propio | Acopla las pruebas a la conversación entre objetos, así que la refactorización las rompe |
 | Las llamadas inesperadas fallan de inmediato en la línea culpable | Configurar las expectativas antes de la acción puede hacer las pruebas más difíciles de leer |
 | Expresa directamente «no debe llamarse» | Es fácil especificar de más argumentos, orden y números que no importan |
-| Impulsa el descubrimiento de interfaces de papeles estrechas durante el diseño de afuera hacia adentro | Los simulados pueden codificar suposiciones equivocadas sobre los colaboradores, así que las pruebas pasan mientras la integración falla |
+| Impulsa el descubrimiento de interfaces de papeles estrechas durante el diseño de fuera hacia dentro | Los simulados pueden codificar suposiciones equivocadas sobre los colaboradores, así que las pruebas pasan mientras la integración falla |
 | No necesita infraestructura, así que las pruebas son rápidas y deterministas | Simular mucho suele ser señal de un diseño con demasiados colaboradores |
 
-La tensión central está entre la precisión y la resistencia. Un simulado que especifica cada argumento y el orden de cada llamada atrapa cada cambio de comportamiento, incluidos los cambios que querías hacer. «Mocks Aren't Stubs» de Fowler lo plantea como la diferencia entre las pruebas clásicas (basadas en estado) y las mockistas (basadas en interacción). Una postura práctica que le sirve a la mayoría de los equipos: simula solo los comandos salientes que son el punto de la prueba, en las fronteras de tu propio código, y usa stubs, falsos y objetos reales para todo lo demás.
+La tensión central está entre la precisión y la resistencia. Un simulado que especifica cada argumento y el orden de cada llamada detecta cada cambio de comportamiento, incluidos los cambios que querías hacer. «Mocks Aren't Stubs» de Fowler lo plantea como la diferencia entre las pruebas clásicas (basadas en estado) y las mockistas (basadas en interacción). Una postura práctica que le sirve a la mayoría de los equipos: simula solo los comandos salientes que son el punto de la prueba, en las fronteras de tu propio código, y usa stubs, falsos y objetos reales para todo lo demás.
 
 ## Notas de implementación
 
@@ -297,7 +297,7 @@ La tensión central está entre la precisión y la resistencia. Un simulado que 
 - jMock, creado por miembros de ese grupo, y EasyMock fueron de las primeras bibliotecas de simulación en Java construidas alrededor de expectativas y verificación.
 - Mockito popularizó en Java un estilo de «verificar después»; Moq y NSubstitute hacen lo mismo en .NET.
 - `unittest.mock` de Python, `fn` de Jest y de Vitest, y `mock` y `spy` de Sinon.JS ofrecen simulados y espías en sus ecosistemas.
-- *Growing Object-Oriented Software, Guided by Tests* de Steve Freeman y Nat Pryce es un ejemplo trabajado del tamaño de un libro de diseño de afuera hacia adentro guiado por simulados.
+- *Growing Object-Oriented Software, Guided by Tests* de Steve Freeman y Nat Pryce es un ejemplo trabajado del tamaño de un libro de diseño de fuera hacia dentro guiado por simulados.
 
 ## Patrones relacionados
 

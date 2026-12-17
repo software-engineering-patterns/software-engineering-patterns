@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una aplicación multiinquilino atiende a muchos clientes, llamados inquilinos, desde código compartido e infraestructura compartida, mientras hace que cada inquilino sienta que tiene el sistema para él solo. La decisión de diseño central es *cuánto* compartir: desde una base de datos con una columna de inquilino en cada fila, pasando por una base de datos por inquilino, hasta una pila completa por inquilino. Cada paso hacia compartir más reduce el costo y el esfuerzo operativo; cada paso hacia separar más fortalece el aislamiento y la flexibilidad por inquilino.
+Una aplicación multiinquilino atiende a muchos clientes, llamados inquilinos, desde código compartido e infraestructura compartida, mientras hace que cada inquilino sienta que tiene el sistema para él solo. La decisión de diseño central es *cuánto* compartir: desde una base de datos con una columna de inquilino en cada fila, pasando por una base de datos por inquilino, hasta una pila completa por inquilino. Cada paso hacia compartir más reduce el coste y el esfuerzo operativo; cada paso hacia separar más fortalece el aislamiento y la flexibilidad por inquilino.
 
 ## También conocido como
 
@@ -43,17 +43,17 @@ Operar un producto para muchas organizaciones de forma económica, con una base 
 
 Una empresa pequeña vende software de facturación a despachos contables. Sus primeros diez clientes recibieron cada uno su propio servidor, su propia base de datos y una copia de la aplicación, configurada a mano. Funcionaba, y era fácil de razonar.
 
-Con 400 clientes ya no funciona. Un arreglo de seguridad significa 400 despliegues, y algunos fallan de formas distintas en cada cliente porque las copias se han desalineado. La mayoría de los servidores están al 3% de utilización, pero cada uno sigue costando dinero. Dar de alta un despacho nuevo le toma medio día a alguien de soporte. Hacer informes entre clientes, para la facturación o la analítica del producto, significa consultar 400 bases de datos.
+Con 400 clientes ya no funciona. Un parche de seguridad significa 400 despliegues, y algunos fallan de formas distintas en cada cliente porque las copias se han desalineado. La mayoría de los servidores están al 3 % de utilización, pero cada uno sigue costando dinero. Dar de alta un despacho nuevo le lleva medio día a alguien de soporte. Hacer informes entre clientes, para la facturación o la analítica del producto, significa consultar 400 bases de datos.
 
-El arreglo obvio, un solo despliegue compartido, plantea preguntas nuevas que el equipo nunca había tenido que responder. ¿Cómo sabe cada consulta qué facturas de qué despacho puede devolver, y qué pasa la primera vez que a alguien de desarrollo se le olvida el filtro? ¿Qué impide que la importación por lotes de fin de año de un despacho haga lenta la aplicación para todos los demás? ¿Cómo le ofreces a un cliente empresarial grande su propia base de datos, que exige su contrato, sin mantener dos productos? ¿Cómo restauras los datos de un despacho después de que borró algo por error, sin revertir a todos?
+La solución obvia, un solo despliegue compartido, plantea preguntas nuevas que el equipo nunca había tenido que responder. ¿Cómo sabe cada consulta qué facturas de qué despacho puede devolver, y qué pasa la primera vez que alguien de desarrollo olvida el filtro? ¿Qué impide que la importación por lotes de fin de año de un despacho haga lenta la aplicación para todos los demás? ¿Cómo le ofreces a un cliente empresarial grande su propia base de datos, que exige su contrato, sin mantener dos productos? ¿Cómo restauras los datos de un despacho después de que borró algo por error, sin revertir a todos?
 
 ## Contexto y fuerzas
 
-- **El costo y las operaciones favorecen compartir.** Un despliegue, una migración de esquema y capacidad compartida son mucho más baratos que cientos de copias.
-- **La seguridad y el cumplimiento favorecen separar.** Una fuga de datos entre inquilinos está entre las peores fallas que puede tener un producto de [software como servicio](https://en.wikipedia.org/wiki/Software_as_a_service) (SaaS), y algunos clientes exigen por contrato recursos dedicados o residencia de los datos.
+- **El coste y las operaciones favorecen compartir.** Un despliegue, una migración de esquema y capacidad compartida son mucho más baratos que cientos de copias.
+- **La seguridad y el cumplimiento favorecen separar.** Una fuga de datos entre inquilinos está entre los peores fallos que puede tener un producto de [software como servicio](https://en.wikipedia.org/wiki/Software_as_a_service) (SaaS), y algunos clientes exigen por contrato recursos dedicados o residencia de los datos.
 - **El aislamiento de rendimiento es difícil sobre recursos compartidos.** Un inquilino ocupado puede dejar sin recursos a los demás, el antipatrón del [Vecino ruidoso](../vecino-ruidoso/).
-- **Los inquilinos son distintos.** Un despacho de cinco personas y una empresa de 5,000 quieren límites, funcionalidades y a veces aislamiento distintos.
-- **Las operaciones por inquilino siguen ocurriendo.** Los respaldos, las restauraciones, las exportaciones, las migraciones entre niveles y las bajas tienen que funcionar para un inquilino a la vez.
+- **Los inquilinos son distintos.** Un despacho de cinco personas y una empresa de 5000 quieren límites, funcionalidades y a veces aislamiento distintos.
+- **Las operaciones por inquilino siguen ocurriendo.** Las copias de seguridad, las restauraciones, las exportaciones, las migraciones entre niveles y las bajas tienen que funcionar para un inquilino a la vez.
 - **Cada capa debe estar de acuerdo en quién es el inquilino.** La identidad, el enrutamiento, el acceso a datos, la caché, los logs y la facturación necesitan todos el mismo contexto de inquilino.
 
 ## Solución
@@ -63,20 +63,20 @@ Haz del inquilino un concepto de primera clase que fluya por todo el sistema, y 
 Los modelos comunes para los datos son:
 
 - **Compartido (esquema compartido).** Todos los inquilinos comparten tablas; cada fila lleva un `tenant_id`, y cada consulta filtra por él. Es lo más barato y simple de operar, con el aislamiento más débil.
-- **Puente (esquema o base de datos por inquilino en servidores compartidos).** Cada inquilino recibe su propio esquema o su propia base de datos, alojados en servidores de base de datos compartidos. Un aislamiento más fuerte y una restauración por inquilino fácil, al costo de muchos más objetos que migrar.
-- **Silo (pila dedicada).** Un inquilino recibe su propia base de datos o toda su pila. El aislamiento y la flexibilidad más fuertes, el costo más alto. A menudo se reserva para los niveles premium.
+- **Puente (esquema o base de datos por inquilino en servidores compartidos).** Cada inquilino recibe su propio esquema o su propia base de datos, alojados en servidores de base de datos compartidos. Un aislamiento más fuerte y una restauración por inquilino fácil, al coste de muchos más objetos que migrar.
+- **Silo (pila dedicada).** Un inquilino recibe su propia base de datos o toda su pila. El aislamiento y la flexibilidad más fuertes, el coste más alto. A menudo se reserva para los niveles premium.
 
-La mayoría de los productos maduros mezclan estos modelos: compartido para la larga cola, silo para los inquilinos más grandes o más regulados, todos corriendo el mismo código.
+La mayoría de los productos maduros mezclan estos modelos: compartido para la larga cola, silo para los inquilinos más grandes o más regulados, todos ejecutando el mismo código.
 
 Los participantes son:
 
 - **Catálogo de inquilinos**: el registro autorizado de los inquilinos, su plan, su modelo de aislamiento, su región y dónde viven sus datos.
-- **Resolución del inquilino**: establece el inquilino de cada solicitud a partir de una fuente confiable, normalmente un claim en un token de identidad verificado, a menudo emitido mediante [Identidad federada](../identidad-federada/).
+- **Resolución del inquilino**: establece el inquilino de cada solicitud a partir de una fuente fiable, normalmente un claim en un token de identidad verificado, a menudo emitido mediante [Identidad federada](../identidad-federada/).
 - **Contexto del inquilino**: lleva el inquilino resuelto a lo largo de la solicitud para que cada capa use el mismo valor.
 - **Capa de acceso a datos**: enruta a la base de datos del inquilino e impone el filtrado por inquilino, idealmente respaldada por la [seguridad a nivel de fila](https://en.wikipedia.org/wiki/Row-level_security) de la base de datos para que un filtro olvidado falle cerrado.
 - **Límites por inquilino**: cuotas y [Estrangulamiento](../estrangulamiento/) que impiden que un inquilino consuma la capacidad compartida.
 
-El multiinquilino es la meta arquitectónica; varios patrones del catálogo ayudan a implementarlo. La [Fragmentación](../fragmentación/) reparte los datos entre bases de datos, y el id del inquilino es una clave de fragmentación natural. Los [Sellos de despliegue](../sellos-de-despliegue/) corren varias copias independientes de toda la pila, cada una alojando a un grupo de inquilinos, lo que limita el radio de impacto y escala hacia fuera. La [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/) aplica la misma idea con un aislamiento y un enrutamiento más estrictos. El [Mamparo](../mamparo/) y la [Fragmentación aleatoria](../fragmentación-aleatoria/) contienen el impacto de un inquilino que se porta mal.
+El multiinquilino es la meta arquitectónica; varios patrones del catálogo ayudan a implementarlo. La [Fragmentación](../fragmentación/) reparte los datos entre bases de datos, y el id del inquilino es una clave de fragmentación natural. Los [Sellos de despliegue](../sellos-de-despliegue/) ejecutan varias copias independientes de toda la pila, cada una alojando a un grupo de inquilinos, lo que limita el radio de impacto y escala hacia fuera. La [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/) aplica la misma idea con un aislamiento y un enrutamiento más estrictos. El [Mamparo](../mamparo/) y la [Fragmentación aleatoria](../fragmentación-aleatoria/) contienen el impacto de un inquilino que se porta mal.
 
 ## Estructura
 
@@ -96,7 +96,7 @@ Una solicitud llega con un token de identidad. La resolución del inquilino lee 
 
 ## Ejemplo
 
-Un servicio de facturación resuelve el inquilino a partir de un token verificado, impone los límites del plan y corre cada consulta en una transacción que le dice a PostgreSQL qué inquilino está activo. Una política de seguridad a nivel de fila en la base de datos (que se muestra después del código) hace del filtro por inquilino una garantía y no una convención.
+Un servicio de facturación resuelve el inquilino a partir de un token verificado, impone los límites del plan y ejecuta cada consulta en una transacción que le dice a PostgreSQL qué inquilino está activo. Una política de seguridad a nivel de fila en la base de datos (que se muestra después del código) hace del filtro por inquilino una garantía y no una convención.
 
 ```typescript
 type IsolationModel = "pooled" | "dedicated";
@@ -210,7 +210,7 @@ async function getOverdueInvoices(token: VerifiedToken): Promise<OverdueInvoice[
 }
 ```
 
-La base de datos compartida lleva una política como esta, así que una consulta a la que se le olvide `where tenant_id = $1` no devuelve nada en lugar de las facturas de todos:
+La base de datos compartida lleva una política como esta, así que una consulta que olvide `where tenant_id = $1` no devuelve nada en lugar de las facturas de todos:
 
 ```sql
 alter table invoices enable row level security;
@@ -240,13 +240,13 @@ Vale la pena conservar el filtro explícito por `tenant_id` en la consulta: perm
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Un costo por inquilino mucho menor gracias a la capacidad compartida | Riesgo de fugas de datos entre inquilinos si el aislamiento se impone solo por convención |
+| Un coste por inquilino mucho menor gracias a la capacidad compartida | Riesgo de fugas de datos entre inquilinos si el aislamiento se impone solo por convención |
 | Un despliegue y un camino de migración para todos | Los vecinos ruidosos pueden degradar el rendimiento de todos los inquilinos en recursos compartidos |
-| Alta rápida y automatizada | El respaldo, la restauración y la exportación por inquilino son más difíciles en los modelos compartidos |
+| Alta rápida y automatizada | La copia de seguridad, la restauración y la exportación por inquilino son más difíciles en los modelos compartidos |
 | La analítica y la facturación entre inquilinos son directas | Cada capa (claves de caché, logs, colas, búsqueda) debe llevar el contexto del inquilino |
 | Los niveles pueden mezclar aislamiento compartido y dedicado sobre el mismo código | Mayor radio de impacto: una mala publicación o una caída golpea a todos los inquilinos |
 
-La tensión central está entre las economías de compartir y la fuerza del aislamiento. Cada recurso compartido es a la vez un ahorro y un canal por el cual un inquilino puede afectar a otro. Decide por capa y por nivel en lugar de una sola vez para todo el sistema: cómputo compartido con cuotas por inquilino, datos compartidos con seguridad a nivel de fila para los inquilinos pequeños, bases de datos dedicadas para los regulados, y [Sellos de despliegue](../sellos-de-despliegue/) para limitar a cuántos inquilinos puede alcanzar una sola falla.
+La tensión central está entre las economías de compartir y la fuerza del aislamiento. Cada recurso compartido es a la vez un ahorro y un canal por el cual un inquilino puede afectar a otro. Decide por capa y por nivel en lugar de una sola vez para todo el sistema: cómputo compartido con cuotas por inquilino, datos compartidos con seguridad a nivel de fila para los inquilinos pequeños, bases de datos dedicadas para los regulados, y [Sellos de despliegue](../sellos-de-despliegue/) para limitar a cuántos inquilinos puede alcanzar un solo fallo.
 
 ## Notas de implementación
 
@@ -255,7 +255,7 @@ La tensión central está entre las economías de compartir y la fuerza del aisl
 - **Pon `tenant_id` primero en las claves y los índices compuestos** de las tablas compartidas, e inclúyelo en cada restricción de unicidad.
 - **Acota también todo lo demás.** Las claves de caché, los prefijos del almacenamiento de objetos, los índices de búsqueda, los metadatos de los mensajes, los campos de los logs y las etiquetas de las métricas necesitan todos el inquilino.
 - **Prueba el aislamiento de forma explícita.** Escribe pruebas que creen dos inquilinos y verifiquen que ninguna API, informe ni exportación de uno devuelva nunca los datos del otro.
-- **Planea los movimientos de inquilinos.** Mantén en el catálogo el mapeo de inquilino a base de datos, para que puedas rebalancear los inquilinos entre fragmentos o promover a uno a una base de datos dedicada.
+- **Planifica los movimientos de inquilinos.** Mantén en el catálogo el mapeo de inquilino a base de datos, para que puedas rebalancear los inquilinos entre fragmentos o promover a uno a una base de datos dedicada.
 - **Aplica límites por inquilino** en el borde y en las operaciones caras como las importaciones y los informes, y mide el uso de recursos por inquilino para ponerles precio a los planes y detectar a los vecinos ruidosos.
 
 ## Usos conocidos
@@ -272,9 +272,9 @@ La tensión central está entre las economías de compartir y la fuerza del aisl
 - [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/): celdas fuertemente aisladas con una capa de enrutamiento, una forma más estricta de los sellos.
 - [Vecino ruidoso](../vecino-ruidoso/): el antipatrón donde un inquilino degrada a otros en recursos compartidos.
 - [Estrangulamiento](../estrangulamiento/): impone límites por inquilino sobre la capacidad compartida.
-- [Mamparo](../mamparo/): particiona los recursos para que la falla o la carga de un inquilino no pueda agotarlos todos.
-- [Identidad federada](../identidad-federada/): permite que los inquilinos traigan sus propios proveedores de identidad mientras la aplicación recibe un claim de inquilino confiable.
-- [Fragmentación aleatoria](../fragmentación-aleatoria/): asigna a los inquilinos subconjuntos traslapados de recursos para reducir el impacto de un inquilino malo.
+- [Mamparo](../mamparo/): particiona los recursos para que el fallo o la carga de un inquilino no pueda agotarlos todos.
+- [Identidad federada](../identidad-federada/): permite que los inquilinos traigan sus propios proveedores de identidad mientras la aplicación recibe un claim de inquilino fiable.
+- [Fragmentación aleatoria](../fragmentación-aleatoria/): asigna a los inquilinos subconjuntos solapados de recursos para reducir el impacto de un inquilino malo.
 
 ## Referencias y lecturas adicionales
 

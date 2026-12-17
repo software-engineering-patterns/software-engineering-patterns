@@ -40,9 +40,9 @@ Contar la historia del modelo con un grano más grueso que el de las clases, par
 
 ## Problema
 
-Un contexto de facturación empieza pequeño, con una carpeta por rol técnico: `entities/`, `services/`, `repositories/`, `events/`. Dos años después `entities/` contiene sesenta archivos. Las facturas, las notas de crédito, los planes de pago, las cartas de cobranza, las reglas de impuestos y las listas de precios están lado a lado en orden alfabético. Una persona desarrolladora que trabaja en cobranza abre cinco carpetas para seguir un concepto. Nada en la disposición dice que cobranza depende de facturación pero no al revés, así que alguien importa un helper de cobranza en el agregado de factura, y ahora los dos no pueden entenderse ni cambiarse por separado. Cuando el equipo quiere separar la cobranza en su propio servicio, nadie puede decir dónde están las costuras.
+Un contexto de facturación empieza pequeño, con una carpeta por rol técnico: `entities/`, `services/`, `repositories/`, `events/`. Dos años después `entities/` contiene sesenta archivos. Las facturas, las notas de crédito, los planes de pago, las cartas de reclamación de deuda, las reglas de impuestos y las listas de precios están lado a lado en orden alfabético. Una persona desarrolladora que trabaja en cobros abre cinco carpetas para seguir un concepto. Nada en la disposición dice que cobros depende de facturación pero no al revés, así que alguien importa un helper de cobros en el agregado de factura, y ahora los dos no pueden entenderse ni cambiarse por separado. Cuando el equipo quiere separar los cobros en su propio servicio, nadie puede decir dónde están las costuras.
 
-Las personas expertas en el dominio nunca organizaron su pensamiento por «entidades» y «servicios». Hablan de facturación, cobranza y precios. El código perdió el vocabulario que ellas usan para el panorama general.
+Las personas expertas en el dominio nunca organizaron su pensamiento por «entidades» y «servicios». Hablan de facturación, cobros y precios. El código perdió el vocabulario que ellas usan para el panorama general.
 
 ## Contexto y fuerzas
 
@@ -64,7 +64,7 @@ Organiza la capa de dominio de un contexto delimitado en módulos nombrados seg�
 - **Separa en capas dentro de los módulos, no a través de ellos.** Pon el código de dominio de un concepto en su módulo; los adaptadores de infraestructura pueden vivir en una estructura paralela o en una subcarpeta `infrastructure` del módulo, siempre que el código de dominio no dependa de ellos.
 - **Refactoriza los módulos a medida que el modelo se profundiza.** Evans señala que los módulos tienden a congelarse mientras las clases evolucionan. Trata el nombre o la frontera engañosa de un módulo como un problema del modelo y corrígelo.
 
-Los participantes son los **módulos** mismos, sus **interfaces públicas**, las **dependencias** entre ellos y las **revisiones** (ajustes del compilador, reglas de lint, pruebas de arquitectura) que mantienen honestas esas dependencias.
+Los participantes son los **módulos** mismos, sus **interfaces públicas**, las **dependencias** entre ellos y las **comprobaciones** (ajustes del compilador, reglas de lint, pruebas de arquitectura) que mantienen honestas esas dependencias.
 
 Un módulo no es un [Contexto delimitado](../contexto-delimitado/). Todos los módulos de un contexto delimitado comparten un modelo y un lenguaje ubicuo; un término significa lo mismo en cada módulo del contexto. Cuando una palabra empieza a significar cosas distintas en módulos distintos, encontraste una frontera de contexto delimitado, no una frontera de módulo.
 
@@ -179,7 +179,7 @@ export class DunningPolicy {
 export { DunningPolicy, type DunningStage } from "./dunning-policy.js";
 ```
 
-Las convenciones se deterioran a menos que algo las revise. Una prueba de arquitectura corta, ejecutada con el resto de la suite, falla cuando un módulo importa los detalles internos de otro módulo o cuando una dependencia apunta en la dirección equivocada.
+Las convenciones se deterioran a menos que algo las compruebe. Una prueba de arquitectura corta, ejecutada con el resto de la suite, falla cuando un módulo importa los detalles internos de otro módulo o cuando una dependencia apunta en la dirección equivocada.
 
 ```typescript
 // test/architecture.test.ts
@@ -219,7 +219,7 @@ test("billing modules respect their boundaries", () => {
 });
 ```
 
-La prueba es simple a propósito: maneja las importaciones relativas un nivel hacia arriba, que es como los módulos se hacen referencia entre sí. Los equipos con bases de código más grandes suelen recurrir a una herramienta dedicada en su lugar.
+La prueba es simple a propósito: trata las importaciones relativas un nivel hacia arriba, que es como los módulos se hacen referencia entre sí. Los equipos con bases de código más grandes suelen recurrir a una herramienta dedicada en su lugar.
 
 ## Cuándo usarlo
 
@@ -240,21 +240,21 @@ La prueba es simple a propósito: maneja las importaciones relativas un nivel ha
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los modelos grandes se vuelven comprensibles en partes con nombre | Las fronteras elegidas demasiado pronto son caras de mover |
+| Los modelos grandes pasan a ser comprensibles en partes con nombre | Las fronteras elegidas demasiado pronto son caras de mover |
 | La estructura del código habla el lenguaje ubicuo | Los cambios transversales tocan varios módulos |
 | Las interfaces públicas que se hacen cumplir reducen el acoplamiento accidental | Necesita herramientas o pruebas para mantenerse honesto |
 | Las costuras claras facilitan la extracción posterior en servicios | Puede confundirse con los contextos delimitados, desdibujando una frontera más importante |
 | El trabajo en paralelo es más fácil cuando los módulos tienen dueños | Archivos de punto de entrada extra y disciplina en las importaciones |
 
-La tensión central está entre la estabilidad y la fidelidad. Una estructura de módulos solo es útil si la gente confía en ella, lo que aboga por mantenerla estable. Pero el modelo se profundiza con el tiempo, y una disposición de módulos que reflejaba el entendimiento del año pasado ahora engaña. Evans advierte que los módulos a menudo se tratan como fijos mientras las clases dentro de ellos evolucionan libremente. Trata la refactorización de módulos como una refactorización normal del modelo: pequeña, frecuente y guiada por la comprensión, con revisiones en su lugar para que un renombre no rompa las fronteras en silencio.
+La tensión central está entre la estabilidad y la fidelidad. Una estructura de módulos solo es útil si la gente confía en ella, lo que aboga por mantenerla estable. Pero el modelo se profundiza con el tiempo, y una disposición de módulos que reflejaba el entendimiento del año pasado ahora engaña. Evans advierte que los módulos a menudo se tratan como fijos mientras las clases dentro de ellos evolucionan libremente. Trata la refactorización de módulos como una refactorización normal del modelo: pequeña, frecuente y guiada por la comprensión, con comprobaciones en su lugar para que un renombre no rompa las fronteras en silencio.
 
 ## Notas de implementación
 
 - **¿Módulo, contexto delimitado o servicio?** Los módulos dividen un modelo. Un [Contexto delimitado](../contexto-delimitado/) es una frontera entre modelos. Un servicio es una unidad de despliegue. Un contexto delimitado a menudo contiene varios módulos; un [Monolito modular](../monolito-modular/) a menudo contiene varios contextos delimitados, cada uno hecho de módulos.
 - **Empaqueta por funcionalidad, no por capa.** Agrupar por concepto del dominio a menudo se llama «package by feature». Dentro de un módulo todavía puedes separar el código de dominio, de aplicación y de infraestructura.
-- **Usa las características de visibilidad del lenguaje.** TypeScript no tiene visibilidad privada de paquete, así que apóyate en los archivos de punto de entrada, el campo `exports` del `package.json` para los paquetes del workspace y las revisiones de lint o de arquitectura. Java tiene visibilidad privada de paquete y el Java Platform Module System; .NET tiene `internal` y ensamblados separados.
+- **Usa las características de visibilidad del lenguaje.** TypeScript no tiene visibilidad privada de paquete, así que apóyate en los archivos de punto de entrada, el campo `exports` del `package.json` para los paquetes del workspace y las comprobaciones de lint o de arquitectura. Java tiene visibilidad privada de paquete y el Java Platform Module System; .NET tiene `internal` y ensamblados separados.
 - **Ten en cuenta los principios de paquetes.** El [Principio de cierre común](../principio-de-cierre-común/) (agrupa lo que cambia junto) y el [Principio de dependencias estables](../principio-de-dependencias-estables/) (depende en dirección de la estabilidad) de Robert C. Martin dan una guía concreta sobre dónde trazar las líneas y hacia dónde deberían ir las flechas.
-- **Eventos para las dependencias inversas.** Cuando un módulo de río arriba debe disparar algo río abajo, publica un [Evento de dominio](../evento-de-dominio/) al que se suscriba el módulo de río abajo en lugar de importar código de río abajo.
+- **Eventos para las dependencias inversas.** Cuando un módulo aguas arriba debe disparar algo aguas abajo, publica un [Evento de dominio](../evento-de-dominio/) al que se suscriba el módulo aguas abajo en lugar de importar código de aguas abajo.
 - **Tipos compartidos.** Los tipos de valor de verdad compartidos como `Money` pertenecen al módulo más estable (aquí `pricing`) o a un pequeño módulo compartido que no depende de nada.
 
 ## Usos conocidos

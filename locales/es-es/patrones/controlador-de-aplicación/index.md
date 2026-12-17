@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un controlador de aplicación es un objeto de la capa de presentación que es dueño del flujo de una interacción: dado lo que la persona usuaria acaba de hacer y en qué parte de un proceso está, decide qué pieza de lógica de dominio ejecutar y qué pantalla mostrar después. Los controladores de entrada (un [Controlador frontal](../controlador-frontal/) o un [Controlador de página](../controlador-de-página/)) manejan los detalles de HTTP y luego le preguntan al controlador de aplicación «¿y ahora qué?». Las reglas de navegación dejan de estar dispersas entre manejadores y plantillas y se convierten en un solo modelo que puedes leer, probar y cambiar.
+Un controlador de aplicación es un objeto de la capa de presentación que es dueño del flujo de una interacción: dado lo que la persona usuaria acaba de hacer y en qué parte de un proceso está, decide qué pieza de lógica de dominio ejecutar y qué pantalla mostrar después. Los controladores de entrada (un [Controlador frontal](../controlador-frontal/) o un [Controlador de página](../controlador-de-página/)) gestionan los detalles de HTTP y luego le preguntan al controlador de aplicación «¿y ahora qué?». Las reglas de navegación dejan de estar dispersas entre manejadores y plantillas y se convierten en un solo modelo que puedes leer, probar y cambiar.
 
 ## También conocido como
 
@@ -40,17 +40,17 @@ Separar la lógica que decide el orden de las pantallas y las acciones del códi
 
 ## Problema
 
-Piensa en un portal de devoluciones de una tienda en línea. Un cliente inicia una devolución, elige los artículos y da un motivo. Si el motivo es «dañado», debe subir fotos antes de continuar. Luego elige un reembolso o un cambio. Un cambio lleva a una pantalla para elegir la talla o el color de reemplazo; un reembolso de un pedido pagado con tarjeta de regalo se salta la pantalla de método de pago; los pedidos por encima de cierto valor necesitan una pantalla de confirmación con las opciones de guía de envío de la devolución. Los clientes pueden devolver, y una persona de soporte que usa el mismo flujo por teléfono puede saltarse el paso de las fotos.
+Piensa en un portal de devoluciones de una tienda en línea. Un cliente inicia una devolución, elige los artículos y da un motivo. Si el motivo es «dañado», debe subir fotos antes de continuar. Luego elige un reembolso o un cambio. Un cambio lleva a una pantalla para elegir la talla o el color de reemplazo; un reembolso de un pedido pagado con tarjeta de regalo se salta la pantalla de método de pago; los pedidos por encima de cierto valor necesitan una pantalla de confirmación con las opciones de etiqueta de envío de la devolución. Los clientes pueden volver atrás, y una persona de soporte que usa el mismo flujo por teléfono puede saltarse el paso de las fotos.
 
-En la primera versión, cada manejador de página contiene su propia lógica de «¿a dónde sigue?»: el manejador del motivo revisa si es «dañado» y redirige a las fotos, el manejador de las fotos redirige a la página de resolución, el manejador de la resolución revisa el tipo de pago, y así sucesivamente. Las plantillas contienen enlaces de «Devolver» con URLs fijas. Ahora el negocio agrega una regla: los artículos peligrosos (baterías, aerosoles) no pueden enviarse de vuelta y necesitan una confirmación de desecho. Para implementarla tocas cinco manejadores y tres plantillas, y aun así no estás seguro de que cada camino del flujo sea válido, porque el flujo no existe en ninguna parte como un todo. Es una propiedad emergente de las redirecciones.
+En la primera versión, cada manejador de página contiene su propia lógica de «¿a dónde sigue?»: el manejador del motivo revisa si es «dañado» y redirige a las fotos, el manejador de las fotos redirige a la página de resolución, el manejador de la resolución revisa el tipo de pago, y así sucesivamente. Las plantillas contienen enlaces de «Volver» con URLs fijas. Ahora el negocio agrega una regla: los artículos peligrosos (baterías, aerosoles) no pueden enviarse de vuelta y necesitan una confirmación de desecho. Para implementarla tocas cinco manejadores y tres plantillas, y aun así no estás seguro de que cada camino del flujo sea válido, porque el flujo no existe en ninguna parte como un todo. Es una propiedad emergente de las redirecciones.
 
 ## Contexto y fuerzas
 
 - **El orden de las pantallas depende del estado.** Las respuestas anteriores, el rol de la persona usuaria y los objetos de dominio involucrados cambian lo que sigue.
 - **La lógica de flujo no es ni HTTP ni lógica de dominio.** No pertenece al análisis de solicitudes, y el modelo de dominio no debería saber de pantallas.
-- **Los flujos cambian seguido.** Los equipos de producto agregan pasos, los reordenan e introducen ramas; quieres que esos cambios sean locales.
+- **Los flujos cambian a menudo.** Los equipos de producto agregan pasos, los reordenan e introducen ramas; quieres que esos cambios sean locales.
 - **La visibilidad ayuda.** Un flujo que puedes imprimir como tabla o diagrama es uno que puedes revisar con el negocio y probar de forma exhaustiva.
-- **La indirección tiene un costo.** Para una navegación lineal o trivial, una capa de controlador extra es pura sobrecarga.
+- **La indirección tiene un coste.** Para una navegación lineal o trivial, una capa de controlador extra es pura sobrecarga.
 - **El mismo flujo puede tener varios front ends.** Un asistente web y una consola de agentes podrían compartir reglas de navegación y generar la salida de forma distinta.
 
 ## Solución
@@ -59,7 +59,7 @@ Introduce un controlador de aplicación que contenga dos tipos de conocimiento: 
 
 Los participantes son:
 
-- **Controlador de entrada**: un controlador frontal o un controlador de página que maneja la mecánica de la solicitud y la respuesta.
+- **Controlador de entrada**: un controlador frontal o un controlador de página que gestiona la mecánica de la solicitud y la respuesta.
 - **Controlador de aplicación**: contiene la definición del flujo y el estado actual de la interacción, y decide el siguiente comando y la siguiente vista.
 - **Comandos de dominio**: operaciones contra el dominio o la [Capa de servicio](../capa-de-servicio/) (registrar un motivo, adjuntar fotos, crear un cambio). Siguen el patrón [Comando](../comando/).
 - **Vistas**: lo que la persona usuaria ve después, identificado por nombre para que el controlador no dependa de la tecnología de presentación.
@@ -239,13 +239,13 @@ async function postReturnStep(returnId: string, form: Record<string, unknown>): 
 }
 ```
 
-Agregar la regla de los artículos peligrosos tocó dos listas de transiciones y agregó un estado. El manejador y las plantillas existentes no cambiaron. Mejor aún, puedes escribir una prueba que recorra cada estado y evento de `returnsFlow` y verifique que se puede llegar a `done` desde `selectItems` en cada combinación de guardas, y que ningún estado es un callejón sin salida. Observa también que «devolver» desde la pantalla de resolución también es una transición con guarda: a una persona de soporte que se saltó el paso de las fotos no se le manda de vuelta a él.
+Agregar la regla de los artículos peligrosos tocó dos listas de transiciones y agregó un estado. El manejador y las plantillas existentes no cambiaron. Mejor aún, puedes escribir una prueba que recorra cada estado y evento de `returnsFlow` y verifique que se puede llegar a `done` desde `selectItems` en cada combinación de guardas, y que ningún estado es un callejón sin salida. Observa también que «volver atrás» desde la pantalla de resolución también es una transición con guarda: a una persona de soporte que se saltó el paso de las fotos no se le manda de vuelta a él.
 
 ## Cuándo usarlo
 
 - La siguiente pantalla depende del estado del dominio, de respuestas anteriores o del rol de la persona usuaria, y esas reglas están cambiando.
 - Se llega al mismo proceso de varios pasos desde varios puntos de entrada o interfaces de usuario (web para clientes, consola de agentes, móvil).
-- Necesitas admitir «devolver», «continuar después» o enlaces profundos a la mitad de un proceso sin romper invariantes.
+- Necesitas admitir «volver atrás», «continuar después» o enlaces profundos a la mitad de un proceso sin romper invariantes.
 - Quieres que personas que no desarrollan puedan revisar las reglas de navegación, como una tabla o un diagrama generado.
 - Los manejadores de página han acumulado lógica de redirección que duplica condiciones de otros manejadores.
 
@@ -263,15 +263,15 @@ Agregar la regla de los artículos peligrosos tocó dos listas de transiciones y
 | --- | --- |
 | La lógica de navegación está en un solo lugar y puede revisarse como un todo | Otra capa entre la solicitud y el dominio |
 | Los flujos se pueden probar sin HTTP ni generación de vistas | Las definiciones de flujo en metadatos pueden desincronizarse del código y perder la seguridad de tipos |
-| Los controladores de entrada y las vistas se mantienen simples y reutilizables | El estado del flujo guardado en el servidor complica el escalamiento, el botón de devolver y las múltiples pestañas |
+| Los controladores de entrada y las vistas se mantienen simples y reutilizables | El estado del flujo guardado en el servidor complica el escalado, el botón de volver atrás y las múltiples pestañas |
 | Varios front ends pueden compartir las mismas reglas de flujo | Los motores de flujo genéricos tientan a los equipos a construir un lenguaje de programación en la configuración |
-| Admite con limpieza devolver, continuar después y atajos específicos por rol | Excesivo para una navegación lineal o guiada por hipervínculos |
+| Admite con limpieza volver atrás, continuar después y atajos específicos por rol | Excesivo para una navegación lineal o guiada por hipervínculos |
 
-La tensión central está entre el flujo explícito y centralizado y la navegación natural y descentralizada de la web. El hipertexto ya permite que cada página enlace a la siguiente, y a menudo eso basta. Un controlador de aplicación rinde frutos cuando los enlaces dejan de ser estáticos: cuando dependen del estado y cuando equivocarse tiene un costo. Mantén la definición en código tipado, mantén las guardas como preguntas simples al dominio y resiste la tentación de convertir el controlador en un motor de flujos de trabajo general.
+La tensión central está entre el flujo explícito y centralizado y la navegación natural y descentralizada de la web. El hipertexto ya permite que cada página enlace a la siguiente, y a menudo eso basta. Un controlador de aplicación rinde frutos cuando los enlaces dejan de ser estáticos: cuando dependen del estado y cuando equivocarse tiene un coste. Mantén la definición en código tipado, mantén las guardas como preguntas simples al dominio y resiste la tentación de convertir el controlador en un motor de flujos de trabajo general.
 
 ## Notas de implementación
 
-- **Elige dónde vive el estado del flujo.** El almacenamiento de sesión en el servidor es simple, pero se rompe con varias pestañas; poner el estado en la URL o en un campo de formulario firmado hace que el flujo sobreviva a los reinicios y tolere el botón de devolver.
+- **Elige dónde vive el estado del flujo.** El almacenamiento de sesión en el servidor es simple, pero se rompe con varias pestañas; poner el estado en la URL o en un campo de formulario firmado hace que el flujo sobreviva a los reinicios y tolere el botón de volver atrás.
 - **Valida el estado actual en cada solicitud.** Una persona usuaria puede volver a enviar un formulario viejo. Rechaza los eventos que no son válidos desde el estado guardado en lugar de confiar en campos ocultos.
 - **Prefiere el código tipado sobre XML o YAML.** Las definiciones de flujo tipadas detectan en tiempo de compilación las vistas faltantes y los estados mal escritos.
 - **Genera un diagrama.** Recorrer la definición para emitir un diagrama de Mermaid o Graphviz mantiene honesta la documentación.
@@ -292,7 +292,7 @@ La tensión central está entre el flujo explícito y centralizado y la navegaci
 - [Estado](../estado/): una forma de implementar el comportamiento dependiente del estado dentro del controlador.
 - [Máquina de estados finitos](../máquina-de-estados-finitos/): el modelo que sigue la mayoría de las definiciones de flujo.
 - [Comando](../comando/): la forma de las acciones de dominio que dispara el controlador.
-- [Modelo-vista-controlador](../modelo-vista-controlador/): el controlador de aplicación refina el papel del «controlador» en manejo de entrada y flujo.
+- [Modelo-vista-controlador](../modelo-vista-controlador/): el controlador de aplicación refina el papel del «controlador» en gestión de entrada y flujo.
 - [Capa de servicio](../capa-de-servicio/): a donde los comandos deberían enviar su trabajo real.
 - [Vista de plantilla](../vista-de-plantilla/): una forma común de generar la vista que elige el controlador.
 

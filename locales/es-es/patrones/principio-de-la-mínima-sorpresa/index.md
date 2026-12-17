@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El Principio de la mínima sorpresa (POLA, por sus siglas en inglés) dice que un componente debería comportarse como esperan quienes lo usan. Esas personas pueden ser quienes hacen clic en botones, quienes desarrollan y llaman a una función, o quienes operan y leen un archivo de configuración. Cuando el comportamiento coincide con la expectativa, la gente usa el componente correctamente sin leer cada línea de la documentación. Cuando no, comete errores que ninguna cantidad de pruebas de tu lado atrapará, porque el error vive en la brecha entre lo que hace tu código y lo que ellos supusieron.
+El Principio de la mínima sorpresa (POLA, por sus siglas en inglés) dice que un componente debería comportarse como esperan quienes lo usan. Esas personas pueden ser quienes hacen clic en botones, quienes desarrollan y llaman a una función, o quienes operan y leen un archivo de configuración. Cuando el comportamiento coincide con la expectativa, la gente usa el componente correctamente sin leer cada línea de la documentación. Cuando no, comete errores que ninguna cantidad de pruebas de tu lado detectará, porque el error vive en la brecha entre lo que hace tu código y lo que ellos supusieron.
 
 ## Enunciado
 
@@ -40,7 +40,7 @@ Aplicado al código: un nombre, una firma y un valor por defecto hacen promesas.
 
 ## Origen
 
-La idea ha formado parte del folclor de los lenguajes de programación y de las interfaces de usuario durante décadas, y es difícil precisar el primer uso exacto de la frase. Aparece en discusiones sobre el diseño de lenguajes, en la interacción humano-computadora y en la tradición Unix, donde Raymond la recogió como una de sus reglas de la filosofía Unix. Joshua Bloch incluye «obedece el principio de la mínima sorpresa» entre sus pautas en su charla «How to Design a Good API and Why it Matters» (2006).
+La idea ha formado parte del folclor de los lenguajes de programación y de las interfaces de usuario durante décadas, y es difícil precisar el primer uso exacto de la frase. Aparece en discusiones sobre el diseño de lenguajes, en la interacción persona-ordenador y en la tradición Unix, donde Raymond la recogió como una de sus reglas de la filosofía Unix. Joshua Bloch incluye «obedece el principio de la mínima sorpresa» entre sus pautas en su charla «How to Design a Good API and Why it Matters» (2006).
 
 La comunidad de Ruby hizo famosa la frase de otra manera. A menudo se describe a Ruby como un lenguaje que sigue el principio de la menor sorpresa, y su creador, Yukihiro Matsumoto, ha señalado que se refería a su propia sorpresa, no a la de todo el mundo. Esa salvedad resulta ser el corazón del principio: la expectativa depende de quién está esperando.
 
@@ -51,12 +51,12 @@ La idea de fondo también aparece en el diseño de seguridad, donde el principio
 La sorpresa es un desajuste entre el [modelo mental](https://en.wikipedia.org/wiki/Mental_model) de quien usa algo y el comportamiento real. Las personas construyen ese modelo a partir de varias fuentes, y cada una es una palanca que tú controlas:
 
 - **Los nombres.** `getUser` promete leer, no crear. `isValid` promete un booleano y ningún efecto secundario. `delete` promete que la cosa ya no existe.
-- **Las convenciones de la plataforma.** En JavaScript, los métodos de arreglo como `map` y `filter` devuelven arreglos nuevos. Una colección propia cuyo `filter` muta en su lugar sorprenderá a todo el mundo.
+- **Las convenciones de la plataforma.** En JavaScript, los métodos de array como `map` y `filter` devuelven arrays nuevos. Una colección propia cuyo `filter` muta en su lugar sorprenderá a todo el mundo.
 - **La consistencia dentro de tu propia API.** Si `findOrder` devuelve `undefined` cuando nada coincide, `findCustomer` no debería lanzar un error.
 - **Las analogías físicas o del dominio.** Un botón de «cancelar» que mantiene activa la suscripción hasta el final del periodo pagado coincide con las expectativas de los clientes; uno que reembolsa y termina de inmediato quizá no, o quizá sí, según tu mercado. Pregúntales.
 - **Las versiones anteriores.** Cambiar lo que hace una función, sin cambiar su nombre ni su firma, sorprende a todos los que aprendieron el comportamiento viejo.
 
-JavaScript mismo ofrece ejemplos bien conocidos de sorpresa. `[10, 9, 1].sort()` devuelve `[1, 10, 9]` porque la comparación por defecto convierte los elementos en cadenas. `new Date(2026, 1, 1)` es el primero de febrero, porque los meses se cuentan desde cero mientras que los días se cuentan desde uno. `Array.prototype.sort` y `reverse` mutan el arreglo en su lugar mientras que la mayoría de los otros métodos de arreglo no lo hacen. Ninguno de estos es un error de la especificación; son sorpresas, y causan errores en los programas.
+JavaScript mismo ofrece ejemplos bien conocidos de sorpresa. `[10, 9, 1].sort()` devuelve `[1, 10, 9]` porque la comparación por defecto convierte los elementos en cadenas. `new Date(2026, 1, 1)` es el primero de febrero, porque los meses se cuentan desde cero mientras que los días se cuentan desde uno. `Array.prototype.sort` y `reverse` mutan el array en su lugar mientras que la mayoría de los otros métodos de array no lo hacen. Ninguno de estos es un error de la especificación; son sorpresas, y causan errores en los programas.
 
 El principio trata de las expectativas de quien usa el componente, lo que significa que tienes que conocer a tus usuarios. Un comportamiento que sorprende a alguien nuevo puede ser exactamente lo que espera alguien experto, y al revés. El buen diseño elige un público principal y lo atiende de forma consistente.
 
@@ -90,7 +90,7 @@ function scheduleFollowUp(previous: Appointment, days: number, slots: Appointmen
 }
 ```
 
-Quien llama a `scheduleFollowUp(visit, 14, calendar)` descubre, en producción, que la fecha de la visita original se movió, que «14 días» cayó tres semanas después, que un choque devuelve `null` mientras que un intervalo largo lanza un error, y que el arreglo del calendario cambió. Cada sorpresa es defendible por separado. Juntas hacen que la función sea imposible de usar con seguridad sin leer su código fuente.
+Quien llama a `scheduleFollowUp(visit, 14, calendar)` descubre, en producción, que la fecha de la visita original se movió, que «14 días» cayó tres semanas después, que un choque devuelve `null` mientras que un intervalo largo lanza un error, y que el array del calendario cambió. Cada sorpresa es defendible por separado. Juntas hacen que la función sea imposible de usar con seguridad sin leer su código fuente.
 
 La versión rediseñada cumple cada promesa que hacen sus nombres y sus tipos.
 
@@ -171,7 +171,7 @@ La unidad está en el nombre (`durationMinutes`, `afterBusinessDays`). La funci�
 
 1. **Escribe primero el punto de llamada.** Antes de implementar una función, escribe el código que la llama y léelo como lo haría alguien ajeno. Si necesitas un comentario para explicar la llamada, la interfaz es sorprendente.
 2. **Pon las unidades y los modos en los nombres.** `timeoutMs`, `amountCents`, `startsAtUtc`, `afterBusinessDays`. Tipos como los números con marca pueden imponer lo que sugieren los nombres.
-3. **Sigue los modismos de la plataforma.** Devuelve arreglos nuevos desde los métodos que transforman, usa `Promise` para los resultados asíncronos, lanza `TypeError` y `RangeError` donde lo haría el lenguaje.
+3. **Sigue los modismos de la plataforma.** Devuelve arrays nuevos desde los métodos que transforman, usa `Promise` para los resultados asíncronos, lanza `TypeError` y `RangeError` donde lo haría el lenguaje.
 4. **Sé consistente.** Elige una convención para «no encontrado», una para los errores, una para la paginación, y aplícalas en toda la API.
 5. **Haz visibles los efectos secundarios.** Las consultas no deberían cambiar el estado (ver [Separación de comandos y consultas](../separación-de-comandos-y-consultas/)), y las funciones no deberían mutar sus argumentos a menos que el nombre lo diga.
 6. **Elige valores por defecto seguros.** El valor por defecto de una operación destructiva debería ser el cauteloso: `dryRun: true`, borrado lógico, confirmación obligatoria.
@@ -181,7 +181,7 @@ La unidad está en el nombre (`durationMinutes`, `afterBusinessDays`). La funci�
 
 Las expectativas no son universales. Lo que sorprende a quien programa en JavaScript puede ser obvio para quien programa en Python, y la idea de «dos semanas» de un médico puede diferir de la de un sistema de agenda. Citar el POLA sin nombrar de quién es la sorpresa lo convierte en un arma retórica en los debates de diseño.
 
-La mínima sorpresa también puede congelar diseños malos. Si una API vieja tenía un comportamiento sorprendente que las personas aprendieron a rodear, «corregirlo» las vuelve a sorprender. A veces lo correcto es conservar el comportamiento viejo, deprecarlo y ofrecer un reemplazo con un nombre claro.
+La mínima sorpresa también puede congelar diseños malos. Si una API vieja tenía un comportamiento sorprendente que las personas aprendieron a rodear, «corregirlo» las vuelve a sorprender. A veces lo correcto es conservar el comportamiento viejo, declararlo obsoleto y ofrecer un reemplazo con un nombre claro.
 
 El principio tampoco significa «nunca sorprendas a nadie en tiempo de ejecución». [Falla rápido](../falla-rápido/) sorprende deliberadamente a quien desarrolla con una excepción durante las pruebas para que las personas usuarias no se sorprendan después con datos corruptos. Una sorpresa ruidosa, temprana y bien explicada a menudo es la más amable.
 

@@ -38,7 +38,7 @@ Imagina el flujo de pedidos de una tienda en línea. Los pedidos hacen referenci
 - **Las compras como invitado** no tienen ninguna cuenta de cliente, solo un correo para el recibo.
 - **Los clientes borrados** hicieron una solicitud de privacidad; su cuenta se eliminó, pero sus pedidos históricos deben conservarse para la contabilidad.
 
-La búsqueda de clientes devuelve `Customer | null`, y cada consumidor maneja `null` a su manera:
+La búsqueda de clientes devuelve `Customer | null`, y cada consumidor gestiona `null` a su manera:
 
 ```typescript
 const customer = await customers.findById(order.customerId); // Customer | null
@@ -49,14 +49,14 @@ if (customer?.marketingOptIn) await newsletter.enroll(customer.email);
 const receiptTo = customer?.email ?? order.guestEmail; // undefined for erased customers
 ```
 
-Las mismas verificaciones aparecen en el servicio de pago, la página de historial de pedidos, el generador de facturas, el proceso de lealtad y la consola de soporte. No coinciden. La página de historial dice «Invitado» para los clientes borrados, lo cual es incorrecto y confunde al personal de soporte. El generador de facturas olvidó la verificación por completo y falla con los clientes borrados una vez al mes. El proceso de lealtad les da puntos a los invitados porque alguien escribió `customer?.points ?? 0` en un lugar y `customer ? ... : 0` en otro. Agregar un tercer caso raro («cuenta de cliente suspendida») implicaría encontrar y editar cada una de esas verificaciones.
+Las mismas verificaciones aparecen en el servicio de pago, la página de historial de pedidos, el generador de facturas, el proceso de fidelización y la consola de soporte. No coinciden. La página de historial dice «Invitado» para los clientes borrados, lo cual es incorrecto y confunde al personal de soporte. El generador de facturas olvidó la verificación por completo y falla con los clientes borrados una vez al mes. El proceso de fidelización les da puntos a los invitados porque alguien escribió `customer?.points ?? 0` en un lugar y `customer ? ... : 0` en otro. Agregar un tercer caso raro («cuenta de cliente suspendida») implicaría encontrar y editar cada una de esas verificaciones.
 
 Tony Hoare llamó a la referencia nula su «error de mil millones de dólares»; esta es la versión cotidiana y local de ese error. El [puntero nulo](https://en.wikipedia.org/wiki/Null_pointer) no es realmente el problema aquí. El problema es que el caso especial tiene comportamiento, y ese comportamiento se está reinventando en cada lugar donde se llama.
 
 ## Contexto y fuerzas
 
-- **El caso se repite.** Muchos de quienes llaman necesitan manejar la misma situación inusual.
-- **El manejo es mayormente el mismo en todas partes.** «Los invitados no reciben descuento ni ganan puntos» es una regla de negocio, no una decisión de cada pantalla.
+- **El caso se repite.** Muchos de quienes llaman necesitan gestionar la misma situación inusual.
+- **La gestión es mayormente la misma en todas partes.** «Los invitados no reciben descuento ni ganan puntos» es una regla de negocio, no una decisión de cada pantalla.
 - **Puede haber varios casos especiales**, cada uno con reglas distintas: un invitado todavía tiene una dirección para el recibo; un cliente borrado no.
 - **Algunos de quienes llaman realmente necesitan saberlo.** La consola de soporte debe decir «borrado» claramente, y algunos flujos deben negarse a continuar.
 - **Los valores por defecto silenciosos pueden ocultar bugs.** Un objeto que responde «cero» en silencio puede enmascarar un problema real de datos que debería haber fallado de forma ruidosa.
@@ -78,7 +78,7 @@ En *Patterns of Enterprise Application Architecture* (PoEAA), Fowler describe el
 - Un **objeto nulo** ocupa el lugar de «nada» y no hace nada: un logger que descarta los mensajes, un descuento que resta cero. Normalmente hay uno, y es neutral.
 - Un **caso especial** ocupa el lugar de una situación significativa del dominio y hace algo específico de ella. Puede haber varios (faltante, desconocido, invitado, borrado, suspendido), y cada uno puede tener comportamiento real, como la dirección para el recibo de un invitado o la etiqueta «Excliente» de un cliente borrado.
 
-La idea es más vieja que los objetos: la aritmética de punto flotante IEEE 754 tiene sus propios casos especiales en [NaN](https://en.wikipedia.org/wiki/NaN) y los infinitos: valores especiales que fluyen por la aritmética sin romperla.
+La idea es más antigua que los objetos: la aritmética de coma flotante IEEE 754 tiene sus propios casos especiales en [NaN](https://en.wikipedia.org/wiki/NaN) y los infinitos: valores especiales que fluyen por la aritmética sin romperla.
 
 ## Estructura
 
@@ -105,7 +105,7 @@ classDiagram
     CustomerDirectory ..> Customer : always returns one
 ```
 
-`CustomerDirectory` es el único código que decide qué caso aplica. Nunca devuelve `null`. Quienes llaman trabajan con la interfaz `Customer`, y cada implementación responde a su manera. La propiedad `kind` sigue disponible para quien, rara vez, debe distinguir los casos, como la consola de soporte.
+`CustomerDirectory` es el único código que decide qué caso corresponde. Nunca devuelve `null`. Quienes llaman trabajan con la interfaz `Customer`, y cada implementación responde a su manera. La propiedad `kind` sigue disponible para quien, rara vez, debe distinguir los casos, como la consola de soporte.
 
 ## Ejemplo
 
@@ -255,7 +255,7 @@ function supportLabel(customer: Customer): string {
 
 ## Cuándo no usarlo
 
-- La ausencia es un error que quien llama debe manejar, como un pago para un cliente que debería existir. Devolver un sustituto inofensivo ocultaría un bug; lanza una excepción o devuelve un [Tipo resultado](../tipo-resultado/).
+- La ausencia es un error que quien llama debe gestionar, como un pago para un cliente que debería existir. Devolver un sustituto inofensivo ocultaría un bug; lanza una excepción o devuelve un [Tipo resultado](../tipo-resultado/).
 - Quienes llaman realmente difieren en cómo tratan el caso. Entonces un [Tipo opción](../tipo-opción/) (o un tipo anulable con verificaciones estrictas de nulos) es más honesto: obliga a cada quien llama a decidir.
 - Solo uno o dos lugares verifican el caso. Un condicional es más simple que una jerarquía de clases.
 - El «valor por defecto sensato» no es sensato para cada método. Si la mitad de los métodos del caso especial lanzan «no soportado», la abstracción está mal.
@@ -289,7 +289,7 @@ La tensión central está entre la comodidad para quienes llaman y la visibilida
 
 - El framework de autenticación de Django asigna a `request.user` un objeto `AnonymousUser` cuando nadie ha iniciado sesión. Implementa la interfaz de usuario con comportamiento especial (por ejemplo, `is_authenticated` es falso y no tiene permisos), así que las vistas no necesitan verificar si falta el usuario.
 - Spring Security puede llenar el contexto de seguridad con un token de autenticación anónima para las solicitudes no autenticadas, así que el código de seguridad siempre tiene un objeto de autenticación que inspeccionar.
-- La aritmética de punto flotante IEEE 754 define NaN y el infinito positivo y negativo como valores especiales que se propagan por los cálculos en lugar de detenerlos.
+- La aritmética de coma flotante IEEE 754 define NaN y el infinito positivo y negativo como valores especiales que se propagan por los cálculos en lugar de detenerlos.
 - `Collections.emptyList()` de Java y métodos parecidos devuelven colecciones vacías compartidas e inmutables, para que quienes llaman puedan iterar sin verificar `null`.
 
 ## Patrones relacionados
@@ -297,8 +297,8 @@ La tensión central está entre la comodidad para quienes llaman y la visibilida
 - [Objeto nulo](../objeto-nulo/): el caso especial más simple, un sustituto neutral de «no hacer nada» para la ausencia; el caso especial lo generaliza a casos significativos y posiblemente múltiples.
 - [Introducir caso especial](../introducir-caso-especial/): la refactorización que reemplaza las verificaciones repetidas por un objeto de caso especial.
 - [Introducir objeto nulo](../introducir-objeto-nulo/): la refactorización para la variante del objeto nulo.
-- [Tipo opción](../tipo-opción/): la elección opuesta, que hace explícita la ausencia para que cada quien llama deba manejarla.
-- [Tipo resultado](../tipo-resultado/): úsalo cuando el «caso especial» es en realidad una falla a la que quien llama debe reaccionar.
+- [Tipo opción](../tipo-opción/): la elección opuesta, que hace explícita la ausencia para que cada quien llama deba gestionarla.
+- [Tipo resultado](../tipo-resultado/): úsalo cuando el «caso especial» es en realidad un fallo al que quien llama debe reaccionar.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): la técnica general que el caso especial aplica a una condición recurrente.
 - [Polimorfismo](../polimorfismo/): el principio GRASP de asignar el comportamiento que varía a los tipos que varían.
 - [Modelo de dominio](../modelo-de-dominio/): los casos especiales son más valiosos en un modelo de dominio rico, donde los casos llevan reglas de negocio reales.

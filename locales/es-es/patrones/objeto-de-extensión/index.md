@@ -41,9 +41,9 @@ Anticipar que la interfaz de un objeto necesitará extenderse en el futuro, y pe
 
 ## Problema
 
-Imagina el catálogo de productos en el centro de una plataforma de venta al menudeo. La clase `Product` empezó con un SKU, un nombre, un precio y un peso. Luego llegaron varios equipos, cada uno con una necesidad legítima:
+Imagina el catálogo de productos en el centro de una plataforma de venta minorista. La clase `Product` empezó con un SKU, un nombre, un precio y un peso. Luego llegaron varios equipos, cada uno con una necesidad legítima:
 
-- El equipo de envíos internacionales necesita una declaración aduanal: un código arancelario del Sistema Armonizado (HS), un país de origen y un valor declarado por unidad.
+- El equipo de envíos internacionales necesita una declaración aduanera: un código arancelario del Sistema Armonizado (HS), un país de origen y un valor declarado por unidad.
 - El equipo de suscripciones necesita un intervalo de facturación y un precio de renovación para los productos que se venden como suscripciones.
 - El equipo del marketplace necesita reglas de pago a vendedores para los productos de terceros.
 
@@ -58,7 +58,7 @@ Lo que quieres es que `Product` diga «así es como me pides más» y nada más,
 - **La abstracción central debe mantenerse estable.** Muchos clientes dependen de `Product`. Cada cambio se propaga por todos ellos.
 - **Siguen llegando capacidades nuevas, a menudo de otros equipos o de plugins.** Quien es dueño de la clase central no puede ni debe anticiparlas todas.
 - **Las capacidades son opcionales y parciales.** Solo algunos objetos soportan una capacidad dada, así que una interfaz amplia estaría llena de métodos que lanzan errores o no devuelven nada.
-- **Los clientes saben lo que necesitan.** El módulo de aduanas sabe que necesita una declaración aduanal. No necesita, ni quiere, el resto.
+- **Los clientes saben lo que necesitan.** El módulo de aduanas sabe que necesita una declaración aduanera. No necesita, ni quiere, el resto.
 - **La seguridad de tipos sigue importando.** Buscar cosas por clave es un paso lejos del tipado estático, y quieres renunciar a la menor seguridad posible.
 - **La indirección les cuesta a quienes leen.** Una llamada de búsqueda oculta qué código se ejecuta, y una extensión faltante aparece en tiempo de ejecución en lugar de en tiempo de compilación.
 
@@ -74,7 +74,7 @@ Los participantes, según la descripción de Gamma, son:
 - **Extensión concreta**: la implementación para un tipo de sujeto, como `ProductCustomsDeclaration`. Normalmente guarda una referencia al sujeto y lee sus datos.
 - **Cliente**: el código que le pide una capacidad al sujeto y la usa si está presente.
 
-Las extensiones se pueden crear de forma anticipada y guardarse en el sujeto, crearse de forma perezosa en la primera solicitud o producirse con fábricas registradas desde fuera del módulo del sujeto. La última opción es la que hace que el patrón escale entre equipos: el módulo de aduanas registra «cómo construir una declaración aduanal para un producto», y el catálogo central nunca importa código de aduanas.
+Las extensiones se pueden crear de forma anticipada y guardarse en el sujeto, crearse de forma perezosa en la primera solicitud o producirse con fábricas registradas desde fuera del módulo del sujeto. La última opción es la que hace que el patrón escale entre equipos: el módulo de aduanas registra «cómo construir una declaración aduanera para un producto», y el catálogo central nunca importa código de aduanas.
 
 El Objeto de extensión está cerca de varios patrones que también agregan comportamiento sin editar una clase. El [Decorador](../decorador/) envuelve un objeto y mantiene su interfaz igual; el Objeto de extensión agrega una interfaz distinta a su lado. El [Visitante](../visitante/) agrega operaciones a lo largo de una jerarquía de clases fija; el Objeto de extensión agrega interfaces a una clase cuyas operaciones deben permanecer abiertas. El [Objeto rol](../objeto-rol/) es una especialización en la que cada extensión modela un rol que el sujeto desempeña en un contexto de negocio, como cliente o proveedor, con su propio estado y ciclo de vida.
 
@@ -112,7 +112,7 @@ classDiagram
     InvoiceBuilder ..> CustomsDeclaration : uses
 ```
 
-Un cliente como `InvoiceBuilder` tiene un `Product` y llama a `getExtension(Customs)`. El producto revisa su caché y luego le pregunta al registro si algún módulo registró una fábrica para esa clave. Si es así, la fábrica construye un `ProductCustomsDeclaration` envuelto alrededor del producto, el producto lo guarda en caché y el cliente lo recibe tipado como `CustomsDeclaration`. Si no existe una fábrica, o la fábrica decide que este producto no califica, el cliente recibe `undefined` y maneja la ausencia.
+Un cliente como `InvoiceBuilder` tiene un `Product` y llama a `getExtension(Customs)`. El producto revisa su caché y luego le pregunta al registro si algún módulo registró una fábrica para esa clave. Si es así, la fábrica construye un `ProductCustomsDeclaration` envuelto alrededor del producto, el producto lo guarda en caché y el cliente lo recibe tipado como `CustomsDeclaration`. Si no existe una fábrica, o la fábrica decide que este producto no cumple los requisitos, el cliente recibe `undefined` y maneja la ausencia.
 
 ## Ejemplo
 
@@ -167,7 +167,7 @@ export class Product {
 export const productExtensions = new ExtensionRegistry<Product>();
 ```
 
-El equipo de aduanas es dueño de su interfaz y de su implementación. La fábrica devuelve `undefined` para los productos a los que les faltan los atributos que aduanas necesita, así que «este producto no se puede enviar al extranjero» se expresa como una extensión faltante en lugar de un objeto llenado a medias.
+El equipo de aduanas es dueño de su interfaz y de su implementación. La fábrica devuelve `undefined` para los productos a los que les faltan los atributos que aduanas necesita, así que «este producto no se puede enviar al extranjero» se expresa como una extensión faltante en lugar de un objeto rellenado a medias.
 
 ```typescript
 // Customs module.
@@ -252,7 +252,7 @@ Fíjate en lo que no pasó: `Product` nunca importó `CustomsDeclaration` ni `Su
 ## Cuándo usarlo
 
 - Una clase muy usada sigue atrayendo métodos opcionales específicos de cada equipo, y quieres que esas capacidades pertenezcan a los equipos que las necesitan.
-- Las capacidades aplican solo a algunas instancias y se modelan mejor como «presente o ausente» que como campos que aceptan nulos.
+- Las capacidades se aplican solo a algunas instancias y se modelan mejor como «presente o ausente» que como campos que aceptan nulos.
 - Terceros o plugins deben agregar interfaces a tus objetos sin acceso a tu código fuente, como en los IDE y los editores extensibles.
 - El conjunto de capacidades está abierto, así que no puedes listarlas todas en un tipo unión o una interfaz fija.
 - Quieres que los clientes dependan de interfaces estrechas y específicas por rol, en línea con el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
@@ -280,12 +280,12 @@ La tensión central está entre un núcleo pequeño y estable y la facilidad de 
 
 ## Notas de implementación
 
-- **Las claves tipadas les ganan a las cadenas.** El original de Gamma usaba nombres de cadena. En TypeScript, un objeto clave con un tipo fantasma te da un resultado tipado y hace que funcione «buscar referencias». Los símbolos también funcionan si los combinas con una tabla de búsqueda tipada.
+- **Las claves tipadas son mejores que las cadenas.** El original de Gamma usaba nombres de cadena. En TypeScript, un objeto clave con un tipo fantasma te da un resultado tipado y hace que funcione «buscar referencias». Los símbolos también funcionan si los combinas con una tabla de búsqueda tipada.
 - **Decide la caché a propósito.** Guardar en caché una extensión por sujeto es barato y mantiene estable la identidad, pero una extensión guardada puede quedar desactualizada si cambian los datos del sujeto. Haz inmutables los sujetos o invalida la caché cuando cambien.
 - **Guarda también los resultados negativos.** El ejemplo guarda `undefined` para que una búsqueda fallida repetida no vuelva a ejecutar la fábrica.
 - **Mantén explícito el registro.** Un registro a nivel de módulo es cómodo pero se comporta como [datos globales](../datos-globales/). Pasar el registro al sujeto, como hace el ejemplo, mantiene aisladas las pruebas: cada prueba puede construir su propio registro con solo las extensiones que necesita.
 - **No dejes que las extensiones muten el sujeto a sus espaldas.** Una extensión debería leer el sujeto o guardar su propio estado. Si una extensión necesita cambiar datos centrales, que pase por los métodos públicos del sujeto.
-- **Devuelve ausencia, no excepciones.** «No soportado» es una respuesta normal. Reserva las excepciones para fallas genuinas dentro de una fábrica.
+- **Devuelve ausencia, no excepciones.** «No soportado» es una respuesta normal. Reserva las excepciones para fallos genuinos dentro de una fábrica.
 - **Prueba el contrato.** Para cada clave, prueba la fábrica contra un sujeto representativo, incluido el caso en que no devuelve nada. Prueba los clientes con un sujeto construido a mano cuyo registro devuelve una extensión falsa.
 
 ## Usos conocidos

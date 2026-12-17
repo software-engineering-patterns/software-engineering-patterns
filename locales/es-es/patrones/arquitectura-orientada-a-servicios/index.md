@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La arquitectura orientada a servicios (SOA, por sus siglas en inglés) organiza el software de una empresa como un conjunto de servicios, cada uno de los cuales expone una capacidad de negocio (buscar a un cliente, verificar el crédito, reservar un envío) mediante un contrato formal. Las aplicaciones se arman entonces componiendo esos servicios en lugar de reimplementar la lógica, normalmente con una capa de integración, como un bus de servicios empresarial, que enruta y traduce los mensajes. Es la predecesora de los microservicios, y sigue siendo una forma sensata de integrar muchos sistemas grandes que no controlas por completo.
+La arquitectura orientada a servicios (SOA, por sus siglas en inglés) organiza el software de una empresa como un conjunto de servicios, cada uno de los cuales expone una capacidad de negocio (buscar a un cliente, verificar el crédito, reservar un envío) mediante un contrato formal. Las aplicaciones se montan entonces componiendo esos servicios en lugar de reimplementar la lógica, normalmente con una capa de integración, como un bus de servicios empresarial, que enruta y traduce los mensajes. Es la predecesora de los microservicios, y sigue siendo una forma sensata de integrar muchos sistemas grandes que no controlas por completo.
 
 ## También conocido como
 
@@ -41,7 +41,7 @@ Convertir las capacidades de negocio encerradas dentro de aplicaciones separadas
 
 Piensa en una aseguradora después de veinte años de crecimiento y dos adquisiciones. Tiene un sistema de pólizas en mainframe, un producto comercial de gestión de relaciones con clientes (CRM), un paquete de facturación comprado a un proveedor y tres portales web construidos por separado para agentes, corredores y clientes. Cada portal necesita buscar a un cliente, mostrar sus pólizas y recibir un pago.
 
-Hoy cada portal lo hace a su manera. El portal de agentes lee el mainframe mediante un adaptador que extrae datos de las pantallas, el portal de corredores consulta una copia nocturna de la base de datos del CRM, y el portal de clientes llama a la API propietaria del paquete de facturación. «Cliente» tiene tres formas distintas y dos identificadores distintos. Cuando la empresa cambia sus reglas de verificación de crédito, actualiza tres bases de código y se le olvida una. Una app móvil nueva sería la cuarta integración de la misma lógica.
+Hoy cada portal lo hace a su manera. El portal de agentes lee el mainframe mediante un adaptador que extrae datos de las pantallas, el portal de corredores consulta una copia nocturna de la base de datos del CRM, y el portal de clientes llama a la API propietaria del paquete de facturación. «Cliente» tiene tres formas distintas y dos identificadores distintos. Cuando la empresa cambia sus reglas de verificación de crédito, actualiza tres bases de código y olvida una. Una app móvil nueva sería la cuarta integración de la misma lógica.
 
 La empresa no puede reemplazar estos sistemas; funcionan y son caros. Lo que necesita es una sola forma de preguntar «¿quién es este cliente y qué tiene contratado?» que pueda usar cada aplicación, sin importar qué sistema tiene la respuesta.
 
@@ -52,7 +52,7 @@ La empresa no puede reemplazar estos sistemas; funcionan y son caros. Lo que nec
 - **La reutilización es valiosa, y costosa.** Un servicio compartido ahorra duplicación, y luego cada consumidor depende de su disponibilidad y de su calendario de publicaciones.
 - **Gobernanza.** Una empresa quiere seguridad, auditoría y contratos consistentes entre sistemas, lo que empuja hacia el control central.
 - **Agilidad del negocio.** La dirección quiere construir procesos nuevos componiendo capacidades existentes en lugar de con proyectos nuevos cada vez.
-- **Fronteras organizacionales.** Los servicios cruzan las líneas entre departamentos, así que la propiedad y el financiamiento son tan difíciles como la tecnología.
+- **Fronteras organizacionales.** Los servicios cruzan las líneas entre departamentos, así que la propiedad y la financiación son tan difíciles como la tecnología.
 
 ## Solución
 
@@ -73,7 +73,7 @@ Los participantes son:
 - **Registro de servicios**: donde los consumidores descubren los servicios disponibles y sus contratos.
 - **Modelo canónico**: una representación compartida, para toda la empresa, de las entidades centrales, el [Modelo de datos canónico](../modelo-de-datos-canónico/), al que se traduce el formato nativo de cada proveedor.
 
-SOA y la [Arquitectura de microservicios](../arquitectura-de-microservicios/) comparten la idea de servicios detrás de contratos, y difieren en el énfasis. SOA apunta a la reutilización y la integración en toda la empresa, acepta infraestructura compartida y modelos de datos compartidos, y a menudo pone lógica de negocio en el bus. Los microservicios apuntan a que los equipos de un producto puedan desplegar de forma independiente, prefieren «extremos inteligentes y tuberías tontas» y le dan a cada servicio sus propios datos. Martin Fowler notó desde temprano que «SOA» significaba tantas cosas distintas que el término por sí solo dice poco; cuando alguien diga SOA, pregunta a cuál de estas metas se refiere.
+SOA y la [Arquitectura de microservicios](../arquitectura-de-microservicios/) comparten la idea de servicios detrás de contratos, y difieren en el énfasis. SOA apunta a la reutilización y la integración en toda la empresa, acepta infraestructura compartida y modelos de datos compartidos, y a menudo pone lógica de negocio en el bus. Los microservicios apuntan a que los equipos de un producto puedan desplegar de forma independiente, prefieren «extremos inteligentes y tuberías tontas» y le dan a cada servicio sus propios datos. Martin Fowler señaló desde muy pronto que «SOA» significaba tantas cosas distintas que el término por sí solo dice poco; cuando alguien diga SOA, pregunta a cuál de estas metas se refiere.
 
 ## Estructura
 
@@ -107,7 +107,7 @@ Los consumidores envían solicitudes en el formato canónico al bus. El bus busc
 
 ## Ejemplo
 
-El TypeScript de abajo muestra las ideas centrales a nivel de aplicación: un contrato canónico que usa cada consumidor, un adaptador de proveedor que traduce un registro de un CRM heredado a ese contrato, y un pequeño registro de servicios con un invocador que hacen las veces del bus. Un ESB real también manejaría el transporte, los reintentos y las políticas.
+El TypeScript de abajo muestra las ideas centrales a nivel de aplicación: un contrato canónico que usa cada consumidor, un adaptador de proveedor que traduce un registro de un CRM heredado a ese contrato, y un pequeño registro de servicios con un invocador que hacen las veces del bus. Un ESB real también gestionaría el transporte, los reintentos y las políticas.
 
 ```typescript
 // Canonical data model: the enterprise-wide shape of a customer.
@@ -233,8 +233,8 @@ Si más adelante la empresa mueve a los clientes del CRM a una plataforma nueva,
 ## Cuándo no usarlo
 
 - Estás construyendo un solo producto con un puñado de equipos que quieren desplegar de forma independiente. La [Arquitectura de microservicios](../arquitectura-de-microservicios/) o un [Monolito modular](../monolito-modular/) encajan mejor, sin infraestructura de integración central.
-- La capa de integración se volvería el lugar donde vive la lógica de negocio. Un bus lleno de scripts de orquestación y transformaciones se convierte en un cuello de botella del que es dueño un solo equipo y en un punto único de falla.
-- Un modelo canónico para toda la empresa tendría que satisfacer a todos los departamentos a la vez. Ponerse de acuerdo en un solo «cliente» para ventas, siniestros y facturación puede atorar un programa durante años; los mapeos de [Contexto delimitado](../contexto-delimitado/) suelen ser más baratos.
+- La capa de integración se volvería el lugar donde vive la lógica de negocio. Un bus lleno de scripts de orquestación y transformaciones se convierte en un cuello de botella del que es dueño un solo equipo y en un punto único de fallo.
+- Un modelo canónico para toda la empresa tendría que satisfacer a todos los departamentos a la vez. Ponerse de acuerdo en un solo «cliente» para ventas, siniestros y facturación puede atascar un programa durante años; los mapeos de [Contexto delimitado](../contexto-delimitado/) suelen ser más baratos.
 - La reutilización es especulativa. Diseñar servicios de entidad genéricos para consumidores que todavía no existen agrega contratos y gobernanza para nada.
 - La baja latencia importa y los servicios se llamarían en cadenas síncronas largas a través de un concentrador central.
 
@@ -245,24 +245,24 @@ Si más adelante la empresa mueve a los clientes del CRM a una plataforma nueva,
 | Integra sistemas heredados y empaquetados sin reescribirlos | El bus central y la gobernanza pueden volverse un cuello de botella para la entrega |
 | Una sola implementación de cada capacidad de negocio, ampliamente reutilizada | Los servicios compartidos acoplan los calendarios de publicación y la disponibilidad de sus consumidores |
 | Los consumidores quedan aislados de la tecnología y la ubicación del proveedor | Ponerse de acuerdo en los modelos canónicos es lento y acaban en el mínimo común denominador |
-| Seguridad, auditoría y monitoreo uniformes en la capa de integración | Los estándares y las herramientas pesados (históricamente SOAP y WS-*) agregan costo y latencia |
+| Seguridad, auditoría y supervisión uniformes en la capa de integración | Los estándares y las herramientas pesados (históricamente SOAP y WS-*) agregan coste y latencia |
 | Los contratos hacen que las capacidades sean descubribles para el resto de la organización | La lógica en el bus es difícil de probar, versionar y asignar a un dueño |
 
-La tensión central está entre la reutilización y la autonomía. SOA apuesta a que compartir capacidades y modelos en toda la empresa reduce la duplicación y la inconsistencia, y lo logra. El costo es que cada servicio compartido y cada esquema compartido se vuelve un punto de coordinación: cambiarlo significa negociar con todos sus consumidores. A muchas iniciativas de SOA les costó menos la tecnología que este costo de coordinación, y los microservicios fueron en parte una reacción a él. Elige SOA donde el problema real sea la integración a través de fronteras organizacionales, mantén delgado el bus (enrutamiento, transformación y seguridad, no reglas de negocio) y deja que los contratos, y no las bases de datos compartidas, carguen con el acoplamiento.
+La tensión central está entre la reutilización y la autonomía. SOA apuesta a que compartir capacidades y modelos en toda la empresa reduce la duplicación y la inconsistencia, y lo logra. El coste es que cada servicio compartido y cada esquema compartido se vuelve un punto de coordinación: cambiarlo significa negociar con todos sus consumidores. A muchas iniciativas de SOA les costó menos la tecnología que este coste de coordinación, y los microservicios fueron en parte una reacción a él. Elige SOA donde el problema real sea la integración a través de fronteras organizacionales, mantén delgado el bus (enrutamiento, transformación y seguridad, no reglas de negocio) y deja que los contratos, y no las bases de datos compartidas, carguen con el acoplamiento.
 
 ## Notas de implementación
 
-- **Diseña primero los contratos.** Ponte de acuerdo en el contrato, sus fallas y su versionado antes de implementar el proveedor. Diseñar primero el contrato evita que se filtren los detalles internos del proveedor.
-- **Versiona de forma explícita.** Pon la versión en el nombre o el espacio de nombres del servicio, ejecuta las versiones vieja y nueva lado a lado, y retira las viejas según un calendario publicado (ver [Versionado de API](../versionado-de-api/) y [Deprecación de API](../deprecación-de-api/)).
+- **Diseña primero los contratos.** Ponte de acuerdo en el contrato, sus fallos y su versionado antes de implementar el proveedor. Diseñar primero el contrato evita que se filtren los detalles internos del proveedor.
+- **Versiona de forma explícita.** Pon la versión en el nombre o el espacio de nombres del servicio, ejecuta las versiones vieja y nueva en paralelo, y retira las viejas según un calendario publicado (ver [Versionado de API](../versionado-de-api/) y [Deprecación de API](../deprecación-de-api/)).
 - **Mantén el bus «tonto» donde puedas.** El enrutamiento, el puente entre protocolos y la traducción de formatos pertenecen a la capa de integración; las reglas de precios y los flujos de aprobación no. Cuando un proceso necesite coordinación, hazlo un servicio de tarea explícito o una [Orquestación](../orquestación/) con su propio dueño y sus propias pruebas.
-- **Cuida la granularidad.** Los servicios de grano fino llamados en cadenas síncronas largas multiplican la latencia y las fallas. Las operaciones gruesas, de estilo documento («obtener resumen del cliente»), viajan mejor que las conversacionales.
+- **Cuida la granularidad.** Los servicios de grano fino llamados en cadenas síncronas largas multiplican la latencia y los fallos. Las operaciones gruesas, de estilo documento («obtener resumen del cliente»), viajan mejor que las conversacionales.
 - **No compartas bases de datos detrás de los servicios.** Si dos servicios leen las mismas tablas, el contrato es decorativo y tienes un [Monolito distribuido](../monolito-distribuido/) con pasos extra.
 - **Presupuesta la gobernanza.** Un registro que nadie mantiene y contratos que nadie revisa se deterioran rápido. Asigna un dueño a cada servicio.
 
 ## Usos conocidos
 
 - Los productos de bus de servicios empresarial como MuleSoft Anypoint, IBM App Connect (antes Integration Bus), Oracle Service Bus y los de código abierto Apache ServiceMix y WSO2 Enterprise Integrator se construyeron para la integración SOA.
-- Bancos, aseguradoras, empresas de telecomunicaciones y dependencias de gobierno adoptaron ampliamente SOA en los años 2000 para integrar sus sistemas centrales.
+- Bancos, aseguradoras, empresas de telecomunicaciones y organismos públicos adoptaron ampliamente SOA en los años 2000 para integrar sus sistemas centrales.
 - La decisión de Amazon a principios de los años 2000 de exigir que los equipos expusieran su funcionalidad solo mediante interfaces de servicio, tal como la describe el muy difundido memorando de «plataformas» de Steve Yegge de 2011, se cita a menudo como un mandato orientado a servicios influyente.
 
 ## Patrones relacionados

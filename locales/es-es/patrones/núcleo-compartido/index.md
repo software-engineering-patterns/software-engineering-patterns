@@ -33,9 +33,9 @@ Reducir la duplicación y la traducción entre dos contextos delimitados estrech
 
 ## Problema
 
-Una aseguradora tiene dos equipos. Uno construye la administración de pólizas (cotizar, emitir y renovar pólizas). El otro construye reclamaciones. Ambos necesitan las mismas nociones de `PolicyNumber` (un identificador con formato y dígito verificador), `Money` (cantidades con moneda y reglas de redondeo) y `CoveragePeriod` (un rango de fechas con inicio inclusivo y fin exclusivo). Cada equipo escribió sus propias versiones. El `CoveragePeriod` del equipo de reclamaciones trata la fecha de fin como inclusiva. Durante meses nadie lo nota, hasta que una reclamación presentada el último día de una póliza es aceptada por reclamaciones y rechazada por el servicio de pólizas, y la persona cliente recibe dos cartas contradictorias.
+Una aseguradora tiene dos equipos. Uno construye la gestión de pólizas (cotizar, emitir y renovar pólizas). El otro construye reclamaciones. Ambos necesitan las mismas nociones de `PolicyNumber` (un identificador con formato y dígito verificador), `Money` (cantidades con moneda y reglas de redondeo) y `CoveragePeriod` (un rango de fechas con inicio inclusivo y fin exclusivo). Cada equipo escribió sus propias versiones. El `CoveragePeriod` del equipo de reclamaciones trata la fecha de fin como inclusiva. Durante meses nadie lo nota, hasta que una reclamación presentada el último día de una póliza es aceptada por reclamaciones y rechazada por el servicio de pólizas, y la persona cliente recibe dos cartas contradictorias.
 
-Los equipos intentan una [Asociación](../asociación/) con una capa de traducción entre ellos, pero cada cambio a los conceptos compartidos ahora necesita ediciones equivalentes en ambos lados más código de mapeo en medio, y la traducción misma tiene errores. También consideran fusionar los dos contextos en uno, pero los modelos de reclamaciones y de pólizas de verdad difieren en casi todo lo demás: una «póliza» en reclamaciones es una instantánea de la cobertura al momento del siniestro, mientras que en la administración de pólizas es un contrato vivo y versionado.
+Los equipos intentan una [Asociación](../asociación/) con una capa de traducción entre ellos, pero cada cambio a los conceptos compartidos ahora necesita ediciones equivalentes en ambos lados más código de mapeo en medio, y la traducción misma tiene errores. También consideran fusionar los dos contextos en uno, pero los modelos de reclamaciones y de pólizas de verdad difieren en casi todo lo demás: una «póliza» en reclamaciones es una instantánea de la cobertura al momento del siniestro, mientras que en la gestión de pólizas es un contrato vivo y versionado.
 
 Lo que necesitan es una forma de compartir exactamente los conceptos que de verdad son iguales, y nada más.
 
@@ -43,10 +43,10 @@ Lo que necesitan es una forma de compartir exactamente los conceptos que de verd
 
 - **Algunos conceptos de verdad son idénticos.** Los identificadores, el dinero y unos cuantos tipos de valor centrales a menudo significan exactamente lo mismo en dos contextos vecinos.
 - **La duplicación se desvía.** Dos copias del mismo concepto, mantenidas por dos equipos, divergen de formas sutiles, como con las fechas de fin inclusivas y exclusivas.
-- **La traducción no es gratis.** Mapear entre modelos casi idénticos agrega código, demora en el desarrollo y sus propios errores.
-- **La autonomía importa.** Cada equipo quiere liberar sin esperar al otro. El código compartido es un punto de coordinación que frena a ambos equipos.
+- **La traducción no es gratis.** Mapear entre modelos casi idénticos añade código, demora en el desarrollo y sus propios errores.
+- **La autonomía importa.** Cada equipo quiere publicar versiones sin esperar al otro. El código compartido es un punto de coordinación que frena a ambos equipos.
 - **Lo compartido tiende a crecer.** Una vez que existe una biblioteca compartida, atrae todo lo que «ambos equipos podrían usar», y el acoplamiento crece en silencio.
-- **Los equipos deben poder hablar.** La propiedad conjunta solo funciona entre equipos que se comunican seguido y confían entre sí, lo que ata el patrón a la [ley de Conway](https://en.wikipedia.org/wiki/Conway%27s_law).
+- **Los equipos deben poder hablar.** La propiedad conjunta solo funciona entre equipos que se comunican a menudo y confían entre sí, lo que ata el patrón a la [ley de Conway](https://en.wikipedia.org/wiki/Conway%27s_law).
 
 ## Solución
 
@@ -54,13 +54,13 @@ Designa como compartida una parte pequeña y explícitamente delimitada del mode
 
 - **Mantenlo pequeño.** Incluye solo los conceptos que ambos contextos usan exactamente de la misma forma: normalmente objetos de valor (consulta [Objeto de valor](../objeto-de-valor/)), identificadores y quizá la forma de unos cuantos eventos. Excluye todo lo que un equipo necesite hacer evolucionar por su cuenta.
 - **Cámbialo solo por acuerdo.** Ningún equipo cambia el núcleo de forma unilateral. Los cambios los revisa alguien de cada equipo.
-- **Pruébalo desde ambos lados.** El núcleo tiene sus propias pruebas, y la compilación de cada equipo ejecuta sus pruebas contra el núcleo actual. Evans recomienda integrar el núcleo con frecuencia, en el espíritu de la [Integración continua](../integración-continua/), para que las roturas aparezcan en horas, no al momento de la liberación.
+- **Pruébalo desde ambos lados.** El núcleo tiene sus propias pruebas, y la compilación de cada equipo ejecuta sus pruebas contra el núcleo actual. Evans recomienda integrar el núcleo con frecuencia, en el espíritu de la [Integración continua](../integración-continua/), para que las roturas aparezcan en horas, no en el momento del lanzamiento.
 - **Haz visible la frontera.** Nómbralo como núcleo compartido en el mapa de contextos, y haz que la estructura de paquetes muestre exactamente qué hay dentro.
-- **Versiónalo a propósito.** Ya sea que ambos contextos compilen desde el mismo commit (un monorepo) o consuman un paquete versionado, decidan qué tan rápido debe adoptar cada uno una versión nueva.
+- **Versiónalo a propósito.** Ya sea que ambos contextos compilen desde el mismo commit (un monorepo) o consuman un paquete versionado, decidan con qué rapidez debe adoptar cada uno una versión nueva.
 
 Los participantes son los **dos contextos delimitados** y sus equipos, el **núcleo** en sí, el **proceso de cambio conjunto** y la **suite de pruebas compartida** que ejecutan ambas compilaciones.
 
-El núcleo compartido se distingue de sus vecinos en el mapa de contextos. En una [Asociación](../asociación/), dos equipos se coordinan de cerca pero mantienen modelos separados. En una relación [Cliente-proveedor](../cliente-proveedor/), un equipo está río arriba y planea para las necesidades del otro. En una relación [Conformista](../conformista/), el equipo de río abajo adopta por completo el modelo de río arriba sin tener voz en él. Un núcleo compartido es la única en la que dos equipos son dueños juntos del mismo código del modelo. Y es una relación de modelado, a diferencia de una [Base de datos compartida](../base-de-datos-compartida/), donde los equipos comparten el almacenamiento sin acordar un modelo, que suele ser lo peor de ambos mundos.
+El núcleo compartido se distingue de sus vecinos en el mapa de contextos. En una [Asociación](../asociación/), dos equipos se coordinan de cerca pero mantienen modelos separados. En una relación [Cliente-proveedor](../cliente-proveedor/), un equipo está aguas arriba y planifica según las necesidades del otro. En una relación [Conformista](../conformista/), el equipo aguas abajo adopta por completo el modelo aguas arriba sin tener voz en él. Un núcleo compartido es la única en la que dos equipos son dueños juntos del mismo código del modelo. Y es una relación de modelado, a diferencia de una [Base de datos compartida](../base-de-datos-compartida/), donde los equipos comparten el almacenamiento sin acordar un modelo, que suele ser lo peor de ambos mundos.
 
 ## Estructura
 
@@ -199,20 +199,20 @@ test("money adds in cents and refuses mixed currencies", () => {
 });
 ```
 
-La falla del planteamiento del problema (fechas de fin inclusivas frente a exclusivas) ahora es imposible por construcción: hay un solo `CoveragePeriod`, y una prueba documenta su semántica.
+El fallo del planteamiento del problema (fechas de fin inclusivas frente a exclusivas) ahora es imposible por construcción: hay un solo `CoveragePeriod`, y una prueba documenta su semántica.
 
 ## Cuándo usarlo
 
 - Dos contextos delimitados usan unos cuantos conceptos exactamente de la misma forma, y las copias duplicadas ya se desviaron o es probable que lo hagan.
-- Los dos equipos se comunican con facilidad, idealmente están en la misma organización con metas alineadas, y pueden revisar rápido los cambios del otro.
+- Los dos equipos se comunican con facilidad, idealmente están en la misma organización con objetivos alineados, y pueden revisar rápido los cambios del otro.
 - La traducción entre los contextos para estos conceptos sería mayormente mecánica y propensa a errores.
 - Ambos equipos pueden ejecutar una suite de pruebas compartida en sus pipelines e integrarse con frecuencia.
 - La parte compartida es estable: cambia rara vez en comparación con el resto de cada modelo.
 
 ## Cuándo no usarlo
 
-- Cuando los equipos están lejos en lo organizacional, en zonas horarias distintas con poco traslape, o tienen prioridades en conflicto. La propiedad conjunta se convertirá en un cuello de botella o en un campo de batalla.
-- Cuando un equipo claramente depende del otro. Eso pide una relación [Cliente-proveedor](../cliente-proveedor/) o, si el equipo de río arriba no te va a acomodar, una [Conformista](../conformista/) o una [Capa anticorrupción](../capa-anticorrupción/).
+- Cuando los equipos están lejos en lo organizacional, en zonas horarias distintas con poco solapamiento, o tienen prioridades en conflicto. La propiedad conjunta se convertirá en un cuello de botella o en un campo de batalla.
+- Cuando un equipo claramente depende del otro. Eso pide una relación [Cliente-proveedor](../cliente-proveedor/) o, si el equipo aguas arriba no se va a adaptar a ti, una [Conformista](../conformista/) o una [Capa anticorrupción](../capa-anticorrupción/).
 - Cuando los conceptos «compartidos» en realidad difieren en significado entre los contextos. Compartirlos obliga a un modelo de compromiso que no le sirve a ninguno.
 - Como una biblioteca genérica de utilidades. Los helpers de registro, los clientes HTTP y las funciones de cadenas no son modelo de dominio y no pertenecen a un núcleo.
 - Cuando más de dos o tres contextos lo compartirían. Cada dueño adicional multiplica la coordinación; considera un [Lenguaje publicado](../lenguaje-publicado/) en su lugar.
@@ -221,13 +221,13 @@ La falla del planteamiento del problema (fechas de fin inclusivas frente a exclu
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina la duplicación y la desviación para los conceptos de verdad compartidos | Acopla en el núcleo los ciclos de liberación de dos equipos |
+| Elimina la duplicación y la desviación para los conceptos de verdad compartidos | Acopla en el núcleo los ciclos de lanzamiento de dos equipos |
 | No hay capa de traducción para la parte compartida | Los cambios necesitan acuerdo entre equipos, lo que los frena |
 | Una sola suite de pruebas documenta la semántica compartida | Tiende a crecer a menos que se mantenga pequeño de forma activa |
 | Más barato que la integración completa de dos modelos | Un cambio incompatible puede bloquear a ambos equipos a la vez |
 | Hace explícita la dependencia compartida en el mapa de contextos | Requiere confianza y comunicación frecuente entre los equipos |
 
-La tensión central está entre la consistencia y la autonomía. Cada concepto que mueves al núcleo es una cosa menos que puede desviarse, y una cosa más que ningún equipo puede cambiar por sí solo. Los núcleos pequeños de tipos de valor estables dan la mayor parte del beneficio de consistencia con poco costo de autonomía. Los núcleos grandes que incluyen entidades, comportamiento o cualquier cosa que todavía se esté descubriendo atan a los equipos casi tan fuerte como si fueran un solo equipo, sin los beneficios de serlo de verdad. Cuando el núcleo sigue creciendo, pregúntate si los dos contextos deberían fusionarse, o si los conceptos compartidos deberían volverse un [Lenguaje publicado](../lenguaje-publicado/) del que sea dueño un solo lado.
+La tensión central está entre la consistencia y la autonomía. Cada concepto que mueves al núcleo es una cosa menos que puede desviarse, y una cosa más que ningún equipo puede cambiar por sí solo. Los núcleos pequeños de tipos de valor estables dan la mayor parte del beneficio de consistencia con poco coste de autonomía. Los núcleos grandes que incluyen entidades, comportamiento o cualquier cosa que todavía se esté descubriendo atan a los equipos casi tan fuerte como si fueran un solo equipo, sin los beneficios de serlo de verdad. Cuando el núcleo sigue creciendo, pregúntate si los dos contextos deberían fusionarse, o si los conceptos compartidos deberían convertirse en un [Lenguaje publicado](../lenguaje-publicado/) del que sea dueño un solo lado.
 
 ## Notas de implementación
 
@@ -236,15 +236,15 @@ La tensión central está entre la consistencia y la autonomía. Cada concepto q
 - **Herramientas de propiedad.** Los archivos de dueños del código que exigen un revisor de cada equipo convierten «cambiar por acuerdo» en una regla que se hace cumplir.
 - **Qué incluir.** Identificadores, objetos de valor, enumeraciones de datos de referencia compartidos y a veces esquemas de eventos. Evita los agregados y los repositorios: su ciclo de vida y su persistencia casi siempre son específicos del contexto.
 - **Esquemas de base de datos compartidos.** Evans permite que el núcleo incluya parte de un esquema de base de datos. Ten cuidado: compartir tablas es mucho más difícil de mantener pequeño y es el camino hacia una integración de [Base de datos compartida](../base-de-datos-compartida/).
-- **Estrategia de salida.** Si los equipos se alejan o el núcleo se vuelve conflictivo, bifúrcalo: cada equipo copia el núcleo a su propio contexto y agrega traducción en la frontera. Ese es un cambio honesto hacia una relación distinta, que luego registras en el mapa de contextos.
+- **Estrategia de salida.** Si los equipos se alejan o el núcleo pasa a ser conflictivo, bifúrcalo: cada equipo copia el núcleo a su propio contexto y añade traducción en la frontera. Ese es un cambio honesto hacia una relación distinta, que después registras en el mapa de contextos.
 
 ## Patrones relacionados
 
-- [Contexto delimitado](../contexto-delimitado/): el núcleo está en el traslape de dos contextos delimitados.
+- [Contexto delimitado](../contexto-delimitado/): el núcleo está en el solapamiento de dos contextos delimitados.
 - [Mapa de contextos](../mapa-de-contextos/): donde se registra la relación de núcleo compartido junto con las demás.
 - [Asociación](../asociación/): cooperación estrecha entre equipos con modelos separados; a menudo la relación que rodea a un núcleo.
 - [Cliente-proveedor](../cliente-proveedor/): una relación en un solo sentido, usada cuando un equipo depende del otro en lugar de compartir.
-- [Conformista](../conformista/): el equipo de río abajo adopta el modelo de río arriba sin influencia sobre él.
+- [Conformista](../conformista/): el equipo aguas abajo adopta el modelo aguas arriba sin influencia sobre él.
 - [Lenguaje publicado](../lenguaje-publicado/): un lenguaje compartido y documentado del que es dueño un lado, una alternativa cuando compartir código ata demasiado.
 - [Base de datos compartida](../base-de-datos-compartida/): compartir el almacenamiento sin un modelo compartido, un estilo de integración hacia el que el núcleo no debería desviarse.
 - [Integración continua](../integración-continua/): la práctica que mantiene sano el núcleo para ambos equipos.

@@ -39,20 +39,20 @@ Capturar cada regla del sistema como un ejemplo concreto, redactado en el vocabu
 
 ## Problema
 
-Un negocio de suscripciones pide «mejoras de plan prorrateadas». El ticket dice: «Cuando un cliente mejora su plan a mitad del ciclo, cóbrale la diferencia prorrateada». Una desarrolladora lo implementa. Luego empiezan las discusiones. Producto esperaba que el prorrateo fuera por día; ella lo hizo por segundo. Finanzas suponía que los cambios a un plan menor emitirían un crédito; el código no emite nada. Soporte quiere saber qué pasa cuando un cliente mejora su plan el último día del periodo. El ticket no respondía ninguna de estas preguntas, porque describía la regla en abstracto y nadie escribió un solo ejemplo.
+Un negocio de suscripciones pide «mejoras de plan prorrateadas». El ticket dice: «Cuando un cliente mejora su plan a mitad del ciclo, cóbrale la diferencia prorrateada». Una desarrolladora lo implementa. Después empiezan las discusiones. Producto esperaba que el prorrateo fuera por día; ella lo hizo por segundo. Finanzas suponía que los cambios a un plan menor emitirían un crédito; el código no emite nada. Soporte quiere saber qué pasa cuando un cliente mejora su plan el último día del periodo. El ticket no respondía ninguna de estas preguntas, porque describía la regla en abstracto y nadie escribió un solo ejemplo.
 
-Mientras tanto, las pruebas unitarias sí existen, y pasan. Se llaman `test_change_plan_2` y `handles upgrade`, construyen suscripciones con números mágicos, y nadie fuera de ingeniería las puede leer. Así que cuando la gerente de producto pregunta «¿cobramos bien si alguien mejora su plan el día 11?», la única respuesta honesta es «déjame revisar».
+Mientras tanto, las pruebas unitarias sí existen, y pasan. Se llaman `test_change_plan_2` y `handles upgrade`, construyen suscripciones con números mágicos, y nadie fuera de ingeniería las puede leer. Así que cuando la responsable de producto pregunta «¿cobramos bien si alguien mejora su plan el día 11?», la única respuesta honesta es «déjame comprobarlo».
 
 La brecha está entre las personas que saben cuál debería ser la regla y los artefactos que demuestran cuál es. Los requisitos abstractos son ambiguos, y las pruebas técnicas son ilegibles para las personas que podrían resolver la ambigüedad.
 
 ## Contexto y fuerzas
 
-- **Los ejemplos le ganan a las abstracciones.** «Mejorar de $10 a $40 el 11 de abril cuesta $20» resuelve preguntas que un párrafo de prosa deja abiertas.
+- **Los ejemplos le ganan a las abstracciones.** «Mejorar de 10 $ a 40 $ el 11 de abril cuesta 20 $» resuelve preguntas que un párrafo de prosa deja abiertas.
 - **Varios públicos deben leer lo mismo.** Quienes son dueños del producto, quienes prueban y quienes desarrollan necesitan una descripción compartida y sin ambigüedad.
 - **Los requisitos se alejan del código.** Un documento escrito antes del desarrollo queda obsoleto tras el primer cambio; un ejemplo ejecutable falla cuando queda obsoleto.
 - **El código de prueba tiene su propia estructura.** Quienes desarrollan ya separan la preparación, la acción y las verificaciones; la redacción de negocio debería corresponder a eso, no pelear con ello.
 - **El lenguaje natural es impreciso.** La prosa libre invita a pasos vagos («Entonces funciona») que no se pueden automatizar o que esconden varios comportamientos en uno.
-- **Las herramientas tienen un costo.** Una capa de lenguaje natural sobre las pruebas agrega código de pegamento que hay que mantener.
+- **Las herramientas tienen un coste.** Una capa de lenguaje natural sobre las pruebas añade código de pegamento que hay que mantener.
 
 ## Solución
 
@@ -60,9 +60,9 @@ Escribe cada comportamiento como un escenario con tres cláusulas:
 
 - **Dado** (Given) describe el contexto: el estado del mundo antes del comportamiento. Se escribe en pasado o presente («un cliente en el plan básico», «hoy es 11 de abril»). No describe acciones de la persona usuaria que forman parte del comportamiento que se discute.
 - **Cuando** (When) describe el único evento o acción que dispara el comportamiento («el cliente mejora al plan pro»).
-- **Entonces** (Then) describe los resultados observables que le importan al negocio («se le facturan $20», «su plan es pro»). Los resultados deberían ser cosas que una persona usuaria u otro sistema pudieran ver, no campos internos.
+- **Entonces** (Then) describe los resultados observables que le importan al negocio («se le facturan 20 $», «su plan es pro»). Los resultados deberían ser cosas que una persona usuaria u otro sistema pudieran ver, no campos internos.
 
-Las precondiciones o los resultados adicionales se encadenan con **Y** (And) o **Pero** (But). Cada escenario cubre un comportamiento con un solo Cuando. Un título arriba del escenario nombra la regla que ilustra.
+Las precondiciones o los resultados adicionales se encadenan con **Y** (And) o **Pero** (But). Cada escenario cubre un comportamiento con un solo Cuando. Un título encima del escenario nombra la regla que ilustra.
 
 Los participantes son:
 
@@ -83,7 +83,7 @@ flowchart LR
     T --> R["Pass or fail, reported per scenario"]
 ```
 
-Un escenario se lee de arriba abajo. Los pasos Dado dejan el mundo en un estado conocido, el paso Cuando realiza exactamente una acción contra el sistema, y los pasos Entonces afirman sobre lo que cambió. El informe es por escenario, así que una falla nombra la regla que se rompió («Mejorar a mitad de un periodo se prorratea») en lugar de una función.
+Un escenario se lee de arriba abajo. Los pasos Dado dejan el mundo en un estado conocido, el paso Cuando realiza exactamente una acción contra el sistema, y los pasos Entonces afirman sobre lo que cambió. El informe es por escenario, así que un fallo nombra la regla que se rompió («Mejorar a mitad de un periodo se prorratea») en lugar de una función.
 
 ## Ejemplo
 
@@ -257,7 +257,7 @@ Las definiciones de pasos usan `function` en lugar de funciones flecha a propós
 ## Cuándo usarlo
 
 - Criterios de aceptación para historias de usuario, donde producto, pruebas y desarrollo necesitan ponerse de acuerdo en ejemplos concretos antes de empezar el trabajo.
-- Reglas de negocio con muchos casos límite (precios, facturación, elegibilidad, agendas) que se benefician de un catálogo de ejemplos con nombre.
+- Reglas de negocio con muchos casos límite (precios, facturación, elegibilidad, calendarios) que se benefician de un catálogo de ejemplos con nombre.
 - Documentación viva: cuando quieres que la especificación y la suite de regresión sean el mismo artefacto.
 - Equipos que practican el [Desarrollo guiado por el comportamiento](../desarrollo-guiado-por-el-comportamiento/) o la especificación con ejemplos.
 - Pruebas unitarias simples, como comentarios o nombres de pruebas, cuando quieres redacción del dominio sin ninguna herramienta.
@@ -277,17 +277,17 @@ Las definiciones de pasos usan `function` en lugar de funciones flecha a propós
 | Los ejemplos concretos quitan la ambigüedad de los requisitos | El código de pegamento (definiciones de pasos) hay que escribirlo y mantenerlo |
 | Legible para quienes no desarrollan, así que pueden revisar y corregir las reglas | El lenguaje natural invita a pasos vagos o a nivel de interfaz que son frágiles |
 | Los escenarios sirven también como pruebas de regresión y documentación viva | Los archivos de feature y las definiciones de pasos pueden derivar en una segunda suite de pruebas más lenta |
-| Las fallas se reportan por regla de negocio | La coincidencia por expresiones regulares o de otro tipo hace más difícil refactorizar los pasos que refactorizar el código |
+| Los fallos se notifican por regla de negocio | La coincidencia por expresiones regulares o de otro tipo hace más difícil refactorizar los pasos que refactorizar el código |
 | La misma estructura funciona en código sin ninguna herramienta | Los equipos a menudo adoptan la herramienta y se saltan la colaboración que le da valor |
 
-La tensión central está entre el lenguaje compartido y el costo de ingeniería. Gherkin hace visible el comportamiento para las personas que no leen código, y esa visibilidad vale mucho cuando las reglas de negocio son sutiles y están en disputa. Cuesta una capa de traducción que quienes desarrollan deben mantener. Si los escenarios se escriben con el negocio y los lee el negocio, paga el costo. Si los escriben quienes desarrollan para quienes desarrollan, conserva el vocabulario de dado-cuando-entonces en los nombres de las pruebas y en los comentarios y sáltate la herramienta.
+La tensión central está entre el lenguaje compartido y el coste de ingeniería. Gherkin hace visible el comportamiento para las personas que no leen código, y esa visibilidad vale mucho cuando las reglas de negocio son sutiles y están en disputa. Cuesta una capa de traducción que quienes desarrollan deben mantener. Si los escenarios se escriben con el negocio y los lee el negocio, paga el coste. Si los escriben quienes desarrollan para quienes desarrollan, conserva el vocabulario de dado-cuando-entonces en los nombres de las pruebas y en los comentarios y sáltate la herramienta.
 
 ## Notas de implementación
 
 - **Escribe de forma declarativa, no imperativa.** «Dado un cliente en el plan básico» sobrevive a un rediseño de la interfaz; «Dado que hago clic en Planes, Y hago clic en Básico, Y hago clic en Guardar» no. Mantén la mecánica de la interfaz dentro de las definiciones de pasos o de un [Objeto de página](../objeto-de-página/).
 - **Un Cuando por escenario.** Si necesitas dos, probablemente tienes dos comportamientos. Un Dado puede describir acciones anteriores como ya hechas («Dado que el cliente ya mejoró su plan una vez este mes»).
 - **Los pasos Entonces verifican resultados observables.** Afirma sobre facturas, mensajes y estado visible, no sobre campos privados o columnas de base de datos de las que el negocio nunca ha oído hablar.
-- **Mantén independientes los escenarios.** Cada escenario construye su propio mundo con sus pasos Dado. El estado compartido entre escenarios causa fallas que dependen del orden; ver [Fixture nuevo](../fixture-nuevo/).
+- **Mantén independientes los escenarios.** Cada escenario construye su propio mundo con sus pasos Dado. El estado compartido entre escenarios causa fallos que dependen del orden; ver [Fixture nuevo](../fixture-nuevo/).
 - **Usa Background con moderación.** El `Background` de Gherkin ejecuta pasos Dado comunes antes de cada escenario de un archivo. Uno largo esconde contexto que quien lee necesita.
 - **Scenario Outlines para tablas pequeñas.** `Scenario Outline` con una tabla de `Examples` ejecuta un escenario por fila; úsalo para un puñado de filas ilustrativas, no para datos exhaustivos.
 - **Mantén delgadas las definiciones de pasos.** Deberían traducir la redacción a llamadas al dominio, a funciones auxiliares de prueba o a una capa de [Screenplay](../patrón-screenplay/), no contener lógica propia.
@@ -304,10 +304,10 @@ La tensión central está entre el lenguaje compartido y el costo de ingeniería
 
 - [Desarrollo guiado por el comportamiento](../desarrollo-guiado-por-el-comportamiento/): la práctica que introdujo dado-cuando-entonces como su formato de escenarios.
 - [Preparar-actuar-afirmar](../preparar-actuar-afirmar/): el equivalente orientado a quienes desarrollan; Dado corresponde a preparar, Cuando a actuar, Entonces a afirmar.
-- [Prueba en cuatro fases](../prueba-en-cuatro-fases/): la formulación de xUnit que agrega el desmontaje, que los frameworks de pasos ofrecen mediante hooks.
+- [Prueba en cuatro fases](../prueba-en-cuatro-fases/): la formulación de xUnit que añade el desmontaje, que los frameworks de pasos ofrecen mediante hooks.
 - [Desarrollo guiado por pruebas](../desarrollo-guiado-por-pruebas/): los escenarios GWT a menudo impulsan el ciclo externo, con pruebas unitarias en el ciclo interno.
 - [Patrón Screenplay](../patrón-screenplay/): una forma de estructurar el código detrás de los pasos alrededor de actores, tareas y preguntas.
-- [Objeto de página](../objeto-de-página/): mantiene los detalles de la interfaz fuera de los escenarios cuando los pasos manejan un navegador.
+- [Objeto de página](../objeto-de-página/): mantiene los detalles de la interfaz fuera de los escenarios cuando los pasos controlan un navegador.
 - [Prueba parametrizada](../prueba-parametrizada/): la contraparte a nivel de código de un Scenario Outline.
 
 ## Referencias y lecturas adicionales

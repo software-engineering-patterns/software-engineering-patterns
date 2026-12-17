@@ -44,23 +44,23 @@ Identificar y autenticar a una aplicación que llama (no a una persona) con una 
 
 Supón que operas una plataforma de gestión de pedidos y tus comercios quieren llevar los pedidos a sus sistemas de almacén con un script nocturno. El script corre sin supervisión en un servidor, así que no hay nadie para escribir una contraseña o aprobar un aviso de login. Quien desarrolla para el comercio quiere algo que pueda poner en una variable de entorno y enviar en un header con `curl`.
 
-La primera versión normalmente se ve así: un solo token compartido en un archivo de configuración, comparado con `===`, que da acceso a todo. Pronto tienes cuarenta comercios, uno de ellos subió el token a un repositorio público, no puedes saber qué comercio hizo los 2 millones de solicitudes que hicieron lenta la base de datos el martes pasado, y revocar el token filtrado rompería todas las demás integraciones. Tampoco puedes dejar que un comercio le dé a su proveedor de analítica acceso de solo lectura sin entregarle acceso completo de escritura.
+La primera versión normalmente tiene este aspecto: un solo token compartido en un archivo de configuración, comparado con `===`, que da acceso a todo. Pronto tienes cuarenta comercios, uno de ellos subió el token a un repositorio público, no puedes saber qué comercio hizo los 2 millones de solicitudes que hicieron lenta la base de datos el martes pasado, y revocar el token filtrado rompería todas las demás integraciones. Tampoco puedes dejar que un comercio le dé a su proveedor de analítica acceso de solo lectura sin entregarle acceso completo de escritura.
 
 Lo que necesitas es una credencial separada por cliente y por propósito, que el servidor pueda reconocer rápido, atribuir en los logs, restringir a ciertas operaciones, limitar en volumen y eliminar por sí sola sin tocar a nadie más.
 
 ## Contexto y fuerzas
 
 - **Quienes llaman son programas.** No hay navegador, no hay ninguna persona presente y no hay oportunidad de un login interactivo ni de un segundo factor.
-- **La simplicidad impulsa la adopción.** Un header con una cadena funciona desde cualquier lenguaje, shell y herramienta sin código. Cualquier cosa más pesada aumenta el costo de integrarse contigo.
-- **Las claves se filtran.** Terminan en el control de versiones, en los logs de CI, en capturas de pantalla, en tickets de soporte y en paquetes de apps móviles. Debes suponer que algunas se van a exponer y planear una revocación rápida y precisa.
+- **La simplicidad impulsa la adopción.** Un header con una cadena funciona desde cualquier lenguaje, shell y herramienta sin código. Cualquier cosa más pesada aumenta el coste de integrarse contigo.
+- **Las claves se filtran.** Terminan en el control de versiones, en los logs de CI, en capturas de pantalla, en tickets de soporte y en paquetes de apps móviles. Debes suponer que algunas se van a exponer y planificar una revocación rápida y precisa.
 - **La verificación está en la ruta crítica.** Cada solicitud verifica la clave, así que la verificación debe ser barata y no debe convertirse en un oráculo de tiempos.
 - **El contenido de la base de datos también se filtra.** Si se exfiltra tu tabla de claves, no debe entregarle al atacante credenciales que funcionen.
-- **La atribución importa.** Las cuotas, la facturación, el manejo de abusos y la auditoría necesitan saber qué cliente hizo una llamada.
+- **La atribución importa.** Las cuotas, la facturación, la gestión de abusos y la auditoría necesitan saber qué cliente hizo una llamada.
 - **Una clave es una credencial al portador.** Quien la tenga puede usarla. Nada en la clave prueba que quien la envía sea su dueño legítimo.
 
 ## Solución
 
-Emite para cada cliente una o más claves generadas con un [generador de números aleatorios criptográficamente seguro](https://en.wikipedia.org/wiki/Cryptographically_secure_pseudorandom_number_generator), con al menos 128 bits (de preferencia 256) de entropía. Muéstrale la clave completa al cliente exactamente una vez, al crearla, y guarda solo un hash de su parte secreta. Dale a cada clave un identificador público, incrustado en la clave misma, para que puedas encontrar el registro correcto con una búsqueda indexada y luego comparar hashes en tiempo constante.
+Emite para cada cliente una o más claves generadas con un [generador de números aleatorios criptográficamente seguro](https://en.wikipedia.org/wiki/Cryptographically_secure_pseudorandom_number_generator), con al menos 128 bits (preferiblemente 256) de entropía. Muéstrale la clave completa al cliente exactamente una vez, al crearla, y guarda solo un hash de su parte secreta. Dale a cada clave un identificador público, incrustado en la clave misma, para que puedas encontrar el registro correcto con una búsqueda indexada y después comparar hashes en tiempo constante.
 
 Asocia al registro de la clave todo lo que te importe: el inquilino dueño, un nombre legible («sincronización del almacén, producción»), una lista de alcances, una fecha de expiración, una marca de tiempo de revocación y una marca de tiempo del último uso. Los clientes envían la clave por TLS en un header, nunca en una URL, porque las URLs terminan en logs de proxies, en el historial del navegador y en headers de referrer.
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Verificador**: middleware (o una [Pasarela de API](../pasarela-de-api/)) que analiza la clave, encuentra el registro, verifica el hash, la expiración y la revocación, y asocia la identidad del cliente a la solicitud.
 - **Verificaciones de políticas**: verificaciones de alcances para la autorización y una capa de [Limitación de tasa](../limitación-de-tasa/) con la clave del cliente.
 
-Como las claves de API son valores aleatorios de alta entropía y no contraseñas elegidas por personas, un solo hash rápido como SHA-256 basta para protegerlas en reposo. Las funciones lentas y con sal que describe el [Hash de contraseñas con sal](../hash-de-contraseñas-con-sal/) existen para resistir que se adivinen secretos de baja entropía; un secreto aleatorio de 256 bits no se puede adivinar, así que el costo extra solo haría más lenta cada solicitud.
+Como las claves de API son valores aleatorios de alta entropía y no contraseñas elegidas por personas, un solo hash rápido como SHA-256 basta para protegerlas en reposo. Las funciones lentas y con sal que describe el [Hash de contraseñas con sal](../hash-de-contraseñas-con-sal/) existen para resistir que se adivinen secretos de baja entropía; un secreto aleatorio de 256 bits no se puede adivinar, así que el coste extra solo haría más lenta cada solicitud.
 
 ## Estructura
 
@@ -93,7 +93,7 @@ sequenceDiagram
     API-->>Client: 200 orders, or 401 / 403
 ```
 
-Quien desarrolla crea una clave a través del emisor, que persiste solo el hash y devuelve el texto plano una vez. El cliente guarda la clave en su propio almacén de secretos y la presenta en cada llamada. El verificador usa el identificador incrustado para obtener un registro, compara el hash del secreto presentado con el hash guardado, y luego verifica el ciclo de vida y el alcance antes de que la solicitud llegue a la lógica de negocio.
+Quien desarrolla crea una clave a través del emisor, que persiste solo el hash y devuelve el texto plano una vez. El cliente guarda la clave en su propio almacén de secretos y la presenta en cada llamada. El verificador usa el identificador incrustado para obtener un registro, compara el hash del secreto presentado con el hash guardado, y después verifica el ciclo de vida y el alcance antes de que la solicitud llegue a la lógica de negocio.
 
 ## Ejemplo
 
@@ -180,7 +180,7 @@ export class ApiKeyService {
 }
 ```
 
-Este es el verificador en un manejador HTTP simple de Node.js. Acepta la clave en el header `Authorization`, distingue «¿quién eres?» (401) de «no puedes hacer eso» (403), y le pasa la identidad del inquilino al limitador de tasa y a la lógica de negocio.
+Este es el verificador en un gestor HTTP simple de Node.js. Acepta la clave en el header `Authorization`, distingue «¿quién eres?» (401) de «no puedes hacer eso» (403), y le pasa la identidad del inquilino al limitador de tasa y a la lógica de negocio.
 
 ```typescript
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -225,12 +225,12 @@ createServer(async (req, res) => {
 }).listen(8080);
 ```
 
-Algunos detalles sostienen la seguridad. La comparación de hashes usa `timingSafeEqual` para que el tiempo de respuesta no revele cuántos bytes coincidieron (un [ataque de tiempos](https://en.wikipedia.org/wiki/Timing_attack)). Ambos buffers son digests SHA-256, así que siempre tienen la misma longitud, que es lo que exige `timingSafeEqual`. El limitador de tasa usa como clave el identificador de la clave, lo que hace que las cuotas sean por cliente y no por dirección IP. Y la rotación tiene dos pasos: emite la clave nueva, deja que el cliente la despliegue, y luego revoca la vieja cuando su marca de último uso deje de moverse.
+Algunos detalles sostienen la seguridad. La comparación de hashes usa `timingSafeEqual` para que el tiempo de respuesta no revele cuántos bytes coincidieron (un [ataque de tiempos](https://en.wikipedia.org/wiki/Timing_attack)). Ambos buffers son digests SHA-256, así que siempre tienen la misma longitud, que es lo que exige `timingSafeEqual`. El limitador de tasa usa como clave el identificador de la clave, lo que hace que las cuotas sean por cliente y no por dirección IP. Y la rotación tiene dos pasos: emite la clave nueva, deja que el cliente la despliegue, y después revoca la antigua cuando su marca de último uso deje de moverse.
 
 ## Cuándo usarlo
 
 - Integraciones de servidor a servidor donde un socio o cliente ejecuta código sin supervisión contra tu API.
-- APIs públicas donde necesitas atribuir el uso para cuotas, facturación, analítica y manejo de abusos.
+- APIs públicas donde necesitas atribuir el uso para cuotas, facturación, analítica y gestión de abusos.
 - Herramientas internas y scripts que necesitan una credencial simple y revocable con alcances estrechos.
 - Como identificador de cliente para endpoints anónimos y de bajo riesgo (una clave publicable para un widget de mapas), donde mide el uso y se restringe por referrer o por aplicación, sin pretender ser secreta.
 - Cuando quienes consumen tu API varían mucho en sofisticación y una credencial en un header es la única opción que todos pueden adoptar.
@@ -253,15 +253,15 @@ Algunos detalles sostienen la seguridad. La comparación de hashes usa `timingSa
 | Revocación y alcances independientes por clave | La rotación depende de que los clientes vuelvan a desplegar, y muchos nunca lo hacen |
 | El hash en reposo significa que una tabla robada no da claves utilizables | Fácil de usar mal (claves en URLs, en código de front-end, en logs) |
 
-La tensión central es la comodidad contra la exposición. La propiedad que hace populares a las claves de API (una cadena estática que funciona en cualquier parte) es la misma que las hace peligrosas, porque una cadena estática se puede copiar a cualquier parte. Manejas la tensión haciendo que las filtraciones sean sobrevivibles: alcances estrechos, fechas de expiración, prefijos reconocibles para el escaneo, registro del último uso para ver las claves muertas, y revocación con un clic. Cuando lo que está en juego supera lo que cubren las filtraciones sobrevivibles, sube a tokens de corta duración o a [TLS mutuo](../tls-mutuo/).
+La tensión central es la comodidad frente a la exposición. La propiedad que hace populares a las claves de API (una cadena estática que funciona en cualquier parte) es la misma que las hace peligrosas, porque una cadena estática se puede copiar a cualquier parte. Gestionas la tensión haciendo que las filtraciones sean sobrevivibles: alcances estrechos, fechas de expiración, prefijos reconocibles para el escaneo, registro del último uso para ver las claves muertas, y revocación con un clic. Cuando lo que está en juego supera lo que cubren las filtraciones sobrevivibles, sube a tokens de corta duración o a [TLS mutuo](../tls-mutuo/).
 
 ## Notas de implementación
 
 - **Ponle prefijo a tus claves.** Un prefijo distintivo como `shop_live_` te permite a ti, a tus clientes y a los escáneres de secretos de los servicios de alojamiento de código detectar claves filtradas. Prefijos distintos para los entornos de prueba y de producción impiden que las claves de prueba funcionen en producción.
-- **Nunca registres la clave completa.** Registra solo el identificador. Agrega a tu pipeline de logs una censura del patrón de la clave como respaldo.
+- **Nunca registres la clave completa.** Registra solo el identificador. Añade a tu pipeline de logs una censura del patrón de la clave como medida de respaldo.
 - **Separa la identificación del secreto.** Si una clave tiene que ir incrustada en una aplicación cliente, trátala como pública, restríngela por referrer, ID del paquete o API, y aplica cuotas. Mantén las claves secretas en los servidores.
 - **Devuelve 401 y 403 correctamente.** Las claves faltantes o inválidas reciben 401; las claves válidas a las que les falta un alcance reciben 403. No reveles si un identificador dado existe.
-- **Planea la rotación como traslape.** Permite al menos dos claves activas por cliente para que puedan cambiar sin tiempo fuera de servicio.
+- **Planifica la rotación como solapamiento.** Permite al menos dos claves activas por cliente para que puedan cambiar sin tiempo fuera de servicio.
 - **Considera firmar las solicitudes.** Para una garantía mayor, saca el secreto por completo de la red y haz que los clientes firmen cada solicitud con un [HMAC](https://en.wikipedia.org/wiki/HMAC) sobre el método, la ruta, la marca de tiempo y el hash del cuerpo. AWS Signature Version 4 es un ejemplo conocido.
 - **Guarda en caché los resultados de verificación por poco tiempo.** Una caché corta en memoria de las búsquedas recientes saca a la base de datos de la ruta crítica, pero mantén corto el TTL para que la revocación surta efecto rápido.
 - **Del lado del cliente, guarda las claves como cualquier otro secreto.** Recomienda a quienes consumen tu API la [Gestión de secretos](../gestión-de-secretos/), no archivos `.env` subidos a Git.
@@ -269,7 +269,7 @@ La tensión central es la comodidad contra la exposición. La propiedad que hace
 ## Usos conocidos
 
 - Stripe emite claves secretas y publicables con prefijos del estilo `sk_live_` y `pk_live_`, además de claves restringidas con permisos limitados.
-- Google Cloud soporta claves de API con restricciones por aplicación y por API, y recomienda otras credenciales para cualquier cosa que requiera la identidad de una persona.
+- Google Cloud admite claves de API con restricciones por aplicación y por API, y recomienda otras credenciales para cualquier cosa que requiera la identidad de una persona.
 - Azure API Management usa claves de suscripción, enviadas en un header, para identificar a quienes consumen y aplicar productos y cuotas.
 - Amazon API Gateway usa claves de API con planes de uso para la limitación y las cuotas, y su documentación desaconseja depender solo de ellas para la autorización.
 - GitHub adoptó formatos de token con prefijo (como `ghp_`) para que el escaneo de secretos pueda detectar tokens filtrados.

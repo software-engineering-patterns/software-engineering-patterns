@@ -39,7 +39,7 @@ Convertir la interfaz de una clase en otra interfaz que los clientes esperan. El
 
 ## Problema
 
-Tu producto de reservación de citas envía recordatorios por SMS. El módulo de notificaciones se escribió contra una pequeña interfaz que diseñó tu equipo:
+Tu producto de reserva de citas envía recordatorios por SMS. El módulo de notificaciones se escribió contra una pequeña interfaz que diseñó tu equipo:
 
 ```typescript
 interface SmsSender {
@@ -47,9 +47,9 @@ interface SmsSender {
 }
 ```
 
-El proveedor de SMS actual se va a reemplazar por uno más barato en algunos países. Su kit de desarrollo de software (SDK) para Node.js no se parece en nada a tu interfaz. Está basado en callbacks. Quiere números de teléfono sin el `+` inicial. Llama `text` al mensaje y lo limita a 459 caracteres (tres segmentos). Reporta las fallas con códigos de estado numéricos dentro de un callback exitoso en lugar de con errores, y algunos de esos códigos significan «inténtalo de nuevo» mientras que otros significan «este número nunca va a funcionar».
+El proveedor de SMS actual se va a reemplazar por uno más barato en algunos países. Su kit de desarrollo de software (SDK) para Node.js no se parece en nada a tu interfaz. Está basado en callbacks. Quiere números de teléfono sin el `+` inicial. Llama `text` al mensaje y lo limita a 459 caracteres (tres segmentos). Comunica los fallos con códigos de estado numéricos dentro de un callback exitoso en lugar de con errores, y algunos de esos códigos significan «inténtalo de nuevo» mientras que otros significan «este número nunca va a funcionar».
 
-Podrías cambiar el módulo de notificaciones para que llame directamente al nuevo SDK. Entonces el módulo necesitaría un `if` por cada proveedor, los tipos del proveedor se filtrarían a tu código de dominio y el planificador de recordatorios (que reintenta ante fallas transitorias) tendría que aprender un segundo conjunto de códigos de error. Tampoco puedes cambiar el SDK; es código de alguien más, y lo vas a actualizar después. Dos interfaces, ambas razonables, ninguna dispuesta a moverse.
+Podrías cambiar el módulo de notificaciones para que llame directamente al nuevo SDK. Entonces el módulo necesitaría un `if` por cada proveedor, los tipos del proveedor se filtrarían a tu código de dominio y el planificador de recordatorios (que reintenta ante fallos transitorios) tendría que aprender un segundo conjunto de códigos de error. Tampoco puedes cambiar el SDK; es código de otra persona, y lo vas a actualizar después. Dos interfaces, ambas razonables, ninguna dispuesta a moverse.
 
 ## Contexto y fuerzas
 
@@ -172,7 +172,7 @@ class QuickTextSmsAdapter implements SmsSender {
 }
 ```
 
-Como `send` es `async`, cada falla, ya sea un error de validación, un error de red del callback o un código de estado malo, llega al llamador como una promesa rechazada que lleva uno de tus dos tipos de error de dominio.
+Como `send` es `async`, cada fallo, ya sea un error de validación, un error de red del callback o un código de estado malo, llega al llamador como una promesa rechazada que lleva uno de tus dos tipos de error de dominio.
 
 El cliente no sabe nada de proveedores. Depende del objetivo y de tus propios tipos de error:
 
@@ -234,7 +234,7 @@ Los adaptadores no siempre son clases. Una función que convierte una convenció
 | Reutiliza código existente sin modificarlo | Una capa más de indirección en cada llamada |
 | Las peculiaridades del proveedor y del código heredado quedan confinadas en una clase | La traducción puede perder información (detalle de errores, funcionalidades extra) que los llamadores podrían necesitar |
 | Los llamadores dependen de una interfaz que tú diseñaste y te pertenece | Los adaptadores ocultan diferencias de rendimiento, como una llamada de apariencia barata que hace tres solicitudes de red |
-| Los proveedores se pueden intercambiar o ejecutar lado a lado | Muchos adaptadores para muchos proveedores implican muchas traducciones que mantener correctas a través de las actualizaciones de los SDK |
+| Los proveedores se pueden intercambiar o ejecutar en paralelo | Muchos adaptadores para muchos proveedores implican muchas traducciones que mantener correctas a través de las actualizaciones de los SDK |
 | Hace que las integraciones se puedan probar mediante falsos del objetivo | Una interfaz objetivo moldeada por un adaptado puede ser difícil de satisfacer para el siguiente |
 
 La tensión central está entre el aislamiento y la fidelidad. Cuanto más traduce un adaptador, mejor protegido queda tu código del modelo del otro lado, y más detalle y capacidad de ese lado se pierde o se aplana. Un buen adaptador traduce exactamente lo que tu objetivo necesita, mapea los errores a categorías sobre las que tus llamadores actúan y conserva el error original adjunto (como el `cause` de arriba) para diagnóstico. Cuando te descubras agregando métodos al objetivo que solo un adaptado soporta, revisa el objetivo, no el adaptador.
@@ -242,16 +242,16 @@ La tensión central está entre el aislamiento y la fidelidad. Cuanto más tradu
 ## Notas de implementación
 
 - **Diseña primero el objetivo.** Dale forma a partir de lo que tu cliente necesita y luego ajusta los adaptados a él. Una interfaz copiada del SDK del primer proveedor solo traslada el acoplamiento.
-- **Traduce los errores de forma deliberada.** Mapea las fallas del adaptado a un conjunto pequeño de tipos de error de dominio sobre los que los llamadores puedan actuar (reintentable, permanente, entrada inválida), y conserva el original mediante `cause`.
+- **Traduce los errores de forma deliberada.** Asigna los fallos del adaptado a un conjunto pequeño de tipos de error de dominio sobre los que los llamadores puedan actuar (reintentable, permanente, entrada inválida), y conserva el original mediante `cause`.
 - **Mantén delgados los adaptadores.** Solo traducción: nada de reglas de negocio. Si se cuela lógica, se duplicará en el siguiente adaptador.
-- **Escribe pruebas de contrato.** Una suite de pruebas parametrizada por adaptador, ejecutada contra el sandbox de cada proveedor, atrapa las desviaciones de traducción cuando se actualizan los SDK.
+- **Escribe pruebas de contrato.** Una suite de pruebas parametrizada por adaptador, ejecutada contra el sandbox de cada proveedor, detecta las desviaciones de traducción cuando se actualizan los SDK.
 - **Adaptadores bidireccionales.** En ocasiones un adaptador debe implementar ambas interfaces para que dos subsistemas vean el mismo objeto cada uno a su manera; esto está en el libro del GoF, pero mantenlo como algo raro.
 - **Adaptadores enchufables.** Cuando un componente debe funcionar con muchos adaptados, acepta funciones pequeñas (por ejemplo `getLabel: (item: T) => string`) en lugar de exigir una clase adaptadora completa para cada uno. Así es como muchos componentes de listas de interfaz adaptan datos arbitrarios.
 - **Ponle el nombre del adaptado.** `QuickTextSmsAdapter` dice qué proveedor envuelve y qué puerto implementa, lo que ayuda cuando conviven varios.
 
 ## Usos conocidos
 
-- `java.io.InputStreamReader` de Java adapta un `InputStream` orientado a bytes a la interfaz `Reader` orientada a caracteres, y `Arrays.asList` adapta un arreglo a la interfaz `List`.
+- `java.io.InputStreamReader` de Java adapta un `InputStream` orientado a bytes a la interfaz `Reader` orientada a caracteres, y `Arrays.asList` adapta un array a la interfaz `List`.
 - `util.promisify` de Node.js adapta funciones estilo callback a funciones que devuelven promesas.
 - Los módulos puente de SLF4J adaptan las llamadas hechas a otras API de logging (como Apache Commons Logging y java.util.logging) hacia SLF4J.
 - El cliente HTTP Axios usa adaptadores para presentar una sola interfaz de solicitudes sobre el XMLHttpRequest del navegador y el módulo `http` de Node.js.

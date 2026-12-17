@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La aceptabilidad psicológica dice que un mecanismo de protección solo funciona si las personas lo usan correctamente, de forma rutinaria y sin esfuerzos heroicos. Diseña la interfaz para que la opción segura sea la fácil, expresa los controles en los términos en que las personas ya piensan, y gasta fricción solo donde el riesgo lo justifica. Un mecanismo que las personas usuarias esquivan no da ninguna protección, por más fuerte que se vea en el papel.
+La aceptabilidad psicológica dice que un mecanismo de protección solo funciona si las personas lo usan correctamente, de forma rutinaria y sin esfuerzos heroicos. Diseña la interfaz para que la opción segura sea la fácil, expresa los controles en los términos en que las personas ya piensan, y gasta fricción solo donde el riesgo lo justifica. Un mecanismo que las personas usuarias esquivan no da ninguna protección, por muy fuerte que parezca sobre el papel.
 
 ## También conocido como
 
@@ -40,11 +40,11 @@ Hacer que el mecanismo de protección se ajuste a las personas que lo usan, para
 
 ## Problema
 
-Saltzer y Schroeder enunciaron el principio en 1975: «Es esencial que la interfaz humana esté diseñada para la facilidad de uso, de modo que las personas usuarias apliquen de forma rutinaria y automática los mecanismos de protección correctamente». Agregaron un segundo punto, que a menudo se olvida: «en la medida en que la imagen mental que la persona usuaria tiene de sus objetivos de protección coincida con los mecanismos que debe usar, los errores se minimizarán».
+Saltzer y Schroeder enunciaron el principio en 1975: «Es esencial que la interfaz humana esté diseñada para la facilidad de uso, de modo que las personas usuarias apliquen de forma rutinaria y automática los mecanismos de protección correctamente». Añadieron un segundo punto, que a menudo se olvida: «en la medida en que la imagen mental que la persona usuaria tiene de sus objetivos de protección coincida con los mecanismos que debe usar, los errores se minimizarán».
 
-Piensa en una función para compartir documentos en la wiki interna de una empresa. Quienes la desarrollaron expusieron directamente el modelo real de control de acceso: un diálogo con un campo de principal y casillas para `read`, `write`, `comment`, `share` e `inherit`, más un interruptor aparte de «enlace público» en otra pestaña. Una gerente de producto quiere que tres colegas comenten un pronóstico trimestral. No está segura de si `comment` implica `read`, así que marca todo. Para evitar un correo de «no lo puedo abrir» un viernes en la noche, también activa el enlace público. Ahora el pronóstico lo puede editar y volver a compartir cualquiera que vea el enlace, que termina pegado en un ticket de soporte de un proveedor.
+Piensa en una función para compartir documentos en la wiki interna de una empresa. Quienes la desarrollaron expusieron directamente el modelo real de control de acceso: un diálogo con un campo de principal y casillas para `read`, `write`, `comment`, `share` e `inherit`, más un interruptor aparte de «enlace público» en otra pestaña. Una gerente de producto quiere que tres colegas comenten un pronóstico trimestral. No está segura de si `comment` implica `read`, así que marca todo. Para evitar un correo de «no lo puedo abrir» un viernes por la noche, también activa el enlace público. Ahora el pronóstico lo puede editar y volver a compartir cualquiera que vea el enlace, que termina pegado en un ticket de soporte de un proveedor.
 
-Nadie en esta historia fue descuidado en el sentido habitual. El mecanismo les pidió a las personas traducir «deja que estas tres personas comenten» a un lenguaje de especificación que no coincidía con su objetivo, y el costo de equivocarse un poco en la dirección restrictiva (una colega molesta) se sentía mayor que el de equivocarse en la dirección permisiva (una exposición invisible). Saltzer y Schroeder predijeron exactamente esto: «Si debe traducir su imagen de sus necesidades de protección a un lenguaje de especificación radicalmente distinto, cometerá errores».
+Nadie en esta historia fue descuidado en el sentido habitual. El mecanismo les pidió a las personas traducir «deja que estas tres personas comenten» a un lenguaje de especificación que no coincidía con su objetivo, y el coste de equivocarse un poco en la dirección restrictiva (una colega molesta) parecía mayor que el de equivocarse en la dirección permisiva (una exposición invisible). Saltzer y Schroeder predijeron exactamente esto: «Si debe traducir su imagen de sus necesidades de protección a un lenguaje de especificación radicalmente distinto, cometerá errores».
 
 ## Contexto y fuerzas
 
@@ -60,8 +60,8 @@ Nadie en esta historia fue descuidado en el sentido habitual. El mecanismo les p
 Trata a la persona como parte del sistema de protección y diseña para ella. Cuatro movimientos hacen la mayor parte del trabajo.
 
 1. **Modela intenciones, no mecanismos.** Ofrece opciones en el vocabulario de la persona usuaria («las personas de Acme pueden ver») y tradúcelas a las entradas de control de acceso subyacentes en código que puedas revisar y probar.
-2. **Haz que el camino seguro sea el predeterminado y el más corto.** La menor cantidad de clics debe llevar a un resultado seguro. Las opciones más riesgosas existen, pero requieren una acción deliberada. Esto se traslapa con [Seguro por defecto](../seguro-por-defecto/), que trata de la configuración con la que se entrega el sistema; la aceptabilidad psicológica trata de cada interacción posterior.
-3. **Muestra las consecuencias en lenguaje claro antes de que ocurran.** Una vista previa de una oración («Cualquiera con el enlace puede editar esto hasta que lo desactives») atrapa más errores que cualquier cantidad de casillas.
+2. **Haz que el camino seguro sea el predeterminado y el más corto.** La menor cantidad de clics debe llevar a un resultado seguro. Las opciones más arriesgadas existen, pero requieren una acción deliberada. Esto se solapa con [Seguro por defecto](../seguro-por-defecto/), que trata de la configuración con la que se entrega el sistema; la aceptabilidad psicológica trata de cada interacción posterior.
+3. **Muestra las consecuencias en lenguaje claro antes de que ocurran.** Una vista previa de una oración («Cualquiera con el enlace puede editar esto hasta que lo desactives») detecta más errores que cualquier cantidad de casillas.
 4. **Ajusta la fricción al riesgo.** Ningún aviso para acciones de bajo riesgo, una confirmación para las moderadas, y un paso deliberado (volver a escribir un nombre, un segundo factor reciente) para las acciones peligrosas y difíciles de deshacer.
 
 Los participantes son:
@@ -201,7 +201,7 @@ export function defaultIntent(documentId: string, documentTitle: string, colleag
 }
 ```
 
-Con este diseño, la gerente de producto elige tres nombres y «puede comentar», ve «3 people you named can view and comment on »Q3 forecast« until you turn it off.» (las tres personas que nombraste pueden ver y comentar el pronóstico hasta que lo desactives) y hace clic en compartir sin ningún aviso. Solo la combinación rara y riesgosa (un documento confidencial abierto a cualquiera con el enlace) cuesta un esfuerzo real, y ese esfuerzo es del tipo que hace que las personas se detengan a leer.
+Con este diseño, la gerente de producto elige tres nombres y «puede comentar», ve «3 people you named can view and comment on »Q3 forecast« until you turn it off.» (las tres personas que nombraste pueden ver y comentar el pronóstico hasta que lo desactives) y hace clic en compartir sin ningún aviso. Solo la combinación rara y arriesgada (un documento confidencial abierto a cualquiera con el enlace) cuesta un esfuerzo real, y ese esfuerzo es del tipo que hace que las personas se detengan a leer.
 
 ## Cuándo usarlo
 
@@ -224,34 +224,34 @@ Con este diseño, la gerente de producto elige tres nombres y «puede comentar»
 | Las personas usan el mecanismo correctamente en lugar de esquivarlo | Los modelos de intenciones ocultan detalles que algunas personas quieren |
 | Menos errores de configuración y concesiones demasiado amplias | Traducir intenciones a mecanismos es más código que probar |
 | Las advertencias conservan su sentido porque son raras | Requiere investigación con personas usuarias, no solo ingeniería |
-| Las vistas previas en lenguaje claro atrapan errores antes de que lleguen a producción | Un vocabulario simplificado puede engañar si la traducción está mal |
-| A menudo mejora la seguridad y la productividad a la vez | La fricción proporcional necesita una noción confiable del riesgo |
+| Las vistas previas en lenguaje claro detectan errores antes de que lleguen a producción | Un vocabulario simplificado puede engañar si la traducción está mal |
+| A menudo mejora la seguridad y la productividad a la vez | La fricción proporcional necesita una noción fiable del riesgo |
 
-La tensión central está entre el control y la comprensión. Un mecanismo que expone cada perilla es preciso y expresivo, y las personas usuarias lo van a configurar mal. Un mecanismo que ofrece unas pocas opciones a nivel de intención es fácil de usar correctamente, y no puede expresar cualquier política. Resuélvela haciendo que las intenciones comunes y seguras no cuesten esfuerzo, manteniendo un camino para expertos en los casos raros, y generando tanto la vista previa como la política que se hace cumplir a partir de la misma fuente para que no puedan contradecirse.
+La tensión central está entre el control y la comprensión. Un mecanismo que expone cada ajuste es preciso y expresivo, y las personas usuarias lo van a configurar mal. Un mecanismo que ofrece unas pocas opciones a nivel de intención es fácil de usar correctamente, y no puede expresar cualquier política. Resuélvela haciendo que las intenciones comunes y seguras no cuesten esfuerzo, manteniendo un camino para expertos en los casos raros, y generando tanto la vista previa como la política que se hace cumplir a partir de la misma fuente para que no puedan contradecirse.
 
 ## Notas de implementación
 
-- **Prueba con personas usuarias reales.** El estudio de Whitten y Tygar sobre PGP 5.0 encontró que la mayoría de participantes no pudo firmar y cifrar correctamente un mensaje en 90 minutos, aunque la interfaz se veía bien según los estándares habituales. No vas a encontrar estas fallas leyendo tu propio código.
+- **Prueba con personas usuarias reales.** El estudio de Whitten y Tygar sobre PGP 5.0 encontró que la mayoría de participantes no pudo firmar y cifrar correctamente un mensaje en 90 minutos, aunque la interfaz parecía buena según los estándares habituales. No vas a encontrar estos fallos leyendo tu propio código.
 - **Prefiere mecanismos que eliminen decisiones.** Las passkeys, el [Inicio de sesión único](../inicio-de-sesión-único/) y la renovación automática de certificados eliminan clases enteras de errores en lugar de pedirles a las personas usuarias que los eviten.
 - **Retira las políticas que enseñan malos hábitos.** Los cambios de contraseña periódicos obligatorios y las reglas de composición complejas empujan a las personas hacia patrones predecibles; NIST SP 800-63B desaconseja ambas cosas.
 - **Haz las advertencias específicas y accionables.** «Este enlace da acceso de edición a cualquiera fuera de Acme» funciona mejor que «¿Estás seguro?».
-- **Cuenta los avisos.** Registra con qué frecuencia aparece cada confirmación y con qué frecuencia la aceptan las personas usuarias. Un aviso que se acepta el 99.9% de las veces probablemente es ruido.
-- **Aplícalo también a quienes desarrollan.** Nombra las APIs inseguras para que se vean inseguras, y haz que la API segura sea la más corta, como en [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/) y [Seguro por defecto](../seguro-por-defecto/).
+- **Cuenta los avisos.** Registra con qué frecuencia aparece cada confirmación y con qué frecuencia la aceptan las personas usuarias. Un aviso que se acepta el 99,9 % de las veces probablemente es ruido.
+- **Aplícalo también a quienes desarrollan.** Nombra las APIs inseguras para que parezcan inseguras, y haz que la API segura sea la más corta, como en [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/) y [Seguro por defecto](../seguro-por-defecto/).
 
 ## Usos conocidos
 
-- Las passkeys, construidas sobre los estándares FIDO2 y WebAuthn y soportadas por los principales fabricantes de sistemas operativos, reemplazan las contraseñas con un gesto de desbloqueo del dispositivo que además resiste el phishing.
-- Let's Encrypt y el protocolo ACME hicieron automático obtener y renovar certificados TLS, lo que eliminó una tarea manual y propensa a errores y ayudó a que HTTPS se volviera la norma.
-- El equipo de Google Chrome rediseñó sus advertencias de certificados después de medir cómo respondían las personas usuarias, y reportó mejoras sustanciales en la frecuencia con que les hacían caso (Felt y otros, CHI 2015).
+- Las passkeys, construidas sobre los estándares FIDO2 y WebAuthn y admitidas por los principales fabricantes de sistemas operativos, reemplazan las contraseñas con un gesto de desbloqueo del dispositivo que además resiste el phishing.
+- Let's Encrypt y el protocolo ACME hicieron automático obtener y renovar certificados TLS, lo que eliminó una tarea manual y propensa a errores y ayudó a que HTTPS se convirtiera en la norma.
+- El equipo de Google Chrome rediseñó sus advertencias de certificados después de medir cómo respondían las personas usuarias, e informó de mejoras sustanciales en la frecuencia con que les hacían caso (Felt y otros, CHI 2015).
 - Muchas plataformas de alojamiento de código te piden escribir el nombre de un repositorio antes de borrarlo, lo que es fricción proporcional para una acción irreversible.
-- NIST SP 800-63B alejó sus recomendaciones sobre contraseñas de las reglas de composición y los cambios periódicos, con base en investigación sobre usabilidad.
+- NIST SP 800-63B alejó sus recomendaciones sobre contraseñas de las reglas de composición y los cambios periódicos, basándose en investigación sobre usabilidad.
 
 ## Patrones relacionados
 
 - [Seguro por defecto](../seguro-por-defecto/): hace segura la configuración inicial; la aceptabilidad psicológica mantiene seguras y fáciles todas las interacciones posteriores.
 - [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/): niega el acceso a menos que se conceda, así que la omisión de una persona confundida es segura.
-- [Autenticación multifactor](../autenticación-multifactor/): una autenticación más fuerte cuya adopción depende mucho de qué tan agradable sea usarla.
-- [Inicio de sesión único](../inicio-de-sesión-único/): reduce la fatiga de contraseñas, una falla clásica de aceptabilidad psicológica.
+- [Autenticación multifactor](../autenticación-multifactor/): una autenticación más fuerte cuya adopción depende mucho de lo agradable que sea usarla.
+- [Inicio de sesión único](../inicio-de-sesión-único/): reduce la fatiga de contraseñas, un fallo clásico de aceptabilidad psicológica.
 - [Economía de mecanismos](../economía-de-mecanismos/): un mecanismo más simple es más fácil de entender para las personas usuarias y de verificar para quienes revisan.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): compartir basado en intenciones hace que las concesiones estrechas sean tan fáciles como las amplias.
 - [Separación de privilegios](../separación-de-privilegios/): los flujos de aprobación deben ser fáciles de usar con cuidado, o se degradan en sellos automáticos.

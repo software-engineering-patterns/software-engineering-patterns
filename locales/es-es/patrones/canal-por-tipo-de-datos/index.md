@@ -42,7 +42,7 @@ Permitir que un receptor sepa cómo procesar un mensaje según el canal por el q
 
 Un minorista se integra con sus proveedores mediante un solo canal de entrada, `supplier.inbound`. Los proveedores envían por él tres tipos de documento: acuses de recibo de órdenes de compra, actualizaciones de listas de precios y informes de disponibilidad de inventario. El servicio receptor lee cada mensaje, mira el elemento raíz o unos cuantos campos, adivina qué documento es y lo despacha al manejador correcto.
 
-Adivinar funcionó hasta que un proveedor agregó un arreglo `items` a su lista de precios, que el despachador usaba como pista de «acuse de recibo de orden de compra». Durante dos días, las actualizaciones de precios se procesaron como acuses de recibo de pedidos, marcando como confirmados pedidos sin relación. Mientras tanto, cada tipo de documento nuevo requería cambiar el despachador, la única pieza de código de la que dependía cada integración con proveedores, y una ráfaga de listas de precios grandes retrasaba los informes de inventario que las páginas de la tienda necesitaban en minutos.
+Adivinar funcionó hasta que un proveedor agregó un array `items` a su lista de precios, que el despachador usaba como pista de «acuse de recibo de orden de compra». Durante dos días, las actualizaciones de precios se procesaron como acuses de recibo de pedidos, marcando como confirmados pedidos sin relación. Mientras tanto, cada tipo de documento nuevo requería cambiar el despachador, la única pieza de código de la que dependía cada integración con proveedores, y una ráfaga de listas de precios grandes retrasaba los informes de inventario que las páginas de la tienda necesitaban en minutos.
 
 Los receptores no deberían tener que adivinar. El tipo de un mensaje debería ser obvio antes de que alguien lo abra.
 
@@ -52,12 +52,12 @@ Los receptores no deberían tener que adivinar. El tipo de un mensaje debería s
 - **Inspeccionar el contenido para encontrar el tipo es frágil.** Las heurísticas se rompen cuando los formatos evolucionan, y esparcen la lógica de detección de tipos en cada receptor.
 - **Los tipos distintos tienen niveles de servicio distintos.** Los informes de inventario pueden necesitar baja latencia; las listas de precios pueden ser grandes y pueden esperar. Compartir un canal implica compartir un atraso.
 - **Los tipos distintos tienen audiencias distintas.** A compras le importan los acuses de recibo; a comercialización le importan los precios. Mezclarlos obliga a cada consumidor a leer y saltarse los datos del otro.
-- **Los canales no son gratis.** Cada uno es configuración, monitoreo, permisos y nombres que mantener. Cientos de canales pequeños se vuelven una carga por sí mismos.
-- **Los tipos evolucionan.** Un cambio de esquema no debe romper a los receptores que todavía no se actualizan.
+- **Los canales no son gratis.** Cada uno es configuración, supervisión, permisos y nombres que mantener. Cientos de canales pequeños se vuelven una carga por sí mismos.
+- **Los tipos evolucionan.** Un cambio de esquema no debe romper a los receptores que todavía no se han actualizado.
 
 ## Solución
 
-Crea un canal por tipo de mensaje y haz que los emisores publiquen cada mensaje en el canal de su tipo. Los receptores se suscriben a los canales de los tipos que manejan (cada canal es una [cola de mensajes](https://en.wikipedia.org/wiki/Message_queue) o un tópico en el broker) y pueden suponer que todo lo que llega por un canal tiene ese tipo. El nombre del canal se vuelve parte del contrato, junto con el esquema del propio mensaje.
+Crea un canal por tipo de mensaje y haz que los emisores publiquen cada mensaje en el canal de su tipo. Los receptores se suscriben a los canales de los tipos que gestionan (cada canal es una [cola de mensajes](https://en.wikipedia.org/wiki/Message_queue) o un tópico en el broker) y pueden suponer que todo lo que llega por un canal tiene ese tipo. El nombre del canal se vuelve parte del contrato, junto con el esquema del propio mensaje.
 
 Los participantes son:
 
@@ -185,7 +185,7 @@ Los guards escritos a mano mantienen el ejemplo libre de dependencias. En un sis
 
 - Varios tipos de mensaje fluyen entre los mismos sistemas, y de lo contrario los receptores inspeccionarían el contenido para distinguirlos.
 - Los tipos tienen consumidores distintos, así que mezclarlos obliga a los consumidores a leer y descartar los mensajes de los demás.
-- Los tipos necesitan niveles de servicio, retención, permisos de seguridad o escalamiento distintos.
+- Los tipos necesitan niveles de servicio, retención, permisos de seguridad o escalado distintos.
 - Quieres que el catálogo de canales sirva también como documentación: cada nombre de canal te dice qué fluye por él.
 - Estás diseñando una integración nueva y puedes elegir la disposición de los canales desde el principio.
 
@@ -195,14 +195,14 @@ Los guards escritos a mano mantienen el ejemplo libre de dependencias. En un sis
 - Importa el orden por entidad entre tipos, por ejemplo, «pedido creado» debe procesarse antes de «pedido cancelado». Separarlos en canales distintos pierde su orden relativo.
 - El broker cobra o pone límites por canal y necesitarías miles. Agrupa por familia de tipos en su lugar.
 - El emisor no puede conocer el tipo. Entonces enruta en el borde con un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) en lugar de pasarle el problema a cada receptor.
-- La única diferencia entre los «tipos» es un número de versión del mismo concepto y los consumidores pueden manejar ambos. Un [Lector tolerante](../lector-tolerante/) puede evitar por completo un canal nuevo.
+- La única diferencia entre los «tipos» es un número de versión del mismo concepto y los consumidores pueden gestionar ambos. Un [Lector tolerante](../lector-tolerante/) puede evitar por completo un canal nuevo.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los receptores conocen el tipo por el canal; no hay que olfatear el contenido | Más canales que crear, asegurar, monitorear y nombrar |
-| Cada tipo tiene su propio atraso, escalamiento y permisos | Se pierde el orden entre tipos distintos |
+| Los receptores conocen el tipo por el canal; no hay que olfatear el contenido | Más canales que crear, asegurar, supervisar y nombrar |
+| Cada tipo tiene su propio atraso, escalado y permisos | Se pierde el orden entre tipos distintos |
 | Los nombres de los canales documentan la integración | Los emisores deben saber a qué canal pertenece cada tipo |
 | Habilita verificaciones en tiempo de compilación en el código cliente tipado | Un tipo nuevo requiere un canal nuevo, lo que puede necesitar cambios de infraestructura |
 | Los mensajes malos son fáciles de detectar como «tipo equivocado para este canal» | Los canales de grano fino pueden proliferar en cientos de tópicos casi vacíos |
@@ -211,7 +211,7 @@ La tensión central está entre la claridad y la proliferación. Un canal por ti
 
 ## Notas de implementación
 
-- **Pon la versión en el nombre del canal o en el mensaje.** `price-list.v2` hace explícitos los cambios incompatibles; ejecuta los canales viejo y nuevo lado a lado durante la migración. Los cambios aditivos pueden quedarse en el mismo canal.
+- **Pon la versión en el nombre del canal o en el mensaje.** `price-list.v2` hace explícitos los cambios incompatibles; ejecuta los canales antiguo y nuevo en paralelo durante la migración. Los cambios aditivos pueden quedarse en el mismo canal.
 - **Valida de todos modos al recibir.** Un canal por tipo de datos es una convención, no una imposición. Valida contra el esquema y envía lo que no coincida a un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/).
 - **Usa un registro de esquemas donde esté disponible.** Herramientas como Confluent Schema Registry ligan un esquema a un tópico y rechazan las publicaciones incompatibles en el origen.
 - **Elige la semántica por tipo.** Los comandos en su canal por tipo de datos normalmente son punto a punto; los eventos normalmente son de publicación-suscripción. El tipo decide la clase de canal.

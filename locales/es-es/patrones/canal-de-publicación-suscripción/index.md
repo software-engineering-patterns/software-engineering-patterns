@@ -44,11 +44,11 @@ Difundir un evento a todos los receptores interesados, entregándole a cada susc
 
 ## Problema
 
-Cuando un cliente realiza un pedido, el servicio de pedidos debe avisarles a varias otras partes del negocio. El servicio de correo envía una confirmación. El servicio de lealtad otorga puntos. El pipeline de analítica registra la venta. El servicio de fraude califica el pedido. El próximo trimestre, el equipo de recomendaciones también quiere aprender de las compras.
+Cuando un cliente realiza un pedido, el servicio de pedidos debe avisarles a varias otras partes del negocio. El servicio de correo envía una confirmación. El servicio de fidelización otorga puntos. El pipeline de analítica registra la venta. El servicio de fraude califica el pedido. El próximo trimestre, el equipo de recomendaciones también quiere aprender de las compras.
 
-La primera implementación hacía que el servicio de pedidos llamara a cada uno por turno: una llamada HTTP a correo, una a lealtad, una a analítica, una a fraude. Cada consumidor nuevo implicaba un cambio y una liberación del servicio de pedidos, que era el servicio más crítico y desplegado con más cuidado de la empresa. Cuando el extremo de analítica estaba lento, el pago estaba lento. Cuando lealtad estaba caído, el servicio de pedidos tenía que decidir si hacer fallar el pedido, reintentar u omitir, y tomaba mal esa decisión de formas distintas para cada dependencia.
+La primera implementación hacía que el servicio de pedidos llamara a cada uno por turno: una llamada HTTP a correo, una a fidelización, una a analítica, una a fraude. Cada consumidor nuevo implicaba un cambio y una nueva versión del servicio de pedidos, que era el servicio más crítico y desplegado con más cuidado de la empresa. Cuando el extremo de analítica estaba lento, el pago estaba lento. Cuando fidelización estaba caído, el servicio de pedidos tenía que decidir si hacer fallar el pedido, reintentar u omitir, y tomaba mal esa decisión de formas distintas para cada dependencia.
 
-Una sola cola compartida tampoco ayudaba: con un [Canal punto a punto](../canal-punto-a-punto/), cada mensaje de pedido va a exactamente un receptor, así que correo y lealtad competirían por los mensajes en lugar de que cada uno los recibiera todos.
+Una sola cola compartida tampoco ayudaba: con un [Canal punto a punto](../canal-punto-a-punto/), cada mensaje de pedido va a exactamente un receptor, así que correo y fidelización competirían por los mensajes en lugar de que cada uno los recibiera todos.
 
 El servicio de pedidos debería decir una vez «se realizó este pedido», y cada parte interesada debería escucharlo, de forma independiente, a su propio ritmo.
 
@@ -92,7 +92,7 @@ flowchart LR
     S4 --> F[Fraud service]
 ```
 
-El servicio de pedidos publica cada `OrderPlaced` una vez. El tópico lo copia en cuatro suscripciones. Cada servicio lee de su propia suscripción a su propio ritmo, así que un atraso en analítica no retrasa al correo. El servicio de lealtad ejecuta dos instancias sobre una suscripción; compiten por las copias de lealtad, y juntas, como grupo, siguen viendo cada pedido exactamente una vez. Agregar un servicio de recomendaciones implica crear una quinta suscripción; el servicio de pedidos no cambia.
+El servicio de pedidos publica cada `OrderPlaced` una vez. El tópico lo copia en cuatro suscripciones. Cada servicio lee de su propia suscripción a su propio ritmo, así que un atraso en analítica no retrasa al correo. El servicio de fidelización ejecuta dos instancias sobre una suscripción; compiten por las copias de fidelización, y juntas, como grupo, siguen viendo cada pedido exactamente una vez. Agregar un servicio de recomendaciones implica crear una quinta suscripción; el servicio de pedidos no cambia.
 
 ## Ejemplo
 
@@ -121,7 +121,7 @@ interface OrderPlaced {
 }
 ```
 
-El publicador anuncia el hecho y devuelve. No sabe que existen correo, lealtad ni analítica:
+El publicador anuncia el hecho y devuelve. No sabe que existen correo, fidelización ni analítica:
 
 ```typescript
 class OrderService {
@@ -161,7 +161,7 @@ await orderEvents.subscribe("analytics", async ({ occurredAt, data }) => {
 });
 ```
 
-Para las pruebas y el desarrollo local, un tópico en memoria hace concreta la semántica: un búfer por suscripción, una copia por suscriptor y fallas aisladas en el suscriptor que las causó.
+Para las pruebas y el desarrollo local, un tópico en memoria hace concreta la semántica: un búfer por suscripción, una copia por suscriptor y fallos aislados en el suscriptor que las causó.
 
 ```typescript
 class InMemoryTopic<T> implements Topic<T> {
@@ -194,7 +194,7 @@ Un broker real va más allá de este bosquejo: guarda de forma durable las copia
 
 - Pasó algo que les importa a varias partes independientes del sistema, como un pedido realizado, una persona usuaria registrada o un precio cambiado.
 - El conjunto de receptores interesados cambia con el tiempo, y el emisor no debería cambiar cuando eso pasa.
-- Los receptores deben estar aislados de la velocidad y las fallas de los demás.
+- Los receptores deben estar aislados de la velocidad y los fallos de los demás.
 - Quieres alimentar el mismo flujo tanto a los servicios operativos como a la analítica o la auditoría sin integraciones separadas.
 - Estás construyendo una [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/) donde los servicios reaccionan a mensajes del patrón [Mensaje de evento](../mensaje-de-evento/).
 
@@ -212,7 +212,7 @@ Un broker real va más allá de este bosquejo: guarda de forma durable las copia
 | Ventajas | Desventajas |
 | --- | --- |
 | El publicador está desacoplado del número y la identidad de los suscriptores | Es difícil saber quién depende de un evento antes de cambiarlo |
-| Se agregan consumidores nuevos sin cambiar al publicador | Cada suscriptor agrega costo de almacenamiento, red y procesamiento |
+| Se agregan consumidores nuevos sin cambiar al publicador | Cada suscriptor agrega coste de almacenamiento, red y procesamiento |
 | Los suscriptores fallan y escalan de forma independiente | No hay confirmación de extremo a extremo de que alguien actuó sobre el evento |
 | Un evento alimenta por igual los usos operativos, analíticos y de auditoría | Los consumidores ven un estado eventualmente consistente, lo que complica los flujos de cara a las personas usuarias |
 | Fomenta modelar el negocio como hechos que ocurrieron | Las cadenas de eventos entre muchos suscriptores pueden ser difíciles de rastrear y depurar |
@@ -223,7 +223,7 @@ La tensión central está entre el desacoplamiento y la visibilidad. Pub/sub le 
 
 - **Nombra las suscripciones por el suscriptor, no por la instancia.** Un nombre de suscripción estable permite que un suscriptor se reinicie y continúe donde se quedó, y que varias instancias compartan el trabajo.
 - **Espera duplicados y reordenamiento.** La mayoría de los brokers entregan al menos una vez y no ordenan entre particiones. Haz idempotentes a los suscriptores, usando el ID del evento como clave (consulta [Receptor idempotente](../receptor-idempotente/)).
-- **Publica de forma confiable.** Escribir el pedido y luego publicar puede perder el evento si el proceso muere entre ambos pasos. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/).
+- **Publica de forma fiable.** Escribir el pedido y luego publicar puede perder el evento si el proceso muere entre ambos pasos. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/).
 - **Decide cuántos datos llevan los eventos.** Las notificaciones delgadas obligan a los suscriptores a llamar de vuelta para obtener los detalles; los eventos gruesos les permiten actuar solos. La distinción de Martin Fowler entre la notificación de eventos y la [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/) es un buen marco para la elección.
 - **Filtra en el broker cuando puedas.** Los filtros de suscripción (las políticas de filtro de Amazon SNS, las reglas de Azure Service Bus, los bindings de tópico de RabbitMQ) les evitan a los suscriptores descartar los mensajes por su cuenta.
 - **Elige entre colas y logs a propósito.** Los tópicos clásicos borran la copia de cada suscriptor después de consumirla. Los sistemas basados en logs como Apache Kafka conservan los mensajes durante un periodo de retención y permiten que cada grupo de consumidores lleve su propia posición, lo que habilita la reproducción y los suscriptores que llegan tarde.

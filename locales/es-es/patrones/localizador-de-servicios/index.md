@@ -39,7 +39,7 @@ Desacoplar el código que usa un servicio del código que elige y crea la implem
 
 ## Problema
 
-Tu plataforma de comercio electrónico acepta webhooks de una docena de socios: proveedores de pago, paqueterías, marketplaces. Un pequeño framework carga una clase manejadora por nombre desde la configuración y la llama con `new HandlerClass()`; se escribió hace años, muchos equipos dependen de él y siempre llama a un constructor sin argumentos.
+Tu plataforma de comercio electrónico acepta webhooks de una docena de socios: proveedores de pago, empresas de mensajería, marketplaces. Un pequeño framework carga una clase manejadora por nombre desde la configuración y la llama con `new HandlerClass()`; se escribió hace años, muchos equipos dependen de él y siempre llama a un constructor sin argumentos.
 
 El `CarrierStatusHandler` necesita el repositorio de pedidos, el servicio de notificaciones y un reloj. No puede recibirlos por su constructor, así que la primera versión los construía por su cuenta:
 
@@ -60,7 +60,7 @@ Ahora cada manejador abre su propio pool de base de datos, las pruebas necesitan
 - **Los servicios deberían compartirse.** Un pool de base de datos y un cliente HTTP por proceso, no uno por manejador.
 - **Las dependencias deberían ser visibles.** Quien lee debería saber qué necesita una clase sin leer el cuerpo de cada método.
 - **Las pruebas deberían estar aisladas.** Un registro global compartido por todas las pruebas es fácil de dejar sucio.
-- **Las fallas deberían ser tempranas.** Descubrir un registro faltante a las 3 a.m. con el primer webhook de un tipo raro es peor que fallar al arrancar.
+- **Los fallos deberían detectarse pronto.** Descubrir un registro faltante a las 3 de la madrugada con el primer webhook de un tipo raro es peor que fallar al arrancar.
 
 ## Solución
 
@@ -76,7 +76,7 @@ Los participantes son:
 
 El artículo de Martin Fowler de 2004 plantea la elección con claridad. Tanto el Localizador de servicios como la Inyección de dependencias eliminan la dependencia de clases concretas; difieren en la dirección. Con la DI, la dependencia se empuja hacia la clase y la clase nunca menciona el mecanismo. Con un Localizador de servicios, la clase extrae la dependencia y debe conocer al localizador. Ambas son formas de desacoplamiento, pero solo la DI es una [Inversión de control](../inversión-de-control/) completa de la obtención de dependencias.
 
-El localizador a menudo se hace accesible como un global ([Singleton](../singleton/) o estático), que es la fuente de la mayoría de sus problemas. Un localizador que se pasa de forma explícita a los pocos lugares que lo necesitan conserva la mayoría de los beneficios y menos de los costos.
+El localizador a menudo se hace accesible como un global ([Singleton](../singleton/) o estático), que es la fuente de la mayoría de sus problemas. Un localizador que se pasa de forma explícita a los pocos lugares que lo necesitan conserva la mayoría de los beneficios y menos de los costes.
 
 ## Estructura
 
@@ -203,7 +203,7 @@ locator.register(Services.notifier, () => new SmsNotifier(process.env.SMS_KEY ??
 locator.verify(Object.values(Services));
 ```
 
-Una prueba reemplaza los registros antes de crear el manejador. Esto funciona, pero fíjate en el costo: nada en la firma del manejador le dijo a la prueba qué servicios registrar, y hay que reiniciar el global para que la siguiente prueba no vea estos falsos.
+Una prueba reemplaza los registros antes de crear el manejador. Esto funciona, pero fíjate en el coste: nada en la firma del manejador le dijo a la prueba qué servicios registrar, y hay que reiniciar el global para que la siguiente prueba no vea estos falsos.
 
 ```typescript
 const texts: string[] = [];
@@ -249,7 +249,7 @@ La tensión central está entre el alcance y la honestidad. Un localizador puede
 
 ## Notas de implementación
 
-- **Usa claves tipadas.** Las claves de cadena con conversiones `as` en cada llamada invitan a errores de tecleo y tipos equivocados. Una `ServiceKey<T>` o un token basado en clases mantiene seguras en tipos las búsquedas.
+- **Usa claves tipadas.** Las claves de cadena con conversiones `as` en cada llamada invitan a erratas y tipos equivocados. Una `ServiceKey<T>` o un token basado en clases mantiene seguras en tipos las búsquedas.
 - **Resuelve en el constructor, no en los métodos.** Extraer los servicios al inicio de la clase al menos documenta las dependencias en un solo lugar y falla en la construcción en lugar de a mitad de una operación.
 - **Verifica al arrancar.** Comprueba que cada clave esperada esté registrada antes de atender tráfico.
 - **Decide las vidas útiles de forma explícita.** El ejemplo guarda una instancia por clave. Si necesitas instancias por solicitud, registra una fábrica y documenta que `get` crea un objeto nuevo cada vez, o crea un localizador hijo con alcance por solicitud.
@@ -261,13 +261,13 @@ La tensión central está entre el alcance y la honestidad. Un localizador puede
 
 - Las aplicaciones Java EE usaban tradicionalmente búsquedas JNDI (Java Naming and Directory Interface) para obtener fuentes de datos y enterprise beans; el libro *Core J2EE Patterns* documenta el Service Locator como un envoltorio de esas búsquedas.
 - En .NET, `IServiceProvider.GetService` es una interfaz de localizador; las guías de inyección de dependencias de Microsoft desaconsejan usarla como localizador de servicios en el código de la aplicación.
-- `Context.getSystemService` de Android devuelve servicios de la plataforma, como el administrador de ubicación o de notificaciones, por nombre.
+- `Context.getSystemService` de Android devuelve servicios de la plataforma, como el gestor de ubicación o de notificaciones, por nombre.
 - `Injector.get` de Angular se puede usar como localizador, aunque el código de Angular normalmente prefiere la inyección por constructor o la función `inject()`.
 - Los motores de juegos suelen exponer servicios del motor (audio, entrada, física) mediante acceso global al estilo de un localizador, como describe *Game Programming Patterns*.
 
 ## Patrones relacionados
 
-- [Inyección de dependencias](../inyección-de-dependencias/): la alternativa principal; las dependencias se empujan hacia dentro en lugar de jalarse hacia fuera, así que siguen siendo visibles.
+- [Inyección de dependencias](../inyección-de-dependencias/): la alternativa principal; las dependencias se empujan hacia dentro en lugar de extraerse, así que siguen siendo visibles.
 - [Inversión de control](../inversión-de-control/): el principio más amplio; un localizador invierte la elección de la implementación pero no el acto de obtenerla.
 - [Registro](../registro/): el patrón empresarial de Fowler para un objeto bien conocido que encuentra otros objetos; un Localizador de servicios es un registro especializado en servicios.
 - [Singleton](../singleton/): los localizadores a menudo se implementan como singletons y heredan sus problemas de estado global.

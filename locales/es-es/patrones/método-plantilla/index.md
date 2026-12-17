@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-El Método plantilla pone el esquema fijo de un algoritmo en un método de una clase base y deja algunos pasos abstractos, o sobrescribibles con un valor predeterminado, para que las subclases los aporten. La clase base controla el orden y las invariantes; las subclases solo llenan los espacios en blanco. Es el patrón detrás de la mayoría de los frameworks de «extiende esta clase y sobrescribe estos métodos», y el uso principal de la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) que todavía se sostiene bien.
+El Método plantilla pone el esquema fijo de un algoritmo en un método de una clase base y deja algunos pasos abstractos, o sobrescribibles con un valor predeterminado, para que las subclases los aporten. La clase base controla el orden y las invariantes; las subclases solo rellenan los huecos. Es el patrón detrás de la mayoría de los frameworks de «extiende esta clase y sobrescribe estos métodos», y el uso principal de la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) que todavía se sostiene bien.
 
 ## Intención
 
@@ -35,7 +35,7 @@ Definir el esqueleto de un algoritmo en una operación, delegando algunos pasos 
 
 Una tienda en línea importa cada noche datos de productos desde varias fuentes. Un proveedor deja un archivo CSV en una URL. Un socio del marketplace expone una API JSON. Una tercera fuente, que se agregará el próximo trimestre, enviará XML.
 
-Cada importación la escribió un desarrollador distinto, y a cada una le creció su propia versión de los mismos pasos: traer los datos crudos, analizarlos en registros de productos, validar cada registro, escribir los buenos en el catálogo y reportar lo que pasó. Con el tiempo las copias se desviaron. La importación CSV rechaza precios negativos; la importación JSON lo olvidó. La importación JSON escribe en un solo lote; la importación CSV escribe fila por fila y es diez veces más lenta. Solo una de ellas reporta las filas omitidas, así que el tablero de operaciones muestra números que no se pueden comparar. Cuando el equipo del catálogo pidió que cada importación registrara su duración, hubo que cambiar tres archivos, y uno se quedó sin cambiar.
+Cada importación la escribió un desarrollador distinto, y a cada una le creció su propia versión de los mismos pasos: obtener los datos en bruto, analizarlos en registros de productos, validar cada registro, escribir los buenos en el catálogo e informar de lo que pasó. Con el tiempo las copias se desviaron. La importación CSV rechaza precios negativos; la importación JSON lo olvidó. La importación JSON escribe en un solo lote; la importación CSV escribe fila por fila y es diez veces más lenta. Solo una de ellas informa de las filas omitidas, así que el panel de operaciones muestra números que no se pueden comparar. Cuando el equipo del catálogo pidió que cada importación registrara su duración, hubo que cambiar tres archivos, y uno se quedó sin cambiar.
 
 Los pasos que realmente difieren son pocos: cómo traer los datos y cómo analizarlos. Todo lo que los rodea (validación, escritura, informe, medición de tiempo) debería ser idéntico y estar escrito una sola vez. Quieres una forma de fijar la secuencia y los pasos compartidos en un solo lugar mientras cada fuente aporta su propia forma de traer y analizar.
 
@@ -285,7 +285,7 @@ Ambas versiones fijan la secuencia en un solo lugar. La versión con clases te d
 
 - Varias clases implementan el mismo algoritmo con pequeñas diferencias, y las partes duplicadas empezaron a desviarse.
 - Estás escribiendo un framework o una biblioteca y quieres ofrecer puntos de extensión garantizando que la preparación, la limpieza, el manejo de errores o el logging siempre se ejecuten.
-- El orden de los pasos es una invariante que debes proteger, por ejemplo «validar antes de escribir» o «liberar siempre el candado».
+- El orden de los pasos es una invariante que debes proteger, por ejemplo «validar antes de escribir» o «liberar siempre el cerrojo».
 - Las variantes son por naturaleza una familia de tipos que ya comparten una clase base.
 - Quieres ofrecer puntos de extensión opcionales (ganchos) con valores predeterminados razonables para que la mayoría de las subclases no sobrescriba nada.
 - Frameworks de pruebas con preparación y limpieza alrededor de cada prueba, o manejadores de solicitudes que despachan a manejadores por método.
@@ -308,7 +308,7 @@ Ambas versiones fijan la secuencia en un solo lugar. La versión con clases te d
 | Los frameworks pueden garantizar la preparación y la limpieza | La variante queda fija cuando se crea el objeto y no se puede cambiar en tiempo de ejecución |
 | Familiar para la mayoría de quienes desarrollan; poca maquinaria extra | Nada en TypeScript impide que una subclase sobrescriba el método plantilla mismo |
 
-La tensión central es herencia contra composición. El Método plantilla es el uso legítimo más limpio de la herencia: la clase base conserva el control y las subclases aportan piezas pequeñas y bien definidas. Aun así hereda los costos de la herencia: acoplamiento fuerte, una [clase base frágil](https://en.wikipedia.org/wiki/Fragile_base_class) y decisiones congeladas en la construcción. Úsalo cuando la familia de variantes sea estable y la clase base esté diseñada para extenderse. Cuando las variantes se multipliquen en varios ejes, o necesites cambiar el comportamiento en tiempo de ejecución, mueve los pasos a objetos que pasas.
+La tensión central es herencia contra composición. El Método plantilla es el uso legítimo más limpio de la herencia: la clase base conserva el control y las subclases aportan piezas pequeñas y bien definidas. Aun así hereda los costes de la herencia: acoplamiento fuerte, una [clase base frágil](https://en.wikipedia.org/wiki/Fragile_base_class) y decisiones congeladas en la construcción. Úsalo cuando la familia de variantes sea estable y la clase base esté diseñada para extenderse. Cuando las variantes se multipliquen en varios ejes, o necesites cambiar el comportamiento en tiempo de ejecución, mueve los pasos a objetos que pasas.
 
 ## Notas de implementación
 

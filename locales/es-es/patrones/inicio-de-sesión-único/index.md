@@ -3,7 +3,7 @@ title: Inicio de sesión único
 slug: inicio-de-sesión-único
 category: security
 kind: pattern
-summary: Permite que las personas se autentiquen una vez con un proveedor de identidad central y luego usen muchas aplicaciones sin iniciar sesión en cada una por separado.
+summary: Permite que las personas se autentiquen una vez con un proveedor de identidad central y después usen muchas aplicaciones sin iniciar sesión en cada una por separado.
 aliases:
   - SSO
   - Single Sign-On
@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-El inicio de sesión único (SSO, por sus siglas en inglés) permite que una persona usuaria se autentique una vez, con un proveedor de identidad, y luego llegue a muchas aplicaciones sin volver a escribir sus credenciales. Cada aplicación redirige a las personas no autenticadas al proveedor, recibe una declaración firmada de quiénes son y empieza su propia sesión. Las personas usuarias administran una sola contraseña (o passkey) y un segundo factor; quienes administran obtienen un solo lugar para aplicar la política de autenticación y para cortar el acceso cuando alguien se va.
+El inicio de sesión único (SSO, por sus siglas en inglés) permite que una persona usuaria se autentique una vez, con un proveedor de identidad, y después llegue a muchas aplicaciones sin volver a escribir sus credenciales. Cada aplicación redirige a las personas no autenticadas al proveedor, recibe una declaración firmada de quiénes son y empieza su propia sesión. Las personas usuarias gestionan una sola contraseña (o passkey) y un segundo factor; quienes administran obtienen un solo lugar para aplicar la política de autenticación y para cortar el acceso cuando alguien se va.
 
 ## También conocido como
 
@@ -34,41 +34,41 @@ SSO. Los productos empresariales a menudo hablan de «identidad del personal» o
 
 ## Intención
 
-Centralizar la autenticación en un [proveedor de identidad](https://en.wikipedia.org/wiki/Identity_provider) (IdP) de confianza, para que las personas usuarias inicien sesión una vez por sesión, las aplicaciones nunca manejen sus contraseñas, y el acceso se pueda conceder, reforzar y revocar en un solo lugar.
+Centralizar la autenticación en un [proveedor de identidad](https://en.wikipedia.org/wiki/Identity_provider) (IdP) de confianza, para que las personas usuarias inicien sesión una vez por sesión, las aplicaciones nunca traten sus contraseñas, y el acceso se pueda conceder, reforzar y revocar en un solo lugar.
 
 ## Problema
 
-Una empresa mediana opera unas cuarenta aplicaciones internas y de software como servicio: tickets, nómina, la wiki, el tablero de despliegues, la herramienta de analítica, etcétera. Cada una tiene su propio formulario de login y su propia tabla de personas usuarias. Las personas empleadas hacen malabares con docenas de contraseñas, así que las reutilizan, lo que significa que una brecha en la aplicación menos cuidadosa expone a las demás. Esto es la [fatiga de contraseñas](https://en.wikipedia.org/wiki/Password_fatigue), y convierte un problema de usabilidad en uno de seguridad.
+Una empresa mediana opera unas cuarenta aplicaciones internas y de software como servicio: tickets, nómina, la wiki, el cuadro de mando de despliegues, la herramienta de analítica, etcétera. Cada una tiene su propio formulario de login y su propia tabla de personas usuarias. Las personas empleadas hacen malabares con docenas de contraseñas, así que las reutilizan, lo que significa que una brecha en la aplicación menos cuidadosa expone a las demás. Esto es la [fatiga de contraseñas](https://en.wikipedia.org/wiki/Password_fatigue), y convierte un problema de usabilidad en uno de seguridad.
 
-El lado administrativo es peor. Cuando un ingeniero se va, TI recorre una lista de cuarenta sistemas para desactivar cuentas, y se le pasan tres. Seis meses después, una de esas cuentas todavía activas entra al tablero de despliegues desde un país desconocido. Exigir autenticación multifactor significa configurarla cuarenta veces, de cuarenta formas distintas, y algunas aplicaciones ni siquiera la soportan.
+El lado administrativo es peor. Cuando un ingeniero se va, TI recorre una lista de cuarenta sistemas para desactivar cuentas, y se le escapan tres. Seis meses después, una de esas cuentas todavía activas entra al cuadro de mando de despliegues desde un país desconocido. Exigir autenticación multifactor significa configurarla cuarenta veces, de cuarenta formas distintas, y algunas aplicaciones ni siquiera la admiten.
 
-Mientras tanto, cada equipo de desarrollo que construye una herramienta interna escribe su propio almacenamiento de contraseñas, flujo de restablecimiento, política de bloqueo y manejo de sesiones, y cada uno se equivoca sutilmente en alguna parte.
+Mientras tanto, cada equipo de desarrollo que construye una herramienta interna escribe su propio almacenamiento de contraseñas, flujo de restablecimiento, política de bloqueo y gestión de sesiones, y cada uno se equivoca sutilmente en alguna parte.
 
 ## Contexto y fuerzas
 
-- **Las personas usuarias no van a administrar muchas credenciales fuertes y únicas.** Cada formulario de login extra aumenta la reutilización y la exposición al phishing.
-- **La autenticación es difícil de construir bien.** El hash de contraseñas, los flujos de restablecimiento, el bloqueo, el registro de MFA y el manejo de sesiones son, cada uno, fáciles de hacer mal.
+- **Las personas usuarias no van a gestionar muchas credenciales fuertes y únicas.** Cada formulario de login extra aumenta la reutilización y la exposición al phishing.
+- **La autenticación es difícil de construir bien.** El hash de contraseñas, los flujos de restablecimiento, el bloqueo, el registro de MFA y la gestión de sesiones son, cada uno, fáciles de hacer mal.
 - **La baja de personal debe ser inmediata y completa.** El acceso que persiste después de que alguien se va es una causa común de incidentes.
-- **Centralizar crea un blanco de alto valor.** El proveedor de identidad se vuelve la clave de todo, y una caída ahí bloquea todas las aplicaciones.
+- **Centralizar crea un blanco de alto valor.** El proveedor de identidad pasa a ser la clave de todo, y una caída ahí bloquea todas las aplicaciones.
 - **Las aplicaciones son distintas.** Algunas son aplicaciones web modernas que hablan OIDC, otras son productos empresariales antiguos que solo hablan SAML, y otras son herramientas de línea de comandos o dispositivos sin navegador.
 - **Las sesiones viven en dos lugares.** El IdP tiene una sesión, y cada aplicación tiene la suya. Mantenerlas consistentes al cerrar sesión y al revocar es complicado.
 
 ## Solución
 
-Elige un proveedor de identidad como fuente de verdad para la autenticación. Registra cada aplicación con él como parte que confía (relying party, en OIDC) o proveedor de servicio (service provider, en SAML). Cuando una persona no autenticada llega a una aplicación, la aplicación redirige el navegador al IdP. Si la persona ya tiene una sesión en el IdP, el IdP responde de inmediato; si no, la autentica, incluido cualquier segundo factor. Luego el IdP devuelve el navegador a la aplicación con un código de autorización de corta duración y de un solo uso (OIDC) o una aserción firmada (SAML). La aplicación verifica el resultado, crea su propia sesión local y nunca ve la contraseña.
+Elige un proveedor de identidad como fuente de verdad para la autenticación. Registra cada aplicación con él como parte que confía (relying party, en OIDC) o proveedor de servicio (service provider, en SAML). Cuando una persona no autenticada llega a una aplicación, la aplicación redirige el navegador al IdP. Si la persona ya tiene una sesión en el IdP, el IdP responde de inmediato; si no, la autentica, incluido cualquier segundo factor. Después el IdP devuelve el navegador a la aplicación con un código de autorización de corta duración y de un solo uso (OIDC) o una aserción firmada (SAML). La aplicación verifica el resultado, crea su propia sesión local y nunca ve la contraseña.
 
 Los participantes son:
 
 - **Agente de usuario**: el navegador que lleva las redirecciones entre la aplicación y el IdP.
 - **Proveedor de identidad**: autentica a la persona usuaria, mantiene la sesión del IdP y emite ID tokens o aserciones firmados.
-- **Parte que confía (aplicación)**: inicia el login, valida lo que devuelve el IdP, asocia la identidad con una cuenta local y administra su propia sesión.
+- **Parte que confía (aplicación)**: inicia el login, valida lo que devuelve el IdP, asocia la identidad con una cuenta local y gestiona su propia sesión.
 - **Directorio**: el almacén de personas usuarias y grupos que lee el IdP, normalmente alimentado por los sistemas de recursos humanos.
 - **Canal de aprovisionamiento**: un enlace opcional, a menudo con el estándar SCIM, que crea y desactiva cuentas en las aplicaciones antes del login.
 
 Ayuda separar el SSO de tres vecinos con los que suele confundirse:
 
 - La [Identidad federada](../identidad-federada/) es la decisión arquitectónica de confiar en aserciones de identidad de un proveedor externo, a menudo a través de fronteras organizacionales. El SSO es el resultado que ve la persona usuaria: un login, muchas aplicaciones. La mayor parte del SSO moderno se construye sobre protocolos de federación, pero el SSO puede existir sin federación (Kerberos dentro de un solo dominio de Windows), y la federación puede existir sin SSO (un sitio que acepta «iniciar sesión con» un proveedor social pero te pide hacer clic cada vez).
-- La [Autorización delegada](../autorización-delegada/), típicamente OAuth 2.0, permite que una aplicación llame a una API en nombre de una persona usuaria. Responde «¿qué puede hacer este cliente?», no «¿quién es esta persona?». OpenID Connect agrega una capa de identidad, el ID token, sobre OAuth 2.0, por eso se ven juntos tan a menudo.
+- La [Autorización delegada](../autorización-delegada/), típicamente OAuth 2.0, permite que una aplicación llame a una API en nombre de una persona usuaria. Responde «¿qué puede hacer este cliente?», no «¿quién es esta persona?». OpenID Connect añade una capa de identidad, el ID token, sobre OAuth 2.0, por eso aparecen juntos tan a menudo.
 - Los [Tokens de acceso](../token-de-acceso/) llevan la identidad de quien llama entre servicios después del login. El SSO lleva a la persona usuaria a la primera aplicación; los tokens de acceso llevan esa identidad más allá.
 
 ## Estructura
@@ -95,7 +95,7 @@ Este es el flujo de código de autorización de OpenID Connect con Proof Key for
 
 ## Ejemplo
 
-Esta parte que confía agrega SSO a una herramienta interna de informes usando OpenID Connect. Usa la biblioteca `jose` para verificar firmas y el crypto integrado de Node para los valores aleatorios y PKCE.
+Esta parte que confía añade SSO a una herramienta interna de informes usando OpenID Connect. Usa la biblioteca `jose` para verificar firmas y el crypto integrado de Node para los valores aleatorios y PKCE.
 
 ```typescript
 import { createHash, randomBytes } from "node:crypto";
@@ -229,7 +229,7 @@ function safeLocalPath(candidate: string): string {
 }
 ```
 
-Los manejadores HTTP guardan la transacción de login en el servidor, la usan una sola vez y crean una sesión local con la clave del emisor y el sujeto.
+Los gestores HTTP guardan la transacción de login en el servidor, la usan una sola vez y crean una sesión local con la clave del emisor y el sujeto.
 
 ```typescript
 interface HttpRequest {
@@ -292,14 +292,14 @@ La aplicación nunca guarda una contraseña, hereda gratis la política de MFA d
 
 - Una organización con más de un puñado de aplicaciones usadas por las mismas personas.
 - Cuando necesitas una política consistente de MFA, contraseñas y acceso condicional en todas las aplicaciones.
-- Cuando importa una baja de personal rápida y confiable, que es casi siempre.
-- Productos que se venden a empresas, que cada vez más esperan soporte de SAML u OIDC como base. La guía Secure by Design de CISA les pide a los proveedores ofrecer SSO por defecto, sin cobrarlo aparte.
+- Cuando importa una baja de personal rápida y fiable, que es casi siempre.
+- Productos que se venden a empresas, que cada vez más esperan compatibilidad con SAML u OIDC como base. La guía Secure by Design de CISA les pide a los proveedores ofrecer SSO por defecto, sin cobrarlo aparte.
 - Herramientas internas, donde construir otro sistema de login más es esfuerzo desperdiciado y riesgo añadido.
 
 ## Cuándo no usarlo
 
 - Una sola aplicación sin planes de que haya otras, donde un login local bien construido, o las passkeys, son más simples.
-- Sistemas que deben seguir funcionando cuando el proveedor de identidad no está disponible, como el acceso de emergencia o de rompe-el-vidrio. Mantén para eso un camino local separado y muy controlado.
+- Sistemas que deben seguir funcionando cuando el proveedor de identidad no está disponible, como el acceso de emergencia o de romper el cristal. Mantén para eso un camino local separado y muy controlado.
 - Productos de consumo donde las personas usuarias ni quieren ni tienen una cuenta organizacional. Ofrece el login social o federado como opción, no como SSO en el sentido empresarial.
 - Cuando el IdP no puede cumplir el nivel de seguridad de la aplicación más sensible a la que serviría. El SSO hace que el nivel de garantía del IdP sea el nivel de garantía de todos.
 
@@ -307,13 +307,13 @@ La aplicación nunca guarda una contraseña, hereda gratis la política de MFA d
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Una credencial fuerte por persona en lugar de docenas débiles | El IdP se vuelve un punto único de falla y un blanco principal |
+| Una credencial fuerte por persona en lugar de docenas débiles | El IdP pasa a ser un punto único de fallo y un blanco principal |
 | MFA y política de acceso centrales | Una sesión del IdP comprometida llega a todas las aplicaciones conectadas |
 | Baja inmediata y completa en el IdP | Cerrar sesión y revocar en muchas sesiones locales es difícil |
-| Las aplicaciones nunca manejan contraseñas | Los detalles de los protocolos (SAML, OIDC) son sutiles y fáciles de implementar mal |
-| Mejor experiencia de usuario y menos tickets de restablecimiento | Trabajo de integración en cada aplicación, y las aplicaciones heredadas quizá no lo soporten |
+| Las aplicaciones nunca tratan contraseñas | Los detalles de los protocolos (SAML, OIDC) son sutiles y fáciles de implementar mal |
+| Mejor experiencia de usuario y menos tickets de restablecimiento | Trabajo de integración en cada aplicación, y las aplicaciones heredadas quizá no lo admitan |
 
-La tensión central está entre la comodidad y la concentración del riesgo. El SSO reduce mucho el número de credenciales y políticas que debes proteger, y también pone todo el valor en un solo lugar. Resuélvela tratando el IdP como infraestructura crítica: MFA resistente al phishing para todas las personas, protección y monitoreo extra para quienes administran, redundancia para la disponibilidad, sesiones cortas en las aplicaciones y autenticación reforzada para las acciones sensibles en cada aplicación.
+La tensión central está entre la comodidad y la concentración del riesgo. El SSO reduce mucho el número de credenciales y políticas que debes proteger, y también pone todo el valor en un solo lugar. Resuélvela tratando el IdP como infraestructura crítica: MFA resistente al phishing para todas las personas, protección y monitorización extra para quienes administran, redundancia para la disponibilidad, sesiones cortas en las aplicaciones y autenticación reforzada para las acciones sensibles en cada aplicación.
 
 ## Notas de implementación
 
@@ -321,7 +321,7 @@ La tensión central está entre la comodidad y la concentración del riesgo. El 
 - **Valida todo en el ID token.** La firma contra las claves publicadas del proveedor, el emisor, la audiencia, la expiración y el nonce. Usa una biblioteca mantenida; no analices tokens a mano.
 - **Identifica las cuentas por emisor y sujeto.** Las direcciones de correo cambian y se pueden reasignar. La afirmación `sub`, acotada a su emisor, es el identificador estable.
 - **Evita las redirecciones abiertas.** Valida cualquier dirección de «devolver a» contra rutas locales o una lista permitida; una redirección sin verificar después del login es una herramienta de phishing.
-- **Planea el cierre de sesión a propósito.** Decide si cerrar sesión en una aplicación termina la sesión del IdP (cierre iniciado por la parte que confía) y si el IdP puede terminar las sesiones de las aplicaciones (cierre por canal trasero).
+- **Planifica el cierre de sesión a propósito.** Decide si cerrar sesión en una aplicación termina la sesión del IdP (cierre iniciado por la parte que confía) y si el IdP puede terminar las sesiones de las aplicaciones (cierre por canal trasero).
 - **Aprovisiona y desaprovisiona.** El SSO controla el login, pero las cuentas creadas en las aplicaciones pueden quedarse. Usa aprovisionamiento con SCIM, o consulta al IdP en cada login y de forma periódica en las sesiones largas.
 - **Protege SAML con cuidado.** El ataque de envoltura de firmas XML y otros similares han roto muchas implementaciones de SAML. Usa una biblioteca madura y sigue la OWASP SAML Security Cheat Sheet.
 - **Considera un gateway.** Para las aplicaciones que no hablan OIDC ni SAML, un proxy inverso que autentica puede hacer el SSO delante de ellas, una forma de [Descarga en la pasarela](../descarga-en-la-pasarela/).
@@ -329,7 +329,7 @@ La tensión central está entre la comodidad y la concentración del riesgo. El 
 ## Usos conocidos
 
 - Microsoft Entra ID, Okta, Google Workspace y Ping Identity ofrecen SSO para las aplicaciones del personal mediante SAML y OIDC.
-- Keycloak es un proveedor de identidad de código abierto muy usado que soporta OIDC y SAML.
+- Keycloak es un proveedor de identidad de código abierto muy usado que admite OIDC y SAML.
 - Kerberos, que usa Active Directory, les da a las personas usuarias de un dominio de Windows SSO a recursos compartidos de archivos y servicios de intranet sin redirecciones del navegador.
 - Las universidades usan Shibboleth y federaciones como InCommon y eduGAIN para SSO entre instituciones.
 - El protocolo Central Authentication Service (CAS), que nació en la Universidad de Yale, lleva décadas dando SSO web en la educación superior.
@@ -337,13 +337,13 @@ La tensión central está entre la comodidad y la concentración del riesgo. El 
 ## Patrones relacionados
 
 - [Identidad federada](../identidad-federada/): confiar en las aserciones de un IdP externo, la base habitual del SSO.
-- [Autorización delegada](../autorización-delegada/): OAuth 2.0 concede acceso a APIs en nombre de una persona usuaria; OIDC agrega identidad encima.
+- [Autorización delegada](../autorización-delegada/): OAuth 2.0 concede acceso a APIs en nombre de una persona usuaria; OIDC añade identidad encima.
 - [Token de acceso](../token-de-acceso/): lleva la identidad autenticada desde el borde hasta los servicios posteriores.
 - [Autenticación multifactor](../autenticación-multifactor/): se aplica una sola vez, en el IdP, para todas las aplicaciones.
-- [Aceptabilidad psicológica](../aceptabilidad-psicológica/): el SSO reduce la fatiga de contraseñas, una falla de usabilidad de libro de texto.
+- [Aceptabilidad psicológica](../aceptabilidad-psicológica/): el SSO reduce la fatiga de contraseñas, un fallo de usabilidad de manual.
 - [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): usa la identidad fuerte del IdP como entrada clave de las decisiones por solicitud.
 - [Estado de sesión en el servidor](../estado-de-sesión-en-el-servidor/): la sesión local que crea cada aplicación después del SSO.
-- [Descarga en la pasarela](../descarga-en-la-pasarela/): un proxy que autentica puede agregar SSO a aplicaciones que no lo tienen.
+- [Descarga en la pasarela](../descarga-en-la-pasarela/): un proxy que autentica puede añadir SSO a aplicaciones que no lo tienen.
 
 ## Referencias y lecturas adicionales
 

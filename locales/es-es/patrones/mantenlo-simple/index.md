@@ -46,11 +46,11 @@ C. A. R. Hoare planteó lo que está en juego de forma memorable en su conferenc
 
 ## Origen
 
-El [principio KISS](https://en.wikipedia.org/wiki/KISS_principle) viene de la ingeniería, no de la computación. La frase se asocia con Kelly Johnson, ingeniero principal de los Skunk Works de Lockheed, el grupo que construyó los aviones U-2 y SR-71. La historia que se cuenta es que Johnson les dio a sus diseñadores un pequeño conjunto de herramientas y exigió que el jet pudiera repararlo un mecánico promedio en el campo, en condiciones de combate, solo con esas herramientas. El «tonto» nunca fue un insulto a los ingenieros; describía la brecha entre lo sofisticado que es un sistema y lo sofisticadas que serán las personas y las herramientas que lo arreglen bajo presión. La Marina de Estados Unidos registró la frase hacia 1960, y era de uso común en los años setenta.
+El [principio KISS](https://en.wikipedia.org/wiki/KISS_principle) viene de la ingeniería, no de la informática. La frase se asocia con Kelly Johnson, ingeniero principal de los Skunk Works de Lockheed, el grupo que construyó los aviones U-2 y SR-71. La historia que se cuenta es que Johnson les dio a sus diseñadores un pequeño conjunto de herramientas y exigió que el jet pudiera repararlo un mecánico medio en el campo, en condiciones de combate, solo con esas herramientas. El «tonto» nunca fue un insulto a los ingenieros; describía la brecha entre lo sofisticado que es un sistema y lo sofisticadas que serán las personas y las herramientas que lo arreglen bajo presión. La Marina de Estados Unidos registró la frase hacia 1960, y era de uso común en los años setenta.
 
 La idea es mucho más antigua que el acrónimo. La [navaja de Ockham](https://en.wikipedia.org/wiki/Occam%27s_razor) te pide no multiplicar los entes más allá de lo necesario, y Antoine de Saint-Exupéry escribió que la perfección se alcanza no cuando no queda nada que agregar, sino cuando no queda nada que quitar.
 
-En el software, el tema recorre los textos clásicos del campo. Fred Brooks, en «No Silver Bullet» (1986), separó la complejidad esencial, que viene del problema, de la complejidad accidental, que agregamos con nuestras herramientas y decisiones. KISS es en gran medida una exigencia de dejar de agregar la del segundo tipo. El Extreme Programming de Kent Beck convirtió la idea en una práctica, «haz lo más simple que pudiera funcionar», y puso la simplicidad entre los valores centrales de XP. La charla de Rich Hickey «Simple Made Easy» (2011) afinó el vocabulario: «simple» significa tener un solo papel y no estar entrelazado con otras cosas, mientras que «fácil» significa familiar o a la mano. Los dos se confunden a menudo, y la confusión produce muchos diseños fáciles de empezar y difíciles de sobrellevar.
+En el software, el tema recorre los textos clásicos del campo. Fred Brooks, en «No Silver Bullet» (1986), separó la complejidad esencial, que viene del problema, de la complejidad accidental, que agregamos con nuestras herramientas y decisiones. KISS es en gran medida una exigencia de dejar de agregar la del segundo tipo. El Extreme Programming de Kent Beck convirtió la idea en una práctica, «haz lo más simple que pudiera funcionar», y puso la simplicidad entre los valores centrales de XP. La charla de Rich Hickey «Simple Made Easy» (2011) afinó el vocabulario: «simple» significa tener un solo papel y no estar entrelazado con otras cosas, mientras que «fácil» significa familiar o a mano. Los dos se confunden a menudo, y la confusión produce muchos diseños fáciles de empezar y difíciles de sobrellevar.
 
 ## Explicación
 
@@ -62,7 +62,7 @@ La simplicidad en el código se manifiesta como un puñado de propiedades concre
 - **Rutas directas.** Una solicitud pasa por tan pocas capas como requiere el problema. Puedes seguirla con «ir a la definición» en lugar de con un depurador.
 - **Explícito por encima de ingenioso.** Los condicionales y los bucles simples le ganan a un registro guiado por reflexión que hace lo mismo de forma implícita.
 - **Razonamiento local.** Puedes entender una función leyéndola a ella y a sus colaboradores directos, no todo el programa.
-- **Modos de falla obvios.** Cuando se rompe, se rompe de una forma que apunta a la causa.
+- **Modos de fallo obvios.** Cuando se rompe, se rompe de una forma que apunta a la causa.
 
 Nada de esto significa «corto». Una cadena de una línea de funciones de orden superior con tres ternarios anidados es compacta y complicada. Diez líneas de código directo con buenos nombres pueden ser más simples. Simple tampoco significa «lo primero que se me ocurrió». Encontrar el diseño simple a menudo es trabajo duro: tienes que entender el problema lo bastante bien para ver qué partes son esenciales. Como dice la frase que a menudo se atribuye a Blaise Pascal, la carta es larga porque no hubo tiempo de hacerla más corta.
 
@@ -70,7 +70,7 @@ KISS también trata del sistema completo, no de cada pieza por separado. Agregar
 
 ## Ejemplo
 
-Una tienda en línea necesita calcular los costos de envío. Las reglas de hoy son: los pedidos de $75 o más se envían gratis dentro del país; si no, el envío estándar cuesta $5.99 más $0.50 por artículo, y el exprés cuesta $14.99 fijos. Los pedidos internacionales cuestan $24.99 fijos y nunca se envían gratis.
+Una tienda en línea necesita calcular los costes de envío. Las reglas de hoy son: los pedidos de 75 $ o más se envían gratis dentro del país; si no, el envío estándar cuesta 5,99 $ más 0,50 $ por artículo, y el exprés cuesta 14,99 $ fijos. Los pedidos internacionales cuestan 24,99 $ fijos y nunca se envían gratis.
 
 Aquí hay un diseño que anticipa un «motor de reglas flexible» que nadie pidió:
 
@@ -154,7 +154,7 @@ console.log(`Shipping: $${(cost / 100).toFixed(2)}`); // Shipping: $7.49
 
 Toda la política cabe en una pantalla y se lee como la regla de negocio. El `switch` sobre un tipo unión es exhaustivo, así que si alguien agrega un método `"overnight"`, el compilador señala el caso faltante. Probar es una tabla de entradas y salidas esperadas. Si las reglas de verdad crecen hasta docenas de tarifas específicas por país que mantiene un equipo que no es de ingeniería, ese es el momento de introducir una tabla guiada por datos o una [Estrategia](../estrategia/), y la refactorización desde este punto de partida es pequeña.
 
-Fíjate en que la versión simple no es descuidada. Usa centavos enteros para evitar el redondeo de punto flotante, nombra sus constantes y se apoya en el sistema de tipos. La simplicidad es la ausencia de partes innecesarias, no la ausencia de oficio.
+Fíjate en que la versión simple no es descuidada. Usa céntimos enteros para evitar el redondeo de coma flotante, nombra sus constantes y se apoya en el sistema de tipos. La simplicidad es la ausencia de partes innecesarias, no la ausencia de oficio.
 
 ## Cuándo usarlo
 
@@ -176,7 +176,7 @@ Fíjate en que la versión simple no es descuidada. Usa centavos enteros para ev
 ## Cómo aplicar el principio
 
 - **Parte del requisito, no de la solución.** Escribe lo que el código debe hacer hoy. Cualquier cosa que no esté en esa lista necesita una justificación aparte.
-- **Cuenta los conceptos.** Para un diseño propuesto, lista los tipos, las capas y las opciones de configuración nuevos que alguien nuevo debe aprender. Compara las alternativas por ese conteo.
+- **Cuenta los conceptos.** Para un diseño propuesto, lista los tipos, las capas y las opciones de configuración nuevos que alguien nuevo debe aprender. Compara las alternativas por ese recuento.
 - **Prefiere la biblioteca estándar y la tecnología aburrida.** Cada dependencia y cada herramienta novedosa agregan cosas que aprender, actualizar y depurar.
 - **Escribe en línea antes de abstraer.** Escribe primero el código concreto. Extrae una abstracción cuando veas que se repite la misma forma, como sugiere la [Regla de tres](../regla-de-tres/).
 - **Borra sin miedo.** Elimina el código muerto, las opciones sin usar y los feature flags abandonados. Menos código es el código más simple.
@@ -185,13 +185,13 @@ Fíjate en que la versión simple no es descuidada. Usa centavos enteros para ev
 
 ## Mal uso y límites
 
-El mal uso más común es confundir lo simplista con lo simple. Quitar el manejo de errores hace el código más corto y el sistema más complicado, porque ahora las fallas aparecen en lugares confusos. Del mismo modo, colapsar cinco módulos bien separados en una sola función grande reduce el número de archivos y aumenta lo que quien lee debe tener en mente a la vez.
+El mal uso más común es confundir lo simplista con lo simple. Quitar el manejo de errores hace el código más corto y el sistema más complicado, porque ahora los fallos aparecen en lugares confusos. Del mismo modo, colapsar cinco módulos bien separados en una sola función grande reduce el número de archivos y aumenta lo que quien lee debe tener en mente a la vez.
 
 Otra trampa es optimizar la simplicidad de una parte a costa del todo. Empujar la complejidad fuera de tu servicio hacia sus llamadores, la base de datos o el equipo de operaciones no la elimina; la mueve a algún lugar menos visible. El ensayo de Richard Gabriel sobre [Peor es mejor](../peor-es-mejor/) describe bien esta tensión: el estilo de Nueva Jersey mantiene simple la implementación aunque la interfaz sufra, mientras que el estilo del MIT mantiene simple la interfaz aunque la implementación sufra. Ninguno es gratis.
 
 Por último, la simplicidad es relativa al público y al dominio. Lo simple para quien hace compiladores no es lo simple para quien hace front-end. Escribe para las personas que de verdad mantendrán el código, y acepta que algunos dominios requieren conocimiento especializado.
 
-La [Ley de Gall](../ley-de-gall/) agrega una nota histórica: los sistemas complejos que funcionan tienden a haber evolucionado a partir de sistemas simples que funcionaban. Una primera versión simple es más fácil de construir, y también es el camino más confiable hacia un sistema sofisticado que siquiera funcione. La falla opuesta es el [Efecto del segundo sistema](../efecto-del-segundo-sistema/), donde el segundo diseño de un equipo acumula cada funcionalidad que se guardó la primera vez.
+La [Ley de Gall](../ley-de-gall/) agrega una nota histórica: los sistemas complejos que funcionan tienden a haber evolucionado a partir de sistemas simples que funcionaban. Una primera versión simple es más fácil de construir, y también es el camino más fiable hacia un sistema sofisticado que siquiera funcione. El fallo opuesto es el [Efecto del segundo sistema](../efecto-del-segundo-sistema/), donde el segundo diseño de un equipo acumula cada funcionalidad que se guardó la primera vez.
 
 ## Ventajas y desventajas
 
@@ -200,7 +200,7 @@ La [Ley de Gall](../ley-de-gall/) agrega una nota histórica: los sistemas compl
 | Más fácil de leer, revisar e incorporar a personas nuevas | Puede necesitar reestructurarse cuando los requisitos de verdad crecen |
 | Menos rutas que probar y menos lugares donde los errores se esconden | «Simple» es subjetivo y puede volverse un arma retórica en los debates de diseño |
 | Más rápido de cambiar, porque los cambios tocan menos partes | Se puede confundir con diseños simplistas que ignoran la complejidad real |
-| Más fácil de operar y depurar bajo presión | Encontrar el diseño simple toma tiempo y un entendimiento profundo |
+| Más fácil de operar y depurar bajo presión | Encontrar el diseño simple lleva tiempo y un entendimiento profundo |
 | Menos dependencias que actualizar y asegurar | Puede parecer poco ambicioso a quienes disfrutan construir frameworks |
 
 La tensión central está entre la simplicidad ahora y la flexibilidad después. Cada punto de extensión que te saltas es uno que podrías tener que agregar, y cada uno que agregas es uno que debes cargar. KISS apuesta a que, con buenas pruebas y el hábito de refactorizar, agregar estructura después es más barato que cargar estructura que no necesitas. Esa apuesta normalmente sale bien, pero no siempre: los formatos de datos, las API públicas y cualquier cosa de la que dependan otros equipos son caros de cambiar, y merecen más reflexión por adelantado que el código interno.

@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-El Memento permite que un objeto (el originador) empaquete su estado en una instantánea que solo él sabe leer. Otro objeto (el cuidador) guarda esas instantáneas y devuelve una cuando llega el momento de revertir, pero no puede mirar adentro ni cambiarlas. Obtienes deshacer, puntos de control y experimentos de «qué pasaría si» sin exponer los campos del originador al resto del programa.
+El Memento permite que un objeto (el originador) empaquete su estado en una instantánea que solo él sabe leer. Otro objeto (el cuidador) guarda esas instantáneas y devuelve una cuando llega el momento de revertir, pero no puede mirar dentro ni cambiarlas. Obtienes deshacer, puntos de control y experimentos de «qué pasaría si» sin exponer los campos del originador al resto del programa.
 
 ## También conocido como
 
@@ -40,15 +40,15 @@ Sin violar el [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(com
 
 ## Problema
 
-Piensa en el cotizador que usa un equipo de ventas B2B para poner precio a muebles de oficina para clientes corporativos. Una cotización tiene líneas, cantidades, un descuento negociado, una fecha de vencimiento y un conjunto de reglas de negocio: no se permiten descuentos de más del 40%, las cantidades deben ser positivas y el total debe mantenerse por encima de un margen mínimo antes de poder enviar la cotización.
+Piensa en el cotizador que usa un equipo de ventas B2B para poner precio a muebles de oficina para clientes corporativos. Una cotización tiene líneas, cantidades, un descuento negociado, una fecha de vencimiento y un conjunto de reglas de negocio: no se permiten descuentos de más del 40 %, las cantidades deben ser positivas y el total debe mantenerse por encima de un margen mínimo antes de poder enviar la cotización.
 
 Los representantes de ventas pidieron tres cosas:
 
 - **Deshacer**, varios pasos hacia atrás, porque experimentan mientras hablan por teléfono con los clientes.
-- **Escenarios de qué pasaría si**: «muéstrame el total con un aumento del 5% en el precio de lista y un descuento del 15%, y si queda por debajo del mínimo, devuelve todo como estaba».
+- **Escenarios de qué pasaría si**: «muéstrame el total con un aumento del 5 % en el precio de lista y un descuento del 15 %, y si queda por debajo del mínimo, deja todo como estaba».
 - **Operaciones masivas seguras**: cambiar el precio de cada línea debería tener éxito por completo o dejar la cotización intacta.
 
-La solución rápida fue dejar que el componente de historial copiara los campos de la cotización: `history.push({ lines: quote.lines, discount: quote.discount, ... })`. Eso obligó a la clase `Quote` a exponer cada campo con un getter y un setter públicos para que el historial pudiera leerlos y escribirlos. En pocas semanas, otro código empezó a usar esos setters directamente, saltándose la validación del descuento, y una cotización con 55% de descuento llegó a un cliente. Cuando el equipo agregó un campo `validUntil`, el historial no lo copiaba, así que deshacer dejaba en silencio la fecha de vencimiento cambiada. Y como `quote.lines` era un arreglo mutable compartido entre la cotización y el historial, editar una cantidad cambiaba también la copia «guardada».
+La solución rápida fue dejar que el componente de historial copiara los campos de la cotización: `history.push({ lines: quote.lines, discount: quote.discount, ... })`. Eso obligó a la clase `Quote` a exponer cada campo con un getter y un setter públicos para que el historial pudiera leerlos y escribirlos. En pocas semanas, otro código empezó a usar esos setters directamente, saltándose la validación del descuento, y una cotización con 55 % de descuento llegó a un cliente. Cuando el equipo agregó un campo `validUntil`, el historial no lo copiaba, así que deshacer dejaba en silencio la fecha de vencimiento cambiada. Y como `quote.lines` era un array mutable compartido entre la cotización y el historial, editar una cantidad cambiaba también la copia «guardada».
 
 El problema de fondo: revertir requiere que alguien fuera del objeto guarde su estado, y la forma obvia de hacerlo rompe la capacidad del objeto de proteger sus propias invariantes.
 
@@ -72,7 +72,7 @@ Los participantes son:
 
 C++ implementa la división de «interfaz amplia para el originador, interfaz estrecha para todos los demás» con clases `friend`. TypeScript no tiene friends, pero un `WeakMap` con alcance de módulo que va del memento al estado da el mismo efecto: el cuidador tiene un objeto con solo una etiqueta, y solo el código del módulo del originador puede buscar el estado que hay detrás.
 
-El costo de una instantánea depende de cómo se representa el estado. Si el estado del originador es mutable, el memento debe guardar una copia profunda. Si el estado es un [Objeto inmutable](../objeto-inmutable/) que se reemplaza en cada cambio, una instantánea es solo una referencia, y las instantáneas sucesivas comparten la mayor parte de su estructura. Esa idea, cercana a la [Copia en escritura](../copia-en-escritura/), es lo que hace barato el deshacer en las bibliotecas de estado modernas.
+El coste de una instantánea depende de cómo se representa el estado. Si el estado del originador es mutable, el memento debe guardar una copia profunda. Si el estado es un [Objeto inmutable](../objeto-inmutable/) que se reemplaza en cada cambio, una instantánea es solo una referencia, y las instantáneas sucesivas comparten la mayor parte de su estructura. Esa idea, cercana a la [Copia en escritura](../copia-en-escritura/), es lo que hace barato el deshacer en las bibliotecas de estado modernas.
 
 ## Estructura
 
@@ -184,7 +184,7 @@ export class Quote {
 }
 ```
 
-El cuidador administra el historial. Nunca ve una línea ni un descuento:
+El cuidador gestiona el historial. Nunca ve una línea ni un descuento:
 
 ```typescript
 // quote-history.ts
@@ -266,7 +266,7 @@ if (quote.totalCents < 1_450_000) quote.restore(checkpoint);
 quote.totalCents; // 1_408_000: the scenario came to 1_428_000, below the floor, so it was rolled back
 ```
 
-Observa lo que el cuidador no pudo hacer: no pudo fijar un descuento del 55% escribiendo en un campo, no pudo olvidar el campo `validUntil` y no pudo corromper un estado guardado mutando un arreglo. Agregar un campo nuevo a `QuoteState` no requiere ningún cambio en `QuoteHistory`.
+Observa lo que el cuidador no pudo hacer: no pudo fijar un descuento del 55 % escribiendo en un campo, no pudo olvidar el campo `validUntil` y no pudo corromper un estado guardado mutando un array. Agregar un campo nuevo a `QuoteState` no requiere ningún cambio en `QuoteHistory`.
 
 ## Cuándo usarlo
 
@@ -290,7 +290,7 @@ Observa lo que el cuidador no pudo hacer: no pudo fijar un descuento del 55% esc
 | Ventajas | Desventajas |
 | --- | --- |
 | Preserva el encapsulamiento: solo el originador lee su estado | Las instantáneas de estado mutable requieren copias profundas, que cuestan tiempo y memoria |
-| Simplifica al originador; no administra su propio historial | Los cuidadores no saben qué tan grandes son los mementos y pueden acaparar memoria |
+| Simplifica al originador; no administra su propio historial | Los cuidadores no saben lo grandes que son los mementos y pueden acaparar memoria |
 | La reversión es exacta y completa, incluidos los campos agregados después | Los lenguajes sin acceso friend necesitan rodeos para mantener opacos los mementos |
 | Funciona con cambios arbitrarios, no solo con los que tienen un inverso conocido | Restaurar el estado se salta la lógica de dominio que normalmente lo produjo, así que los efectos secundarios y los datos derivados pueden desincronizarse |
 | Barato con estado inmutable y estructura compartida | Los mementos persistidos necesitan un formato estable y versionado, lo que reintroduce acoplamiento |
@@ -304,7 +304,7 @@ La tensión central está entre guardar estado y guardar operaciones. Un memento
 - **Limita al cuidador.** Pon un tope al historial de deshacer por cantidad o por tamaño estimado. Las pilas ilimitadas son una fuga de memoria común en sesiones largas de edición.
 - **Ata los mementos a su originador.** Restaurar un memento en el objeto equivocado es un error sutil; el ejemplo verifica la pertenencia.
 - **Guarda mementos incrementales cuando las instantáneas son grandes.** El libro del GoF señala que cuando los cambios ocurren en un orden predecible (como en una pila de deshacer), un memento puede registrar solo el cambio desde el anterior.
-- **Persistir mementos cambia el trato.** Un memento guardado en disco o en almacenamiento local para «retomar tu borrador» necesita un formato serializable y versionado. Trátalo como un esquema y migralo, como la [Instantánea](../instantánea/) en la fuente de eventos trata sus instantáneas.
+- **Persistir mementos cambia el trato.** Un memento guardado en disco o en almacenamiento local para «retomar tu borrador» necesita un formato serializable y versionado. Trátalo como un esquema y mígralo, como la [Instantánea](../instantánea/) en la fuente de eventos trata sus instantáneas.
 - **Usa clones como mementos.** Producir un memento con clonación al estilo [Prototipo](../prototipo/) es común cuando el originador ya sabe copiarse.
 - **Combínalo con la iteración.** Un [Iterador](../iterador/) puede exponer su posición como un memento, para que un recorrido se pueda pausar y reanudar en otro lugar.
 - **Úsalo para actualizaciones optimistas.** Toma un memento antes de aplicar un cambio de [Interfaz optimista](../interfaz-optimista/); si el servidor lo rechaza, restaura.

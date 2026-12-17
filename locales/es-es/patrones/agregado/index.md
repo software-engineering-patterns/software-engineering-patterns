@@ -43,16 +43,16 @@ Definir fronteras claras alrededor de grupos de objetos que deben ser consistent
 
 El sistema de compras de una empresa permite que varias personas empleadas editen la misma orden de compra. Cada orden tiene líneas (una pieza, una cantidad, un precio) y un límite de gasto aprobado. La regla es simple: el total de las líneas nunca debe exceder el límite aprobado.
 
-El código modela `PurchaseOrder` y `OrderLine` como objetos separados, cada uno cargado y guardado por su cuenta, y la revisión del límite se ejecuta en el controlador que agrega una línea. Alicia abre la orden PO-881, con límite de $5,000 y total actual de $4,200, y agrega una línea de $500. En el mismo momento, Beto abre la misma orden y cambia la cantidad de una línea existente, sumando $600. Cada revisión pasa contra lo que cada persona vio. Ambos guardados tienen éxito, porque escribieron filas distintas. La orden ahora suma $5,300 y nadie rompió una regla por su cuenta.
+El código modela `PurchaseOrder` y `OrderLine` como objetos separados, cada uno cargado y guardado por su cuenta, y la comprobación del límite se ejecuta en el controlador que añade una línea. Alicia abre la orden PO-881, con límite de 5000 $ y total actual de 4200 $, y añade una línea de 500 $. En el mismo momento, Beto abre la misma orden y cambia la cantidad de una línea existente, sumando 600 $. Cada comprobación pasa contra lo que cada persona vio. Ambos guardados tienen éxito, porque escribieron filas distintas. La orden ahora suma 5300 $ y nadie rompió una regla por su cuenta.
 
-Hay una segunda falla, la opuesta, en la misma base de código. Para estar «seguro», otro equipo hizo que `Supplier` tuviera una lista de cada orden de compra que se le ha hecho, todas cargadas juntas. Guardar cualquier orden ahora bloquea la fila del proveedor, y durante el cierre de mes, quienes compran agotan su tiempo de espera esperándose unos a otros en registros de proveedores que nunca quisieron cambiar.
+Hay un segundo fallo, el opuesto, en la misma base de código. Para estar «seguro», otro equipo hizo que `Supplier` tuviera una lista de cada orden de compra que se le ha hecho, todas cargadas juntas. Guardar cualquier orden ahora bloquea la fila del proveedor, y durante el cierre de mes, quienes compran agotan su tiempo de espera esperándose unos a otros en registros de proveedores que nunca quisieron cambiar.
 
 Así que el sistema tiene fronteras que son a la vez demasiado pequeñas (un invariante que abarca la orden y sus líneas no está protegido) y demasiado grandes (órdenes sin relación compiten por un proveedor). Lo que le falta es una decisión deliberada sobre qué objetos deben cambiar juntos y cuáles no.
 
 ## Contexto y fuerzas
 
 - **Algunas reglas abarcan varios objetos.** «El total de las líneas dentro del límite» involucra la orden y todas sus líneas.
-- **La concurrencia es real.** Varias personas usuarias y procesos cambian datos a la vez; las revisiones contra lecturas desactualizadas mienten.
+- **La concurrencia es real.** Varias personas usuarias y procesos cambian datos a la vez; las comprobaciones basadas en lecturas desactualizadas mienten.
 - **Las transacciones grandes duelen.** Bloquear o versionar muchos objetos juntos causa contención, interbloqueos y guardados fallidos bajo carga.
 - **Los grafos de objetos invitan a deambular.** Si cada objeto puede navegar hacia cualquier otro, cualquier cambio puede tocar cualquier cosa, y nada tiene un dueño claro.
 - **No toda regla debe cumplirse de inmediato.** Muchas reglas entre objetos pueden satisfacerse en segundos en lugar de dentro de la misma transacción, y al negocio a menudo le parece bien.
@@ -67,7 +67,7 @@ Agrupa las entidades y los objetos de valor en agregados y define fronteras alre
 1. **Modela los invariantes verdaderos en fronteras de consistencia.** La frontera se traza alrededor de lo que debe ser consistente al final de cada transacción, no alrededor de lo que conceptualmente es «parte de» algo.
 2. **Diseña agregados pequeños.** La mayoría de los agregados son una entidad raíz más unos cuantos objetos de valor. Los conjuntos grandes compiten entre sí y cargan lento.
 3. **Haz referencia a otros agregados por identidad.** Una `PurchaseOrder` tiene un `SupplierId`, no un objeto `Supplier`. Esto mantiene explícitas las fronteras y permite que los agregados vivan en almacenes distintos.
-4. **Usa consistencia eventual fuera de la frontera.** Una transacción modifica un agregado. Cuando un cambio debe causar cambios en otro lado, publica un [Evento de dominio](../evento-de-dominio/) y actualiza el otro agregado en una transacción aparte.
+4. **Usa consistencia eventual fuera de la frontera.** Una transacción modifica un agregado. Cuando un cambio debe causar cambios en otro sitio, publica un [Evento de dominio](../evento-de-dominio/) y actualiza el otro agregado en una transacción aparte.
 
 Los participantes son:
 
@@ -112,7 +112,7 @@ classDiagram
     PurchaseOrder ..> Supplier : references by id only
 ```
 
-`PurchaseOrder` es dueña de sus líneas; nada de fuera puede alcanzar una `OrderLine` excepto mediante la raíz. Cada operación que podría afectar el total pasa por la raíz, que revisa el límite antes de devolver. El proveedor es un agregado aparte referenciado por ID, así que cambiar una orden nunca carga ni bloquea al proveedor. El campo `version` permite que el repositorio detecte los guardados concurrentes de la misma orden.
+`PurchaseOrder` es dueña de sus líneas; nada de fuera puede alcanzar una `OrderLine` excepto mediante la raíz. Cada operación que podría afectar el total pasa por la raíz, que comprueba el límite antes de terminar. El proveedor es un agregado aparte referenciado por ID, así que cambiar una orden nunca carga ni bloquea al proveedor. El campo `version` permite que el repositorio detecte los guardados concurrentes de la misma orden.
 
 ## Ejemplo
 
@@ -235,7 +235,7 @@ export class PurchaseOrder {
 }
 ```
 
-El repositorio guarda todo el agregado con una revisión de versión. Eso es lo que convierte la carrera entre Alicia y Beto en un conflicto limpio en lugar de una violación silenciosa de la regla.
+El repositorio guarda todo el agregado con una comprobación de versión. Eso es lo que convierte la carrera entre Alicia y Beto en un conflicto limpio en lugar de una violación silenciosa de la regla.
 
 ```typescript
 export class ConcurrencyConflictError extends Error {}
@@ -292,13 +292,13 @@ En producción guardarías los eventos en la misma transacción que la orden, us
 - Varias personas usuarias o procesos modifican los mismos objetos de negocio de forma concurrente.
 - Necesitas reglas claras sobre lo que una transacción puede tocar, sobre todo a medida que el sistema crece o se distribuye.
 - Quieres que cada repositorio, flujo de eventos o servicio sea dueño de unidades de datos bien definidas. Los agregados son la unidad natural para los flujos de la [Fuente de eventos](../fuente-de-eventos/).
-- Los grafos de objetos se volvieron tan conectados que cualquier cambio parece cargar y bloquear media base de datos.
+- Los grafos de objetos están tan conectados que cualquier cambio parece cargar y bloquear media base de datos.
 
 ## Cuándo no usarlo
 
 - Para pantallas CRUD simples sin invariantes entre objetos; un [Guion de transacción](../guion-de-transacción/) o un [Registro activo](../registro-activo/) tiene menos ceremonia.
 - Para modelos de lectura, informes y búsqueda. Consúltalos directamente, o construye proyecciones con la [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/) (CQRS); cargar agregados para mostrar listas es lento e inútil.
-- Cuando una regla de verdad debe cumplirse a la vez en muchas instancias (por ejemplo, «los nombres de usuario son únicos globalmente») y tratas de forzarla en un agregado enorme. Usa una restricción de base de datos, un agregado de reservación o un [Servicio de dominio](../servicio-de-dominio/) con una revisión dedicada.
+- Cuando una regla de verdad debe cumplirse a la vez en muchas instancias (por ejemplo, «los nombres de usuario son únicos globalmente») y tratas de forzarla en un agregado enorme. Usa una restricción de base de datos, un agregado de reserva o un [Servicio de dominio](../servicio-de-dominio/) con una comprobación dedicada.
 - Cuando el negocio no puede tolerar ningún retraso entre cambios relacionados y esos cambios no pueden compartir una frontera. Revisa de nuevo el modelo o acepta a conciencia una frontera más grande, en lugar de fingir que los agregados pequeños son gratis.
 
 ## Ventajas y desventajas
@@ -306,20 +306,20 @@ En producción guardarías los eventos en la misma transacción que la orden, us
 | Ventajas | Desventajas |
 | --- | --- |
 | Los invariantes se hacen cumplir exactamente en un lugar | Elegir las fronteras es difícil y los errores son costosos de deshacer |
-| Transacciones pequeñas y predecibles con poca contención | Las reglas entre agregados se vuelven eventualmente consistentes |
-| Una unidad clara para la persistencia, la caché, los eventos y el sharding | Más eventos, manejadores y modos de falla que gestionar |
+| Transacciones pequeñas y predecibles con poca contención | Las reglas entre agregados pasan a ser eventualmente consistentes |
+| Una unidad clara para la persistencia, la caché, los eventos y el sharding | Más eventos, manejadores y modos de fallo que gestionar |
 | Las ediciones concurrentes fallan de forma ruidosa en lugar de corromper los datos | Algunas consultas necesitan proyecciones en lugar de navegación |
 | Las fronteras se corresponden bien con servicios y bases de datos | A quienes están acostumbrados a grafos de objetos ricos les resultan incómodas las referencias por ID |
 
-La tensión central está entre la consistencia y la concurrencia. Un agregado más grande puede hacer cumplir más reglas de forma atómica, pero se carga con más frecuencia, se bloquea con más frecuencia y entra en conflicto con más frecuencia. Un agregado más pequeño escala y se mantiene rápido, pero empuja las reglas a la consistencia eventual, con eventos y compensaciones. El consejo de Vernon es empezar pequeño y agrandar una frontera solo cuando un invariante verdadero lo exija, y preguntar a las personas expertas en el dominio qué tan rápido necesita realmente satisfacerse una regla entre agregados. La respuesta a menudo es «en unos cuantos minutos está bien».
+La tensión central está entre la consistencia y la concurrencia. Un agregado más grande puede hacer cumplir más reglas de forma atómica, pero se carga con más frecuencia, se bloquea con más frecuencia y entra en conflicto con más frecuencia. Un agregado más pequeño escala y se mantiene rápido, pero empuja las reglas a la consistencia eventual, con eventos y compensaciones. El consejo de Vernon es empezar pequeño y agrandar una frontera solo cuando un invariante verdadero lo exija, y preguntar a las personas expertas en el dominio con qué rapidez necesita realmente satisfacerse una regla entre agregados. La respuesta a menudo es «en unos cuantos minutos está bien».
 
 ## Notas de implementación
 
 - **Encuentra primero los invariantes.** Pregunta «¿qué debe ser cierto después de cada cambio?». Esas reglas, y solo esas, definen la frontera.
 - **Mantén privados los detalles internos.** No exportes las clases de las entidades internas ni devuelvas colecciones mutables. Devuelve copias o vistas de solo lectura.
 - **Un repositorio por raíz de agregado.** No existe un `OrderLineRepository`.
-- **Versiona la raíz.** Incrementa una versión en cada guardado de cualquier parte del agregado, y revísala, para que los cambios a las líneas también entren en conflicto correctamente.
-- **Deja válido el agregado ante una falla.** Valida antes de mutar, o deshaz como hace el ejemplo, para que un error lanzado nunca deje un estado aplicado a medias en memoria.
+- **Versiona la raíz.** Incrementa una versión en cada guardado de cualquier parte del agregado, y compruébala, para que los cambios a las líneas también entren en conflicto correctamente.
+- **Deja válido el agregado ante un fallo.** Valida antes de mutar, o deshaz como hace el ejemplo, para que un error lanzado nunca deje un estado aplicado a medias en memoria.
 - **Coordina entre agregados con eventos.** Usa manejadores para las reacciones simples y una [Saga](../saga/) o un [Gestor de procesos](../gestor-de-procesos/) para los flujos de varios pasos con compensación.
 - **Vigila el tamaño.** Los agregados con miles de hijos (todos los comentarios de una publicación, todas las transacciones de una cuenta) suelen indicar un agregado faltante. Modela a los hijos como sus propios agregados que hacen referencia al padre por ID.
 - **No lo confundas con la [Unidad de trabajo](../unidad-de-trabajo/).** Una unidad de trabajo rastrea los cambios dentro de una transacción de negocio; el agregado define lo que esa transacción debería poder cambiar.
@@ -340,7 +340,7 @@ La tensión central está entre la consistencia y la concurrencia. Un agregado m
 - [Evento de dominio](../evento-de-dominio/): cómo los agregados anuncian los cambios a los que reaccionan otros.
 - [Control de concurrencia optimista](../control-de-concurrencia-optimista/): detecta los guardados concurrentes del mismo agregado.
 - [Saga](../saga/): coordina el trabajo de larga duración entre varios agregados o servicios.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica de forma confiable los eventos de un agregado junto con su cambio de estado.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica de forma fiable los eventos de un agregado junto con su cambio de estado.
 
 ## Referencias y lecturas adicionales
 

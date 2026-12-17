@@ -33,7 +33,7 @@ Permitir que un componente exporte varias interfaces, para evitar que las interf
 
 ## Problema
 
-Supón que tu plataforma de comercio integra varios proveedores de pago detrás de una interfaz `PaymentProvider`. Al principio tenía dos métodos: `authorize` y `capture`. Luego el procesador de tarjetas agregó reembolsos, así que `refund` se unió a la interfaz. Luego las suscripciones, así que `createSubscription` y `cancelSubscription`. Luego el manejo de disputas. Luego los desafíos de 3-D Secure.
+Supón que tu plataforma de comercio integra varios proveedores de pago detrás de una interfaz `PaymentProvider`. Al principio tenía dos métodos: `authorize` y `capture`. Luego el procesador de tarjetas agregó reembolsos, así que `refund` se unió a la interfaz. Luego las suscripciones, así que `createSubscription` y `cancelSubscription`. Luego la gestión de disputas. Luego los desafíos de 3-D Secure.
 
 Ahora hay doce métodos, y la mayoría de los proveedores implementan solo algunos. El proveedor de transferencias bancarias que se usa en dos mercados europeos no puede hacer suscripciones ni disputas, así que su clase está llena de métodos que lanzan `new Error("not supported")`. Quienes llaman no pueden saber por el tipo qué métodos funcionarán; se enteran en producción. La pantalla de reembolsos del back-office llama a `provider.refund` para una transferencia bancaria y recibe una excepción que el agente de soporte no entiende.
 
@@ -46,17 +46,17 @@ El versionado es peor. El procesador de tarjetas publica una API de reembolsos q
 - **Las interfaces publicadas deben mantenerse estables.** Los clientes construidos contra una interfaz deben seguir funcionando cuando el componente evoluciona.
 - **Los clientes quieren dependencias mínimas.** Una pantalla de reembolsos debería depender de los reembolsos, no de las suscripciones ni de las disputas.
 - **Las capacidades deben poder descubrirse en tiempo de ejecución.** Qué proveedor se está usando, y qué soporta, a menudo solo se sabe después de la configuración.
-- **Descubrir tiene un costo.** Cada consulta es una verificación en tiempo de ejecución que el compilador no puede hacer por ti, y cada interfaz es un tipo más que nombrar y documentar.
+- **Descubrir tiene un coste.** Cada consulta es una verificación en tiempo de ejecución que el compilador no puede hacer por ti, y cada interfaz es un tipo más que nombrar y documentar.
 
 ## Solución
 
-Divide la funcionalidad del componente en interfaces de extensión separadas, cada una cohesiva en torno a un rol. Dale a cada componente una interfaz raíz cuya única operación esencial sea devolver una interfaz de extensión solicitada por su identificador, o reportar que no está soportada. Los clientes empiezan desde la raíz (o desde cualquier interfaz de extensión, que también da acceso a la raíz), consultan la capacidad que necesitan y la usan. Cuando el componente necesita una capacidad nueva o cambiada, agregas una interfaz de extensión nueva con un identificador nuevo y dejas intactas las existentes.
+Divide la funcionalidad del componente en interfaces de extensión separadas, cada una cohesiva en torno a un rol. Dale a cada componente una interfaz raíz cuya única operación esencial sea devolver una interfaz de extensión solicitada por su identificador, o indicar que no está soportada. Los clientes empiezan desde la raíz (o desde cualquier interfaz de extensión, que también da acceso a la raíz), consultan la capacidad que necesitan y la usan. Cuando el componente necesita una capacidad nueva o cambiada, agregas una interfaz de extensión nueva con un identificador nuevo y dejas intactas las existentes.
 
 Los participantes son:
 
 - **Componente**: la implementación, que puede realizar muchas interfaces de extensión.
 - **Interfaces de extensión**: interfaces pequeñas y específicas por rol, como `Charges`, `Refunds` y `Subscriptions`. Una vez publicadas, no cambian.
-- **Interfaz raíz**: la operación de consulta (y, en la versión de POSA2, operaciones de ciclo de vida como el conteo de referencias) que soporta cada componente.
+- **Interfaz raíz**: la operación de consulta (y, en la versión de POSA2, operaciones de ciclo de vida como el recuento de referencias) que soporta cada componente.
 - **Identificadores de interfaz**: claves únicas para cada interfaz de extensión. COM usa [identificadores únicos globales](https://en.wikipedia.org/wiki/Universally_unique_identifier) (GUID); en TypeScript, un token tipado funciona bien.
 - **Fábrica de componentes**: crea los componentes y les devuelve a los clientes una interfaz inicial.
 - **Cliente**: consulta y usa las interfaces de extensión, manejando de forma explícita el caso «no soportado».
@@ -210,7 +210,7 @@ interface BankGateway {
 }
 ```
 
-Un cliente que necesita una capacidad la pide y maneja la ausencia a propósito. El flujo de reembolsos del back-office prefiere los reembolsos parciales, recurre a los reembolsos totales cuando se devuelve el monto completo y, si no, abre una tarea manual:
+Un cliente que necesita una capacidad la pide y maneja la ausencia a propósito. El flujo de reembolsos del back-office prefiere los reembolsos parciales, recurre a los reembolsos totales cuando se devuelve el importe completo y, si no, abre una tarea manual:
 
 ```typescript
 async function refundFromBackOffice(
@@ -253,7 +253,7 @@ Cuando más adelante el procesador de tarjetas agregue una API de reembolsos con
 
 - Todas las implementaciones soportan las mismas operaciones. Una sola interfaz cohesiva es más simple y el compilador la verifica por completo.
 - Controlas cada cliente y cada implementación y puedes cambiarlos juntos. Refactoriza la interfaz en lugar de versionarla.
-- Quieres agregar comportamiento a objetos existentes desde fuera, sin la cooperación del componente. Eso es el [Objeto de extensión](../objeto-de-extensión/), donde las extensiones se adjuntan y se administran por separado.
+- Quieres agregar comportamiento a objetos existentes desde fuera, sin la cooperación del componente. Eso es el [Objeto de extensión](../objeto-de-extensión/), donde las extensiones se adjuntan y se gestionan por separado.
 - Un objeto necesita asumir roles distintos a lo largo de su vida, según el contexto. El [Objeto rol](../objeto-rol/) modela los roles de forma explícita como objetos adjuntos.
 - La necesidad real es convertir una interfaz en otra para un solo cliente. Usa un [Adaptador](../adaptador/).
 
@@ -263,7 +263,7 @@ Cuando más adelante el procesador de tarjetas agregue una API de reembolsos con
 | --- | --- |
 | Las interfaces existentes nunca cambian, así que los clientes viejos siguen funcionando | Los clientes deben manejar «no soportado» en tiempo de ejecución, cosa que el compilador no puede obligar |
 | Las implementaciones ofrecen solo lo que de verdad soportan | Más interfaces e identificadores que nombrar, documentar y versionar |
-| Los clientes dependen solo de las capacidades que usan | Consultar agrega indirección y un pequeño costo en tiempo de ejecución |
+| Los clientes dependen solo de las capacidades que usan | Consultar agrega indirección y un pequeño coste en tiempo de ejecución |
 | Las capacidades se pueden descubrir, lo que habilita interfaces adaptables y alternativas | Es difícil ver la superficie completa de un componente sin consultar o leer la documentación |
 | Soporta la evolución independiente de los componentes y los clientes | Las reglas de identidad (¿consultar dos veces devuelve el mismo objeto?) deben definirse y respetarse |
 
@@ -275,7 +275,7 @@ La tensión central está entre la seguridad estática y la evolución independi
 - **Define las reglas de consulta.** COM especifica que las consultas son reflexivas, simétricas y transitivas, y que consultar la raíz siempre devuelve la misma identidad. Escribe reglas equivalentes para tu modelo de componentes.
 - **Usa tokens tipados, no cadenas.** Un identificador con tipo fantasma, como en el ejemplo, ata el token a la interfaz para que quienes llaman no necesiten conversiones.
 - **Ofrece un listado de capacidades.** `supportedExtensions()` ayuda a las herramientas de administración, al diagnóstico y a las pruebas, aunque los clientes deberían seguir consultando en lugar de analizar la lista.
-- **Considera el ciclo de vida.** La interfaz raíz de POSA2 incluye conteo de referencias para que los componentes sepan cuándo se pueden destruir. En los lenguajes con recolección de basura normalmente puedes prescindir de esto, pero los componentes que mantienen conexiones todavía pueden necesitar un `dispose` explícito.
+- **Considera el ciclo de vida.** La interfaz raíz de POSA2 incluye recuento de referencias para que los componentes sepan cuándo se pueden destruir. En los lenguajes con recolección de basura normalmente puedes prescindir de esto, pero los componentes que mantienen conexiones todavía pueden necesitar un `dispose` explícito.
 - **Mantén el descubrimiento fuera de los bucles críticos.** Consulta una vez, guarda la referencia y úsala muchas veces.
 - **Prueba la matriz.** Para cada cliente, prueba con un componente que soporta la capacidad y con uno que no, para que se ejercite la ruta alternativa.
 
@@ -289,7 +289,7 @@ La tensión central está entre la seguridad estática y la evolución independi
 
 ## Patrones relacionados
 
-- [Objeto de extensión](../objeto-de-extensión/): adjunta extensiones a los objetos desde fuera y las administra por separado; la Interfaz de extensión la ofrece el componente mismo.
+- [Objeto de extensión](../objeto-de-extensión/): adjunta extensiones a los objetos desde fuera y las gestiona por separado; la Interfaz de extensión la ofrece el componente mismo.
 - [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/): el principio detrás de dividir una interfaz gorda en interfaces por rol.
 - [Objeto rol](../objeto-rol/): modela roles específicos del contexto como objetos separados adjuntos a un objeto central.
 - [Adaptador](../adaptador/): una interfaz de extensión a veces se implementa como un adaptador interno sobre el núcleo del componente.

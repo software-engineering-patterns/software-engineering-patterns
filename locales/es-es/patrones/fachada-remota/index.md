@@ -54,11 +54,11 @@ El modelo de dominio no hizo nada mal. El problema es la frontera. Una llamada a
 - **Las llamadas remotas fallan parcialmente.** Una secuencia de llamadas pequeñas puede dejar el estado a medio actualizar; una sola llamada es más fácil de hacer atómica.
 - **Los clientes quieren pantallas, no objetos.** Un cliente remoto normalmente necesita todo lo de una tarea de una sola vez.
 - **Las interfaces que cruzan una frontera son contratos.** Exponer objetos internos de forma remota congela su forma y filtra tu diseño hacia quienes llaman.
-- **Las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing) son tentadoras.** Los frameworks de objetos remotos que hacen que las llamadas remotas parezcan locales te animan a olvidar la latencia y las fallas.
+- **Las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing) son tentadoras.** Los frameworks de objetos remotos que hacen que las llamadas remotas parezcan locales te animan a olvidar la latencia y los fallos.
 
 ## Solución
 
-Conserva los objetos de dominio de grano fino y no los expongas de forma remota. Agrega una fachada cuyos métodos tengan la forma de lo que los clientes remotos necesitan lograr: «obtener todo para la pantalla del pedido», «cambiar la dirección de envío», «surtir estas líneas». Cada método de la fachada:
+Conserva los objetos de dominio de grano fino y no los expongas de forma remota. Agrega una fachada cuyos métodos tengan la forma de lo que los clientes remotos necesitan lograr: «obtener todo para la pantalla del pedido», «cambiar la dirección de envío», «preparar estas líneas». Cada método de la fachada:
 
 1. Acepta su entrada como un objeto de transferencia de datos o unos cuantos valores simples.
 2. Localiza los objetos de dominio relevantes y llama a sus métodos de grano fino.
@@ -94,7 +94,7 @@ sequenceDiagram
     Facade-->>Client: OrderSummaryDto (one response)
 ```
 
-La única llamada que cruza la red es la primera y la última flecha. Todo lo que está dentro del ciclo es una llamada dentro del proceso, que no cuesta casi nada. El cliente recibe un solo DTO que contiene exactamente lo que necesita su pantalla.
+La única llamada que cruza la red es la primera y la última flecha. Todo lo que está dentro del bucle es una llamada dentro del proceso, que no cuesta casi nada. El cliente recibe un solo DTO que contiene exactamente lo que necesita su pantalla.
 
 ## Ejemplo
 
@@ -258,7 +258,7 @@ El portal de socios ahora dibuja la pantalla del pedido con una solicitud y camb
 - Como lugar para la lógica de negocio. Si los métodos de la fachada empiezan a tomar decisiones, extrae una [Capa de servicio](../capa-de-servicio/) o mueve las reglas al dominio.
 - Cuando a la fachada le crece un método por cada pantalla de cada cliente. Si los clientes divergen mucho, dale a cada uno su propia fachada o una capa de [Backends para frontends](../backends-para-frontends/).
 - Cuando quienes llaman necesitan componer datos de muchos servicios separados. Esa agregación pertenece a una [Pasarela de API](../pasarela-de-api/) o a una [Agregación en la pasarela](../agregación-en-la-pasarela/), no dentro de un servicio.
-- Cuando un lenguaje de consultas como GraphQL ya permite que los clientes obtengan exactamente lo que necesitan en un solo viaje de ida y vuelta y te sientes cómodo con sus costos operativos.
+- Cuando un lenguaje de consultas como GraphQL ya permite que los clientes obtengan exactamente lo que necesitan en un solo viaje de ida y vuelta y te sientes cómodo con sus costes operativos.
 
 ## Ventajas y desventajas
 

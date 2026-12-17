@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-El valor incrustado mapea un objeto pequeño a varias columnas de la tabla que guarda a su dueño. La tarifa por noche de una reservación se convierte en `rate_amount` y `rate_currency` en la fila de `reservations`, y su estancia se convierte en `check_in` y `check_out`. El valor no tiene tabla, ni clave, ni mapeador propios; el mapeador del dueño lo construye a partir de esas columnas y lo aplana de nuevo al guardar.
+El valor incrustado mapea un objeto pequeño a varias columnas de la tabla que guarda a su dueño. La tarifa por noche de una reserva se convierte en `rate_amount` y `rate_currency` en la fila de `reservations`, y su estancia se convierte en `check_in` y `check_out`. El valor no tiene tabla, ni clave, ni mapeador propios; el mapeador del dueño lo construye a partir de esas columnas y lo aplana de nuevo al guardar.
 
 ## También conocido como
 
@@ -43,18 +43,18 @@ Permitir que el modelo de dominio use [objetos de valor](https://en.wikipedia.or
 
 ## Problema
 
-Un sistema de reservaciones de hotel tiene una `Reservation` con una tarifa por noche, un descuento opcional y una estancia desde la entrada hasta la salida. El código de dominio queda mucho más limpio con un tipo `Money`, que se niega a sumar euros con dólares y maneja el redondeo en un solo lugar, y un tipo `DateRange`, que sabe contar noches y detectar traslapes. Sin ellos, cada servicio se pasa pares de `amount` y `currency` y pares de `start` y `end`, y tarde o temprano alguien compara una fecha de inicio con la fecha de fin equivocada. Ese olor tiene nombres: [Obsesión por los primitivos](../obsesión-por-los-primitivos/) y [Grupos de datos](../grupos-de-datos/).
+Un sistema de reservas de hotel tiene una `Reservation` con una tarifa por noche, un descuento opcional y una estancia desde la entrada hasta la salida. El código de dominio queda mucho más limpio con un tipo `Money`, que se niega a sumar euros con dólares y gestiona el redondeo en un solo lugar, y un tipo `DateRange`, que sabe contar noches y detectar solapamientos. Sin ellos, cada servicio se pasa pares de `amount` y `currency` y pares de `start` y `end`, y tarde o temprano alguien compara una fecha de inicio con la fecha de fin equivocada. Ese olor tiene nombres: [Obsesión por los primitivos](../obsesión-por-los-primitivos/) y [Grupos de datos](../grupos-de-datos/).
 
-Persistir los objetos de valor de forma ingenua empeora las cosas. Una tabla `money` con una columna ID, referenciada por clave foránea desde `reservations`, convierte cada lectura en un join y cada escritura en dos inserciones. Peor aún, le da a la cantidad de dinero una identidad que no debería tener: dos reservaciones a 180 USD la noche no comparten una «fila de dinero», y actualizar una no debe actualizar la otra. La estructura de tablas estaría modelando algo falso sobre el dominio.
+Persistir los objetos de valor de forma ingenua empeora las cosas. Una tabla `money` con una columna ID, referenciada por clave foránea desde `reservations`, convierte cada lectura en un join y cada escritura en dos inserciones. Peor aún, le da a la cantidad de dinero una identidad que no debería tener: dos reservas a 180 USD la noche no comparten una «fila de dinero», y actualizar una no debe actualizar la otra. La estructura de tablas estaría modelando algo falso sobre el dominio.
 
 Lo que quieres es el tipo rico en memoria y columnas simples en disco.
 
 ## Contexto y fuerzas
 
 - **Los valores no tienen identidad.** Dos instancias de `Money(180, "USD")` son intercambiables. Darles una clave primaria inventa una identidad que el dominio no tiene.
-- **Los valores pertenecen a un dueño.** La tarifa de una reservación nunca se comparte con otra reservación, así que una clave foránea no aporta nada.
+- **Los valores pertenecen a un dueño.** La tarifa de una reserva nunca se comparte con otra reserva, así que una clave foránea no aporta nada.
 - **Los joins y las tablas extra cuestan.** Cada tabla aparte agrega un join a las lecturas y una sentencia a las escrituras.
-- **Las columnas deben seguir siendo consultables.** Los informes necesitan «ingresos por moneda» y «reservaciones que se traslapan con la próxima semana», lo que requiere columnas reales, tipadas e indexables.
+- **Las columnas deben seguir siendo consultables.** Los informes necesitan «ingresos por moneda» y «reservas que se solapan con la próxima semana», lo que requiere columnas reales, tipadas e indexables.
 - **Los valores opcionales complican el aplanado.** Un descuento ausente debe poder distinguirse de un descuento cuyos campos resultan ser nulos o cero.
 - **El esquema se vuelve más ancho.** Cada valor incrustado agrega columnas a la tabla del dueño, y los nombres no deben chocar cuando una clase incrusta dos veces el mismo tipo de valor.
 
@@ -92,11 +92,11 @@ flowchart LR
   Mapper -- "rebuild on load" --> Memory
 ```
 
-Tres objetos de valor en memoria se convierten en seis columnas en una fila. El mapeador es el único código que conoce los prefijos y la regla de nulos. No hay join: toda la reservación, valores incluidos, devuelve en una lectura de una sola fila.
+Tres objetos de valor en memoria se convierten en seis columnas en una fila. El mapeador es el único código que conoce los prefijos y la regla de nulos. No hay join: toda la reserva, valores incluidos, se obtiene en una lectura de una sola fila.
 
 ## Ejemplo
 
-`Money` guarda unidades menores (centavos) en una columna `bigint` para evitar errores de punto flotante. El descuento es opcional, y una restricción check mantiene sus dos columnas ambas con valor o ambas nulas.
+`Money` guarda unidades menores (céntimos) en una columna `bigint` para evitar errores de coma flotante. El descuento es opcional, y una restricción check mantiene sus dos columnas ambas con valor o ambas nulas.
 
 ```typescript
 interface Sql {
@@ -239,7 +239,7 @@ ALTER TABLE reservations ADD CONSTRAINT discount_all_or_nothing
   CHECK ((discount_amount IS NULL) = (discount_currency IS NULL));
 ```
 
-La consulta de traslape muestra la principal ventaja frente a guardar el valor como un blob o un documento JSON: `check_in` y `check_out` son columnas de fecha reales, así que un índice sobre `(room_id, check_in)` puede atender la verificación de disponibilidad.
+La consulta de solape muestra la principal ventaja frente a guardar el valor como un blob o un documento JSON: `check_in` y `check_out` son columnas de fecha reales, así que un índice sobre `(room_id, check_in)` puede atender la verificación de disponibilidad.
 
 ## Cuándo usarlo
 
@@ -255,7 +255,7 @@ La consulta de traslape muestra la principal ventaja frente a guardar el valor c
 - El objeto tiene identidad o se comparte, como un cliente referenciado por muchos pedidos. Usa [Mapeo de clave foránea](../mapeo-de-clave-foránea/).
 - El valor es una estructura profunda o irregular (opciones anidadas, un árbol de configuración) que nunca consultas por campo. Un [LOB serializado](../lob-serializado/) evita docenas de columnas dispersas.
 - Muchos dueños incrustan el mismo valor grande y el ancho de la tabla ya es un problema. Las filas muy anchas perjudican la eficiencia de la caché y hacen que los esquemas sean difíciles de leer.
-- La forma del valor cambia seguido. Cada campo nuevo es una migración de esquema en cada tabla dueña que lo incrusta.
+- La forma del valor cambia a menudo. Cada campo nuevo es una migración de esquema en cada tabla dueña que lo incrusta.
 
 ## Ventajas y desventajas
 
@@ -265,7 +265,7 @@ La consulta de traslape muestra la principal ventaja frente a guardar el valor c
 | Sin join ni inserción extra: el valor se carga y se guarda con su dueño. | Los valores opcionales necesitan una convención para la ausencia, más una restricción que la haga cumplir. |
 | Las columnas siguen siendo tipadas, indexables y consultables desde cualquier herramienta SQL. | Solo funciona para valores únicos o una cantidad fija de ellos, no para colecciones. |
 | Refleja el dominio con honestidad: el valor tampoco tiene identidad en el esquema. | Cambiar los campos del tipo de valor implica migrar cada tabla que lo incrusta. |
-| Las columnas desnormalizadas existentes pueden envolverse en objetos de valor sin cambios de esquema. | Los prefijos y los nombres de columnas deben administrarse a mano o mediante la configuración del ORM. |
+| Las columnas desnormalizadas existentes pueden envolverse en objetos de valor sin cambios de esquema. | Los prefijos y los nombres de columnas deben gestionarse a mano o mediante la configuración del ORM. |
 
 La tensión central está entre los tipos expresivos en el código y una fila relacional plana y fija. El valor incrustado la resuelve manteniendo plana la base de datos y moviendo la estructura al mapeador, que casi siempre es la decisión correcta para valores pequeños. Deja de funcionar cuando el «valor» deja de ser pequeño y fijo: en cuanto necesitas una lista, identidad o una estructura profunda, recurre a otro mapeo en lugar de agregar más columnas.
 
@@ -274,7 +274,7 @@ La tensión central está entre los tipos expresivos en el código y una fila re
 - **Escribe la regla de nulos.** «Todas las columnas nulas significa ausente» es la convención común. Hazla cumplir con una restricción check, y haz que el mapeador falle de forma ruidosa ante filas a medio llenar en lugar de adivinar.
 - **Cuidado con la trampa del «valor vacío».** Algunos ORMs no pueden distinguir un valor incrustado ausente de uno cuyos campos son todos nulos, y devuelven `null` en ambos casos. Si en tu dominio un valor con todo nulo tiene significado, agrega una columna explícita de presencia.
 - **Usa prefijos de forma consistente.** Elige `<role>_<field>` (`rate_amount`, `discount_amount`) para que dos incrustaciones del mismo tipo no puedan chocar.
-- **Guarda el dinero en unidades menores**, como enteros o decimales de punto fijo, nunca en punto flotante.
+- **Guarda el dinero en unidades menores**, como enteros o decimales de punto fijo, nunca en coma flotante.
 - **Anida con moderación.** Una dirección que incrusta una coordenada geográfica funciona, pero el anidamiento profundo produce nombres de columna largos y mapeadores complejos.
 - **Compara por valor.** Dales a los objetos de valor un método `equals`; una verificación de cambios que compare referencias pensará que un valor recién cargado difiere del guardado.
 

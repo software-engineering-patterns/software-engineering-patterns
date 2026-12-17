@@ -37,7 +37,7 @@ Reenvío (Forwarding) y patrón de delegación (Delegation pattern). En sentido 
 
 - **La delegación en el sentido de Henry Lieberman** (1986) es un mecanismo del lenguaje: cuando un objeto pasa un mensaje a su delegado, `this` (o `self`) sigue refiriéndose al receptor original. La cadena de prototipos de JavaScript y el lenguaje Self funcionan así.
 - **El [reenvío](https://en.wikipedia.org/wiki/Forwarding_(object-oriented_programming))** es lo que hace la mayoría del código basado en clases: el envoltorio llama a un método del auxiliar, y dentro de ese método `this` es el auxiliar.
-- **El delegado en el sentido de Cocoa** es un objeto que un framework consulta para personalizar el comportamiento, como una vista de tabla que le pregunta a su delegado qué tan alta debe ser una fila.
+- **El delegado en el sentido de Cocoa** es un objeto que un framework consulta para personalizar el comportamiento, como una vista de tabla que le pregunta a su delegado qué altura debe tener una fila.
 
 La mayor parte de la «delegación» cotidiana en TypeScript es reenvío, a veces con el delegador pasándose a sí mismo para que el delegado pueda llamarlo de vuelta. Esta página cubre los tres y dice cuál usa cada ejemplo. El [artículo de Wikipedia sobre la delegación](https://en.wikipedia.org/wiki/Delegation_(object-oriented_programming)) trata con más profundidad el sentido a nivel del lenguaje.
 
@@ -47,7 +47,7 @@ Reutilizar comportamiento componiendo objetos en tiempo de ejecución en lugar d
 
 ## Problema
 
-Considera la parte de control de existencias de un sistema de almacén. Los niveles de existencias son un mapeo de SKU a cantidad, y alguien notó que JavaScript ya tiene un `Map`. Así que la primera versión se ve así:
+Considera la parte de control de existencias de un sistema de almacén. Los niveles de existencias son un mapeo de SKU a cantidad, y alguien notó que JavaScript ya tiene un `Map`. Así que la primera versión tiene este aspecto:
 
 ```typescript
 class StockLevels extends Map<string, number> {
@@ -69,7 +69,7 @@ La herencia hizo que `StockLevels` prometiera todo lo que promete un `Map`, ató
 - **La interfaz pública debería ser tuya.** Exponer cada método heredado les da a quienes llaman formas de romper las invariantes.
 - **Los detalles internos de la superclase no son un contrato estable.** Sobrescribir un método que la superclase se llama a sí misma te acopla a su implementación, el problema de la «clase base frágil».
 - **Puede que el colaborador necesite cambiar.** En memoria hoy, un almacén remoto mañana, un falso en las pruebas.
-- **El reenvío tiene un costo.** Cada operación expuesta necesita un método que pase la llamada, y demasiado reenvío produce clases que no hacen nada más.
+- **El reenvío tiene un coste.** Cada operación expuesta necesita un método que pase la llamada, y demasiado reenvío produce clases que no hacen nada más.
 - **A veces el auxiliar necesita a quien llama.** Un delegado que toma decisiones puede necesitar hacerle preguntas al objeto que delega, lo que introduce una referencia de vuelta.
 
 ## Solución
@@ -113,7 +113,7 @@ classDiagram
     ReorderPolicy ..> StockLevels : calls back
 ```
 
-`StockLevels` expone tres operaciones de dominio y conserva sus invariantes. Las solicitudes de almacenamiento se reenvían a un `StockStore`, que puede estar en memoria, en Redis o ser un falso de prueba. Las decisiones de reorden se delegan a una `ReorderPolicy`, y `StockLevels` se pasa a sí mismo a la política para que pueda leer los niveles actuales. Esa referencia de vuelta es la aproximación basada en clases a la delegación de Lieberman: el delegado trabaja en el contexto del receptor original.
+`StockLevels` expone tres operaciones de dominio y conserva sus invariantes. Las solicitudes de almacenamiento se reenvían a un `StockStore`, que puede estar en memoria, en Redis o ser un falso de prueba. Las decisiones de reposición se delegan a una `ReorderPolicy`, y `StockLevels` se pasa a sí mismo a la política para que pueda leer los niveles actuales. Esa referencia de vuelta es la aproximación basada en clases a la delegación de Lieberman: el delegado trabaja en el contexto del receptor original.
 
 ## Ejemplo
 

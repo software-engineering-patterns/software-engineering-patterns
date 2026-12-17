@@ -41,7 +41,7 @@ Joshua Bloch convirtió el mismo punto en el título de un ítem de *Effective J
 
 ## Origen
 
-El debate es tan antiguo como la programación orientada a objetos. Simula y Smalltalk hicieron de la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) la característica estelar, y el diseño orientado a objetos temprano a menudo trataba las jerarquías de clases profundas como el principal vehículo de reutilización. A finales de los ochenta, quienes practicaban habían visto los costos: jerarquías difíciles de cambiar, subclases que se rompían cuando sus padres cambiaban y clases que heredaban métodos que no querían.
+El debate es tan antiguo como la programación orientada a objetos. Simula y Smalltalk hicieron de la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) la característica estelar, y el diseño orientado a objetos temprano a menudo trataba las jerarquías de clases profundas como el principal vehículo de reutilización. A finales de los ochenta, quienes practicaban habían visto los costes: jerarquías difíciles de cambiar, subclases que se rompían cuando sus padres cambiaban y clases que heredaban métodos que no querían.
 
 La Banda de los Cuatro distinguió dos tipos de reutilización. La «reutilización de caja blanca» mediante la herencia deja que la subclase vea los detalles internos de su padre y dependa de ellos. La «reutilización de caja negra» mediante la composición deja que los objetos se usen entre sí solo a través de sus interfaces. Observaron que la herencia se define de forma estática en tiempo de compilación y que, como expone a una subclase a los detalles de implementación de su padre, a menudo se dice que rompe el encapsulamiento. Muchos de sus patrones, incluidos la [Estrategia](../estrategia/), el [Decorador](../decorador/), el Puente y el Estado, son aplicaciones de la composición a problemas que de otro modo producirían una subclase por cada combinación.
 
@@ -62,11 +62,11 @@ La herencia crea cuatro tipos de acoplamiento que la composición evita:
 
 La composición cambia estos acoplamientos por un cableado más explícito. Escribes métodos que reenvían, defines interfaces y pasas los colaboradores mediante los constructores. La recompensa es que cada parte depende solo de las interfaces de las demás, las partes se pueden reemplazar en tiempo de ejecución y las variaciones independientes se combinan sin clases nuevas.
 
-El principio no condena la herencia. El subtipado, donde una subclase puede ocupar el lugar de su padre en todas partes (el [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/)), es un uso sólido. También lo es heredar de una clase que se diseñó y documentó de forma explícita para la extensión, como la clase base de un framework con ganchos bien definidos, el arreglo clásico del [Método plantilla](../método-plantilla/). El consejo complementario de Bloch es diseñar y documentar para la herencia, o bien prohibirla.
+El principio no condena la herencia. El subtipado, donde una subclase puede ocupar el lugar de su padre en todas partes (el [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/)), es un uso sólido. También lo es heredar de una clase que se diseñó y documentó de forma explícita para la extensión, como la clase base de un framework con ganchos bien definidos, la disposición clásica del [Método plantilla](../método-plantilla/). El consejo complementario de Bloch es diseñar y documentar para la herencia, o bien prohibirla.
 
 ## Ejemplo
 
-El carrito de compras de una tienda necesita una variante de lealtad que otorgue un punto por dólar. El enfoque obvio extiende el carrito:
+El carrito de compras de una tienda necesita una variante de fidelización que otorgue un punto por dólar. El enfoque obvio extiende el carrito:
 
 ```typescript
 interface LineItem {
@@ -111,7 +111,7 @@ cart.addItems([{ sku: "TEA-01", unitPriceCents: 25_00, qty: 2 }]);
 console.log(cart.pointsEarned); // 100, not 50: points counted twice
 ```
 
-Los puntos se cuentan doble porque `Cart.addItems` llama a `this.addItem`, que despacha a la sobrescritura. Quien lo note puede borrar la sobrescritura de `addItems`, lo que corrige el error solo mientras `Cart` siga llamando a `addItem` internamente. Cuando el equipo del carrito después «optimiza» `addItems` a `this.items.push(...items)`, los puntos de lealtad dejan de otorgarse en silencio para las adiciones masivas. Nadie tocó `LoyaltyCart`, y su comportamiento cambió. La subclase además tiene acceso de escritura a `items` y hereda cada futuro método público de `Cart`, lo quiera o no.
+Los puntos se cuentan doble porque `Cart.addItems` llama a `this.addItem`, que despacha a la sobrescritura. Quien lo note puede borrar la sobrescritura de `addItems`, lo que corrige el error solo mientras `Cart` siga llamando a `addItem` internamente. Cuando el equipo del carrito después «optimiza» `addItems` a `this.items.push(...items)`, los puntos de fidelización dejan de otorgarse en silencio para las adiciones masivas. Nadie tocó `LoyaltyCart`, y su comportamiento cambió. La subclase además tiene acceso de escritura a `items` y hereda cada futuro método público de `Cart`, lo quiera o no.
 
 Aquí está la versión compuesta:
 
@@ -196,9 +196,9 @@ cart.addItem({ sku: "TEA-02", unitPriceCents: 10_00, qty: 1 });
 console.log(cart.totalCents(), cart.pointsEarned); // 6000 70
 ```
 
-`LoyaltyCart` depende solo de la interfaz `ShoppingCart`. Cuando llama a `inner.addItems`, lo que sea que haga internamente el carrito interior no puede volver a alcanzar a `LoyaltyCart`, así que el conteo doble no puede ocurrir y el carrito base es libre de cambiar su implementación. La regla de puntos es una [Estrategia](../estrategia/) que puede cambiar a mitad de la sesión por una promoción. Y como `LoyaltyCart` es en sí un `ShoppingCart`, se apila con otros envoltorios, como un `TaxedCart` o un `AuditedCart`, en cualquier orden, que es el patrón [Decorador](../decorador/). Con la herencia, cada combinación habría necesitado su propia subclase.
+`LoyaltyCart` depende solo de la interfaz `ShoppingCart`. Cuando llama a `inner.addItems`, lo que sea que haga internamente el carrito interior no puede volver a alcanzar a `LoyaltyCart`, así que el recuento doble no puede ocurrir y el carrito base es libre de cambiar su implementación. La regla de puntos es una [Estrategia](../estrategia/) que puede cambiar a mitad de la sesión por una promoción. Y como `LoyaltyCart` es en sí un `ShoppingCart`, se apila con otros envoltorios, como un `TaxedCart` o un `AuditedCart`, en cualquier orden, que es el patrón [Decorador](../decorador/). Con la herencia, cada combinación habría necesitado su propia subclase.
 
-El costo también es visible: `totalCents` es un método que reenvía, y cada método que se agregue a `ShoppingCart` necesita uno en cada envoltorio.
+El coste también es visible: `totalCents` es un método que reenvía, y cada método que se agregue a `ShoppingCart` necesita uno en cada envoltorio.
 
 ## Cuándo usarlo
 
@@ -256,7 +256,7 @@ La tensión central está entre la comodidad y el acoplamiento. La herencia te d
 - [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/): la refactorización para una subclase que heredó por comodidad y no por sustituibilidad.
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): la prueba de cuándo la herencia es sólida.
 - [Legado rechazado](../legado-rechazado/): el smell de una subclase que no quiere lo que hereda.
-- [Problema del yoyó](../problema-del-yoyó/): el costo de legibilidad de las jerarquías profundas.
+- [Problema del yoyó](../problema-del-yoyó/): el coste de legibilidad de las jerarquías profundas.
 - [Método plantilla](../método-plantilla/): la alternativa basada en la herencia, apropiada cuando una clase base está diseñada para la extensión.
 
 ## Referencias y lecturas adicionales

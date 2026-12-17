@@ -3,7 +3,7 @@ title: Principio de dependencias estables
 slug: principio-de-dependencias-estables
 category: principles
 kind: principle
-summary: Haz que cada dependencia entre componentes apunte hacia el componente más estable, para que el código diseñado para cambiar seguido nunca sea algo de lo que dependa código difícil de cambiar.
+summary: Haz que cada dependencia entre componentes apunte hacia el componente más estable, para que el código diseñado para cambiar a menudo nunca sea algo de lo que dependa código difícil de cambiar.
 aliases:
   - SDP
   - Depende en la dirección de la estabilidad
@@ -47,7 +47,7 @@ Martin introdujo el principio en los noventa en sus columnas de *C++ Report* sob
 
 «Estable» aquí no significa «cambia rara vez» ni «tiene pocos errores». Martin define la estabilidad como la resistencia al cambio: cuánto trabajo cuesta cambiar un componente. La fuente principal de ese trabajo son los dependientes. Un componente del que dependen otros veinte es difícil de cambiar, porque cada cambio debe verificarse contra veinte consumidores. Es *responsable* ante ellos. Un componente que no depende de nada más es *independiente*: nada fuera de él lo obliga a cambiar. Los componentes más estables son responsables e independientes a la vez. Los más inestables no tienen a nadie que dependa de ellos y dependen de muchas cosas.
 
-Martin mide esto con dos conteos:
+Martin mide esto con dos recuentos:
 
 - **Fan-in**, o acoplamientos aferentes (`Ca`): las dependencias entrantes, el número de clases fuera del componente que dependen de clases dentro de él.
 - **Fan-out**, o acoplamientos eferentes (`Ce`): las dependencias salientes, el número de clases dentro del componente que dependen de clases fuera de él.
@@ -62,7 +62,7 @@ El SDP es fácil de confundir con sus hermanos. El [Principio de dependencias ac
 
 Una tienda en línea tiene estos componentes: `web-app`, `checkout`, `catalog`, `pricing`, `experiments` (pruebas A/B y banderas de funcionalidades), `analytics` y `shared-kernel`. `pricing` lo usan tanto checkout como catalog. Alguien agregó una dependencia de `pricing` a `experiments` para poder probar los descuentos.
 
-El verificador de abajo calcula la inestabilidad a partir de un grafo a nivel de componentes y reporta cada arista que apunta de un componente más estable a uno menos estable. Por simplicidad cuenta las aristas entre componentes en lugar de las clases, que es una aproximación común.
+El verificador de abajo calcula la inestabilidad a partir de un grafo a nivel de componentes e informa de cada arista que apunta de un componente más estable a uno menos estable. Por simplicidad cuenta las aristas entre componentes en lugar de las clases, que es una aproximación común.
 
 ```typescript
 export type DependencyGraph = Readonly<Record<string, readonly string[]>>;
@@ -201,17 +201,17 @@ Corrige las violaciones moviendo la interfaz, no el código. El movimiento habit
 
 Haz abstractos los componentes estables. Un componente con `I` cercano a 0 es difícil de cambiar, así que debería contener cosas que rara vez necesitas cambiar: interfaces, tipos y reglas centrales. Ese es el [Principio de abstracciones estables](../principio-de-abstracciones-estables/), y es la razón por la que el SDP y el DIP funcionan juntos.
 
-Automatiza la verificación. Agrega el buscador de violaciones a la CI como una [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/), con una pequeña tolerancia para evitar oscilaciones con valores casi iguales, y aprieta poco a poco el conteo de violaciones hacia abajo.
+Automatiza la verificación. Agrega el buscador de violaciones a la CI como una [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/), con una pequeña tolerancia para evitar oscilaciones con valores casi iguales, y aprieta poco a poco el recuento de violaciones hacia abajo.
 
 ## Mal uso y límites
 
 La métrica es un indicador indirecto. Cuenta dependencias, no la frecuencia real de cambio, la importancia para el negocio ni la calidad. Un componente puede tener una inestabilidad baja según la fórmula y aun así cambiar todos los días porque sus requisitos cambian. Combina la métrica con la historia del control de versiones: un componente con `I` bajo y mucha rotación es el verdadero punto caliente.
 
-La estabilidad no es una virtud en sí misma. Un sistema en el que cada componente es máximamente estable no puede cambiar en absoluto. Martin señala que quieres una mezcla: componentes estables en el núcleo e inestables en los bordes, con las flechas corriendo de los bordes hacia dentro. Es la misma forma que la [Arquitectura limpia](../arquitectura-limpia/) y su regla de dependencias.
+La estabilidad no es una virtud en sí misma. Un sistema en el que cada componente es máximamente estable no puede cambiar en absoluto. Martin señala que quieres una mezcla: componentes estables en el núcleo e inestables en los bordes, con las flechas yendo de los bordes hacia dentro. Es la misma forma que la [Arquitectura limpia](../arquitectura-limpia/) y su regla de dependencias.
 
 La inversión se puede exagerar. Introducir una interfaz en cada arista, «por si acaso», agrega indirección en todas partes y hace el código más difícil de leer. Invierte donde haya una violación real o una razón clara para esperar volatilidad.
 
-El conteo importa. La definición original de Martin cuenta las clases que cruzan la frontera, mientras que muchas herramientas cuentan aristas entre componentes o archivos. Conteos distintos dan números distintos. Elige uno, aplícalo de forma consistente y compara los componentes entre sí en lugar de contra umbrales absolutos.
+El recuento importa. La definición original de Martin cuenta las clases que cruzan la frontera, mientras que muchas herramientas cuentan aristas entre componentes o archivos. Conteos distintos dan números distintos. Elige uno, aplícalo de forma consistente y compara los componentes entre sí en lugar de contra umbrales absolutos.
 
 ## Ventajas y desventajas
 
@@ -223,7 +223,7 @@ El conteo importa. La definición original de Martin cuenta las clases que cruza
 | Fomenta una arquitectura clara del núcleo hacia los bordes | Aplicado en exceso, lleva a indirección en todas partes |
 | Se combina de forma natural con el DIP y el Principio de abstracciones estables | Poco valor en sistemas pequeños o bases de código de un solo equipo |
 
-La tensión central está entre la flexibilidad y la confiabilidad. Todo el mundo quiere depender de cosas que no cambiarán bajo sus pies, y todo el mundo quiere que su propio código sea libre de cambiar. El SDP reconcilia las dos cosas ordenando los componentes de modo que las cosas que deben quedarse quietas sean de las que se depende, y que nadie dependa de las cosas que deben moverse libremente. El precio es un poco más de abstracción en las fronteras donde se encuentran esos dos tipos de código.
+La tensión central está entre la flexibilidad y la fiabilidad. Todo el mundo quiere depender de cosas que no cambiarán bajo sus pies, y todo el mundo quiere que su propio código sea libre de cambiar. El SDP reconcilia las dos cosas ordenando los componentes de modo que las cosas que deben quedarse quietas sean de las que se depende, y que nadie dependa de las cosas que deben moverse libremente. El precio es un poco más de abstracción en las fronteras donde se encuentran esos dos tipos de código.
 
 ## Patrones relacionados
 

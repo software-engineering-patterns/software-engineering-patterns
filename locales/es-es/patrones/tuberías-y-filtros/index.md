@@ -43,7 +43,7 @@ Dividir una tarea que transforma datos en una secuencia de pasos autocontenidos 
 
 Un distribuidor mayorista recibe cada noche archivos de pedidos de 300 clientes minoristas. Cada archivo es una exportación CSV (valores separados por comas), y la exportación de cada cliente es ligeramente distinta. Una sola función, `importOrders`, lee un archivo completo en memoria, lo analiza, corrige las peculiaridades de cada cliente, valida los SKU (unidades de mantenimiento de existencias), busca los precios, aplica los descuentos de contrato, calcula los impuestos e inserta filas en la base de datos de pedidos.
 
-Esa función ya mide 1,400 líneas. Cuando un cliente cambia su formato de fecha, alguien edita la mitad de la función y rompe el cálculo de descuentos para todos. Un archivo de 2 GB del cliente más grande deja a la importación sin memoria. Las búsquedas de precios son la parte lenta, pero no puedes ejecutar más en paralelo sin ejecutar más de todo. El equipo quiere reutilizar la lógica de validación en la API de pedidos en tiempo real, pero está enredada con el análisis de archivos. Y cuando una sola fila está mal formada, falla el archivo completo.
+Esa función ya mide 1400 líneas. Cuando un cliente cambia su formato de fecha, alguien edita la mitad de la función y rompe el cálculo de descuentos para todos. Un archivo de 2 GB del cliente más grande deja a la importación sin memoria. Las búsquedas de precios son la parte lenta, pero no puedes ejecutar más en paralelo sin ejecutar más de todo. El equipo quiere reutilizar la lógica de validación en la API de pedidos en tiempo real, pero está enredada con el análisis de archivos. Y cuando una sola fila está mal formada, falla el archivo completo.
 
 El trabajo es por naturaleza una secuencia de transformaciones. El código ha escondido esa secuencia dentro de un solo paso monolítico.
 
@@ -53,7 +53,7 @@ El trabajo es por naturaleza una secuencia de transformaciones. El código ha es
 - **Los pasos cambian de forma independiente.** Las reglas de análisis cambian por cliente; las de precios, por contrato; las de impuestos, por jurisdicción.
 - **Los pasos deberían ser reutilizables y recombinables.** El mismo filtro de validación pertenece a la importación nocturna y a la API en tiempo real.
 - **Los datos pueden ser grandes o no tener fin.** Quieres procesar los registros a medida que llegan en lugar de cargarlo todo primero.
-- **Las etapas tienen costos distintos.** Algunas son baratas y limitadas por CPU, otras lentas y limitadas por E/S, y quieres escalarlas por separado.
+- **Las etapas tienen costes distintos.** Algunas son baratas y limitadas por CPU, otras lentas y limitadas por E/S, y quieres escalarlas por separado.
 - **Los errores deben contenerse.** Un registro malo no debería detener el lote completo.
 - **Compartir estado entre pasos es tentador** y socava todo lo anterior.
 
@@ -65,9 +65,9 @@ Los participantes, como se describen en *Pattern-Oriented Software Architecture*
 
 - **Fuente de datos**: produce el flujo de entrada (un lector de archivos, un consumidor de cola, un sensor).
 - **Filtro**: lee de su entrada, transforma los datos (analizar, validar, enriquecer, convertir, agregar, descartar) y escribe en su salida. Un filtro no sabe qué filtro está antes ni después de él. Puede ser sin estado (un registro entra, un registro sale) o conservar estado local (ordenar, agrupar en lotes).
-- **Tubería**: un búfer o canal entre dos filtros. Dentro del proceso puede ser una llamada a función, un iterador o un stream; entre procesos es una cola o un [Canal de mensajes](../canal-de-mensajes/). La tubería decide si los datos fluyen empujados o jalados y cuánto almacena en búfer.
+- **Tubería**: un búfer o canal entre dos filtros. Dentro del proceso puede ser una llamada a función, un iterador o un stream; entre procesos es una cola o un [Canal de mensajes](../canal-de-mensajes/). La tubería decide si los datos fluyen empujados o extraídos y cuánto almacena en búfer.
 - **Sumidero de datos**: consume la salida final (una base de datos, un archivo, un mensaje saliente).
-- **Canalización**: la composición de la fuente, los filtros y el sumidero, que normalmente se arma en un solo lugar.
+- **Canalización**: la composición de la fuente, los filtros y el sumidero, que normalmente se monta en un solo lugar.
 
 La regla que lo hace funcionar: los filtros se comunican solo a través de las tuberías, usando un formato de datos acordado, y no comparten ningún otro estado.
 
@@ -91,7 +91,7 @@ flowchart LR
     F3 -. rejected rows .-> DL[(Rejects file)]
 ```
 
-Los registros fluyen de izquierda a derecha. Cada caja es un filtro que solo conoce la forma del registro que llega por su tubería de entrada y la forma que escribe en su tubería de salida. El validador manda las filas malas por un canal lateral en lugar de hacer fallar la ejecución. Como las etapas corren de forma concurrente, un registro puede estar insertándose en la base de datos mientras los registros posteriores del mismo archivo todavía se analizan.
+Los registros fluyen de izquierda a derecha. Cada caja es un filtro que solo conoce la forma del registro que llega por su tubería de entrada y la forma que escribe en su tubería de salida. El validador manda las filas malas por un canal lateral en lugar de hacer fallar la ejecución. Como las etapas se ejecutan de forma concurrente, un registro puede estar insertándose en la base de datos mientras los registros posteriores del mismo archivo todavía se analizan.
 
 ## Ejemplo
 
@@ -181,7 +181,7 @@ function pipe(source: AsyncIterable<unknown>, ...filters: Filter<any, any>[]): A
 }
 ```
 
-Armar la importación nocturna ahora es una descripción corta y legible del proceso. El sumidero inserta 500 filas por viaje de ida y vuelta a la base de datos.
+Montar la importación nocturna ahora es una descripción corta y legible del proceso. El sumidero inserta 500 filas por viaje de ida y vuelta a la base de datos.
 
 ```typescript
 interface OrderStore { insertMany(rows: PricedRow[]): Promise<void> }
@@ -214,7 +214,7 @@ const result = await importCustomerFile("/data/inbound/acme-hardware-2026-12-10.
 console.log(result);
 ```
 
-La API de pedidos en tiempo real reutiliza `validate` y `enrichWithPrices` alimentándolos con un flujo de un elemento. Un cliente nuevo con otro formato de fecha necesita un filtro `normalize` distinto y nada más. Cada filtro se puede probar pasándole un arreglo (convertido en un iterable asíncrono) y juntando la salida. La memoria se mantiene plana con un archivo de 2 GB, porque solo unos cuantos lotes están en tránsito a la vez.
+La API de pedidos en tiempo real reutiliza `validate` y `enrichWithPrices` alimentándolos con un flujo de un elemento. Un cliente nuevo con otro formato de fecha necesita un filtro `normalize` distinto y nada más. Cada filtro se puede probar pasándole un array (convertido en un iterable asíncrono) y juntando la salida. La memoria se mantiene plana con un archivo de 2 GB, porque solo unos cuantos lotes están en tránsito a la vez.
 
 ## Cuándo usarlo
 
@@ -222,16 +222,16 @@ La API de pedidos en tiempo real reutiliza `validate` y `enrichWithPrices` alime
 - Los pasos cambian a ritmos distintos o por razones distintas, y quieres cambiar uno sin tocar los demás.
 - Los mismos pasos deberían reutilizarse en varias canalizaciones (lotes y tiempo real, varios clientes, varios formatos).
 - Los datos son grandes o no tienen fin y deberían procesarse de forma incremental.
-- Las etapas tienen costos muy distintos, y quieres escalar las lentas de forma independiente, por ejemplo ejecutando varias instancias como [Consumidores en competencia](../consumidores-en-competencia/) sobre una cola entre etapas.
+- Las etapas tienen costes muy distintos, y quieres escalar las lentas de forma independiente, por ejemplo ejecutando varias instancias como [Consumidores en competencia](../consumidores-en-competencia/) sobre una cola entre etapas.
 - Construyes compiladores, procesamiento de medios, procesamiento de logs o trabajos ETL, donde el procesamiento por etapas es la forma natural.
 
 ## Cuándo no usarlo
 
 - Los pasos necesitan compartir mucho estado mutable o tomar decisiones según los resultados intermedios de los otros; considera una [Pizarra](../pizarra/) o un modelo de dominio simple.
 - La interacción es de solicitud y respuesta con lógica que se ramifica, no un flujo de datos en un solo sentido.
-- Cada paso es trivial y el costo de las tuberías (serialización, colas, búferes) dominaría el trabajo real.
-- Necesitas una transacción que abarque todos los pasos; una canalización confirma etapa por etapa, y una falla parcial deja resultados parciales.
-- El orden de los pasos cambia por mensaje de formas complejas; una [Hoja de ruta](../hoja-de-ruta/) o un administrador de procesos maneja mejor las rutas dinámicas que una canalización fija.
+- Cada paso es trivial y el coste de las tuberías (serialización, colas, búferes) dominaría el trabajo real.
+- Necesitas una transacción que abarque todos los pasos; una canalización confirma etapa por etapa, y un fallo parcial deja resultados parciales.
+- El orden de los pasos cambia por mensaje de formas complejas; una [Hoja de ruta](../hoja-de-ruta/) o un gestor de procesos gestiona mejor las rutas dinámicas que una canalización fija.
 
 ## Ventajas y desventajas
 
@@ -240,20 +240,20 @@ La API de pedidos en tiempo real reutiliza `validate` y `enrichWithPrices` alime
 | Cada filtro es pequeño, enfocado y se puede probar por separado | Los datos deben convertirse desde y hacia el formato de la tubería en cada frontera |
 | Los filtros se pueden reordenar, reemplazar y reutilizar | Compartir estado entre filtros es incómodo por diseño |
 | El procesamiento incremental mantiene plana la memoria con entradas grandes | El manejo de errores entre etapas necesita un diseño deliberado |
-| Las etapas pueden correr de forma concurrente y escalar de forma independiente | Muchas etapas pequeñas agregan latencia y costo de búferes |
+| Las etapas pueden ejecutarse de forma concurrente y escalar de forma independiente | Muchas etapas pequeñas agregan latencia y coste de búferes |
 | Las canalizaciones se leen como una descripción del proceso | Depurar el recorrido de un registro por etapas distribuidas requiere trazas |
 | Encaja de forma natural tanto con streaming como con lotes | No hay un lugar natural para una transacción que abarque todos los pasos |
 
-La tensión central está entre la independencia y la coordinación. Los filtros son valiosos justamente porque no saben nada unos de otros, y eso es lo que te permite reacomodarlos y escalarlos. Esa misma ignorancia hace más difíciles las necesidades transversales: un filtro no puede hacerle fácilmente una pregunta a uno anterior, deshacer lo que hizo uno posterior ni saber el tamaño total del flujo. Cuando esas necesidades son ocasionales, lleva el contexto necesario dentro de los datos mismos (agrega campos a medida que fluyen los registros). Cuando son centrales, probablemente el problema no es una canalización.
+La tensión central está entre la independencia y la coordinación. Los filtros son valiosos justamente porque no saben nada unos de otros, y eso es lo que te permite reorganizarlos y escalarlos. Esa misma ignorancia hace más difíciles las necesidades transversales: un filtro no puede hacerle fácilmente una pregunta a uno anterior, deshacer lo que hizo uno posterior ni saber el tamaño total del flujo. Cuando esas necesidades son ocasionales, lleva el contexto necesario dentro de los datos mismos (agrega campos a medida que fluyen los registros). Cuando son centrales, probablemente el problema no es una canalización.
 
 ## Notas de implementación
 
 - **Define primero el formato de la tubería.** Un tipo de registro estable, o un esquema para los mensajes entre procesos, es lo que hace intercambiables los filtros.
 - **Decide entre empujar o extraer.** Las tuberías basadas en extraer (iteradores, generadores asíncronos, streams reactivos con demanda) dan contrapresión gratis. Las basadas en empujar necesitan búferes acotados, o un productor rápido agotará la memoria.
-- **Desvía los datos malos, no truenes.** Manda los elementos rechazados a un canal lateral, a un archivo de rechazos o a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/), con suficiente contexto para volver a procesarlos.
+- **Desvía los datos malos, no revientes.** Manda los elementos rechazados a un canal lateral, a un archivo de rechazos o a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/), con suficiente contexto para volver a procesarlos.
 - **Mantén los filtros sin estado cuando puedas.** Los filtros sin estado escalan simplemente ejecutando más copias. Los que tienen estado (ordenar, quitar duplicados, agregar por ventanas) necesitan cuidado al paralelizarse.
 - **Divide y recombina de forma deliberada.** Un [Divisor](../divisor/) rompe un mensaje en muchos, un [Agregador](../agregador/) combina muchos en uno, y un [Enriquecedor de contenido](../enriquecedor-de-contenido/) es el nombre de EIP para filtros como `enrichWithPrices`.
-- **Entre procesos, la tubería es una cola.** Pon una cola durable entre las etapas que corren como servicios separados, y haz idempotente cada filtro para que los mensajes reentregados sean inofensivos.
+- **Entre procesos, la tubería es una cola.** Pon una cola durable entre las etapas que se ejecutan como servicios separados, y haz idempotente cada filtro para que los mensajes reentregados sean inofensivos.
 - **Hazla observable.** Cuenta los elementos que entran y salen de cada filtro y propaga un ID de correlación, para que puedas ver dónde se ralentizan o desaparecen los registros.
 
 ## Usos conocidos
@@ -267,7 +267,7 @@ La tensión central está entre la independencia y la coordinación. Los filtros
 
 ## Patrones relacionados
 
-- [Canal de mensajes](../canal-de-mensajes/): la tubería cuando los filtros corren en procesos separados.
+- [Canal de mensajes](../canal-de-mensajes/): la tubería cuando los filtros se ejecutan en procesos separados.
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): una cadena donde normalmente un solo manejador atiende la solicitud; en una canalización cada filtro procesa cada elemento.
 - [Divisor](../divisor/) y [Agregador](../agregador/): filtros que cambian la cardinalidad del flujo.
 - [Enriquecedor de contenido](../enriquecedor-de-contenido/): un filtro que agrega datos de una fuente externa.

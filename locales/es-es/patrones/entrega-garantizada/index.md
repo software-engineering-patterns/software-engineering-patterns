@@ -5,7 +5,7 @@ category: enterprise-integration
 kind: pattern
 summary: Persiste cada mensaje en cada salto hasta que el siguiente salto lo haya guardado de forma segura, para que una caída o un reinicio en cualquier punto del camino no pueda perderlo.
 aliases:
-  - Mensajería confiable
+  - Mensajería fiable
   - Mensajería persistente
   - Mensajería durable
   - Guardar y reenviar
@@ -37,7 +37,7 @@ La entrega garantizada hace que el sistema de mensajería escriba cada mensaje e
 
 ## También conocido como
 
-Mensajería confiable, mensajería persistente, mensajería durable. La técnica de fondo es [guardar y reenviar](https://en.wikipedia.org/wiki/Store_and_forward) (store and forward). JMS la llama el modo de entrega `PERSISTENT`.
+Mensajería fiable, mensajería persistente, mensajería durable. La técnica de fondo es [guardar y reenviar](https://en.wikipedia.org/wiki/Store_and_forward) (store and forward). JMS la llama el modo de entrega `PERSISTENT`.
 
 ## Intención
 
@@ -58,7 +58,7 @@ La misma pérdida puede pasar en otros saltos. El servicio de pedidos puede caer
 - **La durabilidad cuesta tiempo.** Escribir en disco y esperar un fsync, o a que las réplicas confirmen, agrega milisegundos a cada mensaje.
 - **La durabilidad cuesta espacio.** Si un receptor está caído durante horas, sus mensajes se acumulan en disco y debes planear la capacidad para el atraso.
 - **La entrega exactamente una vez no es alcanzable a través de una red en general.** Como muestra el [problema de los dos generales](https://en.wikipedia.org/wiki/Two_Generals%27_Problem), un emisor que no recibe respuesta no puede saber si el mensaje llegó. Evitar la pérdida implica, por lo tanto, aceptar duplicados.
-- **Algunos mensajes son baratos de perder.** Una actualización de un indicador bursátil reemplazada por la siguiente un segundo después no merece el costo.
+- **Algunos mensajes son baratos de perder.** Una actualización de un indicador bursátil reemplazada por la siguiente un segundo después no merece el coste.
 
 ## Solución
 
@@ -253,11 +253,11 @@ Del lado de la infraestructura, la cola debe declararse durable, los mensajes de
 | --- | --- |
 | Los mensajes sobreviven a las caídas, los reinicios y las conmutaciones por error | Cada mensaje cuesta escrituras en disco, replicación y mayor latencia |
 | Los receptores pueden estar desconectados sin perder datos | Los atrasos consumen almacenamiento y deben dimensionarse para la caída más larga |
-| Hace confiables los flujos de trabajo asíncronos | La entrega se vuelve al menos una vez, así que cada receptor necesita manejar duplicados |
+| Hace fiables los flujos de trabajo asíncronos | La entrega se vuelve al menos una vez, así que cada receptor necesita manejar duplicados |
 | Desacopla la disponibilidad del emisor de la disponibilidad del receptor | Más piezas móviles: relevos de bandeja de salida, confirmaciones, almacenes durables que operar |
 | Se combina con los mensajes muertos para dar cuenta de cada mensaje | Los mensajes venenosos también se conservan y necesitan una política de mensajes muertos |
 
-La tensión central está entre la completitud y el costo. Cada garantía que agregas (fsync por mensaje, replicación síncrona, tablas de bandeja de salida, confirmaciones) compra resistencia ante otro modo de falla y te cobra en latencia y en operación. Decide por canal. Los eventos de negocio que representan dinero o compromisos merecen la cadena completa. La charla operativa no. Una vez que eliges la entrega garantizada, acepta con honestidad su consecuencia: diseña cada receptor para los duplicados en lugar de perseguir la entrega exactamente una vez mediante cada vez más coordinación.
+La tensión central está entre la completitud y el coste. Cada garantía que agregas (fsync por mensaje, replicación síncrona, tablas de bandeja de salida, confirmaciones) compra resistencia ante otro modo de falla y te cobra en latencia y en operación. Decide por canal. Los eventos de negocio que representan dinero o compromisos merecen la cadena completa. La charla operativa no. Una vez que eliges la entrega garantizada, acepta con honestidad su consecuencia: diseña cada receptor para los duplicados en lugar de perseguir la entrega exactamente una vez mediante cada vez más coordinación.
 
 ## Notas de implementación
 
@@ -285,7 +285,7 @@ La tensión central está entre la completitud y el costo. Cada garantía que ag
 - [Suscriptor duradero](../suscriptor-duradero/): mantiene viva una suscripción mientras el suscriptor está desconectado; complementa la persistencia de los mensajes.
 - [Canal de mensajes muertos](../canal-de-mensajes-muertos/): a donde van los mensajes garantizados cuando no pueden entregarse en absoluto.
 - [Almacén de mensajes](../almacén-de-mensajes/): conserva una copia durable para auditoría y reproducción más allá de la retención de la propia cola.
-- [Mensajería](../mensajería/): el estilo de integración que este patrón hace confiable.
+- [Mensajería](../mensajería/): el estilo de integración que este patrón hace fiable.
 - [Reintento](../reintento/): el mecanismo del lado del emisor que vuelve a enviar los mensajes no confirmados.
 
 ## Referencias y lecturas adicionales

@@ -3,7 +3,7 @@ title: Separación de privilegios de procesos
 slug: separación-de-privilegios-de-procesos
 category: security
 kind: pattern
-summary: Divide un programa en una parte privilegiada pequeña que hace solo las operaciones que necesitan privilegios y una parte sin privilegios más grande que maneja la entrada no confiable, conectadas por una interfaz estrecha y validada.
+summary: Divide un programa en una parte privilegiada pequeña que hace solo las operaciones que necesitan privilegios y una parte sin privilegios más grande que trata la entrada no fiable, conectadas por una interfaz estrecha y validada.
 aliases:
   - Privsep
   - Monitor privilegiado
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-La separación de privilegios divide un programa en al menos dos procesos con derechos distintos. Un proceso privilegiado pequeño y escrito con cuidado (el monitor) tiene las claves, los derechos de root o los datos sensibles. Un proceso sin privilegios más grande (el worker) habla con el mundo exterior y analiza la entrada no confiable. El worker le pide al monitor las operaciones privilegiadas a través de una interfaz estrecha, y el monitor verifica cada solicitud. Si un atacante explota al worker, obtiene un proceso que casi no puede hacer nada por sí solo.
+La separación de privilegios divide un programa en al menos dos procesos con derechos distintos. Un proceso privilegiado pequeño y escrito con cuidado (el monitor) tiene las claves, los derechos de root o los datos sensibles. Un proceso sin privilegios más grande (el worker) habla con el mundo exterior y analiza la entrada no fiable. El worker le pide al monitor las operaciones privilegiadas a través de una interfaz estrecha, y el monitor verifica cada solicitud. Si un atacante explota al worker, obtiene un proceso que casi no puede hacer nada por sí solo.
 
 ## También conocido como
 
@@ -38,22 +38,22 @@ Privsep (el término de OpenSSH), monitor privilegiado (privileged monitor), sep
 
 ## Intención
 
-Reducir al mínimo la cantidad de código que corre con privilegios, para que la parte grande, compleja y que maneja entradas de un programa se pueda comprometer sin darle al atacante los privilegios del programa.
+Reducir al mínimo la cantidad de código que corre con privilegios, para que la parte grande, compleja y que trata entradas de un programa se pueda comprometer sin darle al atacante los privilegios del programa.
 
 ## Problema
 
-Piensa en un servicio de reembolsos de una tienda en línea. Recibe solicitudes de reembolso de la herramienta de soporte y webhooks de un proveedor de pagos, las analiza y luego envía instrucciones de reembolso firmadas al banco. La clave de firma vive en un archivo que el servicio puede leer, y el servicio escucha en el puerto 443.
+Piensa en un servicio de reembolsos de una tienda en línea. Recibe solicitudes de reembolso de la herramienta de soporte y webhooks de un proveedor de pagos, las analiza y después envía instrucciones de reembolso firmadas al banco. La clave de firma vive en un archivo que el servicio puede leer, y el servicio escucha en el puerto 443.
 
-Todo el código del servicio corre como un solo proceso con un solo conjunto de derechos. Eso incluye el analizador HTTP, el analizador JSON, una biblioteca multipart para los anexos, un verificador de firmas de webhooks y unas cuantas docenas de dependencias transitivas. Cualquier bug de seguridad de memoria, contaminación de prototipos, falla de deserialización o dependencia maliciosa en cualquier parte de esa pila corre con acceso completo a la clave de firma. Un bug en un analizador, y un atacante puede firmar reembolsos arbitrarios a su propia cuenta.
+Todo el código del servicio corre como un solo proceso con un solo conjunto de derechos. Eso incluye el analizador HTTP, el analizador JSON, una biblioteca multipart para los anexos, un verificador de firmas de webhooks y unas cuantas docenas de dependencias transitivas. Cualquier bug de seguridad de memoria, contaminación de prototipos, fallo de deserialización o dependencia maliciosa en cualquier parte de esa pila corre con acceso completo a la clave de firma. Un bug en un analizador, y un atacante puede firmar reembolsos arbitrarios a su propia cuenta.
 
 Auditar cada línea es imposible; solo el árbol de dependencias son cientos de miles de líneas. Sin embargo, solo dos operaciones en todo el servicio necesitan de verdad privilegios: leer la clave para firmar un reembolso, y ligar el puerto de red. El problema es que esas dos operaciones comparten un espacio de direcciones con todo lo demás.
 
 ## Contexto y fuerzas
 
 - **El privilegio atrae a los atacantes.** El proceso que tiene una clave o corre como root es el que vale la pena explotar.
-- **El manejo de entradas es donde viven los bugs.** Los analizadores, las máquinas de estados de protocolos y las bibliotecas de terceros son grandes, complejos y están expuestos.
+- **El tratamiento de entradas es donde viven los bugs.** Los analizadores, las máquinas de estados de protocolos y las bibliotecas de terceros son grandes, complejos y están expuestos.
 - **Las operaciones privilegiadas son pocas y simples.** Firma esto, abre ese archivo, liga ese puerto, cambia a ese usuario. Son fáciles de describir como un conjunto pequeño de solicitudes.
-- **Dividir cuesta algo.** Dos procesos significan [comunicación entre procesos](https://en.wikipedia.org/wiki/Inter-process_communication) (IPC), serialización, más modos de falla y más código que desplegar y probar.
+- **Dividir cuesta algo.** Dos procesos significan [comunicación entre procesos](https://en.wikipedia.org/wiki/Inter-process_communication) (IPC), serialización, más modos de fallo y más código que desplegar y probar.
 - **Una división ingenua mueve el problema.** Si el monitor hace lo que le pida el worker, el atacante simplemente se lo pide; un [diputado confundido](https://en.wikipedia.org/wiki/Confused_deputy_problem) no es mejor que un proceso compartido.
 - **Las necesidades de privilegios cambian con el tiempo.** Un servidor puede necesitar root para arrancar, la identidad de una persona después del login, y nada en absoluto mientras analiza una solicitud.
 
@@ -68,7 +68,7 @@ Provos, Friedl y Honeyman, que aplicaron esto a OpenSSH, describen el monitor co
 Los participantes son:
 
 - **Monitor**: el proceso privilegiado. Pequeño, auditado y aburrido por diseño.
-- **Worker**: el proceso sin privilegios. Maneja la entrada de la red y todo el análisis.
+- **Worker**: el proceso sin privilegios. Trata la entrada de la red y todo el análisis.
 - **Canal de IPC**: un pipe, un par de sockets o un canal de mensajes que lleva solicitudes y respuestas tipadas.
 - **Política de solicitudes**: la lista de operaciones permitidas del monitor, con validación y límites para cada una.
 
@@ -91,7 +91,7 @@ flowchart LR
     W -- signed instruction --> Bank((Bank API))
 ```
 
-Al arrancar, el monitor lee la clave de firma y liga el puerto 443, y luego arranca el worker con un usuario sin privilegios y le pasa el socket de escucha ya ligado. De ahí en adelante, solo el worker toca la red. Cuando necesita firmar un reembolso, envía una solicitud pequeña y tipada; el monitor verifica el monto contra sus propios límites y firma una carga que él mismo construye. Incluso un worker comprometido por completo solo puede obtener las firmas que permite la política del monitor.
+Al arrancar, el monitor lee la clave de firma y liga el puerto 443, y después arranca el worker con un usuario sin privilegios y le pasa el socket de escucha ya ligado. De ahí en adelante, solo el worker toca la red. Cuando necesita firmar un reembolso, envía una solicitud pequeña y tipada; el monitor verifica el importe contra sus propios límites y firma una carga que él mismo construye. Incluso un worker comprometido por completo solo puede obtener las firmas que permite la política del monitor.
 
 ## Ejemplo
 
@@ -227,21 +227,21 @@ Una versión de producción además autenticaría a quienes llaman en el worker,
 
 - El programa no necesita ningún privilegio; simplemente córrelo como un usuario sin privilegios según el [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/).
 - Las operaciones privilegiadas son amplias y abiertas («ejecuta esta consulta», «lee esta ruta»). Un monitor que las reenvía es un diputado confundido; primero rediseña las operaciones.
-- Todo el programa es lo bastante pequeño y simple para auditarlo, y el proceso extra agregaría más complejidad de la que quita.
-- El privilegio se puede soltar por completo después de arrancar. Ligar un puerto y luego llamar a `setuid` con un usuario sin privilegios, o recibir los sockets del gestor de servicios, puede ser todo lo que necesitas.
+- Todo el programa es lo bastante pequeño y simple para auditarlo, y el proceso extra añadiría más complejidad de la que quita.
+- El privilegio se puede soltar por completo después de arrancar. Ligar un puerto y después llamar a `setuid` con un usuario sin privilegios, o recibir los sockets del gestor de servicios, puede ser todo lo que necesitas.
 - Puedes mover la operación privilegiada a un servicio separado, como un servicio de gestión de claves que firma bajo solicitud. Eso es separación de privilegios entre máquinas, y a menudo encaja mejor en los despliegues en la nube.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Un bug en la parte grande y expuesta no entrega los privilegios | Más procesos, código de IPC y modos de falla que manejar |
+| Un bug en la parte grande y expuesta no entrega los privilegios | Más procesos, código de IPC y modos de fallo que gestionar |
 | El código privilegiado es lo bastante pequeño para revisarlo con cuidado | Diseñar un protocolo de solicitudes estrecho y seguro requiere pensarlo de verdad |
-| Las políticas del monitor limitan el daño incluso después de un compromiso | La IPC agrega latencia a cada operación privilegiada |
+| Las políticas del monitor limitan el daño incluso después de un compromiso | La IPC añade latencia a cada operación privilegiada |
 | Funciona bien con caja de arena, chroot y seccomp para el worker | Específico de la plataforma: los IDs de usuario, el paso de descriptores de archivo y las APIs de procesos varían |
 | Hace explícita y comprobable la frontera de seguridad | Un monitor descuidado que confía en su worker da una falsa sensación de seguridad |
 
-La tensión central está entre lo estrecho de la interfaz y la comodidad del programa. Un monitor que ofrece «firma estos bytes» es fácil de usar y casi no vale nada; uno que ofrece «firma un reembolso de máximo $500 para un pedido que no se ha reembolsado hoy» es más seguro y exige que el monitor entienda el dominio. Apunta a la interfaz más estrecha con la que pueda vivir el worker, lleva al monitor las decisiones que limitan el daño, y mantén el monitor lo bastante pequeño para que una sola persona pueda leerlo completo.
+La tensión central está entre lo estrecho de la interfaz y la comodidad del programa. Un monitor que ofrece «firma estos bytes» es fácil de usar y casi no vale nada; uno que ofrece «firma un reembolso de 500 $ como máximo para un pedido que no se ha reembolsado hoy» es más seguro y exige que el monitor entienda el dominio. Apunta a la interfaz más estrecha con la que pueda vivir el worker, lleva al monitor las decisiones que limitan el daño, y mantén el monitor lo bastante pequeño para que una sola persona pueda leerlo completo.
 
 ## Notas de implementación
 
@@ -250,12 +250,12 @@ La tensión central está entre lo estrecho de la interfaz y la comodidad del pr
 - **Valida cada solicitud**, en cada llamada, como exige la [Mediación completa](../mediación-completa/); el worker puede estar mintiendo.
 - **Suelta los privilegios de forma irrevocable en el worker.** Cambia el grupo antes que el usuario, verifica que el cambio tuvo éxito y asegúrate de que el worker no pueda recuperar privilegios (sin set-user-ID guardado, sin descriptores de archivo heredados hacia secretos). Pasar `uid` y `gid` al crear el proceso evita que el código del worker corra alguna vez como root.
 - **Confina más al worker.** Una raíz vacía y de solo lectura (OpenSSH usa `/var/empty`), un filtro seccomp y ningún secreto en el entorno convierten al worker en una [Caja de arena](../caja-de-arena/).
-- **Falla cerrado.** Si el worker muere o se porta mal, reinícialo limpio en lugar de confiar en su estado. Si el monitor tiene dudas, que rechace.
+- **Falla en modo cerrado.** Si el worker muere o se porta mal, reinícialo limpio en lugar de confiar en su estado. Si el monitor tiene dudas, que rechace.
 - **Prueba la frontera.** Escribe pruebas que envíen directamente al monitor solicitudes mal formadas, fuera de orden y fuera de la política, como lo haría un worker comprometido.
 
 ## Usos conocidos
 
-- OpenSSH usa separación de privilegios desde 2002: un hijo sin privilegios y con chroot maneja el protocolo de red antes de la autenticación, y un monitor privilegiado hace las verificaciones de autenticación.
+- OpenSSH usa separación de privilegios desde 2002: un hijo sin privilegios y con chroot gestiona el protocolo de red antes de la autenticación, y un monitor privilegiado hace las verificaciones de autenticación.
 - Postfix está construido con muchos procesos pequeños con privilegios distintos, coordinados por un proceso maestro; la mayoría nunca corre como root.
 - qmail separa sus componentes en procesos con distintos IDs de usuario, un diseño que Daniel J. Bernstein revisó en su artículo de 2007 sobre la seguridad de qmail.
 - El proceso del navegador de Chromium tiene los privilegios y media las solicitudes, mientras que los procesos de renderizado que analizan el contenido web corren con muy pocos derechos.
@@ -268,7 +268,7 @@ La tensión central está entre lo estrecho de la interfaz y la comodidad del pr
 - [Caja de arena](../caja-de-arena/): confina código en una caja con límites explícitos; a menudo se aplica al worker.
 - [Mediación completa](../mediación-completa/): el monitor verifica cada solicitud, cada vez.
 - [Economía de mecanismos](../economía-de-mecanismos/): la razón por la que el monitor debe mantenerse pequeño y simple.
-- [Defensa en profundidad](../defensa-en-profundidad/): la separación de privilegios es una capa, junto con la caja de arena y el monitoreo.
+- [Defensa en profundidad](../defensa-en-profundidad/): la separación de privilegios es una capa, junto con la caja de arena y la monitorización.
 - [Seguridad basada en capacidades](../seguridad-basada-en-capacidades/): pasarle al worker un socket ya ligado es una entrega de capacidad, que concede exactamente una autoridad.
 - [Gestión de secretos](../gestión-de-secretos/): mantiene las claves por completo fuera del entorno del worker.
 

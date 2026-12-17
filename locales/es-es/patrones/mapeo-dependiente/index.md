@@ -264,22 +264,22 @@ Observa lo que falta. No hay `OrderLineMapper`, ni IDs de línea en memoria, ni 
 | El bloqueo a nivel del dueño protege todo el agregado de forma consistente. | Los números de línea o las posiciones se reasignan al guardar, así que no son identificadores estables. |
 | La carga y el guardado se alinean con la frontera de consistencia del dominio. | Las colecciones grandes vuelven lento el enfoque en bloque. |
 
-La tensión central es la precisión contra la simplicidad. Rastrear cada fila hija por separado te da escrituras mínimas e identidades de fila estables, y cuesta mucho código y muchos bugs. El mapeo dependiente renuncia a esa precisión a propósito: el dueño es lo único con identidad, y sus hijas se reescriben como un bloque. La apuesta rinde frutos cuando las hijas son pocas, privadas de su dueño y siempre se manejan juntas, que es justo la forma de un agregado bien diseñado.
+La tensión central es la precisión contra la simplicidad. Rastrear cada fila hija por separado te da escrituras mínimas e identidades de fila estables, y cuesta mucho código y muchos bugs. El mapeo dependiente renuncia a esa precisión a propósito: el dueño es lo único con identidad, y sus hijas se reescriben como un bloque. La apuesta rinde frutos cuando las hijas son pocas, privadas de su dueño y siempre se gestionan juntas, que es justo la forma de un agregado bien diseñado.
 
 ## Notas de implementación
 
-- **Encauza todos los cambios a través del dueño.** Expón la colección como de solo lectura (`readonly OrderLine[]`) y dale al dueño métodos para las ediciones. Si quienes llaman pueden meter elementos en el arreglo, el dueño no puede saber que fue modificado.
+- **Encauza todos los cambios a través del dueño.** Expón la colección como de solo lectura (`readonly OrderLine[]`) y dale al dueño métodos para las ediciones. Si quienes llaman pueden meter elementos en el array, el dueño no puede saber que fue modificado.
 - **Haz inmutables las dependientes** cuando puedas. Reemplazar una línea en lugar de mutarla significa que ninguna referencia desactualizada puede cambiarla a espaldas del dueño.
 - **Compara en lugar de reescribir** si la colección crece. Puedes conservar las reglas de propiedad del mapeo dependiente y aun así calcular inserciones, actualizaciones y eliminaciones comparando con una instantánea tomada al cargar.
 - **Usa eliminaciones en cascada** en la clave foránea de la tabla dependiente, para que eliminar al dueño no pueda dejar huérfanos.
-- **Anida con cuidado.** Una dependiente puede tener dependientes propias (una parada de ruta con sus ventanas de entrega). El mapeador raíz maneja todos los niveles, así que mantén poca profundidad.
+- **Anida con cuidado.** Una dependiente puede tener dependientes propias (una parada de ruta con sus ventanas de entrega). El mapeador raíz gestiona todos los niveles, así que mantén poca profundidad.
 - **Prueba con un viaje de ida y vuelta.** Carga un dueño, cámbialo, guárdalo, vuelve a cargarlo y compara. Eso detecta bugs de orden y columnas olvidadas más rápido que las pruebas unitarias del SQL del mapeador.
 
 ## Usos conocidos
 
 - `@ElementCollection` de la Java Persistence API mapea una colección de valores básicos o incrustables a una tabla de colección propiedad de la entidad, sin una identidad de entidad aparte. Para colecciones no ordenadas y sin clave, Hibernate generalmente vuelve a crear las filas de la colección cuando cambian, que es la misma estrategia de eliminar y volver a insertar.
 - Los tipos de entidad propios de Entity Framework Core con `OwnsMany` guardan las colecciones propias en una tabla aparte, que se carga y se guarda a través del dueño.
-- Las bases de datos de documentos como MongoDB incrustan arreglos hijos dentro del documento padre, lo que da la misma semántica de propiedad con otra disposición de almacenamiento.
+- Las bases de datos de documentos como MongoDB incrustan arrays hijos dentro del documento padre, lo que da la misma semántica de propiedad con otra disposición de almacenamiento.
 
 ## Patrones relacionados
 

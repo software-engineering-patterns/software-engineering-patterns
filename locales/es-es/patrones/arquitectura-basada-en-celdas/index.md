@@ -3,7 +3,7 @@ title: Arquitectura basada en celdas
 slug: arquitectura-basada-en-celdas
 category: architecture
 kind: pattern
-summary: Corre muchas copias completas e independientes de una carga de trabajo, llamadas celdas, cada una atendiendo a un subconjunto fijo de clientes detrás de un enrutador delgado, para que cualquier falla o despliegue defectuoso afecte solo a una celda.
+summary: Ejecuta muchas copias completas e independientes de una carga de trabajo, llamadas celdas, cada una atendiendo a un subconjunto fijo de clientes detrás de un enrutador delgado, para que cualquier fallo o despliegue defectuoso afecte solo a una celda.
 aliases:
   - Arquitectura móvil
   - Arquitectura de celdas
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una arquitectura basada en celdas divide un servicio en muchas instancias idénticas y totalmente independientes llamadas celdas. Cada celda corre la pila completa (cómputo, almacenamiento, colas) y atiende solo a los clientes que tiene asignados, y un enrutador de celdas deliberadamente simple envía cada solicitud a la celda correcta. Así, un error, una sobrecarga, una solicitud venenosa o un despliegue defectuoso puede tumbar como máximo una celda, y el radio de impacto es una fracción de tus clientes en lugar de todos ellos.
+Una arquitectura basada en celdas divide un servicio en muchas instancias idénticas y totalmente independientes llamadas celdas. Cada celda ejecuta la pila completa (cómputo, almacenamiento, colas) y atiende solo a los clientes que tiene asignados, y un enrutador de celdas deliberadamente simple envía cada solicitud a la celda correcta. Así, un error, una sobrecarga, una solicitud venenosa o un despliegue defectuoso puede tumbar como máximo una celda, y el radio de impacto es una fracción de tus clientes en lugar de todos ellos.
 
 ## También conocido como
 
@@ -37,19 +37,19 @@ Arquitectura móvil, arquitectura de celdas. AWS usa «cell-based architecture»
 
 ## Intención
 
-Contener el impacto de cualquier falla individual en una fracción acotada y predecible de la carga de trabajo, y escalar agregando celdas de un tamaño conocido y probado en lugar de hacer crecer un solo despliegue cada vez más grande.
+Contener el impacto de cualquier fallo individual en una fracción acotada y predecible de la carga de trabajo, y escalar agregando celdas de un tamaño conocido y probado en lugar de hacer crecer un solo despliegue cada vez más grande.
 
 ## Problema
 
-Imagina una API de pagos que atiende a 20,000 comercios desde un solo despliegue regional: un balanceador de carga, una flota de servidores de aplicaciones, un clúster de base de datos, una cola. Escala horizontalmente y es redundante entre zonas de disponibilidad, así que un servidor muerto no es noticia. Luego un comercio empieza a enviar un lote mal formado que dispara una consulta patológica. El CPU de la base de datos se satura, la latencia de todos los comercios se dispara y toda la región se cae. Al mes siguiente, un cambio de configuración desplegado a la flota tiene un error de dedo, y de nuevo todos los comercios se ven afectados a la vez.
+Imagina una API de pagos que atiende a 20 000 comercios desde un solo despliegue regional: un balanceador de carga, una flota de servidores de aplicaciones, un clúster de base de datos, una cola. Escala horizontalmente y es redundante entre zonas de disponibilidad, así que un servidor muerto no es noticia. Luego un comercio empieza a enviar un lote mal formado que dispara una consulta patológica. La CPU de la base de datos se satura, la latencia de todos los comercios se dispara y toda la región se cae. Al mes siguiente, un cambio de configuración desplegado a la flota tiene un error tipográfico, y de nuevo todos los comercios se ven afectados a la vez.
 
-La redundancia te protegió de las fallas de hardware, pero no de las fallas que de verdad dominan a escala: despliegues defectuosos, errores de configuración, entradas venenosas y la carga de un inquilino que perjudica a todos los demás. Son fallas correlacionadas. Golpean a cada réplica porque cada réplica corre el mismo código, la misma configuración y comparte el mismo almacén de datos. Y el despliegue sigue creciendo, así que la siguiente falla será más grande que la anterior, y estás operando a una escala que nunca has probado.
+La redundancia te protegió de los fallos de hardware, pero no de los fallos que de verdad dominan a escala: despliegues defectuosos, errores de configuración, entradas venenosas y la carga de un inquilino que perjudica a todos los demás. Son fallos correlacionados. Golpean a cada réplica porque cada réplica ejecuta el mismo código, la misma configuración y comparte el mismo almacén de datos. Y el despliegue sigue creciendo, así que el siguiente fallo será más grande que la anterior, y estás operando a una escala que nunca has probado.
 
 ## Contexto y fuerzas
 
-- **Dominan las fallas correlacionadas.** Los cambios de código y de configuración, no los discos que se descomponen, causan la mayoría de las grandes caídas.
-- **Los componentes compartidos propagan las fallas.** Cualquier base de datos, caché o cola que usan todos los clientes es un camino para que un problema llegue a todos.
-- **Escalar más allá de los límites probados es riesgoso.** Los sistemas se comportan distinto a tamaños que nadie ha probado bajo carga.
+- **Dominan los fallos correlacionados.** Los cambios de código y de configuración, no los discos que se estropean, causan la mayoría de las grandes caídas.
+- **Los componentes compartidos propagan los fallos.** Cualquier base de datos, caché o cola que usan todos los clientes es un camino para que un problema llegue a todos.
+- **Escalar más allá de los límites probados es arriesgado.** Los sistemas se comportan distinto a tamaños que nadie ha probado bajo carga.
 - **Los clientes tienen tamaños muy distintos.** Unos cuantos inquilinos pesados pueden dominar un despliegue compartido (el problema del [Vecino ruidoso](../vecino-ruidoso/)).
 - **Algunos datos y funciones son globales.** La búsqueda de cuentas, la facturación y la autenticación pueden no particionarse limpiamente.
 - **Cada copia extra cuesta dinero y esfuerzo operativo.** Muchas celdas pequeñas desperdician capacidad; unas cuantas grandes ofrecen poco aislamiento.
@@ -62,7 +62,7 @@ Los participantes son:
 
 - **Celda**: una instancia completa e independiente de la carga de trabajo con un tamaño máximo fijo. Las celdas son idénticas en código y configuración (aparte de su identidad) y se despliegan una a la vez.
 - **Clave de partición**: la dimensión que se usa para dividir el trabajo, elegida para que casi cada solicitud toque exactamente una clave.
-- **Enrutador de celdas**: la capa más delgada posible que mapea una clave de partición a una celda y reenvía la solicitud. No contiene lógica de negocio, porque es el único componente compartido que queda y su falla afectaría a todas las celdas.
+- **Enrutador de celdas**: la capa más delgada posible que mapea una clave de partición a una celda y reenvía la solicitud. No contiene lógica de negocio, porque es el único componente compartido que queda y su fallo afectaría a todas las celdas.
 - **Plano de control**: decide la ubicación de las claves nuevas en las celdas, crea y retira celdas, migra claves entre celdas y publica el mapeo que lee el enrutador. Está fuera de la ruta de las solicitudes.
 - **Mapeo de celdas**: la tabla de clave de partición a celda, que el enrutador guarda en caché para que las solicitudes sigan fluyendo aunque el plano de control esté caído.
 
@@ -94,11 +94,11 @@ flowchart TB
     end
 ```
 
-Una solicitud llega al enrutador, que busca la celda del comercio en su mapeo en caché y reenvía la solicitud. Dentro de la celda, todo lo que toca la solicitud pertenece a esa celda. El plano de control actualiza el mapeo cuando ubica comercios nuevos o mueve los existentes, pero el enrutador sigue funcionando con su último mapeo conocido si el plano de control no está disponible. Si la celda 2 falla, los comercios de las celdas 1 y 3 ni lo notan.
+Una solicitud llega al enrutador, que busca la celda del comercio en su mapeo en caché y reenvía la solicitud. Dentro de la celda, todo lo que toca la solicitud pertenece a esa celda. El plano de control actualiza el mapeo cuando ubica comercios nuevos o mueve los existentes, pero el enrutador sigue funcionando con su último mapeo conocido si el plano de control no está disponible. Si la celda 2 falla, los comercios de las celdas 1 y 3 ni se enteran.
 
 ## Ejemplo
 
-Este enrutador de celdas en TypeScript corre en el borde de una API de pagos. Mantiene una copia local del mapeo de celdas, la refresca en segundo plano y sigue atendiendo con la última copia buena cuando el refresco falla (una forma de [Estabilidad estática](../estabilidad-estática/)). También maneja una pieza de coordinación con el plano de control: los comercios que se están migrando entre celdas se pausan brevemente para las escrituras.
+Este enrutador de celdas en TypeScript se ejecuta en el borde de una API de pagos. Mantiene una copia local del mapeo de celdas, la refresca en segundo plano y sigue atendiendo con la última copia buena cuando el refresco falla (una forma de [Estabilidad estática](../estabilidad-estática/)). También gestiona una pieza de coordinación con el plano de control: los comercios que se están migrando entre celdas se pausan brevemente para las escrituras.
 
 ```typescript
 interface Cell {
@@ -212,7 +212,7 @@ Dos decisiones importan más que el código. El mapeo son datos estáticos que e
 
 ## Cuándo no usarlo
 
-- La carga de trabajo es lo bastante pequeña para que un solo despliegue bien redundante la cubra con margen. Las celdas multiplican el costo operativo.
+- La carga de trabajo es lo bastante pequeña para que un solo despliegue bien redundante la cubra con margen. Las celdas multiplican el coste operativo.
 - No hay una buena clave de partición, o la mayoría de las solicitudes deben tocar datos de muchas claves (grafos sociales, búsqueda global, marketplaces que emparejan a cualquier comprador con cualquier vendedor).
 - Tu automatización de despliegue todavía no puede desplegar con seguridad en muchas pilas idénticas. Las celdas sin automatización se vuelven copos de nieve.
 - Necesitas un aislamiento fino, dentro del proceso, entre los componentes de un servicio. Un [Mamparo](../mamparo/) es más barato.
@@ -222,29 +222,29 @@ Dos decisiones importan más que el código. El mapeo son datos estáticos que e
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las fallas y los despliegues defectuosos afectan una celda, una fracción conocida de los clientes | Muchas copias de cada componente aumentan el costo y la carga operativa |
+| Los fallos y los despliegues defectuosos afectan una celda, una fracción conocida de los clientes | Muchas copias de cada componente aumentan el coste y la carga operativa |
 | Escala agregando celdas probadas en lugar de hacer crecer un sistema de tamaño desconocido | Las funcionalidades entre celdas (búsqueda global, informes, movimientos de cuentas) son difíciles |
 | Unidades canario naturales para despliegues seguros por oleadas | El enrutador de celdas y el mapeo son componentes compartidos críticos que hay que mantener diminutos |
 | Los inquilinos pesados se pueden aislar en celdas dedicadas | La migración entre celdas es compleja y hay que practicarla |
 | Cada celda es lo bastante pequeña para razonar sobre ella y probarla a tamaño completo | La capacidad queda fragmentada; el espacio libre en una celda no puede ayudar a otra |
 
-La tensión central está entre el aislamiento y la eficiencia. Las celdas más pequeñas significan un radio de impacto menor y pruebas más fáciles, pero más copias, más fragmentación y más costo. Las celdas más grandes usan mejor la capacidad, pero traen de vuelta los riesgos de los que intentabas escapar. Elige un tamaño máximo de celda a partir de pruebas de carga, elige el número de celdas para que la falla de una sea un incidente tolerable, y resiste la tentación de agregar servicios compartidos «solo por comodidad», porque cada uno vuelve a conectar silenciosamente las celdas.
+La tensión central está entre el aislamiento y la eficiencia. Las celdas más pequeñas significan un radio de impacto menor y pruebas más fáciles, pero más copias, más fragmentación y más coste. Las celdas más grandes usan mejor la capacidad, pero traen de vuelta los riesgos de los que intentabas escapar. Elige un tamaño máximo de celda a partir de pruebas de carga, elige el número de celdas para que el fallo de una sea un incidente tolerable, y resiste la tentación de agregar servicios compartidos «solo por comodidad», porque cada uno vuelve a conectar silenciosamente las celdas.
 
 ## Notas de implementación
 
 - **Mantén tonto el enrutador.** Solo debería buscar y reenviar. Nada de llamadas a servicios de autenticación, nada de agregación, nada de lógica de funcionalidades. La guía de AWS insiste en mantener esta capa lo más delgada posible.
 - **Haz el mapeo estáticamente estable.** Guárdalo en caché en el enrutador, versiónalo y nunca dejes que una caída del plano de control bloquee el plano de datos.
 - **Decide qué es global.** Algunas funciones (registro, búsqueda de cuentas por correo) necesitan un índice global para encontrar la celda. Mantén ese índice pequeño, de lectura casi siempre y replicado.
-- **Practica la migración.** Mover a un inquilino entre celdas implica copiar datos, ponerse al día con los cambios, un congelamiento breve de escrituras y un cambio del mapeo. Automatízalo y córrelo de forma rutinaria, no solo en emergencias.
+- **Practica la migración.** Mover a un inquilino entre celdas implica copiar datos, ponerse al día con los cambios, un congelamiento breve de escrituras y un cambio del mapeo. Automatízalo y ejecútalo de forma rutinaria, no solo en emergencias.
 - **Despliega por oleadas.** Una celda canario, luego un porcentaje pequeño, luego el resto, con reversión automática ante una alarma.
 - **Combínala con la Fragmentación aleatoria cuando convenga.** La [Fragmentación aleatoria](../fragmentación-aleatoria/) asigna a cada cliente una combinación aleatoria de workers para que rara vez dos clientes compartan el mismo conjunto, lo que reduce todavía más el impacto correlacionado dentro de las celdas o entre ellas.
-- **Monitorea por celda.** Los tableros y las alarmas por celda hacen evidente cuándo una celda no está sana, en lugar de diluir el problema en un promedio.
+- **Supervisa por celda.** Los paneles y las alarmas por celda hacen evidente cuándo una celda no está sana, en lugar de diluir el problema en una media.
 
 ## Usos conocidos
 
 - AWS usa diseños basados en celdas en muchos de sus servicios y documenta el enfoque en su whitepaper Well-Architected; Physalia, el almacén de configuración detrás de Amazon EBS, lleva el aislamiento por celdas al extremo con millones de celdas diminutas.
 - Slack migró sus servicios más críticos de cara a las personas usuarias a una arquitectura móvil alineada con las zonas de disponibilidad, como se describió en su blog de ingeniería en 2023.
-- Salesforce particiona las organizaciones de sus clientes en «pods» que corren cada uno una pila completa, un diseño parecido a las celdas que se cita mucho.
+- Salesforce particiona las organizaciones de sus clientes en «pods» que ejecutan cada uno una pila completa, un diseño parecido a las celdas que se cita mucho.
 - El Azure Architecture Center de Microsoft documenta el patrón muy relacionado de los Sellos de despliegue.
 
 ## Patrones relacionados
@@ -255,7 +255,7 @@ La tensión central está entre el aislamiento y la eficiencia. Las celdas más 
 - [Estabilidad estática](../estabilidad-estática/): la propiedad que necesita el enrutador para seguir funcionando cuando falla el plano de control.
 - [Arquitectura sin nada compartido](../arquitectura-sin-nada-compartido/): las celdas son sin nada compartido al nivel de despliegues completos.
 - [Fragmentación](../fragmentación/): particiona los datos; las celdas particionan todo, datos y cómputo juntos.
-- [Multitenencia](../multitenencia/): las celdas son una forma de acomodar a los inquilinos sobre infraestructura compartida.
+- [Multitenencia](../multitenencia/): las celdas son una forma de ubicar a los inquilinos sobre infraestructura compartida.
 - [Vecino ruidoso](../vecino-ruidoso/): el antipatrón que contienen las celdas.
 
 ## Referencias y lecturas adicionales

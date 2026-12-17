@@ -33,11 +33,11 @@ Mantener dos subsistemas completamente aislados entre sí sin dejar de mover dat
 
 ## Problema
 
-Una mueblería tiene dos subsistemas construidos por equipos distintos. El sistema del almacén lleva el inventario por sitio en sus propios términos: códigos de artículo como `SOFA-GRY-3S`, unidades disponibles, unidades apartadas e identificadores de sitio para tres centros de distribución. El catálogo de la tienda en línea les muestra a los clientes una página de producto con una insignia de disponibilidad («Disponible», «Quedan pocos», «Agotado») y una región de «se envía desde», indexada por IDs de producto que asigna marketing.
+Una tienda de muebles tiene dos subsistemas construidos por equipos distintos. El sistema del almacén lleva el inventario por sitio en sus propios términos: códigos de artículo como `SOFA-GRY-3S`, unidades disponibles, unidades reservadas e identificadores de sitio para tres centros de distribución. El catálogo de la tienda en línea les muestra a los clientes una página de producto con una insignia de disponibilidad («Disponible», «Quedan pocos», «Agotado») y una región de «se envía desde», indexada por IDs de producto que asigna marketing.
 
-La tienda en línea necesita reflejar los cambios de inventario en segundos. La solución obvia es que el código del almacén llame al catálogo cada vez que cambia el inventario, o que el catálogo consulte las tablas del almacén en cada vista de página. Ambas crean una dependencia que ninguno de los equipos quiere. Si el almacén llama al catálogo, el código del almacén ahora tiene que saber de insignias, IDs de producto de marketing y regiones de la tienda, y cada cambio en el catálogo arriesga romper el procesamiento del inventario. Si el catálogo lee las tablas del almacén, un cambio de esquema en el almacén tira las páginas de producto.
+La tienda en línea necesita reflejar los cambios de inventario en segundos. La solución obvia es que el código del almacén llame al catálogo cada vez que cambia el inventario, o que el catálogo consulte las tablas del almacén en cada vista de página. Ambas crean una dependencia que ninguno de los equipos quiere. Si el almacén llama al catálogo, el código del almacén ahora tiene que saber de insignias, IDs de producto de marketing y regiones de la tienda, y cada cambio en el catálogo arriesga romper el procesamiento del inventario. Si el catálogo lee las tablas del almacén, un cambio de esquema en el almacén tumba las páginas de producto.
 
-Peor aún, el mapeo entre los dos es lógica de negocio real. Un ID de producto puede corresponder a varios códigos de artículo (el mismo sofá en versión para armar y en versión armada). «Quedan pocos» significa menos de cinco unidades vendibles entre todos los sitios, donde vendible significa disponible menos apartado. «Se envía desde» depende de qué sitios tienen inventario. Esa lógica no pertenece al modelo central de ningún equipo, pero alguien tiene que ser su dueño.
+Peor aún, el mapeo entre los dos es lógica de negocio real. Un ID de producto puede corresponder a varios códigos de artículo (el mismo sofá en versión para montar y en versión montada). «Quedan pocos» significa menos de cinco unidades vendibles entre todos los sitios, donde vendible significa disponible menos reservado. «Se envía desde» depende de qué sitios tienen inventario. Esa lógica no pertenece al modelo central de ningún equipo, pero alguien tiene que ser su dueño.
 
 ## Contexto y fuerzas
 
@@ -50,7 +50,7 @@ Peor aún, el mapeo entre los dos es lógica de negocio real. Un ID de producto 
 
 ## Solución
 
-Crea un objeto que conozca ambos lados y al que ninguno de los lados conozca. El mapeador lee datos de un subsistema mediante la interfaz normal de ese subsistema, los traduce a los términos del otro subsistema y los escribe mediante la interfaz normal del otro. Cada subsistema conserva su propio modelo y su propia API pública, sin enterarse del arreglo.
+Crea un objeto que conozca ambos lados y al que ninguno de los lados conozca. El mapeador lee datos de un subsistema mediante la interfaz normal de ese subsistema, los traduce a los términos del otro subsistema y los escribe mediante la interfaz normal del otro. Cada subsistema conserva su propio modelo y su propia API pública, sin enterarse del montaje.
 
 Como los subsistemas no conocen al mapeador, no pueden llamarlo directamente. Fowler señala dos formas comunes de invocarlo: un tercero (como una operación de la [Capa de servicio](../capa-de-servicio/) o la raíz de composición de la aplicación) lo dirige, o el mapeador se registra como [Observador](../observador/) de eventos que un subsistema ya publica por sus propias razones.
 
@@ -192,7 +192,7 @@ export async function reconcileAll(productIds: string[]): Promise<void> {
 process.on("SIGTERM", stop);
 ```
 
-El equipo del almacén puede renombrar sitios, agregar un cuarto centro de distribución o cambiar cómo funcionan los apartados, y el equipo del catálogo puede rediseñar las insignias, sin tocar el código del otro. Solo cambian el mapeador y sus pruebas, y esas pruebas son simples: un libro de inventario falso con unos cuantos niveles de inventario, un catálogo falso que registra las llamadas y aserciones sobre la insignia y las regiones.
+El equipo del almacén puede renombrar sitios, agregar un cuarto centro de distribución o cambiar cómo funcionan las reservas, y el equipo del catálogo puede rediseñar las insignias, sin tocar el código del otro. Solo cambian el mapeador y sus pruebas, y esas pruebas son simples: un libro de inventario falso con unos cuantos niveles de inventario, un catálogo falso que registra las llamadas y aserciones sobre la insignia y las regiones.
 
 ## Cuándo usarlo
 
@@ -218,9 +218,9 @@ El equipo del almacén puede renombrar sitios, agregar un cuarto centro de distr
 | Las reglas de traducción viven en un solo lugar que se puede probar | La invocación es indirecta, lo que hace más difícil seguir el flujo |
 | Los subsistemas pueden reemplazarse o evolucionar de forma independiente | Los mapeadores dirigidos por eventos introducen retraso y consistencia eventual |
 | Cada subsistema conserva un modelo limpio en su propio vocabulario | Es fácil abusar de él, agregando capas de mapeo que no traducen nada |
-| Admite varios disparadores: eventos, procesos por lotes, llamadas explícitas | Las fallas en el mapeador pueden pasar desapercibidas si nadie es su dueño |
+| Admite varios disparadores: eventos, procesos por lotes, llamadas explícitas | Los fallos en el mapeador pueden pasar desapercibidas si nadie es su dueño |
 
-La tensión central es el aislamiento contra la indirección. Un mapeador le da a cada subsistema la libertad de ignorar por completo al otro, lo cual es valioso cuando los equipos, los ciclos de entrega o los proveedores difieren. El costo es que nada en ninguno de los dos códigos te dice que el mapeador está ahí: quien lea el código del almacén no encontrará ninguna señal de que un cambio de inventario actualiza las páginas de producto. Haz que el mapeador sea fácil de encontrar (un módulo de integración, nombres claros, registro en la raíz de composición) y dale un dueño, métricas y pruebas, o la libertad que compra se convierte en misterio.
+La tensión central es el aislamiento contra la indirección. Un mapeador le da a cada subsistema la libertad de ignorar por completo al otro, lo cual es valioso cuando los equipos, los ciclos de entrega o los proveedores difieren. El coste es que nada en ninguno de los dos códigos te dice que el mapeador está ahí: quien lea el código del almacén no encontrará ninguna señal de que un cambio de inventario actualiza las páginas de producto. Haz que el mapeador sea fácil de encontrar (un módulo de integración, nombres claros, registro en la raíz de composición) y dale un dueño, métricas y pruebas, o la libertad que compra se convierte en misterio.
 
 ## Notas de implementación
 

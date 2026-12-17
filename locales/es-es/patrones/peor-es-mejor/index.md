@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Peor es mejor es el nombre que Richard P. Gabriel le dio a una filosofía de diseño que pone la simplicidad de la implementación por encima de todo lo demás, incluida la simplicidad de la interfaz, la consistencia e incluso algo de corrección. Gabriel sostuvo que el software construido así tiende a ganar: es rápido de escribir, fácil de portar, suficientemente bueno para la mayoría de las personas usuarias, y por eso se extiende, y una vez que se extendió, la gente lo mejora. «Lo correcto», diseñado con cuidado para ser completo y consistente, a menudo llega demasiado tarde o demasiado pesado para importar. Léelo como una observación sobre cómo sobrevive el software, y como una advertencia sobre los costos que les pasas a tus usuarios cuando lo sigues.
+Peor es mejor es el nombre que Richard P. Gabriel le dio a una filosofía de diseño que pone la simplicidad de la implementación por encima de todo lo demás, incluida la simplicidad de la interfaz, la consistencia e incluso algo de corrección. Gabriel sostuvo que el software construido así tiende a ganar: es rápido de escribir, fácil de portar, suficientemente bueno para la mayoría de las personas usuarias, y por eso se extiende, y una vez que se extendió, la gente lo mejora. «Lo correcto», diseñado con cuidado para ser completo y consistente, a menudo llega demasiado tarde o demasiado pesado para importar. Léelo como una observación sobre cómo sobrevive el software, y como una advertencia sobre los costes que les pasas a tus usuarios cuando lo sigues.
 
 ## Enunciado
 
@@ -43,7 +43,7 @@ La corrección sigue siendo obligatoria «en todos los aspectos observables», p
 
 Gabriel dirigió Lucid, Inc., una empresa de Common Lisp, de 1984 a 1994. Según su propio relato, la frase empezó como una broma en el porche de Lucid en la primavera de 1989, cuando alguien preguntó por qué la gente pensaba que C y Unix eran mejores que Lisp. Desarrolló la broma hasta convertirla en una sección de una conferencia magistral titulada «Lisp: Good News, Bad News, How to Win Big», preparada para la conferencia EuroPAL e impartida en 1990. La sección «The Rise of Worse is Better» la extrajo Jamie Zawinski, circuló por correo electrónico y se volvió mucho más famosa que el resto de la charla. La revista AI Expert la volvió a publicar en 1991.
 
-La historia central del ensayo es el problema del «PC loser-ing». Cuando una llamada al sistema de Unix se interrumpe a la mitad, lo correcto es que el sistema operativo dé marcha atrás y restaure el estado del programa para que la llamada pueda reanudarse de forma transparente. Unix tomó el camino más simple: la llamada al sistema termina antes de tiempo y devuelve un código de error, y un programa correcto revisa el código y lo intenta de nuevo. Gabriel cuenta que un diseñador del MIT objetó que la implementación era simple pero la interfaz era compleja, y que el diseñador de Unix respondió que ese era exactamente el compromiso correcto. Cualquiera que haya escrito un ciclo de reintento alrededor de `EINTR` se ha topado con la consecuencia.
+La historia central del ensayo es el problema del «PC loser-ing». Cuando una llamada al sistema de Unix se interrumpe a la mitad, lo correcto es que el sistema operativo dé marcha atrás y restaure el estado del programa para que la llamada pueda reanudarse de forma transparente. Unix tomó el camino más simple: la llamada al sistema termina antes de tiempo y devuelve un código de error, y un programa correcto revisa el código y lo intenta de nuevo. Gabriel cuenta que un diseñador del MIT objetó que la implementación era simple pero la interfaz era compleja, y que el diseñador de Unix respondió que ese era exactamente el compromiso correcto. Cualquiera que haya escrito un bucle de reintento alrededor de `EINTR` se ha topado con la consecuencia.
 
 Gabriel nunca zanjó la cuestión. Escribió una réplica, «Worse Is Better Is Worse», bajo el seudónimo Nickieben Bourbaki, y luego una réplica a esa, «Is Worse Really Better?», publicada en el *Journal of Object-Oriented Programming* en 1992. En 2000 escribió dos artículos de postura para un panel de OOPSLA, uno en contra de la idea y otro a favor. Su propio resumen en su sitio web es «Decidid vosotros». El artículo [worse is better](https://en.wikipedia.org/wiki/Worse_is_better) de Wikipedia rastrea el debate posterior.
 
@@ -53,15 +53,15 @@ El argumento descansa en unos cuantos mecanismos.
 
 **Las implementaciones simples se publican antes.** Un diseño que no insiste en manejar cada caso lo puede construir un equipo pequeño en poco tiempo. Llega a las personas usuarias mientras el diseño de lo correcto todavía se está especificando.
 
-**Las implementaciones simples se extienden.** El ejemplo de Gabriel son los primeros C y Unix: fáciles de compilar, fáciles de portar, ligeros en recursos. La mitad de los ordenadores que existen son peores que la mediana, observó, y Unix y C corrían bien en ellas. Los llamó «los virus de ordenador definitivos».
+**Las implementaciones simples se extienden.** El ejemplo de Gabriel son los primeros C y Unix: fáciles de compilar, fáciles de portar, ligeros en recursos. La mitad de los ordenadores que existen son peores que la mediana, observó, y Unix y C funcionaban bien en ellos. Los llamó «los virus de ordenador definitivos».
 
 **La adopción compra mejoras.** Una vez que un sistema tiene usuarios, esos usuarios lo mejoran. El ensayo predice que un sistema de peor es mejor primero ganará aceptación, luego acostumbrará a sus usuarios a esperar menos y después se mejorará hasta un punto que es casi lo correcto. Mientras tanto, el sistema de lo correcto, con menos usuarios, recibe menos atención.
 
-**Lo correcto tiene dos modos de falla.** En el escenario del «sistema grande y complejo», tarda tanto en construirse que se publica tarde, grande y lento. En el escenario de la «joya como un diamante», es pequeño y perfecto pero tarda una eternidad en diseñarse e implementarse, y por eso pierde su momento.
+**Lo correcto tiene dos modos de fallo.** En el escenario del «sistema grande y complejo», tarda tanto en construirse que se publica tarde, grande y lento. En el escenario de la «joya como un diamante», es pequeño y perfecto pero tarda una eternidad en diseñarse e implementarse, y por eso pierde su momento.
 
-El matiz importante es *a dónde* va la complejidad. Peor es mejor no elimina la complejidad; mueve parte de ella de quien implementa a quien usa. El ciclo de reintento de `EINTR` es complejidad que cada llamador escribe porque el kernel no lo hizo. Esa transferencia es barata cuando quienes usan el sistema son programadores que pueden absorberla, y cara cuando no lo son.
+El matiz importante es *a dónde* va la complejidad. Peor es mejor no elimina la complejidad; mueve parte de ella de quien implementa a quien usa. El bucle de reintento de `EINTR` es complejidad que cada llamador escribe porque el kernel no lo hizo. Esa transferencia es barata cuando quienes usan el sistema son programadores que pueden absorberla, y cara cuando no lo son.
 
-Este principio se traslapa con otros del catálogo pero no es lo mismo. [Mantenlo simple](../mantenlo-simple/) recomienda la simplicidad en general, sin poner la implementación por encima de la interfaz. La [Ley de Gall](../ley-de-gall/) dice que los sistemas complejos que funcionan evolucionan a partir de sistemas simples que funcionan, una afirmación sobre cómo hacer crecer los sistemas y no sobre qué cualidades sacrificar. El [Producto mínimo viable](../producto-mínimo-viable/) es una técnica de descubrimiento de producto orientada a aprender; peor es mejor es una filosofía de diseño orientada a sobrevivir. [No vas a necesitarlo](../no-vas-a-necesitarlo/) te dice que no construyas funcionalidades especulativas; peor es mejor va más allá y tolera asperezas en las funcionalidades que sí construyes.
+Este principio se solapa con otros del catálogo pero no es lo mismo. [Mantenlo simple](../mantenlo-simple/) recomienda la simplicidad en general, sin poner la implementación por encima de la interfaz. La [Ley de Gall](../ley-de-gall/) dice que los sistemas complejos que funcionan evolucionan a partir de sistemas simples que funcionan, una afirmación sobre cómo hacer crecer los sistemas y no sobre qué cualidades sacrificar. El [Producto mínimo viable](../producto-mínimo-viable/) es una técnica de descubrimiento de producto orientada a aprender; peor es mejor es una filosofía de diseño orientada a sobrevivir. [No vas a necesitarlo](../no-vas-a-necesitarlo/) te dice que no construyas funcionalidades especulativas; peor es mejor va más allá y tolera asperezas en las funcionalidades que sí construyes.
 
 ## Ejemplo
 
@@ -102,7 +102,7 @@ export async function importStockLevels(
 }
 ```
 
-La implementación es un ciclo. No hay tabla de trabajos, ni punto de control, ni código de recuperación, porque la interfaz empuja esas preocupaciones hacia quien llama: si el resultado es parcial, envía el resto de nuevo. Las escrituras idempotentes hacen que eso sea seguro, de la misma forma en que una [Clave de idempotencia](../clave-de-idempotencia/) hace seguro un pago reintentado.
+La implementación es un bucle. No hay tabla de trabajos, ni punto de control, ni código de recuperación, porque la interfaz empuja esas preocupaciones hacia quien llama: si el resultado es parcial, envía el resto de nuevo. Las escrituras idempotentes hacen que eso sea seguro, de la misma forma en que una [Clave de idempotencia](../clave-de-idempotencia/) hace seguro un pago reintentado.
 
 ```typescript
 export async function syncWarehouse(
@@ -121,19 +121,19 @@ export async function syncWarehouse(
 }
 ```
 
-Este es el compromiso de `EINTR` con ropa moderna. El equipo del servicio publicó en días en lugar de semanas, las integraciones con los almacenes empezaron a fluir y el uso real pudo mostrar si alguna vez valía la pena construir la versión de lo correcto. El costo también es visible: cada cliente necesita un ciclo como `syncWarehouse`, y un cliente que ignora `"partial"` pierde datos en silencio. Si hay tres clientes internos, ese costo es trivial. Si hay trescientos socios externos, no lo es, y una biblioteca o el endpoint de lo correcto empiezan a pagarse solos.
+Este es el compromiso de `EINTR` con ropa moderna. El equipo del servicio publicó en días en lugar de semanas, las integraciones con los almacenes empezaron a fluir y el uso real pudo mostrar si alguna vez valía la pena construir la versión de lo correcto. El coste también es visible: cada cliente necesita un bucle como `syncWarehouse`, y un cliente que ignora `"partial"` pierde datos en silencio. Si hay tres clientes internos, ese coste es trivial. Si hay trescientos socios externos, no lo es, y una biblioteca o el endpoint de lo correcto empiezan a pagarse solos.
 
 ## Cuándo usarlo
 
 - Estás entrando a un espacio donde estar disponible pronto importa más que estar completo, y esperas iterar.
 - Tus usuarios son personas que desarrollan u operan y pueden absorber algo de complejidad de la interfaz a cambio de algo que funcione ahora.
-- La implementación debe correr en muchos entornos (dispositivos, plataformas, runtimes), y un núcleo pequeño y portátil llegará más lejos.
+- La implementación debe ejecutarse en muchos entornos (dispositivos, plataformas, runtimes), y un núcleo pequeño y portátil llegará más lejos.
 - Todavía no estás seguro de qué es lo correcto, y una versión simple te lo enseñará.
-- Las asperezas son recuperables: un resultado parcial, un reintento, un paso manual, no dinero perdido ni personas lastimadas.
+- Las asperezas son recuperables: un resultado parcial, un reintento, un paso manual, no dinero perdido ni personas heridas.
 
 ## Cuándo no usarlo
 
-- Las fallas de corrección son peligrosas o irreversibles: dispositivos médicos, libros contables financieros, sistemas de seguridad física, fronteras de seguridad.
+- Los fallos de corrección son peligrosos o irreversibles: dispositivos médicos, libros contables financieros, sistemas de seguridad física, fronteras de seguridad.
 - La interfaz quedará congelada por mucho tiempo (un protocolo público, un formato de archivo, un SDK muy usado), así que la complejidad que les pasas a quienes llaman se pagará millones de veces.
 - Tus usuarios no están equipados para manejar la complejidad que les empujas, y la vivirán como errores.
 - La consistencia es el producto, por ejemplo un lenguaje de consultas o un sistema de tipos donde cada excepción multiplica la confusión.
@@ -149,17 +149,17 @@ Haz que la complejidad empujada hacia fuera sea fácil de manejar. Si quienes ll
 
 Planea el camino de mejora. El arco optimista del ensayo termina con el sistema «mejorado hasta un punto que es casi lo correcto». Eso solo ocurre si el diseño simple deja espacio para crecer. Un [Esqueleto ambulante](../esqueleto-ambulante/) es una buena forma para esto: de punta a punta, delgado y listo para engrosarse.
 
-Vuelve a evaluar a medida que crece el público. El compromiso que es barato con diez usuarios puede ser caro con diez mil. Vigila el momento en que cada cliente escribe la misma solución alterna, y devuelve ese trabajo a la implementación.
+Vuelve a evaluar a medida que crece el público. El compromiso que es barato con diez usuarios puede ser caro con diez mil. Vigila el momento en que cada cliente escribe la misma solución alternativa, y devuelve ese trabajo a la implementación.
 
 ## Mal uso y límites
 
-El principio describe lo que tiende a *ganar*, no lo que es *bueno*. La propia ambivalencia de Gabriel es una guía útil. Muchos éxitos de peor es mejor dejaron largas colas de costos: el acceso a memoria sin verificar de C, las reglas de comillas del shell y los primeros protocolos web sin seguridad se extendieron mucho y luego tomaron décadas de esfuerzo en parcharse. La supervivencia y la calidad son cosas distintas.
+El principio describe lo que tiende a *ganar*, no lo que es *bueno*. La propia ambivalencia de Gabriel es una guía útil. Muchos éxitos de peor es mejor dejaron largas colas de costes: el acceso a memoria sin verificar de C, las reglas de comillas del shell y los primeros protocolos web sin seguridad se extendieron mucho y luego llevaron décadas de esfuerzo en parchearse. La supervivencia y la calidad son cosas distintas.
 
 También es fácil malinterpretarlo como «publica basura». El ensayo supone un diseño simple que es fundamentalmente sólido y correcto en su comportamiento observable. Un sistema que es complicado por dentro y complicado de usar no es peor es mejor; simplemente es peor.
 
 No lo confundas con evitar el diseño. Los diseñadores de Nueva Jersey tomaron una decisión deliberada sobre dónde debía vivir la complejidad. El error opuesto, intentar que todo esté bien antes de publicar, es el [Gran diseño por adelantado](../gran-diseño-por-adelantado/), y su resultado tardío e inflado se parece a lo que Fred Brooks llamó el [Efecto del segundo sistema](../efecto-del-segundo-sistema/).
 
-Por último, el compromiso interactúa con el [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/). Las rarezas de la interfaz que se desprenden de una implementación simple pueden sorprender a las personas usuarias. Puedes aceptar algo de sorpresa, pero cuéntala como un costo real.
+Por último, el compromiso interactúa con el [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/). Las rarezas de la interfaz que se desprenden de una implementación simple pueden sorprender a las personas usuarias. Puedes aceptar algo de sorpresa, pero cuéntala como un coste real.
 
 ## Ventajas y desventajas
 
@@ -168,10 +168,10 @@ Por último, el compromiso interactúa con el [Principio de la mínima sorpresa]
 | Se publica antes y llega a las personas usuarias mientras todavía se descubren las necesidades | Empuja la complejidad hacia cada llamador o persona usuaria |
 | Las implementaciones pequeñas son fáciles de portar, revisar y mantener | Las rarezas de la interfaz se vuelven permanentes una vez que se adoptan ampliamente |
 | La adopción temprana trae retroalimentación y colaboradores | Lo incompleto puede confundirse con lo incorrecto, lo que erosiona la confianza |
-| Evita la falla tardía y sobreconstruida de lo correcto | Los costos a largo plazo de los atajos tempranos pueden empequeñecer los ahorros |
+| Evita el fallo tardío y sobreconstruido de lo correcto | Los costes a largo plazo de los atajos tempranos pueden empequeñecer los ahorros |
 | Deja espacio para aprender qué significa en realidad «correcto» | Puede volverse un pretexto para el descuido |
 
-La tensión central está entre el tiempo y la distribución de la complejidad. Peor es mejor compra tiempo al mantener pequeña la implementación y deja que quienes usan el sistema paguen parte de lo que quedó fuera. Es un buen trato cuando los usuarios son pocos y capaces y los atajos son reversibles, y uno malo cuando la interfaz quedará congelada, el público es amplio o los modos de falla son graves. Haz el intercambio a sabiendas, di qué intercambiaste y planea devolver la complejidad hacia dentro una vez que el sistema se haya ganado su lugar.
+La tensión central está entre el tiempo y la distribución de la complejidad. Peor es mejor compra tiempo al mantener pequeña la implementación y deja que quienes usan el sistema paguen parte de lo que quedó fuera. Es un buen trato cuando los usuarios son pocos y capaces y los atajos son reversibles, y uno malo cuando la interfaz quedará congelada, el público es amplio o los modos de fallo son graves. Haz el intercambio a sabiendas, di qué intercambiaste y planea devolver la complejidad hacia dentro una vez que el sistema se haya ganado su lugar.
 
 ## Patrones relacionados
 
@@ -182,7 +182,7 @@ La tensión central está entre el tiempo y la distribución de la complejidad. 
 - [Efecto del segundo sistema](../efecto-del-segundo-sistema/): la continuación sobreconstruida contra la que advierte peor es mejor.
 - [Gran diseño por adelantado](../gran-diseño-por-adelantado/): el antipatrón de intentar especificar por completo lo correcto antes de publicar nada.
 - [Esqueleto ambulante](../esqueleto-ambulante/): un sistema delgado, funcional y de punta a punta que se puede mejorar hacia lo correcto.
-- [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/): el costo de interfaz que peor es mejor acepta a sabiendas.
+- [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/): el coste de interfaz que peor es mejor acepta a sabiendas.
 
 ## Referencias y lecturas adicionales
 
@@ -191,6 +191,6 @@ La tensión central está entre el tiempo y la distribución de la complejidad. 
 - Nickieben Bourbaki (Richard P. Gabriel), «Worse Is Better Is Worse», 1991–1992. <https://www.dreamsongs.com/Files/worse-is-worse.pdf>
 - Richard P. Gabriel, «Is Worse Really Better?», *Journal of Object-Oriented Programming*, 1992. <https://www.dreamsongs.com/Files/IsWorseReallyBetter.pdf>
 - Richard P. Gabriel, *Patterns of Software: Tales from the Software Community*, Oxford University Press, 1996. <https://www.dreamsongs.com/Files/PatternsOfSoftware.pdf>
-- Frederick P. Brooks Jr., *The Mythical Man-Month: Essays on Software Engineering*, edición de aniversario, Addison-Wesley, 1995. Sobre el efecto del segundo sistema, la falla opuesta.
+- Frederick P. Brooks Jr., *The Mythical Man-Month: Essays on Software Engineering*, edición de aniversario, Addison-Wesley, 1995. Sobre el efecto del segundo sistema, el fallo opuesto.
 - Eric S. Raymond, *The Art of Unix Programming*, Addison-Wesley, 2003. Un relato favorable de la tradición de diseño de Unix que Gabriel llamó el estilo Nueva Jersey.
 - Wikipedia, «Worse is better». <https://en.wikipedia.org/wiki/Worse_is_better>

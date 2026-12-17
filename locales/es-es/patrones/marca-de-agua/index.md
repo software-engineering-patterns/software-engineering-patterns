@@ -3,7 +3,7 @@ title: Marca de agua
 slug: marca-de-agua
 category: data
 kind: pattern
-summary: Rastrea qué tanto ha avanzado el tiempo del evento en un flujo, para que los operadores sepan cuándo una ventana de tiempo está lo bastante completa para emitirse y qué datos cuentan como tardíos.
+summary: Rastrea hasta dónde ha avanzado el tiempo del evento en un flujo, para que los operadores sepan cuándo una ventana de tiempo está lo bastante completa para emitirse y qué datos cuentan como tardíos.
 aliases:
   - Marca de agua de tiempo del evento
   - Marca de agua baja
@@ -35,13 +35,13 @@ Marca de agua de tiempo del evento (event-time watermark), marca de agua baja (l
 
 ## Intención
 
-Darle a cada operador de un pipeline una estimación compartida y monótonamente creciente del avance del tiempo del evento, para que los cálculos basados en el tiempo puedan producir resultados en un momento predecible en lugar de esperar para siempre, y para que los datos tardíos se detecten y se manejen a propósito en lugar de mezclarse o perderse en silencio.
+Darle a cada operador de un pipeline una estimación compartida y monótonamente creciente del avance del tiempo del evento, para que los cálculos basados en el tiempo puedan producir resultados en un momento predecible en lugar de esperar para siempre, y para que los datos tardíos se detecten y se traten a propósito en lugar de mezclarse o perderse en silencio.
 
 ## Problema
 
-Una empresa de electricidad transmite a Kafka las lecturas de dos millones de medidores inteligentes. Cada lectura lleva el momento en que el medidor la tomó. El equipo de facturación quiere el consumo por medidor por intervalo de 15 minutos, y quienes operan la red quieren los mismos totales por subestación en el minuto siguiente al fin de cada intervalo.
+Una empresa de electricidad transmite a Kafka las lecturas de dos millones de contadores inteligentes. Cada lectura lleva el momento en que el contador la tomó. El equipo de facturación quiere el consumo por contador por intervalo de 15 minutos, y quienes operan la red quieren los mismos totales por subestación en el minuto siguiente al fin de cada intervalo.
 
-El pipeline usa ventanas fijas de 15 minutos sobre la marca de tiempo del medidor (consulta [Ventanas](../ventanas/)). La pregunta es cuándo emitir el total de 12:00 a 12:15. No a las 12:15 según el reloj del servidor: los medidores envían sus lecturas por lotes, los enlaces móviles se caen, una partición de Kafka va detrás de las demás, y una lectura tomada a las 12:14:58 puede llegar a las 12:16 o, desde un medidor en un sótano con mala recepción, a las 13:40. Emite demasiado pronto y los totales están mal. Espera a «todos» los datos y esperarás para siempre, porque en un flujo ilimitado no puedes saber que llegó la última lectura de las 12:14.
+El pipeline usa ventanas fijas de 15 minutos sobre la marca de tiempo del contador (consulta [Ventanas](../ventanas/)). La pregunta es cuándo emitir el total de 12:00 a 12:15. No a las 12:15 según el reloj del servidor: los contadores envían sus lecturas por lotes, los enlaces móviles se caen, una partición de Kafka va detrás de las demás, y una lectura tomada a las 12:14:58 puede llegar a las 12:16 o, desde un contador en un sótano con mala recepción, a las 13:40. Emite demasiado pronto y los totales están mal. Espera a «todos» los datos y esperarás para siempre, porque en un flujo ilimitado no puedes saber que llegó la última lectura de las 12:14.
 
 Peor aún, durante una repetición de los datos del mes pasado después de corregir un error, el reloj del servidor no dice nada sobre el tiempo del evento: un día entero de lecturas pasa en unos cuantos minutos. Necesitas una noción de «tiempo» que venga de los datos mismos.
 
@@ -49,9 +49,9 @@ Peor aún, durante una repetición de los datos del mes pasado después de corre
 
 - **El tiempo del evento y el tiempo de procesamiento divergen.** La brecha (el desfase) entre ellos varía por fuente, por partición y a lo largo del día.
 - **La completitud es imposible de conocer en general.** Algunas entradas, como un archivo de registro con marcas de tiempo ordenadas, permiten una estimación perfecta. La mayoría de las fuentes reales no.
-- **La frescura tiene valor.** Quien opera la red prefiere una respuesta al 99.5 por ciento ahora que una al 100 por ciento mañana.
+- **La frescura tiene valor.** Quien opera la red prefiere una respuesta al 99,5 por ciento ahora que una al 100 por ciento mañana.
 - **La corrección también tiene valor.** La facturación debe incluir eventualmente cada lectura.
-- **Las particiones avanzan de forma desigual.** Una partición lenta o inactiva puede retener todo lo que está río abajo si se maneja de forma ingenua.
+- **Las particiones avanzan de forma desigual.** Una partición lenta o inactiva puede retener todo lo que está aguas abajo si se gestiona de forma ingenua.
 - **Hay que liberar el estado.** Cada ventana que se mantiene abierta esperando a los rezagados cuesta memoria.
 - **Las repeticiones deben comportarse como las ejecuciones en vivo.** La lógica atada a la hora del reloj se comporta distinto durante una repetición.
 
@@ -62,7 +62,7 @@ Genera una marca de agua cerca de la fuente y propágala por el grafo de [flujo 
 Hay dos tipos:
 
 - **Las marcas de agua perfectas** son posibles cuando la fuente te da conocimiento completo, por ejemplo, un solo registro ordenado o una fuente particionada donde cada partición está en orden de marca de tiempo. Nada llega nunca tarde.
-- **Las marcas de agua heurísticas** son estimaciones. La más común es el *desorden acotado*: la marca de agua va detrás de la mayor marca de tiempo vista hasta ahora por un retraso fijo, como 30 segundos. Las fuentes más inteligentes usan conocimiento sobre sus entradas, como el archivo sin procesar más viejo de un directorio o el rezago de una cola. Las marcas de agua heurísticas pueden ser demasiado rápidas (los eventos llegan detrás de ellas y son tardíos) o demasiado lentas (los resultados se retrasan).
+- **Las marcas de agua heurísticas** son estimaciones. La más común es el *desorden acotado*: la marca de agua va detrás de la mayor marca de tiempo vista hasta ahora por un retraso fijo, como 30 segundos. Las fuentes más inteligentes usan conocimiento sobre sus entradas, como el archivo sin procesar más antiguo de un directorio o el rezago de una cola. Las marcas de agua heurísticas pueden ser demasiado rápidas (los eventos llegan detrás de ellas y son tardíos) o demasiado lentas (los resultados se retrasan).
 
 Los participantes son:
 
@@ -190,7 +190,7 @@ export class MeterIntervalTotals {
 }
 ```
 
-Conectarlo a una fuente particionada se ve así. El sumidero hace upsert por medidor y ventana, así que un `late-update` simplemente sobrescribe el total anterior.
+Conectarlo a una fuente particionada se ve así. El sumidero hace upsert por contador y ventana, así que un `late-update` simplemente sobrescribe el total anterior.
 
 ```typescript
 interface MeterReading {
@@ -220,7 +220,7 @@ declare function upsertIntervalTotal(meterId: string, windowStart: number, kwh: 
 declare function sendToRepairQueue(result: WindowOutput): Promise<void>;
 ```
 
-El límite de dos minutos produce resultados rápidos y normalmente completos para el tablero de la red. La tardanza permitida de una hora permite que la facturación absorba las lecturas de los medidores con conexiones inestables. Todo lo que llegue después va a una cola de reparación, donde un proceso por lotes recalcula el intervalo afectado a partir del archivo crudo. Cada uno de los tres números es una decisión de negocio expresada en código.
+El límite de dos minutos produce resultados rápidos y normalmente completos para el cuadro de mando de la red. La tardanza permitida de una hora permite que la facturación absorba las lecturas de los contadores con conexiones inestables. Todo lo que llegue después va a una cola de reparación, donde un proceso por lotes recalcula el intervalo afectado a partir del archivo crudo. Cada uno de los tres números es una decisión de negocio expresada en código.
 
 ## Cuándo usarlo
 
@@ -232,7 +232,7 @@ El límite de dos minutos produce resultados rápidos y normalmente completos pa
 
 ## Cuándo no usarlo
 
-- Solo necesitas comportamiento por tiempo de procesamiento, como contadores de rendimiento o alertas sobre qué tan atrás va un consumidor. Usa la hora del reloj.
+- Solo necesitas comportamiento por tiempo de procesamiento, como contadores de rendimiento o alertas sobre lo retrasado que va un consumidor. Usa la hora del reloj.
 - Los datos están acotados y se procesan como un lote. El fin de la entrada es una marca de agua perfecta, y no necesitas nada más.
 - Se requiere exactitud y la tardanza es ilimitada, por ejemplo, en la liquidación financiera donde una corrección tardía puede llegar semanas después. Usa una conciliación por lotes (o la capa de lotes de una [Arquitectura lambda](../arquitectura-lambda/)) como la fuente de verdad y trata los resultados de streaming como provisionales.
 - Cada clave necesita su propia noción de avance, por ejemplo, dispositivos cuyos relojes están completamente mal. Una sola marca de agua no puede expresar eso; los temporizadores por clave o los disparadores por tiempo de procesamiento pueden servir mejor.
@@ -243,21 +243,21 @@ El límite de dos minutos produce resultados rápidos y normalmente completos pa
 | --- | --- |
 | Permite que las ventanas por tiempo del evento se disparen en un momento bien definido | Las marcas de agua heurísticas son conjeturas y a veces se equivocarán |
 | Los mismos resultados en vivo y durante la repetición | Una partición lenta retrasa la salida de todo el pipeline |
-| Acota el estado al darles a las ventanas un punto después del cual pueden liberarse | El manejo de las particiones inactivas puede declarar tardíos datos que solo estaban callados |
-| Hace la tardanza medible y explícita | La tardanza permitida significa que los consumidores río abajo deben aceptar actualizaciones |
+| Acota el estado al darles a las ventanas un punto después del cual pueden liberarse | La gestión de las particiones inactivas puede declarar tardíos datos que solo estaban callados |
+| Hace la tardanza medible y explícita | La tardanza permitida significa que los consumidores aguas abajo deben aceptar actualizaciones |
 | Separa limpiamente «dónde en el tiempo» de «cuándo emitir» | Ajustar el retraso y la tardanza requiere conocer la distribución del desfase de los datos |
 
-La tensión central está entre la latencia y la completitud. Una marca de agua que va muy cerca de los datos emite resultados frescos y declara más datos como tardíos; una que va muy atrás rara vez se equivoca pero hace esperar a todos. La respuesta del Dataflow Model, y el valor predeterminado correcto, es dejar de tratar esto como una sola perilla: usa la marca de agua para el resultado principal a tiempo, agrega disparadores tempranos si necesitas cifras especulativas antes, y agrega tardanza permitida más actualizaciones (o un camino de reparación por lotes) para la corrección. Mide la distribución real de los retrasos de tus fuentes y elige el límite a partir de los datos, no de la intuición.
+La tensión central está entre la latencia y la completitud. Una marca de agua que va muy cerca de los datos emite resultados frescos y declara más datos como tardíos; una que va muy atrás rara vez se equivoca pero hace esperar a todos. La respuesta del Dataflow Model, y el valor predeterminado correcto, es dejar de tratar esto como un solo mando: usa la marca de agua para el resultado principal a tiempo, añade disparadores tempranos si necesitas cifras especulativas antes, y añade tardanza permitida más actualizaciones (o un camino de reparación por lotes) para la corrección. Mide la distribución real de los retrasos de tus fuentes y elige el límite a partir de los datos, no de la intuición.
 
 ## Notas de implementación
 
-- **Genera las marcas de agua por partición, dentro de la fuente.** Una marca de agua generada después de fusionar las particiones ve marcas de tiempo intercaladas y se vuelve demasiado agresiva o sin sentido.
+- **Genera las marcas de agua por partición, dentro de la fuente.** Una marca de agua generada después de fusionar las particiones ve marcas de tiempo intercaladas y resulta demasiado agresiva o sin sentido.
 - **Toma siempre el mínimo en las fusiones.** Las uniones, las combinaciones y el reparticionado (las redistribuciones) combinan entradas; su marca de agua de salida es el mínimo de sus entradas.
-- **Maneja explícitamente la inactividad.** Sin ello, una partición de Kafka que no recibe tráfico detiene todas las ventanas. Con ello, una partición que se reanuda después de un periodo callado puede entregar datos que el pipeline ya considera tardíos. Dimensiona en consecuencia el tiempo de espera de inactividad.
+- **Gestiona explícitamente la inactividad.** Sin ello, una partición de Kafka que no recibe tráfico detiene todas las ventanas. Con ello, una partición que se reanuda después de un periodo callado puede entregar datos que el pipeline ya considera tardíos. Dimensiona en consecuencia el tiempo de espera de inactividad.
 - **Protégete contra el desfase de reloj en los productores.** Un dispositivo con el reloj puesto en el año siguiente empujará la marca de tiempo máxima, y por lo tanto la marca de agua, muy hacia el futuro, haciendo tardío todo lo demás. Recorta o rechaza las marcas de tiempo inverosímiles en la ingesta.
-- **Monitorea la marca de agua.** Grafica el rezago de la marca de agua (tiempo de procesamiento menos marca de agua) y el conteo de eventos tardíos y descartados. Una marca de agua atorada es el equivalente en el procesamiento de flujos de un interbloqueo, y es silenciosa a menos que la vigiles.
+- **Monitoriza la marca de agua.** Representa en gráficas el rezago de la marca de agua (tiempo de procesamiento menos marca de agua) y el conteo de eventos tardíos y descartados. Una marca de agua atascada es el equivalente en el procesamiento de flujos de un interbloqueo, y es silenciosa a menos que la vigiles.
 - **Haz idempotentes los sumideros.** Las actualizaciones tardías y las repeticiones significan que la misma ventana puede escribirse más de una vez; haz upsert por clave y ventana.
-- **Prueba con desorden sintético.** Revuelve las marcas de tiempo, retrasa una partición y pausa otra en las pruebas, luego comprueba los conteos de eventos a tiempo, tardíos y descartados.
+- **Prueba con desorden sintético.** Desordena las marcas de tiempo, retrasa una partición y pausa otra en las pruebas, luego comprueba los conteos de eventos a tiempo, tardíos y descartados.
 
 ## Usos conocidos
 

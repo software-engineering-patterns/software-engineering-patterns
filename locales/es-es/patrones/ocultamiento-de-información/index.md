@@ -56,12 +56,12 @@ Cada frontera de módulo es una apuesta sobre el cambio. Una interfaz dice, en e
 Buenos candidatos para ocultar incluyen:
 
 - **Representaciones de datos.** Si las existencias son un solo número, una lista de lotes o filas en una base de datos.
-- **Algoritmos y políticas.** Cómo se redondean los precios, qué almacén surte un pedido, cómo se espacian los reintentos.
+- **Algoritmos y políticas.** Cómo se redondean los precios, qué almacén prepara un pedido, cómo se espacian los reintentos.
 - **Dependencias externas.** Qué proveedor de pagos, qué broker de mensajes, qué formato de archivo.
 - **Detalles de la plataforma.** Llamadas al sistema operativo, peculiaridades del hardware, protocolos de red.
 - **Suposiciones de orden y de tiempo.** Que la inicialización debe preceder al uso, o que las escrituras se agrupan en lotes.
 
-El ocultamiento funciona solo si la interfaz misma no filtra la decisión. Un método llamado `getStockMap(): Map<string, number>` no oculta nada; publica la representación con un getter delante. *A Philosophy of Software Design* de John Ousterhout llama a la alternativa un «módulo profundo»: una interfaz simple sobre una funcionalidad sustancial, donde la interfaz es mucho más pequeña que la implementación que oculta. Llama a la falla opuesta «fuga de información»: el mismo conocimiento que aparece en varios módulos, de modo que deben cambiar juntos.
+El ocultamiento funciona solo si la interfaz misma no filtra la decisión. Un método llamado `getStockMap(): Map<string, number>` no oculta nada; publica la representación con un getter delante. *A Philosophy of Software Design* de John Ousterhout llama a la alternativa un «módulo profundo»: una interfaz simple sobre una funcionalidad sustancial, donde la interfaz es mucho más pequeña que la implementación que oculta. Llama al fallo opuesto «fuga de información»: el mismo conocimiento que aparece en varios módulos, de modo que deben cambiar juntos.
 
 Hay un límite a lo que cualquier interfaz puede ocultar. La observación de Hyrum Wright, conocida como la Ley de Hyrum, dice: «Con un número suficiente de usuarios de una API, no importa lo que prometas en el contrato: alguien dependerá de todos los comportamientos observables de tu sistema». El orden de iteración, los tiempos, el texto de los mensajes de error: quienes llaman los encontrarán y dependerán de ellos. El ocultamiento de información reduce esta exposición; no puede eliminarla. Por eso la interfaz debería revelar lo menos posible, y por eso las pruebas y la documentación deberían declarar qué comportamientos se prometen.
 
@@ -88,9 +88,9 @@ function lowStockReport(inventory: Inventory): string[] {
 }
 ```
 
-Luego el negocio pide dos cambios: las reservaciones deben vencer si un pedido no se paga en 30 minutos, y las existencias deben llevarse por almacén. Con la representación pública, ambos cambios tocan a cada llamador, incluidos el informe, el pago y cualquier script que alguna vez haya fijado un valor en el mapa. Peor aún, nada impide que un llamador escriba un número negativo.
+Luego el negocio pide dos cambios: las reservas deben vencer si un pedido no se paga en 30 minutos, y las existencias deben llevarse por almacén. Con la representación pública, ambos cambios tocan a cada llamador, incluidos el informe, el pago y cualquier script que alguna vez haya fijado un valor en el mapa. Peor aún, nada impide que un llamador escriba un número negativo.
 
-Aquí hay una versión que oculta la representación y la política de reservaciones:
+Aquí hay una versión que oculta la representación y la política de reservas:
 
 ```typescript
 export interface Reservation {
@@ -155,9 +155,9 @@ console.log(hold?.id, inventory.available("KETTLE-01")); // res_1 2
 console.log(inventory.lowStock(5));                       // [ 'KETTLE-01' ]
 ```
 
-Quienes llaman ahora conocen cuatro hechos: puedes recibir existencias, preguntar qué está disponible, reservar y liberar. No saben de almacenes, de vencimientos ni de cómo se guardan los apartados. Si el siguiente cambio mueve las existencias a una base de datos, o asigna las reservaciones a almacenes específicos, la interfaz se queda igual.
+Quienes llaman ahora conocen cuatro hechos: puedes recibir existencias, preguntar qué está disponible, reservar y liberar. No saben de almacenes, de vencimientos ni de cómo se guardan las reservas. Si el siguiente cambio mueve las existencias a una base de datos, o asigna las reservas a almacenes específicos, la interfaz se queda igual.
 
-Dos detalles de TypeScript importan. Los campos `#` son elementos privados de JavaScript, que se imponen en tiempo de ejecución, mientras que la palabra clave `private` solo la verifica el compilador y desaparece en el código emitido. Y `lowStock` devuelve un arreglo nuevo tipado como `readonly`, así que quienes llaman no pueden meterse en las colecciones internas; devolver directamente una colección interna es una fuga común que atiende la refactorización [Encapsular colección](../encapsular-colección/).
+Dos detalles de TypeScript importan. Los campos `#` son elementos privados de JavaScript, que se imponen en tiempo de ejecución, mientras que la palabra clave `private` solo la verifica el compilador y desaparece en el código emitido. Y `lowStock` devuelve un array nuevo tipado como `readonly`, así que quienes llaman no pueden meterse en las colecciones internas; devolver directamente una colección interna es una fuga común que atiende la refactorización [Encapsular colección](../encapsular-colección/).
 
 ## Cuándo usarlo
 
@@ -190,7 +190,7 @@ Dos detalles de TypeScript importan. Los campos `#` son elementos privados de Ja
 
 Un mal uso común es el encapsulamiento mecánico: hacer privado cada campo y luego agregar un getter y un setter públicos para cada uno. La representación sigue siendo la interfaz, solo que con más tecleo. El ocultamiento de información trata de las decisiones, no de los modificadores de acceso.
 
-Ocultar de más es la falla opuesta. Una interfaz que oculta demasiado obliga a quienes llaman a rodeos incómodos, como traer todo para calcular algo que el módulo podría haber expuesto directamente. Las abstracciones también tienen fugas: el antipatrón de la [Abstracción con fugas](../abstracción-con-fugas/) describe casos donde el rendimiento, los modos de falla o los tiempos exponen de todos modos los detalles internos. Un repositorio remoto puede ocultar el SQL, pero no puede ocultar que una llamada tarda 50 milisegundos y podría fallar.
+Ocultar de más es el fallo opuesto. Una interfaz que oculta demasiado obliga a quienes llaman a rodeos incómodos, como traer todo para calcular algo que el módulo podría haber expuesto directamente. Las abstracciones también tienen fugas: el antipatrón de la [Abstracción con fugas](../abstracción-con-fugas/) describe casos donde el rendimiento, los modos de fallo o los tiempos exponen de todos modos los detalles internos. Un repositorio remoto puede ocultar el SQL, pero no puede ocultar que una llamada tarda 50 milisegundos y podría fallar.
 
 La Ley de Hyrum pone un límite firme a las interfaces muy usadas: quienes llaman dependerán de comportamientos observables que nunca prometiste. Mitígalo manteniendo pequeñas las interfaces, documentando las garantías y a veces aleatorizando a propósito los comportamientos no especificados (algunos lenguajes aleatorizan el orden de iteración de los mapas hash por esta razón).
 
@@ -202,7 +202,7 @@ Por último, el ocultamiento de información hace más difícil la depuración c
 | --- | --- |
 | Los cambios a las decisiones ocultas se quedan dentro de un solo módulo | Requiere un juicio previo sobre lo que probablemente cambie |
 | Las invariantes se imponen en un solo lugar | Las interfaces pueden ocultar cosas que quienes llaman necesitan legítimamente |
-| Los módulos se pueden construir, probar y reemplazar de forma independiente | Agrega indirección y a veces un costo de rendimiento |
+| Los módulos se pueden construir, probar y reemplazar de forma independiente | Agrega indirección y a veces un coste de rendimiento |
 | Reduce lo que cada persona del equipo debe saber para trabajar en una parte | Los detalles internos ocultos pueden hacer más difícil la depuración |
 | Habilita el trabajo en paralelo de equipos con contratos estables | No puede evitar que quienes llaman dependan del comportamiento observable |
 

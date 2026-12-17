@@ -3,7 +3,7 @@ title: Mensaje
 slug: mensaje
 category: enterprise-integration
 kind: pattern
-summary: Empaca los datos que una aplicación envía a otra como un registro autocontenido con un encabezado que entienden el sistema de mensajería y los receptores, y un cuerpo que interpreta el receptor.
+summary: Empaqueta los datos que una aplicación envía a otra como un registro autocontenido con un encabezado que entienden el sistema de mensajería y los receptores, y un cuerpo que interpreta el receptor.
 aliases:
   - Sobre
   - Message
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un mensaje es la unidad de datos que viaja por un sistema de mensajería: un encabezado con metadatos como un identificador, un tipo y marcas de tiempo, más un cuerpo con los datos de la aplicación. Las aplicaciones nunca empujan objetos ni llaman a las funciones de las otras a través de un canal; se ponen de acuerdo en las formas de los mensajes, convierten sus datos en mensajes y convierten los mensajes recibidos de vuelta en datos. Diseñar bien el mensaje (qué va en el encabezado, qué va en el cuerpo y cómo evoluciona) decide qué tan robusta es toda la integración.
+Un mensaje es la unidad de datos que viaja por un sistema de mensajería: un encabezado con metadatos como un identificador, un tipo y marcas de tiempo, más un cuerpo con los datos de la aplicación. Las aplicaciones nunca empujan objetos ni llaman a las funciones de las otras a través de un canal; se ponen de acuerdo en las formas de los mensajes, convierten sus datos en mensajes y convierten los mensajes recibidos de vuelta en datos. Diseñar bien el mensaje (qué va en el encabezado, qué va en el cuerpo y cómo evoluciona) decide lo robusta que es toda la integración.
 
 ## También conocido como
 
@@ -35,7 +35,7 @@ Sobre (envelope), por la estructura de encabezado y cuerpo. Los productos espec�
 
 ## Intención
 
-Transferir información entre aplicaciones conectadas por un canal de mensajes empacándola en un registro discreto y que se describe a sí mismo, que el sistema de mensajería puede guardar y entregar y que el receptor puede entender sin preguntarle nada al emisor.
+Transferir información entre aplicaciones conectadas por un canal de mensajes empaquetándola en un registro discreto y que se describe a sí mismo, que el sistema de mensajería puede guardar y entregar y que el receptor puede entender sin preguntarle nada al emisor.
 
 ## Problema
 
@@ -163,7 +163,7 @@ export interface ShipOrderV1 {
 }
 ```
 
-La serialización mantiene separados los encabezados y el cuerpo en la transmisión, que es como la mayoría de los brokers los transportan (propiedades y encabezados de AMQP, encabezados de los records de Kafka, encabezados HTTP). La deserialización trata los bytes como entrada no confiable:
+La serialización mantiene separados los encabezados y el cuerpo en la transmisión, que es como la mayoría de los brokers los transportan (propiedades y encabezados de AMQP, encabezados de los records de Kafka, encabezados HTTP). La deserialización trata los bytes como entrada no fiable:
 
 ```typescript
 export interface WireMessage {
@@ -217,7 +217,7 @@ export function fromWire<T>(wire: WireMessage, expectedType: string, parsers: Re
 }
 ```
 
-Un receptor que acepta tanto la versión actual como la anterior de un mensaje actualiza los cuerpos viejos al entrar, así que el resto de su código ve una sola forma:
+Un receptor que acepta tanto la versión actual como la anterior de un mensaje actualiza los cuerpos antiguos al entrar, así que el resto de su código ve una sola forma:
 
 ```typescript
 interface OrderPlacedV1 { orderId: string; customerId: string; skus: string[]; totalCents: number }
@@ -256,19 +256,19 @@ console.info(received.headers.messageId, received.body.lines.length);
 console.info(ship.headers.correlationId === placed.headers.correlationId); // true: same business flow
 ```
 
-Los analizadores del ejemplo solo verifican que el cuerpo sea un objeto; un receptor de producción valida cada campo, normalmente con una biblioteca de esquemas o con código generado. Lo que importa es la estructura: un encabezado estable que cualquier infraestructura puede leer, un cuerpo versionado que solo el receptor interpreta y una frontera explícita donde los bytes no confiables se convierten en datos confiables.
+Los analizadores del ejemplo solo verifican que el cuerpo sea un objeto; un receptor de producción valida cada campo, normalmente con una biblioteca de esquemas o con código generado. Lo que importa es la estructura: un encabezado estable que cualquier infraestructura puede leer, un cuerpo versionado que solo el receptor interpreta y una frontera explícita donde los bytes no fiables se convierten en datos fiables.
 
 ## Cuándo usarlo
 
 - Cada vez que usas [Mensajería](../mensajería/). La pregunta no es si usar mensajes, sino cómo diseñarlos.
-- La infraestructura (enrutadores, deduplicadores, rastreadores, verificaciones de expiración) debe manejar los mensajes sin entender sus cuerpos.
+- La infraestructura (enrutadores, deduplicadores, rastreadores, verificaciones de expiración) debe gestionar los mensajes sin entender sus cuerpos.
 - Los mensajes pueden guardarse, reproducirse o leerse mucho después de haberse enviado, así que deben describirse a sí mismos.
 - Varios equipos, lenguajes o versiones deben ponerse de acuerdo en lo que fluye por un canal.
 - Necesitas rastrear un flujo de negocio a través de muchos mensajes y servicios.
 
 ## Cuándo no usarlo
 
-- Los datos son demasiado grandes para viajar cómodamente por el sistema de mensajería (imágenes, documentos, extracciones grandes). Guárdalos en otro lado y envía una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/).
+- Los datos son demasiado grandes para viajar cómodamente por el sistema de mensajería (imágenes, documentos, extracciones grandes). Guárdalos en otro sitio y envía una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/).
 - Una secuencia de datos realmente forma una sola unidad, como un documento de varias partes. Usa una [Secuencia de mensajes](../secuencia-de-mensajes/) en lugar de inventar una división improvisada en el cuerpo.
 - No uses un diseño de encabezado completo y genérico dentro de un solo proceso donde los componentes ya comparten tipos y memoria. Basta con una llamada a función simple o un objeto de evento en memoria.
 - No uses el mensaje como un objeto remoto: los mensajes llevan datos, no comportamiento ni referencias de vuelta a la memoria del emisor.
@@ -281,7 +281,7 @@ Los analizadores del ejemplo solo verifican que el cuerpo sea un objeto; un rece
 | Autocontenido: el receptor no necesita nada más que el mensaje | Los metadatos agregan bytes y esfuerzo de diseño a cada mensaje |
 | La infraestructura genérica funciona solo con los encabezados | Las convenciones de encabezado deben acordarse y hacerse cumplir entre equipos |
 | Los contratos explícitos desacoplan los modelos internos de la transmisión | Código de mapeo en ambos lados de cada canal |
-| Los cuerpos versionados permiten despliegues independientes | Admitir versiones viejas acumula código de actualización |
+| Los cuerpos versionados permiten despliegues independientes | Admitir versiones antiguas acumula código de actualización |
 | Los identificadores permiten la deduplicación, el rastreo y la auditoría | Los mensajes más grandes o más ricos cuestan ancho de banda y almacenamiento |
 
 La tensión central está entre la autosuficiencia y el tamaño. Cuanto más lleva un mensaje (estado completo, metadatos ricos, historial), menos depende un receptor de cualquier otra cosa, y más pesado y más acoplado al modelo del emisor se vuelve cada mensaje. Los mensajes delgados que solo llevan identificadores obligan a los receptores a llamar de vuelta para obtener los detalles, lo que reintroduce el acoplamiento temporal que la [Mensajería](../mensajería/) buscaba eliminar. La mayoría de los diseños se quedan con un encabezado consistente y compacto más un cuerpo con exactamente lo que necesitan los receptores conocidos, y lo hacen crecer de forma deliberada mediante versiones.
@@ -294,7 +294,7 @@ La tensión central está entre la autosuficiencia y el tamaño. Cuanto más lle
 - **Propaga la correlación y la causalidad.** Copia el identificador de correlación del mensaje entrante en cada mensaje que este cause, y registra el identificador del mensaje entrante como identificador de causalidad.
 - **Nombra los tipos según su intención.** `OrderPlaced` es un evento, `ShipOrder` es un comando. Mezclar la gramática confunde a todos sobre quién es dueño de la decisión.
 - **Fija una expiración para los mensajes sensibles al tiempo.** Una cotización de precio o un comando de envío el mismo día pueden ser dañinos si se procesan tarde. Consulta [Expiración de mensajes](../expiración-de-mensajes/).
-- **Valida en la frontera.** Analiza los bytes no confiables hacia datos tipados en un solo lugar y enruta las fallas a un canal de mensajes inválidos.
+- **Valida en la frontera.** Analiza los bytes no fiables hacia datos tipados en un solo lugar y enruta los fallos a un canal de mensajes inválidos.
 - **Considera un sobre estándar.** CloudEvents define atributos de encabezado comunes y vínculos para muchos transportes, lo que ayuda cuando muchos equipos o proveedores comparten canales.
 
 ## Usos conocidos

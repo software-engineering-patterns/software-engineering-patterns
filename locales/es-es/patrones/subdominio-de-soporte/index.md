@@ -30,15 +30,15 @@ Un subdominio de soporte es una parte del negocio que existe por la forma partic
 
 ## Intención
 
-Darle a una capacidad necesaria y específica del negocio exactamente la inversión que necesita: suficiente para ser confiable y servir bien al núcleo, y no más, para que el talento y la atención de modelado se mantengan concentrados en el dominio central.
+Darle a una capacidad necesaria y específica del negocio exactamente la inversión que necesita: suficiente para ser fiable y servir bien al núcleo, y no más, para que el talento y la atención de modelado se mantengan concentrados en el dominio central.
 
 ## Problema
 
-Piensa en una intermediaria digital de fletes. Los embarcadores publican cargas; la intermediaria encuentra transportistas para moverlas. La empresa compite con su motor de precios y emparejamiento, que predice cuánto costará una ruta la semana que viene y ofrece cada carga al transportista con más probabilidad de aceptarla con un buen margen. Ese motor es el dominio central, y recibe a las personas ingenieras más fuertes.
+Piensa en una intermediaria digital de fletes. Los cargadores publican cargas; la intermediaria encuentra transportistas para moverlas. La empresa compite con su motor de precios y emparejamiento, que predice cuánto costará una ruta la semana que viene y ofrece cada carga al transportista con más probabilidad de aceptarla con un buen margen. Ese motor es el dominio central, y recibe a las personas ingenieras más fuertes.
 
-Antes de que se le pueda ofrecer una carga a cualquier transportista, sin embargo, hay que darlo de alta. La intermediaria revisa que la autorización de operación del transportista esté vigente, que su certificado de seguro cubra el valor de la carga, que haya firmado el contrato entre intermediaria y transportista, y que no esté en una lista interna de no usar después de un incidente de robo. Estas reglas reflejan el propio apetito de riesgo y los contratos de esta intermediaria. Ningún producto del mercado lo hace como lo necesitan, y las herramientas genéricas de cumplimiento que evaluaron cubrían solo la mitad.
+Antes de que se le pueda ofrecer una carga a cualquier transportista, sin embargo, hay que darlo de alta. La intermediaria comprueba que la autorización de operación del transportista esté vigente, que su certificado de seguro cubra el valor de la carga, que haya firmado el contrato entre intermediaria y transportista, y que no esté en una lista interna de no usar después de un incidente de robo. Estas reglas reflejan el propio apetito de riesgo y los contratos de esta intermediaria. Ningún producto del mercado lo hace como lo necesitan, y las herramientas genéricas de cumplimiento que evaluaron cubrían solo la mitad.
 
-De ahí se siguen dos modos de falla. En el primero, el alta se trata como algo secundario: unos cuantos scripts y una hoja de cálculo que mantiene operaciones. El motor de emparejamiento ofrece cargas a transportistas cuyo seguro venció el mes pasado, y la empresa absorbe una reclamación. En el segundo, un equipo entusiasta le da al alta el tratamiento completo: agregados ricos (consulta [Agregado](../agregado/)), eventos de dominio, fuente de eventos y una hoja de ruta de seis meses. El alta queda hermosa y el motor de precios se queda atrás frente a un competidor. Ninguno de los dos equipos preguntó qué tipo de subdominio es el alta.
+De ahí se siguen dos modos de fallo. En el primero, el alta se trata como algo secundario: unos cuantos scripts y una hoja de cálculo que mantiene operaciones. El motor de emparejamiento ofrece cargas a transportistas cuyo seguro venció el mes pasado, y la empresa absorbe una reclamación. En el segundo, un equipo entusiasta le da al alta el tratamiento completo: agregados ricos (consulta [Agregado](../agregado/)), eventos de dominio, fuente de eventos y una hoja de ruta de seis meses. El alta queda hermosa y el motor de precios se queda atrás frente a un competidor. Ninguno de los dos equipos preguntó qué tipo de subdominio es el alta.
 
 ## Contexto y fuerzas
 
@@ -56,15 +56,15 @@ Clasifica cada subdominio, y cuando uno sea específico del negocio pero no dife
 1. **Constrúyelo internamente, de forma simple.** Prefiere la arquitectura menos elaborada que lo mantenga correcto: pantallas CRUD, un [Guion de transacción](../guion-de-transacción/), un [Registro activo](../registro-activo/), una herramienta low-code o un servicio pequeño. Reserva las técnicas de un [Modelo de dominio](../modelo-de-dominio/) rico para el núcleo.
 2. **Dale una frontera.** Ponlo en su propio [Contexto delimitado](../contexto-delimitado/) para que sus datos y su vocabulario no se enreden con el núcleo. Un esquema propio a menudo basta.
 3. **Expón lo que el núcleo necesita, en los términos del núcleo.** El núcleo rara vez necesita todo el modelo de soporte. Necesita una respuesta: «¿este transportista es elegible para esta carga?». Publica esa respuesta como una interfaz estrecha.
-4. **Acuerden la relación.** En el [Mapa de contextos](../mapa-de-contextos/), el núcleo suele ser un cliente río abajo del contexto de soporte, en un arreglo [Cliente-proveedor](../cliente-proveedor/) donde las necesidades del núcleo guían las prioridades del equipo de soporte.
-5. **Asígnale personas con sensatez.** Personas desarrolladoras junior, un grupo de plataforma o un equipo tercerizado pueden ser buenos dueños de un subdominio de soporte, siempre que alguien sea claramente responsable.
+4. **Acuerden la relación.** En el [Mapa de contextos](../mapa-de-contextos/), el núcleo suele ser un cliente aguas abajo del contexto de soporte, en un acuerdo [Cliente-proveedor](../cliente-proveedor/) donde las necesidades del núcleo guían las prioridades del equipo de soporte.
+5. **Asígnale personas con sensatez.** Personas desarrolladoras junior, un grupo de plataforma o un equipo externo pueden ser buenos dueños de un subdominio de soporte, siempre que alguien sea claramente responsable.
 
 Los participantes son:
 
 - **Dominio central**: el consumidor cuya corrección depende de la capacidad de soporte.
 - **Subdominio de soporte**: la capacidad específica del negocio, implementada con un diseño simple.
 - **Interfaz publicada**: una superficie pequeña y estable de consultas o comandos que llama el núcleo.
-- **Dueño**: un equipo con nombre responsable de mantener confiable el contexto de soporte.
+- **Dueño**: un equipo con nombre responsable de mantener fiable el contexto de soporte.
 
 La distinción clave frente a un [Subdominio genérico](../subdominio-genérico/) es de dónde viene la solución. Genérico significa «todos tienen este problema de la misma forma», así que compras o adoptas. De soporte significa «esto es específico nuestro pero no es por lo que ganamos», así que construyes, de forma barata.
 
@@ -91,7 +91,7 @@ flowchart LR
     TS --> FMCSA
 ```
 
-El emparejador de cargas hace una sola pregunta mediante la interfaz de elegibilidad. Detrás de ella, el contexto de alta es sencillo: pantallas de administración y scripts que leen y escriben registros de transportistas y de vez en cuando llaman a una consulta externa de autorizaciones. El núcleo nunca ve certificados de seguro ni versiones de contratos, solo un sí o un no con motivos.
+El emparejador de cargas hace una sola pregunta mediante la interfaz de elegibilidad. Detrás de ella, el contexto de alta es sencillo: pantallas de gestión y scripts que leen y escriben registros de transportistas y de vez en cuando llaman a una consulta externa de autorizaciones. El núcleo nunca ve certificados de seguro ni versiones de contratos, solo un sí o un no con motivos.
 
 ## Ejemplo
 
@@ -115,7 +115,7 @@ export interface CarrierEligibility {
 }
 ```
 
-Por dentro, la implementación es simple a propósito. Es un guion de transacción sobre unas cuantas tablas. No hay agregados ni eventos de dominio porque las reglas son una lista de verificación corta y los datos cambian mediante pantallas de administración.
+Por dentro, la implementación es simple a propósito. Es un guion de transacción sobre unas cuantas tablas. No hay agregados ni eventos de dominio porque las reglas son una lista de verificación corta y los datos cambian mediante pantallas de gestión.
 
 ```typescript
 interface CarrierRow {
@@ -240,9 +240,9 @@ La asimetría es el punto. El código de alta son unas 50 líneas de lógica sim
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Concentra el esfuerzo de modelado en el núcleo | Los diseños simples pueden volverse difíciles de cambiar si la complejidad crece sin que nadie lo note |
-| Se ajusta exactamente al negocio, a diferencia de un producto genérico | Lo construyes y lo mantienes tú, sin un proveedor que comparta el costo |
-| Se vuelven viables la asignación de personas con menos experiencia y menor costo y la tercerización | El bajo estatus puede llevar al descuido y a un deterioro silencioso |
+| Concentra el esfuerzo de modelado en el núcleo | Los diseños simples pueden acabar siendo difíciles de cambiar si la complejidad crece sin que nadie lo note |
+| Se ajusta exactamente al negocio, a diferencia de un producto genérico | Lo construyes y lo mantienes tú, sin un proveedor que comparta el coste |
+| Pasan a ser viables la asignación de personas con menos experiencia y menor coste y la externalización | El bajo estatus puede llevar al descuido y a un deterioro silencioso |
 | Una frontera clara limita el daño cuando está desordenado por dentro | Ascenderlo a central después puede requerir una reescritura |
 | Rápido de entregar con CRUD, scripts o herramientas low-code | Los contratos de integración con el núcleo todavía deben mantenerse |
 
@@ -253,9 +253,9 @@ La tensión central está entre la economía y la corrección. Quieres gastar lo
 - **Diseña la interfaz desde el lado del núcleo.** Pregunta qué decisión toma el núcleo y expón exactamente eso. Una interfaz estrecha también te permite reconstruir el interior después sin romper el núcleo.
 - **No tomes prestado el modelo del núcleo.** Compartir clases de entidades entre el núcleo y un contexto de soporte acopla sus ritmos de cambio. Si debes compartir, hazlo un [Núcleo compartido](../núcleo-compartido/) pequeño y explícito.
 - **Mantén explícita la propiedad.** «Todos somos dueños del alta» significa que nadie lo es. Pon el contexto en la hoja de ruta de un equipo.
-- **El low-code es legítimo aquí.** Las herramientas internas de administración, los productos de flujos de trabajo o las hojas de cálculo con una API pueden ser la implementación correcta, siempre que la interfaz con el núcleo sea estable y esté probada.
+- **El low-code es legítimo aquí.** Las herramientas internas de gestión, los productos de flujos de trabajo o las hojas de cálculo con una API pueden ser la implementación correcta, siempre que la interfaz con el núcleo sea estable y esté probada.
 - **Rastrea la complejidad.** Si a los guiones de transacción les brotan reglas duplicadas y casos especiales, refactoriza hacia un modelo de dominio, o reclasifica.
-- **Usa la clasificación en la planeación.** Los core domain charts, que ubican cada subdominio en ejes de diferenciación de negocio y complejidad del modelo, vuelven concreta la conversación sobre la inversión.
+- **Usa la clasificación en la planificación.** Los core domain charts, que ubican cada subdominio en ejes de diferenciación de negocio y complejidad del modelo, hacen concreta la conversación sobre la inversión.
 
 ## Usos conocidos
 

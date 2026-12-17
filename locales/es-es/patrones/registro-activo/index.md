@@ -33,7 +33,7 @@ Darle a cada fila de una tabla un objeto que se comporte como objeto de dominio 
 
 ## Problema
 
-Estás construyendo la parte de gestión de pedidos de una tienda en línea pequeña. Hay una tabla `orders` con un id, un id de cliente, un estado, un total en centavos y una marca de tiempo de colocación. Las reglas de negocio son modestas: un pedido solo puede colocarse mientras es un borrador, debe tener un total positivo, y un pedido colocado puede cancelarse dentro de una ventana de tiempo.
+Estás construyendo la parte de gestión de pedidos de una tienda en línea pequeña. Hay una tabla `orders` con un id, un id de cliente, un estado, un total en céntimos y una marca de tiempo de realización. Las reglas de negocio son modestas: un pedido solo puede realizarse mientras es un borrador, debe tener un total positivo, y un pedido realizado puede cancelarse dentro de una ventana de tiempo.
 
 Si escribes estas reglas como procedimientos independientes (consulta [Guion de transacción](../guion-de-transacción/)), cada procedimiento carga una fila en un registro suelto, revisa algunos campos y escribe un `UPDATE`. Después de unos meses tienes una docena de guiones que reimplementan cada uno «¿este pedido sigue siendo un borrador?» de formas ligeramente distintas, y el SQL de la tabla `orders` está disperso entre todos ellos.
 
@@ -46,7 +46,7 @@ Quieres un hogar obvio para las reglas sobre un pedido y un hogar obvio para el 
 - **La lógica de dominio es simple y tiene forma de tabla.** Cada clase corresponde de cerca a una tabla, y la mayoría de las reglas tratan sobre una sola fila a la vez.
 - **La velocidad de desarrollo importa.** Las pantallas de crear, leer, actualizar y eliminar (CRUD) forman la mayor parte de la aplicación, y quieres que sean rápidas de construir y fáciles de leer.
 - **Que se pueda descubrir importa.** Una persona recién llegada debería encontrar todo sobre los pedidos en un solo archivo: campos, reglas y consultas.
-- **El acoplamiento al esquema es un costo.** Atar los objetos de dominio a la estructura de la tabla hace que los cambios de esquema repercutan en el código de negocio y que ese código sea difícil de probar sin una base de datos.
+- **El acoplamiento al esquema es un coste.** Atar los objetos de dominio a la estructura de la tabla hace que los cambios de esquema repercutan en el código de negocio y que ese código sea difícil de probar sin una base de datos.
 - **Los dominios complejos tensan el patrón.** La herencia, las colecciones, los objetos de valor y las reglas que abarcan muchos objetos no encajan limpiamente en «un objeto por fila».
 - **El [desajuste de impedancia objeto-relacional](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) es real**, pero pequeño cuando el modelo de objetos se mantiene a propósito cerca del relacional.
 
@@ -98,7 +98,7 @@ classDiagram
     Database --> orders_table : reads and writes
 ```
 
-El código de la aplicación llama a un buscador estático, que ejecuta un `SELECT`, construye un `Order` a partir de cada fila y lo devuelve. Luego la aplicación llama a métodos de dominio como `place()`, que validan y cambian campos en memoria. Por último llama a `save()`, que emite un `INSERT` o un `UPDATE` para esa única fila. La clase es a la vez el concepto de dominio y el vocero de la tabla.
+El código de la aplicación llama a un buscador estático, que ejecuta un `SELECT`, construye un `Order` a partir de cada fila y lo devuelve. Luego la aplicación llama a métodos de dominio como `place()`, que validan y cambian campos en memoria. Por último llama a `save()`, que emite un `INSERT` o un `UPDATE` para esa única fila. La clase es a la vez el concepto de dominio y el portavoz de la tabla.
 
 ## Ejemplo
 
@@ -264,20 +264,20 @@ Observa lo que sabe la clase `Order`: sus reglas de negocio, el nombre de su tab
 | Retroalimentación rápida para pantallas CRUD y prototipos | Fomenta consultas perezosas por fila que causan el problema de «consultas N+1» |
 | Soporte maduro de frameworks en muchos lenguajes | Las clases crecen a medida que las reglas se acumulan junto al SQL y los callbacks |
 
-La tensión central está entre la simplicidad de ahora y la flexibilidad de después. El registro activo gana al negarse a separar el dominio de la base de datos: cuando ambos tienen la misma forma, esa negativa ahorra toda una capa de código. Cuando el dominio se vuelve más rico que el esquema, esa misma negativa se convierte en el problema, porque cada regla vive ahora en una clase que también es una tabla y las dos formas tiran en direcciones opuestas. Elige el registro activo a propósito para modelos que seguirán cerca de sus tablas, y vigila las señales de que ya te quedó chico: clases de modelo gordas, pruebas que necesitan una base de datos para reglas de negocio puras y trucos de SQL para que los objetos encajen.
+La tensión central está entre la simplicidad de ahora y la flexibilidad de después. El registro activo gana al negarse a separar el dominio de la base de datos: cuando ambos tienen la misma forma, esa negativa ahorra toda una capa de código. Cuando el dominio se vuelve más rico que el esquema, esa misma negativa se convierte en el problema, porque cada regla vive ahora en una clase que también es una tabla y las dos formas tiran en direcciones opuestas. Elige el registro activo a propósito para modelos que seguirán cerca de sus tablas, y vigila las señales de que ya se te ha quedado pequeño: clases de modelo gordas, pruebas que necesitan una base de datos para reglas de negocio puras y trucos de SQL para que los objetos encajen.
 
 ## Notas de implementación
 
-- **Mantén los buscadores en la clase y la lógica en la instancia.** Métodos estáticos para las consultas, métodos de instancia para las reglas y la persistencia. Resiste la tentación de poner consultas no relacionadas en cualquier modelo que esté a la mano.
+- **Mantén los buscadores en la clase y la lógica en la instancia.** Métodos estáticos para las consultas, métodos de instancia para las reglas y la persistencia. Resiste la tentación de poner consultas no relacionadas en cualquier modelo que esté a mano.
 - **Usa un supertipo de capa.** Implementa una sola vez `save`, `delete` y `find` genéricos, guiados por un nombre de tabla y una lista de columnas (una forma ligera de [Mapeo de metadatos](../mapeo-de-metadatos/)).
-- **Cuidado con las consultas N+1.** Un ciclo sobre 100 pedidos que lee `order.customer` puede disparar 100 consultas extra si las asociaciones se cargan de forma perezosa (consulta [Carga diferida](../carga-diferida/)). Los frameworks ofrecen carga anticipada, por ejemplo `includes` en Rails; úsala en las vistas de listas.
+- **Cuidado con las consultas N+1.** Un bucle sobre 100 pedidos que lee `order.customer` puede disparar 100 consultas extra si las asociaciones se cargan de forma perezosa (consulta [Carga diferida](../carga-diferida/)). Los frameworks ofrecen carga anticipada, por ejemplo `includes` en Rails; úsala en las vistas de listas.
 - **Ten cuidado con los callbacks.** Los hooks como «antes de guardar» y «después de confirmar» son cómodos, pero los efectos secundarios ocultos en ellos (enviar correos, llamar a otros servicios) son una fuente común de sorpresas. Para todo lo que vaya más allá de la fila misma, prefiere llamadas explícitas en una [Capa de servicio](../capa-de-servicio/).
 - **Objetos duplicados para una fila.** Llamar dos veces a `Order.find(42)` da dos objetos independientes; actualizar ambos lleva a actualizaciones perdidas. Un [Mapa de identidad](../mapa-de-identidad/) o un [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) resuelven esto cuando importa.
 - **Cómo salir.** Cuando un modelo supera al patrón, extrae primero las reglas de negocio a clases simples, conserva el registro activo como objeto de persistencia detrás de un [Repositorio](../repositorio/) y avanza poco a poco hacia un mapeador de datos.
 
 ## Usos conocidos
 
-- La biblioteca Active Record de Ruby on Rails, nombrada por el patrón, es la implementación más conocida y moldeó la forma en que toda una generación de frameworks web maneja la persistencia.
+- La biblioteca Active Record de Ruby on Rails, nombrada por el patrón, es la implementación más conocida y moldeó la forma en que toda una generación de frameworks web gestiona la persistencia.
 - El ORM Eloquent de Laravel para PHP sigue el patrón: los modelos extienden una clase base y exponen `save`, `delete` y métodos de consulta estáticos.
 - El ORM de Django les da a las instancias de modelo `save()` y `delete()` y pone las consultas en un manager, lo que es un estilo de registro activo.
 - TypeORM para TypeScript admite ambos estilos; las entidades que extienden `BaseEntity` obtienen métodos de registro activo, mientras que la alternativa usa repositorios al estilo del mapeador de datos.

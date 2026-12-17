@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un objeto de valor modela un concepto descriptivo, como un rango de fechas, una dirección de correo, una cantidad o un monto de dinero, como un objeto cuya identidad no es nada más que sus valores. Dos objetos de valor con los mismos valores son intercambiables, así que la igualdad compara valores, no referencias. Como son intercambiables, los objetos de valor deberían ser inmutables: reemplazas uno, nunca lo editas. Son los bloques de construcción pequeños y precisos que mantienen honesto un modelo de dominio.
+Un objeto de valor modela un concepto descriptivo, como un rango de fechas, una dirección de correo, una cantidad o un importe de dinero, como un objeto cuya identidad no es nada más que sus valores. Dos objetos de valor con los mismos valores son intercambiables, así que la igualdad compara valores, no referencias. Como son intercambiables, los objetos de valor deberían ser inmutables: reemplazas uno, nunca lo editas. Son los bloques de construcción pequeños y precisos que mantienen honesto un modelo de dominio.
 
 ## También conocido como
 
@@ -39,7 +39,7 @@ Representar un concepto del dominio que se define por sus atributos como un obje
 
 ## Problema
 
-Imagina el servicio de reservaciones de una pequeña cadena de hoteles. Una reservación tiene el correo de la persona huésped y una fecha de entrada y otra de salida. En la primera versión son campos simples:
+Imagina el servicio de reservas de una pequeña cadena de hoteles. Una reserva tiene el correo de la persona huésped y una fecha de entrada y otra de salida. En la primera versión son campos simples:
 
 ```typescript
 interface Booking {
@@ -52,7 +52,7 @@ interface Booking {
 
 En un año, los siguientes bugs llegan al sistema de seguimiento:
 
-- **Aliasing.** Una herramienta del personal copia una reservación para crear una parecida para un segundo cuarto: `{ ...original, roomId: "204" }`. El spread copia la referencia a los mismos objetos `Date`. Cuando el recepcionista extiende la segunda estancia con `copy.checkOut.setDate(copy.checkOut.getDate() + 1)`, la salida de la primera reservación también se mueve. Fowler lo llama el [bug de aliasing](https://martinfowler.com/bliki/AliasingBug.html), y solo existe porque un objeto mutable se está tratando como un valor.
+- **Aliasing.** Una herramienta del personal copia una reserva para crear una parecida para una segunda habitación: `{ ...original, roomId: "204" }`. El spread copia la referencia a los mismos objetos `Date`. Cuando el recepcionista extiende la segunda estancia con `copy.checkOut.setDate(copy.checkOut.getDate() + 1)`, la salida de la primera reserva también se mueve. Fowler lo llama el [bug de aliasing](https://martinfowler.com/bliki/AliasingBug.html), y solo existe porque un objeto mutable se está tratando como un valor.
 - **Reglas dispersas.** «La salida debe ser después de la entrada» se hace cumplir en el formulario web, en el manejador de la API y en el proceso de importación, cada uno de forma ligeramente distinta. El proceso de importación acepta estancias de cero noches.
 - **Igualdad equivocada.** La detección de duplicados hace `a.checkIn === b.checkIn`, que compara referencias y siempre es falso para dos fechas analizadas por separado.
 - **Normalización inconsistente.** `Pat@Example.COM` y `Pat@example.com` producen dos perfiles de huésped porque nadie se puso de acuerdo en dónde normalizar el correo.
@@ -66,7 +66,7 @@ Cada bug es pequeño. Juntos son el mal olor de la [Obsesión por los primitivos
 - **Las referencias son baratas de compartir y peligrosas de mutar.** Compartir un objeto es eficiente hasta que alguien lo cambia en su lugar.
 - **La validación quiere un solo hogar.** Si cada quien llama valida, cada quien valida de forma distinta.
 - **Los lenguajes usan por defecto la igualdad por referencia.** En JavaScript, `===`, las claves de `Map` y la pertenencia a un `Set` comparan referencias para los objetos.
-- **Los tipos pequeños tienen un costo.** Cada tipo nuevo necesita construcción, serialización, mapeo de persistencia y un nombre en el que la gente esté de acuerdo.
+- **Los tipos pequeños tienen un coste.** Cada tipo nuevo necesita construcción, serialización, mapeo de persistencia y un nombre en el que la gente esté de acuerdo.
 - **La persistencia prefiere columnas planas.** Las bases de datos guardan un rango de fechas como dos columnas, no como un objeto.
 
 ## Solución
@@ -115,7 +115,7 @@ classDiagram
     Booking *-- EmailAddress
 ```
 
-`Booking` es una entidad: tiene un id y su estado cambia con el tiempo. Sus atributos `stay` y `guest` son valores. Cuando se extiende una estancia, la reservación reemplaza su `DateRange` por uno nuevo que devuelve `extendBy`; el rango viejo nunca se modifica, así que cualquier otro código que lo tenga no se ve afectado.
+`Booking` es una entidad: tiene un id y su estado cambia con el tiempo. Sus atributos `stay` y `guest` son valores. Cuando se extiende una estancia, la reserva reemplaza su `DateRange` por uno nuevo que devuelve `extendBy`; el rango viejo nunca se modifica, así que cualquier otro código que lo tenga no se ve afectado.
 
 ## Ejemplo
 
@@ -250,13 +250,13 @@ console.log(nightsByRange.get(DateRange.of("2026-07-10", "2026-07-13").key)); //
 DateRange.of("2026-02-30", "2026-03-02"); // throws InvalidValueError: Invalid date: "2026-02-30"
 ```
 
-Observa lo que desapareció. La regla de «salida después de la entrada», el conteo de noches, la verificación de traslape y la normalización del correo existen exactamente una vez cada una. El bug de aliasing del problema no puede ocurrir, porque `extend` pone un rango nuevo y el compartido está congelado. Y cualquier función que recibe un `DateRange` puede saltarse la validación, porque no se puede construir uno inválido.
+Observa lo que desapareció. La regla de «salida después de la entrada», el recuento de noches, la verificación de solape y la normalización del correo existen exactamente una vez cada una. El bug de aliasing del problema no puede ocurrir, porque `extend` pone un rango nuevo y el compartido está congelado. Y cualquier función que recibe un `DateRange` puede saltarse la validación, porque no se puede construir uno inválido.
 
 ## Cuándo usarlo
 
-- Un concepto se define por completo por sus atributos: montos, cantidades, medidas, rangos, coordenadas, direcciones, identificadores como SKUs o ISBNs, direcciones de correo, colores.
+- Un concepto se define por completo por sus atributos: importes, cantidades, medidas, rangos, coordenadas, direcciones, identificadores como SKUs o ISBNs, direcciones de correo, colores.
 - Un primitivo (`string`, `number`, `Date`) lleva reglas que hoy se verifican en varios lugares.
-- Varios campos siempre viajan juntos (un inicio y un fin, un monto y una moneda, una latitud y una longitud); este es el mal olor de los [Grupos de datos](../grupos-de-datos/).
+- Varios campos siempre viajan juntos (un inicio y un fin, un importe y una moneda, una latitud y una longitud); este es el mal olor de los [Grupos de datos](../grupos-de-datos/).
 - Estás compartiendo un objeto entre varios dueños y necesitas descartar los bugs de aliasing.
 - Quieres que las firmas de las funciones digan lo que significan: `reserve(room: RoomNumber, stay: DateRange)` en lugar de `reserve(room: string, from: Date, to: Date)`.
 
@@ -264,9 +264,9 @@ Observa lo que desapareció. La regla de «salida después de la entrada», el c
 
 - La cosa tiene una identidad que persiste mientras sus atributos cambian, como un cliente, un pedido o una cuenta bancaria. Modélala como una [Entidad](../entidad/).
 - Los datos son un transporte pasajero que cruza una frontera sin comportamiento, como el cuerpo de una solicitud. Basta con un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/); conviértelo en objetos de valor en el borde.
-- El tipo extra no aporta nada: un `number` simple para un contador de ciclo o una bandera `boolean` están bien.
+- El tipo extra no aporta nada: un `number` simple para un contador de bucle o una bandera `boolean` están bien.
 - Solo necesitas que el compilador deje de confundir dos cadenas, sin comportamiento ni validación. Un [Tipo con marca](../tipo-con-marca/) es más ligero.
-- En un ciclo numérico ajustado donde asignar millones de objetos pequeños es mediblemente demasiado lento. Conserva los primitivos dentro del ciclo crítico y envuelve los resultados.
+- En un bucle numérico ajustado donde asignar millones de objetos pequeños es mediblemente demasiado lento. Conserva los primitivos dentro del bucle crítico y envuelve los resultados.
 
 ## Ventajas y desventajas
 
@@ -278,12 +278,12 @@ Observa lo que desapareció. La regla de «salida después de la entrada», el c
 | Las firmas se documentan solas y se verifican por tipos | La persistencia y la serialización necesitan código de mapeo explícito |
 | Elimina los bugs de aliasing por construcción | Los equipos nuevos en la idea pueden envolver todo, incluidos los conceptos con identidad |
 
-La tensión central está entre la expresividad y la ceremonia. Un primitivo no cuesta ningún esfuerzo crearlo y no cuesta nada hasta que sus reglas empiezan a filtrarse por todas partes; un objeto de valor cuesta una clase, una fábrica y algo de mapeo, y luego paga cada vez que quien llama puede confiar en él sin verificar. Crea objetos de valor para los conceptos que llevan reglas o viajan en grupos, y deja que los datos verdaderamente sin reglas sigan siendo primitivos. La inmutabilidad es la parte en la que no hay que ceder: un «objeto de valor» mutable es lo peor de ambos mundos, con el costo de una clase y los bugs de aliasing de una referencia compartida.
+La tensión central está entre la expresividad y la ceremonia. Un primitivo no cuesta ningún esfuerzo crearlo y no cuesta nada hasta que sus reglas empiezan a filtrarse por todas partes; un objeto de valor cuesta una clase, una fábrica y algo de mapeo, y luego paga cada vez que quien llama puede confiar en él sin verificar. Crea objetos de valor para los conceptos que llevan reglas o viajan en grupos, y deja que los datos verdaderamente sin reglas sigan siendo primitivos. La inmutabilidad es la parte en la que no hay que ceder: un «objeto de valor» mutable es lo peor de ambos mundos, con el coste de una clase y los bugs de aliasing de una referencia compartida.
 
 ## Notas de implementación
 
 - **Congela, y haz los campos de solo lectura.** `readonly` solo lo hace cumplir el compilador; `Object.freeze(this)` además detiene la mutación en tiempo de ejecución. Congelar es superficial, así que un objeto de valor solo debería contener primitivos u otros valores inmutables.
-- **Nunca expongas internos mutables.** Devolver un `Date` o un arreglo guardado permite que quien llama lo mute. Guarda primitivos (como hace el ejemplo con los números de día) o devuelve copias.
+- **Nunca expongas internos mutables.** Devolver un `Date` o un array guardado permite que quien llama lo mute. Guarda primitivos (como hace el ejemplo con los números de día) o devuelve copias.
 - **Ofrece una clave canónica para las colecciones.** `Map` y `Set` comparan los objetos por referencia. Una cadena `key`, o una caché de internado que devuelva la misma instancia para valores iguales, hace que los valores se puedan usar como claves.
 - **Serializa de forma deliberada.** `toJSON` controla el formato de transmisión; una función estática de análisis correspondiente restaura el valor. No dejes que un serializador genérico reconstruya instancias saltándose la fábrica y su validación.
 - **Persiste como columnas, no como tablas.** Mapea un valor a la tabla de su dueño con [Valor incrustado](../valor-incrustado/), o a una sola columna con [LOB serializado](../lob-serializado/) cuando es complejo. Los valores rara vez merecen su propia tabla y nunca merecen su propia columna de identidad en el dominio.
@@ -301,7 +301,7 @@ La tensión central está entre la expresividad y la ceremonia. Un primitivo no 
 
 ## Patrones relacionados
 
-- [Dinero](../dinero/): un objeto de valor para montos y monedas, con reglas de aritmética, redondeo y asignación.
+- [Dinero](../dinero/): un objeto de valor para importes y monedas, con reglas de aritmética, redondeo y asignación.
 - [Entidad](../entidad/): la contraparte con identidad y ciclo de vida; las entidades contienen objetos de valor como atributos.
 - [Objeto inmutable](../objeto-inmutable/): la técnica general; los objetos de valor agregan encima igualdad por valor y comportamiento de dominio.
 - [Valor incrustado](../valor-incrustado/): cómo guardar los campos de un objeto de valor dentro de la tabla de su dueño.

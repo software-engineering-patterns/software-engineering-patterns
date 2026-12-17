@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un esquema de copo de nieve es un esquema de estrella (consulta [Esquema de estrella](../esquema-de-estrella/)) cuyas tablas de dimensiones se normalizaron. En lugar de una dimensión `product` ancha que repite la subcategoría y la categoría en cada fila, la fila del producto apunta a una fila de subcategoría, que apunta a una fila de categoría. Dibujadas en un pizarrón, las cadenas ramificadas de dimensiones alrededor de la tabla de hechos central parecen un copo de nieve, de ahí el nombre.
+Un esquema de copo de nieve es un esquema de estrella (consulta [Esquema de estrella](../esquema-de-estrella/)) cuyas tablas de dimensiones se normalizaron. En lugar de una dimensión `product` ancha que repite la subcategoría y la categoría en cada fila, la fila del producto apunta a una fila de subcategoría, que apunta a una fila de categoría. Dibujadas en una pizarra, las cadenas ramificadas de dimensiones alrededor de la tabla de hechos central parecen un copo de nieve, de ahí el nombre.
 
 ## También conocido como
 
@@ -40,15 +40,15 @@ Quitar la redundancia de las tablas de dimensiones de un [modelo dimensional](ht
 
 ## Problema
 
-Imagina el data mart de ventas de una tienda con 400,000 productos, 2,000 tiendas y unos cuantos miles de millones de líneas de venta. La dimensión de producto en un esquema de estrella es una sola tabla ancha: SKU, nombre del producto, marca, subcategoría, comprador de la subcategoría, categoría, meta de margen de la categoría, departamento, etcétera. La dimensión de tienda repite la ciudad, el estado, la región, el gerente de la región y el país en cada fila de tienda.
+Imagina el data mart de ventas de una tienda con 400 000 productos, 2000 tiendas y unos cuantos miles de millones de líneas de venta. La dimensión de producto en un esquema de estrella es una sola tabla ancha: SKU, nombre del producto, marca, subcategoría, comprador de la subcategoría, categoría, objetivo de margen de la categoría, departamento, etcétera. La dimensión de tienda repite la ciudad, el estado, la región, el gerente de la región y el país en cada fila de tienda.
 
-Eso funciona hasta que el negocio se reorganiza. Comercialización fusiona dos categorías y reasigna 60,000 productos. Una región tiene un gerente nuevo. En la dimensión ancha, cada uno de esos cambios es una actualización masiva sobre decenas de miles de filas, y si el proceso de carga actualiza la mitad antes de fallar, los informes discrepan brevemente sobre a qué categoría pertenece un producto. Los mismos atributos de categoría se copian en un segundo data mart para el inventario, y las dos copias se desvían.
+Eso funciona hasta que el negocio se reorganiza. Comercialización fusiona dos categorías y reasigna 60 000 productos. Una región tiene un gerente nuevo. En la dimensión ancha, cada uno de esos cambios es una actualización masiva sobre decenas de miles de filas, y si el proceso de carga actualiza la mitad antes de fallar, los informes discrepan brevemente sobre a qué categoría pertenece un producto. Los mismos atributos de categoría se copian en un segundo data mart para el inventario, y las dos copias se desvían.
 
 Una presión aparte viene del lado de la fuente. El catálogo de productos en el sistema operativo ya está normalizado: los productos, las subcategorías, las categorías y los departamentos son tablas separadas con sus propias claves y dueños. Aplanarlos en una sola dimensión significa escribir y mantener lógica de transformación, y el equipo responsable del almacén de datos preferiría reflejar la jerarquía de la fuente en lugar de reinventarla.
 
 ## Contexto y fuerzas
 
-- **Redundancia contra costo de uniones.** Una dimensión plana repite los atributos de la jerarquía en cada fila; una normalizada los guarda una vez pero cuesta una unión por nivel de jerarquía en el momento de la consulta.
+- **Redundancia frente a coste de uniones.** Una dimensión plana repite los atributos de la jerarquía en cada fila; una normalizada los guarda una vez pero cuesta una unión por nivel de jerarquía en el momento de la consulta.
 - **Anomalías de actualización.** La [normalización de bases de datos](https://en.wikipedia.org/wiki/Database_normalization) existe para impedir que un solo hecho se guarde en varios lugares que pueden discrepar. Las dimensiones anchas reintroducen ese riesgo.
 - **El almacenamiento es barato; las dimensiones son pequeñas.** En la mayoría de los almacenes de datos la tabla de hechos es órdenes de magnitud más grande que todas las dimensiones juntas, así que el espacio que se ahorra al normalizar las dimensiones suele ser trivial.
 - **Las personas usuarias de negocio y las herramientas de BI quieren modelos simples.** Las personas analistas que escriben SQL, y las capas semánticas en herramientas como Power BI, funcionan mejor cuando cada dimensión es una sola tabla unida directamente al hecho.
@@ -57,7 +57,7 @@ Una presión aparte viene del lado de la fuente. El catálogo de productos en el
 
 ## Solución
 
-Mantén la tabla de hechos exactamente como en un esquema de estrella: una fila por evento de negocio a una granularidad declarada, medidas numéricas y claves foráneas hacia las dimensiones. Luego normaliza algunas o todas las dimensiones, normalmente a [tercera forma normal](https://en.wikipedia.org/wiki/Third_normal_form), a lo largo de sus jerarquías naturales. Cada nivel de una jerarquía se vuelve su propia tabla con una [clave sustituta](https://en.wikipedia.org/wiki/Surrogate_key), y cada nivel inferior lleva una clave foránea hacia el nivel de arriba.
+Mantén la tabla de hechos exactamente como en un esquema de estrella: una fila por evento de negocio a una granularidad declarada, medidas numéricas y claves foráneas hacia las dimensiones. Luego normaliza algunas o todas las dimensiones, normalmente a [tercera forma normal](https://en.wikipedia.org/wiki/Third_normal_form), a lo largo de sus jerarquías naturales. Cada nivel de una jerarquía se convierte en su propia tabla con una [clave sustituta](https://en.wikipedia.org/wiki/Surrogate_key), y cada nivel inferior lleva una clave foránea hacia el nivel de arriba.
 
 Los participantes son:
 
@@ -100,7 +100,7 @@ erDiagram
     }
 ```
 
-La tabla de hechos del centro no cambia respecto a un esquema de estrella. La dimensión de fecha se queda plana porque los atributos del calendario nunca cambian y son baratos de repetir. Producto y tienda están en copo de nieve: una consulta que agrupa las ventas por categoría debe recorrer de hecho a producto a subcategoría a categoría, tres uniones donde un esquema de estrella necesitaría una. Cambiar la meta de margen de una categoría es una actualización de una sola fila.
+La tabla de hechos del centro no cambia respecto a un esquema de estrella. La dimensión de fecha se queda plana porque los atributos del calendario nunca cambian y son baratos de repetir. Producto y tienda están en copo de nieve: una consulta que agrupa las ventas por categoría debe recorrer de hecho a producto a subcategoría a categoría, tres uniones donde un esquema de estrella necesitaría una. Cambiar la objetivo de margen de una categoría es una actualización de una sola fila.
 
 ## Ejemplo
 
@@ -211,20 +211,20 @@ async function nightly(db: Sql, catalog: () => Promise<CatalogProduct[]>) {
 }
 ```
 
-Fíjate en el costo de ambos lados. El cargador debe crear los padres antes que los hijos y guardar en caché sus claves, algo que una dimensión plana nunca necesita. El informe necesita siete uniones; la consulta equivalente en un esquema de estrella necesita tres. El beneficio es igual de visible: cuando comercialización cambia la meta de margen de una categoría, cambia una fila en `dim_category` y cada producto la hereda.
+Fíjate en el coste de ambos lados. El cargador debe crear los padres antes que los hijos y guardar en caché sus claves, algo que una dimensión plana nunca necesita. El informe necesita siete uniones; la consulta equivalente en un esquema de estrella necesita tres. El beneficio es igual de visible: cuando comercialización cambia la objetivo de margen de una categoría, cambia una fila en `dim_category` y cada producto la hereda.
 
 ## Cuándo usarlo
 
 - Una jerarquía es compartida por varias dimensiones o data marts (la geografía que usan las dimensiones de tienda, cliente y proveedor) y quieres un solo dueño y una sola copia.
-- Una dimensión es muy grande y un pequeño grupo de sus atributos cambia seguido; separar esos atributos en un outrigger evita que la historia de [Dimensión de cambio lento](../dimensión-de-cambio-lento/) multiplique la tabla grande.
+- Una dimensión es muy grande y un pequeño grupo de sus atributos cambia a menudo; separar esos atributos en un outrigger evita que la historia de [Dimensión de cambio lento](../dimensión-de-cambio-lento/) multiplique la tabla grande.
 - Tu motor de almacén de datos o tu herramienta OLAP está diseñado alrededor de jerarquías normalizadas, y su cubo o capa semántica las aplana para las personas usuarias de todos modos.
 - Expones vistas aplanadas a quienes analizan y mantienes las tablas en copo de nieve como una capa interna cómoda para la integración.
-- Los atributos de la jerarquía los editan personas (por ejemplo, un equipo de planeación que mantiene las metas de las categorías) y deben cambiar de forma consistente e inmediata.
+- Los atributos de la jerarquía los editan personas (por ejemplo, un equipo de planificación que mantiene los objetivos de las categorías) y deben cambiar de forma consistente e inmediata.
 
 ## Cuándo no usarlo
 
 - Las personas analistas y las herramientas de BI consultan las tablas directamente. Las uniones extra hacen el SQL más difícil de escribir, más fácil de equivocar y más difícil de modelar para las herramientas.
-- El objetivo principal es la velocidad de consulta en un almacén de datos columnar. Los motores modernos manejan de forma muy eficiente las columnas de dimensión anchas y repetitivas mediante la compresión, así que la redundancia que quitas casi no cuesta nada.
+- El objetivo principal es la velocidad de consulta en un almacén de datos columnar. Los motores modernos tratan de forma muy eficiente las columnas de dimensión anchas y repetitivas mediante la compresión, así que la redundancia que quitas casi no cuesta nada.
 - La única motivación es ahorrar espacio. Las dimensiones son pequeñas junto a los hechos; el ahorro rara vez importa.
 - Tus jerarquías son irregulares o cambian de forma (productos que se saltan un nivel de subcategoría). Las tablas de nivel rígidas les quedan mal; una tabla puente o una columna con la ruta aplanada suele ser mejor.
 - Necesitas historia a lo largo de toda la jerarquía. Rastrear cambios de tipo 2 en cada nivel de un copo de nieve hace las uniones a un punto en el tiempo considerablemente más difíciles que en una dimensión plana.
@@ -245,7 +245,7 @@ La tensión central está entre la integridad que compra la normalización y la 
 
 - **Normaliza de forma parcial.** Normaliza las una o dos jerarquías que lo justifiquen; deja planas la fecha, las tablas de códigos pequeñas y las dimensiones basura.
 - **Publica vistas planas.** Crea una vista o una vista materializada por dimensión que vuelva a unir la cadena. Apunta las herramientas de BI a esas vistas.
-- **Carga de arriba hacia abajo, resuelve las claves de abajo hacia arriba.** Haz upsert de los niveles padre primero, guarda en caché sus claves sustitutas para el lote, y solo entonces inserta los hijos. Haz idempotente cada paso para que volver a ejecutar después de una falla sea seguro.
+- **Carga de arriba hacia abajo, resuelve las claves de abajo hacia arriba.** Haz upsert de los niveles padre primero, guarda en caché sus claves sustitutas para el lote, y solo entonces inserta los hijos. Haz idempotente cada paso para que volver a ejecutar después de un fallo sea seguro.
 - **Cuida la semántica de la historia.** Si una subcategoría se mueve a una categoría nueva y quieres informes «como era», decide si la historia vive en la dimensión base (tipo 2 en producto) o en la tabla de jerarquía. Mezclar ambas es una fuente común de conteos dobles.
 - **Revisa el optimizador.** La mayoría de los almacenes de datos reconocen las uniones en estrella y las optimizan; revisa los planes de consulta de las cadenas en copo de nieve, sobre todo en motores sin un buen reordenamiento de uniones.
 - **Prueba con totales conocidos.** Una fila de jerarquía faltante convierte una unión interna en hechos descartados en silencio. Concilia los totales de los hechos con y sin las uniones del copo de nieve en pruebas automatizadas.
@@ -260,7 +260,7 @@ La tensión central está entre la integridad que compra la normalización y la 
 
 - [Esquema de estrella](../esquema-de-estrella/): el punto de partida desnormalizado; un copo de nieve es una estrella con algunas dimensiones normalizadas.
 - [Desnormalización](../desnormalización/): el movimiento opuesto, que las vistas de presentación aplican para convertir un copo de nieve de vuelta en una estrella.
-- [Dimensión de cambio lento](../dimensión-de-cambio-lento/): el rastreo de la historia que se vuelve más difícil cuando una dimensión abarca varias tablas.
+- [Dimensión de cambio lento](../dimensión-de-cambio-lento/): el rastreo de la historia que se complica cuando una dimensión abarca varias tablas.
 - [Bóveda de datos](../bóveda-de-datos/): otro modelo de almacén de datos normalizado, orientado a la integración y la auditabilidad más que a las consultas.
 - [Extraer, transformar, cargar](../extraer-transformar-cargar/): el proceso de carga que debe resolver en orden las claves de la jerarquía.
 - [Vista materializada](../vista-materializada/): una forma de servir dimensiones aplanadas sin renunciar al almacenamiento normalizado.

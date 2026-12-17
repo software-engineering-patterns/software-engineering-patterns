@@ -51,7 +51,7 @@ async function reserveStock(order: Order): Promise<void> {
 }
 ```
 
-Bajo carga, cada solicitud abría un pool nuevo, las bases de datos llegaban a sus límites de conexiones y los temporizadores de verificación de salud se fugaban. Alguien convirtió el cliente en un Singleton, lo que arregló la fuga para una región y rompió las otras dos. Alguien más agregó un `Map<Region, InventoryDb>` a nivel de módulo, y luego un segundo módulo agregó su propio mapa, así que el proceso volvió a tener dos pools por región. Un tercer desarrollador notó que dos primeras solicitudes concurrentes para `"ap-south"` fallaban ambas en el mapa y ambas se conectaban.
+Bajo carga, cada solicitud abría un pool nuevo, las bases de datos llegaban a sus límites de conexiones y los temporizadores de verificación de salud se fugaban. Alguien convirtió el cliente en un Singleton, lo que arregló la fuga para una región y rompió las otras dos. Otra persona agregó un `Map<Region, InventoryDb>` a nivel de módulo, y luego un segundo módulo agregó su propio mapa, así que el proceso volvió a tener dos pools por región. Un tercer desarrollador notó que dos primeras solicitudes concurrentes para `"ap-south"` fallaban ambas en el mapa y ambas se conectaban.
 
 Lo que quieres es fácil de decir: un cliente por región, creado la primera vez que alguien lo necesita, compartido por todos después y imposible de construir de cualquier otra forma.
 
@@ -60,7 +60,7 @@ Lo que quieres es fácil de decir: un cliente por región, creado la primera vez
 - **Las instancias son costosas o tienen estado.** Las conexiones, las cachés, los buckets de límite de tasa y los descriptores de archivo no deberían duplicarse para el mismo recurso subyacente.
 - **La identidad importa por clave.** Dos objetos para la misma moneda, el mismo inquilino o la misma impresora discreparían sobre el estado o desperdiciarían recursos.
 - **El espacio de claves es conocido o crece despacio.** Un puñado de regiones, unos cientos de monedas, un conjunto de inquilinos que cambia a diario y no en cada solicitud.
-- **Quienes llaman están repartidos por toda la base de código.** Pasar un mapa a todas partes se siente pesado, así que la gente recurre a un punto de acceso global.
+- **Quienes llaman están repartidos por toda la base de código.** Pasar un mapa a todas partes resulta pesado, así que la gente recurre a un punto de acceso global.
 - **El acceso global es un pasivo.** Una búsqueda estática es acoplamiento oculto: las pruebas no pueden sustituir falsos con facilidad, y el estado se filtra entre casos de prueba.
 - **Puede que las instancias tengan que desaparecer.** Un inquilino se da de baja, una región se vacía; un mapa que crece sin fin es una fuga de memoria disfrazada.
 - **La creación puede ser asíncrona y concurrente.** En JavaScript, dos llamadas pueden fallar ambas en la caché antes de que cualquiera haya terminado de crear la instancia.
@@ -77,7 +77,7 @@ Los participantes son:
 - **Accesor**: el método estático (`for(key)`, `of(code)`, `getInstance(name)`) que devuelve la instancia de una clave.
 - **Operaciones opcionales de ciclo de vida**: métodos para liberar una clave o limpiar todas, para el apagado y para las pruebas.
 
-La estructura de datos de fondo es solo un [arreglo asociativo](https://en.wikipedia.org/wiki/Associative_array). Lo que lo vuelve un patrón es la garantía: como nadie más puede llamar al constructor, el mapa es la única fuente de instancias.
+La estructura de datos de fondo es solo un [array asociativo](https://en.wikipedia.org/wiki/Associative_array). Lo que lo vuelve un patrón es la garantía: como nadie más puede llamar al constructor, el mapa es la única fuente de instancias.
 
 ## Estructura
 
@@ -106,7 +106,7 @@ Un cliente llama al accesor estático `forRegion` con una clave. El accesor revi
 
 ## Ejemplo
 
-El cliente de inventario de abajo es un Multiton con la región como clave. La creación es asíncrona porque conectarse toma tiempo, así que el mapa guarda promesas: una segunda llamada que llega mientras la primera conexión todavía se está haciendo obtiene la misma promesa en curso en lugar de iniciar otra conexión. Una conexión fallida se quita del mapa para que la siguiente llamada pueda reintentar.
+El cliente de inventario de abajo es un Multiton con la región como clave. La creación es asíncrona porque conectarse lleva tiempo, así que el mapa guarda promesas: una segunda llamada que llega mientras la primera conexión todavía se está haciendo obtiene la misma promesa en curso en lugar de iniciar otra conexión. Una conexión fallida se quita del mapa para que la siguiente llamada pueda reintentar.
 
 ```typescript
 type Region = "us-east" | "eu-west" | "ap-south";
@@ -168,7 +168,7 @@ export class InventoryDb {
 }
 ```
 
-Quienes llaman piden la región que necesitan y nunca administran la conexión:
+Quienes llaman piden la región que necesitan y nunca gestionan la conexión:
 
 ```typescript
 interface Order { id: string; region: Region; lines: OrderLine[] }
@@ -240,16 +240,16 @@ Una nota sobre las pruebas: como ambas clases guardan estado estático, las prue
 | Exactamente una instancia por clave, garantizada por la clase misma | Estado global y estático: acoplamiento oculto entre cada llamador y la clase |
 | La creación perezosa significa que solo pagas por las claves que se usan | Las pruebas no pueden sustituir un falso sin ganchos adicionales, y el estado se filtra entre pruebas |
 | La comparación por identidad (`===`) es válida para instancias de la misma clave | El mapa puede crecer sin límite y fugar memoria y recursos |
-| Un solo lugar para manejar la concurrencia, los reintentos y el apagado | La vida útil es la del proceso a menos que construyas lógica de liberación |
+| Un solo lugar para gestionar la concurrencia, los reintentos y el apagado | La vida útil es la del proceso a menos que construyas lógica de liberación |
 | Quienes llaman no necesitan cableado; cualquier módulo puede obtener una instancia | Las dependencias son invisibles en las firmas de los constructores, lo que perjudica la legibilidad |
 
 La tensión central está entre compartir con comodidad y la propiedad explícita. Un Multiton hace que compartir no cueste nada porque cualquier código puede llamar al accesor, y esa misma comodidad es lo que vuelve invisible la dependencia y global el estado. Si tu aplicación tiene una ruta de arranque clara, construye ahí el mapa por clave y pásalo al código que lo necesita; conservas la garantía de uno por clave sin el accesor estático. Reserva el Multiton clásico para bibliotecas y conjuntos cerrados de valores, donde no hay una raíz de composición que sea dueña de las instancias.
 
 ## Notas de implementación
 
-- **Guarda promesas para la creación asíncrona.** Guardar la instancia solo después del `await` deja que las llamadas concurrentes creen duplicados. Guardar la promesa de inmediato cierra esa ventana. Quita las promesas rechazadas para que una falla transitoria no quede guardada para siempre.
+- **Guarda promesas para la creación asíncrona.** Guardar la instancia solo después del `await` deja que las llamadas concurrentes creen duplicados. Guardar la promesa de inmediato cierra esa ventana. Quita las promesas rechazadas para que un fallo transitorio no quede guardado para siempre.
 - **Normaliza las claves.** `"usd"` y `"USD"` deberían corresponder a una sola instancia. Para claves compuestas, construye una cadena canónica (`${tenantId}:${region}`) porque el `Map` de JavaScript compara las claves de objeto por referencia.
-- **Planea la liberación.** Ofrece `release(key)` y `releaseAll()` para dar de baja inquilinos, para el apagado ordenado y para las pruebas. Para cachés de instancias que se pueden recrear, un mapa de [referencias débiles](https://en.wikipedia.org/wiki/Weak_reference) (`WeakRef` más `FinalizationRegistry`) permite recolectar las instancias sin usar, aunque el momento de la recolección no está garantizado.
+- **Prevé la liberación.** Ofrece `release(key)` y `releaseAll()` para dar de baja inquilinos, para el apagado ordenado y para las pruebas. Para cachés de instancias que se pueden recrear, un mapa de [referencias débiles](https://en.wikipedia.org/wiki/Weak_reference) (`WeakRef` más `FinalizationRegistry`) permite recolectar las instancias sin usar, aunque el momento de la recolección no está garantizado.
 - **Cuidado con la duplicación de módulos.** En Node.js, dos copias de un paquete en `node_modules`, o un módulo cargado tanto como ESM como CommonJS, te dan dos mapas y dos instancias «únicas» por clave. Si eso importa, ancla el mapa en `globalThis` bajo una clave `Symbol.for`.
 - **Los entornos multihilo necesitan bloqueo.** En Java o C#, usa un mapa concurrente con una operación atómica de calcular si falta (`ConcurrentHashMap.computeIfAbsent`, `ConcurrentDictionary.GetOrAdd` con valores `Lazy<T>`) en lugar de verificar y luego insertar.
 - **Oculta el Multiton detrás de una interfaz para poder probarlo.** Quienes lo consumen pueden depender de una función `(region: Region) => Promise<Inventory>` que se conecta a `InventoryDb.forRegion` en producción y a un falso en memoria en las pruebas. Esa pequeña costura elimina la mayor parte del dolor de las pruebas.
@@ -266,7 +266,7 @@ La tensión central está entre compartir con comodidad y la propiedad explícit
 
 - [Singleton](../singleton/): el caso especial con una sola clave. El Multiton hereda todas las preocupaciones de estado global del Singleton.
 - [Peso ligero](../peso-ligero/): también comparte instancias por clave, pero para reducir la memoria de muchos objetos inmutables de grano fino; la fábrica es un detalle de implementación, no un punto de acceso global.
-- [Pool de objetos](../pool-de-objetos/): administra varias instancias intercambiables que se piden prestadas y se devuelven; el Multiton administra instancias distintas identificadas por clave.
+- [Pool de objetos](../pool-de-objetos/): gestiona varias instancias intercambiables que se piden prestadas y se devuelven; el Multiton gestiona instancias distintas identificadas por clave.
 - [Registro](../registro/): un objeto bien conocido para encontrar otros objetos; un Multiton es un registro que además es dueño de la creación de sus entradas.
 - [Inicialización diferida](../inicialización-diferida/): la forma habitual en que un Multiton crea cada instancia en la primera solicitud.
 - [Mapa de identidad](../mapa-de-identidad/): un objeto en memoria por identidad de base de datos, con alcance de una unidad de trabajo en lugar de todo el proceso.
@@ -282,4 +282,4 @@ La tensión central está entre compartir con comodidad y la propiedad explícit
 - Oracle, documentación de la API de Java SE 21, «Currency». <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Currency.html>
 - Python Software Foundation, «logging: Logging facility for Python». <https://docs.python.org/3/library/logging.html>
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002. Ver «Registry» e «Identity Map». <https://martinfowler.com/eaaCatalog/registry.html>
-- Mark Seemann y Steven van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019. Explica por qué el acceso estático ambiental es un problema y cómo administrar las vidas útiles de forma explícita. <https://www.manning.com/books/dependency-injection-principles-practices-patterns>
+- Mark Seemann y Steven van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019. Explica por qué el acceso estático ambiental es un problema y cómo gestionar las vidas útiles de forma explícita. <https://www.manning.com/books/dependency-injection-principles-practices-patterns>

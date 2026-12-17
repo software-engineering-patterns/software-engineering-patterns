@@ -30,19 +30,19 @@ related:
 
 ## Resumen
 
-Una prueba parametrizada separa la lógica de una prueba de los datos con los que corre. Escribes una sola vez la preparación, la acción y la verificación, y das una tabla de casos, cada uno con sus entradas, su resultado esperado y un nombre. El ejecutor de pruebas convierte cada fila en su propia prueba reportada, así que agregar cobertura para un nuevo límite es una línea, y la tabla misma se vuelve una especificación legible del comportamiento.
+Una prueba parametrizada separa la lógica de una prueba de los datos con los que corre. Escribes una sola vez la preparación, la acción y la verificación, y das una tabla de casos, cada uno con sus entradas, su resultado esperado y un nombre. El ejecutor de pruebas convierte cada fila en su propia prueba en el informe, así que añadir cobertura para un nuevo límite es una línea, y la tabla misma se convierte en una especificación legible del comportamiento.
 
 ## También conocido como
 
-Prueba guiada por tablas (table-driven test, el nombre habitual en la comunidad de Go), prueba guiada por datos (data-driven test), prueba tabular (tabular test). Gerard Meszaros describe la prueba tabular como una variación de la prueba parametrizada en *xUnit Test Patterns*; en esa variación, varias filas comparten un método de prueba y se reportan juntas. La mayoría de los ejecutores modernos reportan cada fila por separado, que es la forma que recomienda esta página.
+Prueba guiada por tablas (table-driven test, el nombre habitual en la comunidad de Go), prueba guiada por datos (data-driven test), prueba tabular (tabular test). Gerard Meszaros describe la prueba tabular como una variación de la prueba parametrizada en *xUnit Test Patterns*; en esa variación, varias filas comparten un método de prueba y se informan juntas. La mayoría de los ejecutores modernos informan de cada fila por separado, que es la forma que recomienda esta página.
 
 ## Intención
 
-Eliminar la duplicación entre pruebas que solo difieren en sus datos, hacer visible de un vistazo el conjunto de casos cubiertos, y hacer que agregar un caso nuevo sea lo bastante barato para que la gente de verdad lo haga.
+Eliminar la duplicación entre pruebas que solo difieren en sus datos, hacer visible de un vistazo el conjunto de casos cubiertos, y hacer que añadir un caso nuevo sea lo bastante barato para que la gente de verdad lo haga.
 
 ## Problema
 
-Una tienda en línea promete fechas de entrega en el checkout. La regla suena simple: el envío estándar tarda tres días hábiles, el exprés uno, los pedidos hechos después del corte de las 2 p.m. se despachan el siguiente día hábil, y los fines de semana y los días festivos no cuentan. Los clientes lo notan de inmediato cuando la promesa está mal, así que el equipo quiere pruebas exhaustivas.
+Una tienda en línea promete fechas de entrega en el checkout. La regla suena simple: el envío estándar tarda tres días hábiles, el exprés uno, los pedidos hechos después del corte de las 14:00 se despachan el siguiente día hábil, y los fines de semana y los días festivos no cuentan. Los clientes lo notan de inmediato cuando la promesa está mal, así que el equipo quiere pruebas exhaustivas.
 
 Las primeras pruebas se escriben una por una:
 
@@ -64,28 +64,28 @@ Para la decimocuarta copia, aparecen tres problemas. Primero, la información in
 
 - **Muchos casos, un comportamiento.** Las reglas con límites (cortes, umbrales, calendarios, tramos de impuestos) necesitan muchos ejemplos para precisarse, y los ejemplos solo difieren en los datos.
 - **La cobertura debería ser visible.** Quienes revisan necesitan ver qué casos existen y cuáles faltan, idealmente como una tabla.
-- **Las fallas deben ser específicas.** Cuando un caso se rompe, el informe debe decir cuál, con un nombre significativo, y los demás casos deben seguir corriendo.
-- **La duplicación hace caras de cambiar las pruebas.** Las pruebas copiadas y pegadas multiplican el costo de cada cambio de firma.
-- **Los cuerpos de prueba genéricos se pueden volver ingeniosos.** Un cuerpo compartido que se ramifica según los datos de la fila para decidir qué verificar es más difícil de leer que pruebas separadas.
+- **Los fallos deben ser específicos.** Cuando un caso se rompe, el informe debe decir cuál, con un nombre significativo, y los demás casos deben seguir corriendo.
+- **La duplicación hace caras de cambiar las pruebas.** Las pruebas copiadas y pegadas multiplican el coste de cada cambio de firma.
+- **Los cuerpos de prueba genéricos pueden volverse ingeniosos.** Un cuerpo compartido que se ramifica según los datos de la fila para decidir qué verificar es más difícil de leer que pruebas separadas.
 - **Los ejemplos son finitos.** Una tabla verifica solo los casos que a alguien se le ocurrieron.
 
 ## Solución
 
 Divide la prueba en dos partes:
 
-1. **Una tabla de casos**: un arreglo de registros simples. Cada fila tiene un `name` legible para personas, las entradas y la salida esperada. Las filas son solo datos, sin lógica.
+1. **Una tabla de casos**: un array de registros simples. Cada fila tiene un `name` legible para personas, las entradas y la salida esperada. Las filas son solo datos, sin lógica.
 2. **Un cuerpo de prueba**: una función que recibe una fila, hace los pasos de la [Prueba en cuatro fases](../prueba-en-cuatro-fases/) (preparar, ejercitar, verificar, desmontar) y afirma la salida esperada.
 
-Luego deja que el framework (o un ciclo simple) registre una prueba por fila. Cada fila pasa o falla de forma independiente, aparece en el informe con su nombre y a menudo se puede correr sola.
+Después deja que el framework (o un bucle simple) registre una prueba por fila. Cada fila pasa o falla de forma independiente, aparece en el informe con su nombre y a menudo se puede correr sola.
 
 Los participantes son:
 
 - **Tabla de casos**: las filas, tipadas para que un campo faltante sea un error de compilación.
 - **Cuerpo de prueba**: la lógica compartida, libre de condicionales sobre el contenido de la fila.
-- **Integración con el ejecutor**: `it.each` en Vitest y Jest, `@ParameterizedTest` con fuentes en JUnit 5, `[TestCase]` en NUnit, `pytest.mark.parametrize`, o `t.Run` dentro de un ciclo en Go.
-- **Nombre del caso**: una descripción que identifica la fila en la salida de las fallas, como «estándar, pedido el lunes justo a la hora de corte».
+- **Integración con el ejecutor**: `it.each` en Vitest y Jest, `@ParameterizedTest` con fuentes en JUnit 5, `[TestCase]` en NUnit, `pytest.mark.parametrize`, o `t.Run` dentro de un bucle en Go.
+- **Nombre del caso**: una descripción que identifica la fila en la salida de los fallos, como «estándar, pedido el lunes justo a la hora de corte».
 
-Elegir las filas es donde está el oficio. Usa la [partición de equivalencia](https://en.wikipedia.org/wiki/Equivalence_partitioning) para encontrar los grupos de entradas que deberían comportarse igual, toma un representante de cada uno y agrega [valores límite](https://en.wikipedia.org/wiki/Boundary-value_analysis) de ambos lados de cada umbral: 13:59 y 14:00, no 10:00 y 16:00.
+Elegir las filas es donde está el oficio. Usa la [partición de equivalencia](https://en.wikipedia.org/wiki/Equivalence_partitioning) para encontrar los grupos de entradas que deberían comportarse igual, toma un representante de cada uno y añade [valores límite](https://en.wikipedia.org/wiki/Boundary-value_analysis) de ambos lados de cada umbral: 13:59 y 14:00, no 10:00 y 16:00.
 
 En qué se distingue de sus vecinos: las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/) también corren un cuerpo de prueba sobre muchas entradas, pero un generador inventa las entradas y la prueba verifica una propiedad general (por ejemplo, «la fecha de entrega nunca cae en fin de semana»). Una prueba parametrizada usa ejemplos elegidos a mano con salidas esperadas exactas. Las dos se combinan bien: la tabla precisa las reglas que le importan a la gente, y las propiedades buscan los casos que a nadie se le ocurrieron.
 
@@ -105,7 +105,7 @@ flowchart LR
     B3 --> Rep
 ```
 
-El ejecutor lee la tabla y crea una prueba por fila, pasándole la fila al mismo cuerpo. Cada cuerpo llama al sistema bajo prueba con las entradas de la fila y verifica la salida esperada de la fila. Los resultados se reportan por fila, usando el nombre de la fila, así que un solo caso que falla es fácil de detectar y de volver a correr.
+El ejecutor lee la tabla y crea una prueba por fila, pasándole la fila al mismo cuerpo. Cada cuerpo llama al sistema bajo prueba con las entradas de la fila y verifica la salida esperada de la fila. Los resultados se informan por fila, usando el nombre de la fila, así que un solo caso que falla es fácil de detectar y de volver a ejecutar.
 
 ## Ejemplo
 
@@ -198,9 +198,9 @@ describe("estimateDelivery", () => {
 });
 ```
 
-El caso de error es una prueba aparte a propósito. Meterlo en la tabla necesitaría una bandera `expectError` y un `if` en el cuerpo, que es exactamente la lógica condicional en pruebas que el patrón debería evitar. Si tienes varios casos de error, dales su propia tabla y su propio cuerpo.
+El caso de error es una prueba aparte a propósito. Meterlo en la tabla necesitaría un indicador `expectError` y un `if` en el cuerpo, que es exactamente la lógica condicional en pruebas que el patrón debería evitar. Si tienes varios casos de error, dales su propia tabla y su propio cuerpo.
 
-No necesitas soporte del framework. Con el ejecutor integrado de Node, un ciclo hace el mismo trabajo, y así se ven en espíritu las pruebas guiadas por tablas de Go:
+No necesitas soporte del framework. Con el ejecutor integrado de Node, un bucle hace el mismo trabajo, y este es, en espíritu, el aspecto de las pruebas guiadas por tablas de Go:
 
 ```typescript
 // shipping/delivery.node.test.ts
@@ -222,53 +222,53 @@ Aquí la tabla vive en su propio módulo, `delivery.cases.ts`, lo que facilita c
 
 - Un comportamiento necesita muchos ejemplos que solo difieren en entradas y salidas esperadas: cálculos, analizadores, validadores, calendarios, reglas de precios e impuestos, tablas de transiciones de estado.
 - Estás cubriendo límites y particiones de forma sistemática y quieres que la cobertura se pueda revisar como una tabla.
-- Un informe de bug te da una entrada concreta que falla; agregarla como una fila nueva es la prueba de regresión más rápida.
+- Un informe de bug te da una entrada concreta que falla; añadirla como una fila nueva es la prueba de regresión más rápida.
 - Ya existen varias pruebas casi idénticas que siguen necesitando las mismas ediciones.
 - Personas que no programan (analistas, dueños de producto) deberían poder leer o sugerir casos.
 
 ## Cuándo no usarlo
 
 - Los casos necesitan una preparación distinta o aserciones distintas. Las pruebas separadas son más claras que un cuerpo lleno de sentencias `if`.
-- Solo hay uno o dos casos; una tabla agrega ceremonia sin beneficio.
+- Solo hay uno o dos casos; una tabla añade ceremonia sin beneficio.
 - Cada caso es un escenario de negocio distinto con su propia historia; las pruebas individuales con nombre (quizá en forma de [Dado-cuando-entonces](../dado-cuando-entonces/)) comunican mejor.
 - Quieres explorar un espacio de entradas enorme en lugar de enumerar ejemplos; usa las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/).
-- La salida esperada es grande y compleja (un informe generado, un documento JSON grande); las [Pruebas de aprobación](../pruebas-de-aprobación/) lo manejan mejor que valores esperados escritos a mano en una tabla.
+- La salida esperada es grande y compleja (un informe generado, un documento JSON grande); las [Pruebas de aprobación](../pruebas-de-aprobación/) lo gestionan mejor que valores esperados escritos a mano en una tabla.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Agregar un caso cuesta una fila | Es fácil sobregeneralizar el cuerpo compartido con condicionales |
+| Añadir un caso cuesta una fila | Es fácil sobregeneralizar el cuerpo compartido con condicionales |
 | Los casos cubiertos son visibles y se pueden revisar como una tabla | El stack trace de una fila que falla apunta al cuerpo compartido, no a la fila |
-| Un solo lugar que actualizar cuando cambia la API | Las filas largas con muchos campos se vuelven difíciles de recorrer |
-| Cada fila se reporta y falla de forma independiente | Las tablas fomentan muchos casos parecidos en lugar de unos pocos bien elegidos |
-| Funciona con cualquier ejecutor, incluso un ciclo simple | Solo cubre los ejemplos que a alguien se le ocurrió escribir |
+| Un solo lugar que actualizar cuando cambia la API | Las filas largas con muchos campos resultan difíciles de recorrer |
+| Cada fila se informa y falla de forma independiente | Las tablas fomentan muchos casos parecidos en lugar de unos pocos bien elegidos |
+| Funciona con cualquier ejecutor, incluso un bucle simple | Solo cubre los ejemplos que a alguien se le ocurrió escribir |
 
-La tensión central está entre la generalidad y la claridad. El cuerpo compartido es todo el punto, pero cada vez que lo amplías para aceptar un tipo más de caso (una bandera opcional, otra aserción, un paso de preparación especial), se vuelve más difícil de leer y más fácil de hacer mal. Mantén aburrido el cuerpo y tontas las filas. Cuando un caso nuevo no encaje, escribe una prueba nueva o una segunda tabla, en lugar de enseñarle un truco nuevo al cuerpo existente.
+La tensión central está entre la generalidad y la claridad. El cuerpo compartido es todo el punto, pero cada vez que lo amplías para aceptar un tipo más de caso (un indicador opcional, otra aserción, un paso de preparación especial), resulta más difícil de leer y más fácil de hacer mal. Mantén aburrido el cuerpo y tontas las filas. Cuando un caso nuevo no encaje, escribe una prueba nueva o una segunda tabla, en lugar de enseñarle un truco nuevo al cuerpo existente.
 
 ## Notas de implementación
 
-- **Nombra siempre las filas.** Los nombres basados en índices («caso 7») vuelven crípticas las fallas. Pon el nombre primero en cada fila para que sirva también de documentación.
-- **Tipa la tabla.** Una interfaz tipada para las filas atrapa los campos faltantes y los errores de dedo en tiempo de compilación.
+- **Nombra siempre las filas.** Los nombres basados en índices («caso 7») hacen crípticos los fallos. Pon el nombre primero en cada fila para que sirva también de documentación.
+- **Tipa la tabla.** Una interfaz tipada para las filas detecta los campos faltantes y los errores tipográficos en tiempo de compilación.
 - **Mantén las filas como datos.** Si las filas contienen closures o llamadas a constructores, mantenlas cortas y declarativas. Un [Constructor de datos de prueba](../constructor-de-datos-de-prueba/) con una o dos sobrescrituras por fila funciona bien para entradas complejas; construye el objeto dentro del cuerpo a partir de las sobrescrituras de la fila para que cada fila reciba un objeto nuevo.
 - **Evita el estado mutable compartido.** Las filas que comparten un objeto pueden filtrarse cambios entre sí, y algunos ejecutores corren las filas de forma concurrente.
 - **Usa el producto cruzado con moderación.** `describe.each` sobre una tabla e `it.each` sobre otra multiplican los casos rápidamente. Una [explosión combinatoria](https://en.wikipedia.org/wiki/Combinatorial_explosion) de pruebas lentas no le sirve a nadie; elige los pares a propósito.
-- **Usa una aserción personalizada para resultados ricos.** Si la verificación necesita varias comprobaciones, una [Aserción personalizada](../aserción-personalizada/) mantiene corto el cuerpo y el mensaje de falla específico de la fila.
-- **Ordena y agrupa las filas.** Agrupa por partición (antes del corte, después del corte, fin de semana, día festivo) para que los huecos sean visibles.
-- **Verifica que las filas puedan fallar.** Al agregar un lote de filas, rompe temporalmente la implementación y confirma que fallan las filas esperadas; atrapa las tablas que prueban menos de lo que aparentan.
+- **Usa una aserción personalizada para resultados ricos.** Si la verificación necesita varias comprobaciones, una [Aserción personalizada](../aserción-personalizada/) mantiene corto el cuerpo y el mensaje de fallo específico de la fila.
+- **Ordena y agrupa las filas.** Agrupa por partición (antes del corte, después del corte, fin de semana, día festivo) para que los vacíos sean visibles.
+- **Verifica que las filas puedan fallar.** Al añadir un lote de filas, rompe temporalmente la implementación y confirma que fallan las filas esperadas; así detectas las tablas que prueban menos de lo que aparentan.
 
 ## Usos conocidos
 
 - JUnit 5 ofrece `@ParameterizedTest` con fuentes como `@ValueSource`, `@CsvSource` y `@MethodSource`.
 - El paquete estándar `testing` de Go no tiene sintaxis especial, y el modismo de la comunidad es un slice de structs que se recorre con `t.Run`, documentado en la wiki de Go como pruebas guiadas por tablas.
 - pytest ofrece `@pytest.mark.parametrize`; NUnit ofrece `[TestCase]` y `[TestCaseSource]`; xUnit.net ofrece `[Theory]` con `[InlineData]`.
-- Jest y Vitest ofrecen `it.each` y `describe.each`, con sintaxis de tabla tanto de arreglos como de plantillas etiquetadas.
-- GoogleTest soporta pruebas parametrizadas por valor mediante `TEST_P` e `INSTANTIATE_TEST_SUITE_P`.
+- Jest y Vitest ofrecen `it.each` y `describe.each`, con sintaxis de tabla tanto de arrays como de plantillas etiquetadas.
+- GoogleTest admite pruebas parametrizadas por valor mediante `TEST_P` e `INSTANTIATE_TEST_SUITE_P`.
 
 ## Patrones relacionados
 
 - [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/): entradas generadas y propiedades generales en lugar de filas elegidas a mano y salidas exactas.
-- [Aserción personalizada](../aserción-personalizada/): mantiene corta la verificación del cuerpo compartido y descriptivas sus fallas.
+- [Aserción personalizada](../aserción-personalizada/): mantiene corta la verificación del cuerpo compartido y descriptivos sus fallos.
 - [Constructor de datos de prueba](../constructor-de-datos-de-prueba/): permite que cada fila declare solo las sobrescrituras que la hacen especial.
 - [Prueba en cuatro fases](../prueba-en-cuatro-fases/): la estructura que sigue el cuerpo compartido para cada fila.
 - [Preparar-actuar-afirmar](../preparar-actuar-afirmar/): la misma estructura en el vocabulario más común.

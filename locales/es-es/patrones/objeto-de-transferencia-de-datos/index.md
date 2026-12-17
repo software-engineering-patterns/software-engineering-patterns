@@ -44,20 +44,20 @@ Imagina un servicio de gestión de pedidos con un [Modelo de dominio](../modelo-
 
 Ahora una app móvil necesita una pantalla de pedido. Si el servidor expone esos objetos mediante una interfaz de [llamada a procedimiento remoto](https://en.wikipedia.org/wiki/Remote_procedure_call), un getter a la vez, la app hace una llamada para el pedido, una para el cliente, una para la dirección y una por línea para los nombres de los productos. En un teléfono con 200 ms de latencia, un pedido de diez líneas tarda varios segundos en mostrarse. Este es el problema de la interfaz conversadora, y es una consecuencia directa de una de las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing): la latencia no es cero.
 
-El atajo opuesto es igual de malo. Si el servidor serializa directamente la entidad `Order`, la respuesta filtra campos internos (precio de costo, puntaje de fraude, el SKU interno del proveedor), arrastra grafos de objetos que el cliente nunca pidió, puede fallar con referencias cíclicas y acopla a cada cliente con el esquema actual de la base de datos. Renombra una columna y la app móvil se rompe.
+El atajo opuesto es igual de malo. Si el servidor serializa directamente la entidad `Order`, la respuesta filtra campos internos (precio de coste, puntuación de fraude, el SKU interno del proveedor), arrastra grafos de objetos que el cliente nunca pidió, puede fallar con referencias cíclicas y acopla a cada cliente con el esquema actual de la base de datos. Renombra una columna y la app móvil se rompe.
 
 ## Contexto y fuerzas
 
 - **Los viajes de ida y vuelta son caros.** Una llamada remota cuesta milisegundos; una llamada local cuesta nanosegundos. Las interfaces que están bien dentro del proceso se vuelven inutilizables a través de la red.
 - **Los objetos de dominio son de grano fino a propósito.** El buen diseño de objetos favorece objetos pequeños con comportamiento enfocado, que es exactamente la forma equivocada para una llamada de red.
-- **La serialización necesita datos simples.** El comportamiento, las asociaciones de carga perezosa, los manejadores de base de datos y los ciclos no viajan bien.
+- **La serialización necesita datos simples.** El comportamiento, las asociaciones de carga perezosa, las conexiones de base de datos y los ciclos no viajan bien.
 - **Los clientes y los servidores evolucionan a velocidades distintas.** Un contrato publicado debe mantenerse estable mientras el modelo interno sigue cambiando.
 - **La exposición es un asunto de seguridad.** Cualquier cosa que serialices, alguien la puede leer. Los campos deben incluirse de forma deliberada, no por accidente.
 - **El mapeo cuesta esfuerzo.** Cada DTO necesita código para llenarlo y código para leerlo, y ese código debe mantenerse al día con ambos lados.
 
 ## Solución
 
-Define una clase o un tipo cuyo único trabajo sea transportar los datos de una interacción a través de la frontera. Contiene campos, posiblemente DTO anidados o arreglos de ellos, y nada más: ni reglas de negocio, ni referencias a objetos de dominio vivos, ni acceso a la base de datos. Se diseña alrededor de lo que quien llama necesita para un caso de uso, así que normalmente es más grueso que cualquier objeto de dominio individual y a menudo aplana varios de ellos.
+Define una clase o un tipo cuyo único trabajo sea transportar los datos de una interacción a través de la frontera. Contiene campos, posiblemente DTO anidados o arrays de ellos, y nada más: ni reglas de negocio, ni referencias a objetos de dominio vivos, ni acceso a la base de datos. Se diseña alrededor de lo que quien llama necesita para un caso de uso, así que normalmente es más grueso que cualquier objeto de dominio individual y a menudo aplana varios de ellos.
 
 Los participantes son:
 
@@ -241,20 +241,20 @@ async function handleChangeAddress(orderId: string, request: Request): Promise<R
 declare const orderRepository: OrderRepository;
 ```
 
-Observa lo que falta en la respuesta: el precio de costo del producto y el puntaje de riesgo del cliente nunca llegan a la salida del ensamblador, así que no pueden filtrarse. La fecha se convierte explícitamente en cadena, así que el contrato no depende de cómo trate un serializador a `Date`. Y los datos entrantes se analizan hacia un DTO en el borde, antes de que cualquier objeto de dominio los vea.
+Observa lo que falta en la respuesta: el precio de coste del producto y el puntuación de riesgo del cliente nunca llegan a la salida del ensamblador, así que no pueden filtrarse. La fecha se convierte explícitamente en cadena, así que el contrato no depende de cómo trate un serializador a `Date`. Y los datos entrantes se analizan hacia un DTO en el borde, antes de que cualquier objeto de dominio los vea.
 
 ## Cuándo usarlo
 
 - Un cliente llama a tu código a través de una frontera de proceso o de red y de otro modo necesitaría muchas llamadas de grano fino.
 - Publicas una API cuyo contrato debe mantenerse estable mientras cambia el modelo interno.
-- El modelo interno contiene campos que nunca deben salir del proceso (secretos, identificadores internos, costos, puntajes).
+- El modelo interno contiene campos que nunca deben salir del proceso (secretos, identificadores internos, costes, puntuaciones).
 - Los objetos de dominio tienen asociaciones perezosas, ciclos o comportamiento que no se puede o no se debe serializar.
 - Distintos clientes necesitan distintas vistas de los mismos datos (una fila de lista, una pantalla de detalle, una exportación), cada una con la forma de su propósito.
 - Necesitas un lugar explícito para validar y normalizar los datos que llegan de fuera antes de que toquen el dominio.
 
 ## Cuándo no usarlo
 
-- Entre capas dentro de un solo proceso, donde las llamadas son baratas. La nota «LocalDTO» de Fowler argumenta que mapear a DTO localmente agrega costo con poco beneficio; pasa los objetos de dominio o un modelo de lectura en su lugar.
+- Entre capas dentro de un solo proceso, donde las llamadas son baratas. La nota «LocalDTO» de Fowler argumenta que mapear a DTO localmente agrega coste con poco beneficio; pasa los objetos de dominio o un modelo de lectura en su lugar.
 - Cuando el «DTO» sería una copia campo por campo de una fila de la base de datos que también expones como modelo de dominio. Tienes dos copias de una forma y una capa de mapeo que no hace nada.
 - En una herramienta interna pequeña donde el cliente y el servidor se despliegan juntos y son de un solo equipo, y un tipo compartido es más simple.
 - Como lugar para poner lógica de negocio. En cuanto a un DTO le crecen métodos que imponen reglas, se ha convertido en un segundo modelo de dominio, más débil.
@@ -275,11 +275,11 @@ La tensión central es el acoplamiento frente a la duplicación. Exponer los obj
 ## Notas de implementación
 
 - **Diseña los DTO por caso de uso, no por entidad.** `OrderSummaryDto` para una lista y `OrderDetailsDto` para una pantalla de detalle es mejor que un `OrderDto` gigante con todo opcional.
-- **Mantenlos simples.** Campos, DTO anidados, arreglos y primitivos. Representa las fechas, el dinero y las enumeraciones de forma explícita (cadenas ISO, centavos enteros con un código de moneda, literales de cadena).
-- **Valida a la entrada.** Trata un DTO entrante como entrada no confiable. Una biblioteca de esquemas o un analizador escrito a mano como `parseChangeAddress` pertenece a la frontera.
+- **Mantenlos simples.** Campos, DTO anidados, arrays y primitivos. Representa las fechas, el dinero y las enumeraciones de forma explícita (cadenas ISO, céntimos enteros con un código de moneda, literales de cadena).
+- **Valida a la entrada.** Trata un DTO entrante como entrada no fiable. Una biblioteca de esquemas o un analizador escrito a mano como `parseChangeAddress` pertenece a la frontera.
 - **Prefiere el mapeo explícito a la reflexión.** Los mapeadores generados o basados en reflexión ahorran escritura, pero ocultan qué campos cruzan la frontera. Si usas uno, prueba que los campos confidenciales estén ausentes.
 - **Versiona de forma deliberada.** Agrega campos libremente, nunca le des otro propósito a uno y trata las eliminaciones como cambios incompatibles. Los lectores tolerantes del lado del cliente hacen seguros los cambios aditivos.
-- **Prueba el ensamblador.** Una prueba de ida y vuelta (de dominio a DTO y de vuelta cuando aplique) y un snapshot de la forma serializada detectan los cambios accidentales del contrato.
+- **Prueba el ensamblador.** Una prueba de ida y vuelta (de dominio a DTO y de vuelta cuando proceda) y un snapshot de la forma serializada detectan los cambios accidentales del contrato.
 - **Cuida la frontera con el objeto de valor.** Un [Objeto de valor](../objeto-de-valor/) tiene identidad por valor y comportamiento real (`Money.add`). Un DTO no tiene ninguna de las dos; es una bolsa de datos para el transporte.
 
 ## Usos conocidos

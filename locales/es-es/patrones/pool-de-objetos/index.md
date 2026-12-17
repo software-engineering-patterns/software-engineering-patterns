@@ -3,7 +3,7 @@ title: Pool de objetos
 slug: pool-de-objetos
 category: object-oriented-design
 kind: pattern
-summary: Mantén un conjunto acotado de objetos inicializados y reutilizables y préstalos a pedido, para que la costosa creación ocurra rara vez y el número de objetos vivos nunca rebase un límite.
+summary: Mantén un conjunto acotado de objetos inicializados y reutilizables y préstalos bajo demanda, para que la costosa creación ocurra rara vez y el número de objetos vivos nunca rebase un límite.
 aliases:
   - Pool de recursos
   - Pooling
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un pool de objetos crea objetos costosos por adelantado o a la primera demanda, entrega uno cuando un cliente lo pide y lo recupera cuando el cliente termina, para que el siguiente cliente pueda reutilizarlo. Acota cuántos de esos objetos existen a la vez y hace que los clientes esperen, o fallen rápido, cuando todos están en uso. Los pools de conexiones a bases de datos son el ejemplo más conocido, y el patrón general aplica a cualquier recurso costoso, reutilizable e intercambiable.
+Un pool de objetos crea objetos costosos por adelantado o a la primera demanda, entrega uno cuando un cliente lo pide y lo recupera cuando el cliente termina, para que el siguiente cliente pueda reutilizarlo. Acota cuántos de esos objetos existen a la vez y hace que los clientes esperen, o fallen rápido, cuando todos están en uso. Los pools de conexiones a bases de datos son el ejemplo más conocido, y el patrón general se aplica a cualquier recurso costoso, reutilizable e intercambiable.
 
 ## También conocido como
 
@@ -39,17 +39,17 @@ Mejorar el rendimiento y controlar el uso de recursos reutilizando objetos que s
 
 ## Problema
 
-Un servicio de contabilidad genera los PDF de las facturas controlando un navegador headless. Cada generación necesita una página del navegador: arrancar una toma unos 300 milisegundos y 100 MB de memoria, mientras que generar una factura en una página ya caliente toma 40 milisegundos. A fin de mes, el servicio genera 50,000 facturas en ráfagas.
+Un servicio de contabilidad genera los PDF de las facturas controlando un navegador headless. Cada generación necesita una página del navegador: arrancar una tarda unos 300 milisegundos y 100 MB de memoria, mientras que generar una factura en una página ya caliente tarda 40 milisegundos. A fin de mes, el servicio genera 50 000 facturas en ráfagas.
 
 La primera implementación abría una página por factura y la cerraba después. El tiempo de generación lo dominaba el arranque, y cerca del 90 por ciento se desperdiciaba. Peor aún, nada limitaba la concurrencia: una ráfaga de 200 solicitudes en paralelo abría 200 páginas, el contenedor se quedaba sin memoria y el orquestador lo mataba, perdiendo todas las generaciones en curso.
 
-El equipo probó mantener una sola página compartida. El rendimiento se desplomó porque ahora las generaciones hacían fila una detrás de otra, y de vez en cuando la factura de un cliente recogía fuentes y cookies que había dejado la generación del cliente anterior.
+El equipo probó mantener una sola página compartida. El rendimiento se desplomó porque ahora las generaciones hacían cola una detrás de otra, y de vez en cuando la factura de un cliente recogía fuentes y cookies que había dejado la generación del cliente anterior.
 
 Lo que el servicio necesita es un número pequeño y fijo de páginas calientes, cada una usada por una sola generación a la vez, limpiada entre usos, reemplazada si falla, y una cola para las solicitudes que llegan cuando todas las páginas están ocupadas.
 
 ## Contexto y fuerzas
 
-- **La creación es costosa.** La construcción implica arrancar procesos, handshakes de red, autenticación o asignaciones grandes que empequeñecen el costo de usar el objeto.
+- **La creación es costosa.** La construcción implica arrancar procesos, handshakes de red, autenticación o asignaciones grandes que empequeñecen el coste de usar el objeto.
 - **Los objetos son reutilizables e intercambiables.** Cualquier instancia libre sirve igual de bien a cualquier cliente después de reiniciarla.
 - **El recurso es limitado.** La base de datos permite 100 conexiones, la licencia permite 8 puestos, la memoria permite 4 páginas de navegador.
 - **La demanda llega en ráfagas.** Sin un límite, los picos crean más objetos de los que el sistema puede sostener.
@@ -58,7 +58,7 @@ Lo que el servicio necesita es un número pequeño y fijo de páginas calientes,
 
 ## Solución
 
-Pon un pool delante de la creación de objetos. Los clientes le piden al pool que adquiera un objeto en lugar de construir uno, y lo devuelven liberándolo cuando terminan. El pool guarda los objetos libres en una lista, crea objetos nuevos solo mientras esté por debajo de su máximo y hace que quienes llaman esperen (con un tiempo límite) cuando todo está en uso. Al liberar, reinicia el objeto y se lo entrega directamente a quien esté esperando o lo vuelve a la lista de libres. Los objetos que no pasan la validación se destruyen y se reemplazan.
+Pon un pool delante de la creación de objetos. Los clientes le piden al pool que adquiera un objeto en lugar de construir uno, y lo devuelven liberándolo cuando terminan. El pool guarda los objetos libres en una lista, crea objetos nuevos solo mientras esté por debajo de su máximo y hace que quienes llaman esperen (con un tiempo límite) cuando todo está en uso. Al liberar, reinicia el objeto y se lo entrega directamente a quien esté esperando o lo devuelve a la lista de libres. Los objetos que no pasan la validación se destruyen y se reemplazan.
 
 Los participantes son:
 
@@ -96,7 +96,7 @@ sequenceDiagram
     end
 ```
 
-La vista del cliente son dos llamadas, adquirir y liberar. Detrás de ellas el pool toma tres decisiones: reutilizar, crear o esperar al adquirir; y reiniciar y entregar, volver a libres o destruir al liberar. La fábrica aísla todo lo específico del recurso.
+La vista del cliente son dos llamadas, adquirir y liberar. Detrás de ellas el pool toma tres decisiones: reutilizar, crear o esperar al adquirir; y reiniciar y entregar, devolver a libres o destruir al liberar. La fábrica aísla todo lo específico del recurso.
 
 ## Ejemplo
 
@@ -274,21 +274,21 @@ console.log(pdfs.length, pages.stats); // 500 { idle: 4, borrowed: 0, waiting: 0
 await pages.close();
 ```
 
-Las cuatro páginas pagan su costo de arranque una sola vez, la cola de espera absorbe las ráfagas, `clearState` mantiene separados a los clientes y una página que falla se reemplaza en lugar de entregarse a quien llama después.
+Las cuatro páginas pagan su coste de arranque una sola vez, la cola de espera absorbe las ráfagas, `clearState` mantiene separados a los clientes y una página que falla se reemplaza en lugar de entregarse a quien llama después.
 
 ## Cuándo usarlo
 
 - Los objetos son costosos de crear (arranque de procesos, handshakes de TLS y de autenticación, grandes asignaciones nativas) y baratos de reiniciar.
 - Un límite externo restringe cuántos pueden existir: límites de conexiones de la base de datos, puestos de licencia, descriptores de archivo, contextos de GPU.
 - Necesitas acotar la concurrencia contra un sistema de destino, para que las solicitudes en exceso esperen en lugar de saturarlo.
-- Un bucle en tiempo real (un juego, un motor de audio, una visualización) asigna y descarta muchos objetos de vida corta, y el perfilado muestra pausas de recolección de basura que provocan cuadros perdidos.
-- Los objetos del pool son intercambiables y se pueden volver a un estado limpio conocido.
+- Un bucle en tiempo real (un juego, un motor de audio, una visualización) asigna y descarta muchos objetos de vida corta, y el perfilado muestra pausas de recolección de basura que provocan fotogramas perdidos.
+- Los objetos del pool son intercambiables y se pueden devolver a un estado limpio conocido.
 
 ## Cuándo no usarlo
 
 - Los objetos son baratos. Los asignadores modernos y los recolectores de basura generacionales hacen casi gratuitos los objetos pequeños de vida corta; meterlos en un pool agrega contabilidad, errores y a menudo vuelve las cosas más lentas. Es la clásica [Optimización prematura](../optimización-prematura/).
-- Los objetos no se pueden reiniciar de forma confiable. Reutilizar un objeto que carga estado viejo es un error de corrección y de seguridad a punto de ocurrir.
-- Una biblioteca madura ya administra un pool del recurso por ti. Usa el [Pool de conexiones](../pool-de-conexiones/) de tu driver de base de datos o el [Pool de hilos](../pool-de-hilos/) de tu plataforma en lugar de escribir el tuyo.
+- Los objetos no se pueden reiniciar de forma fiable. Reutilizar un objeto que carga estado viejo es un error de corrección y de seguridad a punto de ocurrir.
+- Una biblioteca madura ya gestiona un pool del recurso por ti. Usa el [Pool de conexiones](../pool-de-conexiones/) de tu driver de base de datos o el [Pool de hilos](../pool-de-hilos/) de tu plataforma en lugar de escribir el tuyo.
 - Quieres compartir un objeto inmutable entre muchos clientes a la vez. Eso es el [Peso ligero](../peso-ligero/); un pool da uso exclusivo de objetos mutables.
 - Necesitas valores buscados por clave. Eso es una caché, no un pool.
 
@@ -296,7 +296,7 @@ Las cuatro páginas pagan su costo de arranque una sola vez, la cola de espera a
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El costo de creación se paga una vez y se amortiza en muchos usos | Los clientes deben liberar de forma confiable; una fuga termina por agotar el pool |
+| El coste de creación se paga una vez y se amortiza en muchos usos | Los clientes deben liberar de forma fiable; una fuga termina por agotar el pool |
 | Un tope firme protege la memoria y los sistemas de destino | Esperar un objeto libre agrega latencia bajo carga |
 | Una cola absorbe las ráfagas en lugar de tumbar el proceso | Los objetos sucios pueden filtrar datos entre clientes si el reinicio es incompleto |
 | Menos asignaciones reducen la presión sobre la recolección de basura | Los objetos libres retienen memoria y recursos remotos aunque no se usen |
@@ -308,12 +308,12 @@ La tensión central es reutilización contra aislamiento. Cada beneficio de un p
 
 - **Haz automática la liberación.** Expón un auxiliar `use(fn)` con `try`/`finally`, o devuelve un manejador que funcione con las declaraciones `await using` de TypeScript y `Symbol.asyncDispose`. Esto es [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/) aplicado al préstamo.
 - **Pon siempre un tiempo límite a la adquisición.** Una espera sin límite convierte una fuga en un cuelgue. Falla rápido con un error claro, y trata ese error como una señal de [Contrapresión](../contrapresión/) para quienes llaman.
-- **Valida al prestar, no solo al devolver.** Las conexiones remotas mueren mientras están libres. Verifica a bajo costo al prestar, y ejecuta una verificación periódica de libres o una vida máxima para los objetos que envejecen mal.
+- **Valida al prestar, no solo al devolver.** Las conexiones remotas mueren mientras están libres. Verifica a bajo coste al prestar, y ejecuta una verificación periódica de libres o una vida máxima para los objetos que envejecen mal.
 - **Dimensiona a partir de mediciones.** Parte del límite externo y de la capacidad del sistema de destino, no del número de solicitudes entrantes. En bases de datos, un pool pequeño a menudo rinde más que uno grande porque la base de datos misma tiene núcleos limitados.
 - **Separa los pools por dependencia.** Un pool por sistema de destino evita que una dependencia lenta agote los recursos de las demás, que es el patrón [Mamparo](../mamparo/).
 - **Crea de forma perezosa o calienta de forma anticipada.** El ejemplo crea bajo demanda, que es la [Inicialización perezosa](../inicialización-diferida/). Precalentar un número mínimo de objetos al arrancar elimina la latencia de la primera solicitud a costa de un arranque más lento.
 - **Detecta fugas.** Registra la pila o el identificador de la solicitud al adquirir y registra en el log los objetos retenidos más allá de un umbral. La mayoría de los pools de producción ofrecen esto como un ajuste de «detección de fugas».
-- **Expón métricas.** Libres, prestados, en espera, tiempo de espera y fallas de creación te dicen cuándo el pool es demasiado pequeño o cuándo una dependencia no está sana.
+- **Expón métricas.** Libres, prestados, en espera, tiempo de espera y fallos de creación te dicen cuándo el pool es demasiado pequeño o cuándo una dependencia no está sana.
 
 ## Usos conocidos
 
@@ -329,7 +329,7 @@ La tensión central es reutilización contra aislamiento. Cada beneficio de un p
 - [Pool de hilos](../pool-de-hilos/): agrupa trabajadores y agrega una cola de tareas; envías trabajo en lugar de pedir prestado un objeto.
 - [Peso ligero](../peso-ligero/): comparte objetos inmutables entre muchos clientes a la vez; un pool presta objetos mutables a un cliente a la vez.
 - [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/): ata la liberación al ámbito para que quienes piden prestado no puedan olvidarla.
-- [Mamparo](../mamparo/): usa pools separados y acotados para aislar las fallas entre dependencias.
+- [Mamparo](../mamparo/): usa pools separados y acotados para aislar los fallos entre dependencias.
 - [Contrapresión](../contrapresión/): un pool agotado es una señal natural de contrapresión para quienes llaman desde arriba.
 - [Inicialización perezosa](../inicialización-diferida/): los pools a menudo crean sus miembros de forma perezosa, hasta el máximo.
 - [Optimización prematura](../optimización-prematura/): la trampa de meter en un pool objetos baratos sin medir.

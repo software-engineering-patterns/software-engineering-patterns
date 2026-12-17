@@ -62,7 +62,7 @@ Describe el mapeo como datos. Para cada clase, registra el nombre de la tabla, q
 Hay dos formas de usar los metadatos:
 
 - **Mapeo reflexivo (interpretado)**: el mapeador genérico lee los metadatos en tiempo de ejecución y usa [reflexión](https://en.wikipedia.org/wiki/Reflective_programming) o acceso dinámico a propiedades para mover los valores. Es flexible y no necesita paso de compilación.
-- **Generación de código**: una herramienta lee los metadatos y emite clases mapeadoras ordinarias como código fuente, que compilas y ejecutas como código escrito a mano. Es rápido y fácil de recorrer paso a paso, a costa de un paso de compilación y de archivos generados que administrar.
+- **Generación de código**: una herramienta lee los metadatos y emite clases mapeadoras ordinarias como código fuente, que compilas y ejecutas como código escrito a mano. Es rápido y fácil de recorrer paso a paso, a costa de un paso de compilación y de archivos generados que gestionar.
 
 Los participantes son:
 
@@ -313,7 +313,7 @@ Los nombres de tablas y columnas vienen solo de los metadatos, nunca de quienes 
 
 - Tienes muchas clases con mapeos regulares, campo por campo, y los mapeadores escritos a mano son casi el mismo código con otros nombres.
 - Las listas de columnas se siguen desincronizando entre `SELECT`, `INSERT`, `UPDATE` y el código de carga, causando bugs de pérdida de datos.
-- Otras herramientas necesitan los mismos datos de mapeo: migraciones, verificaciones de diferencias de esquema, constructores de consultas que aceptan nombres de campos del dominio, bitácoras de auditoría o pantallas de administración.
+- Otras herramientas necesitan los mismos datos de mapeo: migraciones, verificaciones de diferencias de esquema, constructores de consultas que aceptan nombres de campos del dominio, registros de auditoría o pantallas de administración.
 - Estás construyendo o extendiendo un framework de persistencia, donde los metadatos son la única forma sensata de admitir clases que todavía no has visto.
 - Quieres que el mapeo pueda revisarse como una declaración compacta junto al tipo de dominio, en lugar de estar repartido en varios métodos.
 

@@ -3,7 +3,7 @@ title: Conjunto de registros
 slug: conjunto-de-registros
 category: enterprise-application
 kind: pattern
-summary: Una representación en memoria de datos tabulares que se ve como el resultado de una consulta SQL, pero que puede pasarse de un lado a otro, editarse y volver a escribirse en la base de datos.
+summary: Una representación en memoria de datos tabulares que parece el resultado de una consulta SQL, pero que puede pasarse de un lado a otro, editarse y volver a escribirse en la base de datos.
 aliases:
   - Conjunto de datos
   - Conjunto de filas
@@ -39,15 +39,15 @@ Conjunto de datos (Data Set, el `DataSet` y el `DataTable` de ADO.NET), conjunto
 
 ## Intención
 
-Darle a la aplicación una estructura tabular que se vea exactamente como lo que devuelve una consulta SQL, pero que viva independientemente de la conexión, pueda manipularla código que no sabe nada de SQL y recuerde lo que cambió para que los cambios puedan volver a escribirse.
+Darle a la aplicación una estructura tabular que parezca exactamente lo que devuelve una consulta SQL, pero que viva independientemente de la conexión, pueda manipularla código que no sabe nada de SQL y recuerde lo que cambió para que los cambios puedan volver a escribirse.
 
 ## Problema
 
-Operas el back office de pedidos de un mayorista. El personal de ventas abre en una cuadrícula los pedidos abiertos de un cliente, ajusta cantidades y descuentos en varias líneas, borra una, agrega otra y presiona Guardar. La lógica de negocio que hay en medio recalcula los totales de las líneas y verifica los límites de crédito. Los datos son tabulares por naturaleza: la pantalla muestra filas, la base de datos guarda filas y la mayoría de las reglas («suma los montos con descuento de este cliente») están orientadas a conjuntos.
+Operas el back office de pedidos de un mayorista. El personal de ventas abre en una cuadrícula los pedidos abiertos de un cliente, ajusta cantidades y descuentos en varias líneas, borra una, agrega otra y pulsa Guardar. La lógica de negocio que hay en medio recalcula los totales de las líneas y verifica los límites de crédito. Los datos son tabulares por naturaleza: la pantalla muestra filas, la base de datos guarda filas y la mayoría de las reglas («suma los importes con descuento de este cliente») están orientadas a conjuntos.
 
 Si construyes esto con un [Modelo de dominio](../modelo-de-dominio/), escribes clases para los pedidos y las líneas, las mapeas con un [Mapeador de datos](../mapeador-de-datos/) y conviertes de vuelta a filas para la cuadrícula. Es mucha maquinaria para una lógica que es mayormente aritmética sobre columnas.
 
-Si en cambio lees las filas con un cursor crudo de la base de datos, te topas con otros problemas. Un cursor como un `ResultSet` de JDBC de solo avance está atado a una conexión abierta, así que no puedes conservarlo mientras alguien edita durante cinco minutos. Es de solo lectura o se puede actualizar de forma incómoda. No recuerda qué filas cambió la persona usuaria, así que al guardar o reescribes cada fila o calculas las diferencias a mano. Y la lógica de negocio que calcula los totales tiene que escribirse contra la API del driver que te tocó usar.
+Si en cambio lees las filas con un cursor en bruto de la base de datos, te topas con otros problemas. Un cursor como un `ResultSet` de JDBC de solo avance está atado a una conexión abierta, así que no puedes conservarlo mientras alguien edita durante cinco minutos. Es de solo lectura o se puede actualizar de forma incómoda. No recuerda qué filas cambió la persona usuaria, así que al guardar o reescribes cada fila o calculas las diferencias a mano. Y la lógica de negocio que calcula los totales tiene que escribirse contra la API del driver que te tocó usar.
 
 Quieres algo intermedio: un objeto con forma de tabla que puedas llenar a partir de una consulta, desconectar, dárselo a la cuadrícula y a la lógica de negocio, y después conciliar con la base de datos.
 
@@ -64,11 +64,11 @@ Quieres algo intermedio: un objeto con forma de tabla que puedas llenar a partir
 
 Construye (o adopta de tu plataforma) una clase que contenga una colección de tablas, cada una con un esquema de columnas y una lista de filas. Llénala a partir de una consulta mediante una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) y luego cierra la conexión. El código que trabaja con los datos lee y escribe los valores de las columnas mediante la interfaz del conjunto de registros. Cada fila conserva sus valores originales y una bandera de estado (sin cambios, agregada, modificada, eliminada), así que el conjunto de registros actúa como su propia pequeña [Unidad de trabajo](../unidad-de-trabajo/): al guardar, la pasarela le pide los cambios y escribe solo esos.
 
-PoEAA de Fowler enfatiza dos propiedades. Primero, el conjunto de registros debería verse exactamente como el resultado de una consulta, para que las herramientas genéricas (cuadrículas, informes, exportación) puedan consumirlo sin conocer tu dominio. Segundo, debería ser fácil desconectarlo de la fuente de datos y manipularlo en memoria. También distingue una interfaz implícita (`row["discount"]`) de una explícita (`row.discount`), y favorece el acceso explícito y tipado donde la plataforma puede generarlo.
+PoEAA de Fowler enfatiza dos propiedades. Primero, el conjunto de registros debería parecer exactamente el resultado de una consulta, para que las herramientas genéricas (cuadrículas, informes, exportación) puedan consumirlo sin conocer tu dominio. Segundo, debería ser fácil desconectarlo de la fuente de datos y manipularlo en memoria. También distingue una interfaz implícita (`row["discount"]`) de una explícita (`row.discount`), y favorece el acceso explícito y tipado donde la plataforma puede generarlo.
 
 Los participantes son:
 
-- **Conjunto de registros**: el contenedor de una o más tablas, con esquema y rastreo de cambios.
+- **Conjunto de registros**: el contenedor de una o más tablas, con esquema y seguimiento de cambios.
 - **Fila**: los valores actuales, los valores originales y una bandera de estado.
 - **Pasarela de datos de tabla**: ejecuta las consultas que llenan el conjunto de registros y aplica sus cambios de vuelta.
 - **Módulo de tabla** o **guion de transacción**: la lógica de negocio que lee y edita el conjunto de registros.
@@ -100,7 +100,7 @@ La pasarela es el único participante que toca la base de datos. Entre la carga 
 
 ## Ejemplo
 
-Un conjunto de registros tipado mínimo con rastreo de cambios, una pasarela que lo llena y lo guarda, y un módulo de tabla que aplica reglas de descuento. El cliente de la base de datos es cualquier driver con un método `query(text, params)`, como el que ofrece `pg`.
+Un conjunto de registros tipado mínimo con seguimiento de cambios, una pasarela que lo llena y lo guarda, y un módulo de tabla que aplica reglas de descuento. El cliente de la base de datos es cualquier driver con un método `query(text, params)`, como el que ofrece `pg`.
 
 ```typescript
 // record-set.ts
@@ -309,7 +309,7 @@ Los `get` y `set` tipados te dan la interfaz explícita de Fowler: un nombre de 
 - Tu plataforma tiene un buen soporte para conjuntos de registros (ADO.NET, Delphi, `RowSet` de Java) y controles de UI con conocimiento de datos que se vinculan a ellos.
 - Las personas usuarias editan datos tabulares en cuadrículas y guardan por lotes, y quieres que solo se escriban los cambios reales.
 - Necesitas un contenedor genérico con la forma del esquema para mover resultados de consultas entre capas o hacia herramientas de informes y exportación.
-- Debes liberar la conexión a la base de datos mientras los datos se ven o se editan.
+- Debes liberar la conexión a la base de datos mientras los datos se visualizan o se editan.
 
 ## Cuándo no usarlo
 
@@ -317,7 +317,7 @@ Los `get` y `set` tipados te dan la interfaz explícita de Fowler: un nombre de 
 - Cada fila tiene comportamiento significativo propio y la lógica es simple: el [Registro activo](../registro-activo/) o la [Pasarela de datos de fila](../pasarela-de-datos-de-fila/) mantienen el código junto a los datos.
 - Estás enviando datos a través de una frontera de servicio a clientes que no controlas. Un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) hecho a propósito da un contrato estable; un conjunto de registros filtra el esquema de tus tablas.
 - Solo necesitas recorrer una vez un resultado grande. Un cursor de solo avance usa mucha menos memoria que materializar cada fila.
-- Tu lenguaje y tus herramientas no tienen buen soporte para conjuntos de registros y estarías escribiendo tú el rastreo de cambios para una sola pantalla.
+- Tu lenguaje y tus herramientas no tienen buen soporte para conjuntos de registros y estarías escribiendo tú el seguimiento de cambios para una sola pantalla.
 
 ## Ventajas y desventajas
 
@@ -325,20 +325,20 @@ Los `get` y `set` tipados te dan la interfaz explícita de Fowler: un nombre de 
 | --- | --- |
 | Refleja la base de datos, así que el mapeo es trivial. | Acopla a cada usuario del conjunto de registros al esquema de las tablas. |
 | Funciona sin conexión: no se conserva una conexión durante las ediciones. | Guarda todo el resultado en memoria. |
-| El rastreo de cambios integrado guarda solo lo que cambió. | El acceso genérico por claves de cadena es fácil de equivocar sin envoltorios tipados. |
+| El seguimiento de cambios integrado guarda solo lo que cambió. | El acceso genérico por claves de cadena es fácil de equivocar sin envoltorios tipados. |
 | Las herramientas genéricas (cuadrículas, informes, exportaciones) lo consumen directamente. | El comportamiento no tiene un lugar natural en las filas, así que la lógica se reparte entre módulos. |
 | Se combina de forma natural con la lógica de módulo de tabla orientada a conjuntos. | Encaja mal como formato de transmisión público entre servicios. |
 
-La tensión central es la comodidad contra el acoplamiento. Un conjunto de registros es cómodo justamente porque es la forma de la base de datos en memoria: sin mapeo, con herramientas ricas, con rastreo de cambios gratis. La misma propiedad significa que tu presentación, tu lógica y a veces tus integraciones conocen los nombres de las columnas. Es un buen trato para una aplicación de back office cuyas pantallas son las tablas; es uno malo para un dominio donde el modelo y el esquema deberían evolucionar de forma independiente.
+La tensión central es la comodidad contra el acoplamiento. Un conjunto de registros es cómodo justamente porque es la forma de la base de datos en memoria: sin mapeo, con herramientas ricas, con seguimiento de cambios gratis. La misma propiedad significa que tu presentación, tu lógica y a veces tus integraciones conocen los nombres de las columnas. Es un buen trato para una aplicación de back office cuyas pantallas son las tablas; es uno malo para un dominio donde el modelo y el esquema deberían evolucionar de forma independiente.
 
 ## Notas de implementación
 
 - **Prefiere las interfaces explícitas.** Los data sets tipados de ADO.NET y el `Row<T>` genérico de arriba detectan los errores de columna en tiempo de compilación. El acceso implícito por claves de cadena solo es aceptable para las herramientas genéricas.
-- **Conserva los valores originales.** Permiten que la pasarela arme cláusulas `WHERE` precisas para las verificaciones de [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) y te permiten mostrar a las personas usuarias «tu valor frente al suyo» ante un conflicto.
+- **Conserva los valores originales.** Permiten que la pasarela monte cláusulas `WHERE` precisas para las verificaciones de [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) y te permiten mostrar a las personas usuarias «tu valor frente al suyo» ante un conflicto.
 - **El orden importa al guardar.** Con varias tablas relacionadas en un conjunto de registros, inserta los padres antes que los hijos y borra los hijos antes que los padres, igual que hace una [Unidad de trabajo](../unidad-de-trabajo/).
-- **Limita el tamaño.** Pagina los resultados o restringe las consultas; un conjunto de registros que carga 200,000 filas para una cuadrícula agotará la memoria mucho antes de que la persona usuaria se desplace.
-- **Separa el llenado de la lógica.** La pasarela es dueña del SQL; los módulos son dueños de las reglas. Si el código de negocio empieza a armar consultas contra el conjunto de registros, se está convirtiendo en una pasarela.
-- **Prueba con datos literales.** Como un conjunto de registros son datos simples, las pruebas pueden construir uno con `RecordSet.fill` y un arreglo de filas, sin base de datos.
+- **Limita el tamaño.** Pagina los resultados o restringe las consultas; un conjunto de registros que carga 200 000 filas para una cuadrícula agotará la memoria mucho antes de que la persona usuaria se desplace.
+- **Separa el llenado de la lógica.** La pasarela es dueña del SQL; los módulos son dueños de las reglas. Si el código de negocio empieza a montar consultas contra el conjunto de registros, se está convirtiendo en una pasarela.
+- **Prueba con datos literales.** Como un conjunto de registros son datos simples, las pruebas pueden construir uno con `RecordSet.fill` y un array de filas, sin base de datos.
 
 ## Usos conocidos
 
@@ -351,7 +351,7 @@ La tensión central es la comodidad contra el acoplamiento. Un conjunto de regis
 
 - [Módulo de tabla](../módulo-de-tabla/): el estilo de lógica de negocio al que se diseñó para servir un conjunto de registros.
 - [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/): llena los conjuntos de registros a partir de consultas y aplica sus cambios.
-- [Unidad de trabajo](../unidad-de-trabajo/): el papel de rastreo de cambios que un conjunto de registros cumple para sus propias filas.
+- [Unidad de trabajo](../unidad-de-trabajo/): el papel de seguimiento de cambios que un conjunto de registros cumple para sus propias filas.
 - [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/): un conjunto de registros puede actuar como un DTO genérico; un DTO dedicado es más seguro a través de las fronteras de servicio.
 - [Pasarela de datos de fila](../pasarela-de-datos-de-fila/): un objeto por fila en lugar de una estructura para todo el resultado.
 - [Guion de transacción](../guion-de-transacción/): otro estilo procedural que a menudo trabaja directamente sobre conjuntos de registros.

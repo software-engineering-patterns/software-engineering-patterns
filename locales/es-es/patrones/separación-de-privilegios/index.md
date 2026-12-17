@@ -3,7 +3,7 @@ title: Separación de privilegios
 slug: separación-de-privilegios
 category: security
 kind: pattern
-summary: Exige dos o más condiciones independientes, en manos de distintas personas, programas o credenciales, antes de permitir una acción sensible, para que ninguna falla o traición individual baste.
+summary: Exige dos o más condiciones independientes, en manos de distintas personas, programas o credenciales, antes de permitir una acción sensible, para que ningún fallo o traición individual baste.
 aliases:
   - Regla de dos personas
   - Control dual
@@ -39,38 +39,38 @@ Regla de dos personas, control dual, principio de los cuatro ojos. Los auditores
 
 ## Intención
 
-Asegurar que ninguna clave, persona, programa o credencial individual sea suficiente para realizar una acción cuyo mal uso sería costoso, para que comprometer el sistema requiera que fallas independientes se alineen al mismo tiempo.
+Asegurar que ninguna clave, persona, programa o credencial individual sea suficiente para realizar una acción cuyo mal uso sería costoso, para que comprometer el sistema requiera que fallos independientes se alineen al mismo tiempo.
 
 ## Problema
 
-Imagina la consola de soporte de una tienda en línea. Los agentes de soporte pueden emitir reembolsos, lo cual es razonable: la mayoría de los reembolsos son pequeños, y hacer esperar a las personas clientes las molesta. Un agente descubre que nada le impide reembolsar un pedido de 4,000 dólares a una tarjeta que controla, marcar el ticket como resuelto y seguir adelante. Nadie lo nota durante tres meses. Cuando finanzas por fin concilia las cifras, el registro de auditoría muestra que la misma cuenta solicitó, justificó y ejecutó cada uno de los reembolsos.
+Imagina la consola de soporte de una tienda en línea. Los agentes de soporte pueden emitir reembolsos, lo cual es razonable: la mayoría de los reembolsos son pequeños, y hacer esperar a las personas clientes las molesta. Un agente descubre que nada le impide reembolsar un pedido de 4000 dólares a una tarjeta que controla, marcar el ticket como resuelto y seguir adelante. Nadie lo nota durante tres meses. Cuando finanzas por fin concilia las cifras, el registro de auditoría muestra que la misma cuenta solicitó, justificó y ejecutó cada uno de los reembolsos.
 
-Podrías arreglarlo con el mínimo privilegio (consulta [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/)) quitándoles a los agentes el derecho a reembolsar, pero entonces cada reembolso grande legítimo espera a un gerente, y el gerente se vuelve un punto de confianza único y sobrecargado. Una cuenta de gerente víctima de phishing vale ahora más que nunca para una persona atacante.
+Podrías arreglarlo con el mínimo privilegio (consulta [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/)) quitándoles a los agentes el derecho a reembolsar, pero entonces cada reembolso grande legítimo espera a un gerente, y el gerente pasa a ser un punto de confianza único y sobrecargado. Una cuenta de gerente víctima de phishing vale ahora más que nunca para una persona atacante.
 
 Jerome Saltzer y Michael Schroeder describieron la salida en 1975: «un mecanismo de protección que requiere dos claves para abrirse es más robusto y flexible que uno que permite el acceso a quien presenta una sola clave». Su razonamiento es que, una vez que las dos claves están en manos de partes distintas, «ningún accidente, engaño o abuso de confianza individual basta para comprometer la información protegida». El agente todavía puede iniciar el reembolso. Una segunda persona, que no lo inició, tiene que aceptar exactamente el mismo reembolso antes de que se mueva el dinero.
 
 ## Contexto y fuerzas
 
 - **Algunas acciones son raras y caras de equivocar.** Mover dinero, borrar datos de personas clientes, rotar claves raíz y desplegar a producción merecen más ceremonia que leer un dashboard.
-- **Las personas desde dentro y las credenciales robadas se ven iguales.** Una vez que una persona atacante tiene una sesión válida, toda revisión de una sola clave pasa. Una segunda clave independiente sube la barra.
+- **Las personas desde dentro y las credenciales robadas parecen iguales.** Una vez que una persona atacante tiene una sesión válida, toda comprobación de una sola clave pasa. Una segunda clave independiente pone el listón más alto.
 - **La fricción cuesta dinero real.** Cada aprobación adicional retrasa el trabajo. Si cada acción necesita dos personas, la gente aprueba sin mirar.
-- **Las claves deben ser de verdad independientes.** Dos aprobaciones de una misma persona, o dos «personas» respaldadas por una cuenta compartida, te dan el costo del patrón sin nada del beneficio.
-- **Las aprobaciones se vuelven obsoletas.** Una colega que aceptó reembolsar 40 dólares no aceptó reembolsar 4,000, y un gerente que aprobó el lunes puede haber dejado la empresa para el viernes.
-- **Existen los cómplices.** Dos claves detienen a un mal actor, no a dos que cooperan. El patrón sube el costo del abuso; no hace imposible el abuso.
+- **Las claves deben ser de verdad independientes.** Dos aprobaciones de una misma persona, o dos «personas» respaldadas por una cuenta compartida, te dan el coste del patrón sin nada del beneficio.
+- **Las aprobaciones quedan obsoletas.** Una colega que aceptó reembolsar 40 dólares no aceptó reembolsar 4000, y un gerente que aprobó el lunes puede haber dejado la empresa para el viernes.
+- **Existen los cómplices.** Dos claves detienen a un mal actor, no a dos que cooperan. El patrón sube el coste del abuso; no hace imposible el abuso.
 
 ## Solución
 
-Identifica las acciones donde una sola parte comprometida podría causar un daño serio. Para cada una, define una política que nombre las condiciones independientes requeridas y quién puede aportarlas. Luego haz cumplir esa política en el punto donde se ejecuta la acción, no solo en la interfaz de usuario.
+Identifica las acciones donde una sola parte comprometida podría causar un daño serio. Para cada una, define una política que nombre las condiciones independientes requeridas y quién puede aportarlas. Después haz cumplir esa política en el punto donde se ejecuta la acción, no solo en la interfaz de usuario.
 
 Los participantes son:
 
 - **Solicitante**: el principal que propone la acción. La solicitud es la primera clave.
 - **Aprobadores**: los principales que aportan las claves adicionales. Deben ser distintos de quien solicita y entre sí, y deben tener el rol correcto en el momento en que se ejecuta la acción.
-- **Acción pendiente**: un registro inmutable de exactamente lo que se propuso, con un digest al que se vinculan las aprobaciones, para que nadie pueda cambiar el monto después de la aprobación.
-- **Compuerta de control dual**: el componente que registra las solicitudes y las aprobaciones, revisa la política y ejecuta la acción una vez y solo una vez.
-- **Pista de auditoría**: un registro de solo agregar de quién solicitó, quién aprobó y qué se ejecutó, para que la separación sea visible después del hecho.
+- **Acción pendiente**: un registro inmutable de exactamente lo que se propuso, con un digest al que se vinculan las aprobaciones, para que nadie pueda cambiar el importe después de la aprobación.
+- **Compuerta de control dual**: el componente que registra las solicitudes y las aprobaciones, comprueba la política y ejecuta la acción una vez y solo una vez.
+- **Pista de auditoría**: un registro de solo adición de quién solicitó, quién aprobó y qué se ejecutó, para que la separación sea visible después del hecho.
 
-Las «claves» no tienen que ser personas. Saltzer y Schroeder señalan que el principio aplica «a cualquier situación en la que deban cumplirse dos o más condiciones antes de permitir el acceso». Un despliegue que necesita tanto la firma de una compilación exitosa como una aprobación humana, o un secreto que necesita partes de tres de cinco custodios, también son separación de privilegios.
+Las «claves» no tienen que ser personas. Saltzer y Schroeder señalan que el principio se aplica «a cualquier situación en la que deban cumplirse dos o más condiciones antes de permitir el acceso». Un despliegue que necesita tanto la firma de una compilación exitosa como una aprobación humana, o un secreto que necesita partes de tres de cinco custodios, también son separación de privilegios.
 
 Mantén este patrón distinto de sus vecinos. La [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/) divide un programa en procesos con privilegios distintos, para que un error en el analizador no pueda tocar la clave privada; trata de la estructura del código, no de exigir varias aprobaciones independientes. La [Autenticación multifactor](../autenticación-multifactor/) le pide a una persona varias pruebas de identidad; hace más difícil la suplantación pero todavía deja que esa persona actúe sola. La separación de privilegios pide varias partes.
 
@@ -95,7 +95,7 @@ sequenceDiagram
     Gate->>Log: executed
 ```
 
-Quien solicita propone una acción y la compuerta la congela, calculando un digest de la carga útil. Quien aprueba ve la misma carga útil y aprueba ese digest, no un ID de acción que después podría apuntar a otra cosa. Al ejecutar, la compuerta revisa de nuevo la política, porque los roles pueden revocarse entre la aprobación y la ejecución, y luego ejecuta la acción una vez.
+Quien solicita propone una acción y la compuerta la congela, calculando un digest de la carga útil. Quien aprueba ve la misma carga útil y aprueba ese digest, no un ID de acción que después podría apuntar a otra cosa. Al ejecutar, la compuerta comprueba de nuevo la política, porque los roles pueden revocarse entre la aprobación y la ejecución, y después ejecuta la acción una vez.
 
 ## Ejemplo
 
@@ -278,7 +278,7 @@ export async function approveAndRun(reviewer: Principal, actionId: string, diges
 }
 ```
 
-Tres detalles llevan la seguridad. La aprobación está vinculada a un digest de la carga útil, así que quien solicita no puede cambiar el monto después de la aprobación. Quien solicita nunca puede contar como aprobador. Y la compuerta vuelve a leer los roles de quien aprueba en el momento de la ejecución, que es la [Mediación completa](../mediación-completa/) aplicada a la aprobación misma. En producción, las acciones pendientes viven en una base de datos con una restricción de unicidad o una actualización condicional sobre la columna de estado, para que dos servidores no puedan ejecutar la misma acción.
+Tres detalles llevan la seguridad. La aprobación está vinculada a un digest de la carga útil, así que quien solicita no puede cambiar el importe después de la aprobación. Quien solicita nunca puede contar como aprobador. Y la compuerta vuelve a leer los roles de quien aprueba en el momento de la ejecución, que es la [Mediación completa](../mediación-completa/) aplicada a la aprobación misma. En producción, las acciones pendientes viven en una base de datos con una restricción de unicidad o una actualización condicional sobre la columna de estado, para que dos servidores no puedan ejecutar la misma acción.
 
 ## Cuándo usarlo
 
@@ -291,7 +291,7 @@ Tres detalles llevan la seguridad. La aprobación está vinculada a un digest de
 ## Cuándo no usarlo
 
 - En las acciones rutinarias, reversibles y de poco valor. Una segunda persona aprobadora para un reembolso de 5 dólares enseña a la gente a hacer clic en «aprobar» a ciegas.
-- En equipos demasiado pequeños para tener dos personas independientes en cada turno. Una regla que bloquea a la única ingeniera de guardia a las 3 a. m. se va a rodear, y el rodeo será peor que no tener regla.
+- En equipos demasiado pequeños para tener dos personas independientes en cada turno. Una regla que bloquea a la única ingeniera de guardia a las 3:00 se va a rodear, y el rodeo será peor que no tener regla.
 - Como sustituto de la autenticación o la autorización. Dos aprobaciones desde sesiones no verificadas son dos adivinanzas.
 - En las acciones de seguridad urgentes, como detener un trabajo descontrolado, donde una sola persona debe poder actuar de inmediato. Usa en cambio un camino de emergencia con alertas ruidosas y revisión posterior.
 - Cuando en la práctica ambas claves terminan controladas por la misma parte, como un equipo cuyos miembros aprueban rutinariamente el trabajo de los demás sin leerlo.
@@ -300,19 +300,19 @@ Tres detalles llevan la seguridad. La aprobación está vinculada a un digest de
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Ninguna cuenta comprometida ni ninguna persona desde dentro puede completar sola la acción | Agrega latencia a cada acción protegida |
+| Ninguna cuenta comprometida ni ninguna persona desde dentro puede completar sola la acción | Añade latencia a cada acción protegida |
 | Hace necesaria la complicidad, que es más difícil y más detectable | Las aprobaciones automáticas dan una falsa sensación de seguridad |
 | Crea una pista de auditoría natural de quién aceptó qué | Necesita suficientes personas independientes con los roles correctos |
-| Atrapa los errores honestos, no solo la malicia | Los flujos de aprobación agregan estado, expiración y casos límite que probar |
+| Detecta los errores honestos, no solo la malicia | Los flujos de aprobación añaden estado, expiración y casos límite que probar |
 | Satisface los requisitos regulatorios de segregación de funciones | Dos partes en complicidad todavía lo vencen |
 
-La tensión central está entre la certeza y el rendimiento. Cada clave adicional reduce la probabilidad de que una falla cause daño, y cada clave adicional frena a las personas que hacen trabajo legítimo. Si la segunda clave es barata de dar, la gente la da sin pensar, y el patrón se degrada en teatro. Gasta la segunda clave solo donde el costo de equivocarse es grande, haz que quien aprueba vea exactamente lo que aprueba, y mantén el volumen lo bastante bajo para que cada aprobación reciba atención real.
+La tensión central está entre la certeza y el rendimiento. Cada clave adicional reduce la probabilidad de que un fallo cause daño, y cada clave adicional frena a las personas que hacen trabajo legítimo. Si la segunda clave es barata de dar, la gente la da sin pensar, y el patrón se degrada en teatro. Gasta la segunda clave solo donde el coste de equivocarse es grande, haz que quien aprueba vea exactamente lo que aprueba, y mantén el volumen lo bastante bajo para que cada aprobación reciba atención real.
 
 ## Notas de implementación
 
 - **Vincula las aprobaciones al contenido.** Aprueba un digest de la carga útil exacta, no un número de ticket. Muéstrale a quien aprueba la carga útil decodificada, no un resumen que escribió quien solicita.
-- **Hazlo cumplir en el servidor.** Ocultar el botón de «ejecutar» no es hacerlo cumplir. La revisión pertenece a donde ocurre el efecto secundario, normalmente detrás de un [Punto de aplicación de políticas](../punto-de-aplicación-de-políticas/).
-- **Revisa bien la independencia.** Rechaza la autoaprobación, las aprobaciones duplicadas y las cuentas de servicio que comparten varias personas. Si tu directorio conoce las líneas de informe, considera rechazar las aprobaciones de los subordinados directos de quien solicita.
+- **Hazlo cumplir en el servidor.** Ocultar el botón de «ejecutar» no es hacerlo cumplir. La comprobación pertenece a donde ocurre el efecto secundario, normalmente detrás de un [Punto de aplicación de políticas](../punto-de-aplicación-de-políticas/).
+- **Comprueba bien la independencia.** Rechaza la autoaprobación, las aprobaciones duplicadas y las cuentas de servicio que comparten varias personas. Si tu directorio conoce las líneas jerárquicas, considera rechazar las aprobaciones de los subordinados directos de quien solicita.
 - **Haz expirar las aprobaciones.** Una acción pendiente que espera semanas una aprobación debería volver a enviarse.
 - **Usa umbrales y roles.** El [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/) define quién puede aportar cada clave; un umbral decide cuándo se necesita siquiera la segunda clave.
 - **Divide los secretos criptográficamente cuando las personas son las claves.** El [esquema de compartición de secretos de Shamir](https://en.wikipedia.org/wiki/Shamir%27s_secret_sharing) permite que cualesquiera k de n custodios reconstruyan una clave mientras que menos de k no aprenden nada.
@@ -329,14 +329,14 @@ La tensión central está entre la certeza y el rendimiento. Cada clave adiciona
 
 ## Patrones relacionados
 
-- [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): le da a cada parte lo menos posible; la separación de privilegios luego exige varias partes para las acciones más peligrosas.
+- [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): le da a cada parte lo menos posible; la separación de privilegios después exige varias partes para las acciones más peligrosas.
 - [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/): una idea distinta con un nombre parecido, que divide un programa en procesos con privilegios distintos.
 - [Autenticación multifactor](../autenticación-multifactor/): varias pruebas de una sola persona; a menudo se exige a quienes aprueban, pero no sustituye a una segunda persona.
 - [Defensa en profundidad](../defensa-en-profundidad/): pone en capas controles independientes; la separación de privilegios es una capa para las acciones de alto valor.
-- [Mediación completa](../mediación-completa/): volver a revisar la autoridad en el momento de la ejecución mantiene honestas las aprobaciones.
+- [Mediación completa](../mediación-completa/): volver a comprobar la autoridad en el momento de la ejecución mantiene honestas las aprobaciones.
 - [Pista de auditoría](../pista-de-auditoría/): registra quién tenía cada clave, lo que hace detectable la complicidad.
 - [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/): define quién puede solicitar y quién puede aprobar.
-- [Punto de aplicación de políticas](../punto-de-aplicación-de-políticas/): donde se hace cumplir la revisión de varias claves.
+- [Punto de aplicación de políticas](../punto-de-aplicación-de-políticas/): donde se hace cumplir la comprobación de varias claves.
 
 ## Referencias y lecturas adicionales
 

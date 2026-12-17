@@ -3,7 +3,7 @@ title: Controlador de página
 slug: controlador-de-página
 category: enterprise-application
 kind: pattern
-summary: Maneja cada página o acción de un sitio web con su propio objeto controlador, que lee la solicitud, llama al dominio y elige la vista.
+summary: Gestiona cada página o acción de un sitio web con su propio objeto controlador, que lee la solicitud, llama al dominio y elige la vista.
 aliases:
   - Manejador de página
   - Code-behind
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un controlador de página es un objeto (o módulo) que maneja las solicitudes de una página o acción específica de un sitio web. Decodifica la solicitud, llama al modelo para hacer el trabajo y elige y llena la vista que genera la respuesta. El servidor web o la capa de enrutamiento asocia cada URL con su propio controlador de página, así que la estructura del código refleja la estructura del sitio.
+Un controlador de página es un objeto (o módulo) que gestiona las solicitudes de una página o acción específica de un sitio web. Decodifica la solicitud, llama al modelo para hacer el trabajo y elige y llena la vista que genera la respuesta. El servidor web o la capa de enrutamiento asocia cada URL con su propio controlador de página, así que la estructura del código refleja la estructura del sitio.
 
 ## También conocido como
 
@@ -36,7 +36,7 @@ Manejador de página (page handler). En ASP.NET Web Forms, la clase code-behind 
 
 ## Intención
 
-Darle a cada página o acción de un sitio web un lugar obvio para su manejo de la entrada y su lógica de control, separado de la lógica de dominio que llama y de la plantilla que genera su salida.
+Darle a cada página o acción de un sitio web un lugar obvio para su gestión de la entrada y su lógica de control, separado de la lógica de dominio que llama y de la plantilla que genera su salida.
 
 ## Problema
 
@@ -49,8 +49,8 @@ Quieres que el código que interpreta una solicitud viva en otro lugar que no se
 ## Contexto y fuerzas
 
 - **Los sitios web se organizan como páginas y acciones.** Quienes desarrollan, prueban y dan soporte piensan en «la página de detalle del pedido», así que el código organizado de esa forma es fácil de navegar.
-- **El manejo de solicitudes es lógica de control, no de presentación.** Analizar parámetros, verificar permisos, llamar a servicios y elegir qué mostrar no pertenecen a las plantillas.
-- **Existe comportamiento común entre páginas.** La autenticación, el manejo de errores y el layout aplican en casi todas partes y no deberían copiarse.
+- **La gestión de solicitudes es lógica de control, no de presentación.** Analizar parámetros, verificar permisos, llamar a servicios y elegir qué mostrar no pertenecen a las plantillas.
+- **Existe comportamiento común entre páginas.** La autenticación, la gestión de errores y el layout se aplican en casi todas partes y no deberían copiarse.
 - **La mayoría de las páginas son simples.** Una arquitectura de despacho pesada es excesiva para «carga esto y muéstralo».
 - **El flujo de navegación puede complicarse.** Los asistentes y los procesos de pago de varios pasos hacen que la lógica página por página sea difícil de mantener consistente.
 - **HTTP tiene reglas.** `GET` debería poder repetirse con seguridad; las acciones que cambian el estado deberían usar `POST` y normalmente redirigir después.
@@ -70,11 +70,11 @@ Este es el controlador de [Modelo-vista-controlador](../modelo-vista-controlador
 
 Los participantes son:
 
-- **Controlador de página**: uno por página o acción; maneja la solicitud y elige la respuesta.
+- **Controlador de página**: uno por página o acción; gestiona la solicitud y elige la respuesta.
 - **Modelo**: los objetos y servicios de dominio que hacen el trabajo real.
 - **Vista**: una plantilla que genera la salida con los datos que le entrega el controlador.
 - **Enrutador**: asocia las URLs con los controladores de página; a menudo lo proporciona el servidor web o el framework.
-- **Auxiliares o clase base**: el manejo compartido de solicitudes, como la autenticación, las páginas de error y el layout.
+- **Auxiliares o clase base**: la gestión compartida de solicitudes, como la autenticación, las páginas de error y el layout.
 
 ## Estructura
 
@@ -158,7 +158,7 @@ export interface OrderService {
 }
 ```
 
-Cada página tiene su propio controlador. El controlador del detalle del pedido maneja la visualización del pedido y la acción de cancelar, y delega la generación de la salida a una función de plantilla:
+Cada página tiene su propio controlador. El controlador del detalle del pedido gestiona la visualización del pedido y la acción de cancelar, y delega la generación de la salida a una función de plantilla:
 
 ```typescript
 // web/pages/order-details-page.ts
@@ -289,15 +289,15 @@ Probar un controlador de página no necesita servidor: constrúyelo con un `Orde
 | La estructura del código refleja la estructura del sitio, así que es fácil encontrar la lógica de una página | Cada controlador debe incorporar el comportamiento compartido, y se puede olvidar |
 | Simple y directo; se necesita poca maquinaria de framework | Las jerarquías de clases base para el comportamiento compartido se vuelven profundas y rígidas |
 | Cada página puede probarse y cambiarse de forma aislada | La lógica de navegación compleja se reparte entre muchos controladores |
-| Mantiene el manejo de solicitudes fuera de las plantillas y HTTP fuera del dominio | Muchos controladores pequeños; las páginas parecidas duplican código |
+| Mantiene la gestión de solicitudes fuera de las plantillas y HTTP fuera del dominio | Muchos controladores pequeños; las páginas parecidas duplican código |
 | Funciona con enrutamiento basado en archivos y con una adopción incremental | Los cambios transversales (una verificación de seguridad nueva) tocan todos los controladores |
 
-La tensión central está entre la localidad y el control central. El controlador de página pone el manejo de cada página exactamente donde lo buscarías, lo que mantiene simples los sitios simples. No tiene un lugar único para lo que aplica a cada solicitud, así que eso hay que recordarlo en cada controlador o heredarlo de una clase base. El controlador frontal hace el intercambio opuesto. En la práctica, la mayoría de los frameworks modernos combinan ambos: un controlador frontal (el pipeline de solicitudes y el middleware del framework) ejecuta el comportamiento compartido y luego despacha a manejadores a nivel de página que se ven exactamente como controladores de página.
+La tensión central está entre la localidad y el control central. El controlador de página pone la gestión de cada página exactamente donde lo buscarías, lo que mantiene simples los sitios simples. No tiene un lugar único para lo que se aplica a cada solicitud, así que eso hay que recordarlo en cada controlador o heredarlo de una clase base. El controlador frontal hace el intercambio opuesto. En la práctica, la mayoría de los frameworks modernos combinan ambos: un controlador frontal (el pipeline de solicitudes y el middleware del framework) ejecuta el comportamiento compartido y luego despacha a manejadores a nivel de página que parecen exactamente controladores de página.
 
 ## Notas de implementación
 
 - **Mantén delgados los controladores.** Un controlador de página decodifica la entrada, llama a uno o dos métodos de servicio y elige una vista. Si contiene reglas de negocio, muévelas al modelo.
-- **Prefiere la composición para el comportamiento compartido.** El middleware, los decoradores o las funciones auxiliares para la autenticación y el manejo de errores se componen mejor que una jerarquía `BasePage` profunda.
+- **Prefiere la composición para el comportamiento compartido.** El middleware, los decoradores o las funciones auxiliares para la autenticación y la gestión de errores se componen mejor que una jerarquía `BasePage` profunda.
 - **Sigue la semántica de HTTP.** Usa `GET` para las lecturas y `POST` para los cambios, redirige después de un `POST` exitoso y devuelve los códigos de estado correctos (`404` para lo que falta, `403` para lo prohibido, `303` para las redirecciones después de un formulario).
 - **Escapa todo lo que genera la vista.** Incluso una plantilla diminuta hecha a mano, como la de arriba, debe escapar los datos de las personas usuarias para evitar el cross-site scripting. Los motores de plantillas reales lo hacen por defecto.
 - **Protege las acciones que cambian el estado.** Los formularios que hacen `POST` necesitan protección contra la falsificación de solicitudes entre sitios, normalmente un token verificado por middleware compartido.

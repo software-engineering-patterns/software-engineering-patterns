@@ -49,9 +49,9 @@ if (order.isPaid && !order.isCanceled && !order.isShipped) { /* allow cancel wit
 if (order.status === "packed" || (order.isPaid && order.packedAt)) { /* allow ship */ }
 ```
 
-Con seis booleanos hay 64 combinaciones, y la base de datos contiene varias que deberían ser imposibles: pedidos que están cancelados y enviados a la vez, reembolsos de pedidos que nunca se pagaron, un número de rastreo en un pedido cancelado. Un webhook del almacén que llega tarde envía un pedido que un cliente canceló un minuto antes. Un reintento del webhook de pagos vuelve a marcar como pagado un pedido reembolsado. Nadie puede responder la simple pregunta «¿qué le puede pasar a un pedido que está empacado?» sin leer cinco archivos.
+Con seis booleanos hay 64 combinaciones, y la base de datos contiene varias que deberían ser imposibles: pedidos que están cancelados y enviados a la vez, reembolsos de pedidos que nunca se pagaron, un número de rastreo en un pedido cancelado. Un webhook del almacén que llega tarde envía un pedido que un cliente canceló un minuto antes. Un reintento del webhook de pagos vuelve a marcar como pagado un pedido reembolsado. Nadie puede responder la simple pregunta «¿qué le puede pasar a un pedido que está embalado?» sin leer cinco archivos.
 
-El ciclo de vida real es pequeño y el negocio lo entiende bien: colocado, pagado, empacado, enviado, entregado, más cancelado y reembolsado como finales. El código simplemente nunca lo escribió en un solo lugar.
+El ciclo de vida real es pequeño y el negocio lo entiende bien: colocado, pagado, embalado, enviado, entregado, más cancelado y reembolsado como finales. El código simplemente nunca lo escribió en un solo lugar.
 
 ## Contexto y fuerzas
 
@@ -100,7 +100,7 @@ stateDiagram-v2
     refunded --> [*]
 ```
 
-Cada flecha es una transición etiquetada con su evento y, donde importa, una guarda entre corchetes o un efecto después de una diagonal. No hay flecha de `shipped` a `canceled`, así que una solicitud de cancelación tardía después del envío se rechaza por construcción y no por un `if` olvidado. `canceled` y `refunded` son finales.
+Cada flecha es una transición etiquetada con su evento y, donde importa, una guarda entre corchetes o un efecto después de una barra. No hay flecha de `shipped` a `canceled`, así que una solicitud de cancelación tardía después del envío se rechaza por construcción y no por un `if` olvidado. `canceled` y `refunded` son finales.
 
 ## Ejemplo
 
@@ -242,7 +242,7 @@ transition(current, { type: "REFUND", requestedAt: "2026-12-11T09:00:00Z", reaso
 ## Cuándo usarlo
 
 - Una entidad tiene un ciclo de vida reconocible: pedidos, pagos, suscripciones, tickets de soporte, documentos en revisión, dispositivos, trabajos, conexiones de red.
-- Los eventos pueden llegar tarde, duplicados o fuera de orden, y debes rechazar los que ya no aplican.
+- Los eventos pueden llegar tarde, duplicados o fuera de orden, y debes rechazar los que ya no proceden.
 - Estás acumulando banderas booleanas cuyas combinaciones incluyen algunas imposibles.
 - Las mismas verificaciones de «en qué estado estamos» se repiten en endpoints, manejadores y componentes de interfaz.
 - Flujos de interfaz con modos: asistentes, pasos del checkout, reproductores multimedia, envío de formularios con carga, error y reintento.
@@ -254,8 +254,8 @@ transition(current, { type: "REFUND", requestedAt: "2026-12-11T09:00:00Z", reaso
 - Hay dos estados y una transición. Un booleano o un campo que acepta nulos es más claro.
 - El comportamiento es genuinamente libre, como un documento cuyos campos se pueden editar en cualquier orden sin fases.
 - La máquina necesitaría cientos de estados planos para expresar combinaciones de preocupaciones independientes. Usa un statechart con regiones paralelas, o divídela en varias máquinas más pequeñas.
-- El flujo abarca servicios y necesita compensación ante fallas. Modela cada servicio de forma local como una FSM si quieres, pero coordínalos con una [Saga](../saga/) o un [Gestor de procesos](../gestor-de-procesos/).
-- Solo necesitas impedir el mal uso en tiempo de compilación de un objeto de vida corta (abrir, luego escribir, luego cerrar). El [Estado de tipo](../estado-de-tipo/) lo atrapa antes de que el código se ejecute.
+- El flujo abarca servicios y necesita compensación ante fallos. Modela cada servicio de forma local como una FSM si quieres, pero coordínalos con una [Saga](../saga/) o un [Gestor de procesos](../gestor-de-procesos/).
+- Solo necesitas impedir el mal uso en tiempo de compilación de un objeto de vida corta (abrir, luego escribir, luego cerrar). El [Estado de tipo](../estado-de-tipo/) lo detecta antes de que el código se ejecute.
 
 ## Ventajas y desventajas
 
@@ -265,9 +265,9 @@ transition(current, { type: "REFUND", requestedAt: "2026-12-11T09:00:00Z", reaso
 | Las combinaciones imposibles se vuelven irrepresentables | Las máquinas planas explotan en tamaño cuando las preocupaciones se multiplican |
 | Las funciones de transición puras son triviales de probar y reproducir | Cambiar el modelo requiere migrar los datos de las entidades en estados eliminados |
 | Los diagramas se pueden generar a partir del código, o verificar contra él | Los efectos y la persistencia todavía necesitan un manejo cuidadoso y separado |
-| Los eventos tardíos y duplicados se manejan de forma deliberada | Excesivo para interruptores simples; los frameworks agregan costo de aprendizaje |
+| Los eventos tardíos y duplicados se manejan de forma deliberada | Excesivo para interruptores simples; los frameworks agregan coste de aprendizaje |
 
-La tensión central está entre lo explícito y la flexibilidad. Una FSM le dice que no a todo lo que no anticipaste, que es exactamente lo que quieres para los pagos y los pedidos y exactamente lo que se siente restrictivo en una funcionalidad exploratoria. Cuanto más dinero, seguridad o integraciones externas dependan del ciclo de vida, más se paga solo el modelo explícito.
+La tensión central está entre lo explícito y la flexibilidad. Una FSM le dice que no a todo lo que no anticipaste, que es exactamente lo que quieres para los pagos y los pedidos y exactamente lo que resulta restrictivo en una funcionalidad exploratoria. Cuanto más dinero, seguridad o integraciones externas dependan del ciclo de vida, más se paga solo el modelo explícito.
 
 ## Notas de implementación
 

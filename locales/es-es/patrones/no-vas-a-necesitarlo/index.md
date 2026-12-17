@@ -44,20 +44,20 @@ El principio apunta a las capacidades: funcionalidades, opciones, puntos de exte
 
 *Extreme Programming Explained* (1999) de Beck incorporó la idea a la práctica del Diseño simple y al lema «haz lo más simple que pudiera funcionar». La segunda edición (2004) lo replanteó como diseño incremental. El artículo de Jeffries popularizó el acrónimo, y el wiki del Portland Pattern Repository (el wiki original, c2.com) reunió años de discusión sobre él.
 
-El principio fue una reacción deliberada contra el consejo dominante de la época, que decía que los cambios se vuelven exponencialmente más caros conforme avanza un proyecto y que, por lo tanto, debías anticipar todo lo posible por adelantado. La contrapropuesta de XP fue que los equipos disciplinados con buenas pruebas pueden mantener bajo el costo del cambio, lo que hace que aplazar las decisiones sea la mejor apuesta.
+El principio fue una reacción deliberada contra el consejo dominante de la época, que decía que los cambios se vuelven exponencialmente más caros conforme avanza un proyecto y que, por lo tanto, debías anticipar todo lo posible por adelantado. La contrapropuesta de XP fue que los equipos disciplinados con buenas pruebas pueden mantener bajo el coste del cambio, lo que hace que aplazar las decisiones sea la mejor apuesta.
 
 ## Explicación
 
-El ensayo de Fowler divide el costo de una funcionalidad presunta en cuatro partes, que vale la pena aprender por su nombre:
+El ensayo de Fowler divide el coste de una funcionalidad presunta en cuatro partes, que vale la pena aprender por su nombre:
 
-- **Costo de construcción.** El esfuerzo de analizar, programar y probar la funcionalidad. Si la funcionalidad resulta innecesaria, esto se desperdicia por completo. Fowler cita una investigación de Ron Kohavi y colegas en Microsoft que sugiere que solo alrededor de un tercio de las funcionalidades cuidadosamente planeadas mejoraron las métricas que se diseñaron para mejorar.
-- **Costo del retraso.** Incluso cuando la funcionalidad al final se necesita, el tiempo dedicado a ella no se dedicó a algo que se necesita ahora. Los ingresos o el aprendizaje de la funcionalidad real llegan después.
-- **Costo de cargarla.** El código presunto hace más difícil cada otro cambio mientras tanto. Hay que leerlo, compilarlo, probarlo y rodearlo.
-- **Costo de reparación.** Cuando por fin llega la necesidad, normalmente la entiendes mejor que cuando adivinaste, y el diseño temprano tiene que rehacerse para que coincida.
+- **Coste de construcción.** El esfuerzo de analizar, programar y probar la funcionalidad. Si la funcionalidad resulta innecesaria, esto se desperdicia por completo. Fowler cita una investigación de Ron Kohavi y colegas en Microsoft que sugiere que solo alrededor de un tercio de las funcionalidades cuidadosamente planeadas mejoraron las métricas que se diseñaron para mejorar.
+- **Coste del retraso.** Incluso cuando la funcionalidad al final se necesita, el tiempo dedicado a ella no se dedicó a algo que se necesita ahora. Los ingresos o el aprendizaje de la funcionalidad real llegan después.
+- **Coste de cargarla.** El código presunto hace más difícil cada otro cambio mientras tanto. Hay que leerlo, compilarlo, probarlo y rodearlo.
+- **Coste de reparación.** Cuando por fin llega la necesidad, normalmente la entiendes mejor que cuando adivinaste, y el diseño temprano tiene que rehacerse para que coincida.
 
 En conjunto, construir pronto solo gana cuando estás seguro de que la funcionalidad se necesita, seguro de que la entiendes y seguro de que será mucho más caro agregarla después. Con buenas pruebas y el hábito de refactorizar, esa última condición es más rara de lo que parece.
 
-YAGNI es una regla de decisión, no un estado de ánimo. Cuando te descubras diciendo «vamos a necesitar...», detente y hazte tres preguntas. ¿Hay un requisito actual y concreto? Si no, ¿cuánto costaría agregar esto después? ¿Y cuánto cuesta cargarlo hasta entonces? Normalmente la respuesta honesta es que el costo posterior es modesto y el costo de cargarlo es real.
+YAGNI es una regla de decisión, no un estado de ánimo. Cuando te descubras diciendo «vamos a necesitar...», detente y hazte tres preguntas. ¿Hay un requisito actual y concreto? Si no, ¿cuánto costaría agregar esto después? ¿Y cuánto cuesta cargarlo hasta entonces? Normalmente la respuesta honesta es que el coste posterior es modesto y el coste de cargarlo es real.
 
 ## Ejemplo
 
@@ -180,7 +180,7 @@ El requisito real de SMS no se parece en nada al `NotificationChannel` presunto:
 
 ## Cuándo usarlo
 
-- Cuando escuchas «probablemente vamos a necesitar...» o «ya que estamos aquí...» durante la planeación o la programación.
+- Cuando escuchas «probablemente vamos a necesitar...» o «ya que estamos aquí...» durante la planificación o la programación.
 - Al agregar opciones de configuración, puntos de plugin o parámetros de tipo genéricos que ningún llamador actual usa.
 - Cuando los requisitos de una funcionalidad son inciertos, están en disputa o dependen de la respuesta del mercado.
 - En bases de código con buenas pruebas automatizadas y el hábito de refactorizar, donde agregar cosas después es barato.
@@ -201,7 +201,7 @@ El requisito real de SMS no se parece en nada al `NotificationChannel` presunto:
 - **Haz el experimento mental de la refactorización.** Imagina el cambio que harías después para agregar la funcionalidad. Fowler señala que esto normalmente muestra que agregarla después no es mucho más difícil.
 - **Mantén baratas las costuras.** Las interfaces pequeñas en las fronteras reales (E/S, servicios de terceros) hacen fácil el cambio futuro sin especular sobre cuál será.
 - **Espera al tercer caso.** La [Regla de tres](../regla-de-tres/) es YAGNI aplicado a la abstracción: un caso es concreto, dos son una coincidencia, tres muestran el patrón real.
-- **Borra el código presunto que encuentres.** Los parámetros sin usar, los métodos que nunca se llaman y la configuración que siempre tiene su valor por defecto son costo de cargar sin retorno.
+- **Borra el código presunto que encuentres.** Los parámetros sin usar, los métodos que nunca se llaman y la configuración que siempre tiene su valor por defecto son coste de cargar sin retorno.
 - **Publica rebanadas delgadas.** Un [Esqueleto ambulante](../esqueleto-ambulante/) entrega pronto una ruta de punta a punta y deja que los requisitos reales surjan del uso.
 
 ## Mal uso y límites
@@ -222,9 +222,9 @@ Por último, YAGNI no significa ignorar lo que sabes. Si un contrato está firma
 | Entrega valor real antes al dedicar el esfuerzo a las necesidades actuales | Depende de la disciplina de pruebas y refactorización para seguir siendo barato |
 | Mantiene más pequeña la base de código, así que cada cambio es más fácil | Puede usarse como excusa para saltarse por completo la reflexión de diseño |
 | Los diseños encajan con los requisitos reales, aprendidos del uso, en lugar de con suposiciones | Es difícil de aplicar a decisiones irreversibles como las API públicas y los formatos de datos |
-| Reduce el costo de cargar las pruebas, las compilaciones y la incorporación de personas | Los interesados pueden percibir el aplazamiento como falta de planeación |
+| Reduce el coste de cargar las pruebas, las compilaciones y la incorporación de personas | Los interesados pueden percibir el aplazamiento como falta de planificación |
 
-La tensión central está entre el costo del cambio después y el costo de la especulación ahora. YAGNI apuesta a que los equipos disciplinados pueden mantener bajo el costo del cambio posterior, así que la especulación rara vez vale la pena. Donde esa apuesta se sostiene (código interno, buenas pruebas, llamadores propios), aplaza sin miedo. Donde falla (interfaces publicadas, datos almacenados, procesos regulados), invierte en previsión, pero solo lo mínimo necesario para mantener abiertas tus opciones.
+La tensión central está entre el coste del cambio después y el coste de la especulación ahora. YAGNI apuesta a que los equipos disciplinados pueden mantener bajo el coste del cambio posterior, así que la especulación rara vez vale la pena. Donde esa apuesta se sostiene (código interno, buenas pruebas, llamadores propios), aplaza sin miedo. Donde falla (interfaces publicadas, datos almacenados, procesos regulados), invierte en previsión, pero solo lo mínimo necesario para mantener abiertas tus opciones.
 
 ## Patrones relacionados
 

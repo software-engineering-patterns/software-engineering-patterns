@@ -45,17 +45,17 @@ Limitar el daño que cualquier accidente, error o compromiso puede causar, y red
 
 Una tienda en línea ejecuta cada noche un trabajo que exporta las facturas del día anterior al sistema de contabilidad. Cuando se escribió, la forma más rápida de hacerlo funcionar fue reutilizar las credenciales de base de datos de la aplicación principal y las claves de administrador de la cuenta de nube, que ya estaban en el entorno de despliegue. El trabajo funcionó, y nadie volvió a mirarlo.
 
-Dos años después, una dependencia del trabajo de exportación se ve comprometida en un ataque a la cadena de suministro. El código malicioso se ejecuta dentro del trabajo, con las credenciales del trabajo. Puede leer el hash de contraseña de cada persona cliente, cambiar los precios de los productos, borrar los respaldos y crear nuevos usuarios de nube para conservar el acceso. El trabajo de exportación necesitaba leer una tabla y escribir un archivo en un bucket. Se le confió toda la empresa.
+Dos años después, una dependencia del trabajo de exportación resulta comprometida en un ataque a la cadena de suministro. El código malicioso se ejecuta dentro del trabajo, con las credenciales del trabajo. Puede leer el hash de contraseña de cada persona cliente, cambiar los precios de los productos, borrar las copias de seguridad y crear nuevos usuarios de nube para conservar el acceso. El trabajo de exportación necesitaba leer una tabla y escribir un archivo en un bucket. Se le confió toda la empresa.
 
-Esta es la forma más común de una brecha dañina: el primer punto de apoyo es pequeño, y el privilegio excesivo lo convierte en uno grande. Saltzer y Schroeder lo dijeron sin rodeos en 1975: cada programa y cada persona usuaria deberían operar usando el conjunto mínimo de privilegios necesario para completar la tarea. El trabajo de exportación violaba ese principio de tres formas: tenía permisos sobre recursos que nunca usaba (otras tablas), tipos de acceso que nunca necesitaba (escribir, borrar) y acceso por mucho más tiempo del que se ejecutaba (claves permanentes para un trabajo de cinco minutos).
+Esta es la forma más común de una brecha dañina: el primer punto de apoyo es pequeño, y el privilegio excesivo lo convierte en uno grande. Saltzer y Schroeder lo dijeron sin rodeos en 1975: cada programa y cada persona usuaria deberían operar usando el conjunto mínimo de privilegios necesario para completar la tarea. El trabajo de exportación violaba ese principio de tres formas: tenía permisos sobre recursos que nunca usaba (otras tablas), tipos de acceso que nunca necesitaba (escribir, borrar) y acceso durante mucho más tiempo del que se ejecutaba (claves permanentes para un trabajo de cinco minutos).
 
 ## Contexto y fuerzas
 
 - **Los permisos amplios son cómodos.** Dar acceso de administrador hace que el error desaparezca hoy. Averiguar los permisos exactos lleva tiempo y conocimiento.
 - **Los requisitos cambian.** Un trabajo con alcance estrecho gana una funcionalidad, se topa con «acceso denegado» en producción, y alguien amplía el permiso en lugar de ajustarlo.
-- **Los permisos se acumulan.** Las personas cambian de equipo y conservan sus accesos viejos. Los servicios reciben permisos nuevos y nunca pierden los viejos.
-- **Demasiado estrecho también es una falla.** Un sistema que bloquea el trabajo legítimo entrena a las personas a pedir excepciones generales o a compartir credenciales.
-- **La granularidad cuesta.** Los roles detallados y los permisos por recurso necesitan herramientas, revisiones y disciplina de nombres para seguir siendo manejables.
+- **Los permisos se acumulan.** Las personas cambian de equipo y conservan sus accesos antiguos. Los servicios reciben permisos nuevos y nunca pierden los antiguos.
+- **Demasiado estrecho también es un fallo.** Un sistema que bloquea el trabajo legítimo entrena a las personas a pedir excepciones generales o a compartir credenciales.
+- **La granularidad cuesta.** Los roles detallados y los permisos por recurso necesitan herramientas, revisiones y disciplina de nombres para seguir siendo gestionables.
 - **Los permisos estáticos sobreviven a su propósito.** Un permiso que se necesita una vez al mes no debería estar vigente todo el mes.
 
 ## Solución
@@ -63,10 +63,10 @@ Esta es la forma más común de una brecha dañina: el primer punto de apoyo es 
 Trata cada privilegio como un pasivo que hay que justificar, y reduce el privilegio en tres dimensiones:
 
 - **Alcance**: qué recursos. Una tabla, un prefijo de bucket, una cola o un inquilino específicos, no «todos».
-- **Derechos**: qué operaciones. Leer sin escribir, agregar sin borrar, invocar sin configurar.
+- **Derechos**: qué operaciones. Leer sin escribir, añadir sin borrar, invocar sin configurar.
 - **Tiempo**: por cuánto tiempo. Credenciales de vida corta emitidas para una tarea y que expiran con ella, en lugar de claves de larga vida.
 
-Luego aplica el principio en cada nivel donde existen identidades:
+Después aplica el principio en cada nivel donde existen identidades:
 
 - **Personas**: permisos basados en roles, elevación justo a tiempo para tareas poco frecuentes, revisiones de acceso regulares.
 - **Servicios y trabajos**: una identidad por carga de trabajo, cada una con su propia política estrecha.
@@ -78,7 +78,7 @@ Los participantes son:
 - **Sujeto**: la persona usuaria, el servicio, el proceso o la función que actúa.
 - **Privilegio**: un derecho a realizar una operación sobre un recurso.
 - **Autoridad que otorga**: el componente que emite privilegios, como un proveedor de identidad, un servicio de tokens o un almacén de políticas.
-- **Punto de aplicación**: el componente que revisa el privilegio en cada acceso (consulta [Mediación completa](../mediación-completa/)).
+- **Punto de aplicación**: el componente que comprueba el privilegio en cada acceso (consulta [Mediación completa](../mediación-completa/)).
 
 ## Estructura
 
@@ -97,7 +97,7 @@ sequenceDiagram
     DB-->>Job: denied
 ```
 
-El trabajo no tiene credenciales permanentes. Cuando arranca, le pide al servicio de tokens un permiso ligado a una tarea. El permiso nombra una tabla, un prefijo de almacenamiento y una expiración corta. Cada recurso revisa el permiso en cada llamada, así que una dependencia comprometida que intente leer la tabla `customers`, o seguir usando el token mañana, es rechazada.
+El trabajo no tiene credenciales permanentes. Cuando arranca, le pide al servicio de tokens un permiso ligado a una tarea. El permiso nombra una tabla, un prefijo de almacenamiento y una expiración corta. Cada recurso comprueba el permiso en cada llamada, así que una dependencia comprometida que intente leer la tabla `customers`, o seguir usando el token mañana, es rechazada.
 
 ## Ejemplo
 
@@ -153,7 +153,7 @@ export function authorize(grant: Grant, action: Action, resource: string, now = 
 }
 ```
 
-Los recursos revisan el permiso en cada llamada. El código de exportación nunca ve directamente la base de datos ni el bucket; recibe dos capacidades estrechas.
+Los recursos comprueban el permiso en cada llamada. El código de exportación nunca ve directamente la base de datos ni el bucket; recibe dos capacidades estrechas.
 
 ```typescript
 interface Invoice { id: string; customerId: string; totalCents: number; issuedOn: string }
@@ -205,7 +205,7 @@ const count = await exportInvoices(date, invoiceReader(grant, sql), exportWriter
 console.log(`exported ${count} invoices`);
 ```
 
-En producción, el permiso sería un token firmado de tu proveedor de identidad o del servicio de tokens de tu nube, y la base de datos y el bucket lo harían cumplir por sí mismos, usando un rol de base de datos con `SELECT` sobre una tabla y una política de almacenamiento limitada a un prefijo. Las llamadas a `authorize` dentro del proceso se vuelven entonces una segunda revisión, más barata, que es una pequeña instancia de [Defensa en profundidad](../defensa-en-profundidad/). Las interfaces estrechas importan por sí solas: quien revisa puede ver por la firma de `exportInvoices` que no puede tocar a las personas clientes ni borrar nada.
+En producción, el permiso sería un token firmado de tu proveedor de identidad o del servicio de tokens de tu nube, y la base de datos y el bucket lo harían cumplir por sí mismos, usando un rol de base de datos con `SELECT` sobre una tabla y una política de almacenamiento limitada a un prefijo. Las llamadas a `authorize` dentro del proceso pasan a ser entonces una segunda comprobación, más barata, que es una pequeña instancia de [Defensa en profundidad](../defensa-en-profundidad/). Las interfaces estrechas importan por sí solas: quien revisa puede ver por la firma de `exportInvoices` que no puede tocar a las personas clientes ni borrar nada.
 
 ## Cuándo usarlo
 
@@ -227,26 +227,26 @@ En producción, el permiso sería un token firmado de tu proveedor de identidad 
 | Ventajas | Desventajas |
 | --- | --- |
 | Limita el radio de impacto de los errores, las filtraciones y los compromisos | Cuesta esfuerzo descubrir los permisos exactos que necesita una carga de trabajo |
-| Hace el código privilegiado lo bastante pequeño para auditarlo | Los permisos demasiado estrechos causan fallas en producción y presión para otorgar de más |
-| Los permisos de vida corta reducen el valor de las credenciales robadas | La emisión de tokens agrega una dependencia y un poco de latencia |
+| Hace el código privilegiado lo bastante pequeño para auditarlo | Los permisos demasiado estrechos causan fallos en producción y presión para otorgar de más |
+| Los permisos de vida corta reducen el valor de las credenciales robadas | La emisión de tokens añade una dependencia y un poco de latencia |
 | Las interfaces estrechas documentan lo que puede hacer el código | Más roles, políticas e identidades que gestionar y revisar |
 | Apoya el cumplimiento normativo y las revisiones de acceso | El acceso de emergencia (break-glass) necesita un diseño cuidadoso |
 
-La tensión central está entre la seguridad y la fricción. Entre más estrechos los permisos, menos vale un compromiso, y con más frecuencia el trabajo legítimo choca con un muro. La fricción no es un costo pequeño: cada «acceso denegado» que bloquea una liberación le enseña al equipo a pedir un acceso más amplio la próxima vez. Resuélvelo con herramientas en lugar de fuerza de voluntad. Genera las políticas a partir del acceso observado (varios proveedores de nube ofrecen analizadores de acceso), haz que pedir un permiso estrecho sea más fácil que pedir uno amplio, usa la elevación justo a tiempo con expiración automática, y revisa los permisos sin usar según un calendario.
+La tensión central está entre la seguridad y la fricción. Cuanto más estrechos sean los permisos, menos vale un compromiso, y con más frecuencia el trabajo legítimo choca con un muro. La fricción no es un coste pequeño: cada «acceso denegado» que bloquea un lanzamiento le enseña al equipo a pedir un acceso más amplio la próxima vez. Resuélvelo con herramientas en lugar de fuerza de voluntad. Genera las políticas a partir del acceso observado (varios proveedores de nube ofrecen analizadores de acceso), haz que pedir un permiso estrecho sea más fácil que pedir uno amplio, usa la elevación justo a tiempo con expiración automática, y revisa los permisos sin usar según un calendario.
 
 ## Notas de implementación
 
-- **Empieza desde cero.** Las identidades nuevas no reciben nada, y luego ganan permisos específicos. Esto son los [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/) aplicados a los permisos.
+- **Empieza desde cero.** Las identidades nuevas no reciben nada, y después ganan permisos específicos. Esto son los [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/) aplicados a los permisos.
 - **Una identidad por carga de trabajo.** Las cuentas de servicio compartidas hacen imposible acotar los privilegios o atribuir las acciones.
 - **Prefiere las credenciales de vida corta.** La federación de identidad de cargas de trabajo, los tokens firmados con expiración y las credenciales dinámicas de base de datos son mejores que las claves estáticas guardadas en variables de entorno. Consulta [Gestión de secretos](../gestión-de-secretos/).
 - **Quita los permisos sin usar.** Registra la marca de tiempo del último uso de cada permiso y quita lo que no se haya usado en un periodo de revisión.
-- **Suelta los privilegios pronto.** Un proceso que necesita root para enlazar un puerto debería enlazarlo y luego cambiar a un usuario sin privilegios, como lo hace la separación de privilegios de OpenSSH (consulta [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/)).
-- **Cuidado con el diputado confundido.** Un servicio privilegiado que actúa en nombre de quien llama con menos privilegios debe revisar la autoridad de quien llama, no la propia. El [problema del diputado confundido](https://en.wikipedia.org/wiki/Confused_deputy_problem) es una falla de mínimo privilegio dentro del diputado.
+- **Suelta los privilegios pronto.** Un proceso que necesita root para enlazar un puerto debería enlazarlo y después cambiar a un usuario sin privilegios, como lo hace la separación de privilegios de OpenSSH (consulta [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/)).
+- **Cuidado con el diputado confundido.** Un servicio privilegiado que actúa en nombre de quien llama con menos privilegios debe comprobar la autoridad de quien llama, no la propia. El [problema del diputado confundido](https://en.wikipedia.org/wiki/Confused_deputy_problem) es un fallo de mínimo privilegio dentro del diputado.
 - **Distínguelo de sus vecinos.** La [Separación de privilegios](../separación-de-privilegios/) requiere más de una condición (dos claves) antes de otorgar acceso. El [Mecanismo común mínimo](../mecanismo-común-mínimo/) minimiza los mecanismos compartidos entre personas usuarias. La [Seguridad basada en capacidades](../seguridad-basada-en-capacidades/) es una forma de implementar el mínimo privilegio, haciendo de la autoridad algo que tienes y pasas en lugar de algo que se consulta.
 
 ## Usos conocidos
 
-- AWS IAM, Google Cloud IAM y el control de acceso basado en roles de Azure nombran el mínimo privilegio en su guía oficial de mejores prácticas, y ofrecen herramientas que reportan los permisos sin usar.
+- AWS IAM, Google Cloud IAM y el control de acceso basado en roles de Azure nombran el mínimo privilegio en su guía oficial de mejores prácticas, y ofrecen herramientas que informan de los permisos sin usar.
 - El control de acceso basado en roles (RBAC) de Kubernetes te permite vincular roles estrechos a cuentas de servicio individuales, y su guía de buenas prácticas recomienda explícitamente el mínimo privilegio.
 - OpenSSH y Postfix se dividen en procesos con privilegios distintos para que las partes expuestas a la red se ejecuten con muy poca autoridad.
 - La llamada al sistema `pledge` de OpenBSD permite que un programa prometa usar solo un conjunto declarado de grupos de llamadas al sistema durante el resto de su vida.
@@ -257,7 +257,7 @@ La tensión central está entre la seguridad y la fricción. Entre más estrecho
 - [Defensa en profundidad](../defensa-en-profundidad/): el mínimo privilegio hace de cada capa y cada componente un premio pequeño, para que una brecha no desbloquee la siguiente capa.
 - [Separación de privilegios](../separación-de-privilegios/): requiere varias condiciones independientes antes de otorgar acceso; complementa los permisos estrechos.
 - [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/): divide un programa en partes con distintos niveles de privilegio, para que la mayor parte del código se ejecute con poca autoridad.
-- [Seguridad basada en capacidades](../seguridad-basada-en-capacidades/): un modelo donde tener una referencia es el permiso, lo que vuelve natural el mínimo privilegio en el código.
+- [Seguridad basada en capacidades](../seguridad-basada-en-capacidades/): un modelo donde tener una referencia es el permiso, lo que hace natural el mínimo privilegio en el código.
 - [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/): una forma común de gestionar a escala permisos de mínimo privilegio para personas.
 - [Gestión de secretos](../gestión-de-secretos/): emite y rota las credenciales de vida corta de las que depende el mínimo privilegio.
 - [Mecanismo común mínimo](../mecanismo-común-mínimo/): reduce los mecanismos compartidos, un principio hermano de Saltzer y Schroeder.

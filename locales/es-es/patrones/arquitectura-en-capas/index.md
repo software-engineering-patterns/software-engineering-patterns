@@ -35,7 +35,7 @@ Una arquitectura en capas divide un sistema en rebanadas horizontales, cada una 
 
 ## También conocido como
 
-Capas (el nombre que se usa en *Pattern-Oriented Software Architecture*), arquitectura de n capas, arquitectura multicapa. Cuando las capas corren en máquinas separadas, la gente normalmente la llama arquitectura de n niveles o [arquitectura multinivel](https://en.wikipedia.org/wiki/Multitier_architecture).
+Capas (el nombre que se usa en *Pattern-Oriented Software Architecture*), arquitectura de n capas, arquitectura multicapa. Cuando las capas se ejecutan en máquinas separadas, la gente normalmente la llama arquitectura de n niveles o [arquitectura multinivel](https://en.wikipedia.org/wiki/Multitier_architecture).
 
 ## Intención
 
@@ -45,7 +45,7 @@ Estructurar un sistema que mezcla responsabilidades de bajo y de alto nivel para
 
 Imagina una aplicación de gestión de pedidos que empezó como un puñado de manejadores HTTP. Cada manejador analiza la solicitud, verifica el límite de crédito del cliente, calcula los impuestos, escribe SQL y da formato a una respuesta JSON, todo en una sola función. Funcionó para los primeros diez endpoints. Ahora hay ochenta.
 
-La regla de impuestos cambió el trimestre pasado, y alguien tuvo que encontrarla y editarla en once manejadores; se le pasaron dos. El equipo quiere agregar un trabajo nocturno por lotes que haga pedidos de reabastecimiento, pero la lógica de pedidos está soldada a los objetos de solicitud HTTP, así que el trabajo por lotes no puede reutilizarla. Una migración de base de datos de un dialecto de SQL a otro toca cada archivo del repositorio. Las pruebas unitarias necesitan una base de datos corriendo y un servidor HTTP falso, así que nadie las escribe.
+La regla de impuestos cambió el trimestre pasado, y alguien tuvo que encontrarla y editarla en once manejadores; se le pasaron dos. El equipo quiere agregar un trabajo nocturno por lotes que haga pedidos de reabastecimiento, pero la lógica de pedidos está soldada a los objetos de solicitud HTTP, así que el trabajo por lotes no puede reutilizarla. Una migración de base de datos de un dialecto de SQL a otro toca cada archivo del repositorio. Las pruebas unitarias necesitan una base de datos en ejecución y un servidor HTTP falso, así que nadie las escribe.
 
 El problema de fondo es que responsabilidades en niveles de abstracción muy distintos (formatos de transmisión, reglas de negocio, detalles de almacenamiento) están enredadas. Cada cambio toca todo, y nada se puede reutilizar en un contexto nuevo.
 
@@ -87,7 +87,7 @@ flowchart TD
     DA[Data access layer<br/>repositories, gateways] --> DB[(Database)]
 ```
 
-Una solicitud entra por arriba. La capa de presentación la valida y la traduce a una llamada de caso de uso. La capa de aplicación orquesta el caso de uso: carga los objetos de dominio mediante la capa de acceso a datos, les pide que apliquen las reglas de negocio y persiste el resultado. Las respuestas devuelven hacia arriba por el mismo camino. Ninguna flecha apunta hacia arriba: una capa inferior nunca importa de una superior, y si necesita notificar a una, lo hace mediante un callback o una interfaz de eventos de la que es dueña.
+Una solicitud entra por arriba. La capa de presentación la valida y la traduce a una llamada de caso de uso. La capa de aplicación orquesta el caso de uso: carga los objetos de dominio mediante la capa de acceso a datos, les pide que apliquen las reglas de negocio y persiste el resultado. Las respuestas vuelven hacia arriba por el mismo camino. Ninguna flecha apunta hacia arriba: una capa inferior nunca importa de una superior, y si necesita notificar a una, lo hace mediante un callback o una interfaz de eventos de la que es dueña.
 
 ## Ejemplo
 
@@ -271,7 +271,7 @@ El trabajo por lotes reutiliza las reglas de negocio sin ningún tipo HTTP, y la
 | Las capas inferiores se pueden reemplazar detrás de una interfaz estable | Fomenta organizar el código por rol técnico en lugar de por capacidad de negocio |
 | Permite equipos especializados por capa | El rigor se erosiona rápido sin verificaciones automatizadas de dependencias |
 
-La tensión central está entre la partición técnica y la partición por dominio. Las capas agrupan el código según el tipo de trabajo que hace (renderizar, coordinar, almacenar), lo que hace baratos y locales los cambios técnicos. Sin embargo, la mayoría de los cambios de negocio tratan de una sola capacidad (devoluciones, descuentos, envíos) y atraviesan todas las capas. Si tu historia de cambios muestra que los reemplazos técnicos son raros y que domina el trabajo de funcionalidades, conserva las capas pero anídalas dentro de módulos de negocio, o muévete a un estilo particionado por dominio. Richards y Ford llaman al modo de falla el antipatrón del «sumidero de arquitectura»: cuando la mayoría de las solicitudes pasa por capas que no hacen nada, las capas están pagando alquiler sin ganársela.
+La tensión central está entre la partición técnica y la partición por dominio. Las capas agrupan el código según el tipo de trabajo que hace (renderizar, coordinar, almacenar), lo que hace baratos y locales los cambios técnicos. Sin embargo, la mayoría de los cambios de negocio tratan de una sola capacidad (devoluciones, descuentos, envíos) y atraviesan todas las capas. Si tu historia de cambios muestra que los reemplazos técnicos son raros y que domina el trabajo de funcionalidades, conserva las capas pero anídalas dentro de módulos de negocio, o muévete a un estilo particionado por dominio. Richards y Ford llaman al modo de fallo el antipatrón del «sumidero de arquitectura»: cuando la mayoría de las solicitudes pasa por capas que no hacen nada, las capas están pagando alquiler sin ganársela.
 
 ## Notas de implementación
 
@@ -280,7 +280,7 @@ La tensión central está entre la partición técnica y la partición por domin
 - **Invierte la única dependencia que duele.** Si quieres que el dominio sea dueño de sus interfaces de repositorio, aplica el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/): el dominio declara la interfaz y el acceso a datos la implementa. En ese punto te has movido hacia una [Arquitectura de cebolla](../arquitectura-de-cebolla/).
 - **Vigila la capa de aplicación.** Una [Capa de servicio](../capa-de-servicio/) debería coordinar, no decidir. Cuando las reglas de negocio se cuelan en los servicios, la capa de dominio se vuelve anémica.
 - **Usa objetos de transferencia de datos solo en la frontera superior.** Mapear en cada frontera entre capas duplica el código. Mapea donde de verdad cambia la representación, típicamente en el borde de la presentación.
-- **Las capas no son niveles.** Una capa lógica es una frontera de código; un nivel es una frontera de despliegue. Puedes correr las cuatro capas en un solo proceso, o separar la presentación en otro servidor en una [Arquitectura cliente-servidor](../arquitectura-cliente-servidor/). Trata las dos decisiones por separado.
+- **Las capas no son niveles.** Una capa lógica es una frontera de código; un nivel es una frontera de despliegue. Puedes ejecutar las cuatro capas en un solo proceso, o separar la presentación en otro servidor en una [Arquitectura cliente-servidor](../arquitectura-cliente-servidor/). Trata las dos decisiones por separado.
 - **Prueba en cada costura.** Haz pruebas unitarias del dominio sin falsos, prueba la capa de aplicación con una capa de datos en memoria y conserva unas cuantas pruebas de punta a punta a través de todas las capas.
 
 ## Usos conocidos

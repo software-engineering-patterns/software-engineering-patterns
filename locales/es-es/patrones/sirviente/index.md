@@ -37,7 +37,7 @@ Definir la funcionalidad común de un grupo de clases en un solo lugar, sin pone
 
 ## Problema
 
-El módulo de programación de citas de una empresa de servicio técnico tiene tres tipos de cosas en un calendario: citas con clientes, horarios de entrega de refacciones y ventanas de mantenimiento de sistemas internos. Vienen de equipos distintos y tienen poco en común más allá de tener un inicio y un fin. Cada clase tiene sus propios campos (nombre del cliente, dirección, sistema afectado) y sus propias reglas.
+El módulo de programación de citas de una empresa de servicio técnico tiene tres tipos de cosas en un calendario: citas con clientes, horarios de entrega de recambios y ventanas de mantenimiento de sistemas internos. Vienen de equipos distintos y tienen poco en común más allá de tener un inicio y un fin. Cada clase tiene sus propios campos (nombre del cliente, dirección, sistema afectado) y sus propias reglas.
 
 Las tres necesitan el mismo puñado de operaciones: desplazarse algunos minutos, moverse a un nuevo inicio conservando la duración y ajustarse al horario laboral cuando quien planea las suelta en un fin de semana o después de la hora de cierre. El primer equipo escribió `postpone` en `Appointment`. El segundo equipo lo copió en `DeliverySlot` y de paso corrigió un error del horario de verano. El tercer equipo copió el original, sin la corrección, en `MaintenanceWindow`. Ahora el horario laboral cambia de las 9:00 a las 8:00, y alguien tiene que encontrar y editar tres copias ligeramente distintas.
 

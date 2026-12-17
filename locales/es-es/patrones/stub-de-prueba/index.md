@@ -34,7 +34,7 @@ Un stub de prueba es un [Doble de prueba](../doble-de-prueba/) que responde las 
 
 ## También conocido como
 
-Stub. Meszaros nombra dos variantes: un **respondedor** (responder) devuelve valores válidos (un precio exitoso, un cliente encontrado), y un **saboteador** (saboteur) devuelve errores o lanza excepciones, para llevar al SUT por sus caminos de falla. No confundas un stub de prueba con un [método stub](https://en.wikipedia.org/wiki/Method_stub), la implementación provisional que escribes en el código de producción mientras la real no está terminada.
+Stub. Meszaros nombra dos variantes: un **respondedor** (responder) devuelve valores válidos (un precio exitoso, un cliente encontrado), y un **saboteador** (saboteur) devuelve errores o lanza excepciones, para llevar al SUT por sus caminos de fallo. No confundas un stub de prueba con un [método stub](https://en.wikipedia.org/wiki/Method_stub), la implementación provisional que escribes en el código de producción mientras la real no está terminada.
 
 ## Intención
 
@@ -42,17 +42,17 @@ Hacer que el comportamiento del SUT ante un conjunto dado de respuestas de sus c
 
 ## Problema
 
-Una página de checkout muestra la opción de envío más barata que llega dentro de la ventana de entrega prometida. Detrás, un servicio de envíos pide cotizaciones a tres paqueterías por sus APIs HTTP y elige la mejor. Las reglas son fáciles de enunciar y están llenas de casos límite: una paquetería caída se debe saltar, las cotizaciones más lentas que la ventana se deben ignorar, los empates necesitan un ganador determinista, y si ninguna paquetería puede entregar a tiempo, el checkout debe mostrar un error claro en lugar de un precio de cero.
+Una página de checkout muestra la opción de envío más barata que llega dentro de la ventana de entrega prometida. Detrás, un servicio de envíos pide cotizaciones a tres empresas de mensajería por sus APIs HTTP y elige la mejor. Las reglas son fáciles de enunciar y están llenas de casos límite: una empresa de mensajería caída se debe saltar, las cotizaciones más lentas que la ventana se deben ignorar, los empates necesitan un ganador determinista, y si ninguna empresa de mensajería puede entregar a tiempo, el checkout debe mostrar un error claro en lugar de un precio de cero.
 
-Probar estas reglas contra las paqueterías reales es inútil. Sus APIs de sandbox devuelven los precios que quieren, cambian sin aviso y nunca están caídas justo cuando necesitas probar la rama de «la paquetería está caída». No puedes hacer que dos paqueterías devuelvan el mismo precio para probar un empate. Y cada prueba tarda segundos en la red.
+Probar estas reglas contra las empresas de mensajería reales es inútil. Sus APIs de sandbox devuelven los precios que quieren, cambian sin aviso y nunca están caídas justo cuando necesitas probar la rama de «la empresa de mensajería está caída». No puedes hacer que dos empresas de mensajería devuelvan el mismo precio para probar un empate. Y cada prueba tarda segundos en la red.
 
-La lógica que quieres probar vive por completo en el servicio de envíos. Lo que necesita de las paqueterías es solo entrada: un precio y un tiempo de tránsito, o un error. Quieres dictar esa entrada.
+La lógica que quieres probar vive por completo en el servicio de envíos. Lo que necesita de las empresas de mensajería es solo entrada: un precio y un tiempo de tránsito, o un error. Quieres dictar esa entrada.
 
 ## Contexto y fuerzas
 
-- **El comportamiento del SUT depende de lo que devuelven los colaboradores.** Las ramas de encontrado o no encontrado, barato o caro, éxito o falla las impulsan las entradas indirectas.
+- **El comportamiento del SUT depende de lo que devuelven los colaboradores.** Las ramas de encontrado o no encontrado, barato o caro, éxito o fallo las impulsan las entradas indirectas.
 - **Los colaboradores reales son difíciles de dirigir.** Lograr que un servicio remoto devuelva un error específico, un resultado vacío o un valor de caso límite cuando lo pides suele ser imposible.
-- **Los caminos de falla son los que más importan y los que menos se prueban.** Los timeouts, las caídas y los datos malformados son de donde salen los incidentes de producción.
+- **Los caminos de fallo son los que más importan y los que menos se prueban.** Los timeouts, las caídas y los datos malformados son de donde salen los incidentes de producción.
 - **Las pruebas deberían afirmar sobre los resultados, no sobre cómo se llegó a ellos.** Verificar qué consultas hizo el SUT acopla la prueba a detalles de implementación.
 - **Los stubs solo saben lo que les dices.** Un stub que devuelve una forma que el colaborador real nunca produce hace una prueba que no demuestra nada.
 
@@ -96,7 +96,7 @@ Las flechas hacia los stubs durante el ejercicio son llamadas que hace el SUT; l
 
 ## Ejemplo
 
-El servicio de envíos consulta a todas las paqueterías en paralelo, ignora las fallas y las cotizaciones lentas, y elige la más barata. Rompe los empates por tiempo de tránsito y luego por nombre de la paquetería, así que el resultado es determinista.
+El servicio de envíos consulta a todas las empresas de mensajería en paralelo, ignora los fallos y las cotizaciones lentas, y elige la más barata. Rompe los empates por tiempo de tránsito y después por nombre de la empresa de mensajería, así que el resultado es determinista.
 
 ```typescript
 // cheapest-shipping.ts
@@ -163,7 +163,7 @@ export const rateCard = (carrier: string, bands: Array<[maxGrams: number, cents:
 });
 ```
 
-Cada prueba se lee como una pequeña tabla del comportamiento de las paqueterías seguida de una expectativa sobre la elección:
+Cada prueba se lee como una pequeña tabla del comportamiento de las empresas de mensajería seguida de una expectativa sobre la elección:
 
 ```typescript
 // cheapest-shipping.test.ts
@@ -225,12 +225,12 @@ test("reports which carriers failed when none can deliver", async () => {
 });
 ```
 
-Fíjate en lo que estas pruebas no hacen: ninguna pregunta si se llamó a `quote`, ni cuántas veces. Si más adelante el servicio de envíos guarda las cotizaciones en caché o llama a las paqueterías en otro orden, todas las pruebas siguen pasando, porque cada una solo verifica el resultado. Esa es la razón principal para preferir stubs sobre simulados con los colaboradores que responden preguntas.
+Fíjate en lo que estas pruebas no hacen: ninguna pregunta si se llamó a `quote`, ni cuántas veces. Si más adelante el servicio de envíos guarda las cotizaciones en caché o llama a las empresas de mensajería en otro orden, todas las pruebas siguen pasando, porque cada una solo verifica el resultado. Esa es la razón principal para preferir stubs sobre simulados con los colaboradores que responden preguntas.
 
 ## Cuándo usarlo
 
 - La lógica del SUT se ramifica según lo que devuelve un colaborador, y necesitas ejercitar cada rama.
-- Necesitas entradas de falla (errores, timeouts, resultados vacíos, datos malformados) que el colaborador real no puede producir cuando lo pides. Los saboteadores son la forma más barata de probar el manejo de errores.
+- Necesitas entradas de fallo (errores, timeouts, resultados vacíos, datos malformados) que el colaborador real no puede producir cuando lo pides. Los saboteadores son la forma más barata de probar la gestión de errores.
 - El colaborador no es determinista, como un reloj, una fuente de números aleatorios o un feed de precios en vivo, y la prueba necesita un valor fijo.
 - El colaborador es lento, remoto o todavía no está construido, y a la lógica que se prueba solo le importan sus respuestas.
 - El colaborador es una consulta, en el sentido de la [Separación de comandos y consultas](../separación-de-comandos-y-consultas/), así que no hay efecto secundario que verificar.
@@ -238,7 +238,7 @@ Fíjate en lo que estas pruebas no hacen: ninguna pregunta si se llamó a `quote
 ## Cuándo no usarlo
 
 - El resultado que te importa es una llamada que hace el SUT, como enviar un mensaje o cobrar una tarjeta. Un stub no puede observarla; usa un [Espía de prueba](../espía-de-prueba/) o un [Objeto simulado](../objeto-simulado/).
-- El colaborador tiene un estado significativo entre llamadas, como un repositorio en el que el SUT escribe y del que luego lee. Hacer un stub de cada llamada se vuelve tedioso y frágil; un [Objeto falso](../objeto-falso/) lo modela mejor.
+- El colaborador tiene un estado significativo entre llamadas, como un repositorio en el que el SUT escribe y del que después lee. Hacer un stub de cada llamada resulta tedioso y frágil; un [Objeto falso](../objeto-falso/) lo modela mejor.
 - El colaborador real es rápido y determinista, como un objeto de valor o un cálculo puro. Úsalo.
 - El propósito de la prueba es verificar la integración misma: el formato de la solicitud HTTP, el SQL, el análisis de la respuesta. Un stub reemplaza justo el código que necesitas probar. Usa la dependencia real o un servidor stub a nivel de red ([Virtualización de servicios](../virtualización-de-servicios/)).
 - El SUT nunca llama al colaborador en esta prueba. Pasa un [Objeto ficticio](../objeto-ficticio/), que expresa esa intención con más claridad.
@@ -247,13 +247,13 @@ Fíjate en lo que estas pruebas no hacen: ninguna pregunta si se llamó a `quote
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Pone al SUT en cualquier situación, incluidas las fallas raras, cuando lo pides | Las respuestas predefinidas pueden alejarse de lo que devuelve el colaborador real |
+| Pone al SUT en cualquier situación, incluidos los fallos raros, cuando lo pides | Las respuestas predefinidas pueden alejarse de lo que devuelve el colaborador real |
 | Las pruebas son rápidas y deterministas | Las pruebas pasan aunque la integración con el colaborador real esté rota |
-| Las aserciones son sobre resultados, así que las pruebas sobreviven a la refactorización | Los stubs con lógica compleja se vuelven una segunda implementación que mantener |
+| Las aserciones son sobre resultados, así que las pruebas sobreviven a la refactorización | Los stubs con lógica compleja se convierten en una segunda implementación que mantener |
 | El tipo de doble más simple de escribir y de leer | Hacer stubs de cadenas de llamadas profundas señala, y puede esconder, un diseño con demasiado acoplamiento |
 | Funciona escrito a mano o con cualquier biblioteca de dobles | Muchas llamadas con stub por prueba hacen difícil ver qué entrada importa |
 
-La tensión central está entre el control y el realismo. Un stub te da control total sobre lo que ve el SUT, que es lo que hace comprobables los casos límite, y es ficción total, que es por lo que no puede atrapar un malentendido sobre el colaborador real. Mantén honesta la ficción construyendo las respuestas del stub con los mismos tipos que devuelve el adaptador real, manteniendo tontos los stubs (sin lógica más allá de elegir una respuesta), y cubriendo el adaptador real con un conjunto más pequeño de pruebas de integración o de contrato.
+La tensión central está entre el control y el realismo. Un stub te da control total sobre lo que ve el SUT, que es lo que hace comprobables los casos límite, y es ficción total, que es por lo que no puede detectar un malentendido sobre el colaborador real. Mantén honesta la ficción construyendo las respuestas del stub con los mismos tipos que devuelve el adaptador real, manteniendo tontos los stubs (sin lógica más allá de elegir una respuesta), y cubriendo el adaptador real con un conjunto más pequeño de pruebas de integración o de contrato.
 
 ## Notas de implementación
 
@@ -261,8 +261,8 @@ La tensión central está entre el control y el realismo. Un stub te da control 
 - **No afirmes sobre los stubs.** Verificar que se llamó a una consulta con stub duplica la aserción sobre el resultado y acopla la prueba a la implementación. Si sientes la necesidad, la llamada probablemente es un comando, y lo que quieres es un espía.
 - **Nombra a los respondedores y saboteadores.** Funciones auxiliares como `responder` y `saboteur` hacen legible en una línea el escenario de cada prueba.
 - **Haz el stub en tu propia frontera.** Haz un stub de tu interfaz `CarrierRates`, no del cliente HTTP dentro del adaptador. Hacer stubs de los métodos de una biblioteca de terceros codifica suposiciones sobre cómo se comporta.
-- **Usa valores realistas.** Los precios, IDs y fechas con aspecto real hacen más fáciles de entender las fallas y evitan coincidencias accidentales con valores predeterminados como `0` o cadenas vacías.
-- **Haz stubs del tiempo y la aleatoriedad en la fuente.** Inyecta un reloj y un generador de IDs, y pasa unos fijos en las pruebas, en lugar de parchar globales.
+- **Usa valores realistas.** Los precios, IDs y fechas con aspecto real hacen más fáciles de entender los fallos y evitan coincidencias accidentales con valores predeterminados como `0` o cadenas vacías.
+- **Haz stubs del tiempo y la aleatoriedad en la fuente.** Inyecta un reloj y un generador de IDs, y pasa unos fijos en las pruebas, en lugar de parchear globales.
 - **Los stubs de biblioteca están bien.** `fn().mockResolvedValue(...)` de Jest y Vitest, `stub().resolves(...)` de Sinon, `when(...).thenReturn(...)` de Mockito y `Setup(...).Returns(...)` de Moq crean stubs. Prefiere los escritos a mano cuando son igual de cortos, porque se verifican completamente por tipos y no requieren conocer ningún framework para leerlos.
 
 ## Usos conocidos

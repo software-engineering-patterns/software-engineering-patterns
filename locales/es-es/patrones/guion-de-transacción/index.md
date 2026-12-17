@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un guion de transacción es un solo procedimiento que maneja una solicitud de principio a fin: valida la entrada, lee de la base de datos lo que necesita, aplica las reglas de negocio y escribe el resultado, normalmente dentro de una sola [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction). La aplicación es una colección de esos guiones, uno por cada acción que la persona usuaria puede realizar. Es la forma más simple de organizar la lógica de dominio y, para una cantidad sorprendente de sistemas, también es la correcta.
+Un guion de transacción es un solo procedimiento que gestiona una solicitud de principio a fin: valida la entrada, lee de la base de datos lo que necesita, aplica las reglas de negocio y escribe el resultado, normalmente dentro de una sola [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction). La aplicación es una colección de esos guiones, uno por cada acción que la persona usuaria puede realizar. Es la forma más simple de organizar la lógica de dominio y, para una cantidad sorprendente de sistemas, también es la correcta.
 
 ## También conocido como
 
@@ -237,7 +237,7 @@ Lee `placeOrder` una vez y sabrás todo lo que pasa cuando se hace un pedido, en
 | Control preciso de las consultas y del rendimiento | Es difícil probar las reglas sin una base de datos, porque la lógica y el acceso a datos están entrelazados |
 | Fácil de refactorizar después hacia un modelo de dominio, guion por guion | Los conceptos de negocio nunca tienen un solo hogar en el código |
 
-La tensión central está entre la simplicidad inmediata y el crecimiento a largo plazo. El guion de transacción es el patrón más barato para empezar y el más caro de estirar. El propio consejo de Fowler es que el costo de un modelo de dominio solo vale la pena cuando la lógica es lo bastante compleja, y que el punto de cruce es difícil de ver de antemano. Empieza con guiones cuando las reglas sean de verdad simples, vigila la duplicación y la proliferación de condicionales, y refactoriza hacia un [Modelo de dominio](../modelo-de-dominio/) cuando un concepto siga apareciendo en varios guiones con las mismas reglas.
+La tensión central está entre la simplicidad inmediata y el crecimiento a largo plazo. El guion de transacción es el patrón más barato para empezar y el más caro de estirar. El propio consejo de Fowler es que el coste de un modelo de dominio solo vale la pena cuando la lógica es lo bastante compleja, y que el punto de cruce es difícil de ver de antemano. Empieza con guiones cuando las reglas sean de verdad simples, vigila la duplicación y la proliferación de condicionales, y refactoriza hacia un [Modelo de dominio](../modelo-de-dominio/) cuando un concepto siga apareciendo en varios guiones con las mismas reglas.
 
 ## Notas de implementación
 
@@ -250,10 +250,10 @@ La tensión central está entre la simplicidad inmediata y el crecimiento a larg
 
 ## Usos conocidos
 
-- Las aplicaciones web clásicas del lado del servidor escritas en PHP, Perl CGI o Active Server Pages, donde cada página manejaba una solicitud con SQL incrustado.
+- Las aplicaciones web clásicas del lado del servidor escritas en PHP, Perl CGI o Active Server Pages, donde cada página gestionaba una solicitud con SQL incrustado.
 - Los [procedimientos almacenados](https://en.wikipedia.org/wiki/Stored_procedure) de muchas bases de datos empresariales son guiones de transacción que resulta que se ejecutan dentro del motor de base de datos.
 - Las funciones serverless y los manejadores HTTP pequeños suelen seguir este patrón por defecto: una función, una operación, una transacción.
-- PoEAA de Fowler usa un ejemplo de reconocimiento de ingresos para mostrar el guion de transacción lado a lado con el modelo de dominio y el módulo de tabla.
+- PoEAA de Fowler usa un ejemplo de reconocimiento de ingresos para mostrar el guion de transacción junto al el modelo de dominio y el módulo de tabla.
 
 ## Patrones relacionados
 

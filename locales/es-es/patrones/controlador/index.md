@@ -35,7 +35,7 @@ El Controlador de GRASP (General Responsibility Assignment Software Patterns) re
 
 ## También conocido como
 
-Controlador de caso de uso (Use Case Controller), Controlador fachada (Facade Controller), Manejador de caso de uso (Use Case Handler). En el código moderno el mismo papel se llama servicio de aplicación, manejador de comandos o interactor. El nombre choca con el controlador de [Modelo-vista-controlador](../modelo-vista-controlador/), que es otra cosa; ve las distinciones más abajo.
+Controlador de caso de uso (Use Case Controller), Controlador fachada (Facade Controller), Manejador de caso de uso (Use Case Handler). En el código moderno el mismo papel se llama servicio de aplicación, manejador de comandos o interactor. El nombre choca con el controlador de [Modelo-vista-controlador](../modelo-vista-controlador/), que es otra cosa; consulta las distinciones más abajo.
 
 ## Intención
 
@@ -55,7 +55,7 @@ app.post("/returns/:orderId", async (req, res) => {
 });
 ```
 
-Luego la terminal de punto de venta de la tienda física necesitó devoluciones. Quienes la desarrollaban copiaron la lógica, con una ventana de 30 días calculada desde la fecha de compra en lugar de la de entrega. Luego atención a clientes pidió una herramienta masiva para procesar devoluciones desde una hoja de cálculo, y apareció una tercera copia. Un cambio de regla («la electrónica tiene una ventana de 14 días») ahora significa tres ediciones en tres bases de código que no se parecen en nada, y ninguna se puede probar sin levantar un servidor HTTP o un emulador de terminal.
+Luego la terminal de punto de venta de la tienda física necesitó devoluciones. Quienes la desarrollaban copiaron la lógica, con una ventana de 30 días calculada desde la fecha de compra en lugar de la de entrega. Luego atención al cliente pidió una herramienta masiva para procesar devoluciones desde una hoja de cálculo, y apareció una tercera copia. Un cambio de regla («la electrónica tiene una ventana de 14 días») ahora significa tres ediciones en tres bases de código que no se parecen en nada, y ninguna se puede probar sin levantar un servidor HTTP o un emulador de terminal.
 
 El problema de fondo es que la operación del sistema «procesar una devolución» no tiene hogar. Está untada en la interfaz de usuario que resultó necesitarla.
 
@@ -101,11 +101,11 @@ sequenceDiagram
     C-->>UI: ReturnReceipt
 ```
 
-Cada mecanismo de entrega traduce su entrada en una sola llamada al controlador. El controlador le pide al `Order` (el experto en la elegibilidad de las devoluciones y en los montos de reembolso) que autorice la devolución, y luego coordina el inventario y el pago. La interfaz de usuario nunca habla directamente con los objetos de dominio ni con las pasarelas.
+Cada mecanismo de entrega traduce su entrada en una sola llamada al controlador. El controlador le pide al `Order` (el experto en la elegibilidad de las devoluciones y en los importes de reembolso) que autorice la devolución, y luego coordina el inventario y el pago. La interfaz de usuario nunca habla directamente con los objetos de dominio ni con las pasarelas.
 
 ## Ejemplo
 
-El objeto de dominio es dueño de las reglas. La ventana, las excepciones por categoría y el monto del reembolso son todas cosas que el pedido conoce.
+El objeto de dominio es dueño de las reglas. La ventana, las excepciones por categoría y el importe del reembolso son todas cosas que el pedido conoce.
 
 ```typescript
 type Category = "apparel" | "footwear" | "electronics";
@@ -201,7 +201,7 @@ async function processReturnsFromRows(rows: { orderId: string; sku: string; qty:
 
 La regla de 14 días para la electrónica ahora vive en exactamente un lugar, `Order.createReturn`. El controlador se puede probar con falsos en memoria para el repositorio, el inventario, los pagos y el reloj, sin ningún servidor web.
 
-Un sistema real haría que los pasos de reabastecimiento y reembolso fueran confiables en conjunto (por ejemplo con un outbox o una saga), pero esa es una preocupación aparte de dónde se recibe la operación.
+Un sistema real haría que los pasos de reabastecimiento y reembolso fueran fiables en conjunto (por ejemplo con un outbox o una saga), pero esa es una preocupación aparte de dónde se recibe la operación.
 
 ## Cuándo usarlo
 
@@ -216,7 +216,7 @@ Un sistema real haría que los pasos de reabastecimiento y reembolso fueran conf
 - La aplicación es una capa delgada de crear, leer, actualizar y borrar sobre una base de datos, casi sin reglas. Una ruta que valida y guarda basta; un controlador extra agrega ceremonia.
 - Estarías creando un solo controlador fachada para un sistema grande. Con docenas de operaciones se vuelve inflado e incoherente. Divide por caso de uso.
 - El controlador solo reenviaría cada llamada sin cambios a un objeto de dominio. Si no hay nada que coordinar, deja que el adaptador llame directamente al dominio o a un servicio existente.
-- Te tienta poner reglas de negocio en el controlador porque ya tiene a la mano todos los objetos. Eso lleva a un [Modelo de dominio anémico](../modelo-de-dominio-anémico/); empuja las reglas hacia los expertos.
+- Te tienta poner reglas de negocio en el controlador porque ya tiene a mano todos los objetos. Eso lleva a un [Modelo de dominio anémico](../modelo-de-dominio-anémico/); empuja las reglas hacia los expertos.
 
 ## Ventajas y desventajas
 
@@ -238,7 +238,7 @@ La tensión central está entre una frontera limpia y un intermedio anémico e i
 - **Controlador frente a la [Fachada](../fachada/).** Un controlador fachada es una Fachada sobre el dominio. La variedad de caso de uso está más cerca de un manejador de comandos.
 - **Prefiere los controladores de caso de uso conforme crece el sistema.** Un manejador por caso de uso mantiene cohesiva cada clase, ver [Alta cohesión](../alta-cohesión/), y se corresponde bien con los objetos comando.
 - **Mantén fuera los tipos de transporte.** Nada de `Request`, `Response`, eventos de widgets ni decoradores del framework en la firma del controlador. Acepta y devuelve datos simples.
-- **Pon las preocupaciones transversales alrededor, no adentro.** Las verificaciones de autorización, las transacciones y los logs pueden envolver al controlador como decoradores o middleware.
+- **Pon las preocupaciones transversales alrededor, no dentro.** Las verificaciones de autorización, las transacciones y los logs pueden envolver al controlador como decoradores o middleware.
 
 ## Usos conocidos
 
@@ -252,7 +252,7 @@ La tensión central está entre una frontera limpia y un intermedio anémico e i
 - [Modelo-vista-controlador](../modelo-vista-controlador/): un patrón de interfaz de usuario cuyo controlador maneja la entrada; debería delegar en un controlador de GRASP en lugar de reemplazarlo.
 - [Controlador frontal](../controlador-frontal/): un solo punto de entrada web que despacha las solicitudes, en la capa de presentación encima de un controlador de GRASP.
 - [Controlador de página](../controlador-de-página/): un manejador web por página o acción, también en la capa de presentación.
-- [Controlador de aplicación](../controlador-de-aplicación/): administra la navegación y el flujo de las pantallas, una responsabilidad distinta de la coordinación de casos de uso.
+- [Controlador de aplicación](../controlador-de-aplicación/): gestiona la navegación y el flujo de las pantallas, una responsabilidad distinta de la coordinación de casos de uso.
 - [Capa de servicio](../capa-de-servicio/): una frontera de aplicación construida con operaciones que a menudo son controladores de GRASP en todo menos en el nombre.
 - [Fachada](../fachada/): el patrón estructural detrás de los controladores fachada.
 - [Fabricación pura](../fabricación-pura/): un controlador es una clase fabricada, inventada para mantener alta la cohesión y bajo el acoplamiento.

@@ -42,27 +42,27 @@ Darle a cada caso de uso un hogar único y explícito que se encargue de las tar
 
 ## Problema
 
-Imagina una tienda en línea cuya lógica de pedidos creció dentro de los controladores HTTP. El manejador de `POST /orders` analiza JSON, revisa que la persona usuaria sea dueña de la cuenta, busca los precios, valida las cantidades, calcula los totales, escribe tres tablas y publica un mensaje para el almacén. Un año después el negocio agrega una importación masiva que crea pedidos a partir de un archivo CSV, y una herramienta de soporte que hace pedidos en nombre de una persona cliente. Cada punto de entrada nuevo copia una porción un poco distinta del controlador. Una copia olvida la revisión de la moneda. Otra publica el mensaje para el almacén antes del commit de la base de datos, así que un pedido revertido igual se recoge y se empaca.
+Imagina una tienda en línea cuya lógica de pedidos creció dentro de los controladores HTTP. El manejador de `POST /orders` analiza JSON, comprueba que la persona usuaria sea dueña de la cuenta, busca los precios, valida las cantidades, calcula los totales, escribe tres tablas y publica un mensaje para el almacén. Un año después el negocio añade una importación masiva que crea pedidos a partir de un archivo CSV, y una herramienta de soporte que hace pedidos en nombre de una persona cliente. Cada punto de entrada nuevo copia una porción un poco distinta del controlador. Una copia olvida la comprobación de la moneda. Otra publica el mensaje para el almacén antes del commit de la base de datos, así que un pedido revertido se recoge y se empaqueta igualmente.
 
-La falla opuesta es igual de común. Un equipo que leyó sobre los modelos de dominio ricos empuja todo hacia la clase `Order`, incluidas la transacción de la base de datos, la revisión de permisos y el cliente del broker de mensajes. Ahora el pedido no puede probarse de forma unitaria sin una base de datos, y el modelo de dominio depende de una infraestructura que no debería conocer.
+El fallo opuesto es igual de común. Un equipo que leyó sobre los modelos de dominio ricos empuja todo hacia la clase `Order`, incluidas la transacción de la base de datos, la comprobación de permisos y el cliente del broker de mensajes. Ahora el pedido no puede probarse de forma unitaria sin una base de datos, y el modelo de dominio depende de una infraestructura que no debería conocer.
 
-Lo que falta es una capa intermedia: un lugar que conozca los pasos de «hacer un pedido» como caso de uso, que sea dueño de la transacción y de la plomería, y que delegue al modelo cada decisión de negocio real.
+Lo que falta es una capa intermedia: un lugar que conozca los pasos de «hacer un pedido» como caso de uso, que sea dueño de la transacción y de la fontanería, y que delegue al modelo cada decisión de negocio real.
 
 ## Contexto y fuerzas
 
 - **Un caso de uso, muchos puntos de entrada.** La misma operación se dispara desde una API web, un consumidor de cola, un proceso programado y las pruebas. El comportamiento debe ser idéntico en cada caso.
 - **Las reglas pertenecen al modelo.** El diseño guiado por el dominio (consulta [domain-driven design](https://en.wikipedia.org/wiki/Domain-driven_design)) pone los invariantes de negocio en las entidades y los agregados, donde se expresan en el lenguaje ubicuo y se prueban de forma aislada.
-- **Alguien tiene que ser dueño de la transacción.** Una [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction) tiene que empezar y terminar en algún lado, y no debería hacerlo el agregado.
-- **La seguridad y la auditoría son transversales.** Revisar si quien llama puede realizar esta operación es una preocupación de la aplicación, normalmente no una regla del dominio.
+- **Alguien tiene que ser dueño de la transacción.** Una [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction) tiene que empezar y terminar en algún sitio, y no debería hacerlo el agregado.
+- **La seguridad y la auditoría son transversales.** Comprobar si quien llama puede realizar esta operación es una preocupación de la aplicación, normalmente no una regla del dominio.
 - **La infraestructura debe seguir siendo reemplazable.** Los repositorios, los relojes y los publicadores de mensajes son puertos; algo tiene que recibir sus implementaciones y conectarlas al modelo.
-- **Delgado es bueno, vacío es sospechoso.** Un coordinador que acumula lógica de negocio se vuelve un [Guion de transacción](../guion-de-transacción/), y un modelo sin comportamiento se vuelve un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
+- **Delgado es bueno, vacío es sospechoso.** Un coordinador que acumula lógica de negocio se convierte en un [Guion de transacción](../guion-de-transacción/), y un modelo sin comportamiento se convierte en un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
 
 ## Solución
 
 Crea una capa de aplicación que se ubique entre los adaptadores y el modelo de dominio. Dale un método (o una clase manejadora) por caso de uso. Cada método sigue un ritmo reconocible:
 
 1. Acepta una entrada simple, normalmente un comando o un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) con campos primitivos.
-2. Revisa que quien llama tenga permiso de hacer esto.
+2. Comprueba que quien llama tenga permiso de hacer esto.
 3. Obtiene los agregados que necesita de los repositorios (consulta [Repositorio](../repositorio/)), y cualquier dato externo que el dominio necesite mediante puertos.
 4. Llama a métodos que revelan la intención en los agregados (o a un [Servicio de dominio](../servicio-de-dominio/) cuando una operación abarca varios objetos).
 5. Guarda los agregados y registra los eventos de dominio que generaron (consulta [Evento de dominio](../evento-de-dominio/)), todo dentro de una transacción.
@@ -78,7 +78,7 @@ Los participantes son:
 
 La prueba para saber si una línea pertenece al servicio de aplicación es simple: ¿una persona experta en el dominio la reconocería como una regla de negocio? Si sí, empújala al modelo. Si trata de cargar, guardar, autorizar o traducir, se queda.
 
-Vaughn Vernon también recomienda que cada método de un servicio de aplicación modifique un solo [Agregado](../agregado/) por transacción y use eventos de dominio para cualquier cosa que deba pasarles después a otros agregados. Eso mantiene cortas las transacciones y baja la contención.
+Vaughn Vernon también recomienda que cada método de un servicio de aplicación modifique un solo [Agregado](../agregado/) por transacción y use eventos de dominio para cualquier cosa que deba ocurrirles después a otros agregados. Eso mantiene cortas las transacciones y baja la contención.
 
 ## Estructura
 
@@ -94,7 +94,7 @@ flowchart LR
     Agg -->|raises| Events[Domain events]
 ```
 
-Cada adaptador convierte su entrada en un comando y llama al mismo método del servicio de aplicación. El servicio abre una transacción, carga el agregado mediante un repositorio, le dice al agregado qué hacer, lo guarda y agrega los eventos que generó el agregado a una bandeja de salida en la misma transacción. Las flechas apuntan hacia adentro: el modelo de dominio no sabe nada del servicio, y el servicio conoce la infraestructura solo mediante interfaces.
+Cada adaptador convierte su entrada en un comando y llama al mismo método del servicio de aplicación. El servicio abre una transacción, carga el agregado mediante un repositorio, le dice al agregado qué hacer, lo guarda y añade los eventos que generó el agregado a una bandeja de salida en la misma transacción. Las flechas apuntan hacia adentro: el modelo de dominio no sabe nada del servicio, y el servicio conoce la infraestructura solo mediante interfaces.
 
 ## Ejemplo
 
@@ -274,20 +274,20 @@ const result = await service.placeOrder(
 console.log(result, published.map((e) => e.type)); // { orderId: 'ord-1', totalCents: 2400 } [ 'OrderPlaced' ]
 ```
 
-La prueba ejercita el caso de uso completo, incluidas la autorización y la publicación de eventos, en milisegundos. Un conjunto aparte de pruebas unitarias cubre `Order` directamente, y unas cuantas pruebas de integración revisan el repositorio real y el ejecutor de transacciones.
+La prueba ejercita el caso de uso completo, incluidas la autorización y la publicación de eventos, en milisegundos. Un conjunto aparte de pruebas unitarias cubre `Order` directamente, y unas cuantas pruebas de integración comprueban el repositorio real y el ejecutor de transacciones.
 
 ## Cuándo usarlo
 
 - Tu contexto delimitado tiene un modelo de dominio real (agregados con comportamiento) y necesitas un lugar limpio para coordinarlo.
 - La misma operación se dispara desde más de un adaptador: una API, un consumidor de mensajes, un proceso por lotes, una herramienta de administración.
-- Quieres que las transacciones, la autorización y la publicación de eventos se manejen de forma consistente, en una capa que puedas leer de principio a fin.
+- Quieres que las transacciones, la autorización y la publicación de eventos se gestionen de forma consistente, en una capa que puedas leer de principio a fin.
 - Estás usando la [Arquitectura hexagonal](../arquitectura-hexagonal/) o un estilo similar de puertos y adaptadores; los servicios de aplicación son la implementación natural de los puertos de entrada.
 - Quieres pruebas rápidas de casos de uso completos con infraestructura falsa.
 
 ## Cuándo no usarlo
 
 - Para pantallas simples de crear, leer, actualizar y borrar sobre una tabla, donde no hay lógica de dominio significativa. Un controlador delgado sobre una capa de acceso a datos es honesto y más barato.
-- Cuando la lógica es mayormente procedimental y elegiste deliberadamente un [Guion de transacción](../guion-de-transacción/). Envolver los guiones en «servicios de aplicación» agrega nombres sin agregar estructura.
+- Cuando la lógica es mayormente procedimental y elegiste deliberadamente un [Guion de transacción](../guion-de-transacción/). Envolver los guiones en «servicios de aplicación» añade nombres sin añadir estructura.
 - Para consultas puras. Las solicitudes del lado de lectura pueden saltarse el modelo de dominio e ir directo a un servicio de consultas o a un modelo de lectura, sobre todo bajo la [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/).
 - Como hogar para las reglas de negocio que no encajan bien en una entidad. Esas pertenecen a un [Servicio de dominio](../servicio-de-dominio/), no al coordinador.
 
@@ -301,7 +301,7 @@ La prueba ejercita el caso de uso completo, incluidas la autorización y la publ
 | Los casos de uso completos pueden probarse con fakes en memoria | Las fronteras de transacción elegidas por método pueden ser demasiado gruesas o demasiado finas |
 | Lugar natural para la autorización, la auditoría y las métricas | Los contextos grandes pueden terminar con clases de servicio desparramadas |
 
-La tensión central está entre coordinar y decidir. El servicio de aplicación necesita suficiente conocimiento para secuenciar un caso de uso, y ese conocimiento tienta a agregar «solo una» condicional que en realidad es una regla de negocio. Cada atajo así es pequeño, pero juntos vacían el modelo de dominio hasta que los servicios son guiones de transacción con ceremonia extra. Resístelo preguntando si una persona experta en el dominio reconocería la regla, y manteniendo los métodos del servicio lo bastante cortos para que un `if` agregado destaque en la revisión.
+La tensión central está entre coordinar y decidir. El servicio de aplicación necesita suficiente conocimiento para secuenciar un caso de uso, y ese conocimiento tienta a añadir «solo una» condicional que en realidad es una regla de negocio. Cada atajo así es pequeño, pero juntos vacían el modelo de dominio hasta que los servicios son guiones de transacción con ceremonia extra. Resístelo preguntando si una persona experta en el dominio reconocería la regla, y manteniendo los métodos del servicio lo bastante cortos para que un `if` añadido destaque en la revisión.
 
 ## Notas de implementación
 
@@ -309,16 +309,16 @@ La tensión central está entre coordinar y decidir. El servicio de aplicación 
 - **Servicio de aplicación frente a Capa de servicio.** La [Capa de servicio](../capa-de-servicio/) de Martin Fowler en *Patterns of Enterprise Application Architecture* es la idea más amplia: una capa que define la frontera de una aplicación y su conjunto de operaciones. Fowler describe un rango que va desde una «fachada de dominio» delgada sobre un modelo rico hasta un estilo de «guion de operación» que contiene lógica. El servicio de aplicación de DDD es el extremo delgado de ese rango.
 - **Devuelve resultados pequeños.** Devuelve identificadores, valores de estado o modelos de lectura hechos a propósito. Devolver el agregado invita a quienes llaman a modificarlo fuera de la transacción.
 - **Mantén las transacciones en un solo lugar.** O el servicio de aplicación controla la transacción directamente, o la delega a una [Unidad de trabajo](../unidad-de-trabajo/) o a un decorador. No dejes que los repositorios hagan commit por su cuenta.
-- **Publica los eventos de forma confiable.** Escribir los eventos en una bandeja de salida en la misma transacción que el agregado (consulta [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/)) evita el error clásico donde se envía un mensaje por un cambio que se revirtió.
-- **Comandos como objetos.** Muchos equipos modelan cada caso de uso como un tipo de comando más una clase manejadora. Esto facilita agregar comportamiento transversal (registro, reintentos, validación) con decoradores o un [Mediador](../mediador/), a costa de más archivos.
-- **División de la validación.** Revisa la forma de la entrada (tipos, campos obligatorios, longitudes de cadenas) en el adaptador o en el objeto comando. Revisa la validez de negocio en el modelo. El servicio de aplicación no debería hacer ninguna de las dos más allá de lo que necesita para cargar datos.
+- **Publica los eventos de forma fiable.** Escribir los eventos en una bandeja de salida en la misma transacción que el agregado (consulta [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/)) evita el error clásico donde se envía un mensaje por un cambio que se revirtió.
+- **Comandos como objetos.** Muchos equipos modelan cada caso de uso como un tipo de comando más una clase manejadora. Esto facilita añadir comportamiento transversal (registro, reintentos, validación) con decoradores o un [Mediador](../mediador/), a costa de más archivos.
+- **División de la validación.** Comprueba la forma de la entrada (tipos, campos obligatorios, longitudes de cadenas) en el adaptador o en el objeto comando. Comprueba la validez de negocio en el modelo. El servicio de aplicación no debería hacer ninguna de las dos más allá de lo que necesita para cargar datos.
 - **Idempotencia.** Los casos de uso disparados por mensajes pueden ejecutarse dos veces. Acepta una clave de idempotencia o un identificador generado por el cliente en el comando y deja que el servicio detecte los duplicados.
 
 ## Usos conocidos
 
 - El código de ejemplo de Vaughn Vernon para *Implementing Domain-Driven Design* (el repositorio IDDD_Samples) organiza cada contexto delimitado con un paquete `application` de servicios de aplicación frente al modelo de dominio.
 - La aplicación de referencia eShopOnContainers de Microsoft implementa la capa de aplicación del microservicio de pedidos como manejadores de comandos despachados mediante MediatR, como se describe en la guía de arquitectura de microservicios .NET.
-- *Architecture Patterns with Python* (Percival y Gregory) construye su sistema de ejemplo alrededor de una capa de servicio de funciones de casos de uso que después se vuelven manejadores de mensajes.
+- *Architecture Patterns with Python* (Percival y Gregory) construye su sistema de ejemplo alrededor de una capa de servicio de funciones de casos de uso que después se convierten en manejadores de mensajes.
 
 ## Patrones relacionados
 

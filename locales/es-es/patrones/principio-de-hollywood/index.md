@@ -37,7 +37,7 @@ No nos llames, nosotros te llamamos. En términos de diseño: deja que los compo
 
 ## Origen
 
-La frase se usó para el software en el artículo de 1985 de Richard E. Sweet «The Mesa Programming Environment», que describe cómo el entorno de desarrollo Mesa de Xerox llamaba a las herramientas en lugar de que las herramientas dirigieran el entorno. Los toolkits de interfaces gráficas hicieron que la idea fuera familiar para cualquier programador: no escribes un ciclo que consulta el mouse, registras un manejador de clics y el [Bucle de eventos](../bucle-de-eventos/) del toolkit lo llama.
+La frase se usó para el software en el artículo de 1985 de Richard E. Sweet «The Mesa Programming Environment», que describe cómo el entorno de desarrollo Mesa de Xerox llamaba a las herramientas en lugar de que las herramientas dirigieran el entorno. Los toolkits de interfaces gráficas hicieron que la idea fuera familiar para cualquier programador: no escribes un bucle que consulta el ratón, registras un manejador de clics y el [Bucle de eventos](../bucle-de-eventos/) del toolkit lo llama.
 
 El artículo de 1988 de Ralph Johnson y Brian Foote «Designing Reusable Classes» describió la misma inversión como la propiedad que define a los frameworks orientados a objetos: el framework tiene el flujo de control principal y llama a los métodos que aportan las aplicaciones. Martin Fowler rastrea el término «inversión de control» hasta ese artículo. El libro *Design Patterns* de Gamma, Helm, Johnson y Vlissides (1994) le dio al principio su público más amplio al nombrarlo en la discusión del [Método plantilla](../método-plantilla/): un método plantilla en una clase base llama a operaciones que las subclases sobrescriben, nunca al revés. *Head First Design Patterns* presentó después el Principio de Hollywood como un principio de diseño con nombre propio en ese mismo capítulo.
 
@@ -45,7 +45,7 @@ El artículo de 1988 de Ralph Johnson y Brian Foote «Designing Reusable Classes
 
 En el uso ordinario de una biblioteca, tu código está a cargo. Llamas a `parseCsv(text)`, obtienes un resultado y decides qué hacer después. El flujo de control va de tu código a la biblioteca y de vuelta.
 
-El Principio de Hollywood invierte eso para un tipo particular de componente. Un framework es dueño del flujo: decide cuándo llega una solicitud, cuándo corre una prueba, cuándo se dispara un trabajo programado, cuándo se renderiza un componente. Tu código llena las partes que varían y espera a que lo llamen. Tres mecanismos comunes entregan la llamada:
+El Principio de Hollywood invierte eso para un tipo particular de componente. Un framework es dueño del flujo: decide cuándo llega una solicitud, cuándo se ejecuta una prueba, cuándo se dispara un trabajo programado, cuándo se renderiza un componente. Tu código llena las partes que varían y espera a que lo llamen. Tres mecanismos comunes entregan la llamada:
 
 - **Ganchos de subclase.** Una clase base define el algoritmo y llama a pasos abstractos o sobrescribibles, como en el Método plantilla.
 - **Callbacks y manejadores.** Le pasas una función u objeto al framework, que lo llama ante un evento, como en el [Observador](../observador/) o en un [callback](https://en.wikipedia.org/wiki/Callback_(computer_programming)) registrado en un router HTTP.
@@ -63,7 +63,7 @@ Vale la pena ser precisos con los vecinos, porque los términos suelen confundir
 
 ## Ejemplo
 
-Una empresa de logística ejecuta docenas de trabajos programados en segundo plano: sincronizar las tarifas de las paqueterías, vencer los carritos abandonados, enviar recordatorios de envíos. En el primer diseño, cada trabajo dirige su propio ciclo.
+Una empresa de logística ejecuta docenas de trabajos programados en segundo plano: sincronizar las tarifas de las empresas de transporte, vencer los carritos abandonados, enviar recordatorios de envíos. En el primer diseño, cada trabajo dirige su propio bucle.
 
 ```typescript
 // Each job controls its own flow: timing, locking, retries, logging.
@@ -87,9 +87,9 @@ declare function acquireLock(name: string): Promise<{ release(): Promise<void> }
 declare function syncRates(): Promise<void>;
 ```
 
-Cada trabajo tiene una copia del ciclo, del manejo de candados y del manejo de errores, y cada copia es un poco distinta. Apagar limpiamente es imposible porque nadie puede detener los ciclos.
+Cada trabajo tiene una copia del bucle, de la gestión de bloqueos y del manejo de errores, y cada copia es un poco distinta. Apagar limpiamente es imposible porque nadie puede detener los bucles.
 
-Con el Principio de Hollywood, los trabajos solo declaran lo que hacen. Un ejecutor es dueño de la programación, los candados, los reintentos, los tiempos límite, las métricas y el apagado, y llama a cada trabajo cuando le toca.
+Con el Principio de Hollywood, los trabajos solo declaran lo que hacen. Un ejecutor es dueño de la programación, los bloqueos, los reintentos, los tiempos límite, las métricas y el apagado, y llama a cada trabajo cuando le toca.
 
 ```typescript
 interface JobContext {
@@ -185,7 +185,7 @@ runner.start();
 process.once("SIGTERM", () => runner.stop());
 ```
 
-Agregar un trabajo ahora consiste en escribir `run`. Los candados, los reintentos, los tiempos límite, los logs estructurados y el apagado ordenado son consistentes en todos los trabajos porque existen en un solo lugar. El trabajo conoce solo la interfaz estrecha `JobContext`; no puede meterse en los temporizadores del ejecutor, y no lo necesita.
+Agregar un trabajo ahora consiste en escribir `run`. Los bloqueos, los reintentos, los tiempos límite, los logs estructurados y el apagado ordenado son consistentes en todos los trabajos porque existen en un solo lugar. El trabajo conoce solo la interfaz estrecha `JobContext`; no puede meterse en los temporizadores del ejecutor, y no lo necesita.
 
 ## Cuándo usarlo
 
@@ -201,11 +201,11 @@ Agregar un trabajo ahora consiste en escribir `run`. Los candados, los reintento
 - En el código utilitario que quien llama debería dirigir: analizadores, formateadores, auxiliares matemáticos. Esos son bibliotecas, y deberían seguir siéndolo.
 - Cuando el flujo invertido escondería un orden importante o lógica de negocio en una configuración del framework que nadie puede leer.
 - Cuando tienes una sola implementación y ninguna perspectiva realista de más. Un framework con un solo cliente a menudo es [Generalidad especulativa](../generalidad-especulativa/).
-- Cuando depurar importa más que la extensibilidad, por ejemplo en la ruta crítica de un equipo pequeño, y las trazas de pila largas a través del código del framework alentarían a todo el mundo.
+- Cuando depurar importa más que la extensibilidad, por ejemplo en la ruta crítica de un equipo pequeño, y las trazas de pila largas a través del código del framework ralentizarían a todo el mundo.
 
 ## Cómo aplicar el principio
 
-1. **Identifica el flujo de control que se repite.** Busca ciclos, bloques de reintento, secuencias de ciclo de vida y manejo de errores copiados entre componentes.
+1. **Identifica el flujo de control que se repite.** Busca bucles, bloques de reintento, secuencias de ciclo de vida y manejo de errores copiados entre componentes.
 2. **Mueve ese flujo a un solo coordinador** (una clase base, un ejecutor, un despachador) y mantenlo ahí.
 3. **Define un gancho estrecho.** Expón la interfaz mínima que llama el coordinador, como `run(context)` o `handle(event)`. Pasa un objeto de contexto en lugar de dejar que los componentes se estiren de vuelta hacia el coordinador.
 4. **No dejes que los componentes llamen hacia arriba.** Si un componente necesita un servicio del framework, provéelo mediante el contexto o con [Inyección de dependencias](../inyección-de-dependencias/), no importando el coordinador.
@@ -214,13 +214,13 @@ Agregar un trabajo ahora consiste en escribir `run`. Los candados, los reintento
 
 ## Mal uso y límites
 
-El control invertido hace que el código sea más difícil de seguir. Cuando todo es un callback, leer un solo archivo ya no te dice qué pasa ni en qué orden. Este es el costo clásico de los frameworks, y crece con la cantidad de ganchos y con qué tan «mágico» es su registro (anotaciones, convenciones de nombres, escaneo del classpath).
+El control invertido hace que el código sea más difícil de seguir. Cuando todo es un callback, leer un solo archivo ya no te dice qué pasa ni en qué orden. Este es el coste clásico de los frameworks, y crece con la cantidad de ganchos y con lo «mágico» que sea su registro (anotaciones, convenciones de nombres, escaneo del classpath).
 
 Los callbacks profundamente anidados son un problema aparte: el [Infierno de callbacks](../infierno-de-callbacks/) aparece cuando cada paso de un flujo secuencial se expresa como «llámame cuando termines». Las promesas y `async`/`await` restauran un flujo lineal y legible sin renunciar a que el framework controle cuándo empiezan las cosas.
 
 El principio también tienta a los equipos a construir frameworks demasiado pronto. Un framework hecho en casa con reglas complejas de ciclo de vida y un solo usuario es peor que tres funciones simples. Extrae el coordinador después de que aparezca la duplicación, no antes (ver [Regla de tres](../regla-de-tres/)).
 
-Por último, «nosotros te llamamos» depende de que el framework llame de forma confiable y en un orden documentado. Cuando no lo hace, quienes lo usan escriben soluciones alternas que llaman al framework por un costado, y la inversión se viene abajo.
+Por último, «nosotros te llamamos» depende de que el framework llame de forma fiable y en un orden documentado. Cuando no lo hace, quienes lo usan escriben soluciones alternativas que llaman al framework por un costado, y la inversión se viene abajo.
 
 ## Ventajas y desventajas
 

@@ -41,7 +41,7 @@ En la práctica:
 
 Meyer introdujo la CQS en *Object-Oriented Software Construction* (primera edición de 1988, segunda edición de 1997) como parte del diseño del lenguaje Eiffel y de su método. Está muy ligada a su [Diseño por contrato](../diseño-por-contrato/): las precondiciones, las postcondiciones y las invariantes de clase se escriben como expresiones booleanas que llaman a consultas. Si una consulta pudiera cambiar el estado, evaluar un contrato podría cambiar el comportamiento del programa que se verifica, y activar o desactivar la verificación de contratos cambiaría los resultados. Las consultas sin efectos secundarios hacen que los contratos sean seguros de evaluar.
 
-Meyer fue cuidadoso con la palabra «abstractos». Una consulta puede cambiar el estado interno concreto, por ejemplo guardando en caché un valor calculado o registrando un conteo de accesos, siempre que ningún cliente pueda observar la diferencia a través de la interfaz pública de la clase. Lo que importa es el estado abstracto, el estado sobre el que un cliente puede razonar.
+Meyer fue cuidadoso con la palabra «abstractos». Una consulta puede cambiar el estado interno concreto, por ejemplo guardando en caché un valor calculado o registrando un recuento de accesos, siempre que ningún cliente pueda observar la diferencia a través de la interfaz pública de la clase. Lo que importa es el estado abstracto, el estado sobre el que un cliente puede razonar.
 
 La idea se extendió mucho más allá de Eiffel. La breve entrada de 2005 del bliki de Martin Fowler se la presentó a muchas personas que desarrollan y señaló la excepción clásica, la operación `pop` de una pila. Su catálogo de refactorizaciones contiene [Separar consulta de modificador](../separar-consulta-de-modificador/), la forma mecánica de aplicar la CQS al código existente.
 
@@ -61,7 +61,7 @@ La CQS es un principio a nivel de método. Es fácil confundirla con la [Segrega
 
 ## Ejemplo
 
-Un programa de lealtad otorga puntos por las compras y permite que los clientes los canjeen. Aquí hay una versión que mezcla comandos y consultas.
+Un programa de fidelización otorga puntos por las compras y permite que los clientes los canjeen. Aquí hay una versión que mezcla comandos y consultas.
 
 ```typescript
 class LoyaltyAccount {
@@ -166,7 +166,7 @@ if (account.canRedeem(250)) {
 }
 ```
 
-El vencimiento ahora es un comando explícito que ejecuta un trabajo programado, así que mirar el saldo nunca lo cambia. La falla de un canje se señala con una excepción que lleva los detalles, y la consulta `canRedeem` permite que quienes llaman verifiquen primero. El libro de movimientos también se volvió de solo agregar, lo que hace auditable la historia.
+El vencimiento ahora es un comando explícito que ejecuta un trabajo programado, así que mirar el saldo nunca lo cambia. El fallo de un canje se señala con una excepción que lleva los detalles, y la consulta `canRedeem` permite que quienes llaman verifiquen primero. El libro de movimientos también se volvió de solo anexar, lo que hace auditable la historia.
 
 ## Cuándo usarlo
 
@@ -187,7 +187,7 @@ El vencimiento ahora es un comando explícito que ejecuta un trabajo programado,
 ## Cómo aplicar el principio
 
 1. **Nombra según el tipo.** Las consultas reciben nombres de sustantivo o de pregunta (`balance`, `isOverdue`, `canRedeem`). Los comandos reciben verbos (`redeem`, `expire`, `ship`).
-2. **Haz que los comandos devuelvan `void` por defecto.** Si un comando necesita reportar una falla, lanza una excepción o, en las bases de código que evitan las excepciones, devuelve un tipo de resultado y documéntalo como el desenlace del comando.
+2. **Haz que los comandos devuelvan `void` por defecto.** Si un comando necesita informar de un fallo, lanza una excepción o, en las bases de código que evitan las excepciones, devuelve un tipo de resultado y documéntalo como el desenlace del comando.
 3. **Busca escrituras ocultas en las consultas.** La limpieza perezosa, el vencimiento automático, los contadores y las marcas de tiempo de «último acceso» dentro de los getters son los sospechosos habituales. Muévelos a comandos explícitos.
 4. **Divide los métodos mezclados** con [Separar consulta de modificador](../separar-consulta-de-modificador/): crea la consulta, haz que el original la llame y luego cambia a quienes llaman para que usen la consulta más el comando.
 5. **Deja que quienes llaman elijan los identificadores** donde puedas. Si el cliente genera un ID de pedido o una [Clave de idempotencia](../clave-de-idempotencia/), el comando de creación ya no necesita devolver nada, y los reintentos se vuelven seguros.
@@ -208,7 +208,7 @@ Por último, la CQS estricta encaja con cierta incomodidad con [Ordena, no pregu
 | --- | --- |
 | Las consultas son seguras de llamar en cualquier lugar, repetir y guardar en caché | Algunas operaciones son naturalmente atómicas y deben combinar ambas cosas |
 | Los cambios de estado son explícitos y fáciles de encontrar en la revisión | Puede obligar a dos llamadas (verificar, luego actuar) donde bastaría una |
-| Los contratos y las aserciones pueden llamar a las consultas con seguridad | Los comandos necesitan otro canal (excepciones, resultados) para reportar fallas |
+| Los contratos y las aserciones pueden llamar a las consultas con seguridad | Los comandos necesitan otro canal (excepciones, resultados) para informar de fallos |
 | Simplifica las pruebas y el razonamiento sobre el código | Crear entidades a menudo necesita un identificador devuelto |
 | Fomenta nombrar los métodos con claridad según su intención | Las API fluidas y al estilo de los iteradores la rompen deliberadamente |
 

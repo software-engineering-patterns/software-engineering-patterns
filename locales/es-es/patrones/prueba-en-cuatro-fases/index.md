@@ -26,11 +26,11 @@ related:
 
 ## Resumen
 
-Una prueba en cuatro fases corre en cuatro fases distintas: la **preparación** (setup) construye el [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) (todo lo que necesita la prueba), el **ejercicio** (exercise) interactúa con el sistema bajo prueba, la **verificación** (verify) revisa el resultado y el **desmontaje** (teardown) deja el mundo como estaba. Gerard Meszaros la nombró en *xUnit Test Patterns* como la forma básica de toda prueba de la familia xUnit. Su aporte distintivo, comparada con [Preparar-actuar-afirmar](../preparar-actuar-afirmar/), es que la limpieza es una fase de primera clase y no una ocurrencia tardía.
+Una prueba en cuatro fases corre en cuatro fases distintas: la **preparación** (setup) construye el [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) (todo lo que necesita la prueba), el **ejercicio** (exercise) interactúa con el sistema bajo prueba, la **verificación** (verify) comprueba el resultado y el **desmontaje** (teardown) deja el mundo como estaba. Gerard Meszaros la nombró en *xUnit Test Patterns* como la forma básica de toda prueba de la familia xUnit. Su aporte distintivo, comparada con [Preparar-actuar-afirmar](../preparar-actuar-afirmar/), es que la limpieza es una fase de primera clase y no una ocurrencia tardía.
 
 ## También conocido como
 
-Preparación-ejercicio-verificación-desmontaje (setup-exercise-verify-teardown). En la conversación cotidiana mucha gente le dice preparar-actuar-afirmar, que cubre las primeras tres fases.
+Preparación-ejercicio-verificación-desmontaje (setup-exercise-verify-teardown). En la conversación cotidiana mucha gente lo llama preparar-actuar-afirmar, que cubre las primeras tres fases.
 
 ## Intención
 
@@ -38,9 +38,9 @@ Hacer que cada prueba sea independiente y repetible dándole un ciclo de vida cl
 
 ## Problema
 
-Un servicio de pedidos tiene un trabajo nocturno que escribe los pedidos del día anterior en un archivo CSV para el equipo de finanzas. Sus pruebas escriben archivos reales, porque los bugs interesantes están en el manejo de archivos: escrituras parciales, nombres equivocados, archivos temporales viejos. Las primeras pruebas se escribieron rápido. Cada una escribe en `./tmp/exports`, vuelve a leer el archivo y afirma.
+Un servicio de pedidos tiene un trabajo nocturno que escribe los pedidos del día anterior en un archivo CSV para el equipo de finanzas. Sus pruebas escriben archivos reales, porque los bugs interesantes están en la gestión de archivos: escrituras parciales, nombres equivocados, archivos temporales antiguos. Las primeras pruebas se escribieron rápido. Cada una escribe en `./tmp/exports`, vuelve a leer el archivo y afirma.
 
-En un mes, la suite tiene problemas. Una prueba que verifica que «no se escribe ningún archivo para un día sin pedidos» falla en la máquina de un desarrollador y pasa en la de otro, porque un archivo de una corrida anterior sigue en el directorio. Dos pruebas que escriben `orders-2026-03-01.csv` pasan solas y fallan cuando el ejecutor corre los archivos en paralelo. Una prueba que falla a la mitad deja un archivo `.tmp`, y la aserción de la siguiente corrida sobre el contenido del directorio también falla, así que un solo bug real aparece como tres pruebas en rojo. Los agentes de CI se van llenando de basura poco a poco.
+En un mes, la suite tiene problemas. Una prueba que verifica que «no se escribe ningún archivo para un día sin pedidos» falla en la máquina de un desarrollador y pasa en la de otro, porque un archivo de una ejecución anterior sigue en el directorio. Dos pruebas que escriben `orders-2026-03-01.csv` pasan solas y fallan cuando el ejecutor corre los archivos en paralelo. Una prueba que falla a medias deja un archivo `.tmp`, y la aserción de la siguiente ejecución sobre el contenido del directorio también falla, así que un solo bug real aparece como tres pruebas en rojo. Los agentes de CI se van llenando de basura poco a poco.
 
 Las pruebas tenían preparación, una acción y aserciones. Lo que les faltaba era la cuarta fase: nadie era dueño de la limpieza, así que cada prueba filtraba estado a la siguiente. Estas son [Pruebas intermitentes](../prueba-intermitente/), y la causa es estructural.
 
@@ -48,10 +48,10 @@ Las pruebas tenían preparación, una acción y aserciones. Lo que les faltaba e
 
 - **Las pruebas deben ser independientes.** El resultado de una prueba no debería depender de qué pruebas corrieron antes, o en paralelo con ella.
 - **Algunos fixtures sobreviven a la prueba.** Los archivos, las filas de base de datos, los sockets abiertos, los procesos hijos, los temporizadores y las variables de entorno no los recoge el recolector de basura cuando devuelve la función de prueba.
-- **Las fallas interrumpen el flujo.** Una aserción fallida lanza una excepción, así que el código de limpieza que está después nunca corre a menos que esté protegido.
+- **Los fallos interrumpen el flujo.** Una aserción fallida lanza una excepción, así que el código de limpieza que está después nunca corre a menos que esté protegido.
 - **La preparación es cara.** Crear una base de datos o arrancar un servidor por prueba es lento, lo que tienta a la gente a compartir fixtures y saltarse la limpieza.
-- **Quien lee quiere el punto de la prueba.** El código de limpieza mezclado a la mitad de una prueba esconde el comportamiento que se prueba.
-- **Las pruebas puramente en memoria no necesitan desmontaje.** Forzar la fase donde no hay nada que liberar agrega ruido.
+- **Quien lee quiere el punto de la prueba.** El código de limpieza mezclado en mitad de una prueba esconde el comportamiento que se prueba.
+- **Las pruebas puramente en memoria no necesitan desmontaje.** Forzar la fase donde no hay nada que liberar añade ruido.
 
 ## Solución
 
@@ -59,7 +59,7 @@ Dale a cada prueba cuatro fases, en este orden:
 
 1. **Preparación.** Construye el fixture: el sistema bajo prueba (SUT), sus colaboradores (objetos reales o un [Doble de prueba](../doble-de-prueba/)), los datos de entrada y cualquier recurso externo. Registra cómo se va a liberar cada recurso en cuanto se adquiere.
 2. **Ejercicio.** Interactúa con el SUT para disparar el comportamiento que se prueba, normalmente con una llamada.
-3. **Verificación.** Revisa el resultado: los valores devueltos, el nuevo estado, los efectos secundarios sobre los recursos o las llamadas hechas a los colaboradores.
+3. **Verificación.** Comprueba el resultado: los valores devueltos, el nuevo estado, los efectos secundarios sobre los recursos o las llamadas hechas a los colaboradores.
 4. **Desmontaje.** Libera lo que adquirió la preparación: borra archivos y directorios, revierte transacciones, cierra conexiones, detén servidores, restaura globales y relojes. El desmontaje corre ya sea que la verificación haya pasado o fallado.
 
 Meszaros cataloga varias formas de implementar la preparación y el desmontaje. La preparación puede ser *en línea* (en el cuerpo de la prueba), *delegada* (a funciones auxiliares de creación que llama la prueba) o *implícita* (en un hook del framework como `beforeEach`). El desmontaje puede ser *por recolección de basura* (nada que hacer, lo predeterminado para objetos en memoria), *en línea* (un `try`/`finally` en la prueba), *implícito* (un hook `afterEach`) o *automatizado* (un registro que libera cada recurso creado durante la prueba). El patrón no prescribe cuál; prescribe que cada fase exista y esté claramente separada.
@@ -69,7 +69,7 @@ Los participantes son:
 - **Método de prueba**: es dueño de las cuatro fases y de su orden.
 - **Fixture**: todo lo que crea la preparación, incluidos los recursos externos.
 - **Sistema bajo prueba**: el objeto o componente cuyo comportamiento se verifica.
-- **Ejecutor de pruebas**: llama a los hooks, atrapa las fallas y garantiza que corran los hooks de desmontaje.
+- **Ejecutor de pruebas**: llama a los hooks, captura los fallos y garantiza que corran los hooks de desmontaje.
 
 ## Estructura
 
@@ -207,7 +207,7 @@ test("export can be re-run for the same day", async () => {
 });
 ```
 
-Esta tiene un paso en la preparación que llama al SUT (la primera exportación). Es deliberado: la primera corrida es parte del contexto, la segunda es el comportamiento que se prueba. Mantén esas llamadas de preparación claramente arriba de la línea en blanco que inicia la fase de ejercicio.
+Esta tiene un paso en la preparación que llama al SUT (la primera exportación). Es deliberado: la primera ejecución es parte del contexto, la segunda es el comportamiento que se prueba. Mantén esas llamadas de preparación claramente encima de la línea en blanco que inicia la fase de ejercicio.
 
 ## Cuándo usarlo
 
@@ -219,9 +219,9 @@ Esta tiene un paso en la preparación que llama al SUT (la primera exportación)
 
 ## Cuándo no usarlo
 
-- Pruebas unitarias puramente en memoria. La fase de desmontaje es la recolección de basura; escribirla no agrega nada. [Preparar-actuar-afirmar](../preparar-actuar-afirmar/) es el mismo patrón menos la fase vacía.
+- Pruebas unitarias puramente en memoria. La fase de desmontaje es la recolección de basura; escribirla no añade nada. [Preparar-actuar-afirmar](../preparar-actuar-afirmar/) es el mismo patrón menos la fase vacía.
 - Escenarios orientados al negocio. [Dado-cuando-entonces](../dado-cuando-entonces/) habla el lenguaje de quien lee; la limpieza va en hooks detrás de los pasos.
-- Cuando el entorno se desecha completo, por ejemplo un contenedor por trabajo de pruebas que se destruye después. El desmontaje por prueba aún puede ayudar a la independencia, pero la limpieza por corrida sale gratis.
+- Cuando el entorno se desecha completo, por ejemplo un contenedor por trabajo de pruebas que se destruye después. El desmontaje por prueba aún puede ayudar a la independencia, pero la limpieza por ejecución sale gratis.
 - Cuando un [Fixture compartido](../fixture-compartido/) es inevitablemente caro (una base de datos de referencia con datos precargados, digamos) y está diseñado para ser de solo lectura. Desmontarlo por prueba anularía su propósito; desmóntalo una vez por suite.
 
 ## Ventajas y desventajas
@@ -229,18 +229,18 @@ Esta tiene un paso en la preparación que llama al SUT (la primera exportación)
 | Ventajas | Desventajas |
 | --- | --- |
 | Las pruebas son independientes y repetibles en cualquier orden | El código de desmontaje es código extra que escribir, revisar y hacer bien |
-| Las fallas no filtran estado a las pruebas posteriores | Preparar y desmontar recursos externos por prueba puede ser lento |
+| Los fallos no filtran estado a las pruebas posteriores | Preparar y desmontar recursos externos por prueba puede ser lento |
 | Vocabulario claro para dónde va cada tipo de código | La preparación y el desmontaje implícitos en hooks le esconden contexto a quien lee |
-| Desaparecen las fugas de recursos en las máquinas de CI | Un desmontaje que falla puede enmascarar la falla original de la prueba |
-| Encaja en cualquier framework xUnit y sus hooks de ciclo de vida | Aplicado de más a pruebas en memoria, agrega ceremonia |
+| Desaparecen las fugas de recursos en las máquinas de CI | Un desmontaje que falla puede enmascarar el fallo original de la prueba |
+| Encaja en cualquier framework xUnit y sus hooks de ciclo de vida | Aplicado de más a pruebas en memoria, añade ceremonia |
 
-La tensión central está entre el aislamiento y la velocidad. Un [Fixture nuevo](../fixture-nuevo/) construido y destruido en cada prueba da el aislamiento más fuerte, y para archivos o falsos en memoria es barato. Para bases de datos y servidores puede dominar el tiempo de corrida de la suite, lo que empuja a los equipos hacia los fixtures compartidos, que reintroducen el acoplamiento entre pruebas. Un buen término medio es compartir la parte cara e inmutable (un servidor de base de datos) y darle a cada prueba una porción nueva y barata de ella (una transacción que se revierte en el desmontaje, o un esquema o prefijo de claves único).
+La tensión central está entre el aislamiento y la velocidad. Un [Fixture nuevo](../fixture-nuevo/) construido y destruido en cada prueba da el aislamiento más fuerte, y para archivos o falsos en memoria es barato. Para bases de datos y servidores puede dominar el tiempo de ejecución de la suite, lo que empuja a los equipos hacia los fixtures compartidos, que reintroducen el acoplamiento entre pruebas. Un buen término medio es compartir la parte cara e inmutable (un servidor de base de datos) y darle a cada prueba una porción nueva y barata de ella (una transacción que se revierte en el desmontaje, o un esquema o prefijo de claves único).
 
 ## Notas de implementación
 
 - **Registra la limpieza al adquirir.** El lugar más seguro para programar el desmontaje es la línea justo después de crear el recurso, como hace `tempExportDir`. No se puede olvidar, y corre aunque un paso posterior de la preparación lance una excepción.
-- **Desmonta en orden inverso.** Los recursos suelen depender unos de otros (un servidor usa una base de datos). Libéralos en orden último en entrar, primero en salir. Muchos frameworks corren los callbacks `after` en orden inverso al de registro por ti; revisa el tuyo.
-- **Haz robusto el desmontaje.** Usa `force: true` y opciones parecidas para que la limpieza de un recurso que nunca se creó del todo no lance una excepción y esconda la falla real.
+- **Desmonta en orden inverso.** Los recursos suelen depender unos de otros (un servidor usa una base de datos). Libéralos en orden último en entrar, primero en salir. Muchos frameworks corren los callbacks `after` en orden inverso al de registro por ti; comprueba el tuyo.
+- **Haz robusto el desmontaje.** Usa `force: true` y opciones parecidas para que la limpieza de un recurso que nunca se creó del todo no lance una excepción y esconda el fallo real.
 - **Restaura el estado global.** Las variables de entorno, el reloj del sistema, los singletons a nivel de módulo y los temporizadores falsos también son recursos externos. Restáuralos en el desmontaje o, mejor, inyéctalos para que no haya nada global que restaurar.
 - **Prefiere transacciones para las bases de datos.** Inicia una transacción en la preparación y reviértela en el desmontaje. Es rápido y no deja nada, con la salvedad de que el código que confirma sus propias transacciones lo anula.
 - **Mantén visible la preparación.** La preparación implícita en `beforeEach` ahorra líneas y cuesta legibilidad. La preparación delegada (una función auxiliar con nombre que llama la prueba) suele ser el mejor punto medio.
@@ -255,13 +255,13 @@ La tensión central está entre el aislamiento y la velocidad. Un [Fixture nuevo
 
 ## Patrones relacionados
 
-- [Preparar-actuar-afirmar](../preparar-actuar-afirmar/): la versión de tres fases; la prueba en cuatro fases agrega un desmontaje explícito.
+- [Preparar-actuar-afirmar](../preparar-actuar-afirmar/): la versión de tres fases; la prueba en cuatro fases añade un desmontaje explícito.
 - [Dado-cuando-entonces](../dado-cuando-entonces/): el mismo flujo redactado para personas del negocio, con el desmontaje en hooks.
 - [Fixture nuevo](../fixture-nuevo/): una estrategia de preparación que construye un fixture nuevo para cada prueba, lo que simplifica el desmontaje.
 - [Fixture compartido](../fixture-compartido/): una estrategia de preparación que reutiliza un fixture entre pruebas, lo que dificulta el desmontaje y el aislamiento.
 - [Prueba hermética](../prueba-hermética/): mantiene el fixture autocontenido para que la preparación y el desmontaje estén completamente bajo el control de la prueba.
 - [Doble de prueba](../doble-de-prueba/): a menudo se crea en la preparación para reemplazar a colaboradores que de otro modo necesitarían un desmontaje real.
-- [Prueba intermitente](../prueba-intermitente/): el antipatrón que a menudo causa un desmontaje faltante o poco confiable.
+- [Prueba intermitente](../prueba-intermitente/): el antipatrón que a menudo causa un desmontaje ausente o poco fiable.
 
 ## Referencias y lecturas adicionales
 

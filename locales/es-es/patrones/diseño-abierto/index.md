@@ -42,28 +42,28 @@ Poner toda la seguridad de un sistema en secretos que sean pequeños, separables
 
 ## Problema
 
-Una empresa de venta de entradas construye enlaces para restablecer contraseñas. Una persona desarrolladora, recelosa de guardar tokens, inventa un esquema: el enlace contiene la dirección de correo de la persona usuaria y una marca de tiempo de expiración, «cifradas» con una rutina XOR a la medida que usa una constante incrustada en el código, y luego codificadas en base64. El servidor descifra el parámetro, revisa la marca de tiempo y deja que la persona usuaria defina una contraseña nueva. El esquema no tiene tabla en la base de datos ni gestión de claves, y se ve ilegible. El equipo razona que nadie descubrirá el formato.
+Una empresa de venta de entradas construye enlaces para restablecer contraseñas. Una persona desarrolladora, recelosa de guardar tokens, inventa un esquema: el enlace contiene la dirección de correo de la persona usuaria y una marca de tiempo de expiración, «cifradas» con una rutina XOR a la medida que usa una constante incrustada en el código, y después codificadas en base64. El servidor descifra el parámetro, comprueba la marca de tiempo y deja que la persona usuaria defina una contraseña nueva. El esquema no tiene tabla en la base de datos ni gestión de claves, y parece ilegible. El equipo razona que nadie descubrirá el formato.
 
-Alguien lo descubre, y rápido. Una persona usuaria curiosa pide dos enlaces de restablecimiento para direcciones que difieren en un carácter y compara las salidas. La constante XOR sale en una tarde. Ahora cualquiera puede generar un enlace de restablecimiento válido para cualquier cuenta, incluida la del administrador. Peor aún, la corrección no es una rotación de clave: la «clave» era el algoritmo, que está compilado en cada versión desplegada y es visible en compilaciones viejas, apps móviles y el historial de git del portátil de cada persona desarrolladora. La empresa tiene que rediseñar el mecanismo, invalidar todos los enlaces pendientes y preguntarse desde cuándo se conocía el formato.
+Alguien lo descubre, y rápido. Una persona usuaria curiosa pide dos enlaces de restablecimiento para direcciones que difieren en un carácter y compara las salidas. La constante XOR sale en una tarde. Ahora cualquiera puede generar un enlace de restablecimiento válido para cualquier cuenta, incluida la del administrador. Peor aún, la corrección no es una rotación de clave: la «clave» era el algoritmo, que está compilado en cada versión desplegada y es visible en compilaciones antiguas, apps móviles y el historial de git del portátil de cada persona desarrolladora. La empresa tiene que rediseñar el mecanismo, invalidar todos los enlaces pendientes y preguntarse desde cuándo se conocía el formato.
 
-La falla no es que se filtró el diseño; los diseños siempre se filtran, mediante exempleados, binarios descompilados, dependencias de código abierto y experimentos pacientes. La falla es que el diseño era el secreto. Saltzer y Schroeder incluyeron el diseño abierto entre sus principios de 1975 por esta razón: no es realista mantener un mecanismo en secreto ante atacantes potenciales que pueden estudiar el sistema, y un mecanismo que depende de ese secreto pierde toda protección en el momento en que se entiende.
+El fallo no es que se filtrara el diseño; los diseños siempre se filtran, mediante exempleados, binarios descompilados, dependencias de código abierto y experimentos pacientes. El fallo es que el diseño era el secreto. Saltzer y Schroeder incluyeron el diseño abierto entre sus principios de 1975 por esta razón: no es realista mantener un mecanismo en secreto ante atacantes potenciales que pueden estudiar el sistema, y un mecanismo que depende de ese secreto pierde toda protección en el momento en que se entiende.
 
 ## Contexto y fuerzas
 
 - **Los diseños se filtran.** El código fuente se comparte, los binarios se someten a ingeniería inversa y el personal se va. El secreto de un diseño decae con el tiempo y no se puede restaurar.
 - **Los secretos necesitan ser reemplazables.** Cuando un secreto queda expuesto, necesitas cambiarlo en minutos. No puedes rediseñar un protocolo en minutos.
-- **La revisión encuentra fallas, y las personas atacantes revisan gratis.** Un diseño secreto solo lo revisan sus autores, mientras que las personas atacantes motivadas lo analizan de todas formas.
-- **La oscuridad es barata y se siente protectora.** Renombrar el endpoint de administración u ocultar los banners de versión no cuesta nada y sí frena a las personas atacantes poco sofisticadas.
+- **La revisión encuentra fallos, y las personas atacantes revisan gratis.** Un diseño secreto solo lo revisan sus autores, mientras que las personas atacantes motivadas lo analizan de todas formas.
+- **La oscuridad es barata y parece protectora.** Renombrar el endpoint de administración u ocultar los banners de versión no cuesta nada y sí frena a las personas atacantes poco sofisticadas.
 - **Publicar no es una prueba.** Un diseño publicado aún puede ser débil, o haberse debilitado a propósito, si nadie calificado lo examina.
 - **Presión comercial.** Los proveedores a veces tratan los mecanismos de seguridad como diferenciadores propietarios y se resisten a revelarlos.
 
 ## Solución
 
-Separa el mecanismo del secreto, y luego trátalos de forma distinta:
+Separa el mecanismo del secreto, y después trátalos de forma distinta:
 
 - **El mecanismo es público.** Los algoritmos, los protocolos, los formatos y el código que los implementa pueden publicarse o suponerse conocidos. Prefiere construcciones estándar y analizadas públicamente (AES, SHA-256, HMAC, TLS, OAuth 2.0) por encima de cualquier cosa inventada en casa.
 - **El secreto es pequeño y gestionado.** Las claves, las contraseñas y los tokens aleatorios contienen toda la seguridad. Se generan con un [generador de números pseudoaleatorios criptográficamente seguro](https://en.wikipedia.org/wiki/Cryptographically_secure_pseudorandom_number_generator), se guardan fuera del código, con control de acceso, y se pueden rotar, normalmente mediante la [Gestión de secretos](../gestión-de-secretos/).
-- **La rotación viene integrada en el diseño.** Los formatos llevan un identificador de clave para que se pueda introducir una clave nueva mientras todavía se verifican los tokens viejos, y retirar una clave vieja.
+- **La rotación viene integrada en el diseño.** Los formatos llevan un identificador de clave para que se pueda introducir una clave nueva mientras todavía se verifican los tokens antiguos, y retirar una clave antigua.
 - **Prueba bajo divulgación completa.** Un modelo de amenazas (consulta [Modelado de amenazas](../modelado-de-amenazas/)) debería suponer que la persona atacante leyó tu código. Si un ataque funciona con el código y falla solo sin él, el diseño depende de la oscuridad.
 
 Los participantes son:
@@ -163,7 +163,7 @@ export class PasswordResetService {
 }
 ```
 
-El uso desde un manejador HTTP es ordinario:
+El uso desde un gestor HTTP es ordinario:
 
 ```typescript
 declare const resets: PasswordResetService;
@@ -194,7 +194,7 @@ Repasa lo que gana una persona atacante al leer este código: nada que le ayude.
 ## Cuándo no usarlo
 
 - No lo leas como «publícalo todo». Las claves, las credenciales, los nombres de host internos y los detalles de los incidentes son secretos o datos operativos sensibles, y el diseño abierto dice que hay que protegerlos con cuidado.
-- No lo uses para rechazar toda forma de oscuridad. Ocultar los banners de versión, usar rutas de administración no predeterminadas o mantener privadas las reglas de detección puede agregar fricción como una capa de la [Defensa en profundidad](../defensa-en-profundidad/). La regla es solo que esas medidas nunca deben ser aquello de lo que depende la seguridad.
+- No lo uses para rechazar toda forma de oscuridad. Ocultar los banners de versión, usar rutas de administración no predeterminadas o mantener privadas las reglas de detección puede añadir fricción como una capa de la [Defensa en profundidad](../defensa-en-profundidad/). La regla es solo que esas medidas nunca deben ser aquello de lo que depende la seguridad.
 - No trates la publicación como validación. Un diseño público pero sin revisar, o revisado solo por sus autores, gana poco. Usa construcciones estándar y ampliamente analizadas en lugar de publicar la tuya y esperar que alguien la revise.
 - La detección de fraude y abuso es una excepción parcial: publicar los umbrales y las señales exactos ayuda a los adversarios a ajustar su comportamiento. Mantén privados los detalles de la puntuación, asegurándote de que los controles de acceso subyacentes no dependan de ellos.
 
@@ -208,7 +208,7 @@ Repasa lo que gana una persona atacante al leer este código: nada que le ayude.
 | Fomenta secretos pequeños y bien definidos que se pueden auditar | Algunas defensas (reglas de fraude, honeypots) pierden valor al publicarse |
 | Funciona para el software distribuido al que se le hará ingeniería inversa | Los proveedores pierden una supuesta ventaja propietaria |
 
-La tensión central está entre lo que la divulgación les da a las personas atacantes y lo que les da a quienes defienden. Un diseño público permite que las personas atacantes lo estudien con calma, pero lo van a estudiar de todas formas, mediante ingeniería inversa y experimentos. Lo que agrega la publicación es la revisión por parte de quienes defienden y la capacidad de recuperarse rotando una clave. Resuélvelo haciendo público el mecanismo y privado el secreto, usando construcciones que muchas personas expertas ya atacaron, y conservando la oscuridad solo como una capa extra desechable cuya pérdida apenas notarías.
+La tensión central está entre lo que la divulgación les da a las personas atacantes y lo que les da a quienes defienden. Un diseño público permite que las personas atacantes lo estudien con calma, pero lo van a estudiar de todas formas, mediante ingeniería inversa y experimentos. Lo que añade la publicación es la revisión por parte de quienes defienden y la capacidad de recuperarse rotando una clave. Resuélvelo haciendo público el mecanismo y privado el secreto, usando construcciones que muchas personas expertas ya atacaron, y conservando la oscuridad solo como una capa extra desechable cuya pérdida apenas notarías.
 
 ## Notas de implementación
 

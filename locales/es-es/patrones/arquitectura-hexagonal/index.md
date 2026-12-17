@@ -41,17 +41,17 @@ Permitir que una aplicación sea impulsada por igual por personas usuarias, prog
 
 Piensa en un servicio para hacer pedidos. Una primera versión típica tiene un manejador de ruta HTTP que analiza la solicitud, abre una transacción de base de datos, ejecuta algo de SQL para cargar al cliente y los productos, calcula el total con un descuento, llama al kit de desarrollo de software (SDK) del proveedor de pagos, inserta el pedido y envía un correo de confirmación. Mide unas 150 líneas y funciona.
 
-Seis meses después se notan los problemas. Probar la regla de descuento requiere una base de datos corriendo y una capa HTTP simulada, así que el equipo escribe pocas pruebas y son lentas. El negocio quiere que los pedidos también lleguen desde la cola de mensajes de un socio, lo que significa copiar el manejador y reemplazar el análisis de arriba. La empresa se cambia a un proveedor de pagos nuevo, y resulta que los tipos del SDK están entretejidos con la lógica de los pedidos. Cada cambio arriesga romper algo, porque las reglas de negocio y la tecnología están enredadas en una sola función.
+Seis meses después se notan los problemas. Probar la regla de descuento requiere una base de datos en ejecución y una capa HTTP simulada, así que el equipo escribe pocas pruebas y son lentas. El negocio quiere que los pedidos también lleguen desde la cola de mensajes de un socio, lo que significa copiar el manejador y reemplazar el análisis de arriba. La empresa se cambia a un proveedor de pagos nuevo, y resulta que los tipos del SDK están entretejidos con la lógica de los pedidos. Cada cambio arriesga romper algo, porque las reglas de negocio y la tecnología están enredadas en una sola función.
 
 Se suponía que la [Arquitectura en capas](../arquitectura-en-capas/) evitaría esto, pero las capas tienden a tener fugas: la «capa de negocio» importa la capa de base de datos, los tipos de la base de datos suben, y la interfaz de usuario cuela lógica. Cockburn observó que el verdadero culpable era la asimetría entre «arriba» y «abajo». Tanto la interfaz de usuario como la base de datos son solo cosas externas con las que habla la aplicación.
 
 ## Contexto y fuerzas
 
-- **La lógica de negocio debería poder probarse sin infraestructura.** Las pruebas rápidas y deterministas necesitan que la lógica corra sin base de datos, red ni reloj.
+- **La lógica de negocio debería poder probarse sin infraestructura.** Las pruebas rápidas y deterministas necesitan que la lógica se ejecute sin base de datos, red ni reloj.
 - **Hay más de una forma de entrar.** HTTP, una interfaz de línea de comandos, un consumidor de mensajes, un trabajo programado y las pruebas disparan los mismos casos de uso.
 - **Hay más de una forma de salir.** El almacenamiento, los pagos, el correo y otros servicios tienen cada uno versiones reales y falsas, y se reemplazan con los años.
 - **La tecnología no debería dictar el modelo de dominio.** Las anotaciones de un ORM o los tipos de un SDK no deberían moldear cómo modelas un pedido.
-- **La indirección tiene un costo.** Cada puerto es una interfaz más al menos dos implementaciones que hay que mantener sincronizadas.
+- **La indirección tiene un coste.** Cada puerto es una interfaz más al menos dos implementaciones que hay que mantener sincronizadas.
 - **El equipo necesita una regla simple.** Una frontera que requiere juicio en cada archivo se erosiona; una sola regla sobre la dirección de las dependencias es más fácil de mantener.
 
 ## Solución

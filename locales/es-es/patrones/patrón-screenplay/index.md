@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-El patrón Screenplay estructura las [pruebas de aceptación](https://en.wikipedia.org/wiki/Acceptance_testing) automatizadas alrededor de las personas que usan el sistema. Un **actor** tiene **habilidades** (navegar por la web, llamar a una API), realiza **tareas** hechas de **interacciones** más pequeñas y hace **preguntas** sobre el estado del sistema. Cada una de estas piezas es un objeto pequeño con un solo propósito, así que las pruebas se leen como una descripción de lo que las personas usuarias intentan lograr, y el comportamiento nuevo se agrega escribiendo clases pequeñas nuevas en lugar de hacer crecer las existentes.
+El patrón Screenplay estructura las [pruebas de aceptación](https://en.wikipedia.org/wiki/Acceptance_testing) automatizadas alrededor de las personas que usan el sistema. Un **actor** tiene **habilidades** (navegar por la web, llamar a una API), realiza **tareas** hechas de **interacciones** más pequeñas y hace **preguntas** sobre el estado del sistema. Cada una de estas piezas es un objeto pequeño con un solo propósito, así que las pruebas se leen como una descripción de lo que las personas usuarias intentan lograr, y el comportamiento nuevo se añade escribiendo clases pequeñas nuevas en lugar de hacer crecer las existentes.
 
 ## También conocido como
 
@@ -42,9 +42,9 @@ Mantener legibles y mantenibles las suites grandes de pruebas de aceptación mod
 
 Una empresa minorista tiene 400 pruebas de navegador para su tienda y su back office, organizadas con el patrón [Objeto de página](../objeto-de-página/). En tres años han pasado algunas cosas.
 
-`CheckoutPage` creció a 90 métodos. Algunos son acciones individuales (`clickPlaceOrder`), otros son flujos completos (`checkoutAsGuestWithExpressShippingAndGiftWrap`), y otros son parches para una sola prueba. Cada equipo le agrega cosas, los conflictos de merge son rutina, y nadie está seguro de qué métodos se siguen usando. La clase no tiene una sola razón para cambiar: cambia cuando cambia el marcado, cuando cambia un flujo y cuando alguien necesita una combinación nueva.
+`CheckoutPage` creció a 90 métodos. Algunos son acciones individuales (`clickPlaceOrder`), otros son flujos completos (`checkoutAsGuestWithExpressShippingAndGiftWrap`), y otros son parches para una sola prueba. Cada equipo le añade cosas, los conflictos de merge son rutina, y nadie está seguro de qué métodos se siguen usando. La clase no tiene una sola razón para cambiar: cambia cuando cambia el marcado, cuando cambia un flujo y cuando alguien necesita una combinación nueva.
 
-Las pruebas que involucran a dos personas son incómodas. «Una gerente de tienda crea un cupón y luego un cliente lo aplica» obliga a la prueba a malabarear dos contextos de navegador y un cliente de la API de administración, y los objetos de página no tienen idea de quién está actuando. Preparar el cupón mediante la interfaz del back office toma 20 segundos; llamar a la API de administración tomaría 50 milisegundos, pero los objetos de página solo saben manejar páginas, así que las llamadas a la API terminan como funciones auxiliares improvisadas regadas por los archivos de pruebas.
+Las pruebas que involucran a dos personas son incómodas. «Una encargada de tienda crea un cupón y después un cliente lo aplica» obliga a la prueba a hacer malabares con dos contextos de navegador y un cliente de la API de administración, y los objetos de página no tienen idea de quién está actuando. Preparar el cupón mediante la interfaz del back office tarda 20 segundos; llamar a la API de administración tardaría 50 milisegundos, pero los objetos de página solo saben controlar páginas, así que las llamadas a la API terminan como funciones auxiliares improvisadas desperdigadas por los archivos de pruebas.
 
 Las pruebas mismas se leen como secuencias de operaciones sobre páginas. Quienes revisan pueden ver que alguien hizo clic en «Aplicar», pero no qué objetivo expresa el escenario ni qué persona usuaria está involucrada. La jerarquía de objetos de página describe la estructura de la interfaz de usuario; lo que la prueba necesita describir es el comportamiento de las personas que la usan.
 
@@ -52,7 +52,7 @@ Las pruebas mismas se leen como secuencias de operaciones sobre páginas. Quiene
 
 - **Las suites crecen.** Cientos de escenarios de muchos equipos necesitan una organización que escale sin clases dios centrales.
 - **Las personas usuarias tienen objetivos, las interfaces tienen widgets.** Los objetivos («comprar una taza con un cupón») son estables; la forma de lograrlos en pantalla cambia.
-- **Los escenarios involucran a varias personas y canales.** Clientes, gerentes y agentes de soporte interactúan mediante la web, aplicaciones móviles y APIs en un mismo escenario.
+- **Los escenarios involucran a varias personas y canales.** Clientes, encargados y agentes de soporte interactúan mediante la web, aplicaciones móviles y APIs en un mismo escenario.
 - **La preparación debería usar el canal más rápido.** La misma tarea se puede realizar mediante la interfaz cuando es lo que se prueba y mediante una API cuando solo es preparación.
 - **La legibilidad les importa a quienes no desarrollan.** El [Desarrollo guiado por el comportamiento](../desarrollo-guiado-por-el-comportamiento/) (BDD) depende de pruebas que las personas del negocio puedan seguir.
 - **Más abstracción cuesta más.** Screenplay introduce más clases y más pequeñas, y un equipo tiene que aprender su vocabulario.
@@ -61,10 +61,10 @@ Las pruebas mismas se leen como secuencias de operaciones sobre páginas. Quiene
 
 Modela la prueba como un guion (screenplay), con estos participantes:
 
-- **Actor**: una persona o un sistema externo que cumple un papel en el escenario, como «Morgan, la gerente de tienda» o «Pat, el cliente». Los actores son lo único a lo que las pruebas se dirigen directamente.
+- **Actor**: una persona o un sistema externo que cumple un papel en el escenario, como «Morgan, la encargada de tienda» o «Pat, el cliente». Los actores son lo único a lo que las pruebas se dirigen directamente.
 - **Habilidad**: lo que le permite a un actor interactuar con el sistema, envolviendo una biblioteca cliente: `BrowseTheWeb` guarda una página de navegador, `CallAnApi` guarda un cliente HTTP y credenciales. Las habilidades le dan capacidades al actor sin que el actor conozca los detalles de implementación.
 - **Interacción**: una acción de bajo nivel mediante una habilidad, como navegar a una URL, hacer clic en un botón, escribir texto o enviar una solicitud POST.
-- **Tarea**: una actividad a nivel de negocio compuesta de interacciones y otras tareas, como «agregar dos tazas al carrito» o «aplicar el cupón SPRING10». Las tareas se nombran según objetivos y no saben nada de quién las realiza.
+- **Tarea**: una actividad a nivel de negocio compuesta de interacciones y otras tareas, como «añadir dos tazas al carrito» o «aplicar el cupón SPRING10». Las tareas se nombran según objetivos y no saben nada de quién las realiza.
 - **Pregunta**: obtiene información sobre el estado del sistema tal como lo ve un actor, como el total del carrito o el estado de un pedido. Las pruebas hacen aserciones sobre las respuestas.
 
 El actor realiza actividades con `attemptsTo(...)` y obtiene información respondiendo preguntas. Las tareas y las interacciones son pequeños objetos [Comando](../comando/): cada uno hace una cosa, tiene una descripción legible y se puede componer en tareas más grandes. Como cada clase tiene un solo trabajo, el diseño sigue el [Principio de responsabilidad única](../principio-de-responsabilidad-única/), y como el comportamiento nuevo llega como nuevas clases de tareas o preguntas, sigue el [Principio abierto-cerrado](../principio-abierto-cerrado/). Los actores ganan comportamiento mediante habilidades y composición, una aplicación de [Composición sobre herencia](../composición-sobre-herencia/).
@@ -106,7 +106,7 @@ classDiagram
     Question ..> Ability : uses
 ```
 
-Una prueba crea actores y les da habilidades. Luego le pide a cada actor que intente tareas. Las tareas se expanden en interacciones, y solo las interacciones y las preguntas llegan a las habilidades para tocar el navegador o la API. Por último, la prueba les hace preguntas a los actores y afirma sobre las respuestas. Cada flecha es una dependencia estrecha, que es por lo que las piezas se mantienen pequeñas.
+Una prueba crea actores y les da habilidades. Después le pide a cada actor que intente tareas. Las tareas se expanden en interacciones, y solo las interacciones y las preguntas llegan a las habilidades para tocar el navegador o la API. Por último, la prueba les hace preguntas a los actores y afirma sobre las respuestas. Cada flecha es una dependencia estrecha, que es por lo que las piezas se mantienen pequeñas.
 
 ## Ejemplo
 
@@ -306,7 +306,7 @@ Si el campo del cupón se mueve, cambia un solo target. Si el negocio quiere pro
 ## Cuándo no usarlo
 
 - Suites pequeñas con unas cuantas docenas de pruebas de interfaz y un solo rol de usuario; los objetos de página bien factorizados son más simples.
-- Pruebas unitarias y de componentes. Screenplay agrega una estructura que solo se paga en las pruebas de extremo a extremo y de aceptación.
+- Pruebas unitarias y de componentes. Screenplay añade una estructura que solo se paga en las pruebas de extremo a extremo y de aceptación.
 - Equipos nuevos en la automatización de pruebas que todavía no han sentido el dolor de la expansión de los objetos de página; aprender un vocabulario nuevo al mismo tiempo que lo básico es mucho.
 - Scripts de automatización desechables o exploratorios donde el mantenimiento a largo plazo no preocupa.
 - Cuando el equipo no va a mantener la disciplina de tareas pequeñas con un solo propósito; Screenplay con tareas dios es lo mismo que objetos de página con pasos extra.
@@ -321,22 +321,22 @@ Si el campo del cupón se mueve, cambia un solo target. Si el negocio quiere pro
 | El comportamiento nuevo significa clases nuevas, no más grandes | Es fácil sobrediseñarlo para suites pequeñas |
 | Las tareas pueden cambiar de canal (interfaz o API) sin cambiar las pruebas | Los frameworks difieren en los detalles de su API, así que el conocimiento no se transfiere del todo |
 
-La tensión central es estructura contra ceremonia. Screenplay compra escalabilidad dividiendo el código de prueba en muchas piezas diminutas y componibles, y eso solo se paga cuando la suite es lo bastante grande para que los objetos de página duelan. Adóptalo cuando puedas señalar un dolor concreto (objetos de página inflados, escenarios con varios actores, flujos duplicados), e introdúcelo de forma incremental: escenarios nuevos al estilo Screenplay, con los objetos de página existentes envueltos como targets o interacciones, en lugar de una reescritura de golpe.
+La tensión central es estructura frente a ceremonia. Screenplay compra escalabilidad dividiendo el código de prueba en muchas piezas diminutas y componibles, y eso solo se paga cuando la suite es lo bastante grande para que los objetos de página duelan. Adóptalo cuando puedas señalar un dolor concreto (objetos de página inflados, escenarios con varios actores, flujos duplicados), e introdúcelo de forma incremental: escenarios nuevos al estilo Screenplay, con los objetos de página existentes envueltos como targets o interacciones, en lugar de una reescritura de golpe.
 
 ## Notas de implementación
 
-- **Nombra las tareas según objetivos.** «Aplicar el cupón SPRING10» en lugar de «llenar el campo del cupón y hacer clic en el botón». Las interacciones describen la mecánica; las tareas describen la intención.
+- **Nombra las tareas según objetivos.** «Aplicar el cupón SPRING10» en lugar de «rellenar el campo del cupón y hacer clic en el botón». Las interacciones describen la mecánica; las tareas describen la intención.
 - **Mantén las tareas libres de aserciones.** Las preguntas devuelven respuestas; las pruebas deciden qué esperar. Algunos frameworks ofrecen una interacción `Ensure` para aserciones dentro del flujo, lo cual está bien siempre que las tareas mismas sigan sin aserciones.
 - **Dales a los actores solo las habilidades que necesitan.** Un actor cliente sin `CallAnApi` no puede saltarse por accidente la interfaz que el escenario debería probar.
-- **Haz precisas las descripciones.** El `toString` de cada actividad se vuelve el informe; las descripciones equivocadas son peores que ninguna.
-- **Maneja la espera en las interacciones y las preguntas.** Reintenta las preguntas (como con `expect.poll`) o incorpora la espera en las interacciones para que las tareas sigan siendo síncronas en espíritu.
+- **Haz precisas las descripciones.** El `toString` de cada actividad pasa a ser el informe; las descripciones equivocadas son peores que ninguna.
+- **Gestiona la espera en las interacciones y las preguntas.** Reintenta las preguntas (como con `expect.poll`) o incorpora la espera en las interacciones para que las tareas sigan siendo síncronas en espíritu.
 - **Reutiliza el conocimiento de las páginas como targets.** Los localizadores pueden vivir en módulos pequeños parecidos a objetos de página. Eso es un [Objeto de página](../objeto-de-página/) reducido a su núcleo útil.
 - **Usa las preguntas con matchers personalizados.** Una [Aserción personalizada](../aserción-personalizada/) sobre la respuesta de una pregunta mantiene la verificación tan legible como las tareas.
-- **Prefiere un framework establecido.** Serenity BDD (Java) y Serenity/JS (TypeScript) agregan informes, paralelismo y muchas interacciones ya hechas; un núcleo hecho a mano está bien para aprender o para necesidades muy pequeñas.
+- **Prefiere un framework establecido.** Serenity BDD (Java) y Serenity/JS (TypeScript) añaden informes, paralelismo y muchas interacciones ya hechas; un núcleo hecho a mano está bien para aprender o para necesidades muy pequeñas.
 
 ## Usos conocidos
 
-- Serenity BDD agregó soporte nativo de Screenplay para Java en 2015, lo que hizo ampliamente conocido el patrón.
+- Serenity BDD añadió soporte nativo de Screenplay para Java en 2015, lo que hizo ampliamente conocido el patrón.
 - Serenity/JS implementa el patrón para JavaScript y TypeScript, con integraciones para Playwright, WebdriverIO, Cucumber y otros ejecutores.
 - Boa Constrictor, iniciado por Andrew Knight, es una implementación del patrón Screenplay para .NET.
 - ScreenPy, iniciado por Perry Goy, es una implementación del patrón para Python.

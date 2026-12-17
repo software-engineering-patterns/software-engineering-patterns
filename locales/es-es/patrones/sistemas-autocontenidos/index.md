@@ -41,14 +41,14 @@ Dejar que varios equipos construyan, desplieguen y operen partes de una aplicaci
 
 Imagina un minorista en línea con una sola aplicación web grande: catálogo de productos, búsqueda, carrito de compras, pago, cuentas de clientes e historial de pedidos, todo en una base de código con una base de datos. Ocho equipos trabajan en ella. Cada publicación requiere coordinarlos a todos, una migración rota en el esquema de cuentas bloquea el arreglo urgente del equipo de pago, y el build tarda cuarenta minutos.
 
-La jugada obvia son los microservicios, pero una versión común de esa jugada crea problemas nuevos. Los equipos dividen el backend en decenas de servicios pequeños mientras un equipo de frontend separado mantiene una sola aplicación de página única grande que los llama a todos. Ahora cada funcionalidad necesita un cambio en un servicio de backend y en el frontend compartido, así que los equipos siguen acoplados a través de la interfaz de usuario. Mostrar una página de pedido requiere llamadas síncronas a los servicios de pedidos, catálogo, precios y cuentas, así que si alguno está lento, la página está lenta; si alguno está caído, la página está rota. La organización tiene el costo operativo de un sistema distribuido y buena parte del acoplamiento del monolito (ver [Monolito distribuido](../monolito-distribuido/)).
+La jugada obvia son los microservicios, pero una versión común de esa jugada crea problemas nuevos. Los equipos dividen el backend en decenas de servicios pequeños mientras un equipo de frontend separado mantiene una sola aplicación de página única grande que los llama a todos. Ahora cada funcionalidad necesita un cambio en un servicio de backend y en el frontend compartido, así que los equipos siguen acoplados a través de la interfaz de usuario. Mostrar una página de pedido requiere llamadas síncronas a los servicios de pedidos, catálogo, precios y cuentas, así que si alguno está lento, la página está lenta; si alguno está caído, la página está rota. La organización tiene el coste operativo de un sistema distribuido y buena parte del acoplamiento del monolito (ver [Monolito distribuido](../monolito-distribuido/)).
 
 ## Contexto y fuerzas
 
 - **Varios equipos necesitan moverse de forma independiente.** La coordinación de las publicaciones es el principal cuello de botella.
 - **La mayoría de las funcionalidades pertenecen a un dominio de negocio.** Los cambios en el pago rara vez necesitan cambios en el catálogo.
 - **La persona usuaria ve un solo producto.** La navegación, la apariencia y el inicio de sesión deben sentirse continuos entre las partes.
-- **Las cadenas de llamadas síncronas son frágiles.** Cada dependencia en tiempo de ejecución multiplica la probabilidad de falla y la latencia.
+- **Las cadenas de llamadas síncronas son frágiles.** Cada dependencia en tiempo de ejecución multiplica la probabilidad de fallo y la latencia.
 - **Algunos datos se necesitan en todas partes.** Los nombres y precios de los productos aparecen en el carrito, en los pedidos y en la búsqueda.
 - **Demasiadas partes pequeñas cuestan.** Cientos de servicios necesitan una inversión en plataforma que muchas organizaciones no tienen.
 
@@ -59,7 +59,7 @@ Descompón la aplicación verticalmente en sistemas autocontenidos, uno por domi
 - **Autónomo.** Un SCS contiene todos los datos, la lógica y el renderizado de la interfaz de su dominio y puede cumplir por su cuenta sus casos de uso principales.
 - **Interfaz propia.** Sirve sus propias páginas web. No hay una capa de interfaz compartida entre sistemas, aunque las páginas pueden enlazarse entre sí.
 - **Datos y lógica propios.** Cada SCS trae su propio almacenamiento; las copias redundantes de datos de otros sistemas están bien siempre que el dueño siga siendo la autoridad.
-- **Dependencias asíncronas.** A los otros sistemas no se les llama de forma síncrona dentro del ciclo de solicitud y respuesta del propio SCS. Los datos de otros lados se replican de antemano, o las solicitudes se acumulan en un búfer.
+- **Dependencias asíncronas.** A los otros sistemas no se les llama de forma síncrona dentro del ciclo de solicitud y respuesta del propio SCS. Los datos de otros sitios se replican de antemano, o las solicitudes se acumulan en un búfer.
 - **Un equipo.** Cada SCS tiene como dueño a un equipo, que tiene la última palabra sobre su código.
 - **API de servicio opcional.** Un SCS puede ofrecer una API para apps móviles u otros sistemas, pero su cara principal es su interfaz web.
 - **Nada de lógica de negocio compartida, poca infraestructura compartida.** Las bibliotecas como los drivers de bases de datos están bien; el código de dominio compartido no.
@@ -174,7 +174,7 @@ export function orderPageHandler(orders: OrderStore, products: ProductReplica) {
 }
 ```
 
-El pequeño script de transclusión del lado del cliente, normalmente compartido como un recurso estático, se ve así:
+El pequeño script de transclusión del lado del cliente, normalmente compartido como un recurso estático, tiene este aspecto:
 
 ```typescript
 // /assets/transclude.ts, compiled to transclude.js
@@ -204,20 +204,20 @@ Fíjate en lo que la página de pedido no hace. No llama al catálogo ni al sist
 
 ## Cuándo no usarlo
 
-- Uno o dos equipos construyen todo; un [Monolito modular](../monolito-modular/) da la mayor parte de la estructura por mucho menos costo.
+- Uno o dos equipos construyen todo; un [Monolito modular](../monolito-modular/) da la mayor parte de la estructura por mucho menos coste.
 - La experiencia de usuario exige una integración estrecha y muy interactiva entre dominios en una sola pantalla, como un solo cliente rico donde todo se actualiza junto.
 - Los consumidores principales son apps móviles u otras máquinas, no navegadores; la integración centrada en la interfaz compra poco.
 - Los dominios están tan enredados que cada funcionalidad cruza las fronteras de los sistemas; arregla primero las fronteras del dominio.
-- El negocio no puede tolerar la consistencia eventual entre las partes, por ejemplo un cambio de precio que deba aparecer en todos lados en el mismo instante.
+- El negocio no puede tolerar la consistencia eventual entre las partes, por ejemplo un cambio de precio que deba aparecer en todas partes en el mismo instante.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los equipos entregan de punta a punta, incluida la interfaz, sin coordinación entre equipos | Una apariencia consistente entre sistemas requiere una guía de estilo y recursos compartidos |
-| Las fallas se quedan dentro de un sistema; los demás siguen funcionando | Los datos replicados son eventualmente consistentes y necesitan fontanería de eventos |
-| Menos unidades y más grandes que con microservicios, así que menos sobrecarga operativa | Cada sistema duplica algo de infraestructura: build, despliegue, monitoreo |
-| Las elecciones de tecnología pueden variar por sistema | Las páginas que cruzan dominios (tableros, una búsqueda combinada) son incómodas |
+| Los fallos se quedan dentro de un sistema; los demás siguen funcionando | Los datos replicados son eventualmente consistentes y necesitan fontanería de eventos |
+| Menos unidades y más grandes que con microservicios, así que menos sobrecarga operativa | Cada sistema duplica algo de infraestructura: build, despliegue, supervisión |
+| Las elecciones de tecnología pueden variar por sistema | Las páginas que cruzan dominios (paneles, una búsqueda combinada) son incómodas |
 | Soporta la migración gradual desde un monolito | La transclusión requiere cuidado con el rendimiento, la caché y la seguridad |
 
 La tensión central está entre la autonomía y una experiencia unificada. Las personas usuarias esperan un producto coherente, lo que tira hacia código de interfaz compartido y llamadas en vivo entre sistemas; los equipos necesitan independencia, lo que tira hacia aplicaciones separadas que saben poco unas de otras. SCS lo resuelve empujando la integración al punto más holgado que todavía funcione: enlaces antes que fragmentos, fragmentos antes que llamadas de backend, replicación asíncrona antes que consultas síncronas. La consistencia visual viene de una guía de estilo y de recursos estáticos compartidos en lugar de una base de código de frontend compartida.
@@ -226,7 +226,7 @@ La tensión central está entre la autonomía y una experiencia unificada. Las p
 
 - **Traza las fronteras según los dominios.** Usa la [Descomposición por capacidad de negocio](../descomposición-por-capacidad-de-negocio/) o los contextos delimitados. Un corte equivocado fuerza tráfico constante entre sistemas.
 - **Enruta por la ruta de la URL.** Un proxy inverso que manda /catalog a un sistema y /orders a otro conserva un solo nombre de dominio y evita los problemas de origen cruzado con los fragmentos.
-- **Comparte recursos, no código.** Un paquete versionado de CSS e íconos da una apariencia consistente sin acoplar los despliegues.
+- **Comparte recursos, no código.** Un paquete versionado de CSS e iconos da una apariencia consistente sin acoplar los despliegues.
 - **Haz que los fragmentos se degraden con elegancia.** Prefiere la [Mejora progresiva](../mejora-progresiva/): renderiza un enlace que funcione, y mejóralo a contenido incluido cuando sea posible.
 - **Replica con versiones.** Los eventos deberían llevar una versión o una marca de tiempo para que la réplica pueda ignorar las actualizaciones fuera de orden, como hace `upsertIfNewer`.
 - **La autenticación es infraestructura compartida.** El [Inicio de sesión único](../inicio-de-sesión-único/) con tokens o cookies válidos entre sistemas es una de las pocas cosas que vale la pena centralizar.
@@ -247,7 +247,7 @@ La tensión central está entre la autonomía y una experiencia unificada. Las p
 - [Base de datos por servicio](../base-de-datos-por-servicio/): los SCS siguen la misma regla de ser dueños de sus datos.
 - [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/): cómo un SCS mantiene copias locales de los datos de otros sistemas.
 - [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/): la misma idea del corte vertical al nivel de las funcionalidades dentro de una base de código.
-- [Monolito distribuido](../monolito-distribuido/): el modo de falla que SCS está diseñado para evitar.
+- [Monolito distribuido](../monolito-distribuido/): el modo de fallo que SCS está diseñado para evitar.
 
 ## Referencias y lecturas adicionales
 

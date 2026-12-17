@@ -3,9 +3,9 @@ title: Aserción personalizada
 slug: aserción-personalizada
 category: testing
 kind: pattern
-summary: Envuelve una verificación recurrente y propia del dominio en una función de aserción con nombre que declara la expectativa en una línea y explica las fallas en términos del dominio.
+summary: Envuelve una verificación recurrente y propia del dominio en una función de aserción con nombre que declara la expectativa en una línea y explica los fallos en términos del dominio.
 aliases:
-  - Aserción a la medida
+  - Aserción a medida
   - Matcher personalizado
   - Aserción del dominio
   - Custom Assertion
@@ -30,15 +30,15 @@ related:
 
 ## Resumen
 
-Una aserción personalizada es una función auxiliar de pruebas que verifica una condición significativa sobre el sistema bajo prueba y falla con un mensaje que explica qué salió mal en el lenguaje del dominio. En lugar de cinco llamadas `expect` de bajo nivel que comparan campos uno por uno, la prueba dice `assertLedgerBalanced(entries)` o `expect(total).toEqualMoney(usd(42_00))`. La prueba se lee como una especificación, la lógica de verificación vive en un solo lugar, y una falla te dice qué se rompió en lugar de qué línea de un bloque largo resultó fallar primero.
+Una aserción personalizada es una función auxiliar de pruebas que verifica una condición significativa sobre el sistema bajo prueba y falla con un mensaje que explica qué salió mal en el lenguaje del dominio. En lugar de cinco llamadas `expect` de bajo nivel que comparan campos uno por uno, la prueba dice `assertLedgerBalanced(entries)` o `expect(total).toEqualMoney(usd(42_00))`. La prueba se lee como una especificación, la lógica de verificación vive en un solo lugar, y un fallo te dice qué se rompió en lugar de qué línea de un bloque largo resultó fallar primero.
 
 ## También conocido como
 
-Aserción a la medida (bespoke assertion; Gerard Meszaros lista este alias en *xUnit Test Patterns*). En los frameworks con bibliotecas de matchers, la misma idea es un matcher personalizado (custom matcher): los matchers de Hamcrest en Java, los matchers con `expect.extend` en Jest y Vitest, las clases de aserciones personalizadas de AssertJ. Meszaros también nombra variaciones, entre ellas Custom Equality Assertion, Object Attribute Equality Assertion, Domain Assertion, Diagnostic Assertion y Verification Method.
+Aserción a medida (bespoke assertion; Gerard Meszaros lista este alias en *xUnit Test Patterns*). En los frameworks con bibliotecas de matchers, la misma idea es un matcher personalizado (custom matcher): los matchers de Hamcrest en Java, los matchers con `expect.extend` en Jest y Vitest, las clases de aserciones personalizadas de AssertJ. Meszaros también nombra variaciones, entre ellas Custom Equality Assertion, Object Attribute Equality Assertion, Domain Assertion, Diagnostic Assertion y Verification Method.
 
 ## Intención
 
-Elevar el paso de verificación de una prueba al nivel del dominio, eliminar la lógica de verificación duplicada entre pruebas y hacer que las fallas de las pruebas se diagnostiquen solas.
+Elevar el paso de verificación de una prueba al nivel del dominio, eliminar la lógica de verificación duplicada entre pruebas y hacer que los fallos de las pruebas se diagnostiquen solos.
 
 ## Problema
 
@@ -53,34 +53,34 @@ const credits = usd.filter((e) => e.side === "credit").reduce((s, e) => s + e.am
 expect(debits).toBe(credits);
 ```
 
-Ese bloque aparece, con pequeñas diferencias, en cuarenta pruebas. Algunas verifican solo USD, así que un bug que desbalancea los asientos en EUR se cuela. Algunas suman con dólares en punto flotante en lugar de centavos enteros. Cuando una falla, el mensaje dice `expected 129900 to be 130000`, y quien desarrolla debe volver a leer la prueba, correrla de nuevo con un depurador e imprimir los asientos para descubrir que una línea de prorrateo se registró dos veces.
+Ese bloque aparece, con pequeñas diferencias, en cuarenta pruebas. Algunas verifican solo USD, así que un bug que desbalancea los asientos en EUR se cuela. Algunas suman con dólares en punto flotante en lugar de céntimos enteros. Cuando una falla, el mensaje dice `expected 129900 to be 130000`, y quien desarrolla debe volver a leer la prueba, ejecutarla de nuevo con un depurador e imprimir los asientos para descubrir que una línea de prorrateo se registró dos veces.
 
 Las comparaciones de dinero tienen el mismo problema. Las pruebas escriben `expect(invoice.total.amountCents).toBe(4200)` y olvidan verificar la moneda, o comparan objetos completos con `toEqual` y obtienen una diferencia estructural de campos internos que esconde lo único que importa.
 
-Cada prueba reimplementa una regla del dominio, algunas lo hacen mal, y todas explican mal las fallas.
+Cada prueba reimplementa una regla del dominio, algunas lo hacen mal, y todas explican mal los fallos.
 
 ## Contexto y fuerzas
 
 - **Las pruebas son documentación.** El paso de verificación debería leerse como el resultado esperado, no como la aritmética que se usa para verificarlo.
-- **La lógica de verificación duplicada se desvía.** Cuarenta copias de una verificación de invariante se vuelven cuarenta invariantes ligeramente distintos.
-- **Las fallas deberían diagnosticarse solas.** Una prueba que falla en la integración continua (CI) debería decirte qué está mal sin una sesión de depuración.
+- **La lógica de verificación duplicada se desvía.** Cuarenta copias de una verificación de invariante se convierten en cuarenta invariantes ligeramente distintos.
+- **Los fallos deberían diagnosticarse solos.** Una prueba que falla en la integración continua (CI) debería decirte qué está mal sin una sesión de depuración.
 - **Las aserciones genéricas no saben nada del dominio.** `toEqual` compara estructura, no significado; no puede saber que dos valores `Money` con monedas distintas nunca son iguales.
-- **Las funciones auxiliares pueden esconder demasiado.** Una aserción que verifica doce cosas en silencio hace sorprendentes las fallas y vaga la intención de la prueba.
+- **Las funciones auxiliares pueden esconder demasiado.** Una aserción que verifica doce cosas en silencio hace sorprendentes los fallos y vaga la intención de la prueba.
 - **Las funciones auxiliares de aserción también son código.** Una aserción personalizada con bugs puede dejar pasar todo, así que necesita ser simple y estar probada.
 
 ## Solución
 
 Extrae la verificación recurrente a una función con nombre (o a un matcher del framework) que:
 
-1. **Recibe los valores del dominio como argumentos**, como una lista de asientos contables o un monto de dinero real y uno esperado.
+1. **Recibe los valores del dominio como argumentos**, como una lista de asientos contables o un importe de dinero real y uno esperado.
 2. **Hace la verificación con las reglas del dominio**, en un solo lugar.
 3. **Falla con un mensaje del dominio** que incluye los valores reales relevantes: qué moneda está desbalanceada y por cuánto, qué asientos estuvieron involucrados.
-4. **Lanza el tipo de falla de aserción del framework**, para que el ejecutor de pruebas la informe como una aserción fallida y no como un error inesperado.
+4. **Lanza el tipo de fallo de aserción del framework**, para que el ejecutor de pruebas la informe como una aserción fallida y no como un error inesperado.
 
 Los participantes son:
 
 - **Prueba**: llama a la aserción en su fase de verificación, normalmente con una sola línea.
-- **Aserción personalizada**: la función o el matcher que encapsula la verificación y el mensaje de falla.
+- **Aserción personalizada**: la función o el matcher que encapsula la verificación y el mensaje de fallo.
 - **Facilidades de aserción integradas**: el `AssertionError` del framework, su impresor de diferencias o su contexto de matchers, sobre los que se construye la aserción personalizada.
 - **Tipos del dominio**: los valores que se verifican, a menudo producidos por un [Constructor de datos de prueba](../constructor-de-datos-de-prueba/) en la fase de preparación.
 
@@ -108,11 +108,11 @@ sequenceDiagram
     end
 ```
 
-La prueba le entrega su resultado a la aserción y sigue adelante. La aserción es dueña de la regla y del mensaje. Cuando falla, el framework reporta el mensaje personalizado y el punto de llamada en la prueba, así que quien lee ve tanto la regla rota como la prueba que la rompió.
+La prueba le entrega su resultado a la aserción y sigue adelante. La aserción es dueña de la regla y del mensaje. Cuando falla, el framework muestra el mensaje personalizado y el punto de llamada en la prueba, así que quien lee ve tanto la regla rota como la prueba que la rompió.
 
 ## Ejemplo
 
-Los tipos del dominio son pequeños: dinero en centavos enteros, y asientos contables.
+Los tipos del dominio son pequeños: dinero en céntimos enteros, y asientos contables.
 
 ```typescript
 // billing/money.ts
@@ -139,7 +139,7 @@ export interface LedgerEntry {
 }
 ```
 
-La primera aserción personalizada es una función simple. Funciona con cualquier ejecutor, usa el propio `AssertionError` de Node y se recorta del stack trace para que la falla apunte a la prueba.
+La primera aserción personalizada es una función simple. Funciona con cualquier ejecutor, usa el propio `AssertionError` de Node y se recorta del stack trace para que el fallo apunte a la prueba.
 
 ```typescript
 // test/assertions/ledger.ts
@@ -184,7 +184,7 @@ export function assertLedgerBalanced(entries: readonly LedgerEntry[]): void {
 }
 ```
 
-La segunda es un matcher registrado de Vitest para el dinero. Se niega a tratar como iguales montos en monedas distintas e imprime los valores como los leería una persona.
+La segunda es un matcher registrado de Vitest para el dinero. Se niega a tratar como iguales importes en monedas distintas e imprime los valores como los leería una persona.
 
 ```typescript
 // test/assertions/money-matchers.ts
@@ -255,7 +255,7 @@ describe("plan upgrades", () => {
 });
 ```
 
-Cuando el código de prorrateo registra un abono sin su cargo correspondiente, la falla ya no dice `expected 129900 to be 130000`. Dice:
+Cuando el código de prorrateo registra un abono sin su cargo correspondiente, el fallo ya no dice `expected 129900 to be 130000`. Dice:
 
 ```text
 Expected debits to equal credits in every currency:
@@ -271,7 +271,7 @@ El bug es visible en el informe: un abono del plan básico no tiene cargo corres
 
 - La misma verificación de varios pasos aparece en varias pruebas, con pequeñas variaciones que pueden o no ser intencionales.
 - La verificación codifica una regla del dominio (libros balanceados, transiciones de estado válidas, igualdad de dinero) que la igualdad genérica no puede expresar.
-- Las fallas en un área son difíciles de diagnosticar con los mensajes predeterminados, y quienes desarrollan siguen agregando `console.log` para entenderlas.
+- Los fallos en un área son difíciles de diagnosticar con los mensajes predeterminados, y quienes desarrollan siguen añadiendo `console.log` para entenderlas.
 - Comparas objetos cuya igualdad significativa difiere de la igualdad estructural: ignorar IDs o marcas de tiempo generados, comparar dinero con su moneda, comparar fechas con precisión de día.
 - Quieres pruebas legibles para personas que conocen el dominio pero no el framework.
 
@@ -289,29 +289,29 @@ El bug es visible en el informe: un abono del plan básico no tiene cargo corres
 | --- | --- |
 | Las pruebas declaran los resultados en lenguaje del dominio | Quien lee debe ir a buscar qué verifica la aserción |
 | Una implementación de cada regla, así que las pruebas coinciden | Un bug en la aserción puede hacer que muchas pruebas pasen indebidamente |
-| Los mensajes de falla explican el problema en términos del dominio | Escribir buenos mensajes cuesta esfuerzo de entrada |
-| Quita la aritmética duplicada de los cuerpos de las pruebas | El registro de matchers tipados agrega código repetitivo específico del framework |
+| Los mensajes de fallo explican el problema en términos del dominio | Escribir buenos mensajes cuesta esfuerzo de entrada |
+| Quita la aritmética duplicada de los cuerpos de las pruebas | El registro de matchers tipados añade código repetitivo específico del framework |
 | Los matchers se componen con la negación y las coincidencias asimétricas | Las aserciones demasiado amplias esconden qué propiedad falló |
 
-La tensión central es abstracción contra transparencia. Una aserción personalizada acorta la prueba escondiendo la lógica de verificación, y esconder lógica solo es seguro cuando el nombre dice exactamente qué se verifica y el mensaje de falla revela los detalles. Mantén cada aserción estrecha (una regla, un nombre), deja que su mensaje lleve la evidencia, y el intercambio te favorece. Cuando una aserción empieza a aceptar banderas de opciones para activar y desactivar verificaciones, se ha vuelto un segundo framework de pruebas; divídela.
+La tensión central es abstracción frente a transparencia. Una aserción personalizada acorta la prueba escondiendo la lógica de verificación, y esconder lógica solo es seguro cuando el nombre dice exactamente qué se verifica y el mensaje de fallo revela los detalles. Mantén cada aserción estrecha (una regla, un nombre), deja que su mensaje lleve la evidencia, y el intercambio te favorece. Cuando una aserción empieza a aceptar indicadores de opciones para activar y desactivar verificaciones, se ha convertido en un segundo framework de pruebas; divídela.
 
 ## Notas de implementación
 
-- **Falla con el tipo de aserción del framework.** Lanzar un `Error` simple funciona, pero los ejecutores y los IDE presentan `AssertionError` (con `actual` y `expected`) como una falla de aserción como se debe, a menudo con una diferencia.
-- **Recorta el stack.** La opción `stackStartFn` de Node (o `Error.captureStackTrace`) mantiene la falla apuntando a la línea de la prueba en lugar de al interior de la función auxiliar.
+- **Falla con el tipo de aserción del framework.** Lanzar un `Error` simple funciona, pero los ejecutores y los IDE presentan `AssertionError` (con `actual` y `expected`) como un fallo de aserción como se debe, a menudo con una diferencia.
+- **Recorta el stack.** La opción `stackStartFn` de Node (o `Error.captureStackTrace`) mantiene el fallo apuntando a la línea de la prueba en lugar de al interior de la función auxiliar.
 - **Incluye evidencia en el mensaje.** Muestra los valores que hicieron fallar la regla, formateados para personas. Un mensaje es el depurador más barato que vas a escribir.
 - **Prueba la aserción.** Meszaros llama a esto un Custom Assertion Test: unas cuantas pruebas que le dan a la aserción entradas que pasan y que fallan y verifican su resultado y su mensaje. Vale la pena para cualquier cosa que tenga aritmética.
-- **Escríbela primero con pruebas, por extracción.** Escribe primero las verificaciones torpes en línea en dos o tres pruebas, luego extrae la parte común. Nombrarás la aserción a partir de una necesidad real en lugar de adivinar.
+- **Escríbela primero con pruebas, por extracción.** Escribe primero las verificaciones torpes en línea en dos o tres pruebas, después extrae la parte común. Nombrarás la aserción a partir de una necesidad real en lugar de adivinar.
 - **Cuida la negación.** Con los matchers registrados, asegúrate de que el mensaje se lea bien para `.not`; Vitest y Jest exponen `this.isNot` para esto.
 - **Mantenla libre de efectos secundarios.** Una aserción que muta su entrada o llama al sistema bajo prueba hace que las pruebas dependan del orden.
 - **Combínala con constructores.** Un [Constructor de datos de prueba](../constructor-de-datos-de-prueba/) recorta la fase de preparación y una aserción personalizada recorta la verificación, dejando la acción como el centro visible de una [Prueba en cuatro fases](../prueba-en-cuatro-fases/) o de una prueba de [Preparar-actuar-afirmar](../preparar-actuar-afirmar/).
 
 ## Usos conocidos
 
-- Jest y Vitest soportan matchers personalizados mediante `expect.extend`, y el paquete de la comunidad jest-extended es una gran colección de ellos.
+- Jest y Vitest admiten matchers personalizados mediante `expect.extend`, y el paquete de la comunidad jest-extended es una gran colección de ellos.
 - Hamcrest, disponible para Java y varios otros lenguajes, está construido alrededor de objetos matcher componibles; `assertThat` de JUnit 4 aceptaba directamente matchers de Hamcrest.
 - AssertJ fomenta las clases de aserciones propias de cada proyecto e incluye un generador que las crea a partir de las clases del dominio.
-- Chai soporta plugins que agregan aserciones propias del dominio a sus estilos `expect` y `should`.
+- Chai admite plugins que añaden aserciones propias del dominio a sus estilos `expect` y `should`.
 - Testify para Go y el modelo de restricciones de NUnit ofrecen puntos de extensión comparables.
 
 ## Patrones relacionados
@@ -327,7 +327,7 @@ La tensión central es abstracción contra transparencia. Una aserción personal
 ## Referencias y lecturas adicionales
 
 - Gerard Meszaros, *xUnit Test Patterns: Refactoring Test Code*, Addison-Wesley, 2007. Custom Assertion y sus variaciones. <http://xunitpatterns.com/Custom%20Assertion.html>
-- Steve Freeman y Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*, Addison-Wesley, 2009. Discute los diagnósticos de fallas legibles y los matchers de Hamcrest. <http://www.growing-object-oriented-software.com/>
+- Steve Freeman y Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*, Addison-Wesley, 2009. Discute los diagnósticos de fallos legibles y los matchers de Hamcrest. <http://www.growing-object-oriented-software.com/>
 - Documentación de Vitest, «Extending Matchers». <https://vitest.dev/guide/extending-matchers>
 - Documentación de Jest, «Expect», incluido `expect.extend`. <https://jestjs.io/docs/expect>
 - Documentación de Node.js, «Assert», incluido `AssertionError`. <https://nodejs.org/api/assert.html>

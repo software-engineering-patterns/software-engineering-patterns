@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-La Alta cohesión es el principio GRASP (General Responsibility Assignment Software Patterns) que mantiene enfocada cada clase. La [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) mide qué tan fuerte pertenecen juntas las responsabilidades de un elemento. Cuando asignes una responsabilidad nueva, prefiere la opción que mantiene a cada clase haciendo bien un solo tipo de trabajo, para que las clases sigan siendo lo bastante pequeñas para entenderse, cambien por una sola razón y se reutilicen sin arrastrar equipaje sin relación.
+La Alta cohesión es el principio GRASP (General Responsibility Assignment Software Patterns) que mantiene enfocada cada clase. La [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) mide hasta qué punto deben ir juntas las responsabilidades de un elemento. Cuando asignes una responsabilidad nueva, prefiere la opción que mantiene a cada clase haciendo bien un solo tipo de trabajo, para que las clases sigan siendo lo bastante pequeñas para entenderse, cambien por una sola razón y se reutilicen sin arrastrar equipaje sin relación.
 
 ## Intención
 
@@ -47,7 +47,7 @@ class AccountManager {
 }
 ```
 
-Tiene 47 métodos, 19 dependencias en el constructor y 3,400 líneas. El equipo de facturación, el equipo de identidad y el equipo de herramientas de finanzas la editan todos en cada sprint, y los conflictos de merge son rutina. Un cambio en el diseño del PDF requiere revisar un archivo que también hace hash de contraseñas. Sus pruebas unitarias necesitan mocks de cada uno de sus 19 colaboradores, incluso para probar la elegibilidad de una prueba gratuita. Nadie puede decir en una frase qué hace la clase, que es la señal más confiable de baja cohesión. Esto es un [Objeto dios](../objeto-dios/), y creció un método de apariencia razonable a la vez.
+Tiene 47 métodos, 19 dependencias en el constructor y 3400 líneas. El equipo de facturación, el equipo de identidad y el equipo de herramientas de finanzas la editan todos en cada sprint, y los conflictos de merge son rutina. Un cambio en el diseño del PDF requiere revisar un archivo que también hace hash de contraseñas. Sus pruebas unitarias necesitan mocks de cada uno de sus 19 colaboradores, incluso para probar la elegibilidad de una prueba gratuita. Nadie puede decir en una frase qué hace la clase, que es la señal más fiable de baja cohesión. Esto es un [Objeto dios](../objeto-dios/), y creció método a método, cada uno de apariencia razonable.
 
 ## Contexto y fuerzas
 
@@ -63,8 +63,8 @@ Al asignar una responsabilidad, elige la opción que mantiene alta la cohesión:
 
 Preguntas útiles:
 
-- **¿Puedes describir la clase en una frase sin «y»?** «Calcula el prorrateo de los cambios de plan» es cohesivo. «Administra las cuentas» oculta una docena de trabajos.
-- **¿Los métodos usan los mismos campos?** Si la mitad de los métodos usa los campos de contraseñas y la otra mitad los de facturas, hay dos clases adentro.
+- **¿Puedes describir la clase en una frase sin «y»?** «Calcula el prorrateo de los cambios de plan» es cohesivo. «Gestiona las cuentas» oculta una docena de trabajos.
+- **¿Los métodos usan los mismos campos?** Si la mitad de los métodos usa los campos de contraseñas y la otra mitad los de facturas, hay dos clases dentro.
 - **¿Quién pide los cambios?** Si varios grupos de personas piden cambios a la misma clase por razones distintas, esa clase mezcla preocupaciones. El [Principio de responsabilidad única](../principio-de-responsabilidad-única/) de Robert C. Martin lo enuncia como «una sola razón para cambiar».
 - **¿El trabajo es de tipos distintos?** Las reglas de dominio, la persistencia, la presentación y la integración son tipos de trabajo distintos y normalmente pertenecen a clases distintas, lo que a menudo significa introducir una [Fabricación pura](../fabricación-pura/).
 
@@ -180,7 +180,7 @@ Las otras responsabilidades del viejo `AccountManager` se mueven de la misma for
 ## Cuándo no usarlo
 
 - Dividir separaría cosas que siempre cambian juntas, obligando a cada cambio a tocar varias clases diminutas: eso cambia la baja cohesión por la [Cirugía de escopeta](../cirugía-de-escopeta/).
-- La clase ya es pequeña y legible; extraer un método de dos líneas a su propia clase agrega costo de navegación sin ganancia.
+- La clase ya es pequeña y legible; extraer un método de dos líneas a su propia clase agrega coste de navegación sin ganancia.
 - Estás dividiendo por capa técnica dentro de un solo concepto (una «clase de getters» y una «clase de setters»), lo que reduce la cohesión en lugar de aumentarla.
 - El código es un [Guion de transacción](../guion-de-transacción/) coherente para un caso de uso simple; un procedimiento que hace un solo trabajo es cohesivo aunque toque varias tablas.
 - Código crítico para el rendimiento donde la localidad de los datos importa más que la separación conceptual, y el perfilado lo demuestra.
@@ -201,8 +201,8 @@ La tensión central es con el Bajo acoplamiento y con el Experto en información
 
 - **Usa los nombres como prueba.** Si el mejor nombre que encuentras es `Manager`, `Helper`, `Utils` o `Processor`, probablemente la clase carece de un solo propósito.
 - **Mira el uso de los campos.** Los métodos que tocan conjuntos de campos disjuntos son una división esperando a ocurrir. La métrica LCOM (Lack of Cohesion in Methods) de Chidamber y Kemerer automatiza esta verificación, aunque es una señal aproximada, no una meta.
-- **Divide con refactorizaciones.** [Extraer clase](../extraer-clase/) y [Mover función](../mover-función/) son los pasos mecánicos; hazlos bajo pruebas, una responsabilidad a la vez.
-- **La cohesión aplica a todas las escalas.** Las funciones, las clases, los módulos, los paquetes y los servicios se benefician de ella. El [Principio de cierre común](../principio-de-cierre-común/) es la versión a nivel de paquete: agrupa las clases que cambian juntas.
+- **Divide con refactorizaciones.** [Extraer clase](../extraer-clase/) y [Mover función](../mover-función/) son los pasos mecánicos; hazlos bajo pruebas, responsabilidad a responsabilidad.
+- **La cohesión se aplica a todas las escalas.** Las funciones, las clases, los módulos, los paquetes y los servicios se benefician de ella. El [Principio de cierre común](../principio-de-cierre-común/) es la versión a nivel de paquete: agrupa las clases que cambian juntas.
 - **Separa primero los tipos de trabajo.** La ganancia de cohesión más rápida en la mayoría de las bases de código es sacar el código de persistencia, formato e integración de las clases de dominio.
 - **Acepta una cohesión moderada en los coordinadores.** Un controlador o un servicio de aplicación coordina varios pasos de un caso de uso; es cohesivo en torno al caso de uso aunque toque varios colaboradores.
 

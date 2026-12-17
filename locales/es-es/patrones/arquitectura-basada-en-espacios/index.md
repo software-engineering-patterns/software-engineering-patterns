@@ -41,7 +41,7 @@ Soportar cargas concurrentes extremas e impredecibles, con una [escalabilidad](h
 
 ## Problema
 
-Imagina un sitio de venta de entradas para conciertos. Durante 364 días al año atiende unos cuantos cientos de solicitudes por segundo. Luego sale a la venta una gira popular a las 10:00, y 400,000 personas presionan «Comprar» en el mismo minuto. Puedes agregar servidores web en segundos, y sí escalan. Pero cada uno le pregunta a la misma base de datos relacional «¿el asiento 14C sigue libre?» y luego intenta bloquear y actualizar esa fila. La base de datos se queda sin conexiones, las esperas por bloqueos suben y los tiempos de respuesta pasan de 50 ms a 30 segundos. Agregar más servidores web lo empeora, porque cada uno trae más conexiones a la base de datos.
+Imagina un sitio de venta de entradas para conciertos. Durante 364 días al año atiende unos cuantos cientos de solicitudes por segundo. Luego sale a la venta una gira popular a las 10:00, y 400 000 personas pulsan «Comprar» en el mismo minuto. Puedes agregar servidores web en segundos, y sí escalan. Pero cada uno le pregunta a la misma base de datos relacional «¿el asiento 14C sigue libre?» y luego intenta bloquear y actualizar esa fila. La base de datos se queda sin conexiones, las esperas por bloqueos suben y los tiempos de respuesta pasan de 50 ms a 30 segundos. Agregar más servidores web lo empeora, porque cada uno trae más conexiones a la base de datos.
 
 Guardar en caché el mapa de asientos ayuda con las lecturas, pero la operación caliente es una escritura: reservar un asiento. Una caché convencional frente a una base de datos sigue obligando a que cada escritura pase por la base de datos para mantener honesta la caché. El cuello de botella es el único almacén compartido en la ruta de la solicitud, y los trucos habituales (réplicas de lectura, hardware más grande, pools de conexiones) solo suben un poco el techo.
 
@@ -49,10 +49,10 @@ Guardar en caché el mapa de asientos ayuda con las lecturas, pero la operación
 
 - **La carga es irregular e impredecible.** El tráfico pico puede ser 100 veces la línea base, y llega más rápido de lo que se puede redimensionar una base de datos.
 - **La base de datos es la parte más difícil de escalar.** Los servidores de aplicaciones escalan horizontalmente con poco esfuerzo; una base de datos relacional con consistencia fuerte no.
-- **Las personas usuarias quieren una respuesta inmediata.** «Tu asiento está reservado» tiene que devolver en milisegundos, aunque el registro durable llegue un segundo después.
+- **Las personas usuarias quieren una respuesta inmediata.** «Tu asiento está reservado» tiene que llegar en milisegundos, aunque el registro durable llegue un segundo después.
 - **La memoria es rápida pero volátil.** Los datos que solo están en memoria se pueden perder en una caída a menos que estén replicados.
 - **Los escritores concurrentes chocan.** Si dos unidades actualizan el mismo elemento a la vez en distintas réplicas, algo tiene que decidir quién gana.
-- **El costo importa.** Mantener conjuntos de datos grandes en memoria en muchas unidades es caro, así que el conjunto de trabajo tiene que estar acotado.
+- **El coste importa.** Mantener conjuntos de datos grandes en memoria en muchas unidades es caro, así que el conjunto de trabajo tiene que estar acotado.
 
 ## Solución
 
@@ -69,7 +69,7 @@ Los participantes, según Richards y Ford, son:
 - **Escritor de datos**: consume de las bombas de datos y escribe los cambios en la base de datos, a menudo por lotes.
 - **Lector de datos**: carga datos de la base de datos a la malla cuando una unidad arranca en frío o después de un reinicio completo.
 
-La base de datos sigue existiendo y sigue siendo el sistema de registro. Simplemente no está en la ruta crítica. Una reservación tiene éxito en cuanto la malla en memoria la acepta y el cambio está a salvo en la bomba; la base de datos se pone al corriente detrás.
+La base de datos sigue existiendo y sigue siendo el sistema de registro. Simplemente no está en la ruta crítica. Una reserva tiene éxito en cuanto la malla en memoria la acepta y el cambio está a salvo en la bomba; la base de datos se pone al corriente detrás.
 
 ## Estructura
 
@@ -95,7 +95,7 @@ Una solicitud entra por la malla de mensajería, que elige una unidad de procesa
 
 ## Ejemplo
 
-Este bosquejo en TypeScript muestra el lado de la aplicación de una unidad de procesamiento de reservación de asientos. La malla está particionada por concierto, así que el mapa de asientos de cada concierto tiene exactamente una unidad dueña a la vez; eso elimina los choques de escritura entre unidades en la ruta caliente. La malla y la bomba son interfaces porque en producción las proveería un producto como Hazelcast, Apache Ignite o un intermediario de mensajes.
+Este bosquejo en TypeScript muestra el lado de la aplicación de una unidad de procesamiento de reserva de asientos. La malla está particionada por concierto, así que el mapa de asientos de cada concierto tiene exactamente una unidad dueña a la vez; eso elimina los choques de escritura entre unidades en la ruta caliente. La malla y la bomba son interfaces porque en producción las proveería un producto como Hazelcast, Apache Ignite o un intermediario de mensajes.
 
 ```typescript
 type SeatState = { status: "free" } | { status: "held"; customerId: string; holdUntil: number };
@@ -221,7 +221,7 @@ Tres detalles sostienen el diseño. El número de versión de cada mapa de asien
 - La durabilidad fuerte e inmediata es un requisito legal o financiero en cada escritura, por ejemplo un libro mayor bancario donde una transferencia confirmada debe estar en disco antes de responder.
 - La carga es constante y moderada. Una base de datos bien ajustada con una caché es más barata y mucho más simple.
 - Tu equipo no tiene experiencia operando mallas de datos. El cerebro dividido, el rebalanceo y el retraso de la replicación son trabajo operativo real.
-- El dominio necesita consultas ad hoc complejas y joins entre muchas entidades al momento de la solicitud; las mallas son buenas para el acceso por clave y malas para las consultas relacionales.
+- El dominio necesita consultas ad hoc complejas y joins entre muchas entidades en el momento de la solicitud; las mallas son buenas para el acceso por clave y malas para las consultas relacionales.
 
 ## Ventajas y desventajas
 
@@ -233,14 +233,14 @@ Tres detalles sostienen el diseño. El número de versión de cada mapa de asien
 | Sobrevive caídas cortas de la base de datos, porque la bomba acumula los cambios | Las cachés replicadas sufren choques de datos con escrituras concurrentes al mismo elemento |
 | Probada en dominios exigentes como el trading y la venta de entradas | Cara en memoria, y difícil de probar de forma realista a escala de producción |
 
-La tensión central está entre la velocidad y la durabilidad. Cada milisegundo que ahorras confirmando escrituras desde la memoria es un milisegundo en el que una caída podría perder datos o dos réplicas podrían discrepar. La resuelves decidiendo, por tipo de dato, qué garantías necesitas: particiona los datos calientes y disputados para que una unidad sea dueña de cada clave, usa replicación de respaldo síncrona para los datos que no puedes perder, mantén durables las bombas y deja que los datos fríos o de referencia vivan solo en la base de datos. Richards y Ford califican el estilo cerca de lo más alto en elasticidad, escalabilidad y rendimiento, y cerca de lo más bajo en simplicidad y facilidad de prueba; es un resumen justo.
+La tensión central está entre la velocidad y la durabilidad. Cada milisegundo que ahorras confirmando escrituras desde la memoria es un milisegundo en el que una caída podría perder datos o dos réplicas podrían discrepar. La resuelves decidiendo, por tipo de dato, qué garantías necesitas: particiona los datos calientes y disputados para que una unidad sea dueña de cada clave, usa replicación de respaldo síncrona para los datos que no puedes perder, mantén durables las bombas y deja que los datos fríos o de referencia vivan solo en la base de datos. Richards y Ford puntúan el estilo cerca de lo más alto en elasticidad, escalabilidad y rendimiento, y cerca de lo más bajo en simplicidad y facilidad de prueba; es un resumen justo.
 
 ## Notas de implementación
 
 - **Caché replicada frente a distribuida.** Una caché replicada copia todos los datos a cada unidad, lo que es lo más rápido para las lecturas pero solo funciona con conjuntos de datos pequeños y sufre choques de actualización. Una caché distribuida (particionada) le da a cada clave un dueño más respaldos, lo que escala a más datos y evita los choques al precio de un salto de red cuando una solicitud llega a la unidad equivocada.
 - **Estima la tasa de choques.** Con cachés replicadas, la probabilidad de que dos unidades actualicen el mismo elemento dentro de un intervalo de replicación crece con la tasa de actualización, la latencia de la replicación y el número de unidades. Mídela antes de confiar en ella.
 - **Haz la bomba durable y ordenada por clave.** Usa una cola persistente, particiónala por la misma clave que la malla y lleva una versión para que los escritores de datos puedan aplicar los cambios de forma idempotente. Ver [Caché de escritura diferida](../caché-de-escritura-diferida/) para la misma idea a menor escala.
-- **Planea el arranque en frío.** Si toda la malla se cae, los lectores de datos deben recargarla desde la base de datos antes de que las unidades puedan atender tráfico. Mide el tiempo de ese procedimiento; es tu tiempo de recuperación.
+- **Planifica el arranque en frío.** Si toda la malla se cae, los lectores de datos deben recargarla desde la base de datos antes de que las unidades puedan atender tráfico. Mide el tiempo de ese procedimiento; es tu tiempo de recuperación.
 - **Mantén las unidades de procesamiento sin estado aparte de la malla.** Cualquier unidad debería poder reemplazarse por una copia nueva, que es lo que hace seguro el [Escalado automático](../escalado-automático/).
 - **Acota lo que vive en memoria.** Usa expiración y desalojo para los datos que solo están calientes durante un evento, y archiva el resto.
 
@@ -254,7 +254,7 @@ La tensión central está entre la velocidad y la durabilidad. Cada milisegundo 
 
 - [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/): a menudo se combina con ella; las bombas de datos son un flujo de eventos, y las unidades de procesamiento reaccionan a eventos.
 - [Arquitectura sin nada compartido](../arquitectura-sin-nada-compartido/): particiona los datos para que los nodos no compartan nada; la arquitectura basada en espacios, en cambio, comparte datos mediante una malla replicada.
-- [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/): también replica una pila completa, pero para contener las fallas, mientras que la arquitectura basada en espacios replica unidades de procesamiento para absorber la carga.
+- [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/): también replica una pila completa, pero para contener los fallos, mientras que la arquitectura basada en espacios replica unidades de procesamiento para absorber la carga.
 - [Caché de escritura diferida](../caché-de-escritura-diferida/): la técnica de persistencia que generalizan la bomba de datos y el escritor de datos.
 - [Fragmentación](../fragmentación/): la idea de particionamiento detrás de las cachés distribuidas de la malla.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): lo que la bomba de datos hace por la base de datos.

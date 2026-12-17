@@ -43,7 +43,7 @@ Hacer comprobable la lógica cuando está fuertemente acoplada a un entorno que 
 
 ## Problema
 
-Una clínica médica envía recordatorios por mensaje de texto antes de las citas: uno 24 horas antes y otro 2 horas antes. Un trabajo programado corre cada cinco minutos. La primera versión se ve así:
+Una clínica médica envía recordatorios por mensaje de texto antes de las citas: uno 24 horas antes y otro 2 horas antes. Un trabajo programado corre cada cinco minutos. La primera versión tiene este aspecto:
 
 ```typescript
 cron.schedule("*/5 * * * *", async () => {
@@ -59,16 +59,16 @@ cron.schedule("*/5 * * * *", async () => {
 
 Las reglas de negocio viven dentro de un callback de cron, mezcladas con SQL, el reloj del sistema y un cliente de SMS. Para probar «no envíes el recordatorio de 24 horas si la cita se reservó solo con tres horas de anticipación» necesitas una base de datos con fixtures, un servidor de SMS falso, una forma de disparar el callback y control sobre `Date.now()`. Cada prueba tarda segundos y es frágil. Así que el equipo escribe tres pruebas, y el bug en el que las personas pacientes que reservan tarde reciben dos mensajes en un minuto llega a producción.
 
-La misma forma aparece en todas partes: un componente de React que calcula descuentos dentro de un manejador de eventos, un manejador de Lambda que valida y enruta dentro del callback del framework, un consumidor de mensajes que decide los reintentos dentro del manejador del cliente del broker. La lógica es simple. El entorno la hace cara de alcanzar.
+La misma forma aparece en todas partes: un componente de React que calcula descuentos dentro de un gestor de eventos, un gestor de Lambda que valida y enruta dentro del callback del framework, un consumidor de mensajes que decide los reintentos dentro del gestor del cliente del broker. La lógica es simple. El entorno la hace cara de alcanzar.
 
 ## Contexto y fuerzas
 
 - **Algunos entornos se resisten a las pruebas.** Los toolkits de interfaz, los programadores de tareas, los servidores, los brokers de mensajes y las transacciones necesitan una preparación pesada, tiempo real o infraestructura real.
-- **La lógica merece pruebas rápidas.** Las decisiones de negocio tienen muchos casos y cambian seguido; necesitan pruebas baratas y exhaustivas.
+- **La lógica merece pruebas rápidas.** Las decisiones de negocio tienen muchos casos y cambian a menudo; necesitan pruebas baratas y exhaustivas.
 - **Los simulados pueden tapar el problema.** Simular el framework te permite probar, pero las pruebas se acoplan a los detalles del framework y siguen corriendo la lógica en un anfitrión incómodo.
 - **El código de frontera tiene que existir de todas formas.** Algo debe leer el reloj, consultar la base de datos y enviar el mensaje.
 - **La integración sigue importando.** Separar la lógica no demuestra que el cableado funcione; todavía necesitas algunas pruebas a través de la frontera real.
-- **Dividir de más cuesta legibilidad.** Separar cada manejador de dos líneas en dos componentes hace más difícil de seguir el código simple.
+- **Dividir de más cuesta legibilidad.** Separar cada gestor de dos líneas en dos componentes hace más difícil de seguir el código simple.
 
 ## Solución
 
@@ -84,12 +84,12 @@ Los participantes son:
 - **Componente de lógica**: las decisiones extraídas, probadas directamente con [pruebas unitarias](https://en.wikipedia.org/wiki/Unit_testing) rápidas.
 - **Valores de decisión**: datos simples que la lógica devuelve y que el objeto humilde aplica, como una lista de recordatorios por enviar o un modelo de vista para mostrar.
 
-Hay dos formas de conectar las partes. En la primera, la lógica devuelve valores y el objeto humilde actúa sobre ellos, lo que vuelve a la lógica una función pura y no necesita ningún [Doble de prueba](../doble-de-prueba/). En la segunda, la lógica vuelve a llamar al objeto humilde mediante una interfaz (`view.showError(...)`), y las pruebas sustituyen la vista por una falsa. Meszaros describe ambas; la primera suele ser más fácil de probar y de razonar.
+Hay dos formas de conectar las partes. En la primera, la lógica devuelve valores y el objeto humilde actúa sobre ellos, lo que convierte la lógica en una función pura y no necesita ningún [Doble de prueba](../doble-de-prueba/). En la segunda, la lógica vuelve a llamar al objeto humilde mediante una interfaz (`view.showError(...)`), y las pruebas sustituyen la vista por una falsa. Meszaros describe ambas; la primera suele ser más fácil de probar y de razonar.
 
 Cómo se relaciona con entradas parecidas:
 
 - [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/) es un estilo arquitectónico que empuja todos los efectos secundarios a una capa exterior en todo un programa. El objeto humilde es un movimiento local, motivado por las pruebas, que puedes hacer en cualquier frontera incómoda individual, y la lógica extraída no necesita ser puramente funcional.
-- La [Vista pasiva](../vista-pasiva/) y el [Modelo-vista-presentador](../modelo-vista-presentador/) son el objeto humilde aplicado a las interfaces de usuario: la vista se vuelve humilde, el presentador guarda la lógica.
+- La [Vista pasiva](../vista-pasiva/) y el [Modelo-vista-presentador](../modelo-vista-presentador/) son el objeto humilde aplicado a las interfaces de usuario: la vista pasa a ser humilde, el presentador guarda la lógica.
 - En la [Arquitectura hexagonal](../arquitectura-hexagonal/), los adaptadores cumplen el papel humilde alrededor de un núcleo comprobable.
 
 ## Estructura
@@ -169,7 +169,7 @@ export function planReminders(
 }
 ```
 
-Luego, el objeto humilde. Lee el reloj y la base de datos, llama a la lógica y envía. Hay un ciclo y ninguna decisión de negocio.
+Después, el objeto humilde. Lee el reloj y la base de datos, llama a la lógica y envía. Hay un bucle y ninguna decisión de negocio.
 
 ```typescript
 // reminders/job.ts
@@ -253,18 +253,18 @@ El bug de las reservas tardías del planteamiento del problema ahora es una prue
 
 ## Cuándo usarlo
 
-- La lógica vive dentro de un callback de framework, un manejador de eventos de interfaz, un trabajo programado, un manejador serverless o un consumidor de mensajes, y probarla requiere arrancar ese entorno.
+- La lógica vive dentro de un callback de framework, un gestor de eventos de interfaz, un trabajo programado, un gestor serverless o un consumidor de mensajes, y probarla requiere arrancar ese entorno.
 - Las pruebas dependen del tiempo real, de hilos o de la entrega asíncrona, y por eso son lentas o intermitentes.
 - Te descubres simulando las entrañas de un framework para alcanzar unas cuantas líneas de reglas de negocio.
 - Un componente de interfaz mezcla el renderizado con cálculos o validaciones que merecen pruebas exhaustivas.
-- Estás agregando pruebas a código heredado y necesitas una forma segura e incremental de sacar las reglas de un anfitrión imposible de probar.
+- Estás añadiendo pruebas a código heredado y necesitas una forma segura e incremental de sacar las reglas de un anfitrión imposible de probar.
 
 ## Cuándo no usarlo
 
-- El componente no tiene lógica real; solo conecta un framework con un servicio. Dividirlo agrega un archivo y ningún valor de prueba.
-- El entorno ya es barato de probar, como un framework de funciones puras o una biblioteca de interfaz con pruebas de componentes rápidas y confiables.
+- El componente no tiene lógica real; solo conecta un framework con un servicio. Dividirlo añade un archivo y ningún valor de prueba.
+- El entorno ya es barato de probar, como un framework de funciones puras o una biblioteca de interfaz con pruebas de componentes rápidas y fiables.
 - El riesgo interesante es la integración misma (la corrección del SQL, la configuración del framework); extraer la lógica no prueba eso, así que invierte en pruebas de integración.
-- Extraerla requeriría pasar tanto estado del entorno a través de la frontera que el componente de lógica se volvería un espejo del framework.
+- Extraerla requeriría pasar tanto estado del entorno a través de la frontera que el componente de lógica se convertiría en un espejo del framework.
 - El código es un prototipo de vida corta donde la inversión en pruebas no se va a recuperar.
 
 ## Ventajas y desventajas
@@ -273,20 +273,20 @@ El bug de las reservas tardías del planteamiento del problema ahora es una prue
 | --- | --- |
 | La lógica obtiene pruebas rápidas, deterministas y exhaustivas | Dos componentes donde había uno |
 | Las pruebas necesitan pocos dobles de prueba o ninguno | La parte humilde aún necesita algunas pruebas de integración |
-| El tiempo, la aleatoriedad y la E/S se vuelven entradas explícitas | Mapear datos a través de la frontera agrega código |
-| La lógica se vuelve reutilizable en otros anfitriones (CLI, API, trabajo) | Con el tiempo la lógica puede volver a filtrarse al lado humilde |
+| El tiempo, la aleatoriedad y la E/S pasan a ser entradas explícitas | Mapear datos a través de la frontera añade código |
+| La lógica pasa a ser reutilizable en otros anfitriones (CLI, API, trabajo) | Con el tiempo la lógica puede volver a filtrarse al lado humilde |
 | Hace visible la frontera entre política y mecanismo | El abuso fragmenta código simple en capas innecesarias |
 
-La tensión central es qué tan humilde debe ser lo «humilde». El patrón solo funciona si el código de frontera es tan simple que no hacerle pruebas unitarias es un riesgo razonable. Cada condicional que se vuelve a colar en la capa («solo sáltate este caso aquí») es lógica que escapó de sus pruebas. Una regla práctica: si una línea del objeto humilde podría estar mal de una forma que una prueba de integración no atraparía en la primera corrida, pertenece al componente de lógica.
+La tensión central es cuán humilde debe ser lo «humilde». El patrón solo funciona si el código de frontera es tan simple que no hacerle pruebas unitarias es un riesgo razonable. Cada condicional que se vuelve a colar en la capa («solo sáltate este caso aquí») es lógica que escapó de sus pruebas. Una regla práctica: si una línea del objeto humilde podría estar mal de una forma que una prueba de integración no detectaría en la primera ejecución, pertenece al componente de lógica.
 
 ## Notas de implementación
 
 - **Pasa el tiempo como dato.** Lee el reloj una sola vez en el objeto humilde y pásale `now`. Lo mismo vale para los números aleatorios, las variables de entorno y la configuración.
 - **Devuelve decisiones, no efectos.** Una lista de recordatorios, un modelo de vista o un objeto comando es más fácil de afirmar que las llamadas a un simulado.
-- **Mantén la capa en línea recta.** Los ciclos sobre las decisiones devueltas están bien; las ramas basadas en reglas de negocio no.
-- **Haz idempotentes los efectos.** El objeto humilde puede caerse a la mitad de aplicar las decisiones. Claves como `appt-1:24` con `on conflict do nothing` mantienen segura una nueva corrida.
-- **Prueba la capa con moderación pero de verdad.** Una o dos pruebas de integración contra infraestructura real atrapan errores de cableado y de consultas que las pruebas unitarias nunca atraparán.
-- **Úsalo como técnica para código heredado.** La [Costura](../costura/) y las técnicas de brote (sprout) de Michael Feathers combinan de forma natural con el objeto humilde: extrae primero la lógica, luego haz crecer las pruebas a su alrededor.
+- **Mantén la capa en línea recta.** Los bucles sobre las decisiones devueltas están bien; las ramas basadas en reglas de negocio no.
+- **Haz idempotentes los efectos.** El objeto humilde puede caerse a mitad de aplicar las decisiones. Claves como `appt-1:24` con `on conflict do nothing` mantienen segura una nueva ejecución.
+- **Prueba la capa con moderación pero de verdad.** Una o dos pruebas de integración contra infraestructura real detectan errores de cableado y de consultas que las pruebas unitarias nunca detectarán.
+- **Úsalo como técnica para código heredado.** La [Costura](../costura/) y las técnicas de brote (sprout) de Michael Feathers combinan de forma natural con el objeto humilde: extrae primero la lógica, después haz crecer las pruebas a su alrededor.
 - **Inyecta las dependencias en el borde.** El objeto humilde recibe su base de datos y sus clientes mediante parámetros o la [Inyección de dependencias](../inyección-de-dependencias/), lo que también facilita preparar sus pruebas de integración.
 - **Para las interfaces, elige un patrón de presentación.** La [Vista pasiva](../vista-pasiva/), el [Modelo de presentación](../modelo-de-presentación/) y el [Modelo-vista-presentador](../modelo-vista-presentador/) son formas establecidas de hacer humilde una vista.
 
@@ -294,13 +294,13 @@ La tensión central es qué tan humilde debe ser lo «humilde». El patrón solo
 
 - Los frameworks de Modelo-Vista-Presentador y Modelo-Vista-VistaModelo, en plataformas de escritorio y móviles, mantienen humildes las vistas para que los presentadores y los modelos de vista se puedan probar de forma unitaria.
 - *Clean Architecture* de Robert C. Martin describe a los presentadores y las vistas como una aplicación del patrón objeto humilde en las fronteras arquitectónicas.
-- Las recomendaciones para plataformas serverless como AWS Lambda suelen aconsejar mantener delgado el manejador y mover la lógica a módulos que se puedan probar por separado, que es este patrón aplicado a los manejadores de funciones.
+- Las recomendaciones para plataformas serverless como AWS Lambda suelen aconsejar mantener delgado el gestor y mover la lógica a módulos que se puedan probar por separado, que es este patrón aplicado a los gestores de funciones.
 - La charla «Boundaries» de Gary Bernhardt popularizó el estilo muy relacionado de núcleo funcional y capa imperativa, construido sobre la misma separación.
 
 ## Patrones relacionados
 
 - [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/): la misma división aplicada como estilo para toda la arquitectura con un núcleo puro.
-- [Vista pasiva](../vista-pasiva/): una vista humilde que el presentador maneja por completo.
+- [Vista pasiva](../vista-pasiva/): una vista humilde que el presentador controla por completo.
 - [Modelo-vista-presentador](../modelo-vista-presentador/): el patrón de presentación que saca la lógica de interfaz de la vista humilde.
 - [Modelo de presentación](../modelo-de-presentación/): el estado y la lógica de la vista en un modelo comprobable, con una vista delgada que se liga a él.
 - [Arquitectura hexagonal](../arquitectura-hexagonal/): los adaptadores son objetos humildes alrededor de un núcleo de aplicación comprobable.

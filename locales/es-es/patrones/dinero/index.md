@@ -3,9 +3,9 @@ title: Dinero
 slug: dinero
 category: enterprise-application
 kind: pattern
-summary: Representa un monto monetario como un objeto de valor que une una cantidad exacta con su moneda y es dueño de las reglas de aritmética, redondeo, asignación y formato.
+summary: Representa un importe monetario como un objeto de valor que une una cantidad exacta con su moneda y es dueño de las reglas de aritmética, redondeo, asignación y formato.
 aliases:
-  - Monto monetario
+  - Importe monetario
   - Money
   - Monetary Amount
 tags:
@@ -26,15 +26,15 @@ related:
 
 ## Resumen
 
-El dinero es un [Objeto de valor](../objeto-de-valor/) que contiene una cantidad exacta junto con su moneda y sabe sumarse, restarse, multiplicarse, redondearse, dividirse y darse formato. Reemplaza los números de punto flotante y las cadenas de moneda sueltas que causan la mayoría de los bugs con dinero. Dos montos en monedas distintas se niegan a sumarse, una división nunca pierde un centavo y el redondeo ocurre a propósito, en un solo lugar, con una regla con nombre.
+El dinero es un [Objeto de valor](../objeto-de-valor/) que contiene una cantidad exacta junto con su moneda y sabe sumarse, restarse, multiplicarse, redondearse, dividirse y darse formato. Reemplaza los números de coma flotante y las cadenas de moneda sueltas que causan la mayoría de los bugs con dinero. Dos importes en monedas distintas se niegan a sumarse, una división nunca pierde un céntimo y el redondeo ocurre a propósito, en un solo lugar, con una regla con nombre.
 
 ## También conocido como
 
-Monto monetario (Monetary Amount), el nombre que usa la Java Money and Currency API (JSR 354).
+Importe monetario (Monetary Amount), el nombre que usa la Java Money and Currency API (JSR 354).
 
 ## Intención
 
-Hacer imposible cometer los errores comunes con el dinero (mezclar monedas, perder precisión, redondear de forma inconsistente, perder centavos en una división) dándoles a los montos monetarios su propio tipo inmutable con operaciones correctas.
+Hacer imposible cometer los errores comunes con el dinero (mezclar monedas, perder precisión, redondear de forma inconsistente, perder céntimos en una división) dándoles a los importes monetarios su propio tipo inmutable con operaciones correctas.
 
 ## Problema
 
@@ -42,34 +42,34 @@ Imagina una tienda en línea que vende en Estados Unidos, en la zona del euro y 
 
 Estos bugs llegan a producción en menos de un año:
 
-- **Deriva de punto flotante.** En JavaScript, `0.1 + 0.2` es `0.30000000000000004`. La mayoría de las fracciones decimales no pueden guardarse exactamente en [aritmética de punto flotante](https://en.wikipedia.org/wiki/Floating-point_arithmetic) binaria, así que los totales calculados sobre muchas líneas a veces difieren por un centavo del proveedor de pagos, y la conciliación marca el pedido.
+- **Deriva de coma flotante.** En JavaScript, `0.1 + 0.2` es `0.30000000000000004`. La mayoría de las fracciones decimales no pueden guardarse exactamente en [aritmética de coma flotante](https://en.wikipedia.org/wiki/Floating-point_arithmetic) binaria, así que los totales calculados sobre muchas líneas a veces difieren por un céntimo del proveedor de pagos, y la conciliación marca el pedido.
 - **Monedas mezcladas.** Un carrito que contiene una tarjeta de regalo comprada en euros y artículos con precio en dólares suma los dos números. Al cliente se le cobran 70 «dólares» por 50 dólares y 20 euros.
-- **Unidades menores equivocadas.** El código supone que toda moneda tiene centavos. El yen japonés no tiene unidad menor, así que ¥1,500 se envía al proveedor de pagos como 150,000, y el dinar kuwaití tiene tres decimales, así que sus precios se redondean demasiado pronto.
-- **Centavos perdidos.** Una promoción de $100.00 se reparte en partes iguales entre tres líneas del pedido: cada una recibe $33.33, y $0.01 desaparece de la contabilidad.
+- **Unidades menores equivocadas.** El código supone que toda moneda tiene céntimos. El yen japonés no tiene unidad menor, así que ¥1500 se envía al proveedor de pagos como 150 000, y el dinar kuwaití tiene tres decimales, así que sus precios se redondean demasiado pronto.
+- **Centavos perdidos.** Una promoción de 100,00 $ se reparte en partes iguales entre tres líneas del pedido: cada una recibe 33,33 $, y 0,01 $ desaparece de la contabilidad.
 - **Redondeo inconsistente.** El impuesto se redondea hacia arriba desde la mitad en el carrito, a la mitad par en la factura y se trunca en el servicio de reembolsos, así que el mismo pedido tiene tres totales.
 
-Cada corrección es local y los bugs siguen devolviendo, porque el tipo número no tiene idea de que es dinero. Esta es la [Obsesión por los primitivos](../obsesión-por-los-primitivos/) en su forma más cara.
+Cada corrección es local y los bugs siguen volviendo, porque el tipo número no tiene idea de que es dinero. Esta es la [Obsesión por los primitivos](../obsesión-por-los-primitivos/) en su forma más cara.
 
 ## Contexto y fuerzas
 
-- **El dinero debe ser exacto.** Los sistemas contables y de pagos concilian hasta la unidad más pequeña de la moneda, y las personas auditoras notan un centavo faltante.
-- **Cada monto tiene una moneda.** Un monto sin moneda no tiene sentido, y los montos en monedas distintas no pueden combinarse sin un tipo de cambio explícito.
+- **El dinero debe ser exacto.** Los sistemas contables y de pagos concilian hasta la unidad más pequeña de la moneda, y las personas auditoras notan un céntimo faltante.
+- **Cada importe tiene una moneda.** Un importe sin moneda no tiene sentido, y los importes en monedas distintas no pueden combinarse sin un tipo de cambio explícito.
 - **Las monedas difieren en precisión.** La [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) le asigna a cada moneda un número de dígitos de unidad menor: dos para el dólar estadounidense y el euro, cero para el yen, tres para el dinar kuwaití.
-- **Algunas operaciones deben redondear.** Aplicar un descuento del 15% o una tasa de impuesto produce fracciones de centavo, y la regla de redondeo es una decisión de negocio o regulatoria.
-- **Las divisiones deben cuadrar.** Asignar un monto entre líneas, pagos a plazos o partes debe conservar exactamente el total.
-- **Quienes desarrollan recurren a los números.** Los números simples son cómodos y tienen soporte en todas partes: JSON, bases de datos, gráficas.
+- **Algunas operaciones deben redondear.** Aplicar un descuento del 15 % o una tasa de impuesto produce fracciones de céntimo, y la regla de redondeo es una decisión de negocio o regulatoria.
+- **Las divisiones deben cuadrar.** Asignar un importe entre líneas, pagos a plazos o partes debe conservar exactamente el total.
+- **Quienes desarrollan recurren a los números.** Los números simples son cómodos y tienen soporte en todas partes: JSON, bases de datos, gráficos.
 
 ## Solución
 
 Crea un tipo inmutable `Money` con dos campos: una cantidad exacta y una moneda. Dale las operaciones que necesita el dominio y haz que cada una sea correcta:
 
-- **Representación exacta.** Guarda la cantidad como un conteo entero de unidades menores (centavos, peniques, yenes) o como un decimal de precisión arbitraria. Nunca como un número binario de punto flotante.
+- **Representación exacta.** Guarda la cantidad como un recuento entero de unidades menores (céntimos, peniques, yenes) o como un decimal de precisión arbitraria. Nunca como un número binario de coma flotante.
 - **Aritmética segura respecto a la moneda.** La suma, la resta y la comparación verifican que ambos operandos compartan moneda y lanzan una excepción si no.
 - **Redondeo explícito.** La multiplicación por un factor (una tasa de impuesto, un descuento, un tipo de cambio) recibe un modo de [redondeo](https://en.wikipedia.org/wiki/Rounding), con un valor por defecto sensato como «redondear la mitad al par» (redondeo bancario).
 - **Asignación.** Dividir por proporciones reparte las unidades menores sobrantes para que las partes siempre sumen el todo.
 - **Formato en el borde.** La presentación sensible a la configuración regional es un método, separado de la cantidad guardada.
 
-Fowler presenta el dinero en *Patterns of Enterprise Application Architecture* (PoEAA) como uno de los patrones base, y su tratamiento destaca los mismos puntos: mantener la moneda con la cantidad, tener cuidado con el redondeo y ofrecer un método de asignación que no pierda centavos. El dinero es el ejemplo más usado de objeto de valor, así que todo lo de esa entrada (inmutabilidad, igualdad por valor, validación al construir) aplica también aquí.
+Fowler presenta el dinero en *Patterns of Enterprise Application Architecture* (PoEAA) como uno de los patrones base, y su tratamiento destaca los mismos puntos: mantener la moneda con la cantidad, tener cuidado con el redondeo y ofrecer un método de asignación que no pierda céntimos. El dinero es el ejemplo más usado de objeto de valor, así que todo lo de esa entrada (inmutabilidad, igualdad por valor, validación al construir) se aplica también aquí.
 
 Los participantes son:
 
@@ -109,11 +109,11 @@ classDiagram
     Money ..> RoundingMode : uses when multiplying
 ```
 
-Un valor `Money` une un conteo `bigint` de unidades menores con una `Currency`. Las operaciones que combinan dos valores verifican primero las monedas. Las operaciones que pueden producir fracciones de una unidad menor reciben un `RoundingMode`. La asignación y el formato son métodos del valor, así que quienes llaman nunca tocan el entero crudo.
+Un valor `Money` une un recuento `bigint` de unidades menores con una `Currency`. Las operaciones que combinan dos valores verifican primero las monedas. Las operaciones que pueden producir fracciones de una unidad menor reciben un `RoundingMode`. La asignación y el formato son métodos del valor, así que quienes llaman nunca tocan el entero en bruto.
 
 ## Ejemplo
 
-Esta implementación guarda las unidades menores en un `bigint`, así que es exacta para cualquier monto, y acepta los factores decimales como cadenas para que `"0.0825"` nunca se convierta en una fracción binaria inexacta.
+Esta implementación guarda las unidades menores en un `bigint`, así que es exacta para cualquier importe, y acepta los factores decimales como cadenas para que `"0.0825"` nunca se convierta en una fracción binaria inexacta.
 
 ```typescript
 const MINOR_DIGITS = { USD: 2, EUR: 2, GBP: 2, JPY: 0, KWD: 3 } as const;
@@ -301,41 +301,41 @@ console.log(yen.toString()); // "3784 JPY" (25 * 151.37 = 3784.25, rounded)
 
 ## Cuándo usarlo
 
-- Tu sistema guarda, calcula o muestra montos monetarios: precios, facturas, pagos, nómina, libros contables, presupuestos.
-- En cualquier parte del sistema pueden aparecer montos en más de una moneda, aunque sea rara vez.
+- Tu sistema guarda, calcula o muestra importes monetarios: precios, facturas, pagos, nómina, libros contables, presupuestos.
+- En cualquier parte del sistema pueden aparecer importes en más de una moneda, aunque sea rara vez.
 - Aplicas porcentajes, tasas de impuesto, descuentos o tipos de cambio que producen fracciones de una unidad menor.
-- Divides montos entre líneas, pagos a plazos, socios o cuentas y debes conservar el total.
-- La conciliación con un proveedor de pagos, un banco o un sistema contable tiene que cuadrar al centavo.
+- Divides importes entre líneas, pagos a plazos, socios o cuentas y debes conservar el total.
+- La conciliación con un proveedor de pagos, un banco o un sistema contable tiene que cuadrar al céntimo.
 
 ## Cuándo no usarlo
 
 - Para cantidades no monetarias con sus propias reglas (pesos, duraciones, porcentajes). Usa un objeto de valor dedicado para cada una, como un tipo de cantidad con unidad.
-- Para análisis numérico de alto volumen (simulaciones de riesgo, pronósticos de precios) donde los resultados aproximados de punto flotante son aceptables y asignar objetos es demasiado lento. Convierte a dinero cuando los resultados se vuelvan montos que alguien va a pagar.
-- Para precios fraccionarios por debajo de la unidad menor de la moneda, como los precios unitarios de la nube o los precios de combustible con décimas de centavo. Usa para eso un tipo «tarifa» decimal de precisión arbitraria, y produce dinero solo cuando calcules un monto a pagar.
-- Como forma de ocultar la conversión de monedas. Si el código necesita comparar montos en monedas distintas, haz que llame explícitamente a un servicio de conversión.
+- Para análisis numérico de alto volumen (simulaciones de riesgo, previsiones de precios) donde los resultados aproximados de coma flotante son aceptables y asignar objetos es demasiado lento. Convierte a dinero cuando los resultados se vuelvan importes que alguien va a pagar.
+- Para precios fraccionarios por debajo de la unidad menor de la moneda, como los precios unitarios de la nube o los precios de combustible con décimas de céntimo. Usa para eso un tipo «tarifa» decimal de precisión arbitraria, y produce dinero solo cuando calcules un importe a pagar.
+- Como forma de ocultar la conversión de monedas. Si el código necesita comparar importes en monedas distintas, haz que llame explícitamente a un servicio de conversión.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Aritmética exacta; sin deriva de punto flotante | Cada operación aritmética asigna un objeto nuevo |
+| Aritmética exacta; sin deriva de coma flotante | Cada operación aritmética asigna un objeto nuevo |
 | Las monedas que no coinciden fallan de forma ruidosa en lugar de producir totales equivocados | La serialización, la persistencia y los contratos de API necesitan mapeo explícito |
 | El redondeo es explícito, tiene nombre y es consistente | Quienes desarrollan deben aprender a no desenvolver a `number` por comodidad |
 | La asignación conserva exactamente los totales | Los metadatos de las monedas (dígitos menores) deben mantenerse y actualizarse de vez en cuando |
 | Un solo lugar para implementar el formato y el análisis | Los valores `bigint` y decimales no se mezclan libremente con el código y las bibliotecas numéricas existentes |
 
-La tensión central está entre la corrección y la comodidad. Los números simples fluyen por todas partes sin fricción y fallan en silencio, un centavo a la vez. Un tipo dinero agrega fricción en cada frontera (JSON, columnas de base de datos, bibliotecas de gráficas) y a cambio hace imposibles las clases de bugs más caras. La fricción es mínima cuando conviertes en los bordes, al analizar una solicitud y al escribir una respuesta, y usas dinero exclusivamente en todo lo que hay en medio.
+La tensión central está entre la corrección y la comodidad. Los números simples fluyen por todas partes sin fricción y fallan en silencio, un céntimo a la vez. Un tipo dinero agrega fricción en cada frontera (JSON, columnas de base de datos, bibliotecas de gráficos) y a cambio hace imposibles las clases de bugs más caras. La fricción es mínima cuando conviertes en los bordes, al analizar una solicitud y al escribir una respuesta, y usas dinero exclusivamente en todo lo que hay en medio.
 
 ## Notas de implementación
 
 - **Elige la representación.** Las unidades menores enteras (como en el ejemplo) son simples y rápidas; un decimal de precisión arbitraria (`BigDecimal` en Java, `decimal` en C#, `decimal.Decimal` en Python) es más flexible para la precisión intermedia. Evita el `number` de JavaScript para guardar: es exacto para enteros solo hasta 2^53 − 1, y para la mayoría de las fracciones decimales no lo es en absoluto.
-- **Guarda dos columnas.** Persiste una columna de cantidad (un entero de unidades menores o un tipo `DECIMAL`) y una columna de moneda, mapeadas con [Valor incrustado](../valor-incrustado/). Nunca guardes dinero en una columna binaria de punto flotante.
-- **Envía cadenas por la red.** Representa los montos en JSON como cadenas decimales o como unidades menores enteras con un código de moneda explícito, y documenta cuál. Muchas APIs de pagos usan unidades menores enteras; revisa las reglas de cada proveedor para las monedas sin decimales.
+- **Guarda dos columnas.** Persiste una columna de cantidad (un entero de unidades menores o un tipo `DECIMAL`) y una columna de moneda, mapeadas con [Valor incrustado](../valor-incrustado/). Nunca guardes dinero en una columna binaria de coma flotante.
+- **Envía cadenas por la red.** Representa los importes en JSON como cadenas decimales o como unidades menores enteras con un código de moneda explícito, y documenta cuál. Muchas APIs de pagos usan unidades menores enteras; revisa las reglas de cada proveedor para las monedas sin decimales.
 - **Decide el redondeo con el negocio.** Las autoridades fiscales y las políticas contables especifican reglas de redondeo, a veces por línea y a veces por factura. Haz que el modo sea un parámetro, no una constante oculta.
-- **Redondea tarde.** Mantén sin redondear los resultados intermedios (o usa un tipo de mayor precisión) y redondea una sola vez en el punto en que el monto se vuelve pagadero, para que el redondeo repetido no se acumule.
+- **Redondea tarde.** Mantén sin redondear los resultados intermedios (o usa un tipo de mayor precisión) y redondea una sola vez en el punto en que el importe se vuelve pagadero, para que el redondeo repetido no se acumule.
 - **El orden de asignación importa.** El ejemplo les da las unidades sobrantes a las primeras partes. Si la equidad importa a lo largo de muchas ejecuciones, rota la posición inicial o dales los sobrantes a las proporciones más grandes.
 - **Trata los metadatos de las monedas como datos.** Los dígitos de unidad menor vienen de la ISO 4217 y de vez en cuando cambian; cárgalos de una fuente mantenida en lugar de dispersar constantes.
-- **Considera los tipos con marca para los formatos de transmisión.** Un [Tipo con marca](../tipo-con-marca/) como `MinorUnits` puede evitar que los enteros crudos se confundan en las fronteras antes de convertirse en dinero.
+- **Considera los tipos con marca para los formatos de transmisión.** Un [Tipo con marca](../tipo-con-marca/) como `MinorUnits` puede evitar que los enteros en bruto se confundan en las fronteras antes de convertirse en dinero.
 - **El dinero con la suma es un monoide por moneda.** El cero es la identidad y la suma es asociativa, lo que hace seguros la suma de colecciones y la agregación en paralelo. Consulta [Monoide](../monoide/).
 
 ## Usos conocidos
@@ -344,7 +344,7 @@ La tensión central está entre la corrección y la comodidad. Los números simp
 - Joda-Money ofrece las clases inmutables `Money` y `BigMoney` para Java.
 - Dinero.js es una biblioteca de JavaScript y TypeScript para crear, calcular y dar formato a objetos de dinero inmutables.
 - La gema Money de Ruby, muy usada en aplicaciones Rails, une una cantidad entera en unidades menores con una moneda y admite la asignación.
-- Las APIs de pagos como la de Stripe reciben los montos como enteros en la unidad más pequeña de la moneda y documentan por separado las monedas sin decimales, que es la representación del dinero en la frontera de un sistema.
+- Las APIs de pagos como la de Stripe reciben los importes como enteros en la unidad más pequeña de la moneda y documentan por separado las monedas sin decimales, que es la representación del dinero en la frontera de un sistema.
 
 ## Patrones relacionados
 
@@ -353,7 +353,7 @@ La tensión central está entre la corrección y la comodidad. Los números simp
 - [Obsesión por los primitivos](../obsesión-por-los-primitivos/): el mal olor que cura el dinero, normalmente en su forma más costosa.
 - [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/): la refactorización que introduce el dinero en lugar de los números.
 - [Valor incrustado](../valor-incrustado/): guarda la cantidad y la moneda como columnas de la fila dueña.
-- [Tipo con marca](../tipo-con-marca/): una protección más ligera, solo en tiempo de compilación, para los montos crudos en las fronteras.
+- [Tipo con marca](../tipo-con-marca/): una protección más ligera, solo en tiempo de compilación, para los importes en bruto en las fronteras.
 - [Monoide](../monoide/): la estructura algebraica que forma la suma en una misma moneda, útil para la agregación.
 
 ## Referencias y lecturas adicionales

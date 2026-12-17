@@ -47,7 +47,7 @@ Estás construyendo un producto de colaboración en documentos. Las reglas que e
 - Los documentos se pueden compartir con un equipo. Los equipos contienen personas usuarias y otros equipos.
 - Quienes administran una organización pueden ver todo en su organización.
 
-Intentas con [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/): los roles son globales («editor») pero estos permisos son por objeto. Los roles por objeto pronto significan un rol por cada documento. Intentas con listas de control de acceso en cada documento: entonces mover una carpeta significa reescribir las ACL de diez mil descendientes, y agregar a Bob al equipo de Finanzas significa actualizar cada documento compartido con Finanzas. Intentas con [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/): una política como «la persona está en algún equipo que está en la lista de compartidos de alguna carpeta ancestro» se convierte en consultas recursivas enterradas en el código de la aplicación, duplicadas en la aplicación web, el indexador de búsqueda y la API móvil, cada una con bugs ligeramente distintos.
+Intentas con [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/): los roles son globales («editor») pero estos permisos son por objeto. Los roles por objeto pronto significan un rol por cada documento. Intentas con listas de control de acceso en cada documento: entonces mover una carpeta significa reescribir las ACL de diez mil descendientes, y añadir a Bob al equipo de Finanzas significa actualizar cada documento compartido con Finanzas. Intentas con [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/): una política como «la persona está en algún equipo que está en la lista de compartidos de alguna carpeta ancestro» se convierte en consultas recursivas enterradas en el código de la aplicación, duplicadas en la aplicación web, el indexador de búsqueda y la API móvil, cada una con bugs ligeramente distintos.
 
 Los permisos son un grafo. Necesitas un modelo que guarde el grafo y responda preguntas de alcanzabilidad sobre él.
 
@@ -58,7 +58,7 @@ Los permisos son un grafo. Necesitas un modelo que guarde el grafo y responda pr
 - **Los grupos se anidan.** Los equipos contienen equipos, y compartir con un equipo debe seguir de inmediato los cambios de membresía.
 - **Muchos servicios necesitan la misma respuesta.** El editor, el índice de búsqueda, las notificaciones, las exportaciones y la API pública necesitan decisiones consistentes.
 - **Latencia.** Una página puede necesitar docenas de verificaciones; cada una debe tardar milisegundos.
-- **Consistencia.** Si Alice quita a Bob de un documento y luego agrega un párrafo confidencial, Bob no debe ver el párrafo. El artículo de Zanzibar le llama a esto el problema del «nuevo enemigo».
+- **Consistencia.** Si Alice quita a Bob de un documento y después añade un párrafo confidencial, Bob no debe ver el párrafo. El artículo de Zanzibar llama a esto el problema del «nuevo enemigo».
 - **Listado.** Las personas usuarias quieren «todos los documentos compartidos conmigo», que es la dirección inversa de una verificación.
 
 ## Solución
@@ -92,11 +92,11 @@ flowchart LR
     doc -. "viewer = owner ∪ editor ∪ direct viewer ∪ parent#viewer" .-> rule[schema]
 ```
 
-Para verificar si Alice puede ver el plan del Q3, el motor aplica el esquema de `doc#viewer`: busca a Alice como dueña, editora o lectora directa del documento, luego sigue `parent` hasta la carpeta de Finanzas y verifica `folder#viewer`. Esa relación incluye el conjunto de usuarios `team:finance#member`, y Alice es miembro. Existe un camino, así que la respuesta es sí. Quitar a Alice del equipo rompe el camino, y cada documento al que se llegaba por él se vuelve invisible para ella de inmediato.
+Para verificar si Alice puede ver el plan del Q3, el motor aplica el esquema de `doc#viewer`: busca a Alice como dueña, editora o lectora directa del documento, después sigue `parent` hasta la carpeta de Finanzas y verifica `folder#viewer`. Esa relación incluye el conjunto de usuarios `team:finance#member`, y Alice es miembro. Existe un camino, así que la respuesta es sí. Quitar a Alice del equipo rompe el camino, y cada documento al que se llegaba por él pasa a ser invisible para ella de inmediato.
 
 ## Ejemplo
 
-Este esbozo en TypeScript implementa un motor pequeño al estilo Zanzibar: tuplas, un esquema con relaciones calculadas y heredadas, y una verificación con protección contra ciclos y un límite de profundidad. Un sistema de producción agrega persistencia, índices, caché y tokens de consistencia.
+Este esbozo en TypeScript implementa un motor pequeño al estilo Zanzibar: tuplas, un esquema con relaciones calculadas y heredadas, y una verificación con protección contra ciclos y un límite de profundidad. Un sistema de producción añade persistencia, índices, caché y tokens de consistencia.
 
 ```typescript
 type ObjectRef = `${string}:${string}`;      // "doc:q3-plan"
@@ -242,14 +242,14 @@ La aplicación nunca contiene una regla como «quienes ven una carpeta pueden ve
 
 - Las personas usuarias comparten objetos individuales con otras personas, equipos o enlaces, como en editores de documentos, almacenamiento de archivos, alojamiento de código y herramientas de proyectos.
 - Los permisos se heredan a través de jerarquías de contención como organización, proyecto, carpeta y archivo.
-- Los grupos se anidan y cambian seguido, y el acceso debe seguir de inmediato los cambios de membresía.
+- Los grupos se anidan y cambian a menudo, y el acceso debe seguir de inmediato los cambios de membresía.
 - Muchos servicios deben dar la misma respuesta, así que quieres un solo servicio de autorización con un solo esquema.
 - Necesitas tanto «¿puede la persona U acceder al objeto O?» como «¿a qué objetos puede acceder U?» a partir de los mismos datos.
 
 ## Cuándo no usarlo
 
 - El acceso sigue unas pocas funciones de trabajo sin compartir por objeto. El [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/) es más simple.
-- Las decisiones dependen sobre todo de propiedades del recurso y del contexto (monto, clasificación, hora, dispositivo). El [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/) lo expresa directamente; muchos sistemas ReBAC agregan condiciones sobre atributos para el resto.
+- Las decisiones dependen sobre todo de propiedades del recurso y del contexto (importe, clasificación, hora, dispositivo). El [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/) lo expresa directamente; muchos sistemas ReBAC añaden condiciones sobre atributos para el resto.
 - No puedes mantener el almacén de tuplas sincronizado con la fuente de verdad. Un grafo de relaciones desactualizado concede acceso que el producto cree revocado.
 - Una aplicación pequeña donde «dueño o compartido con» es un solo join de SQL indexado. Un servicio de autorización completo es mucha infraestructura para eso.
 - El recurso debería llevar su propia autoridad, como un enlace que cualquiera puede abrir. Eso está más cerca de la [Seguridad basada en capacidades](../seguridad-basada-en-capacidades/) o de una [Clave de valet](../clave-de-valet/).
@@ -261,19 +261,19 @@ La aplicación nunca contiene una regla como «quienes ven una carpeta pueden ve
 | Modela de forma natural lo compartido, los grupos y la contención | Requiere un servicio y un almacén de datos dedicados y de alta disponibilidad |
 | Una respuesta consistente en todos los servicios | Las tuplas duplican hechos de la base de datos de la aplicación; las escrituras dobles pueden divergir |
 | Los cambios de membresía y de jerarquía surten efecto de inmediato | Los grafos profundos o anchos encarecen las verificaciones sin una caché cuidadosa |
-| Soporta tanto verificaciones como listados inversos | La consistencia (el problema del «nuevo enemigo») necesita tokens de snapshot o un mecanismo parecido |
-| El esquema es pequeño y revisable | Las condiciones contextuales (hora, monto) encajan mal sin extensiones |
+| Admite tanto verificaciones como listados inversos | La consistencia (el problema del «nuevo enemigo») necesita tokens de snapshot o un mecanismo parecido |
+| El esquema es pequeño y revisable | Las condiciones contextuales (hora, importe) encajan mal sin extensiones |
 
-La tensión central está entre la centralización y la localidad. Un servicio central de relaciones le da a cada superficie del producto la misma respuesta y hace inmediata la revocación, pero se vuelve una dependencia en la ruta crítica de cada solicitud, y sus datos deben mantenerse sincronizados con los registros propios de la aplicación. Zanzibar lo resuelve con replicación global, caché agresiva y tokens de consistencia (llamados zookies) que permiten que un cliente pida una respuesta al menos tan reciente como una escritura dada. Los sistemas más pequeños suelen aceptar un desfase acotado en las lecturas y exigir verificaciones frescas solo después de escrituras que cambian permisos.
+La tensión central está entre la centralización y la localidad. Un servicio central de relaciones le da a cada superficie del producto la misma respuesta y hace inmediata la revocación, pero pasa a ser una dependencia en la ruta crítica de cada solicitud, y sus datos deben mantenerse sincronizados con los registros propios de la aplicación. Zanzibar lo resuelve con replicación global, caché agresiva y tokens de consistencia (llamados zookies) que permiten que un cliente pida una respuesta al menos tan reciente como una escritura dada. Los sistemas más pequeños suelen aceptar un desfase acotado en las lecturas y exigir verificaciones frescas solo después de escrituras que cambian permisos.
 
 ## Notas de implementación
 
 - **Mantén pequeño el esquema.** Unos pocos tipos de relación por tipo de objeto, con permisos calculados a partir de ellos, son más fáciles de razonar que docenas de relaciones directas.
 - **Escribe las tuplas en la misma transacción que el cambio de dominio** cuando el almacén vive en tu base de datos, o usa una bandeja de salida cuando es un servicio separado, para que lo compartido y los permisos no diverjan.
-- **Planea para el problema del nuevo enemigo.** Después de revocar un acceso, cualquier lectura posterior debe usar un snapshot al menos tan reciente como la revocación.
+- **Prepárate para el problema del nuevo enemigo.** Después de revocar un acceso, cualquier lectura posterior debe usar un snapshot al menos tan reciente como la revocación.
 - **Acota la búsqueda.** Impón una profundidad máxima y detecta ciclos, como hace el ejemplo, y alerta sobre esquemas que producen caminos profundos.
 - **Precalcula donde convenga.** El índice Leopard de Zanzibar aplana la membresía de grupos muy anidada; una [Vista materializada](../vista-materializada/) de «documentos visibles para la persona» sirve para las páginas de listado.
-- **Filtra los resultados de búsqueda después de recuperarlos o con campos de ACL precalculados.** Preguntarle al servicio de autorización por cada uno de 10,000 resultados es demasiado lento; filtra después página por página o indexa la visibilidad.
+- **Filtra los resultados de búsqueda después de recuperarlos o con campos de ACL precalculados.** Preguntarle al servicio de autorización por cada uno de 10 000 resultados es demasiado lento; filtra después página por página o indexa la visibilidad.
 - **Acota por inquilino.** Prefija los identificadores de objeto con el inquilino, o usa almacenes separados, para que un bug en el esquema no pueda conectar a dos clientes (ver [Multitenencia](../multitenencia/)).
 
 ## Usos conocidos
@@ -286,8 +286,8 @@ La tensión central está entre la centralización y la localidad. Un servicio c
 
 ## Patrones relacionados
 
-- [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/): ReBAC puede expresar RBAC (un rol es una relación con un objeto organización) pero agrega relaciones por objeto y herencia.
-- [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/): decide con predicados sobre atributos en lugar de caminos en un grafo; los híbridos agregan condiciones de atributos a las relaciones.
+- [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/): ReBAC puede expresar RBAC (un rol es una relación con un objeto organización) pero añade relaciones por objeto y herencia.
+- [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/): decide con predicados sobre atributos en lugar de caminos en un grafo; los híbridos añaden condiciones de atributos a las relaciones.
 - [Punto de aplicación de políticas](../punto-de-aplicación-de-políticas/): donde las aplicaciones llaman a la API de verificación.
 - [Seguridad basada en capacidades](../seguridad-basada-en-capacidades/): la autoridad viaja con una referencia en lugar de buscarse en un grafo central.
 - [Vista materializada](../vista-materializada/): índices inversos precalculados para listar lo que una persona puede ver.

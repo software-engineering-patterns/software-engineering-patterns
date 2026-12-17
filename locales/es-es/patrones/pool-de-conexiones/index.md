@@ -37,13 +37,13 @@ Pool de conexiones de base de datos (database connection pool), agrupación de c
 
 ## Intención
 
-Amortizar el alto costo de establecer conexiones, y limitar el número de conexiones concurrentes que un cliente puede abrir, para que el servidor esté protegido contra la sobrecarga y cada solicitud pague solo por la consulta que ejecuta.
+Amortizar el alto coste de establecer conexiones, y limitar el número de conexiones concurrentes que un cliente puede abrir, para que el servidor esté protegido contra la sobrecarga y cada solicitud pague solo por la consulta que ejecuta.
 
 ## Problema
 
 Tu servicio de pedidos se ejecuta en Node.js y habla con PostgreSQL. La primera versión abre una conexión al inicio de cada solicitud HTTP y la cierra al final. Con poca carga nadie lo nota.
 
-Luego una campaña de marketing triplica el tráfico. Cada conexión nueva de PostgreSQL significa un handshake TCP, un handshake TLS, autenticación y que el servidor bifurque un proceso de backend nuevo: fácilmente varios milisegundos, más entre regiones. Las solicitudes que necesitan una consulta de 1 milisegundo ahora pasan la mayor parte de su tiempo conectándose. Peor aún, no hay límite. Con 800 solicitudes concurrentes el servicio intenta mantener 800 conexiones; el `max_connections` de la base de datos es 200, así que el resto falla con «too many clients». Cada una de las ocho instancias del servicio tiene el mismo comportamiento, y compiten por los mismos 200 lugares. La base de datos, que ahora ejecuta cientos de procesos que en su mayoría esperan, se vuelve lenta para todos, incluidos los procesos de informes que no tenían nada que ver con la campaña.
+Luego una campaña de marketing triplica el tráfico. Cada conexión nueva de PostgreSQL significa un handshake TCP, un handshake TLS, autenticación y que el servidor bifurque un proceso de backend nuevo: fácilmente varios milisegundos, más entre regiones. Las solicitudes que necesitan una consulta de 1 milisegundo ahora pasan la mayor parte de su tiempo conectándose. Peor aún, no hay límite. Con 800 solicitudes concurrentes el servicio intenta mantener 800 conexiones; el `max_connections` de la base de datos es 200, así que el resto falla con «too many clients». Cada una de las ocho instancias del servicio tiene el mismo comportamiento, y compiten por los mismos 200 lugares. La base de datos, que ahora ejecuta cientos de procesos que en su mayoría esperan, se ralentiza para todos, incluidos los procesos de informes que no tenían nada que ver con la campaña.
 
 Aquí hay dos problemas enredados: conectarse es caro, y conectarse sin límite es peligroso. Un pool de conexiones atiende ambos.
 
@@ -53,7 +53,7 @@ Aquí hay dos problemas enredados: conectarse es caro, y conectarse sin límite 
 - **Las conexiones también son caras de mantener.** Cada conexión abierta consume memoria en el servidor; PostgreSQL le dedica un proceso a cada una.
 - **Los servidores tienen límites duros.** La base de datos rechaza las conexiones que pasan de su máximo configurado, y se degrada mucho antes de eso.
 - **La demanda llega en ráfagas.** Los picos de tráfico deberían formarse brevemente en cola, no fallar al instante ni multiplicar las conexiones.
-- **Las conexiones se vuelven obsoletas.** Los firewalls cortan las conexiones inactivas, los servidores se reinician y las conmutaciones por error mueven el primario.
+- **Las conexiones quedan obsoletas.** Los firewalls cortan las conexiones inactivas, los servidores se reinician y las conmutaciones por error mueven el primario.
 - **Las conexiones llevan estado.** Los ajustes de sesión, las tablas temporales, las transacciones abiertas y las sentencias preparadas pueden filtrarse de quien toma prestado a quien sigue.
 
 ## Solución
@@ -62,8 +62,8 @@ Crea las conexiones por adelantado (o de forma perezosa, hasta un límite) y gu�
 
 - **Un tamaño máximo.** No existen más de `max` conexiones a la vez.
 - **Una cola de espera con un tiempo de espera.** Cuando todas las conexiones están ocupadas, quienes llaman esperan en orden de llegada; si ninguna se libera dentro de `acquireTimeoutMs`, quien llama recibe un error en lugar de esperar para siempre.
-- **Validación.** Antes de prestarla o de forma periódica, el pool revisa que una conexión siga viva, y la descarta si no.
-- **Desalojo por inactividad y tiempo de vida máximo.** Las conexiones inactivas demasiado tiempo, o más viejas que un tiempo de vida fijado, se cierran y se reemplazan, para que el pool se encoja después de las ráfagas y recoja los cambios de DNS o de conmutación por error.
+- **Validación.** Antes de prestarla o de forma periódica, el pool comprueba que una conexión siga viva, y la descarta si no.
+- **Desalojo por inactividad y tiempo de vida máximo.** Las conexiones inactivas demasiado tiempo, o más antiguas que un tiempo de vida fijado, se cierran y se reemplazan, para que el pool se encoja después de las ráfagas y recoja los cambios de DNS o de conmutación por error.
 - **Reinicio al devolverla.** La conexión vuelve a un estado limpio, por ejemplo, revirtiendo una transacción abierta.
 
 Los participantes son:
@@ -99,7 +99,7 @@ sequenceDiagram
     P-->>P: hand to next waiter or mark idle
 ```
 
-El manejador nunca abre ni cierra una conexión directamente. Si existe una conexión inactiva, obtiene esa casi sin costo. Si el pool está por debajo de su límite, el pool crea una nueva. Si el pool está lleno, el manejador espera en la fila, y recibe la siguiente conexión liberada o agota su tiempo de espera. La liberación le entrega la conexión directamente a quien espera a continuación o la marca como inactiva.
+El manejador nunca abre ni cierra una conexión directamente. Si existe una conexión inactiva, obtiene esa casi sin coste. Si el pool está por debajo de su límite, el pool crea una nueva. Si el pool está lleno, el manejador espera en la cola, y recibe la siguiente conexión liberada o agota su tiempo de espera. La liberación le entrega la conexión directamente a quien espera a continuación o la marca como inactiva.
 
 ## Ejemplo
 
@@ -289,7 +289,7 @@ Fíjate en el tamaño: 10, no 100. Con ocho instancias, son 80 conexiones, cómo
 - Funciones serverless con muchas instancias de vida corta: un pool en proceso por instancia multiplica las conexiones; usa un pooler externo o una API de datos en su lugar.
 - Protocolos que multiplexan muchas solicitudes sobre una conexión, como HTTP/2 o gRPC; una o unas cuantas conexiones de larga duración suelen bastar, y las bibliotecas cliente las gestionan.
 - Cargas de trabajo que necesitan estado de sesión dedicado durante mucho tiempo, como una migración de larga duración o una suscripción `LISTEN`; usa una conexión dedicada fuera del pool.
-- Como solución para consultas lentas. Un pool más grande frente a una base de datos saturada lo vuelve todo más lento; corrige las consultas o escala la base de datos.
+- Como solución para consultas lentas. Un pool más grande frente a una base de datos saturada lo hace todo más lento; corrige las consultas o escala la base de datos.
 
 ## Ventajas y desventajas
 
@@ -297,11 +297,11 @@ Fíjate en el tamaño: 10, no 100. Con ocho instancias, son 80 conexiones, cómo
 | --- | --- |
 | Quita el establecimiento de la conexión del camino de la solicitud | Las conexiones inactivas retienen recursos del servidor aunque no se usen |
 | Limita la carga sobre el servidor por instancia cliente | Un pool mal dimensionado deja sin conexiones a quienes llaman o sobrecarga el servidor |
-| Pone brevemente en cola las ráfagas en lugar de hacerlas fallar | La espera agrega latencia que puede ser difícil de ver sin métricas |
+| Pone brevemente en cola las ráfagas en lugar de hacerlas fallar | La espera añade latencia que puede ser difícil de ver sin métricas |
 | Reemplaza de forma transparente las conexiones rotas | El estado de sesión puede filtrarse entre prestatarios si no se reinicia |
 | Da un punto natural para las métricas y la contrapresión | Las conexiones fugadas (nunca liberadas) agotan el pool lenta y silenciosamente |
 
-La tensión central es el tamaño del pool. Demasiado pequeño y las solicitudes hacen cola mientras la base de datos está inactiva; demasiado grande y la base de datos pasa su tiempo cambiando de contexto entre cientos de sesiones que en su mayoría esperan, lo que hace más lenta cada consulta. La lección contraintuitiva, bien explicada en el artículo «About Pool Sizing» del proyecto HikariCP, es que una base de datos está limitada por sus núcleos de CPU y sus discos, así que el número total óptimo de conexiones activas es pequeño, a menudo unas cuantas veces el número de núcleos. Usa la [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) para una primera estimación (las conexiones necesarias son aproximadamente la tasa de solicitudes por el tiempo promedio que cada solicitud retiene una conexión), luego mide el tiempo de espera de adquisición y la carga de la base de datos y ajusta.
+La tensión central es el tamaño del pool. Demasiado pequeño y las solicitudes hacen cola mientras la base de datos está inactiva; demasiado grande y la base de datos pasa su tiempo cambiando de contexto entre cientos de sesiones que en su mayoría esperan, lo que hace más lenta cada consulta. La lección contraintuitiva, bien explicada en el artículo «About Pool Sizing» del proyecto HikariCP, es que una base de datos está limitada por sus núcleos de CPU y sus discos, así que el número total óptimo de conexiones activas es pequeño, a menudo unas cuantas veces el número de núcleos. Usa la [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) para una primera estimación (las conexiones necesarias son aproximadamente la tasa de solicitudes por el tiempo medio que cada solicitud retiene una conexión), luego mide el tiempo de espera de adquisición y la carga de la base de datos y ajusta.
 
 ## Notas de implementación
 
@@ -309,10 +309,10 @@ La tensión central es el tamaño del pool. Demasiado pequeño y las solicitudes
 - **Fija un tiempo de espera de adquisición.** Esperar para siempre convierte los problemas de la base de datos en agotamiento de hilos o de memoria en tu servicio. Combínalo con un [Tiempo de espera](../tiempo-de-espera/) para la consulta.
 - **Presupuesta las conexiones de forma global.** Suma `max` entre todas las instancias, los trabajadores y los procesos en segundo plano, y mantenlo por debajo del límite del servidor con margen para la administración y las migraciones.
 - **Fija un tiempo de vida máximo más corto que los tiempos de espera de la infraestructura.** Los balanceadores de carga, las puertas de enlace NAT y los firewalls cortan en silencio las conexiones inactivas. Retirar las conexiones antes de eso, y después de las conmutaciones por error, evita errores de «connection reset» en la primera consulta.
-- **Reinicia el estado de sesión.** Revierte las transacciones abiertas y reinicia los ajustes de sesión al devolverla. Los poolers externos en modo de transacción no pueden preservar características de sesión como las sentencias preparadas a nivel de sesión o los candados consultivos, lo que sorprende a muchos equipos.
+- **Reinicia el estado de sesión.** Revierte las transacciones abiertas y reinicia los ajustes de sesión al devolverla. Los poolers externos en modo de transacción no pueden preservar características de sesión como las sentencias preparadas a nivel de sesión o los bloqueos consultivos, lo que sorprende a muchos equipos.
 - **Vigila las métricas.** Rastrea los conteos de activas, inactivas y pendientes, el tiempo de espera de adquisición y los tiempos agotados. Un tiempo de espera creciente con una base de datos inactiva significa que el pool es demasiado pequeño; un tiempo de espera creciente con una base de datos ocupada significa que el pool no es el problema.
 - **Protege el pool de una dependencia lenta.** Los pools separados para distintas bases de datos o cargas de trabajo actúan como mamparos; un [Interruptor automático](../interruptor-automático/) impide que quienes llaman hagan cola esperando una base de datos que está caída.
-- **Usa el pool como señal de contrapresión.** Cuando la adquisición agota su tiempo, desecha carga río arriba en lugar de reintentar de inmediato, como se describe en [Contrapresión](../contrapresión/).
+- **Usa el pool como señal de contrapresión.** Cuando la adquisición agota su tiempo, desecha carga aguas arriba en lugar de reintentar de inmediato, como se describe en [Contrapresión](../contrapresión/).
 
 ## Usos conocidos
 
@@ -324,9 +324,9 @@ La tensión central es el tamaño del pool. Demasiado pequeño y las solicitudes
 
 ## Patrones relacionados
 
-- [Pool de objetos](../pool-de-objetos/): el patrón general; un pool de conexiones agrega validación, tiempos de vida y límites del lado del servidor.
+- [Pool de objetos](../pool-de-objetos/): el patrón general; un pool de conexiones añade validación, tiempos de vida y límites del lado del servidor.
 - [Pool de hilos](../pool-de-hilos/): agrupa trabajadores en lugar de conexiones; dimensiona ambos juntos, ya que cada trabajador ocupado puede retener una conexión.
-- [Mamparo](../mamparo/): los pools separados por carga de trabajo aíslan las fallas y la contención.
+- [Mamparo](../mamparo/): los pools separados por carga de trabajo aíslan los fallos y la contención.
 - [Tiempo de espera](../tiempo-de-espera/): acota tanto la espera por una conexión como la consulta que se ejecuta en ella.
 - [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/): ata la liberación de la conexión al alcance, previniendo fugas.
 - [Contrapresión](../contrapresión/): un pool agotado es una señal para frenar a los productores.

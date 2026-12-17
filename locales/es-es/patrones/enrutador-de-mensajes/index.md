@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un enrutador de mensajes consume mensajes de un canal y vuelve a publicar cada uno, sin modificarlo, en uno de varios canales de salida según un conjunto de condiciones. Los emisores publican en una sola dirección estable, y la decisión sobre a dónde va un mensaje después vive en un componente pequeño en lugar de estar embarrada en cada emisor. El enrutador de mensajes es el patrón general; el [Enrutador basado en contenido](../enrutador-basado-en-contenido/), el [Filtro de mensajes](../filtro-de-mensajes/), la [Lista de destinatarios](../lista-de-destinatarios/) y el [Enrutador dinámico](../enrutador-dinámico/) son sus formas especializadas.
+Un enrutador de mensajes consume mensajes de un canal y vuelve a publicar cada uno, sin modificarlo, en uno de varios canales de salida según un conjunto de condiciones. Los emisores publican en una sola dirección estable, y la decisión sobre a dónde va un mensaje después vive en un componente pequeño en lugar de estar repartida por cada emisor. El enrutador de mensajes es el patrón general; el [Enrutador basado en contenido](../enrutador-basado-en-contenido/), el [Filtro de mensajes](../filtro-de-mensajes/), la [Lista de destinatarios](../lista-de-destinatarios/) y el [Enrutador dinámico](../enrutador-dinámico/) son sus formas especializadas.
 
 ## También conocido como
 
@@ -35,15 +35,15 @@ Enrutador (router). Muchos frameworks de integración usan la palabra «router»
 
 ## Intención
 
-Desacoplar los pasos individuales de procesamiento para que los mensajes puedan pasarse a filtros distintos según un conjunto de condiciones, sin que el emisor sepa qué receptor manejará el mensaje y sin que los receptores sepan unos de otros.
+Desacoplar los pasos individuales de procesamiento para que los mensajes puedan pasarse a filtros distintos según un conjunto de condiciones, sin que el emisor sepa qué receptor gestionará el mensaje y sin que los receptores sepan unos de otros.
 
 ## Problema
 
-Imagina una tienda en línea que vende a clientes en Norteamérica y Europa. Los pedidos llegan por un canal, `orders.accepted`, desde la tienda web, la app móvil y una integración con un marketplace. La preparación de pedidos está dividido: un almacén en Estados Unidos envía los pedidos norteamericanos, un almacén en la UE envía los europeos y un socio de drop-ship maneja los muebles de gran tamaño sin importar a dónde vayan.
+Imagina una tienda en línea que vende a clientes en Norteamérica y Europa. Los pedidos llegan por un canal, `orders.accepted`, desde la tienda web, la app móvil y una integración con un marketplace. La preparación de pedidos está dividida: un almacén en Estados Unidos envía los pedidos norteamericanos, un almacén en la UE envía los europeos y un socio de drop-ship gestiona los muebles de gran tamaño sin importar a dónde vayan.
 
 La primera versión ponía la lógica de enrutamiento en cada emisor. La tienda web revisaba el país y publicaba en `fulfillment.us` o `fulfillment.eu`. El backend móvil hacía lo mismo con una lista de países ligeramente distinta. La integración con el marketplace se olvidó por completo de los muebles de drop-ship. Cuando el negocio abrió un almacén en el Reino Unido después de su salida de la UE, tres equipos tuvieron que cambiar y volver a desplegar su código, y durante una semana los pedidos del Reino Unido fueron a dos lugares distintos según la app que usara el cliente.
 
-La alternativa, enviar cada pedido a cada almacén y dejar que cada uno descarte lo que no quiere, desperdicia ancho de banda, le da a cada almacén acceso a pedidos que no le corresponde leer y convierte «¿quién maneja este pedido?» en una pregunta que nadie puede responder leyendo una sola pieza de código.
+La alternativa, enviar cada pedido a cada almacén y dejar que cada uno descarte lo que no quiere, desperdicia ancho de banda, le da a cada almacén acceso a pedidos que no le corresponde leer y convierte «¿quién gestiona este pedido?» en una pregunta que nadie puede responder leyendo una sola pieza de código.
 
 Lo que quieres es un solo lugar que conozca las reglas de enrutamiento, se coloque entre los emisores y los posibles receptores, y reenvíe cada mensaje al canal correcto.
 
@@ -51,7 +51,7 @@ Lo que quieres es un solo lugar que conozca las reglas de enrutamiento, se coloq
 
 - **Los emisores no deberían conocer la topología.** Si un emisor decide el destino, cada cambio de topología se vuelve un cambio en cada emisor.
 - **Los receptores no deberían filtrar el tráfico de los demás.** Difundir y descartar desperdicia recursos y filtra datos a componentes que no deberían verlos.
-- **Las reglas de enrutamiento cambian con más frecuencia que la lógica de negocio.** Los almacenes nuevos, los socios nuevos y los arreglos de conmutación por error aparecen en su propio calendario.
+- **Las reglas de enrutamiento cambian con más frecuencia que la lógica de negocio.** Los almacenes nuevos, los socios nuevos y los acuerdos de conmutación por error aparecen en su propio calendario.
 - **La decisión debe ser barata y determinista.** Un enrutador está en el camino crítico de cada mensaje, así que no puede permitirse búsquedas lentas ni resultados ambiguos.
 - **Los mensajes deberían llegar sin cambios.** Mezclar el enrutamiento con la transformación hace que ambos sean más difíciles de razonar y de probar.
 - **Los mensajes no enrutables deben ir a algún lugar visible.** Un mensaje que no coincide con ninguna regla y desaparece en silencio es un pedido perdido.
@@ -67,7 +67,7 @@ Los participantes son:
 - **Canales de salida**: uno por cada destino posible. Los receptores se suscriben solo al suyo.
 - **Canal por defecto o de no enrutables**: a donde van los mensajes cuando ninguna regla coincide, para que una persona o un proceso automatizado pueda ocuparse de ellos. Para los mensajes que están mal formados y no solo son inesperados, usa un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/).
 
-Las condiciones de enrutamiento se dividen en dos familias. Las condiciones basadas en contenido inspeccionan el mensaje (un encabezado, un campo del cuerpo, su tipo). Las condiciones basadas en contexto inspeccionan el entorno: si un destino está en mantenimiento, qué tan cargada está cada salida o qué ranura de despliegue está activa. La primera familia es tan común que tiene su propio patrón, el [Enrutador basado en contenido](../enrutador-basado-en-contenido/). Esta página trata al enrutador como el mecanismo general, incluidas ambas familias.
+Las condiciones de enrutamiento se dividen en dos familias. Las condiciones basadas en contenido inspeccionan el mensaje (un encabezado, un campo del cuerpo, su tipo). Las condiciones basadas en contexto inspeccionan el entorno: si un destino está en mantenimiento, lo cargada que está cada salida o qué ranura de despliegue está activa. La primera familia es tan común que tiene su propio patrón, el [Enrutador basado en contenido](../enrutador-basado-en-contenido/). Esta página trata al enrutador como el mecanismo general, incluidas ambas familias.
 
 Un enrutador de mensajes no tiene estado por defecto: cada mensaje se enruta de forma independiente. Un enrutador con estado recuerda los mensajes anteriores, por ejemplo, para descartar duplicados o para enrutar una serie de mensajes relacionados al mismo destino. El enrutamiento con estado es poderoso y más difícil de escalar, así que recurre a él solo cuando lo necesites.
 
@@ -220,7 +220,7 @@ Como las reglas son datos simples y `route` devuelve el nombre del canal elegido
 
 - Varios emisores publican mensajes que deben llegar a uno de varios receptores, y la elección depende del mensaje o del entorno.
 - Las reglas de enrutamiento cambian de forma independiente de los emisores, por ejemplo, cuando se agregan almacenes, socios o regiones.
-- Quieres evitar que los receptores vean mensajes que no son suyos, por protección de datos o por costo.
+- Quieres evitar que los receptores vean mensajes que no son suyos, por protección de datos o por coste.
 - Necesitas un enrutamiento de conmutación por error o de mantenimiento que el personal de operaciones pueda cambiar sin volver a desplegar a los emisores.
 - Estás construyendo un flujo de [Tuberías y filtros](../tuberías-y-filtros/) y quieres ramificaciones entre los filtros.
 
@@ -246,13 +246,13 @@ La tensión central está entre la centralización y el acoplamiento. Poner toda
 
 ## Notas de implementación
 
-- **Haz explícito el orden de las reglas.** Usa una lista ordenada y la semántica de «gana la primera coincidencia». Las condiciones que se traslapan en un mapa sin orden son una fuente de bugs no deterministas.
+- **Haz explícito el orden de las reglas.** Usa una lista ordenada y la semántica de «gana la primera coincidencia». Las condiciones que se solapan en un mapa sin orden son una fuente de bugs no deterministas.
 - **Ten siempre un valor por defecto.** Enruta los mensajes sin coincidencia a un canal visible y alerta sobre él. Nunca los descartes en silencio.
 - **Mantén al enrutador ignorante del contenido.** Lee los encabezados o unos cuantos campos bien conocidos. Si necesitas transformar el mensaje para decidir, el enrutador está haciendo demasiado; pon un [Traductor de mensajes](../traductor-de-mensajes/) antes de él.
 - **Prefiere los encabezados para las claves de enrutamiento.** Poner la clave de enrutamiento en un encabezado permite que el enrutador no analice cuerpos grandes y que el broker haga el enrutamiento de forma nativa.
 - **Usa el broker cuando pueda hacer el trabajo.** Los exchanges de RabbitMQ, las políticas de filtro de suscripción de Amazon SNS y los filtros de tópico de Azure Service Bus enrutan dentro del broker. Un enrutador a nivel de aplicación se gana su lugar cuando las reglas necesitan datos que el broker no puede ver.
 - **Conserva las garantías de entrega.** Confirma el mensaje de entrada solo después de que el envío al canal de salida tenga éxito; de lo contrario, una caída entre ambos pierde el mensaje.
-- **Prueba la tabla, no la plomería.** Prueba unitariamente las reglas con canales en memoria y conserva una prueba de integración contra el broker real.
+- **Prueba la tabla, no la fontanería.** Prueba unitariamente las reglas con canales en memoria y conserva una prueba de integración contra el broker real.
 
 ## Usos conocidos
 

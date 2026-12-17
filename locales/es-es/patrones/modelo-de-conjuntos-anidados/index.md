@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El modelo de conjuntos anidados guarda un árbol recorriéndolo en profundidad y dándole a cada nodo dos números: `lft`, asignado cuando el recorrido entra al nodo, y `rgt`, asignado cuando sale de él. Los descendientes de un nodo son exactamente los nodos cuyos números caen entre los suyos, así que «todo lo que está bajo X» es una sola consulta por rango, ya en orden de despliegue. Joe Celko popularizó el modelo para SQL. Se lee de maravilla y se escribe mal: insertar o mover un nodo renumera, en promedio, la mitad de la tabla.
+El modelo de conjuntos anidados guarda un árbol recorriéndolo en profundidad y dándole a cada nodo dos números: `lft`, asignado cuando el recorrido entra al nodo, y `rgt`, asignado cuando sale de él. Los descendientes de un nodo son exactamente los nodos cuyos números caen entre los suyos, así que «todo lo que está bajo X» es una sola consulta por rango, ya en orden de visualización. Joe Celko popularizó el modelo para SQL. Se lee de maravilla y se escribe mal: insertar o mover un nodo renumera, en promedio, la mitad de la tabla.
 
 ## También conocido como
 
@@ -42,7 +42,7 @@ Codificar la estructura de un [árbol](https://en.wikipedia.org/wiki/Tree_(data_
 
 ## Problema
 
-Operas una tienda en línea con una taxonomía de productos de unas 8,000 categorías: Hogar, luego Cocina, luego Utensilios de cocina, luego Sartenes, luego Hierro fundido, y así, hasta ocho niveles de profundidad. Cada página muestra un menú de navegación, cada página de categoría lista los productos de la categoría y de todas sus subcategorías, y cada página de producto muestra una ruta de navegación. Estas solicitudes se ejecutan millones de veces al día.
+Operas una tienda en línea con una taxonomía de productos de unas 8000 categorías: Hogar, después Cocina, después Utensilios de cocina, después Sartenes, después Hierro fundido, y así, hasta ocho niveles de profundidad. Cada página muestra un menú de navegación, cada página de categoría lista los productos de la categoría y de todas sus subcategorías, y cada página de producto muestra una ruta de navegación. Estas solicitudes se ejecutan millones de veces al día.
 
 La taxonomía, en cambio, la edita un equipo de merchandising unas cuantas veces por semana, a menudo en una herramienta de back office que publica los cambios en un lote.
 
@@ -50,26 +50,26 @@ Con una [Lista de adyacencia](../lista-de-adyacencia/), «todos los productos de
 
 ## Contexto y fuerzas
 
-- **Las lecturas superan por mucho a las escrituras,** y las lecturas suelen querer subárboles completos o rutas completas.
-- **La salida ordenada importa.** Los menús y los mapas del sitio necesitan el árbol en orden de despliegue, en profundidad.
-- **La recursión no está disponible o es cara** en algunos caminos de código (herramientas de informes, filtros de búsqueda, bases de datos más viejas).
-- **Las escrituras son raras y pueden agruparse en lotes,** o suceden en una herramienta de back office donde un candado breve es aceptable.
-- **La integridad importa,** pero los números de intervalo no pueden protegerse con claves foráneas, solo con código cuidadoso y revisiones.
+- **Las lecturas superan con creces a las escrituras,** y las lecturas suelen querer subárboles completos o rutas completas.
+- **La salida ordenada importa.** Los menús y los mapas del sitio necesitan el árbol en orden de visualización, en profundidad.
+- **La recursión no está disponible o es cara** en algunos caminos de código (herramientas de informes, filtros de búsqueda, bases de datos más antiguas).
+- **Las escrituras son raras y pueden agruparse en lotes,** o suceden en una herramienta de back office donde un bloqueo breve es aceptable.
+- **La integridad importa,** pero los números de intervalo no pueden protegerse con claves foráneas, solo con código cuidadoso y comprobaciones.
 - **Concurrencia.** Cada escritura estructural toca muchas filas, así que las ediciones concurrentes deben serializarse.
 
 ## Solución
 
-Recorre el árbol en profundidad, visitando a los hijos en orden de despliegue, con un contador que empieza en 1. Cuando entras a un nodo, asigna el contador a `lft` e increméntalo. Cuando sales de él, después de todos sus descendientes, asigna el contador a `rgt` e increméntalo. El intervalo `[lft, rgt]` de cada nodo contiene entonces los intervalos de todos sus descendientes y de ningún otro.
+Recorre el árbol en profundidad, visitando a los hijos en orden de visualización, con un contador que empieza en 1. Cuando entras a un nodo, asigna el contador a `lft` e increméntalo. Cuando sales de él, después de todos sus descendientes, asigna el contador a `rgt` e increméntalo. El intervalo `[lft, rgt]` de cada nodo contiene entonces los intervalos de todos sus descendientes y de ningún otro.
 
 Ese único invariante responde la mayoría de las preguntas:
 
-- **Subárbol de X:** `WHERE lft BETWEEN X.lft AND X.rgt`, ordenado por `lft` para el orden de despliegue.
+- **Subárbol de X:** `WHERE lft BETWEEN X.lft AND X.rgt`, ordenado por `lft` para el orden de visualización.
 - **Ancestros de X (ruta de navegación):** `WHERE lft < X.lft AND rgt > X.rgt`, ordenado por `lft`.
 - **Número de descendientes:** `(rgt - lft - 1) / 2`, sin ninguna consulta.
 - **¿X es una hoja?** `rgt = lft + 1`.
 - **¿A es ancestro de B?** `A.lft < B.lft AND B.rgt < A.rgt`.
 
-Las escrituras son el costo. Insertar un nodo como último hijo de P hace espacio sumando 2 a cada `lft` y `rgt` a la derecha del punto de inserción, y luego usa el hueco. Borrar un subárbol cierra el hueco. Mover un subárbol es un borrado y una inserción de un intervalo, hechos con aritmética sobre muchas filas. Muchas implementaciones también agregan una columna `depth` y un `parent_id`, para que «los hijos directos» sea fácil y el árbol pueda reconstruirse a partir de las referencias al padre si alguna vez se corrompen los números.
+Las escrituras son el coste. Insertar un nodo como último hijo de P hace espacio sumando 2 a cada `lft` y `rgt` a la derecha del punto de inserción, y luego usa el hueco. Borrar un subárbol cierra el hueco. Mover un subárbol es un borrado y una inserción de un intervalo, hechos con aritmética sobre muchas filas. Muchas implementaciones también añaden una columna `depth` y un `parent_id`, para que «los hijos directos» sea fácil y el árbol pueda reconstruirse a partir de las referencias al padre si alguna vez se corrompen los números.
 
 ## Estructura
 
@@ -250,43 +250,43 @@ await taxonomy.removeSubtree("seasonal-clearance");
 await taxonomy.rebuild(); // after a bulk import edited parent_id directly
 ```
 
-Mira `addChild`: para agregar una categoría actualiza cada nodo cuyos números están a la derecha del punto de inserción, lo que para un nodo cerca del principio del árbol es casi toda la tabla. Eso está bien para una taxonomía que se edita unas cuantas veces por semana. Sería ruinoso para un hilo de comentarios que recibe una respuesta cada segundo, que es por lo que los sistemas de comentarios usan una [Tabla de clausura](../tabla-de-clausura/) o una lista de adyacencia en su lugar.
+Mira `addChild`: para añadir una categoría actualiza cada nodo cuyos números están a la derecha del punto de inserción, lo que para un nodo cerca del principio del árbol es casi toda la tabla. Eso está bien para una taxonomía que se edita unas cuantas veces por semana. Sería ruinoso para un hilo de comentarios que recibe una respuesta cada segundo, que es por lo que los sistemas de comentarios usan una [Tabla de clausura](../tabla-de-clausura/) o una lista de adyacencia en su lugar.
 
 ## Cuándo usarlo
 
 - El árbol se lee mucho con más frecuencia de lo que cambia: taxonomías de productos, menús de navegación, jerarquías geográficas, esquemas de documentos, esquemas de clasificación publicados.
-- Necesitas subárboles completos en orden de despliegue en profundidad, o conteos de descendientes, de forma muy barata.
+- Necesitas subárboles completos en orden de visualización en profundidad, o conteos de descendientes, de forma muy barata.
 - Las consultas recursivas no están disponibles, son lentas o son difíciles de expresar en las herramientas que leen los datos.
 - Los cambios estructurales pueden serializarse o agruparse en lotes, por ejemplo, publicados desde una herramienta de back office.
-- Necesitas revisiones rápidas de «¿A es ancestro de B?», por ejemplo, para permisos heredados en una jerarquía que casi solo se lee.
+- Necesitas comprobaciones rápidas de «¿A es ancestro de B?», por ejemplo, para permisos heredados en una jerarquía que casi solo se lee.
 
 ## Cuándo no usarlo
 
-- El árbol cambia seguido o de forma concurrente: hilos de comentarios, respuestas de chat, árboles de carpetas en vivo. Cada inserción bloquea y reescribe partes grandes de la tabla.
+- El árbol cambia a menudo o de forma concurrente: hilos de comentarios, respuestas de chat, árboles de carpetas en vivo. Cada inserción bloquea y reescribe partes grandes de la tabla.
 - Necesitas integridad referencial en la estructura misma. Los intervalos no pueden protegerse con claves foráneas, y una sola actualización mala corrompe en silencio todo el árbol.
-- Necesitas seguido los hijos directos y no guardas `parent_id` ni `depth`: encontrar a los hijos inmediatos solo a partir de los intervalos es incómodo.
+- Necesitas a menudo los hijos directos y no guardas `parent_id` ni `depth`: encontrar a los hijos inmediatos solo a partir de los intervalos es incómodo.
 - Un nodo puede tener varios padres. Los intervalos anidados solo describen árboles.
-- Una [Lista de adyacencia](../lista-de-adyacencia/) con consultas recursivas ya es lo bastante rápida. Las bases de datos modernas la han vuelto el valor predeterminado más simple para la mayoría de las aplicaciones.
+- Una [Lista de adyacencia](../lista-de-adyacencia/) con consultas recursivas ya es lo bastante rápida. Las bases de datos modernas la han convertido en el valor predeterminado más simple para la mayoría de las aplicaciones.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Las consultas de subárboles, de ancestros y de conteos no necesitan recursión | Las inserciones, los borrados y los movimientos actualizan en promedio la mitad de las filas |
-| Los resultados salen en orden en profundidad al ordenar por `lft` | Las escrituras estructurales necesitan un candado a nivel de tabla o ejecución en serie |
+| Los resultados salen en orden en profundidad al ordenar por `lft` | Las escrituras estructurales necesitan un bloqueo a nivel de tabla o ejecución en serie |
 | El conteo de descendientes y la prueba de hoja no necesitan consulta | Ninguna clave foránea protege los intervalos; la corrupción es silenciosa |
-| Funciona en cualquier base de datos SQL, incluidas las viejas | Las consultas de hijos directos son incómodas sin columnas extra |
-| Pruebas rápidas de ancestros para las revisiones de permisos | Es difícil de leer, depurar y modificar a mano para quien recién llega |
+| Funciona en cualquier base de datos SQL, incluidas las antiguas | Las consultas de hijos directos son incómodas sin columnas extra |
+| Pruebas rápidas de ancestros para las comprobaciones de permisos | Es difícil de leer, depurar y modificar a mano para quien acaba de llegar |
 
-La tensión central está entre el costo de lectura y el costo de escritura, llevada al extremo. El modelo de conjuntos anidados hace que casi cada lectura sea una comparación de rango codificando en números la forma de todo el árbol, y esa misma codificación significa que cualquier cambio en la forma mueve números a lo largo del árbol. Encaja de maravilla con las jerarquías que en la práctica son documentos publicados y encaja mal con cualquier cosa que las personas usuarias editen en vivo. Antes de elegirlo, revisa si una [Ruta materializada](../ruta-materializada/) o una [Tabla de clausura](../tabla-de-clausura/) te dan lecturas lo bastante rápidas con escrituras mucho más baratas; a menudo lo hacen.
+La tensión central está entre el coste de lectura y el coste de escritura, llevada al extremo. El modelo de conjuntos anidados hace que casi cada lectura sea una comparación de rango codificando en números la forma de todo el árbol, y esa misma codificación significa que cualquier cambio en la forma mueve números a lo largo del árbol. Encaja de maravilla con las jerarquías que en la práctica son documentos publicados y encaja mal con cualquier cosa que las personas usuarias editen en vivo. Antes de elegirlo, comprueba si una [Ruta materializada](../ruta-materializada/) o una [Tabla de clausura](../tabla-de-clausura/) te dan lecturas lo bastante rápidas con escrituras mucho más baratas; a menudo lo hacen.
 
 ## Notas de implementación
 
 - **Conserva también `parent_id`.** Hace triviales las consultas de hijos directos, y te permite reconstruir la numeración (como hace `rebuild`) cuando algo sale mal.
-- **Usa un candado para los cambios estructurales.** Las inserciones concurrentes que desplazan números corromperán el árbol. Un candado de tabla, un candado consultivo o un solo proceso escritor funcionan.
-- **Valida con regularidad.** Revisa que `lft < rgt`, que cada número de 1 al doble del conteo de nodos aparezca exactamente una vez, y que el intervalo de cada nodo quede dentro del de su padre. Ejecútalo en las pruebas y como un proceso programado.
+- **Usa un bloqueo para los cambios estructurales.** Las inserciones concurrentes que desplazan números corromperán el árbol. Un bloqueo de tabla, un bloqueo consultivo o un solo proceso escritor funcionan.
+- **Valida con regularidad.** Comprueba que `lft < rgt`, que cada número de 1 al doble del conteo de nodos aparezca exactamente una vez, y que el intervalo de cada nodo quede dentro del de su padre. Ejecútalo en las pruebas y como un proceso programado.
 - **Deja huecos o usa números racionales para reducir la renumeración.** La numeración espaciada (10, 20, 30) o los intervalos anidados con fracciones, como los describe Vadim Tropashko, abaratan muchas inserciones, a costa de una aritmética más compleja.
-- **Prefiere las reconstrucciones por lotes a las ediciones incrementales** cuando las ediciones vienen de una herramienta de back office. Renumerar 8,000 filas una vez es más barato y más seguro que desplazar números docenas de veces.
+- **Prefiere las reconstrucciones por lotes a las ediciones incrementales** cuando las ediciones vienen de una herramienta de back office. Renumerar 8000 filas una vez es más barato y más seguro que desplazar números docenas de veces.
 - **El orden de los hermanos es el orden del recorrido.** Decide qué lo determina (el nombre, una posición explícita) y úsalo de forma consistente en las inserciones y las reconstrucciones.
 - **Varios árboles en una tabla** necesitan una columna `tree_id` en cada consulta e índice, como hace django-mptt.
 
@@ -302,7 +302,7 @@ La tensión central está entre el costo de lectura y el costo de escritura, lle
 
 - [Lista de adyacencia](../lista-de-adyacencia/): el equilibrio opuesto, con escrituras baratas y lecturas recursivas; normalmente se conserva junto con los conjuntos anidados como la fuente de verdad.
 - [Tabla de clausura](../tabla-de-clausura/): lecturas no recursivas como los conjuntos anidados, con inserciones baratas y claves foráneas, a costa de una tabla extra.
-- [Ruta materializada](../ruta-materializada/): guarda la cadena de ancestros como una cadena de texto; las consultas de subárboles se vuelven coincidencias de prefijo, y las inserciones tocan una sola fila.
+- [Ruta materializada](../ruta-materializada/): guarda la cadena de ancestros como una cadena de texto; las consultas de subárboles pasan a ser coincidencias de prefijo, y las inserciones tocan una sola fila.
 - [Compuesto](../compuesto/): el modelo de objetos en el que normalmente se cargan estos árboles.
 - [Vista materializada](../vista-materializada/): otra forma de precalcular las lecturas caras de jerarquías cuando las escrituras son raras.
 - [Desnormalización](../desnormalización/): los conjuntos anidados son una desnormalización extrema de la forma del árbol en números.

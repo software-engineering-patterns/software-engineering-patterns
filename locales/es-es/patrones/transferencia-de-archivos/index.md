@@ -45,7 +45,7 @@ Tu plataforma de comercio electrónico recibe pedidos todo el día. Un almacén 
 
 Podrías insistir en una API. El proveedor no la construirá este año. Podrías pedir acceso a su base de datos. Se van a reír. Lo que ambos lados *sí* pueden hacer, con las herramientas que ya tienen, es leer y escribir archivos. Todos los sistemas operativos, todos los lenguajes y todas las aplicaciones empaquetadas saben hacerlo.
 
-Aun así, la integración tiene que funcionar de forma confiable. El almacén nunca debe importar medio archivo porque tu exportación todavía lo estaba escribiendo. Nunca debe enviar el mismo pedido dos veces porque un archivo se tomó dos veces. Y cuando un pedido se pierde, alguien tiene que poder decir en qué archivo estaba, si ese archivo llegó y si estaba completo.
+Aun así, la integración tiene que funcionar de forma fiable. El almacén nunca debe importar medio archivo porque tu exportación todavía lo estaba escribiendo. Nunca debe enviar el mismo pedido dos veces porque un archivo se tomó dos veces. Y cuando un pedido se pierde, alguien tiene que poder decir en qué archivo estaba, si ese archivo llegó y si estaba completo.
 
 ## Contexto y fuerzas
 
@@ -55,7 +55,7 @@ Aun así, la integración tiene que funcionar de forma confiable. El almacén nu
 - **Fronteras organizacionales.** Entre empresas, un file drop por [SFTP](https://en.wikipedia.org/wiki/SSH_File_Transfer_Protocol) suele ser el único canal que los equipos de seguridad y legal aprueban rápido.
 - **Volumen.** Mover un millón de filas es barato como un solo archivo comprimido y caro como un millón de llamadas de red.
 - **Frescura.** Los datos que se mueven una vez al día tienen hasta un día de antigüedad cuando llegan. Algunos procesos de negocio lo toleran; muchos no.
-- **Fragilidad operativa.** Los archivos pueden llegar parciales, duplicados, mal nombrados, tarde u omitirse en silencio. Nada de la plomería te avisa; tú debes construir esas verificaciones.
+- **Fragilidad operativa.** Los archivos pueden llegar parciales, duplicados, mal nombrados, tarde u omitirse en silencio. Nada de la fontanería te avisa; tú debes construir esas verificaciones.
 
 ## Solución
 
@@ -66,7 +66,7 @@ Los participantes son:
 - **Productor (exportador)**: extrae los datos de su propio almacén y los escribe en el formato acordado.
 - **Formato de archivo**: el contrato. [Valores separados por comas](https://en.wikipedia.org/wiki/Comma-separated_values) (CSV), registros de ancho fijo, XML, JSON Lines, Parquet o un estándar de la industria. Su especificación es la API de la integración.
 - **Ubicación compartida**: un directorio en una carpeta de red, un servidor SFTP o un bucket de almacenamiento de objetos.
-- **Manifiesto o registro final**: metadatos que le dicen al consumidor que el archivo está completo e intacto: conteo de registros, [suma de verificación](https://en.wikipedia.org/wiki/Checksum), identificador del lote y hora de creación.
+- **Manifiesto o registro final**: metadatos que le dicen al consumidor que el archivo está completo e intacto: recuento de registros, [suma de verificación](https://en.wikipedia.org/wiki/Checksum), identificador del lote y hora de creación.
 - **Consumidor (importador)**: descubre los archivos, los valida, los transforma a su propio modelo y lleva el control de cuáles ya procesó.
 
 Las decisiones que hacen o deshacen una transferencia de archivos no tienen que ver con el formato. Tienen que ver con la *completitud* (¿cómo sabe el consumidor que el archivo está terminado?), la *identidad* (¿cómo sabe que ya vio este archivo?) y la *propiedad* (¿quién borra o archiva los archivos, y cuándo?).
@@ -93,7 +93,7 @@ El productor escribe con un nombre temporal y lo renombra solo cuando el archivo
 
 ## Ejemplo
 
-El exportador de abajo escribe los pedidos de un día como CSV y luego publica un manifiesto con el conteo de filas y una suma de verificación SHA-256. El importador procesa solo los archivos que tienen manifiesto, los verifica, se salta los lotes que ya importó y archiva lo que ya manejó.
+El exportador de abajo escribe los pedidos de un día como CSV y luego publica un manifiesto con el recuento de filas y una suma de verificación SHA-256. El importador procesa solo los archivos que tienen manifiesto, los verifica, se salta los lotes que ya importó y archiva lo que ya gestionó.
 
 ```typescript
 import { createHash } from "node:crypto";
@@ -211,7 +211,7 @@ export async function importPendingBatches(inboxDir: string, ledger: ImportLedge
 }
 ```
 
-Un programador de tareas en cada lado llama a estas funciones. En el productor, una tarea se ejecuta después de que cierra el día hábil:
+Un programador de tareas en cada lado llama a estas funciones. En el productor, una tarea se ejecuta después de que cierra el día laborable:
 
 ```typescript
 const lines = await loadShippableOrderLines("2026-12-10");
@@ -222,13 +222,13 @@ console.info(`exported ${manifest.recordCount} lines as ${manifest.batchId}`);
 declare function loadShippableOrderLines(businessDate: string): Promise<OrderLine[]>;
 ```
 
-Tres detalles sostienen la confiabilidad. El renombrado hace atómica la publicación. El manifiesto hace verificable la completitud incluso cuando el transporte (SFTP, una herramienta de sincronización, una persona con una memoria USB) no puede garantizarla. Y el libro de registro indexado por `batchId` hace [idempotente](https://en.wikipedia.org/wiki/Idempotence) la importación, así que un archivo entregado dos veces se importa una sola vez. El libro de registro debe registrar el lote en la misma transacción de base de datos que las filas importadas, o una caída entre ambos reintroduce los duplicados.
+Tres detalles sostienen la fiabilidad. El renombrado hace atómica la publicación. El manifiesto hace verificable la completitud incluso cuando el transporte (SFTP, una herramienta de sincronización, una persona con una memoria USB) no puede garantizarla. Y el libro de registro indexado por `batchId` hace [idempotente](https://en.wikipedia.org/wiki/Idempotence) la importación, así que un archivo entregado dos veces se importa una sola vez. El libro de registro debe registrar el lote en la misma transacción de base de datos que las filas importadas, o una caída entre ambos reintroduce los duplicados.
 
 ## Cuándo usarlo
 
 - El otro lado solo puede intercambiar archivos: un sistema heredado, una aplicación empaquetada, la interfaz por lotes de un socio o el formato de informe de un regulador.
 - Estás cruzando una frontera organizacional donde SFTP o un bucket de almacenamiento de objetos es el canal aprobado.
-- Los datos son naturalmente un lote (liquidaciones de fin de día, corridas de nómina, listas de precios, instantáneas nocturnas de inventario) y el negocio acepta horas de latencia.
+- Los datos son naturalmente un lote (liquidaciones de fin de día, ejecuciones de nómina, listas de precios, instantáneas nocturnas de inventario) y el negocio acepta horas de latencia.
 - Los volúmenes son lo bastante grandes para que la transferencia en bloque supere por órdenes de magnitud a las llamadas registro por registro.
 - Estás alimentando un pipeline de analítica o un data lake, donde los archivos en formatos columnares son la unidad de trabajo nativa.
 
@@ -236,7 +236,7 @@ Tres detalles sostienen la confiabilidad. El renombrado hace atómica la publica
 
 - El negocio necesita los datos en segundos o minutos: niveles de inventario en una página de producto, autorización de pagos, verificaciones de fraude. Usa [Mensajería](../mensajería/) o [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/).
 - Ambas aplicaciones deben estar de acuerdo en los mismos datos en el mismo momento, por ejemplo, dos sistemas que no deben vender ambos el último artículo. Eso requiere una sola fuente de verdad, como una [Base de datos compartida](../base-de-datos-compartida/) o una llamada al servicio dueño.
-- Controlas ambos lados y ya comparten un broker de mensajes. Escribir archivos para evitar usarlo agrega calendarización, limpieza y monitoreo para nada.
+- Controlas ambos lados y ya comparten un broker de mensajes. Escribir archivos para evitar usarlo agrega planificación, limpieza y supervisión para nada.
 - Los datos son un flujo de cambios pequeños e independientes. Agruparlos en archivos agrega latencia y convierte un registro malo en un archivo malo.
 - Las cargas son grandes pero la conversación es de grano fino. Pon la parte grande en almacenamiento y pasa una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/) en su lugar.
 
@@ -245,23 +245,23 @@ Tres detalles sostienen la confiabilidad. El renombrado hace atómica la publica
 | Ventajas | Desventajas |
 | --- | --- |
 | Funciona con casi cualquier plataforma, lenguaje o producto empaquetado | La latencia está limitada por el calendario, a menudo horas |
-| Acoplamiento mínimo: solo se comparten el formato del archivo y la ubicación | Los datos se desincronizan entre corridas |
+| Acoplamiento mínimo: solo se comparten el formato del archivo y la ubicación | Los datos se desincronizan entre ejecuciones |
 | Eficiente para volúmenes en bloque; los archivos se comprimen y se transmiten bien | La completitud, la duplicación y el orden son tu problema |
-| Fácil de inspeccionar, reproducir y archivar para auditoría | Las fallas se descubren tarde, a menudo por una persona usuaria del negocio |
+| Fácil de inspeccionar, reproducir y archivar para auditoría | Los fallos se descubren tarde, a menudo por una persona usuaria del negocio |
 | Cada lado se ejecuta según su propio calendario y puede estar fuera de línea | Las convenciones de nombres, limpieza y retención necesitan gobernanza |
 | Encaja de forma natural en intercambios entre empresas y regulados | Los cambios de esquema requieren entregas coordinadas o formatos versionados |
 
-La tensión central está entre el desacoplamiento y la frescura. La transferencia de archivos te da el acoplamiento más débil de los cuatro estilos de integración: las dos aplicaciones no comparten nada más que un formato, y cualquiera puede estar caída durante horas sin que la otra lo note. El precio es que los sistemas no están de acuerdo sobre el mundo entre corridas, y descubres los problemas solo cuando el siguiente archivo llega tarde o mal. Puedes reducir el intervalo (archivos cada hora, luego cada cinco minutos), pero en algún punto de ese camino estás construyendo un sistema de mensajería lento hecho a mano, y la verdadera [Mensajería](../mensajería/) se vuelve la mejor herramienta.
+La tensión central está entre el desacoplamiento y la frescura. La transferencia de archivos te da el acoplamiento más débil de los cuatro estilos de integración: las dos aplicaciones no comparten nada más que un formato, y cualquiera puede estar caída durante horas sin que la otra lo note. El precio es que los sistemas no están de acuerdo sobre el mundo entre ejecuciones, y descubres los problemas solo cuando el siguiente archivo llega tarde o mal. Puedes reducir el intervalo (archivos cada hora, luego cada cinco minutos), pero en algún punto de ese camino estás construyendo un sistema de mensajería lento hecho a mano, y la verdadera [Mensajería](../mensajería/) se vuelve la mejor herramienta.
 
 ## Notas de implementación
 
-- **Señala la completitud de forma explícita.** Usa nombres temporales y renombra, un manifiesto o un archivo marcador de «listo», o un registro final con conteos. Nunca te fíes de que «el archivo dejó de crecer».
+- **Señala la completitud de forma explícita.** Usa nombres temporales y renombra, un manifiesto o un archivo marcador de «listo», o un registro final con recuentos. Nunca te fíes de que «el archivo dejó de crecer».
 - **Haz idempotentes las importaciones.** Registra los identificadores de los lotes procesados en la base de datos del consumidor, en la misma transacción que los datos importados. Es la versión para archivos de un [Receptor idempotente](../receptor-idempotente/).
 - **Versiona el formato.** Incluye una versión del formato en el manifiesto o en la fila de encabezado, y deja que el consumidor acepte la versión actual y la anterior durante una migración.
 - **Especifica el formato con precisión.** «CSV» no es una especificación. Pon por escrito la codificación, el delimitador, las reglas de comillas, los finales de línea, los formatos de fecha y decimales, y la zona horaria. [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) es una base útil para CSV.
 - **Prefiere las instantáneas completas cuando puedas.** Una instantánea completa cada noche se repara sola; un flujo de archivos delta se rompe para siempre si se pierde un delta. Los deltas necesitan números de secuencia y detección de huecos.
 - **Pon en cuarentena, no descartes.** Mueve a un lado los archivos inválidos, alerta y guárdalos para el diagnóstico.
-- **Monitorea la ausencia.** La falla más común es un archivo que nunca llega. Alerta cuando el archivo esperado se retrasa, no solo cuando falla el procesamiento.
+- **Supervisa la ausencia.** El fallo más común es un archivo que nunca llega. Alerta cuando el archivo esperado se retrasa, no solo cuando falla el procesamiento.
 - **Recolección dirigida por eventos.** El almacenamiento de objetos puede avisarle a un consumidor cuando llega un archivo (por ejemplo, las notificaciones de eventos de Amazon S3), lo que elimina el retraso del sondeo y conserva el contrato de archivo.
 - **Pruebas.** Mantén un conjunto de archivos de referencia, incluidos algunos mal formados, y ejecuta el importador contra ellos en integración continua.
 
@@ -277,7 +277,7 @@ La tensión central está entre el desacoplamiento y la frescura. La transferenc
 
 - [Base de datos compartida](../base-de-datos-compartida/): el estilo de integración que cambia el desacoplamiento de los archivos por un solo almacén siempre consistente.
 - [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/): el estilo para cuando una aplicación necesita que otra actúe ahora y responda.
-- [Mensajería](../mensajería/): el estilo que conserva el desacoplamiento de la transferencia de archivos mientras mueve unidades pequeñas de datos de forma rápida y confiable.
+- [Mensajería](../mensajería/): el estilo que conserva el desacoplamiento de la transferencia de archivos mientras mueve unidades pequeñas de datos de forma rápida y fiable.
 - [Comprobante de reclamo](../comprobante-de-reclamo/): combina la mensajería con archivos guardados, pasando una referencia en lugar de una carga grande.
 - [Receptor idempotente](../receptor-idempotente/): la técnica que hace segura la entrega repetida de archivos.
 - [Consumidor por sondeo](../consumidor-por-sondeo/): el comportamiento del lado del consumidor de una tarea de importación programada.

@@ -40,7 +40,7 @@ Separar el SQL de la lógica de la aplicación dándole a cada tabla una pasarel
 
 ## Problema
 
-Heredas un servicio de envíos escrito con el patrón [Guion de transacción](../guion-de-transacción/). Cada guion construye su propio SQL: uno selecciona envíos por pedido, otro los selecciona por transportista y estado, un tercero actualiza números de rastreo, y la pantalla de administración tiene su propio select con columnas ligeramente distintas. La columna `carrier_ref` se renombró a `tracking_number` el mes pasado, y tres de las ocho consultas se rompieron en producción porque nadie las encontró.
+Heredas un servicio de envíos escrito con el patrón [Guion de transacción](../guion-de-transacción/). Cada guion construye su propio SQL: uno selecciona envíos por pedido, otro los selecciona por transportista y estado, un tercero actualiza números de seguimiento, y la pantalla de administración tiene su propio select con columnas ligeramente distintas. La columna `carrier_ref` se renombró a `tracking_number` el mes pasado, y tres de las ocho consultas se rompieron en producción porque nadie las encontró.
 
 Hay otros problemas también. Un guion construye una cláusula `WHERE` concatenando cadenas, una puerta abierta a la [inyección SQL](https://en.wikipedia.org/wiki/SQL_injection). La persona administradora de la base de datos quiere agregar un índice y pregunta qué consultas tocan la tabla `shipments`; nadie puede responder sin una búsqueda de texto completo. Y las pruebas unitarias de los guiones necesitan una base de datos real, porque el SQL está entretejido con la lógica.
 
@@ -57,7 +57,7 @@ Quieres el SQL de cada tabla en un solo lugar, detrás de una interfaz que los g
 
 ## Solución
 
-Crea una clase por tabla (o vista, o conjunto de procedimientos almacenados). Dale métodos para cada consulta y comando que la aplicación necesite contra esa tabla. Cada método recibe parámetros simples (ids, valores de filtro, objetos de datos simples) y devuelve datos simples: un arreglo de objetos fila, una sola fila, un [Conjunto de registros](../conjunto-de-registros/) o un conteo de filas afectadas. Todo el SQL, el enlace de parámetros y la traducción de columnas a campos viven dentro de la pasarela. La pasarela no tiene estado aparte de su conexión, así que una sola instancia puede servir a toda la aplicación.
+Crea una clase por tabla (o vista, o conjunto de procedimientos almacenados). Dale métodos para cada consulta y comando que la aplicación necesite contra esa tabla. Cada método recibe parámetros simples (ids, valores de filtro, objetos de datos simples) y devuelve datos simples: un array de objetos fila, una sola fila, un [Conjunto de registros](../conjunto-de-registros/) o un recuento de filas afectadas. Todo el SQL, el enlace de parámetros y la traducción de columnas a campos viven dentro de la pasarela. La pasarela no tiene estado aparte de su conexión, así que una sola instancia puede servir a toda la aplicación.
 
 Los participantes son:
 
@@ -179,7 +179,7 @@ export class ShipmentGateway {
 }
 ```
 
-Un guion de transacción que procesa el feed de rastreo de un transportista usa la pasarela y nunca toca SQL:
+Un guion de transacción que procesa el feed de seguimiento de un transportista usa la pasarela y nunca toca SQL:
 
 ```typescript
 interface CarrierEvent { trackingNumber: string; shipmentId: string; type: "delivered" | "lost"; at: Date }
@@ -218,7 +218,7 @@ class FakeShipmentGateway extends ShipmentGateway {
 }
 ```
 
-Las ocho consultas de `shipments` ahora viven en `ShipmentGateway`. Renombrar una columna es un cambio en un solo archivo, cada sentencia usa parámetros enlazados en lugar de concatenar cadenas, y la persona administradora de la base de datos puede leer la clase para ver qué índices importan. La pasarela devuelve los conteos de filas de las actualizaciones para que el guion pueda notar cuando una actualización condicional no coincidió, lo que es una protección simple y efectiva contra cambios concurrentes.
+Las ocho consultas de `shipments` ahora viven en `ShipmentGateway`. Renombrar una columna es un cambio en un solo archivo, cada sentencia usa parámetros enlazados en lugar de concatenar cadenas, y la persona administradora de la base de datos puede leer la clase para ver qué índices importan. La pasarela devuelve los recuentos de filas de las actualizaciones para que el guion pueda detectar cuándo una actualización condicional no coincidió, lo que es una protección simple y efectiva contra cambios concurrentes.
 
 ## Cuándo usarlo
 
@@ -240,7 +240,7 @@ Las ocho consultas de `shipments` ahora viven en `ShipmentGateway`. Renombrar un
 | Ventajas | Desventajas |
 | --- | --- |
 | Todo el SQL de una tabla en un lugar fácil de encontrar y revisar | Refleja la estructura de la tabla, así que no oculta el esquema a quienes llaman |
-| Muy simple: sin metadatos de mapeo, sin rastreo de identidad | Quienes llaman manejan filas, no objetos ricos en comportamiento |
+| Muy simple: sin metadatos de mapeo, sin rastreo de identidad | Quienes llaman trabajan con filas, no objetos ricos en comportamiento |
 | Funciona con SQL afinado a mano y funciones específicas de la base de datos | Los métodos buscadores se multiplican a medida que crecen las variantes de consulta |
 | Fácil de falsear en las pruebas | Las consultas entre tablas no pertenecen a ninguna pasarela en particular |
 | Encaja con estilos de código procedimentales y de conjuntos de registros | Sin rastreo de cambios integrado ni [Unidad de trabajo](../unidad-de-trabajo/) |
@@ -251,9 +251,9 @@ La tensión central está entre la simplicidad y la abstracción. Una pasarela d
 
 - **Enlaza siempre los parámetros.** Usa [sentencias preparadas](https://en.wikipedia.org/wiki/Prepared_statement) o los marcadores de posición del driver. Una pasarela es el lugar natural para hacerlo cumplir.
 - **Deja que quienes llaman sean dueños de las transacciones.** Acepta una conexión o transacción de quien llama, o recíbela al construirla por cada unidad de trabajo, para que varias pasarelas puedan participar en una transacción.
-- **Devuelve datos simples.** Filas como objetos tipados, arreglos o conjuntos de registros. Evita devolver tipos específicos del driver que filtren la biblioteca de base de datos.
+- **Devuelve datos simples.** Filas como objetos tipados, arrays o conjuntos de registros. Evita devolver tipos específicos del driver que filtren la biblioteca de base de datos.
 - **Mapea los nombres de columnas una sola vez.** Usa alias de columnas o una pequeña función de mapeo en la pasarela para que quienes llaman vean nombres de campos consistentes.
-- **Reporta las filas afectadas.** Devolver conteos en las actualizaciones permite que quienes llaman detecten condiciones de carrera y filas faltantes sin una lectura extra.
+- **Informa de las filas afectadas.** Devolver recuentos en las actualizaciones permite que quienes llaman detecten condiciones de carrera y filas faltantes sin una lectura extra.
 - **Haz pruebas de integración de la pasarela.** Prueba cada pasarela contra un motor de base de datos real (a menudo en un contenedor), y usa falsos para la lógica que está encima.
 - **Una tabla, en sentido amplio.** Una pasarela también puede envolver una vista o un conjunto de procedimientos almacenados, y una consulta que hace join con una tabla de catálogo normalmente vive en la pasarela de la tabla principal a la que sirve.
 

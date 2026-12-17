@@ -36,7 +36,7 @@ Generación en dos etapas (Two-Stage Rendering). Una versión más ligera, donde
 
 ## Intención
 
-Separar la decisión de qué mostrar en cada página de la decisión de cómo se ve cada página, para que la apariencia global pueda cambiar, o variar por marca o dispositivo, sin editar cada página.
+Separar la decisión de qué mostrar en cada página de la decisión de qué aspecto tiene cada página, para que la apariencia global pueda cambiar, o variar por marca o dispositivo, sin editar cada página.
 
 ## Problema
 
@@ -48,10 +48,10 @@ La duplicación es estructural. Cada plantilla mezcla dos cosas: qué informaci�
 
 ## Contexto y fuerzas
 
-- **El aspecto global cambia seguido.** Los rediseños, los cambios de marca, las correcciones de accesibilidad y los inquilinos nuevos afectan a cada página.
+- **El aspecto global cambia a menudo.** Los rediseños, los cambios de marca, las correcciones de accesibilidad y los inquilinos nuevos afectan a cada página.
 - **El contenido de la página cambia por funcionalidad.** Los campos y las acciones de una pantalla los deciden los equipos de producto, independientemente del estilo.
 - **Varias apariencias.** Las marcas, los dispositivos o los formatos de salida necesitan generaciones distintas de la misma pantalla lógica.
-- **La consistencia es un requisito.** Cada tabla, formulario y botón debería verse y comportarse igual en todo el sitio.
+- **La consistencia es un requisito.** Cada tabla, formulario y botón debería tener el mismo aspecto y comportamiento en todo el sitio.
 - **La abstracción limita la expresividad.** Un vocabulario de pantalla lógica solo puede expresar lo que pongas en él; las páginas inusuales lo presionan.
 - **[No te repitas](../no-te-repitas/).** Copiar las decisiones de presentación en cada página garantiza que diverjan.
 
@@ -174,7 +174,7 @@ export function orderDetailScreen(order: Order): LogicalScreen {
 }
 ```
 
-La segunda etapa es una interfaz con un método por tipo de elemento. Un renderizador base maneja el marco y el despacho; las marcas sobrescriben solo los elementos que generan de forma distinta.
+La segunda etapa es una interfaz con un método por tipo de elemento. Un renderizador base gestiona el marco y el despacho; las marcas sobrescriben solo los elementos que generan de forma distinta.
 
 ```typescript
 const esc = (s: string) =>
@@ -284,8 +284,8 @@ Corregir un bug de accesibilidad en el marcado de las listas de campos ahora es 
 
 ## Cuándo no usarlo
 
-- Un sitio de una sola marca cuyas páginas solo comparten encabezado y pie de página. Un layout del framework (una forma parcial de este patrón) te da la mayor parte del beneficio sin nada del costo.
-- Páginas de marketing o editoriales donde cada página se diseña de forma individual; un vocabulario lógico fijo peleará con quienes diseñan.
+- Un sitio de una sola marca cuyas páginas solo comparten encabezado y pie de página. Un layout del framework (una forma parcial de este patrón) te da la mayor parte del beneficio sin nada del coste.
+- Páginas de marketing o editoriales donde cada página se diseña de forma individual; un vocabulario lógico fijo chocará con quienes diseñan.
 - Aplicaciones interactivas ricas ya construidas con componentes de UI reutilizables. Una biblioteca de componentes cumple el papel de la segunda etapa, y agregar otro modelo intermedio la duplica.
 - Cuando no logran ponerse de acuerdo en un vocabulario lógico. Si cada pantalla nueva necesita un tipo de elemento nuevo, la abstracción no se está pagando sola.
 - Generar árboles de contenido arbitrarios cuya forma la determinan los datos. Ese es terreno de la [Vista de transformación](../vista-de-transformación/), aunque puede servir como cualquiera de las dos etapas.
@@ -307,7 +307,7 @@ La tensión central está entre la consistencia y la expresividad. La pantalla l
 - **Diseña el vocabulario a partir de pantallas reales.** Haz una lista de los elementos que usan tus páginas existentes; normalmente encontrarás de diez a veinte.
 - **Mantén semántica la pantalla lógica.** «Acción peligrosa» está bien; «botón rojo» es la segunda etapa filtrándose a la primera.
 - **Usa switches exhaustivos.** Una unión discriminada con un `switch` sobre `kind` hace que el compilador encuentre cada renderizador al que le falta un elemento nuevo.
-- **Ofrece con moderación una vía de escape en crudo.** Un elemento que lleva HTML confiable ya generado permite que existan páginas inusuales, pero cada uso debería revisarse.
+- **Ofrece con moderación una vía de escape en bruto.** Un elemento que lleva HTML fiable ya generado permite que existan páginas inusuales, pero cada uso debería revisarse.
 - **Escapa solo en la segunda etapa.** La pantalla lógica lleva cadenas simples; el renderizador las escapa una vez para su formato de salida.
 - **Considera los componentes como segunda etapa.** En la generación del lado del servidor basada en componentes, una biblioteca de componentes de layout puede cumplir el papel de la segunda etapa, mientras que las funciones de primera etapa devuelven las props de los componentes.
 

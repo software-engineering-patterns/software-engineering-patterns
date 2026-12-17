@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un decorador implementa la misma interfaz que el objeto que envuelve, le reenvía cada llamada y agrega algo a la entrada o a la salida: logging, reintentos, caché, métricas, validación, compresión. Como un decorador se ve exactamente igual que lo que envuelve, los decoradores se pueden anidar, y cada capa se mantiene pequeña y sin conocer a las demás. Es la forma orientada a objetos de agregar responsabilidades a un objeto en tiempo de ejecución, en lugar de a toda una clase en tiempo de compilación.
+Un decorador implementa la misma interfaz que el objeto que envuelve, le reenvía cada llamada y agrega algo a la entrada o a la salida: logging, reintentos, caché, métricas, validación, compresión. Como un decorador parece exactamente igual que lo que envuelve, los decoradores se pueden anidar, y cada capa se mantiene pequeña y sin conocer a las demás. Es la forma orientada a objetos de agregar responsabilidades a un objeto en tiempo de ejecución, en lugar de a toda una clase en tiempo de compilación.
 
 ## También conocido como
 
@@ -52,7 +52,7 @@ Quieres que cada responsabilidad sea su propio objeto pequeño que puedas agrega
 - **El objeto central debe mantenerse enfocado.** El cliente del proveedor debería saber de HTTP y de la API del proveedor, nada más.
 - **Las subclases no escalan.** Cada responsabilidad opcional duplica el número de subclases, y la herencia fija la combinación en tiempo de compilación.
 - **Los llamadores no deberían notarlo.** El checkout depende de `PaymentGateway` y no debería cambiar cuando se agrega una capa.
-- **Cada capa tiene un costo.** Cada envoltorio agrega un marco de pila, un lugar donde buscar al depurar y posiblemente latencia.
+- **Cada capa tiene un coste.** Cada envoltorio agrega un marco de pila, un lugar donde buscar al depurar y posiblemente latencia.
 
 ## Solución
 
@@ -99,7 +99,7 @@ classDiagram
     MetricsGateway o--> PaymentGateway : wraps
 ```
 
-Cada decorador es un `PaymentGateway` y a la vez tiene un `PaymentGateway`. En tiempo de ejecución los objetos forman una cadena: `Logging → Metrics → Retrying → Http`. Una llamada entra por el decorador más externo, cada capa hace su parte y pasa la llamada hacia adentro, y el resultado viaja de vuelta hacia afuera por las mismas capas en orden inverso.
+Cada decorador es un `PaymentGateway` y a la vez tiene un `PaymentGateway`. En tiempo de ejecución los objetos forman una cadena: `Logging → Metrics → Retrying → Http`. Una llamada entra por el decorador más externo, cada capa hace su parte y pasa la llamada hacia dentro, y el resultado viaja de vuelta hacia fuera por las mismas capas en orden inverso.
 
 ## Ejemplo
 
@@ -262,7 +262,7 @@ const withTiming = (name: string, fn: Charge): Charge => async (req) => {
 | Ventajas | Desventajas |
 | --- | --- |
 | Las responsabilidades se agregan y combinan en tiempo de ejecución, por instancia | Muchos objetos pequeños; la pila es más difícil de ver que una sola clase |
-| Cada responsabilidad es pequeña, enfocada y probable de forma unitaria | El orden del envoltorio cambia el comportamiento, y los órdenes equivocados son errores sutiles |
+| Cada responsabilidad es pequeña, enfocada y fácil de probar de forma unitaria | El orden del envoltorio cambia el comportamiento, y los órdenes equivocados son errores sutiles |
 | El componente central queda intacto | Los objetos envueltos pierden su identidad y su tipo concreto |
 | Evita la explosión de subclases por combinaciones | Cada método de una interfaz amplia debe reenviarse |
 | La misma interfaz, así que los llamadores no cambian | Las trazas de pila y los depuradores muestran capas de delegación |
@@ -272,10 +272,10 @@ La tensión central está entre la componibilidad y la visibilidad. Los decorado
 ## Notas de implementación
 
 - **Mantén transparentes los decoradores.** Un decorador debe respetar el contrato del componente. Si se traga errores o cambia el tipo del resultado, los llamadores se sorprenderán. En ese caso, haz explícito ese comportamiento en la interfaz.
-- **Piensa bien el orden.** Un reintento dentro de un [Interruptor automático](../interruptor-automático/) cuenta una falla por llamada; un reintento fuera de él cuenta una por intento. Una caché fuera de la autorización puede servir los datos de un usuario a otro. Escribe el orden previsto junto al código de ensamblado.
+- **Piensa bien el orden.** Un reintento dentro de un [Interruptor automático](../interruptor-automático/) cuenta un fallo por llamada; un reintento fuera de él cuenta una por intento. Una caché fuera de la autorización puede servir los datos de un usuario a otro. Escribe el orden previsto junto al código de ensamblado.
 - **Reenvía todo.** Con interfaces de varios métodos, escribe una clase base que reenvíe cada método a `inner`, y deja que los decoradores concretos sobrescriban solo lo que cambian. TypeScript solo señalará un método faltante si la clase hace `implements` de la interfaz.
 - **Los reintentos necesitan idempotencia.** Un decorador de reintentos solo debe envolver operaciones que sea seguro repetir, o debe llevar una clave de idempotencia, como en el ejemplo. Ver [Reintento](../reintento/).
-- **No lo confundas con los decoradores del lenguaje.** TypeScript 5.0 soporta los decoradores estándar de ECMAScript (`@logged` sobre una clase o un método), que son ganchos de metaprogramación aplicados al momento de la definición. Pueden implementar este patrón para toda una clase, pero el patrón en sí trata de envolver objetos en tiempo de ejecución.
+- **No lo confundas con los decoradores del lenguaje.** TypeScript 5.0 soporta los decoradores estándar de ECMAScript (`@logged` sobre una clase o un método), que son ganchos de metaprogramación aplicados en el momento de la definición. Pueden implementar este patrón para toda una clase, pero el patrón en sí trata de envolver objetos en tiempo de ejecución.
 - **Usa tu contenedor de inyección de dependencias.** Muchos contenedores pueden registrar decoradores alrededor de un servicio, lo que mantiene declarativo el ensamblado.
 - **Distínguelo de la Estrategia.** El libro Design Patterns lo dice muy bien: un decorador cambia la piel de un objeto, mientras que una [Estrategia](../estrategia/) cambia sus entrañas.
 
@@ -292,7 +292,7 @@ La tensión central está entre la componibilidad y la visibilidad. Los decorado
 - [Proxy](../proxy/): la misma estructura, distinta intención; un proxy controla el acceso a su sujeto y normalmente lo administra, mientras que los decoradores agregan responsabilidades y es el cliente quien los apila.
 - [Adaptador](../adaptador/): cambia la interfaz de un objeto; un decorador conserva la interfaz y cambia el comportamiento.
 - [Compuesto](../compuesto/): un decorador es como un compuesto con exactamente un hijo, usado para agregar comportamiento en lugar de agregar resultados.
-- [Estrategia](../estrategia/): cambia un objeto desde adentro intercambiando una parte; un decorador lo cambia desde afuera envolviéndolo.
+- [Estrategia](../estrategia/): cambia un objeto desde dentro intercambiando una parte; un decorador lo cambia desde fuera envolviéndolo.
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): también es una cadena de objetos que se pasan una llamada, pero cada eslabón puede atender la solicitud y detenerse; los decoradores siempre delegan.
 - [Interceptor](../interceptor/): ganchos a nivel de framework que aplican comportamiento transversal a muchos objetos, a menudo construidos con decoradores o proxies.
 - [Composición sobre herencia](../composición-sobre-herencia/): el principio que hace preferibles los decoradores a las combinaciones de subclases.

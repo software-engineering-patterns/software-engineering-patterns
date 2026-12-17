@@ -34,7 +34,7 @@ Las migraciones de base de datos versionadas tratan cada cambio de esquema como 
 
 ## También conocido como
 
-Migraciones de esquema (schema migrations), gestión de esquemas basada en migraciones (en contraste con la basada en el estado), scripts de cambio (change scripts), migraciones numeradas. Los nombres de las herramientas se volvieron términos genéricos: «migraciones de Rails», «migraciones de Flyway», «changesets de Liquibase».
+Migraciones de esquema (schema migrations), gestión de esquemas basada en migraciones (en contraste con la basada en el estado), scripts de cambio (change scripts), migraciones numeradas. Los nombres de las herramientas se han convertido en términos genéricos: «migraciones de Rails», «migraciones de Flyway», «changesets de Liquibase».
 
 ## Intención
 
@@ -42,14 +42,14 @@ Hacer que el esquema de la base de datos sea tan reproducible, revisable y despl
 
 ## Problema
 
-Tu equipo opera un servicio de gestión de pedidos respaldado por PostgreSQL, en cuatro entornos: el portátil de cada persona desarrolladora, una base de datos de pruebas compartida, staging y producción. Los cambios de esquema se hacen a mano. Una persona desarrolladora agrega un índice en staging con un cliente SQL, lo menciona en el pull request, y se supone que alguien ejecutará la misma sentencia en producción durante la liberación.
+Tu equipo opera un servicio de gestión de pedidos respaldado por PostgreSQL, en cuatro entornos: el portátil de cada persona desarrolladora, una base de datos de pruebas compartida, staging y producción. Los cambios de esquema se hacen a mano. Una persona desarrolladora añade un índice en staging con un cliente SQL, lo menciona en el pull request, y se supone que alguien ejecutará la misma sentencia en producción durante el lanzamiento.
 
 En unos cuantos meses:
 
 - Producción tiene un índice que staging no tiene, así que una consulta que es rápida en producción agota su tiempo de espera en staging y nadie puede reproducir un informe de rendimiento.
-- Una columna se renombró en staging pero no en producción; la liberación falla a las 6 p. m. con «column does not exist».
+- Una columna se renombró en staging pero no en producción; el despliegue falla a las 18:00 con «column does not exist».
 - La base de datos local de una persona desarrolladora nueva se construye a partir de un volcado `schema.sql` de hace tres meses, y la mitad de las pruebas fallan.
-- Nadie puede decir cómo era el esquema cuando salió la liberación del trimestre pasado, así que no se puede investigar un informe de error contra esa versión.
+- Nadie puede decir cómo era el esquema cuando salió la versión del trimestre pasado, así que no se puede investigar un informe de error contra esa versión.
 
 El código de la aplicación tiene historial, revisión y despliegue automatizado. El esquema, del que el código depende por completo, no tiene nada de eso. Este es el problema para el que se construyeron las herramientas de [migración de esquemas](https://en.wikipedia.org/wiki/Schema_migration).
 
@@ -57,7 +57,7 @@ El código de la aplicación tiene historial, revisión y despliegue automatizad
 
 - **El esquema y el código deben coincidir.** Cada versión de la aplicación espera una versión particular del esquema.
 - **Los datos deben sobrevivir.** A diferencia del código, no puedes volver a desplegar una base de datos desde cero; los cambios deben transformar en su lugar los datos existentes.
-- **Los entornos se desvían.** Cualquier paso manual tarde o temprano se omite, se repite o se hace distinto en algún lado.
+- **Los entornos se desvían.** Cualquier paso manual tarde o temprano se omite, se repite o se hace distinto en algún sitio.
 - **Los cambios necesitan revisión.** Un cambio de esquema puede bloquear una tabla o perder datos; merece el mismo escrutinio que el código.
 - **Varias personas desarrolladoras cambian el esquema de forma concurrente.** Sus cambios deben fusionarse y aplicarse en un orden determinista.
 - **Los despliegues están automatizados.** Un [Pipeline de despliegue](../pipeline-de-despliegue/) debería poder llevar cualquier base de datos a la versión requerida sin una persona.
@@ -68,11 +68,11 @@ Mantén un directorio de scripts de migración en el repositorio de la aplicaci�
 
 Un ejecutor de migraciones, invocado al momento del despliegue, hace lo siguiente:
 
-1. Adquiere un candado para que solo un ejecutor trabaje sobre la base de datos a la vez.
+1. Adquiere un bloqueo para que solo un ejecutor trabaje sobre la base de datos a la vez.
 2. Crea la tabla de historial si no existe.
 3. Lee las versiones aplicadas y verifica que sus scripts en disco no hayan cambiado (los checksums coinciden). Una migración editada que ya se aplicó es un error.
 4. Aplica cada migración pendiente en orden de versión, idealmente cada una en su propia transacción, registrándola en la tabla de historial en la misma transacción.
-5. Libera el candado y reporta la versión nueva.
+5. Libera el bloqueo e informa de la versión nueva.
 
 Tres reglas hacen que esto funcione: las migraciones son **inmutables** una vez aplicadas en cualquier lugar compartido (corrige los errores con una migración nueva), **ordenadas** (la versión define el orden, no la marca de tiempo del archivo ni el orden de fusión) y **automáticas** (ningún entorno se cambia a mano).
 
@@ -81,9 +81,9 @@ Los participantes son:
 - **Scripts de migración**: pasos de cambio versionados e inmutables.
 - **Tabla de historial**: el registro propio de la base de datos sobre su versión.
 - **Ejecutor de migraciones**: aplica los scripts pendientes y valida el historial.
-- **Pipeline de despliegue**: ejecuta el ejecutor antes de liberar (o como parte de liberar) el código que necesita el esquema nuevo.
+- **Pipeline de despliegue**: ejecuta el ejecutor antes de publicar (o como parte de publicar) el código que necesita el esquema nuevo.
 
-Este patrón trata del mecanismo: cómo se aplican los cambios de forma consistente. No decide cómo secuenciar un cambio incompatible para que el código viejo y el nuevo puedan coexistir. Eso es [Expandir y contraer](../expandir-y-contraer/), que usa migraciones versionadas para cada uno de sus pasos.
+Este patrón trata del mecanismo: cómo se aplican los cambios de forma consistente. No decide cómo secuenciar un cambio incompatible para que el código antiguo y el nuevo puedan coexistir. Eso es [Expandir y contraer](../expandir-y-contraer/), que usa migraciones versionadas para cada uno de sus pasos.
 
 ## Estructura
 
@@ -101,7 +101,7 @@ El pipeline llama al ejecutor con los scripts de la compilación que se desplieg
 
 ## Ejemplo
 
-Los proyectos reales suelen usar una herramienta establecida, pero el núcleo es lo bastante pequeño para mostrarlo completo. Este ejecutor lee archivos `.sql` con nombres como `V003__index_orders_by_customer.sql`, se protege contra ejecuciones concurrentes con un candado consultivo de PostgreSQL y se niega a continuar si una migración aplicada fue editada.
+Los proyectos reales suelen usar una herramienta establecida, pero el núcleo es lo bastante pequeño para mostrarlo completo. Este ejecutor lee archivos `.sql` con nombres como `V003__index_orders_by_customer.sql`, se protege contra ejecuciones concurrentes con un bloqueo consultivo de PostgreSQL y se niega a continuar si una migración aplicada fue editada.
 
 ```typescript
 import { createHash } from "node:crypto";
@@ -206,9 +206,9 @@ try {
 }
 ```
 
-Un archivo de migración en sí es SQL simple que quien revisa lee en el pull request. `V003__index_orders_by_customer.sql` contiene una sola sentencia, `CREATE INDEX orders_customer_id_created_at_idx ON orders (customer_id, created_at DESC);`, y nada más: ni condicionales, ni revisiones de entorno, ni protecciones «if not exists» que esconderían la desviación.
+Un archivo de migración en sí es SQL simple que quien revisa lee en el pull request. `V003__index_orders_by_customer.sql` contiene una sola sentencia, `CREATE INDEX orders_customer_id_created_at_idx ON orders (customer_id, created_at DESC);`, y nada más: ni condicionales, ni comprobaciones de entorno, ni protecciones «if not exists» que esconderían la desviación.
 
-Tres decisiones del ejecutor importan más que el resto. La revisión del checksum convierte «alguien editó el historial» de una divergencia silenciosa en una falla ruidosa. La revisión de orden atrapa dos ramas que eligieron ambas V003 o una rama fusionada después de que salió una versión posterior (algunas herramientas permiten la aplicación fuera de orden como opción; es una elección deliberada, no un valor predeterminado). Y registrar la versión en la misma transacción que el cambio significa que una caída no puede dejar una migración registrada a medias en las bases de datos con DDL transaccional como PostgreSQL. En MySQL, donde la mayoría del DDL hace commit implícito, mantén cada migración en una sola sentencia para que una falla sea fácil de diagnosticar.
+Tres decisiones del ejecutor importan más que el resto. La comprobación del checksum convierte «alguien editó el historial» de una divergencia silenciosa en un fallo ruidoso. La comprobación de orden detecta dos ramas que eligieron ambas V003 o una rama fusionada después de que salió una versión posterior (algunas herramientas permiten la aplicación fuera de orden como opción; es una elección deliberada, no un valor predeterminado). Y registrar la versión en la misma transacción que el cambio significa que una caída no puede dejar una migración registrada a medias en las bases de datos con DDL transaccional como PostgreSQL. En MySQL, donde la mayoría del DDL hace commit implícito, mantén cada migración en una sola sentencia para que un fallo sea fácil de diagnosticar.
 
 ## Cuándo usarlo
 
@@ -221,8 +221,8 @@ Tres decisiones del ejecutor importan más que el resto. La revisión del checks
 ## Cuándo no usarlo
 
 - Bases de datos desechables o puramente derivadas (cachés, índices de búsqueda, réplicas de informes reconstruidas a partir de una fuente); reconstrúyelas en lugar de migrarlas.
-- Almacenes sin esquema donde la aplicación ya tolera las formas viejas de los documentos; las migraciones de datos todavía pueden ser útiles, pero un historial completo del esquema aporta poco. Considera actualizaciones perezosas al leer con un [Lector tolerante](../lector-tolerante/).
-- Cuando tu equipo prefiere con fuerza la gestión declarativa basada en el estado: describes el esquema deseado y una herramienta calcula la diferencia. Ese enfoque le queda bien a algunos equipos, aunque los cambios que transforman datos todavía necesitan pasos escritos a mano.
+- Almacenes sin esquema donde la aplicación ya tolera las formas antiguas de los documentos; las migraciones de datos todavía pueden ser útiles, pero un historial completo del esquema aporta poco. Considera actualizaciones perezosas al leer con un [Lector tolerante](../lector-tolerante/).
+- Cuando tu equipo prefiere con fuerza la gestión declarativa basada en el estado: describes el esquema deseado y una herramienta calcula la diferencia. Ese enfoque les va bien a algunos equipos, aunque los cambios que transforman datos todavía necesitan pasos escritos a mano.
 - Como una forma de hacer seguros por sí solos los cambios incompatibles. Una migración que elimina una columna sigue rompiendo la versión en ejecución; para eso necesitas [Expandir y contraer](../expandir-y-contraer/).
 
 ## Ventajas y desventajas
@@ -230,21 +230,21 @@ Tres decisiones del ejecutor importan más que el resto. La revisión del checks
 | Ventajas | Desventajas |
 | --- | --- |
 | Cada entorno converge al mismo esquema mediante los mismos pasos | El historial completo se alarga; las instalaciones nuevas repiten cientos de scripts |
-| Los cambios de esquema se revisan, se versionan y se liberan con el código | La inmutabilidad significa que los errores se corrigen con migraciones nuevas, no con ediciones |
+| Los cambios de esquema se revisan, se versionan y se publican con el código | La inmutabilidad significa que los errores se corrigen con migraciones nuevas, no con ediciones |
 | Los despliegues no necesitan pasos manuales en la base de datos | Las colisiones de versión entre ramas necesitan una convención para resolverse |
-| La tabla de historial da un rastro de auditoría por entorno | Las migraciones de reversión a menudo no se prueban y no son confiables |
+| La tabla de historial da un rastro de auditoría por entorno | Las migraciones de reversión a menudo no se prueban y no son fiables |
 | Las transformaciones de datos viven junto al DDL que necesitan | Las migraciones de larga duración pueden bloquear los despliegues o las tablas |
 
-La tensión central está entre un historial fiel y un presente cómodo. Las migraciones registran cómo llegaste aquí, que es lo que las hace confiables para aplicarse en cualquier lugar, pero nadie puede leer un esquema a partir de 400 scripts. Combínalas con una instantánea del esquema generada para leer y revisar, y periódicamente «compacta» o «establece una línea base» del historial viejo (la mayoría de las herramientas lo admiten) una vez que cada entorno pasó una versión dada.
+La tensión central está entre un historial fiel y un presente cómodo. Las migraciones registran cómo llegaste aquí, que es lo que las hace fiables para aplicarse en cualquier lugar, pero nadie puede leer un esquema a partir de 400 scripts. Combínalas con una instantánea del esquema generada para leer y revisar, y periódicamente «compacta» o «establece una línea base» del historial antiguo (la mayoría de las herramientas lo admiten) una vez que cada entorno pasó una versión dada.
 
 ## Notas de implementación
 
-- **Prefiere avanzar a las migraciones de reversión.** Muchas herramientas te permiten escribir un script «down» por migración. Rara vez se ejecutan y a menudo están mal, y no pueden restaurar datos eliminados. Una migración correctiva nueva, más los respaldos, suele ser el camino más seguro.
+- **Prefiere avanzar a las migraciones de reversión.** Muchas herramientas te permiten escribir un script «down» por migración. Rara vez se ejecutan y a menudo están mal, y no pueden restaurar datos eliminados. Una migración correctiva nueva, más las copias de seguridad, suele ser el camino más seguro.
 - **Usa marcas de tiempo o un contador central para las versiones.** Las versiones con marca de tiempo (`20261211153000`) evitan las colisiones entre ramas; los números secuenciales son más legibles pero necesitan una regla para resolver los conflictos al fusionar.
-- **Separa las migraciones de datos lentas.** Un relleno de datos sobre millones de filas no pertenece a una migración que bloquea el despliegue. Ejecútalo como un proceso por lotes, y luego agrega una migración de seguimiento que añada las restricciones.
+- **Separa las migraciones de datos lentas.** Un relleno de datos sobre millones de filas no pertenece a una migración que bloquea el despliegue. Ejecútalo como un proceso por lotes, y después añade una migración de seguimiento que añada las restricciones.
 - **Cuida los bloqueos.** Usa `CREATE INDEX CONCURRENTLY` en PostgreSQL (que no puede ejecutarse dentro de una transacción, así que tu ejecutor necesita una exclusión por migración) o las opciones de DDL en línea de MySQL.
 - **Prueba las migraciones en el pipeline.** Aplica cada migración a una copia de un conjunto de datos del tamaño de producción en staging, y también a una base de datos vacía, para que funcionen tanto el camino de actualización como el de instalación nueva.
-- **Decide quién ejecuta las migraciones.** Ejecutarlas al arrancar la aplicación es cómodo pero compite entre instancias (el candado consultivo ayuda) y acopla el tiempo de arranque al trabajo del esquema. Un paso dedicado del pipeline o un proceso único antes del despliegue es más predecible.
+- **Decide quién ejecuta las migraciones.** Ejecutarlas al arrancar la aplicación es cómodo pero compite entre instancias (el bloqueo consultivo ayuda) y acopla el tiempo de arranque al trabajo del esquema. Un paso dedicado del pipeline o un proceso único antes del despliegue es más predecible.
 - **Un solo dueño por esquema.** Con la [Base de datos por servicio](../base-de-datos-por-servicio/), cada servicio es dueño de sus migraciones. Las bases de datos compartidas con migraciones de varias bases de código son una fuente común de conflictos.
 
 ## Usos conocidos
@@ -257,10 +257,10 @@ La tensión central está entre un historial fiel y un presente cómodo. Las mig
 
 ## Patrones relacionados
 
-- [Expandir y contraer](../expandir-y-contraer/): secuencia los cambios incompatibles para que el código viejo y el nuevo puedan coexistir; cada fase es una migración versionada.
+- [Expandir y contraer](../expandir-y-contraer/): secuencia los cambios incompatibles para que el código antiguo y el nuevo puedan coexistir; cada fase es una migración versionada.
 - [Pipeline de despliegue](../pipeline-de-despliegue/): el lugar donde las migraciones se ejecutan automáticamente, antes o junto con el código que las necesita.
 - [Infraestructura como código](../infraestructura-como-código/): la misma idea, cambios versionados y revisados, aplicada a servidores y redes.
-- [Entrega continua](../entrega-continua/): la práctica que vuelve insostenibles los cambios manuales en la base de datos.
+- [Entrega continua](../entrega-continua/): la práctica que hace insostenibles los cambios manuales en la base de datos.
 - [Despliegue gradual](../despliegue-gradual/): obliga a que cada migración sea compatible con la versión anterior del código.
 - [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/): las migraciones viajan dentro del mismo artefacto que pasa por cada entorno.
 - [Base de datos por servicio](../base-de-datos-por-servicio/): le da a cada servicio la propiedad exclusiva de su historial de migraciones.

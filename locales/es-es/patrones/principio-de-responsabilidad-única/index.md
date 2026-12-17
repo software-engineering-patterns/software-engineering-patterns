@@ -52,15 +52,15 @@ La mala lectura más común es «cada clase debería hacer una sola cosa». Esa 
 
 El SRP trata del cambio, y el cambio viene de las personas. Pregunta: ¿quién me pediría cambiar este código? Si la respuesta es «el equipo de finanzas cuando cambian las reglas de impuestos» y también «marketing cuando cambia la imagen del correo de la factura» y también «operaciones cuando migramos de base de datos», entonces este módulo tiene tres razones para cambiar. Cada uno de esos grupos trabaja con su propio calendario, con sus propias prioridades, y ninguno sabe de los otros.
 
-El peligro es el acoplamiento accidental. Supón que una clase `Invoice` calcula los totales para finanzas y también renderiza el correo HTML para marketing, y ambos comparten un auxiliar privado que redondea los montos. Marketing pide que los montos se muestren sin ceros a la derecha, alguien del equipo ajusta el auxiliar compartido, y ahora los totales que se envían al sistema contable se redondean de otra manera. Nadie en finanzas pidió nada, y nadie en finanzas revisó el cambio. Esa es la falla que el SRP evita.
+El peligro es el acoplamiento accidental. Supón que una clase `Invoice` calcula los totales para finanzas y también renderiza el correo HTML para marketing, y ambos comparten un auxiliar privado que redondea los importes. Marketing pide que los importes se muestren sin ceros a la derecha, alguien del equipo ajusta el auxiliar compartido, y ahora los totales que se envían al sistema contable se redondean de otra manera. Nadie en finanzas pidió nada, y nadie en finanzas revisó el cambio. Ese es el fallo que el SRP evita.
 
-El segundo costo es la presión de los merges. Cuando dos equipos editan el mismo archivo por razones sin relación, chocan en el control de versiones, en la revisión de código y en el despliegue. El código que cambia por razones distintas debería vivir en lugares distintos para que esos cambios sigan siendo independientes.
+El segundo coste es la presión de los merges. Cuando dos equipos editan el mismo archivo por razones sin relación, chocan en el control de versiones, en la revisión de código y en el despliegue. El código que cambia por razones distintas debería vivir en lugares distintos para que esos cambios sigan siendo independientes.
 
 Visto así, el SRP es la forma a nivel de módulo de un patrón que aparece en todas las escalas. A nivel de función es «haz una sola cosa». A nivel de clase es el SRP. A nivel de paquete es el [Principio de cierre común](../principio-de-cierre-común/): las clases que cambian juntas van juntas. A nivel de arquitectura es el impulso de trazar las fronteras de los servicios y de los [contextos delimitados](../contexto-delimitado/) en torno a las capacidades del negocio.
 
 ## Ejemplo
 
-Aquí hay una clase de facturación de pedidos de una tienda en línea. Se ve ordenada, y cada método trata de facturas.
+Aquí hay una clase de facturación de pedidos de una tienda en línea. Parece ordenada, y cada método trata de facturas.
 
 ```typescript
 interface LineItem {

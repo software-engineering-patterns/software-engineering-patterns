@@ -33,7 +33,7 @@ Una costura (seam) es un punto de un programa donde puedes intercambiar un compo
 
 ## También conocido como
 
-Costura de prueba (test seam). Martin Fowler usa «Legacy Seam» (costura heredada) cuando habla de las costuras como herramienta para observar y reemplazar partes de un sistema viejo durante su modernización.
+Costura de prueba (test seam). Martin Fowler usa «Legacy Seam» (costura heredada) cuando habla de las costuras como herramienta para observar y reemplazar partes de un sistema antiguo durante su modernización.
 
 ## Intención
 
@@ -51,10 +51,10 @@ Este es el dilema del [código heredado](https://en.wikipedia.org/wiki/Legacy_co
 
 - **Las pruebas necesitan control.** Una prueba útil fija las entradas (incluidos el tiempo y la aleatoriedad) y observa las salidas (incluidos los efectos secundarios como correos y cargos).
 - **El código heredado tiene cableados fijos sus colaboradores.** Los objetos se crean con `new` dentro de los métodos, los globales se leen directamente y los módulos se importan por una ruta fija.
-- **Las ediciones sin pruebas son riesgosas.** Cada cambio que haces para poner las pruebas en su lugar está, a su vez, desprotegido, así que esos cambios deben ser pequeños y casi mecánicos.
-- **El comportamiento de producción no debe moverse.** El código debería comportarse idéntico en producción después de agregar la costura.
-- **Las costuras cuestan claridad.** Cada parámetro, hook de sobrescritura o indirección de módulo que agregas es algo que la siguiente persona que lea tendrá que entender.
-- **Algunas costuras son más baratas que otras.** Un lenguaje y su cadena de herramientas ofrecen distintos lugares para intervenir, y difieren en qué tan explícitos y qué tan frágiles son.
+- **Las ediciones sin pruebas son arriesgadas.** Cada cambio que haces para poner las pruebas en su lugar está, a su vez, desprotegido, así que esos cambios deben ser pequeños y casi mecánicos.
+- **El comportamiento de producción no debe moverse.** El código debería comportarse idéntico en producción después de añadir la costura.
+- **Las costuras cuestan claridad.** Cada parámetro, hook de sobrescritura o indirección de módulo que añades es algo que la siguiente persona que lea tendrá que entender.
+- **Algunas costuras son más baratas que otras.** Un lenguaje y su cadena de herramientas ofrecen distintos lugares para intervenir, y difieren en lo explícitos y lo frágiles que son.
 
 ## Solución
 
@@ -62,14 +62,14 @@ Busca un lugar donde se pueda sustituir el comportamiento, y su punto de habilit
 
 - **Costura de objeto.** Una llamada pasa por una referencia cuyo tipo concreto puede variar. El punto de habilitación es donde sea que el objeto se crea o se pasa. En TypeScript esto significa parámetros de constructor o de función ([inyección de dependencias](https://en.wikipedia.org/wiki/Dependency_injection) simple), o un método protegido que una subclase de prueba sobrescribe. Las costuras de objeto son las más explícitas y normalmente la mejor opción.
 - **Costura de enlace.** La llamada se resuelve en tiempo de enlace o de carga, así que cambias lo que se enlaza. Los ejemplos de Feathers son C y los class paths de Java; el análogo en TypeScript es el sistema de módulos. Ejecutores de pruebas como Vitest y Jest pueden reemplazar un módulo en su registro (`vi.mock`, `jest.mock`), así que un `import { sendEmail }` se resuelve a un falso. El punto de habilitación es la configuración de pruebas, fuera del código.
-- **Costura de preprocesamiento.** Un preprocesador o un paso de build reescribe el código antes de que corra. En C es una macro; en un build de TypeScript es un `define` del bundler o una bandera de entorno reemplazada en tiempo de build. Son las costuras menos visibles y conviene reservarlas para los casos que las otras dos no alcanzan.
+- **Costura de preprocesamiento.** Un preprocesador o un paso de build reescribe el código antes de que corra. En C es una macro; en un build de TypeScript es un `define` del bundler o un indicador de entorno reemplazada en tiempo de build. Son las costuras menos visibles y conviene reservarlas para los casos que las otras dos no alcanzan.
 
 Los participantes son:
 
 - **Código que se prueba**: el método heredado que quieres ejercitar.
 - **Dependencia**: el colaborador que hace difícil de probar el código (reloj, base de datos, pasarela, enviador de correo).
 - **Costura**: el punto de llamada donde se llega a la dependencia mediante algo reemplazable.
-- **Punto de habilitación**: donde se toma la decisión sobre el comportamiento (un argumento de constructor, una subclase, un módulo simulado, una bandera de build).
+- **Punto de habilitación**: donde se toma la decisión sobre el comportamiento (un argumento de constructor, una subclase, un módulo simulado, un indicador de build).
 - **Sustituto**: el [Doble de prueba](../doble-de-prueba/) que ocupa su lugar durante las pruebas.
 
 Varias de las técnicas para romper dependencias del catálogo de Feathers existen principalmente para crear costuras de objeto: Parameterize Constructor, Extract and Override Call, Extract and Override Factory Method, Extract Interface. Cada una es una edición pequeña y casi mecánica que mantiene igual el comportamiento de producción.
@@ -84,7 +84,7 @@ flowchart LR
     Enabling["Enabling point (constructor, subclass, module mock)"] -.decides.-> Seam
 ```
 
-El código que se prueba nunca cambia entre las corridas de producción y de prueba. Siempre llama a través de la costura. Lo que difiere es la decisión que se toma en el punto de habilitación: el cableado de producción pasa el colaborador real, mientras que una prueba pasa un doble. Si no puedes nombrar el punto de habilitación, no encontraste una costura, solo una llamada.
+El código que se prueba nunca cambia entre las ejecuciones de producción y de prueba. Siempre llama a través de la costura. Lo que difiere es la decisión que se toma en el punto de habilitación: el cableado de producción pasa el colaborador real, mientras que una prueba pasa un doble. Si no puedes nombrar el punto de habilitación, no encontraste una costura, solo una llamada.
 
 ## Ejemplo
 
@@ -198,7 +198,7 @@ describe("MonthlyBillingRun", () => {
 });
 ```
 
-Con esta prueba en verde, puedes agregar la regla de suspensión con su propia prueba. Fíjate en el intercambio que hiciste: las costuras de objeto ahora son parte de la forma pública de la clase, lo que es una mejora de diseño duradera, mientras que el módulo simulado es un truco exclusivo de pruebas que acopla la prueba a una ruta de archivo.
+Con esta prueba en verde, puedes añadir la regla de suspensión con su propia prueba. Fíjate en el intercambio que hiciste: las costuras de objeto ahora son parte de la forma pública de la clase, lo que es una mejora de diseño duradera, mientras que el módulo simulado es un truco exclusivo de pruebas que acopla la prueba a una ruta de archivo.
 
 ## Cuándo usarlo
 
@@ -206,7 +206,7 @@ Con esta prueba en verde, puedes agregar la regla de suspensión con su propia p
 - Un método llega directamente a una dependencia lenta, no determinista o peligrosa: el reloj del sistema, los números aleatorios, las llamadas de red, el sistema de archivos, una base de datos de producción.
 - Quieres observar un efecto secundario (un correo enviado, un cargo hecho) que el código nunca le devuelve a quien lo llama.
 - Estás preparando una reestructuración más grande, como una [Rama por abstracción](../rama-por-abstracción/) o una [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/), y necesitas un lugar para redirigir las llamadas.
-- Debes mantener pequeña la edición porque el código es riesgoso y la ventana para el cambio es corta.
+- Debes mantener pequeña la edición porque el código es arriesgado y la ventana para el cambio es corta.
 
 ## Cuándo no usarlo
 
@@ -219,7 +219,7 @@ Con esta prueba en verde, puedes agregar la regla de suspensión con su propia p
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Pone bajo prueba código imposible de probar con ediciones pequeñas y de bajo riesgo | Agrega parámetros, hooks de sobrescritura o indirecciones que quien lee debe entender |
+| Pone bajo prueba código imposible de probar con ediciones pequeñas y de bajo riesgo | Añade parámetros, hooks de sobrescritura o indirecciones que quien lee debe entender |
 | El comportamiento de producción sigue igual cuando los valores predeterminados coinciden con el cableado anterior | Los parámetros con valores predeterminados pueden esconder qué colaboradores usa realmente una clase |
 | Las costuras de objeto suelen dejar el diseño mejor que antes | Las costuras de enlace (módulos simulados) acoplan las pruebas a rutas de archivo y al orden de carga |
 | Permite que las pruebas controlen el tiempo, la aleatoriedad y los efectos secundarios | Demasiados dobles producen pruebas que verifican los simulados en lugar del código |
@@ -229,12 +229,12 @@ La tensión central está entre poner las pruebas en su lugar rápido y mantener
 
 ## Notas de implementación
 
-- **Mantén los valores predeterminados idénticos al cableado anterior.** Parameterize Constructor solo es seguro cuando el valor predeterminado es exactamente lo que el código creaba antes. Revisa esta línea con cuidado: es la parte más riesgosa de la edición.
+- **Mantén los valores predeterminados idénticos al cableado anterior.** Parameterize Constructor solo es seguro cuando el valor predeterminado es exactamente lo que el código creaba antes. Revisa esta línea con cuidado: es la parte más arriesgada de la edición.
 - **Extract and Override es un buen primer movimiento.** Cuando no puedes cambiar el constructor (porque un framework crea el objeto), mueve la llamada a la dependencia a un método `protected` y sobrescríbelo en una subclase de prueba.
 - **Introduce interfaces pequeñas.** `ChargeGateway`, arriba, declara solo el único método que necesita la facturación. Una interfaz estrecha hace trivial escribir el doble y sigue el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
 - **Cuidado con los efectos secundarios de los imports.** Importar un módulo que abre una conexión al cargarse anula una costura de objeto; quizá necesites también una costura de enlace para ese módulo, como hace el ejemplo con `db.js`.
 - **Las costuras también sirven en producción.** Fowler señala que los mismos lugares te permiten insertar sondas para la observabilidad y redirigir el flujo del programa durante el desplazamiento de sistemas heredados.
-- **Una vez que existe una costura, los siguientes pasos se facilitan.** El [Método brote](../método-brote/) y el [Método envolvente](../método-envolvente/) agregan comportamiento nuevo junto al código viejo; la [Prueba de caracterización](../prueba-de-caracterización/) registra lo que hace el código viejo a través de las costuras que creaste.
+- **Una vez que existe una costura, los siguientes pasos se facilitan.** El [Método brote](../método-brote/) y el [Método envolvente](../método-envolvente/) añaden comportamiento nuevo junto al código antiguo; la [Prueba de caracterización](../prueba-de-caracterización/) registra lo que hace el código antiguo a través de las costuras que creaste.
 
 ## Usos conocidos
 
@@ -247,7 +247,7 @@ La tensión central está entre poner las pruebas en su lugar rápido y mantener
 
 - [Doble de prueba](../doble-de-prueba/): el sustituto que una costura te permite insertar.
 - [Inyección de dependencias](../inyección-de-dependencias/): el diseño que hace de las costuras de objeto lo predeterminado en lugar de una adaptación a posteriori.
-- [Método brote](../método-brote/) y [Método envolvente](../método-envolvente/): formas de agregar comportamiento al código heredado, normalmente justo después de abrir una costura.
+- [Método brote](../método-brote/) y [Método envolvente](../método-envolvente/): formas de añadir comportamiento al código heredado, normalmente justo después de abrir una costura.
 - [Prueba de caracterización](../prueba-de-caracterización/): las pruebas que normalmente escribes una vez que una costura permite correr el código en un arnés.
 - [Objeto humilde](../objeto-humilde/): saca la lógica de una frontera difícil de probar, así que ahí se necesitan menos costuras.
 - [Rama por abstracción](../rama-por-abstracción/): hace crecer una costura hasta una abstracción completa que te permite reemplazar una implementación de forma gradual.

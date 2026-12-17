@@ -45,28 +45,28 @@ A principios de 2017, atacantes borraron o secuestraron para pedir rescate decen
 
 La misma historia se repite con routers que vienen con `admin/admin`, buckets de almacenamiento en la nube que empiezan siendo públicos, frameworks web que imprimen stack traces en producción, y bibliotecas cuya API más fácil se salta la validación de certificados. Cada vez, la documentación del producto contiene una guía de endurecimiento, y cada vez una gran parte de las instalaciones nunca la aplica.
 
-La guía de CISA plantea el problema sin rodeos: en lugar de establecer valores predeterminados más seguros, los fabricantes «a menudo optan por producir una guía de endurecimiento que los clientes deben implementar a su propio costo», y «depender de las guías de endurecimiento simplemente no escala». Una guía de endurecimiento es una lista de cosas que el proveedor pudo haber hecho una vez, pero que en cambio les pide a miles de clientes que hagan de forma individual, correcta y para siempre.
+La guía de CISA plantea el problema sin rodeos: en lugar de establecer valores predeterminados más seguros, los fabricantes «a menudo optan por producir una guía de endurecimiento que los clientes deben implementar a su propio coste», y «depender de las guías de endurecimiento simplemente no escala». Una guía de endurecimiento es una lista de cosas que el proveedor pudo haber hecho una vez, pero que en cambio les pide a miles de clientes que hagan de forma individual, correcta y para siempre.
 
 ## Contexto y fuerzas
 
-- **La mayoría de las personas nunca cambia los valores predeterminados.** El [efecto predeterminado](https://en.wikipedia.org/wiki/Default_effect) es uno de los hallazgos más confiables de la investigación conductual, y los operadores bajo presión de tiempo no son la excepción.
-- **La comodidad vende.** Un producto que funciona en cuanto lo instalas se luce mejor en una demo que uno que primero pide certificados y contraseñas.
+- **La mayoría de las personas nunca cambia los valores predeterminados.** El [efecto predeterminado](https://en.wikipedia.org/wiki/Default_effect) es uno de los hallazgos más fiables de la investigación conductual, y los operadores bajo presión de tiempo no son la excepción.
+- **La comodidad vende.** Un producto que funciona en cuanto lo instalas luce mejor en una demo que uno que primero pide certificados y contraseñas.
 - **La compatibilidad hacia atrás tira en sentido contrario.** Cambiar un valor predeterminado inseguro puede romper despliegues existentes que dependían de él.
 - **Algunos entornos necesitan otras configuraciones.** El desarrollo local, las redes aisladas y los fixtures de prueba tienen razones reales para relajar controles.
-- **Cada opción tiene un costo.** Cada configuración de seguridad agrega una decisión para las personas usuarias y una combinación que tienes que probar. CISA señala que, idealmente, una configuración «no debería existir» en absoluto.
+- **Cada opción tiene un coste.** Cada configuración de seguridad añade una decisión para las personas usuarias y una combinación que tienes que probar. CISA señala que, idealmente, una configuración «no debería existir» en absoluto.
 - **La responsabilidad recae en quien construye.** El proveedor entiende los riesgos del producto mejor que cualquier cliente y puede corregir un valor predeterminado una sola vez para todos.
 
 ## Solución
 
-Elige el valor razonable más seguro para cada configuración relevante para la seguridad y hazlo el predeterminado. Exige excepciones explícitas, con nombre y visibles para cualquier cosa más débil, y rechaza de plano las excepciones más peligrosas donde nunca tienen sentido, como en producción. Elimina por completo las funciones inseguras cuando puedas, en lugar de dejarlas apagadas por defecto. Registra cada desviación de la línea base segura y repórtala.
+Elige el valor razonable más seguro para cada configuración relevante para la seguridad y hazlo el predeterminado. Exige excepciones explícitas, con nombre y visibles para cualquier cosa más débil, y rechaza de plano las excepciones más peligrosas donde nunca tienen sentido, como en producción. Elimina por completo las funciones inseguras cuando puedas, en lugar de dejarlas apagadas por defecto. Registra cada desviación de la línea base segura e informa de ella.
 
 En concreto, un producto seguro por defecto:
 
-- Exige autenticación desde la primera ejecución, sin contraseña predeterminada universal. O hace que quien administra defina una durante la instalación, o genera una única por instalación.
+- Exige autenticación desde la primera ejecución, sin contraseña predeterminada universal. O hace que quien la administra defina una durante la instalación, o genera una única por instalación.
 - Cifra el tráfico de red y los secretos almacenados sin configuración extra.
 - Expone la menor [superficie de ataque](https://en.wikipedia.org/wiki/Attack_surface): listeners ligados a localhost, módulos opcionales apagados, endpoints administrativos desactivados hasta que se necesiten.
 - Concede a las nuevas personas usuarias e integraciones el mínimo privilegio que les permite trabajar, según el [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/).
-- Nombra las opciones inseguras para que se vean inseguras (`dangerouslySetInnerHTML` en React es el ejemplo famoso) y exige una razón escrita para usarlas.
+- Nombra las opciones inseguras para que parezcan inseguras (`dangerouslySetInnerHTML` en React es el ejemplo famoso) y exige una razón escrita para usarlas.
 - Reemplaza la guía de endurecimiento con lo que CISA llama una «guía de relajación»: documentación de cada valor predeterminado seguro, por qué existe y qué riesgo aceptas al relajarlo.
 
 Los participantes son:
@@ -76,7 +76,7 @@ Los participantes son:
 - **Excepciones inseguras**: opciones con nombre explícito, cada una con una razón obligatoria, que relajan un valor predeterminado.
 - **Informe de seguridad**: una entrada de log al arrancar, una métrica o una página de administración que lista cada desviación activa de la línea base segura.
 
-Distingue esto de los [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/), el principio de Saltzer y Schroeder de 1975 según el cual las decisiones de acceso deben basarse en un permiso explícito, de modo que cuando no aplica ninguna regla la respuesta es «negar». Los valores predeterminados a prueba de fallos rigen la lógica de una verificación de acceso. Seguro por defecto rige la configuración con la que se entrega un producto. Un producto puede implementar verificaciones de acceso a prueba de fallos y aun así entregarse con un puerto de administración abierto, y al revés.
+Distingue esto de los [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/), el principio de Saltzer y Schroeder de 1975 según el cual las decisiones de acceso deben basarse en un permiso explícito, de modo que cuando no se aplica ninguna regla la respuesta es «negar». Los valores predeterminados a prueba de fallos rigen la lógica de una verificación de acceso. Seguro por defecto rige la configuración con la que se entrega un producto. Un producto puede implementar verificaciones de acceso a prueba de fallos y aun así entregarse con un puerto de administración abierto, y al revés.
 
 ## Estructura
 
@@ -191,7 +191,7 @@ export function resolveServiceConfig(options: ServiceOptions): ResolvedConfig {
 }
 ```
 
-Usarlo se ve así. El servicio de producción solo necesita su nombre, su entorno, su certificado y el único host desde el que debe aceptar tráfico. El servicio de desarrollo puede relajar configuraciones, pero tiene que decir por qué, y el kit lo reporta al arrancar.
+Usarlo tiene este aspecto. El servicio de producción solo necesita su nombre, su entorno, su certificado y el único host desde el que debe aceptar tráfico. El servicio de desarrollo puede relajar configuraciones, pero tiene que decir por qué, y el kit informa de ello al arrancar.
 
 ```typescript
 declare function startService(config: ResolvedConfig): Promise<void>;
@@ -224,12 +224,12 @@ await boot({
 });
 ```
 
-Fíjate en lo que obtiene un equipo sin hacer nada: autenticación activada, TLS obligatorio, CORS cerrado, detalles de errores ocultos, cookies `HttpOnly` y `Secure`, sesiones cortas y headers de seguridad configurados. Un equipo que quiera algo más débil puede tenerlo, pero aparece en la revisión de código como una palabra que empieza con «dangerously» junto a una oración que explica por qué, y en un tablero que cuenta las desviaciones por servicio.
+Fíjate en lo que obtiene un equipo sin hacer nada: autenticación activada, TLS obligatorio, CORS cerrado, detalles de errores ocultos, cookies `HttpOnly` y `Secure`, sesiones cortas y headers de seguridad configurados. Un equipo que quiera algo más débil puede tenerlo, pero aparece en la revisión de código como una palabra que empieza con «dangerously» junto a una oración que explica por qué, y en un cuadro de mando que cuenta las desviaciones por servicio.
 
 ## Cuándo usarlo
 
 - Cualquier producto, biblioteca, framework o plataforma que otras personas instalan, configuran o usan como base.
-- Plataformas internas y plantillas de servicios, donde los valores predeterminados de un equipo se vuelven la configuración de cientos de servicios.
+- Plataformas internas y plantillas de servicios, donde los valores predeterminados de un equipo se convierten en la configuración de cientos de servicios.
 - Dispositivos y equipos que los clientes rara vez reconfiguran después de instalarlos.
 - APIs con variantes seguras e inseguras de una operación, como el escape y la salida sin procesar.
 - Versiones mayores nuevas, donde tienes la oportunidad de corregir un valor predeterminado inseguro con un cambio incompatible documentado.
@@ -239,7 +239,7 @@ Fíjate en lo que obtiene un equipo sin hacer nada: autenticación activada, TLS
 - Como excusa para valores predeterminados que hacen inutilizable el producto. Si el valor seguro impide que las personas terminen la configuración, van a encontrar el rodeo menos seguro. Combina este patrón con la [Aceptabilidad psicológica](../aceptabilidad-psicológica/).
 - Para cambiar en silencio, en una versión de parche, un comportamiento del que dependen las personas usuarias existentes. Cambia los valores inseguros de forma deliberada, con aviso y un camino de migración.
 - Para configuraciones sin impacto en la seguridad, donde un valor elegido por rendimiento o comodidad está bien.
-- Como único control. Un valor predeterminado seguro protege las instalaciones nuevas; no hace nada por un operador que lo anula a propósito, así que el monitoreo y la [Defensa en profundidad](../defensa-en-profundidad/) siguen importando.
+- Como único control. Un valor predeterminado seguro protege las instalaciones nuevas; no hace nada por un operador que lo anula a propósito, así que la monitorización y la [Defensa en profundidad](../defensa-en-profundidad/) siguen importando.
 
 ## Ventajas y desventajas
 
@@ -249,9 +249,9 @@ Fíjate en lo que obtiene un equipo sin hacer nada: autenticación activada, TLS
 | Traslada el trabajo de seguridad de cada cliente a un solo proveedor | Cambiar un valor predeterminado existente puede romper despliegues |
 | Hace que las desviaciones sean explícitas, revisables y medibles | Los valores seguros quizá no se ajusten a entornos inusuales |
 | Reduce la guía de endurecimiento y el margen de error | Quienes desarrollan pueden copiar excepciones «dangerously» sin leerlas |
-| Reduce la superficie de ataque de una instalación típica | Más código de validación en el manejo de la configuración |
+| Reduce la superficie de ataque de una instalación típica | Más código de validación en la gestión de la configuración |
 
-La tensión central está entre la seguridad y la comodidad en el primer contacto. Los valores predeterminados inseguros hacen que un producto sea rápido de probar y fácil de mostrar; los seguros agregan pasos a la primera hora y protegen todas las horas siguientes. Resuélvela automatizando los pasos seguros (generar certificados, generar credenciales únicas, ofrecer una configuración guiada) para que lo seguro también sea rápido, y manteniendo las relajaciones posibles pero llamativas.
+La tensión central está entre la seguridad y la comodidad en el primer contacto. Los valores predeterminados inseguros hacen que un producto sea rápido de probar y fácil de mostrar; los seguros añaden pasos a la primera hora y protegen todas las horas siguientes. Resuélvela automatizando los pasos seguros (generar certificados, generar credenciales únicas, ofrecer una configuración guiada) para que lo seguro también sea rápido, y manteniendo las relajaciones posibles pero llamativas.
 
 ## Notas de implementación
 
@@ -271,14 +271,14 @@ La tensión central está entre la seguridad y la comodidad en el primer contact
 - OpenBSD lleva mucho tiempo promoviendo «seguro por defecto», entregándose con los servicios apagados y afirmando muy pocas vulnerabilidades remotas en la instalación predeterminada durante décadas.
 - React escapa los valores que se renderizan en JSX, y la alternativa sin escape se llama `dangerouslySetInnerHTML`.
 - Ruby on Rails activa por defecto la protección contra la falsificación de solicitudes entre sitios en las aplicaciones nuevas.
-- La guía Secure by Design de CISA les pide a los fabricantes eliminar las contraseñas predeterminadas, hacer que el MFA para administradores sea obligatorio salvo exclusión explícita, y ofrecer logs e inicio de sesión único sin costo adicional.
+- La guía Secure by Design de CISA les pide a los fabricantes eliminar las contraseñas predeterminadas, hacer que el MFA para administradores sea obligatorio salvo exclusión explícita, y ofrecer logs e inicio de sesión único sin coste adicional.
 
 ## Patrones relacionados
 
 - [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/): las verificaciones de acceso niegan a menos que se conceda el permiso; seguro por defecto trata de la configuración entregada.
 - [Aceptabilidad psicológica](../aceptabilidad-psicológica/): los valores seguros también deben ser usables, o las personas los anulan.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): las cuentas, los tokens y las integraciones nuevas deberían empezar con derechos mínimos.
-- [Defensa en profundidad](../defensa-en-profundidad/): los valores predeterminados son una capa; otras atrapan las anulaciones deliberadas o por error.
+- [Defensa en profundidad](../defensa-en-profundidad/): los valores predeterminados son una capa; otras detectan las anulaciones deliberadas o por error.
 - [Convención sobre configuración](../convención-sobre-configuración/): el camino convencional es el camino seguro.
 - [Gestión de secretos](../gestión-de-secretos/): donde viven las credenciales generadas por instalación.
 - [Modelado de amenazas](../modelado-de-amenazas/): te dice qué valores predeterminados importan y cuándo cambiarlos.

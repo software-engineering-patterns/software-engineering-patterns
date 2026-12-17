@@ -28,11 +28,11 @@ related:
 
 ## Resumen
 
-Data Vault es una forma de modelar la capa de integración de un [almacén de datos](https://en.wikipedia.org/wiki/Data_warehouse) empresarial. Divide cada concepto de negocio en tres tipos de tabla: hubs que guardan las claves de negocio, links que guardan las relaciones entre claves y satélites que guardan los atributos descriptivos con toda su historia de cambios. Las tres son de solo inserción, así que la bóveda conserva cada versión de cada registro de cada fuente, y agregar una fuente nueva significa agregar tablas en lugar de cambiar las existentes.
+Data Vault es una forma de modelar la capa de integración de un [almacén de datos](https://en.wikipedia.org/wiki/Data_warehouse) empresarial. Divide cada concepto de negocio en tres tipos de tabla: hubs que guardan las claves de negocio, links que guardan las relaciones entre claves y satélites que guardan los atributos descriptivos con toda su historia de cambios. Las tres son de solo inserción, así que la bóveda conserva cada versión de cada registro de cada fuente, y añadir una fuente nueva significa añadir tablas en lugar de cambiar las existentes.
 
 ## También conocido como
 
-Modelado Data Vault (Data Vault modeling); Data Vault 2.0 para el método revisado que agrega claves hash, una división entre bóveda cruda y bóveda de negocio, y prácticas prescritas de carga y de proyecto.
+Modelado Data Vault (Data Vault modeling); Data Vault 2.0 para el método revisado que añade claves hash, una división entre bóveda cruda y bóveda de negocio, y prácticas prescritas de carga y de proyecto.
 
 ## Intención
 
@@ -40,18 +40,18 @@ Integrar datos de muchos sistemas de origen cambiantes en un solo almacén histo
 
 ## Problema
 
-Una aseguradora tiene las pólizas en un sistema mainframe, los siniestros en un paquete comercial de siniestros, la clientela en dos CRM heredados de una adquisición y los pagos en un servicio de facturación en la nube. El equipo de analítica construyó un esquema de estrella (consulta [Esquema de estrella](../esquema-de-estrella/)) directamente a partir de estas fuentes. Cada vez que una fuente cambia (el proveedor de siniestros agrega un tipo de cobertura, se migra el segundo CRM, finanzas redefine «póliza activa»), las tablas de dimensiones y de hechos deben rediseñarse y volver a cargarse. La historia desaparece cada vez que se eligió una sobrescritura de tipo 1 para ahorrar esfuerzo. Cuando alguien de auditoría pregunta «¿qué decía el almacén de datos que era la prima de esta póliza el 3 de marzo, y qué sistema lo dijo?», nadie puede responder.
+Una aseguradora tiene las pólizas en un sistema mainframe, los siniestros en un paquete comercial de siniestros, la clientela en dos CRM heredados de una adquisición y los pagos en un servicio de facturación en la nube. El equipo de analítica construyó un esquema de estrella (consulta [Esquema de estrella](../esquema-de-estrella/)) directamente a partir de estas fuentes. Cada vez que una fuente cambia (el proveedor de siniestros añade un tipo de cobertura, se migra el segundo CRM, finanzas redefine «póliza activa»), las tablas de dimensiones y de hechos deben rediseñarse y volver a cargarse. La historia desaparece cada vez que se eligió una sobrescritura de tipo 1 para ahorrar esfuerzo. Cuando alguien de auditoría pregunta «¿qué decía el almacén de datos que era la prima de esta póliza el 3 de marzo, y qué sistema lo dijo?», nadie puede responder.
 
 El problema de fondo es que un esquema de estrella mezcla tres cosas que cambian a ritmos distintos: la identidad de las entidades de negocio (un número de póliza rara vez cambia de significado), las relaciones entre ellas (una póliza pertenece a un cliente) y los atributos descriptivos y las reglas de negocio que se les aplican (prima, estado, banda de riesgo). Combinarlas en una sola tabla significa que un cambio en cualquiera de ellas toca todo.
 
 ## Contexto y fuerzas
 
-- **Muchas fuentes, entidades que se traslapan.** El mismo cliente aparece en varios sistemas con claves distintas y atributos en conflicto.
-- **Las fuentes y las reglas cambian constantemente.** Llegan sistemas nuevos, los viejos se retiran y la definición de las métricas de negocio se mueve.
+- **Muchas fuentes, entidades que se solapan.** El mismo cliente aparece en varios sistemas con claves distintas y atributos en conflicto.
+- **Las fuentes y las reglas cambian constantemente.** Llegan sistemas nuevos, los antiguos se retiran y la definición de las métricas de negocio se mueve.
 - **Auditabilidad.** Las industrias reguladas deben mostrar qué se cargó, cuándo y de dónde, y deben poder reproducir los informes pasados.
 - **Paralelismo de carga.** Los grandes volúmenes y las muchas fuentes empujan hacia cargas que puedan ejecutarse de forma independiente, sin esperarse unas a otras por las claves sustitutas.
 - **Usabilidad de las consultas.** Quienes analizan necesitan estructuras simples y rápidas, y un modelo de integración muy normalizado no lo es.
-- **Costo para el equipo.** Más tablas y más reglas de modelado necesitan herramientas, automatización y capacitación para seguir siendo manejables.
+- **Coste para el equipo.** Más tablas y más reglas de modelado necesitan herramientas, automatización y formación para seguir siendo manejables.
 
 ## Solución
 
@@ -59,11 +59,11 @@ Modela la capa de integración con tres tipos de tabla, cada uno con una sola ta
 
 - **Hub**: una fila por cada clave de negocio única de un concepto central (número de cliente, número de póliza, número de pedido). Columnas: la clave de negocio, un hash de ella como la clave del hub, una marca de tiempo de carga y la fuente del registro. Los hubs responden «¿qué entidades existen?».
 - **Link**: una fila por cada asociación única de claves de hubs (el cliente tiene la póliza, el siniestro contra la póliza). Columnas: una clave hash calculada a partir de las claves de negocio participantes, las claves hash de los hubs, la marca de tiempo de carga y la fuente del registro. Los links responden «¿qué entidades están relacionadas?» y siempre son de muchos a muchos, así que un cambio de cardinalidad nunca obliga a volver a modelar.
-- **Satélite**: los atributos descriptivos de exactamente un hub o un link, con historia. Columnas: la clave hash del padre, la marca de tiempo de carga (juntas forman la clave primaria), un «hash diff» sobre los atributos, la fuente del registro y los atributos. Una fila nueva se inserta solo cuando cambia el hash diff. Normalmente hay un satélite por sistema de origen y por ritmo de cambio, así que las fuentes nuevas agregan satélites en lugar de alterar los existentes.
+- **Satélite**: los atributos descriptivos de exactamente un hub o un link, con historia. Columnas: la clave hash del padre, la marca de tiempo de carga (juntas forman la clave primaria), un «hash diff» sobre los atributos, la fuente del registro y los atributos. Una fila nueva se inserta solo cuando cambia el hash diff. Normalmente hay un satélite por sistema de origen y por ritmo de cambio, así que las fuentes nuevas añaden satélites en lugar de alterar los existentes.
 
 Data Vault 2.0 calcula las claves [aplicando hash](https://en.wikipedia.org/wiki/Hash_function) a las claves de negocio normalizadas en lugar de sacar [claves sustitutas](https://en.wikipedia.org/wiki/Surrogate_key) de secuencias. Como cualquier cargador puede calcular una clave por su cuenta, los hubs, los links y los satélites de fuentes distintas pueden cargarse en paralelo.
 
-La bóveda normalmente se divide en una **bóveda cruda**, que guarda los datos de la fuente sin aplicar reglas de negocio, y una **bóveda de negocio**, que agrega satélites derivados, links de equivalencia para la clientela deduplicada y tablas de punto en el tiempo y puente que abaratan las consultas. Río abajo, los **data marts de información** (a menudo esquemas de estrella o de copo de nieve; consulta [Esquema de copo de nieve](../esquema-de-copo-de-nieve/)) se construyen como vistas o tablas sobre la bóveda y pueden eliminarse y reconstruirse cada vez que cambien las necesidades de informes.
+La bóveda normalmente se divide en una **bóveda cruda**, que guarda los datos de la fuente sin aplicar reglas de negocio, y una **bóveda de negocio**, que añade satélites derivados, links de equivalencia para la clientela deduplicada y tablas de punto en el tiempo y puente que abaratan las consultas. Aguas abajo, los **data marts de información** (a menudo esquemas de estrella o de copo de nieve; consulta [Esquema de copo de nieve](../esquema-de-copo-de-nieve/)) se construyen como vistas o tablas sobre la bóveda y pueden eliminarse y reconstruirse cada vez que cambien las necesidades de informes.
 
 ## Estructura
 
@@ -100,7 +100,7 @@ Los hubs están en el centro de cada concepto de negocio y no contienen nada má
 
 ## Ejemplo
 
-Este cargador en TypeScript toma filas preparadas del sistema de administración de pólizas y las escribe en un hub, un link y un satélite. Calcula las claves hash y los hash diff, inserta los hubs y los links solo cuando la clave es nueva, e inserta una fila de satélite solo cuando los atributos cambiaron desde la versión más reciente. Cada sentencia es una inserción: nada se actualiza.
+Este cargador en TypeScript toma filas preparadas del sistema de gestión de pólizas y las escribe en un hub, un link y un satélite. Calcula las claves hash y los hash diff, inserta los hubs y los links solo cuando la clave es nueva, e inserta una fila de satélite solo cuando los atributos cambiaron desde la versión más reciente. Cada sentencia es una inserción: nada se actualiza.
 
 ```typescript
 import { createHash } from "node:crypto";
@@ -221,7 +221,7 @@ Tres propiedades del código sostienen el patrón. Las claves vienen de aplicar 
 
 ## Cuándo usarlo
 
-- Integras muchas fuentes operativas, con entidades que se traslapan y cambios frecuentes en las fuentes, en un solo almacén de datos empresarial.
+- Integras muchas fuentes operativas, con entidades que se solapan y cambios frecuentes en las fuentes, en un solo almacén de datos empresarial.
 - La regulación o la auditoría interna exigen la historia completa con el linaje hasta el registro de origen y el momento de carga.
 - Las reglas de negocio no están asentadas o están en disputa, y quieres guardar la historia cruda antes de que alguien decida cómo interpretarla.
 - Varios equipos cargan fuentes distintas en paralelo y no deben bloquearse entre sí por secuencias de claves sustitutas compartidas.
@@ -233,19 +233,19 @@ Tres propiedades del código sostienen el patrón. Las claves vienen de aplicar 
 - Nadie en el equipo conoce el método y no hay herramientas. Una bóveda aplicada a medias, con actualizaciones que se cuelan y satélites de granularidad mezclada, es peor que una bóveda o que un modelo dimensional simple.
 - Las personas usuarias necesitan consultar directamente la capa de integración. Las consultas sobre la bóveda necesitan muchas uniones y lógica de punto en el tiempo; construye primero los data marts.
 - Tu plataforma ya te da historia inmutable barata (por ejemplo, instantáneas de tablas en un lakehouse; consulta [Lakehouse de datos](../lakehouse-de-datos/)) y quienes auditan están satisfechos con copias crudas de la fuente más los registros de [Captura de datos de cambios](../captura-de-datos-de-cambios/).
-- Las metas de latencia son de segundos. La carga de la bóveda y la construcción de los data marts son normalmente por lotes o por microlotes.
+- Los objetivos de latencia son de segundos. La carga de la bóveda y la construcción de los data marts son normalmente por lotes o por microlotes.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las fuentes nuevas agregan tablas sin cambiar las existentes | Muchas más tablas que un modelo dimensional, y muchas más uniones |
+| Las fuentes nuevas añaden tablas sin cambiar las existentes | Muchas más tablas que un modelo dimensional, y muchas más uniones |
 | La historia de solo inserción da una pista de auditoría completa | No es cómoda para consultar; requiere data marts, tablas de punto en el tiempo o puentes encima |
 | Las claves hash permiten cargas paralelas e independientes | Las colisiones de hash, la normalización de claves y el diseño del hash diff requieren cuidado |
 | La historia cruda sobrevive a los cambios en las reglas de negocio, así que los data marts pueden reconstruirse | El almacenamiento crece con cada cambio; los satélites necesitan dividirse por ritmo de cambio |
 | Una estructura muy regular se presta a la generación de código | Curva de aprendizaje empinada; los beneficios dependen de la disciplina y la automatización |
 
-La tensión central está entre la adaptabilidad y lo directo. Data Vault pospone cada interpretación, conserva cada versión y aísla cada preocupación, lo que hace al almacén de datos resistente al cambio y fácil de auditar. El precio es una capa de modelado extra que nadie consulta directamente y que necesita sus propias herramientas. Elígelo cuando el costo de retrabajar un almacén de datos por cada fuente nueva o cambio de reglas sea claramente mayor que el costo de esa capa.
+La tensión central está entre la adaptabilidad y lo directo. Data Vault pospone cada interpretación, conserva cada versión y aísla cada preocupación, lo que hace al almacén de datos resistente al cambio y fácil de auditar. El precio es una capa de modelado extra que nadie consulta directamente y que necesita sus propias herramientas. Elígelo cuando el coste de rehacer un almacén de datos por cada fuente nueva o cambio de reglas sea claramente mayor que el coste de esa capa.
 
 ## Notas de implementación
 
@@ -253,12 +253,12 @@ La tensión central está entre la adaptabilidad y lo directo. Data Vault pospon
 - **Normaliza las claves antes de aplicar hash.** Recorta, pasa a mayúsculas y usa un delimitador entre las partes compuestas. Una normalización inconsistente crea hubs duplicados que parecen correctos.
 - **Divide los satélites por fuente y por ritmo de cambio.** Un satélite que mezcla un saldo que cambia a diario con un nombre que cambia rara vez vuelve a guardar el nombre en cada cambio de saldo.
 - **Usa tablas de punto en el tiempo (PIT) y tablas puente.** Precalculan «qué fila de satélite estaba vigente en el momento T» para cada clave de hub, lo que convierte las consultas sobre la bóveda de vuelta en equiuniones simples.
-- **Trata explícitamente los datos tardíos o corregidos.** La carga de solo inserción con marcas de tiempo de carga registra cuándo el almacén de datos se enteró de algo. Si también necesitas cuándo era verdad en el negocio, agrega una columna de tiempo efectivo y lee [Datos bitemporales](../datos-bitemporales/).
+- **Trata explícitamente los datos tardíos o corregidos.** La carga de solo inserción con marcas de tiempo de carga registra cuándo el almacén de datos se enteró de algo. Si también necesitas cuándo era verdad en el negocio, añade una columna de tiempo efectivo y lee [Datos bitemporales](../datos-bitemporales/).
 - **Prueba los cargadores repitiendo.** Carga el mismo lote preparado dos veces y comprueba que no haya filas nuevas; carga un lote cambiado y comprueba una fila de satélite nueva por clave cambiada.
 
 ## Usos conocidos
 
-- Dan Linstedt desarrolló el método en la década de 1990 y lo publicó en una serie de artículos a partir del 2000; Data Vault 2.0 llegó en la década de 2010.
+- Dan Linstedt desarrolló el método en la década de 1990 y lo publicó en una serie de artículos a partir de 2000; Data Vault 2.0 llegó en la década de 2010.
 - Herramientas de automatización como los paquetes de dbt (por ejemplo, AutomateDV), WhereScape y VaultSpeed generan estructuras y cargadores de Data Vault.
 - Proveedores de almacenes de datos como Snowflake y Databricks publican guías para implementar Data Vault en sus plataformas, a menudo asignando la bóveda cruda a una capa plata en una [Arquitectura medallón](../arquitectura-medallón/).
 
@@ -267,7 +267,7 @@ La tensión central está entre la adaptabilidad y lo directo. Data Vault pospon
 - [Esquema de estrella](../esquema-de-estrella/): la forma habitual de los data marts de información construidos encima de una bóveda; optimizado para las consultas, no para la integración.
 - [Esquema de copo de nieve](../esquema-de-copo-de-nieve/): normaliza las dimensiones para el mantenimiento, mientras que Data Vault normaliza todo el modelo para la integración y la historia.
 - [Dimensión de cambio lento](../dimensión-de-cambio-lento/): la historia de las dimensiones dentro de un data mart; un satélite de la bóveda es en la práctica historia de tipo 2 para todo.
-- [Datos bitemporales](../datos-bitemporales/): agrega el tiempo efectivo de negocio a la historia por momento de carga de la bóveda.
+- [Datos bitemporales](../datos-bitemporales/): añade el tiempo efectivo de negocio a la historia por momento de carga de la bóveda.
 - [Captura de datos de cambios](../captura-de-datos-de-cambios/): una fuente común para el área de preparación desde la que carga la bóveda.
 - [Extraer, cargar, transformar](../extraer-cargar-transformar/): la bóveda cruda encaja en un flujo ELT, con las reglas de negocio aplicadas después dentro del almacén de datos.
 - [Arquitectura medallón](../arquitectura-medallón/) y [Lakehouse de datos](../lakehouse-de-datos/): plataformas y capas donde a menudo se coloca una bóveda.
@@ -279,5 +279,5 @@ La tensión central está entre la adaptabilidad y lo directo. Data Vault pospon
 - Ralph Kimball y Margy Ross, *The Data Warehouse Toolkit*, 3.ª edición, Wiley, 2013. <https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/>
 - W. H. Inmon, *Building the Data Warehouse*, 4.ª edición, Wiley, 2005. <https://www.wiley.com/en-us/Building+the+Data+Warehouse%2C+4th+Edition-p-9780764599446>
 - Joe Reis y Matt Housley, *Fundamentals of Data Engineering*, O'Reilly, 2022. El capítulo 8 compara Inmon, Kimball y Data Vault.
-- Data Vault Alliance, la organización de capacitación y comunidad fundada por Dan Linstedt. <https://datavaultalliance.com/>
+- Data Vault Alliance, la organización de formación y comunidad fundada por Dan Linstedt. <https://datavaultalliance.com/>
 - Wikipedia, «Data vault modeling». <https://en.wikipedia.org/wiki/Data_vault_modeling>

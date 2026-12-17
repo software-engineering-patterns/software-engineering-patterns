@@ -37,13 +37,13 @@ Modelado de tabla única (single-table modeling), tabla sobrecargada (overloaded
 
 ## Intención
 
-Atender cada camino de lectura conocido de un servicio con una sola solicitud a un almacén particionado horizontalmente que no tiene uniones, colocando juntos los elementos relacionados bajo claves de partición compartidas y codificando el orden en claves de ordenamiento compuestas.
+Atender cada camino de lectura conocido de un servicio con una sola solicitud a un almacén particionado horizontalmente que no tiene uniones, colocando juntos los elementos relacionados bajo claves de partición compartidas y codificando el orden en claves de ordenación compuestas.
 
 ## Problema
 
 Estás moviendo el servicio de pedidos de una tienda en línea de PostgreSQL a Amazon DynamoDB, una base de datos [NoSQL](https://en.wikipedia.org/wiki/NoSQL) que escala aplicando un hash a la clave de partición de cada elemento para repartirlo entre nodos de almacenamiento. El esquema relacional tenía tres tablas (customers, orders, order_items) y la página del cliente ejecutaba una consulta con dos uniones.
 
-La primera migración refleja ese esquema: tres tablas de DynamoDB. Ahora la página del cliente necesita un `GetItem` sobre Customers, un `Query` sobre Orders por cliente y luego un `BatchGetItem` sobre OrderItems para cada pedido mostrado. Son tres viajes de ida y vuelta secuenciales, cada uno cobrado por separado, cada uno con su propia cola de latencia. La latencia p99 de la página se duplica. Peor aún, no hay forma sin transacciones de mantener consistentes las tres tablas, y «el pedido sin sus artículos» se vuelve un estado que la persona usuaria de verdad puede ver.
+La primera migración refleja ese esquema: tres tablas de DynamoDB. Ahora la página del cliente necesita un `GetItem` sobre Customers, un `Query` sobre Orders por cliente y luego un `BatchGetItem` sobre OrderItems para cada pedido mostrado. Son tres viajes de ida y vuelta secuenciales, cada uno cobrado por separado, cada uno con su propia cola de latencia. La latencia p99 de la página se duplica. Peor aún, no hay forma sin transacciones de mantener consistentes las tres tablas, y «el pedido sin sus artículos» se convierte en un estado que la persona usuaria de verdad puede ver.
 
 DynamoDB no tiene operador de unión por diseño: las uniones no escalan de forma predecible entre particiones, y la latencia predecible a cualquier escala es toda la promesa del producto. Si quieres un solo viaje de ida y vuelta, los datos tienen que guardarse de la forma en que se leen.
 
@@ -51,9 +51,9 @@ DynamoDB no tiene operador de unión por diseño: las uniones no escalan de form
 
 - **Sin uniones, por diseño.** El almacén ofrece búsquedas por clave, consultas por rango dentro de una partición e índices secundarios. Todo lo demás es un recorrido completo.
 - **Los viajes de ida y vuelta cuestan latencia y dinero.** Cada solicitud tiene sobrecarga de red y se cobra por unidad de capacidad de lectura o escritura.
-- **Los patrones de acceso son conocidos en su mayoría.** Un servicio transaccional suele tener una lista corta y estable de consultas: obtener al cliente, listar los pedidos de un cliente del más nuevo al más viejo, obtener un pedido con sus artículos, encontrar pedidos por estado.
-- **Las particiones tienen límites de rendimiento.** Las claves deben repartir la carga; una clave en la que todos escriben se vuelve una partición caliente.
-- **Las colecciones de elementos son la unidad de localidad.** Los elementos que comparten una clave de partición se guardan juntos, ordenados por la clave de ordenamiento, y pueden leerse en un solo `Query`.
+- **Los patrones de acceso son conocidos en su mayoría.** Un servicio transaccional suele tener una lista corta y estable de consultas: obtener al cliente, listar los pedidos de un cliente del más reciente al más antiguo, obtener un pedido con sus artículos, encontrar pedidos por estado.
+- **Las particiones tienen límites de rendimiento.** Las claves deben repartir la carga; una clave en la que todos escriben se convierte en una partición caliente.
+- **Las colecciones de elementos son la unidad de localidad.** Los elementos que comparten una clave de partición se guardan juntos, ordenados por la clave de ordenación, y pueden leerse en un solo `Query`.
 - **La flexibilidad sale cara después.** Un patrón de acceso nuevo que las claves no admiten puede requerir un relleno de datos o un índice nuevo.
 
 ## Solución
@@ -63,7 +63,7 @@ Empieza por listar cada patrón de acceso, con sus entradas y el tamaño esperad
 - **Nombres de clave genéricos.** Las claves de la tabla se llaman `PK` y `SK` (y `GSI1PK`, `GSI1SK` para el primer índice secundario global), porque cada tipo de entidad pone cosas distintas en ellas.
 - **Valores de clave con prefijo.** Los valores llevan el tipo de entidad: `CUSTOMER#c-42`, `ORDER#o-981`. Esto evita que los distintos tipos choquen y hace que los elementos se describan solos.
 - **Colecciones de elementos para uno a muchos.** Un cliente y sus pedidos comparten `PK = CUSTOMER#c-42`. Un `Query` sobre esa clave devuelve ambos en una sola solicitud.
-- **Claves de ordenamiento para ordenar y filtrar.** Los pedidos usan `SK = #ORDER#2026-12-01T10:15:00Z#o-981`, así que la colección queda ordenada por tiempo y una condición `begins_with` o de rango selecciona una ventana.
+- **Claves de ordenación para ordenar y filtrar.** Los pedidos usan `SK = #ORDER#2026-12-01T10:15:00Z#o-981`, así que la colección queda ordenada por tiempo y una condición `begins_with` o de rango selecciona una ventana.
 - **Índices secundarios invertidos o sobrecargados.** Un índice secundario global (GSI) vuelve a particionar los mismos elementos por atributos distintos, dando un segundo camino de acceso, por ejemplo, «el pedido con sus artículos por id de pedido».
 - **Atributos duplicados.** Donde una lectura necesita un valor de una entidad relacionada, cópialo, como en cualquier [Desnormalización](../desnormalización/) deliberada.
 - **Transacciones en los bordes.** Las escrituras de varios elementos que deben tener éxito juntas, como un pedido y sus líneas, usan la API de escritura transaccional del almacén.
@@ -86,7 +86,7 @@ flowchart LR
     O1 -. "GSI1PK ORDER#o-981" .-> P2
 ```
 
-La partición del cliente guarda el perfil y sus pedidos. Como `#` se ordena antes que las letras, una consulta descendente devuelve primero el perfil y luego los pedidos del más nuevo al más viejo, así que «la página del cliente» es un solo `Query` con un límite. Las líneas de pedido viven en su propia partición con clave por id de pedido. El elemento del pedido también lleva `GSI1PK = ORDER#o-981`, igual que sus líneas, así que una consulta sobre el GSI devuelve un pedido junto con todas sus líneas.
+La partición del cliente guarda el perfil y sus pedidos. Como `#` se ordena antes que las letras, una consulta descendente devuelve primero el perfil y luego los pedidos del más reciente al más antiguo, así que «la página del cliente» es un solo `Query` con un límite. Las líneas de pedido viven en su propia partición con clave por id de pedido. El elemento del pedido también lleva `GSI1PK = ORDER#o-981`, igual que sus líneas, así que una consulta sobre el GSI devuelve un pedido junto con todas sus líneas.
 
 ## Ejemplo
 
@@ -193,7 +193,7 @@ export class OrderStore {
 }
 ```
 
-Y en uso, desde un manejador de pago y una página del cliente:
+Y en uso, desde un gestor de pago y una página del cliente:
 
 ```typescript
 const store = new OrderStore();
@@ -220,13 +220,13 @@ Fíjate en que es el atributo `Type`, no la disposición de las claves, lo que l
 - Los patrones de acceso del servicio son conocidos, pocos y estables, como en la mayoría de los microservicios transaccionales.
 - Las páginas o las llamadas a la API necesitan varios tipos de entidad relacionados a la vez y la latencia importa.
 - Quieres transacciones entre varias entidades, que en algunos almacenes solo están disponibles dentro de una tabla.
-- La simplicidad operativa importa: una tabla significa un solo conjunto de ajustes de capacidad, respaldos, alarmas y flujos.
+- La simplicidad operativa importa: una tabla significa un solo conjunto de ajustes de capacidad, copias de seguridad, alarmas y flujos.
 
 ## Cuándo no usarlo
 
 - Los patrones de acceso todavía se están descubriendo, como en un producto temprano o una carga de trabajo analítica. Una base de datos relacional o un almacén con consultas ad hoc te ahorrará rellenos de datos dolorosos.
 - Quienes analizan necesitan explorar los datos. Las claves sobrecargadas y los tipos de elemento mezclados son hostiles para las herramientas de SQL sobre exportaciones; alimenta un almacén de datos mediante [Captura de datos de cambios](../captura-de-datos-de-cambios/) en su lugar.
-- Los distintos tipos de entidad tienen necesidades de rendimiento, retención o respaldo muy diferentes. Las tablas separadas te permiten ajustar cada una.
+- Los distintos tipos de entidad tienen necesidades de rendimiento, retención o copia de seguridad muy diferentes. Las tablas separadas te permiten ajustar cada una.
 - Tu equipo es nuevo en el almacén. Varias tablas simples con unos cuantos viajes de ida y vuelta extra son más fáciles de aprender, y a muchos equipos les resultan adecuadas, sobre todo con resolvers de GraphQL que de todos modos consultan por tipo.
 - De verdad necesitas uniones y agregaciones sobre dimensiones arbitrarias. Usa la herramienta correcta, según la [Persistencia políglota](../persistencia-políglota/).
 
@@ -235,22 +235,22 @@ Fíjate en que es el atributo `Type`, no la disposición de las claves, lo que l
 | Ventajas | Desventajas |
 | --- | --- |
 | Cada patrón de acceso es una sola solicitud, con latencia predecible | El esquema es opaco: los valores de las claves codifican un significado que vive en el código |
-| Sin uniones del lado de la aplicación; menos viajes de ida y vuelta y menor costo | Los patrones de acceso nuevos pueden necesitar índices nuevos o un relleno completo de datos |
+| Sin uniones del lado de la aplicación; menos viajes de ida y vuelta y menor coste | Los patrones de acceso nuevos pueden necesitar índices nuevos o un relleno completo de datos |
 | Los elementos relacionados pueden escribirse en una sola transacción | Requiere un análisis previo y disciplinado de los patrones de acceso |
-| Una sola tabla que aprovisionar, monitorear, respaldar y transmitir | Los tipos de elemento mezclados complican las exportaciones, la analítica y la depuración ad hoc |
+| Una sola tabla que aprovisionar, monitorizar, respaldar y transmitir | Los tipos de elemento mezclados complican las exportaciones, la analítica y la depuración ad hoc |
 | Escala horizontalmente sin sorpresas del planificador de consultas | Las malas elecciones de clave crean particiones calientes que ningún ajuste de capacidad arregla |
 
-La tensión central está entre un rendimiento ajustado a las consultas de hoy y la flexibilidad para las de mañana. Un esquema relacional modela el dominio y deja que el planificador de consultas se adapte a preguntas nuevas; un diseño de tabla única modela las preguntas y abarata las respuestas, pero cada pregunta nueva es un cambio de diseño. El enfoque rinde frutos cuando la lista de preguntas es corta y estable, y se vuelve un impuesto cuando no lo es. Alex DeBrie, quien hizo mucho por popularizar el enfoque, dice explícitamente que varias tablas siguen siendo una opción razonable para muchos equipos.
+La tensión central está entre un rendimiento ajustado a las consultas de hoy y la flexibilidad para las de mañana. Un esquema relacional modela el dominio y deja que el planificador de consultas se adapte a preguntas nuevas; un diseño de tabla única modela las preguntas y abarata las respuestas, pero cada pregunta nueva es un cambio de diseño. El enfoque rinde frutos cuando la lista de preguntas es corta y estable, y se convierte en un impuesto cuando no lo es. Alex DeBrie, quien hizo mucho por popularizar el enfoque, dice explícitamente que varias tablas siguen siendo una opción razonable para muchos equipos.
 
 ## Notas de implementación
 
 - **Escribe primero la tabla de patrones de acceso.** Para cada patrón, lista la entidad, las entradas, la condición de clave, el índice y cualquier filtro. Revísala antes de escribir código.
 - **Mantén las claves genéricas y los datos explícitos.** Guarda también `customerId`, `createdAt` y `Type` como atributos ordinarios, para poder reconstruir las claves durante una migración.
-- **Usa valores ordenables en las claves de ordenamiento.** Las marcas de tiempo ISO 8601 y los [ULID](https://github.com/ulid/spec) se ordenan lexicográficamente en orden temporal; los enteros simples no, a menos que se rellenen.
+- **Usa valores ordenables en las claves de ordenación.** Las marcas de tiempo ISO 8601 y los [ULID](https://github.com/ulid/spec) se ordenan lexicográficamente en orden temporal; los enteros simples no, a menos que se rellenen.
 - **Cuidado con las particiones calientes.** Una clave de partición como `STATUS#placed` concentra cada pedido nuevo en una sola clave. Divídela en fragmentos (`STATUS#placed#3`) o elige otro diseño de índice; consulta [Particiones por rango de claves](../particiones-por-rango-de-claves/) para las ventajas y desventajas de fondo.
 - **Los índices dispersos son una característica.** Solo los elementos que tienen los atributos de clave del GSI aparecen en el índice, así que asignar `GSI2PK` solo a los pedidos abiertos da un índice barato de «pedidos abiertos».
-- **Planea las migraciones como rellenos de datos.** Agregar un patrón suele significar escribir un script que recorre la tabla y agrega atributos de clave nuevos, y luego cambiar las lecturas, al estilo de [Expandir y contraer](../expandir-y-contraer/).
-- **Prueba contra el motor real.** DynamoDB Local o un emulador en contenedor atrapan errores en las condiciones de clave y en los límites que los mocks ocultan.
+- **Planifica las migraciones como rellenos de datos.** Añadir un patrón suele significar escribir un script que recorre la tabla y añade atributos de clave nuevos, y luego cambiar las lecturas, al estilo de [Expandir y contraer](../expandir-y-contraer/).
+- **Prueba contra el motor real.** DynamoDB Local o un emulador en contenedor detectan errores en las condiciones de clave y en los límites que los mocks ocultan.
 - **Las listas de adyacencia encajan de forma natural.** Las relaciones de muchos a muchos se modelan como elementos de arista en ambas direcciones, un pariente NoSQL de la [Lista de adyacencia](../lista-de-adyacencia/) relacional.
 
 ## Usos conocidos
@@ -279,5 +279,5 @@ La tensión central está entre un rendimiento ajustado a las consultas de hoy y
 - Amazon Web Services, «Best practices for managing many-to-many relationships in DynamoDB tables» (patrón de diseño de lista de adyacencia), Amazon DynamoDB Developer Guide. <https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-adjacency-graphs.html>
 - Rick Houlihan, «Amazon DynamoDB Deep Dive: Advanced Design Patterns for DynamoDB» (DAT401), AWS re:Invent 2018.
 - Mostafa Elhemali et al., «Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service», USENIX Annual Technical Conference, 2022. <https://www.usenix.org/conference/atc22/presentation/elhemali>
-- Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, capítulos 2 y 6 sobre los modelos de datos y el particionamiento.
+- Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, capítulos 2 y 6 sobre los modelos de datos y el particionado.
 - Wikipedia, «Amazon DynamoDB». <https://en.wikipedia.org/wiki/Amazon_DynamoDB>

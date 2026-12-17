@@ -3,7 +3,7 @@ title: Peso ligero
 slug: peso-ligero
 category: object-oriented-design
 kind: pattern
-summary: Comparte un objeto inmutable entre muchos usos, guardando dentro de él el estado que es igual en todas partes y pasando desde afuera el estado que difiere.
+summary: Comparte un objeto inmutable entre muchos usos, guardando dentro de él el estado que es igual en todas partes y pasando desde fuera el estado que difiere.
 aliases:
   - Flyweight
   - Objeto ligero
@@ -34,9 +34,9 @@ Usar el uso compartido para soportar de manera eficiente grandes cantidades de o
 
 ## Problema
 
-Tu sitio de venta de entradas muestra un mapa interactivo de asientos para un estadio de 60,000 lugares. La primera versión creaba un objeto `Seat` por asiento, y cada uno llevaba todo lo necesario para dibujarlo y ponerle precio: nombre de la sección, etiqueta del nivel, precio, color de relleno, color del contorno, ruta del ícono, características de accesibilidad y un texto con la política de reembolso, además de su propia fila, número, posición y estado.
+Tu sitio de venta de entradas muestra un mapa interactivo de asientos para un estadio de 60 000 localidades. La primera versión creaba un objeto `Seat` por asiento, y cada uno llevaba todo lo necesario para dibujarlo y ponerle precio: nombre de la sección, etiqueta del nivel, precio, color de relleno, color del contorno, ruta del ícono, características de accesibilidad y un texto con la política de reembolso, además de su propia fila, número, posición y estado.
 
-En un navegador de escritorio era lento. En teléfonos de gama media la pestaña se cerraba por usar demasiada memoria durante las grandes preventas, justo cuando más importaba. Una instantánea del heap mostró el problema: cada asiento tenía sus propias copias de cadenas y arreglos que eran idénticos para miles de asientos. Solo hay alrededor de una docena de tipos distintos de asiento (club, gradería baja, gradería alta, accesible, acompañante, vista restringida), y aun así la página guardaba 60,000 copias de sus descripciones. Las pausas de recolección de basura durante el desplazamiento hacían que el mapa se trabara.
+En un navegador de escritorio era lento. En teléfonos de gama media la pestaña se cerraba por usar demasiada memoria durante las grandes preventas, justo cuando más importaba. Una instantánea del heap mostró el problema: cada asiento tenía sus propias copias de cadenas y arrays que eran idénticos para miles de asientos. Solo hay alrededor de una docena de tipos distintos de asiento (club, gradería baja, gradería alta, accesible, acompañante, vista restringida), y aun así la página guardaba 60 000 copias de sus descripciones. Las pausas de recolección de basura durante el desplazamiento hacían que el mapa diera tirones.
 
 Los datos por asiento que realmente difieren son pocos: posición, fila, número, qué tipo de asiento es y si está disponible. Todo lo demás se comparte, pero el modelo de objetos no lo sabe.
 
@@ -51,7 +51,7 @@ Los datos por asiento que realmente difieren son pocos: posición, fila, número
 
 ## Solución
 
-Identifica el estado intrínseco que comparten muchos objetos y muévelo a una clase de peso ligero inmutable. Quita el estado extrínseco de esa clase y dale parámetros para él a los métodos del peso ligero. Dirige toda la creación a través de una fábrica de pesos ligeros que guarde en caché las instancias por su clave intrínseca, de modo que pedir dos veces el mismo tipo devuelva el mismo objeto. Los clientes guardan el estado extrínseco de forma compacta (a menudo en arreglos) junto con una referencia o un índice al peso ligero.
+Identifica el estado intrínseco que comparten muchos objetos y muévelo a una clase de peso ligero inmutable. Quita el estado extrínseco de esa clase y dale parámetros para él a los métodos del peso ligero. Dirige toda la creación a través de una fábrica de pesos ligeros que guarde en caché las instancias por su clave intrínseca, de modo que pedir dos veces el mismo tipo devuelva el mismo objeto. Los clientes guardan el estado extrínseco de forma compacta (a menudo en arrays) junto con una referencia o un índice al peso ligero.
 
 Los participantes son:
 
@@ -60,7 +60,7 @@ Los participantes son:
 - **Fábrica de pesos ligeros**: crea y guarda en caché los pesos ligeros por clave, aquí `SeatTypeRegistry`. Los clientes nunca llaman directamente al constructor.
 - **Cliente**: guarda el estado extrínseco (fila, número, posición, estado) y la referencia al peso ligero, y aporta el estado extrínseco en cada llamada. Aquí, `SeatMap`.
 
-Como los pesos ligeros se comparten, deben ser [objetos inmutables](../objeto-inmutable/). Esa es la única regla que no puedes doblar.
+Como los pesos ligeros se comparten, deben ser [objetos inmutables](../objeto-inmutable/). Esa es la única regla que no puedes saltarte.
 
 La misma idea de conservar una copia de cada valor distinto aparece con otros nombres: [internamiento de cadenas](https://en.wikipedia.org/wiki/String_interning) para las cadenas y [hash consing](https://en.wikipedia.org/wiki/Hash_consing) para las estructuras de datos en los lenguajes funcionales.
 
@@ -93,7 +93,7 @@ classDiagram
     SeatMap ..> SeatType : passes extrinsic state
 ```
 
-`SeatMap` guarda 60,000 asientos como arreglos tipados paralelos de estado extrínseco más una pequeña tabla con un puñado de pesos ligeros `SeatType`. Para dibujar el asiento *i*, busca el peso ligero por índice y llama a `draw` con la posición y el estado de ese asiento. El registro garantiza que especificaciones iguales den la misma instancia de `SeatType`.
+`SeatMap` guarda 60 000 asientos como arrays tipados paralelos de estado extrínseco más una pequeña tabla con un puñado de pesos ligeros `SeatType`. Para dibujar el asiento *i*, busca el peso ligero por índice y llama a `draw` con la posición y el estado de ese asiento. El registro garantiza que especificaciones iguales den la misma instancia de `SeatType`.
 
 ## Ejemplo
 
@@ -167,7 +167,7 @@ class SeatTypeRegistry {
 }
 ```
 
-El cliente guarda el estado extrínseco de forma compacta. Los arreglos tipados mantienen 60,000 asientos en unos cuantos búferes contiguos en lugar de 60,000 objetos en el heap:
+El cliente guarda el estado extrínseco de forma compacta. Los arrays tipados mantienen 60 000 asientos en unos cuantos búferes contiguos en lugar de 60 000 objetos en el heap:
 
 ```typescript
 interface SeatRecord { section: string; row: number; seat: number; x: number; y: number; spec: SeatTypeSpec }
@@ -282,14 +282,14 @@ Los tipos de asiento se crean una vez y los comparten todos los asientos que coi
 | Los cambios a la presentación compartida (el color de un nivel) actualizan todos los usos a la vez | La caché de la fábrica puede crecer sin límite si las claves no se controlan |
 | Fomenta un almacenamiento compacto y orientado a datos del estado de cada elemento | Se pierde la identidad y el razonamiento al estilo `instanceof` sobre elementos individuales |
 
-La tensión central está entre la memoria y la claridad. Un objeto simple por elemento es el modelo más fácil de leer y depurar; el Peso ligero lo cambia por un modelo donde un «elemento» es en parte un índice en arreglos y en parte un objeto compartido. Haz el cambio cuando un perfilador muestre el costo, mantén el peso ligero pequeño y congelado, y oculta la división detrás de una clase cliente (como `SeatMap`) para que el resto de la aplicación siga viendo operaciones simples.
+La tensión central está entre la memoria y la claridad. Un objeto simple por elemento es el modelo más fácil de leer y depurar; el Peso ligero lo cambia por un modelo donde un «elemento» es en parte un índice en arrays y en parte un objeto compartido. Haz el cambio cuando un perfilador muestre el coste, mantén el peso ligero pequeño y congelado, y oculta la división detrás de una clase cliente (como `SeatMap`) para que el resto de la aplicación siga viendo operaciones simples.
 
 ## Notas de implementación
 
 - **Mide primero.** Usa instantáneas del heap o perfiles de asignación para confirmar que domina el estado duplicado. Muchos problemas de memoria percibidos son fugas, no duplicación.
 - **Congela los pesos ligeros.** En TypeScript, los campos `readonly` evitan escrituras accidentales en tiempo de compilación y `Object.freeze` lo impone en tiempo de ejecución. Un peso ligero con un campo mutable es una variable global compartida disfrazada.
 - **Controla el espacio de claves.** Construye las claves de caché solo con los campos intrínsecos, y limita la caché cuando las claves vengan de la entrada del usuario. Una caché basada en `WeakRef` puede permitir que los pesos ligeros sin uso se recolecten.
-- **Guarda el estado extrínseco como datos.** Los arreglos tipados paralelos (una «estructura de arreglos») encajan de forma natural y aprovechan bien las cachés de la CPU. Aquí es donde el Peso ligero se encuentra con el diseño orientado a datos.
+- **Guarda el estado extrínseco como datos.** Los arrays tipados paralelos (una «estructura de arrays») encajan de forma natural y aprovechan bien las cachés de la CPU. Aquí es donde el Peso ligero se encuentra con el diseño orientado a datos.
 - **Combínalo con el Compuesto con cuidado.** En un [Compuesto](../compuesto/) de hojas compartidas, una hoja no puede guardar su padre ni su posición, porque tiene muchos. Pasa ese contexto hacia abajo durante el recorrido.
 - **Fábrica, no constructor.** Haz el constructor privado o interno al módulo para que toda la creación pase por la fábrica; de lo contrario, los duplicados vuelven a colarse. Ver [Método de fábrica](../método-de-fábrica/).
 - **El Peso ligero no es un Singleton.** Un [Singleton](../singleton/) tiene exactamente una instancia de una clase; una fábrica de pesos ligeros tiene una instancia por clave distinta, posiblemente muchas por clase.

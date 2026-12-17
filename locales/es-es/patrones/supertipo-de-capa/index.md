@@ -35,7 +35,7 @@ Clase base de capa (Layer Base Class). Martin Fowler también usa la palabra «s
 
 ## Intención
 
-Eliminar la duplicación que comparten todos los tipos de una capa moviéndola a un solo supertipo, y darle al resto del sistema un solo tipo en el que pueda apoyarse cuando maneja «cualquier objeto de dominio» o «cualquier mapeador».
+Eliminar la duplicación que comparten todos los tipos de una capa moviéndola a un solo supertipo, y darle al resto del sistema un solo tipo en el que pueda apoyarse cuando trata con «cualquier objeto de dominio» o «cualquier mapeador».
 
 ## Problema
 
@@ -48,7 +48,7 @@ Imagina la capa de dominio de un sistema de pedidos construido con un [Modelo de
 
 Las primeras dos entidades implementan esto a mano. La tercera copia de la primera. Para la décima, hay tres métodos `equals` ligeramente distintos (uno compara `constructor.name`, otro se olvida por completo de comparar los tipos), dos entidades que nunca limpian sus listas de eventos y un campo de versión llamado `version` en algunas clases y `rowVersion` en otras.
 
-La capa de mapeadores tiene la misma enfermedad. Cada mapeador arma un `INSERT` o un `UPDATE`, verifica la versión, la incrementa y publica los eventos. Cada uno lo hace en un orden ligeramente distinto, y uno de ellos publica los eventos antes de que la escritura tenga éxito.
+La capa de mapeadores tiene la misma enfermedad. Cada mapeador monta un `INSERT` o un `UPDATE`, verifica la versión, la incrementa y publica los eventos. Cada uno lo hace en un orden ligeramente distinto, y uno de ellos publica los eventos antes de que la escritura tenga éxito.
 
 Nada de esto es difícil. Simplemente se repite, y el código repetido diverge. Además, no tienes ningún tipo que signifique «una entidad», así que la infraestructura genérica (una unidad de trabajo, un registro de auditoría, una caché) tiene que aceptar `unknown` y esperar lo mejor.
 
@@ -69,7 +69,7 @@ Los participantes son:
 
 - **Supertipo de capa**: la clase base abstracta, como `Entity` para la capa de dominio o `Mapper` para la capa de fuente de datos. Contiene el estado y el comportamiento compartidos y a menudo define ganchos abstractos o protegidos para las subclases.
 - **Miembros de la capa**: las clases concretas de la capa, como `Order` u `OrderMapper`. Heredan el comportamiento compartido y agregan el suyo.
-- **Clientes e infraestructura**: el código que maneja a los miembros mediante el supertipo, por ejemplo, una base de mapeador que acepta cualquier `Entity`.
+- **Clientes e infraestructura**: el código que trata con los miembros mediante el supertipo, por ejemplo, una base de mapeador que acepta cualquier `Entity`.
 
 Una capa puede tener más de un supertipo cuando tiene más de un tipo de objeto. Una capa de dominio a menudo tiene una base `Entity` y una base aparte para los objetos de valor ([Objeto de valor](../objeto-de-valor/)), porque los dos tipos tienen reglas de igualdad opuestas. Lo que el patrón desalienta es una clase base universal para todas las capas: un `BaseObject` que extiendan los objetos de dominio, los controladores y los mapeadores no tiene nada significativo en común que contener.
 
@@ -303,9 +303,9 @@ Agregar un `Customer` ahora significa escribir las reglas de negocio del cliente
 
 ## Cuándo no usarlo
 
-- El comportamiento «compartido» aplica solo a algunos miembros de la capa. Ponlo en un [Mixin](../mixin/), en un auxiliar o en un objeto colaborador en lugar de imponérselo a todos.
+- El comportamiento «compartido» se aplica solo a algunos miembros de la capa. Ponlo en un [Mixin](../mixin/), en un auxiliar o en un objeto colaborador en lugar de imponérselo a todos.
 - Las clases necesitan su único lugar de herencia para una jerarquía de dominio real, y el supertipo empujaría esa jerarquía hacia formas incómodas.
-- La clase base abarcaría varias capas (un `BaseObject` para controladores, entidades y mapeadores por igual). No hay nada significativo que compartir, y el acoplamiento es puro costo.
+- La clase base abarcaría varias capas (un `BaseObject` para controladores, entidades y mapeadores por igual). No hay nada significativo que compartir, y el acoplamiento es puro coste.
 - El comportamiento son solo un par de líneas que una función simple podría ofrecer. Una función es más fácil de probar y de quitar después.
 - Estás construyendo de forma especulativa, antes de que exista una segunda o una tercera clase. Espera a la [Regla de tres](../regla-de-tres/) y luego aplica [Extraer superclase](../extraer-superclase/).
 
@@ -316,14 +316,14 @@ Agregar un `Customer` ahora significa escribir las reglas de negocio del cliente
 | El comportamiento compartido vive exactamente en un lugar | Cada subclase está acoplada a cada detalle de la clase base |
 | Comportamiento consistente de identidad, igualdad y persistencia en toda la capa | Cambiar la clase base toca toda la capa a la vez |
 | La infraestructura genérica puede tiparse contra el supertipo | Consume el único lugar de herencia en la mayoría de los lenguajes |
-| Las clases nuevas de la capa son más cortas y se enfocan en sus propias reglas | Las clases base tienden a convertirse en tiraderos |
+| Las clases nuevas de la capa son más cortas y se enfocan en sus propias reglas | Las clases base tienden a convertirse en cajones de sastre |
 | Un hogar natural para los métodos plantilla que fijan un flujo de toda la capa | Quien lee debe buscar en dos lugares para entender una subclase |
 
 La tensión central está entre eliminar la duplicación y evitar el acoplamiento que trae la herencia. Un supertipo pequeño con tres o cuatro responsabilidades sólidas como roca se paga solo rápidamente y casi nunca cambia. Uno grande se convierte en el archivo más editado y más temido del código, donde un cambio «pequeño» en la auditoría rompe cuarenta subclases. La disciplina que mantiene sano el patrón es una prueba de pertenencia estricta: un miembro pertenece al supertipo solo si es cierto para cada clase de la capa, hoy, sin excepciones ni banderas.
 
 ## Notas de implementación
 
-- **Mantenlo delgado.** Una buena base `Entity` cabe en una pantalla. Si te encuentras agregando un campo booleano que solo algunas subclases fijan, ese comportamiento pertenece a otro lado.
+- **Mantenlo delgado.** Una buena base `Entity` cabe en una pantalla. Si te encuentras agregando un campo booleano que solo algunas subclases fijan, ese comportamiento pertenece a otro sitio.
 - **Un supertipo por tipo de objeto, no por proyecto.** Las entidades y los objetos de valor tienen semánticas de igualdad opuestas; dale a cada uno su propia base.
 - **Usa ganchos protegidos en lugar de setters públicos.** En el ejemplo, `record` es protegido para que solo la entidad misma genere eventos, y `markPersisted` es la única puerta documentada que usa la capa de persistencia.
 - **Usa genéricos para los tipos de identidad.** `Entity<TId>` permite que una entidad use cadenas UUID y otra use un [Tipo con marca](../tipo-con-marca/) sin conversiones forzadas.

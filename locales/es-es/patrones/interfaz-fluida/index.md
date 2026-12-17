@@ -37,7 +37,7 @@ API fluida (Fluent API). El encadenamiento de métodos (method chaining) se usa 
 
 ## Intención
 
-Hacer que una API se lea como una descripción de lo que quiere quien llama, eligiendo nombres de métodos del dominio y dando forma a sus tipos de retorno para que cada llamada lleve de forma natural a la siguiente. La entrada del bliki de Fowler subraya que la meta principal es la fluidez del código resultante, y que diseñar para esa fluidez requiere más esfuerzo que diseñar una API ordinaria de comandos y consultas.
+Hacer que una API se lea como una descripción de lo que quiere quien llama, eligiendo nombres de métodos del dominio y dando forma a sus tipos de retorno para que cada llamada lleve de forma natural a la siguiente. La entrada del bliki de Fowler subraya que el objetivo principal es la fluidez del código resultante, y que diseñar para esa fluidez requiere más esfuerzo que diseñar una API ordinaria de comandos y consultas.
 
 ## Problema
 
@@ -56,13 +56,13 @@ const results = await repo.searchOrders(
 );
 ```
 
-Nadie puede leer esa llamada sin tener abierta la firma del método. ¿Cuál `undefined` es ese? ¿`50_000` es un mínimo o un máximo, en dólares o en centavos? Agregar «pedidos con reembolso» significa un noveno parámetro y ediciones en cada lugar de llamada. Esto es una [Lista de parámetros larga](../lista-de-parámetros-larga/), y la corrección habitual, un objeto de opciones, ayuda con los nombres pero todavía se lee como un formulario y no como una solicitud, y no hace nada para impedir combinaciones contradictorias como «más recientes primero» y «más grandes primero» ambas activadas.
+Nadie puede leer esa llamada sin tener abierta la firma del método. ¿Cuál `undefined` es ese? ¿`50_000` es un mínimo o un máximo, en dólares o en céntimos? Agregar «pedidos con reembolso» significa un noveno parámetro y ediciones en cada lugar de llamada. Esto es una [Lista de parámetros larga](../lista-de-parámetros-larga/), y la corrección habitual, un objeto de opciones, ayuda con los nombres pero todavía se lee como un formulario y no como una solicitud, y no hace nada para impedir combinaciones contradictorias como «más recientes primero» y «más grandes primero» ambas activadas.
 
-También hay un problema de reutilización. La herramienta de soporte, la exportación de finanzas y el tablero de fraude quieren cada uno ligeras variaciones de la misma búsqueda base («pedidos pagados o enviados por más de $500 en los últimos 30 días»). Con una lista de parámetros, cada uno copia los argumentos base y ajusta uno.
+También hay un problema de reutilización. La herramienta de soporte, la exportación de finanzas y el panel de fraude quieren cada uno ligeras variaciones de la misma búsqueda base («pedidos pagados o enviados por más de 500 $ en los últimos 30 días»). Con una lista de parámetros, cada uno copia los argumentos base y ajusta uno.
 
 ## Contexto y fuerzas
 
-- **Los lugares de llamada se leen mucho más a menudo que las definiciones de la API.** Una API usada en cientos de lugares devuelve muchas veces el esfuerzo de diseño adicional.
+- **Los lugares de llamada se leen mucho más a menudo que las definiciones de la API.** Una API usada en cientos de lugares compensa con creces el esfuerzo de diseño adicional.
 - **El vocabulario del dominio ayuda.** `placedInLast(30)` dice más que `{ placedFrom: subDays(now, 30) }`.
 - **Las partes opcionales se combinan libremente.** Las búsquedas, las consultas, los datos de prueba y la configuración tienen muchas partes opcionales sin un orden fijo.
 - **Algunas partes deben ir en orden.** «Cada 15 minutos entre las 9 y las 17» no tiene sentido como «entre las 9 y las 17 cada».
@@ -88,7 +88,7 @@ Los participantes son:
 - **Método terminal**: convierte la descripción en un resultado.
 - **Cliente**: escribe la cadena.
 
-Una interfaz fluida se traslapa con el [Constructor](../constructor/) pero no es lo mismo. Un constructor separa la construcción de un objeto complejo de su representación, y puede ser fluido o no. Una interfaz fluida puede no construir nada en absoluto: las bibliotecas de aserciones, los pipelines de streams y las API de enrutamiento HTTP son fluidas sin ser constructores. También difiere del olor [Cadenas de mensajes](../cadenas-de-mensajes/): `order.getCustomer().getAddress().getCity()` navega por los detalles internos de objetos distintos, mientras que una cadena fluida sigue hablando con un solo objeto conceptual.
+Una interfaz fluida se solapa con el [Constructor](../constructor/) pero no es lo mismo. Un constructor separa la construcción de un objeto complejo de su representación, y puede ser fluido o no. Una interfaz fluida puede no construir nada en absoluto: las bibliotecas de aserciones, los pipelines de streams y las API de enrutamiento HTTP son fluidas sin ser constructores. También difiere del olor [Cadenas de mensajes](../cadenas-de-mensajes/): `order.getCustomer().getAddress().getCity()` navega por los detalles internos de objetos distintos, mientras que una cadena fluida sigue hablando con un solo objeto conceptual.
 
 ## Estructura
 
@@ -245,7 +245,7 @@ const paymentReminder = every(4).hours().between("09:00", "18:00");
 - La API tiene unos cuantos parámetros obligatorios y ninguno opcional. Una llamada simple a una función con parámetros con nombre es más clara.
 - Los métodos tienen efectos secundarios que quienes llaman necesitan ver. Ocultar una escritura en la base de datos a la mitad de una cadena es una trampa para la depuración; mantén los comandos separados de la descripción fluida.
 - La cadena necesitaría ramificaciones, bucles o manejo de errores a la mitad. El código fluido se lee bien solo cuando es lineal; si quienes llaman construyen cadenas con sentencias `if` alrededor de cada paso, un objeto de opciones puede ser más claro.
-- No puedes permitirte el esfuerzo de diseño. Una API medio fluida con nombres genéricos (`.set("x", 1).set("y", 2)`) te da los costos del encadenamiento sin la legibilidad.
+- No puedes permitirte el esfuerzo de diseño. Una API medio fluida con nombres genéricos (`.set("x", 1).set("y", 2)`) te da los costes del encadenamiento sin la legibilidad.
 - La mutación es necesaria por rendimiento y el objeto se compartirá. Un objeto fluido mutable que devuelve `this` invita a errores de alias.
 - El dominio todavía no tiene un vocabulario asentado. Los nombres fluidos fijan un lenguaje que puede cambiar; espera a que los términos sean estables.
 
@@ -269,7 +269,7 @@ La tensión central está entre la legibilidad para quienes llaman y la simplici
 - **Formatea las cadenas con una llamada por línea.** Los formateadores como Prettier lo hacen con las cadenas largas; hace que los diffs y los puntos de interrupción funcionen línea por línea.
 - **Usa tipos de etapa solo donde el orden sea real.** Cada interfaz de etapa es algo que quien mantiene el código debe entender. Para opciones en orden libre, basta un solo tipo fluido.
 - **Heredar de clases fluidas es incómodo.** Los métodos heredados devuelven el tipo base y pierden los métodos de la subclase. El tipo polimórfico `this` de TypeScript ayuda con las API mutables; para las inmutables, prefiere la composición o un tipo propio genérico.
-- **Mantén consistente el vocabulario.** Elige un tiempo verbal y un estilo (`placedInLast`, `worthAtLeast`) y apégate a ellos, como harías en cualquier [interfaz que revela la intención](../interfaz-que-revela-la-intención/).
+- **Mantén consistente el vocabulario.** Elige un tiempo verbal y un estilo (`placedInLast`, `worthAtLeast`) y cíñete a ellos, como harías en cualquier [interfaz que revela la intención](../interfaz-que-revela-la-intención/).
 - **Prueba leyendo.** La mejor revisión de una API fluida es un conjunto de lugares de llamada realistas; si no se leen bien en voz alta, cambia los nombres.
 
 ## Usos conocidos
@@ -291,7 +291,7 @@ La tensión central está entre la legibilidad para quienes llaman y la simplici
 - [Objeto inmutable](../objeto-inmutable/): la base más segura para una interfaz fluida.
 - [Estado de tipo](../estado-de-tipo/): la idea detrás de las interfaces progresivas, que codifica las secuencias válidas en tipos.
 - [Separación de comandos y consultas](../separación-de-comandos-y-consultas/): el principio que las interfaces fluidas mutables tuercen y las inmutables respetan.
-- [Cadenas de mensajes](../cadenas-de-mensajes/): el olor que se ve parecido pero navega por los detalles internos de muchos objetos.
+- [Cadenas de mensajes](../cadenas-de-mensajes/): el olor que parece similar pero navega por los detalles internos de muchos objetos.
 
 ## Referencias y lecturas adicionales
 

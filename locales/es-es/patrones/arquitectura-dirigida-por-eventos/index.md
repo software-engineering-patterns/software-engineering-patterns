@@ -41,11 +41,11 @@ Desacoplar el componente donde algo ocurre de los componentes que necesitan resp
 
 ## Problema
 
-Imagina el servicio de pedidos de una tienda en línea. Cuando un cliente hace un pedido, el servicio lo guarda y luego, en la misma solicitud, llama al servicio de inventario para reservar existencias, al servicio de correo para enviar una confirmación, al servicio de lealtad para otorgar puntos, al servicio antifraude para calificar el pedido y a la canalización de analítica para registrar la venta.
+Imagina el servicio de pedidos de una tienda en línea. Cuando un cliente hace un pedido, el servicio lo guarda y luego, en la misma solicitud, llama al servicio de inventario para reservar existencias, al servicio de correo para enviar una confirmación, al servicio de fidelización para otorgar puntos, al servicio antifraude para puntuar el pedido y a la canalización de analítica para registrar la venta.
 
-Cada una de esas llamadas es una razón para que el pago falle o se ralentice. Si el servicio de lealtad está caído por un despliegue, ¿debería fallar el pedido? Si la analítica tarda dos segundos, ¿debería esperar el cliente dos segundos? Peor aún, cada requisito nuevo cae en la misma función. Marketing quiere un correo con cupón de «primer pedido»; el almacén quiere una notificación de lista de preparación de pedidos; finanzas quiere un asiento contable. Cada solicitud significa editar, probar y volver a desplegar el servicio de pedidos, cuyo equipo ahora es dueño de la lista de integraciones de media empresa.
+Cada una de esas llamadas es una razón para que el pago falle o se ralentice. Si el servicio de fidelización está caído por un despliegue, ¿debería fallar el pedido? Si la analítica tarda dos segundos, ¿debería esperar el cliente dos segundos? Peor aún, cada requisito nuevo cae en la misma función. Marketing quiere un correo con cupón de «primer pedido»; el almacén quiere una notificación de lista de preparación de pedidos; finanzas quiere un asiento contable. Cada solicitud significa editar, probar y volver a desplegar el servicio de pedidos, cuyo equipo ahora es dueño de la lista de integraciones de media empresa.
 
-El servicio de pedidos no es realmente responsable de los puntos de lealtad ni de la analítica. Es responsable de los pedidos. Conoce un hecho que les importa a muchos otros: se realizó un pedido. El problema de diseño es cómo compartir ese hecho sin hacerse dueño de la reacción de todo el mundo.
+El servicio de pedidos no es realmente responsable de los puntos de fidelización ni de la analítica. Es responsable de los pedidos. Conoce un hecho que les importa a muchos otros: se realizó un pedido. El problema de diseño es cómo compartir ese hecho sin hacerse dueño de la reacción de todo el mundo.
 
 ## Contexto y fuerzas
 
@@ -54,7 +54,7 @@ El servicio de pedidos no es realmente responsable de los puntos de lealtad ni d
 - **Cambio independiente.** Los equipos quieren agregar reacciones sin coordinar una publicación con el equipo productor.
 - **Expectativas de consistencia.** Las personas usuarias y los sistemas posteriores a menudo toleran un retraso corto, pero algunos flujos (cobrar una tarjeta antes de enviar) necesitan un orden y garantías claros.
 - **Visibilidad.** Las llamadas directas son fáciles de rastrear en el código; las reacciones indirectas no.
-- **Manejo de fallas.** La entrega asíncrona significa que los reintentos, los duplicados y la llegada fuera de orden son normales, no excepcionales.
+- **Gestión de fallos.** La entrega asíncrona significa que los reintentos, los duplicados y la llegada fuera de orden son normales, no excepcionales.
 
 ## Solución
 
@@ -201,7 +201,7 @@ Agregar la lista de preparación de pedidos del almacén o el asiento contable d
 
 - Quien llama necesita una respuesta ahora para continuar, como «¿esta tarjeta es válida?» o «¿cuál es el precio?». Usa una solicitud y respuesta síncrona.
 - El flujo de trabajo es una secuencia estricta con un solo dueño y reglas de reversión complejas. Una función simple, o un coordinador explícito de [Orquestación](../orquestación/) o de [Saga](../saga/), es más fácil de razonar que una cadena de reacciones que nadie puede ver completa.
-- El sistema es pequeño, un solo equipo es dueño de todo y bastaría una llamada dentro del proceso o el patrón [Observador](../observador/). Un intermediario es infraestructura que debes operar, monitorear y asegurar.
+- El sistema es pequeño, un solo equipo es dueño de todo y bastaría una llamada dentro del proceso o el patrón [Observador](../observador/). Un intermediario es infraestructura que debes operar, supervisar y asegurar.
 - Las personas usuarias no pueden tolerar la [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency), por ejemplo un saldo bancario que debe reflejar una transferencia de inmediato en la siguiente pantalla.
 - Tu equipo no tiene herramientas para rastrear a través de saltos asíncronos. Sin [Rastreo distribuido](../rastreo-distribuido/) e identificadores de correlación, depurar se vuelve arqueología.
 
@@ -211,11 +211,11 @@ Agregar la lista de preparación de pedidos del almacén o el asiento contable d
 | --- | --- |
 | Los productores y los consumidores se despliegan, escalan y fallan de forma independiente | El flujo de punta a punta es implícito y difícil de ver en cualquier base de código |
 | Las reacciones nuevas no requieren cambios en el productor | Consistencia eventual; las personas usuarias pueden ver datos viejos por un momento |
-| El canal absorbe los picos de carga y las caídas de los consumidores | Los duplicados, los reintentos y la entrega fuera de orden deben manejarse en todas partes |
+| El canal absorbe los picos de carga y las caídas de los consumidores | Los duplicados, los reintentos y la entrega fuera de orden deben gestionarse en todas partes |
 | Los eventos forman un rastro de auditoría natural y se pueden reproducir | Los esquemas de los eventos se vuelven contratos públicos difíciles de cambiar |
 | Alto rendimiento mediante el procesamiento paralelo y asíncrono | Un intermediario es infraestructura crítica que hay que operar, asegurar y pagar |
 
-La tensión central está entre el desacoplamiento y la comprensibilidad. Cada componente se simplifica porque deja de saber de los demás, mientras que el sistema en su conjunto se vuelve más difícil de entender porque el código de nadie describe el flujo completo. Fowler advierte justamente sobre esto: la notificación de eventos hace fácil agregar comportamiento y difícil responder «¿qué pasa cuando se hace un pedido?». Maneja la tensión manteniendo los catálogos y los esquemas de eventos en un solo lugar descubrible, rastreando cada evento con un identificador de correlación y pasando a la orquestación explícita en los flujos de trabajo donde la secuencia misma es la regla de negocio.
+La tensión central está entre el desacoplamiento y la comprensibilidad. Cada componente se simplifica porque deja de saber de los demás, mientras que el sistema en su conjunto se vuelve más difícil de entender porque el código de nadie describe el flujo completo. Fowler advierte justamente sobre esto: la notificación de eventos hace fácil agregar comportamiento y difícil responder «¿qué pasa cuando se hace un pedido?». Gestiona la tensión manteniendo los catálogos y los esquemas de eventos en un solo lugar descubrible, rastreando cada evento con un identificador de correlación y pasando a la orquestación explícita en los flujos de trabajo donde la secuencia misma es la regla de negocio.
 
 ## Notas de implementación
 
@@ -240,7 +240,7 @@ La tensión central está entre el desacoplamiento y la comprensibilidad. Cada c
 - [Fuente de eventos](../fuente-de-eventos/): guarda los eventos como la fuente de verdad; un sistema dirigido por eventos puede usarla o no.
 - [Coreografía](../coreografía/): la forma de la topología de intermediario de ejecutar un flujo de trabajo mediante reacciones; la [Orquestación](../orquestación/) es la alternativa del mediador.
 - [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/): pon en los eventos suficientes datos para que los consumidores no tengan que volver a llamar.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica eventos de forma confiable junto con una escritura en la base de datos.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica eventos de forma fiable junto con una escritura en la base de datos.
 - [Receptor idempotente](../receptor-idempotente/): hace seguras las entregas duplicadas.
 - [Arquitectura de microservicios](../arquitectura-de-microservicios/): a menudo usa eventos para mantener desacoplados los servicios; la [Arquitectura sin servidor](../arquitectura-sin-servidor/) los usa como disparador de las funciones.
 - [Observador](../observador/): la misma idea dentro de un solo proceso, con entrega síncrona y en memoria.

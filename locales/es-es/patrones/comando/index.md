@@ -47,11 +47,11 @@ Luego se acumularon las peticiones:
 
 - El personal se equivoca al teclear cantidades, así que quiere **deshacer** y **rehacer**, varios pasos hacia atrás.
 - Los auditores quieren un **registro** de cada ajuste, en orden, con quién lo hizo y por qué.
-- Un conteo cíclico puede producir doscientos ajustes que deberían **aplicarse como un solo lote**, y revertirse juntos si uno falla.
+- Un recuento cíclico puede producir doscientos ajustes que deberían **aplicarse como un solo lote**, y revertirse juntos si uno falla.
 - Las transferencias grandes deberían **encolarse** y ejecutarse durante la noche en un proceso trabajador, no en la sesión del navegador.
 - La misma operación de «transferencia» debe poder alcanzarse desde un botón, un atajo de teclado, un lector de códigos de barras y un script de importación.
 
-Con la lógica en los manejadores de eventos, cada una de estas peticiones es una reescritura aparte. Deshacer necesita recordar qué hizo cada manejador, lo que implica que a cada manejador le crezca su propia contabilidad. El registro de auditoría queda esparcido entre los manejadores y se desincroniza. Encolar requiere que el trabajador llame código de la pantalla, cosa que no puede hacer. El problema es que la solicitud solo existe como una llamada a función que ocurre y desaparece; no hay nada de qué agarrarse.
+Con la lógica en los manejadores de eventos, cada una de estas peticiones es una reescritura aparte. Deshacer necesita recordar qué hizo cada manejador, lo que implica que a cada manejador le crezca su propia contabilidad. El registro de auditoría queda esparcido entre los manejadores y se desincroniza. Encolar requiere que el trabajador llame a código de la pantalla, cosa que no puede hacer. El problema es que la solicitud solo existe como una llamada a función que ocurre y desaparece; no hay nada a lo que agarrarse.
 
 ## Contexto y fuerzas
 
@@ -60,7 +60,7 @@ Con la lógica en los manejadores de eventos, cada una de estas peticiones es un
 - **Algunas acciones deben ser reversibles.** Revertir necesita la información que era cierta cuando se ejecutó la acción.
 - **Las acciones se combinan.** Un lote de ajustes debería comportarse como una sola acción.
 - **La uniformidad ayuda a la infraestructura.** El logging, las métricas, las verificaciones de permisos y los reintentos son más fáciles cuando todas las acciones tienen la misma forma.
-- **La ceremonia tiene un costo.** Una clase por acción es mucho código cuando bastaría una simple llamada a función.
+- **La ceremonia tiene un coste.** Una clase por acción es mucho código cuando bastaría una simple llamada a función.
 
 ## Solución
 
@@ -318,7 +318,7 @@ La tensión central está entre tratar una acción como una llamada y tratarla c
 ## Notas de implementación
 
 - **Decide cómo funciona deshacer.** O el comando calcula su inverso (revertir el delta) o captura el estado previo del receptor antes de ejecutarse y lo restaura. Lo primero es barato y preciso; lo segundo es más simple para cambios complejos y es donde entra el Memento.
-- **Captura en el momento de ejecutar lo que deshacer necesita.** Un comando de «fijar precio» debe recordar el precio anterior cuando se ejecuta, no cuando se crea, porque otros comandos pudieron ejecutarse entre tanto.
+- **Captura en el momento de ejecutar lo que deshacer necesita.** Un comando de «fijar precio» debe recordar el precio anterior cuando se ejecuta, no cuando se crea, porque otros comandos pueden haberse ejecutado entretanto.
 - **Vacía la pila de rehacer ante acciones nuevas.** Olvidarlo permite que rehacer aplique un comando a un estado para el que nunca estuvo pensado.
 - **Limita el historial.** Pon un tope a la pila de deshacer o descarta las entradas viejas; de lo contrario, las sesiones largas crecen sin límite.
 - **Separa la forma de datos del comportamiento.** Encola y persiste datos simples, y luego hidrata los comandos del lado que los consume. Versiona el formato de datos, porque los comandos encolados sobreviven a los despliegues.

@@ -228,17 +228,17 @@ El controlador conoce HTTP y nada de transacciones. El trabajo de importación c
 
 - La aplicación tiene más de un tipo de cliente (web, móvil, API, lotes, mensajería) que realiza las mismas operaciones.
 - Las operaciones necesitan transacciones que abarcan varios objetos de dominio o repositorios.
-- Las operaciones disparan efectos secundarios entre sistemas: correos, eventos, llamadas de pago, bitácoras de auditoría.
+- Las operaciones disparan efectos secundarios entre sistemas: correos, eventos, llamadas de pago, registros de auditoría.
 - Quieres una lista clara de lo que puede hacer la aplicación, útil para la autorización, la documentación y las pruebas.
 - Usas un [Modelo de dominio](../modelo-de-dominio/) y necesitas un lugar fuera de él para coordinar la persistencia y la infraestructura.
-- Planeas exponer operaciones de forma remota y quieres una interfaz local frente a la cual poner una [Fachada remota](../fachada-remota/).
+- Tienes previsto exponer operaciones de forma remota y quieres una interfaz local frente a la cual poner una [Fachada remota](../fachada-remota/).
 
 ## Cuándo no usarlo
 
 - Una aplicación pequeña con un solo cliente y lógica simple, donde los controladores que llaman directamente a guiones de transacción son lo bastante claros.
 - Cuando cada método de servicio solo reenviaría una llamada a un método de dominio, sin transacción, autorización ni efectos secundarios. Esa capa es pura sobrecarga.
 - Como lugar para poner reglas de negocio porque es conveniente. Las reglas que pertenecen al negocio pertenecen al dominio; subirlas produce un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
-- Como frontera de red por defecto. Una capa de servicio es una API dentro del proceso; volver remota cada llamada agrega latencia y modos de falla. Agrega la comunicación remota de forma deliberada.
+- Como frontera de red por defecto. Una capa de servicio es una API dentro del proceso; volver remota cada llamada agrega latencia y modos de fallo. Agrega la comunicación remota de forma deliberada.
 
 ## Ventajas y desventajas
 
@@ -247,7 +247,7 @@ El controlador conoce HTTP y nada de transacciones. El trabajo de importación c
 | Una implementación de cada caso de uso para todos los clientes | Agrega una capa, y su indirección, a cada solicitud |
 | Un dueño claro de las transacciones y los efectos secundarios | Riesgo de convertirse en un basurero de lógica de negocio |
 | Un lugar central para la autorización y la validación de la entrada | Puede crecer hasta volverse «servicios dios» enormes si no se divide por caso de uso o área |
-| El modelo de dominio queda libre de preocupaciones de infraestructura | Los servicios delgados pueden sentirse como código repetitivo en aplicaciones simples |
+| El modelo de dominio queda libre de preocupaciones de infraestructura | Los servicios delgados pueden parecer código repetitivo en aplicaciones simples |
 | Es fácil probar los casos de uso con repositorios y notificadores falsos | Decidir qué es lógica de aplicación y qué es lógica de dominio requiere criterio |
 | Una costura natural para fachadas remotas, APIs y mensajería | Las fronteras de transacción gruesas pueden ocultar problemas de contención |
 

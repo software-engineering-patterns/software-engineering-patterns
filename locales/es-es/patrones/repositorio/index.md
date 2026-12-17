@@ -33,19 +33,19 @@ Desacoplar el modelo de dominio de la tecnología de persistencia dándole una i
 
 ## Problema
 
-Piensa en un servicio de preparación de pedidos de pedidos. El caso de uso `ShipOrder` carga un pedido, verifica que esté pagado, lo marca como enviado con un número de rastreo y lo guarda. Un segundo caso de uso cancela los pedidos impagos que quedaron viejos. Un tercero muestra el historial de pedidos de un cliente.
+Piensa en un servicio de preparación de pedidos. El caso de uso `ShipOrder` carga un pedido, verifica que esté pagado, lo marca como enviado con un número de seguimiento y lo guarda. Un segundo caso de uso cancela los pedidos impagados que se han quedado antiguos. Un tercero muestra el historial de pedidos de un cliente.
 
 En la primera versión, cada caso de uso habla directamente con la base de datos. `ShipOrder` ejecuta `SELECT * FROM orders WHERE id = $1`, luego una segunda consulta para `order_lines`, luego construye un objeto `Order` campo por campo y, al final, ejecuta dos sentencias `UPDATE`. El trabajo de cancelación hace la misma carga con otra cláusula `WHERE` y copia la construcción campo por campo, pero olvida las líneas. La pantalla de historial lo hace de una tercera forma.
 
-Entonces aparecen tres problemas. Las reglas de negocio de `ShipOrder` están enterradas en SQL y en el manejo de filas, así que quien revisa no puede verlas de un vistazo. Probar la regla «no puedes enviar un pedido sin pagar» requiere una base de datos, lo que hace la prueba lenta y engorrosa. Y cuando el equipo agrega una tabla de descuentos que un pedido necesita para estar completo, hay tres lugares que corregir, y uno se va a quedar sin corregir. Lo que los casos de uso realmente quieren es «dame el pedido 42», «dame los pedidos sin pagar desde el lunes» y «guarda este pedido», en su propio vocabulario, con los detalles del cómo en un solo lugar.
+Entonces aparecen tres problemas. Las reglas de negocio de `ShipOrder` están enterradas en SQL y en la manipulación de filas, así que quien revisa no puede verlas de un vistazo. Probar la regla «no puedes enviar un pedido sin pagar» requiere una base de datos, lo que hace la prueba lenta y engorrosa. Y cuando el equipo agrega una tabla de descuentos que un pedido necesita para estar completo, hay tres lugares que corregir, y uno se va a quedar sin corregir. Lo que los casos de uso realmente quieren es «dame el pedido 42», «dame los pedidos sin pagar desde el lunes» y «guarda este pedido», en su propio vocabulario, con los detalles del cómo en un solo lugar.
 
 ## Contexto y fuerzas
 
 - **El código de dominio debería expresar la intención de negocio.** Los detalles de persistencia ocultan las reglas que importan.
 - **Cargar un agregado correctamente es sutil.** Un pedido sin sus líneas, o con líneas desactualizadas, es un objeto roto. Esa lógica pertenece a un solo lugar.
-- **Las pruebas no deberían necesitar una base de datos para las reglas de negocio.** Un almacén falso permite que las pruebas de reglas corran en milisegundos.
+- **Las pruebas no deberían necesitar una base de datos para las reglas de negocio.** Un almacén falso permite que las pruebas de reglas se ejecuten en milisegundos.
 - **La lógica de consultas tiende a duplicarse.** Cláusulas `WHERE` parecidas aparecen en muchos casos de uso a menos que tengan un hogar.
-- **La abstracción puede ocultar el costo.** Una interfaz parecida a una colección invita a llamadas dentro de ciclos que van cada una a la base de datos.
+- **La abstracción puede ocultar el coste.** Una interfaz parecida a una colección invita a llamadas dentro de bucles que van cada una a la base de datos.
 - **La tecnología de persistencia cambia.** Los ORMs, las bases de datos y las estrategias de caché cambian a lo largo de la vida de un sistema con más frecuencia que sus reglas de negocio.
 
 ## Solución
@@ -346,7 +346,7 @@ La versión en memoria no verifica versiones; conserva un pequeño conjunto de p
 | --- | --- |
 | El código de dominio expresa la intención; los detalles de persistencia viven en un solo lugar | Otra capa e interfaz que escribir y mantener |
 | Las reglas de negocio se pueden probar con una implementación en memoria | Los falsos en memoria pueden divergir del comportamiento de la base de datos (transacciones, versiones, orden) |
-| Las reglas de carga y guardado de los agregados están centralizadas y son consistentes | Una interfaz parecida a una colección oculta el costo e invita a consultas N+1 |
+| Las reglas de carga y guardado de los agregados están centralizadas y son consistentes | Una interfaz parecida a una colección oculta el coste e invita a consultas N+1 |
 | La tecnología de persistencia puede cambiar detrás de una interfaz estable | Cargar agregados completos es un desperdicio para pantallas de solo lectura que necesitan unos cuantos campos |
 | La lógica de consultas obtiene métodos con nombre y reutilizables en el lenguaje del dominio | Los métodos buscadores se multiplican a menos que introduzcas objetos de consulta o especificaciones |
 | El dominio es dueño de la interfaz, lo que impone una dirección de dependencias limpia | Los repositorios genéricos sobre ORMs a menudo agregan ceremonia con poca ganancia |
@@ -357,9 +357,9 @@ La tensión central está entre un modelo de dominio limpio y el aprovechamiento
 
 - **Un repositorio por raíz de agregado.** A las líneas de pedido se llega a través del pedido, no mediante un `OrderLineRepository`.
 - **Nombra los buscadores en el lenguaje del dominio.** `findUnpaidSince(cutoff)` es mejor que `findByStatusAndPlacedAtLessThan`. Cuando los buscadores se multipliquen, acepta un [Objeto de consulta](../objeto-de-consulta/) o una [Especificación](../especificación/) en un solo método `matching`.
-- **Devuelve agregados completos.** Carga los objetos hijos de forma anticipada en una cantidad fija de consultas, como hace `loadWhere`, o usa [Carga diferida](../carga-diferida/) a propósito y con sus costos en mente.
-- **Decide entre orientado a colecciones u orientado a la persistencia.** Con un ORM que rastrea cambios, los repositorios orientados a colecciones más una [Unidad de trabajo](../unidad-de-trabajo/) se sienten naturales. Sin uno, un `save` explícito es más simple y más honesto.
-- **Maneja la concurrencia.** Usa una verificación optimista de versión, como arriba, u otra estrategia de bloqueo para que dos personas usuarias que editan el mismo agregado no pierdan los cambios de la otra.
+- **Devuelve agregados completos.** Carga los objetos hijos de forma anticipada en una cantidad fija de consultas, como hace `loadWhere`, o usa [Carga diferida](../carga-diferida/) a propósito y con sus costes en mente.
+- **Decide entre orientado a colecciones u orientado a la persistencia.** Con un ORM que rastrea cambios, los repositorios orientados a colecciones más una [Unidad de trabajo](../unidad-de-trabajo/) resultan naturales. Sin uno, un `save` explícito es más simple y más honesto.
+- **Gestiona la concurrencia.** Usa una verificación optimista de versión, como arriba, u otra estrategia de bloqueo para que dos personas usuarias que editan el mismo agregado no pierdan los cambios de la otra.
 - **Mantén las transacciones en el servicio de aplicación cuando un caso de uso abarca varios agregados.** El repositorio guarda un agregado; el servicio decide la frontera de la transacción. Prefiere un cambio de agregado por transacción cuando puedas.
 - **Usa un [Mapa de identidad](../mapa-de-identidad/) si los objetos se cargan repetidamente en una solicitud**, para que la misma fila produzca el mismo objeto.
 - **Evita filtrar el ORM.** Devolver `IQueryable` o un constructor de consultas del ORM desde un repositorio vuelve a poner la persistencia en manos del dominio.

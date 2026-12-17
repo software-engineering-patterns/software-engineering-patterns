@@ -37,11 +37,11 @@ Servicio simulado (Mock Service), servicio falso (Fake Service). En el vocabular
 
 ## Intención
 
-Eliminar la dependencia de un servicio externo lento, poco confiable, costoso o todavía no construido en el desarrollo diario y en las pruebas automatizadas, manteniendo el código de la aplicación idéntico al que se ejecuta en producción.
+Eliminar la dependencia de un servicio externo lento, poco fiable, costoso o todavía no construido en el desarrollo diario y en las pruebas automatizadas, manteniendo el código de la aplicación idéntico al que se ejecuta en producción.
 
 ## Problema
 
-Tu sistema de pedidos calcula el impuesto sobre ventas llamando a un proveedor de impuestos externo. El proveedor es preciso y maneja miles de jurisdicciones, que es exactamente por lo que lo compraste. También es una molestia para trabajar día a día:
+Tu sistema de pedidos calcula el impuesto sobre ventas llamando a un proveedor de impuestos externo. El proveedor es preciso y gestiona miles de jurisdicciones, que es exactamente por lo que lo compraste. También es una molestia para trabajar día a día:
 
 - Cada llamada tarda de 300 a 800 milisegundos, y el entorno sandbox es todavía más lento.
 - El sandbox se cae por mantenimiento cada pocas semanas, normalmente durante una revisión de sprint.
@@ -55,7 +55,7 @@ Lo que quieres es conservar la integración real para producción y para un pequ
 
 ## Contexto y fuerzas
 
-- **Los servicios externos están fuera de tu control.** Su latencia, su disponibilidad, sus cuotas y sus datos cambian según el calendario de alguien más.
+- **Los servicios externos están fuera de tu control.** Su latencia, su disponibilidad, sus cuotas y sus datos cambian según el calendario de otra persona.
 - **La retroalimentación rápida importa.** Las pruebas unitarias y de componentes necesitan ejecutarse en segundos, lo que descarta las llamadas de red a un tercero.
 - **El determinismo importa.** Una prueba que depende de la tabla de tasas en vivo de un proveedor no puede verificar un valor exacto por mucho tiempo.
 - **La fidelidad también importa.** Cuanto más simplifica el stub, más puede alejarse de lo que hace el servicio real, y los bugs se esconden en esa brecha.
@@ -316,17 +316,17 @@ Observa que la prueba de la caída sería casi imposible contra el sandbox del p
 
 - El servicio externo es lento, tiene límite de tasa, se cobra por llamada o es inestable en su entorno de pruebas.
 - Necesitas respuestas deterministas para que las pruebas puedan verificar valores exactos.
-- Quieres ejercitar los caminos de falla (tiempos de espera agotados, respuestas de error, datos parciales) que el servicio real rara vez produce a pedido.
-- Otro equipo todavía está construyendo el servicio real, y ya acordaron la interfaz.
+- Quieres ejercitar los caminos de fallo (tiempos de espera agotados, respuestas de error, datos parciales) que el servicio real rara vez produce bajo demanda.
+- Otro equipo todavía está construyendo el servicio real, y ya se ha acordado la interfaz.
 - Las personas nuevas en el equipo deberían poder ejecutar la aplicación localmente sin credenciales ni acceso a la red.
 - Estás haciendo una demostración o una prueba de carga de tu propio sistema y no quieres cargar ni pagarle al proveedor.
 
 ## Cuándo no usarlo
 
 - Lo que más necesitas verificar es la integración misma: los formatos de las solicitudes, la autenticación, los códigos de error. Para eso usa pruebas de contrato o una pequeña suite contra el sandbox real.
-- El servicio es rápido, gratuito, local y confiable (por ejemplo, una base de datos que ejecutas en un contenedor). Una instancia real te da más confianza por poco costo.
-- Reproducir fielmente el comportamiento del servicio tomaría casi tanto código como el servicio mismo. Entonces estás manteniendo un segundo producto, y el stub se desviará.
-- Necesitas verificar cómo se llamó a tu código (argumentos exactos, conteo de llamadas). Eso es un [Objeto simulado](../objeto-simulado/) o un espía de prueba, una herramienta distinta con objetivos distintos.
+- El servicio es rápido, gratuito, local y fiable (por ejemplo, una base de datos que ejecutas en un contenedor). Una instancia real te da más confianza por poco coste.
+- Reproducir fielmente el comportamiento del servicio requeriría casi tanto código como el servicio mismo. Entonces estás manteniendo un segundo producto, y el stub se desviará.
+- Necesitas verificar cómo se llamó a tu código (argumentos exactos, recuento de llamadas). Eso es un [Objeto simulado](../objeto-simulado/) o un espía de prueba, una herramienta distinta con objetivos distintos.
 - Varias aplicaciones, escritas en lenguajes distintos, necesitan el mismo sustituto. La [Virtualización de servicios](../virtualización-de-servicios/) a nivel de red las atiende a todas desde un solo lugar.
 
 ## Ventajas y desventajas
@@ -335,9 +335,9 @@ Observa que la prueba de la caída sería casi imposible contra el sandbox del p
 | --- | --- |
 | Las pruebas se ejecutan en milisegundos sin red ni credenciales. | El stub puede alejarse del servicio real y ocultar bugs de integración. |
 | Las respuestas son deterministas y fáciles de verificar. | El comportamiento simplificado (una sola tasa fija) puede dejar pasar bugs del dominio. |
-| Los modos de falla pueden dispararse a pedido. | Cada necesidad nueva de una prueba te tienta a agregar lógica al stub. |
+| Los modos de fallo pueden dispararse bajo demanda. | Cada necesidad nueva de una prueba te tienta a agregar lógica al stub. |
 | Los equipos pueden trabajar en paralelo contra una interfaz acordada. | Requiere una interfaz de pasarela y una raíz de composición, que a algunos códigos les faltan. |
-| Sin costo por llamada, cuotas ni caídas del sandbox. | Da una falsa confianza si nada ejercita nunca el cliente real. |
+| Sin coste por llamada, cuotas ni caídas del sandbox. | Da una falsa confianza si nada ejercita nunca el cliente real. |
 
 La tensión central es la simplicidad contra la fidelidad. Un stub se gana su lugar siendo trivial: una tasa fija, una respuesta fija, un interruptor para fallar. Cada pieza de realismo que agregas hace más convincente alguna prueba y más caro mantener correcto el stub. La salida es dejar de pedirle al stub que pruebe la integración. Deja que el stub cubra tu lógica, y cubre la integración por separado con una suite delgada contra el servicio real o con [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) que fijen aquello de lo que dependes.
 
@@ -353,7 +353,7 @@ La tensión central es la simplicidad contra la fidelidad. Un stub se gana su lu
 
 ## Usos conocidos
 
-- El ejemplo de PoEAA de Fowler es un servicio de impuestos sobre ventas reemplazado por un stub con una tasa fija, extendido después para manejar estados exentos.
+- El ejemplo de PoEAA de Fowler es un servicio de impuestos sobre ventas reemplazado por un stub con una tasa fija, extendido después para gestionar estados exentos.
 - [WireMock](https://wiremock.org/) y [Mountebank](https://www.mbtest.dev/) sirven respuestas HTTP stub para los servicios que llama tu aplicación, la forma fuera del proceso del patrón.
 - [Mock Service Worker](https://mswjs.io/) intercepta `fetch` en los navegadores y en Node.js para que el código de front end pueda ejecutarse contra APIs stub durante el desarrollo y las pruebas.
 - Los proveedores de pagos suelen ofrecer modos de prueba con números de tarjeta especiales que siempre se aprueban o siempre se rechazan, una variante de la misma idea alojada por el proveedor.

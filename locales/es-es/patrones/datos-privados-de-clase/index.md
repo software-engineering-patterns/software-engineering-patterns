@@ -32,11 +32,11 @@ Controlar el acceso de escritura a los atributos de una clase, separar los datos
 
 ## Problema
 
-Toma un cliente de pasarela de pagos en un servicio de pedidos. Se construye una vez al arrancar con un ID de comercio, una clave de API, una URL base, una moneda y un límite por cargo. También lleva un poco de estado operativo, como el número de fallas consecutivas, que usa para reportar su salud.
+Toma un cliente de pasarela de pagos en un servicio de pedidos. Se construye una vez al arrancar con un ID de comercio, una clave de API, una URL base, una moneda y un límite por cargo. También lleva un poco de estado operativo, como el número de fallos consecutivos, que usa para informar de su salud.
 
 Al principio cada valor es un campo simple de la clase. Luego la base de código crece:
 
-- Alguien agrega un método `useSandbox()` para una prueba de integración. Reasigna `this.baseUrl`. La prueba pasa. Un mes después un script de soporte lo llama en producción sobre la instancia compartida, y cada solicitud de ese proceso empieza a pegarle al sandbox.
+- Alguien agrega un método `useSandbox()` para una prueba de integración. Reasigna `this.baseUrl`. La prueba pasa. Un mes después un script de soporte lo llama en producción sobre la instancia compartida, y cada solicitud de ese proceso empieza a llamar al sandbox.
 - Un cambio de logging hace `logger.info(JSON.stringify(this))` para describir el cliente. La clave de API es un campo, así que se va al agregador de logs.
 - Una refactorización fusiona dos métodos y se cuela una asignación a `this.maxAmountCents` donde se quería una variable local. El límite cambia en silencio para cada cargo posterior.
 
@@ -45,7 +45,7 @@ Marcar los campos como `private` no ayudó con ninguno de estos, porque las tres
 ## Contexto y fuerzas
 
 - **Algunos atributos son configuración, otros son estado.** La identidad, las credenciales y los límites nunca deberían cambiar después de la construcción. Los contadores, las cachés y los manejadores de conexión cambian todo el tiempo. Una clase que mezcla ambos hace que cada campo parezca igualmente modificable.
-- **Puede que el lenguaje no tenga un «final» por campo.** El JavaScript antiguo no tenía campos privados en absoluto, y las palabras clave `readonly` y `private` de TypeScript existen solo en tiempo de compilación. Los llamadores de JavaScript simple y las conversiones `as any` pasan directo sobre ellas.
+- **Puede que el lenguaje no tenga un «final» por campo.** El JavaScript antiguo no tenía campos privados en absoluto, y las palabras clave `readonly` y `private` de TypeScript existen solo en tiempo de compilación. Los llamadores de JavaScript simple y las conversiones `as any` se las saltan.
 - **Las reglas de inicialización pertenecen a un solo lugar.** La validación del formato del ID de comercio o del rango del límite debería ejecutarse una vez, no reimplementarse en cada método que pueda tocar el valor.
 - **Los secretos necesitan una exposición controlada.** Quieres que la clave de API se use, nunca que se lea y se pase de un lado a otro, y desde luego no que se serialice por accidente.
 - **Los tipos adicionales cuestan algo.** Cada clase adicional es una indirección más para quienes leen. Una clase de diez líneas con dos campos no gana nada al dividirse.
@@ -62,7 +62,7 @@ Participantes:
 - **Clase principal** (por ejemplo, `PaymentGateway`): es dueña del comportamiento. Guarda una referencia al objeto de datos y cualquier estado genuinamente mutable.
 - **Cliente**: construye la clase principal con los valores iniciales y usa su comportamiento. Nunca ve directamente el objeto de datos.
 
-El patrón aplica el [Ocultamiento de información](../ocultamiento-de-información/) un nivel más adentro: la clase principal depende de la interfaz del objeto de datos, no de campos crudos que podría sobrescribir.
+El patrón aplica el [Ocultamiento de información](../ocultamiento-de-información/) un nivel más hacia dentro: la clase principal depende de la interfaz del objeto de datos, no de campos en bruto que podría sobrescribir.
 
 ## Estructura
 
@@ -92,7 +92,7 @@ classDiagram
     PaymentGateway *-- GatewayData : owns, reads only
 ```
 
-El cliente construye un `PaymentGateway` a partir de unos ajustes. La pasarela le pasa esos ajustes a `GatewayData`, que los valida y los guarda. A partir de ahí la pasarela lee a través de getters y métodos auxiliares. La flecha de composición es de un solo sentido y de solo lectura: no hay ningún método en `GatewayData` que cambie algo, así que ninguna ruta de código en `PaymentGateway`, como sea que evolucione, puede alterar el ID de comercio ni la clave.
+El cliente construye un `PaymentGateway` a partir de unos ajustes. La pasarela le pasa esos ajustes a `GatewayData`, que los valida y los guarda. A partir de ahí la pasarela lee a través de getters y métodos auxiliares. La flecha de composición es de un solo sentido y de solo lectura: no hay ningún método en `GatewayData` que cambie algo, así que ninguna ruta de código en `PaymentGateway`, evolucione como evolucione, puede alterar el ID de comercio ni la clave.
 
 ## Ejemplo
 
@@ -197,7 +197,7 @@ class PaymentGateway {
 }
 ```
 
-Usarla se ve como cualquier otro cliente. La diferencia aparece cuando alguien intenta hacer lo incorrecto:
+Usarla es como usar cualquier otro cliente. La diferencia aparece cuando alguien intenta hacer lo incorrecto:
 
 ```typescript
 const gateway = new PaymentGateway({
@@ -219,13 +219,13 @@ console.log(JSON.stringify(gateway.describe()));
 // this.#data = new GatewayData(...) -> compile error: #data is readonly
 ```
 
-La clave de API nunca aparece en la salida serializada, el límite no puede desviarse y el único campo que cambia después de la construcción es el contador de fallas, que es exactamente lo que quien lee espera que cambie.
+La clave de API nunca aparece en la salida serializada, el límite no puede desviarse y el único campo que cambia después de la construcción es el contador de fallos, que es exactamente lo que quien lee espera que cambie.
 
 ## Cuándo usarlo
 
 - Un objeto de larga vida (un cliente, una sesión, un servicio configurado) tiene atributos que deben quedar fijos durante toda su vida, y mucha gente edita la clase.
 - Los secretos o los identificadores deberían poder usarse dentro de la clase pero nunca exponerse, reasignarse ni serializarse.
-- Trabajas en un lenguaje o una base de código sin inmutabilidad confiable por campo (JavaScript antiguo, lenguajes de scripting, código que consumen llamadores sin tipos) y necesitas una garantía en tiempo de ejecución.
+- Trabajas en un lenguaje o una base de código sin inmutabilidad fiable por campo (JavaScript antiguo, lenguajes de scripting, código que consumen llamadores sin tipos) y necesitas una garantía en tiempo de ejecución.
 - La clase mezcla configuración que se asigna una vez con estado que cambia con frecuencia, y quieres que la diferencia sea visible en la estructura del código.
 - La validación de los valores iniciales está repartida entre métodos y quieres que se ejecute una vez, en la construcción.
 
@@ -244,14 +244,14 @@ La clave de API nunca aparece en la salida serializada, el límite no puede desv
 | Los atributos que se asignan una vez no se pueden sobrescribir, ni siquiera desde los métodos propios de la clase | Una clase más que nombrar, leer y mantener sincronizada con la clase principal |
 | El estado mutable está visiblemente separado de la configuración | Los getters agregan código repetitivo, sobre todo con muchos campos |
 | La validación se ejecuta una vez, en un constructor | La clase principal lee a través de un salto adicional, que a algunos les parece ruidoso |
-| Los secretos se pueden usar sin exponerse ni serializarse | La protección es superficial: un objeto mutable guardado (arreglo, Date, URL) todavía se puede mutar a menos que se copie |
+| Los secretos se pueden usar sin exponerse ni serializarse | La protección es superficial: un objeto mutable guardado (array, Date, URL) todavía se puede mutar a menos que se copie |
 | Funciona como garantía en tiempo de ejecución, no solo como pista para el verificador de tipos | En gran medida redundante en lenguajes con modificadores final o readonly fuertes por campo |
 
-La tensión central está entre una garantía estructural y la simplicidad. El `readonly #field` del TypeScript moderno ya da la mayor parte de aquello para lo que se inventó este patrón, así que en una clase pequeña el patrón es excesivo. Se gana su lugar cuando una clase es grande y compartida, cuando los datos que se asignan una vez son un grupo coherente que vale la pena nombrar o cuando quieres la serialización, la validación y el manejo de secretos de ese grupo en un solo lugar. Úsalo como una frontera deliberada, no como un envoltorio predeterminado alrededor de cada campo.
+La tensión central está entre una garantía estructural y la simplicidad. El `readonly #field` del TypeScript moderno ya da la mayor parte de aquello para lo que se inventó este patrón, así que en una clase pequeña el patrón es excesivo. Se gana su lugar cuando una clase es grande y compartida, cuando los datos que se asignan una vez son un grupo coherente que vale la pena nombrar o cuando quieres la serialización, la validación y la gestión de secretos de ese grupo en un solo lugar. Úsalo como una frontera deliberada, no como un envoltorio predeterminado alrededor de cada campo.
 
 ## Notas de implementación
 
-- **Copia las entradas y salidas mutables.** Guardar el arreglo o el `Date` de quien llama significa que quien llama todavía puede cambiarlo. Copia al entrar y devuelve copias (o vistas de solo lectura) al salir. Bloch las llama copias defensivas.
+- **Copia las entradas y salidas mutables.** Guardar el array o el `Date` de quien llama significa que quien llama todavía puede cambiarlo. Copia al entrar y devuelve copias (o vistas de solo lectura) al salir. Bloch las llama copias defensivas.
 - **Congela el objeto de datos.** `Object.freeze(this)` al final del constructor impide agregar y reasignar propiedades en tiempo de ejecución. Es superficial, así que los objetos anidados necesitan su propio congelamiento o copia.
 - **Prefiere métodos que revelen la intención sobre getters para los valores sensibles.** `authorizationHeader()` es más seguro que `get apiKey()`, porque limita lo que quienes llaman pueden hacer con el secreto.
 - **Controla la serialización.** Implementa `toJSON` en el objeto de datos, y no confíes solo en que `JSON.stringify` omita los campos privados, porque una refactorización posterior podría convertirlos en públicos.
@@ -270,7 +270,7 @@ La tensión central está entre una garantía estructural y la simplicidad. El `
 - [Objeto inmutable](../objeto-inmutable/): hace inmutable todo el objeto; los Datos privados de clase congelan solo el subconjunto que no debe cambiar y dejan mutable el estado operativo.
 - [Objeto de valor](../objeto-de-valor/): la clase de datos a menudo es un objeto de valor en todo menos en el nombre, comparado por su contenido y sin identidad.
 - [Ocultamiento de información](../ocultamiento-de-información/): el principio que este patrón aplica dentro de una sola clase.
-- [Encapsular registro](../encapsular-registro/): la refactorización que envuelve datos crudos en un objeto con acceso controlado, un primer paso común hacia este patrón.
+- [Encapsular registro](../encapsular-registro/): la refactorización que envuelve datos en bruto en un objeto con acceso controlado, un primer paso común hacia este patrón.
 - [Eliminar método de asignación](../eliminar-método-de-asignación/): la refactorización que quita los setters de los campos que deberían quedar fijos después de la construcción.
 - [Memento](../memento/): también empaqueta el estado de un objeto en un objeto separado, pero para capturarlo y restaurarlo, no para impedir escrituras.
 - [Datos mutables](../datos-mutables/): el olor de código contra el que este patrón protege para un conjunto específico de campos.

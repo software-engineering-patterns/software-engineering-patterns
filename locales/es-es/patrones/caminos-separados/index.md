@@ -3,7 +3,7 @@ title: Caminos separados
 slug: caminos-separados
 category: domain-driven-design
 kind: pattern
-summary: Cuando el beneficio de integrar dos contextos delimitados es pequeño y el costo es grande, decide no integrarlos en absoluto y deja que cada uno resuelva sus propios problemas de forma independiente.
+summary: Cuando el beneficio de integrar dos contextos delimitados es pequeño y el coste es grande, decide no integrarlos en absoluto y deja que cada uno resuelva sus propios problemas de forma independiente.
 aliases:
   - Separate Ways
 tags:
@@ -29,21 +29,21 @@ Caminos separados es la decisión de no tener ninguna integración entre dos con
 
 ## Intención
 
-Liberar a dos equipos del costo de coordinarse y traducir cuando sus contextos tienen poca necesidad real uno del otro, para que cada uno pueda desarrollar una solución simple y especializada dentro de su propio alcance.
+Liberar a dos equipos del coste de coordinarse y traducir cuando sus contextos tienen poca necesidad real uno del otro, para que cada uno pueda desarrollar una solución simple y especializada dentro de su propio alcance.
 
 ## Problema
 
-Un grupo hotelero construye una app nueva para huéspedes con check-in desde el móvil. La persona gerente de producto lista todo lo que la app podría mostrar, y un elemento es «saldo de puntos de lealtad». La lealtad vive en un sistema de 15 años de antigüedad operado por otro departamento. No tiene API, solo una exportación nocturna por lotes al almacén de datos y una pantalla web para el personal de recepción.
+Un grupo hotelero construye una app nueva para huéspedes con check-in desde el móvil. La persona gerente de producto lista todo lo que la app podría mostrar, y un elemento es «saldo de puntos de fidelización». La fidelización vive en un sistema de 15 años de antigüedad operado por otro departamento. No tiene API, solo una exportación nocturna por lotes al almacén de datos y una pantalla web para el personal de recepción.
 
-El equipo de la app estima la integración. Necesitarían que el equipo de lealtad construyera una API (no está en su hoja de ruta), o tendrían que leer la exportación del almacén de datos (con un día de retraso y propiedad de otro equipo más), más una [Capa anticorrupción](../capa-anticorrupción/) para traducir los registros de miembros del sistema de lealtad, más el emparejamiento de identidades entre las cuentas de la app y los números de lealtad. Siendo realistas, tres meses y la buena voluntad de dos equipos.
+El equipo de la app estima la integración. Necesitarían que el equipo de fidelización construyera una API (no está en su hoja de ruta), o tendrían que leer la exportación del almacén de datos (con un día de retraso y propiedad de otro equipo más), más una [Capa anticorrupción](../capa-anticorrupción/) para traducir los registros de miembros del sistema de fidelización, más el emparejamiento de identidades entre las cuentas de la app y los números de fidelización. Siendo realistas, tres meses y la buena voluntad de dos equipos.
 
-Luego alguien pregunta qué harían los huéspedes con su saldo de puntos en una app de check-in. La respuesta: casi nada. Los huéspedes revisan sus puntos rara vez, y el sitio web de lealtad ya los muestra. La integración costaría un trimestre del año del equipo por una funcionalidad que poca gente notaría.
+Después alguien pregunta qué harían los huéspedes con su saldo de puntos en una app de check-in. La respuesta: casi nada. Los huéspedes consultan sus puntos rara vez, y el sitio web de fidelización ya los muestra. La integración costaría un trimestre del año del equipo por una funcionalidad que poca gente notaría.
 
-Cualquier persona arquitecta ha visto el reflejo opuesto: como dos sistemas tocan conceptos relacionados, alguien decide que deben estar conectados. La conexión se vuelve una dependencia, la dependencia se vuelve una carga de coordinación, y la carga frena a ambos equipos durante años.
+Cualquier persona arquitecta ha visto el reflejo opuesto: como dos sistemas tocan conceptos relacionados, alguien decide que deben estar conectados. La conexión se convierte en una dependencia, la dependencia se convierte en una carga de coordinación, y la carga frena a ambos equipos durante años.
 
 ## Contexto y fuerzas
 
-- **La integración siempre es cara.** Requiere acuerdos, traducción, pruebas entre equipos, monitoreo y liberaciones coordinadas. Esos costos continúan durante toda la vida de la conexión.
+- **La integración siempre es cara.** Requiere acuerdos, traducción, pruebas entre equipos, monitorización y lanzamientos coordinados. Esos costes continúan durante toda la vida de la conexión.
 - **No toda relación aporta valor.** Dos contextos pueden compartir un concepto (huéspedes, productos, personas empleadas) sin necesitar compartir datos sobre él.
 - **La [duplicación](https://en.wikipedia.org/wiki/Duplicate_code) a veces es más barata que el acoplamiento.** Reconstruir localmente una capacidad pequeña puede costar mucho menos que depender de la de alguien más.
 - **Los equipos quieren autonomía.** Cada dependencia le da a otro equipo poder de veto sobre tu calendario.
@@ -81,11 +81,11 @@ flowchart LR
     Web --- Members
 ```
 
-No hay flecha entre el modelo de la app para huéspedes y el modelo de lealtad. La app ofrece sus propios beneficios simples, exclusivos de la app, en lugar de puntos de lealtad reales, y enlaza al sitio web de lealtad cuando un huésped quiere ver sus puntos. El enlace punteado es un camino de navegación para una persona, no un flujo de datos entre sistemas.
+No hay flecha entre el modelo de la app para huéspedes y el modelo de fidelización. La app ofrece sus propios beneficios simples, exclusivos de la app, en lugar de puntos de fidelización reales, y enlaza al sitio web de fidelización cuando un huésped quiere ver sus puntos. El enlace punteado es un camino de navegación para una persona, no un flujo de datos entre sistemas.
 
 ## Ejemplo
 
-La app para huéspedes mantiene su propio catálogo diminuto de beneficios en lugar de integrarse con la plataforma de lealtad. También construye un enlace profundo para que los huéspedes puedan saltar al sitio web de lealtad, donde inician sesión por separado. Nada en este código llama al sistema de lealtad ni depende de su modelo.
+La app para huéspedes mantiene su propio catálogo diminuto de beneficios en lugar de integrarse con la plataforma de fidelización. También construye un enlace profundo para que los huéspedes puedan saltar al sitio web de fidelización, donde inician sesión por separado. Nada en este código llama al sistema de fidelización ni depende de su modelo.
 
 ```typescript
 // The guest app's own small model. It does not mirror loyalty tiers or points.
@@ -135,7 +135,7 @@ export function loyaltyWebsiteLink(stay: Stay): URL {
 }
 ```
 
-La pantalla de check-in compone estas piezas sin saber nunca que el sistema de lealtad existe.
+La pantalla de check-in compone estas piezas sin saber nunca que el sistema de fidelización existe.
 
 ```typescript
 interface CheckInScreen {
@@ -163,20 +163,20 @@ const screen = buildCheckInScreen("Dana", {
 console.log(screen.perks.map((p) => p.code)); // ["LATE-CHECKOUT", "WELCOME-DRINK"]
 ```
 
-El intercambio es visible. Los beneficios de la app no son beneficios de lealtad, y un miembro de nivel oro no verá en la app los beneficios de su nivel. El equipo lo aceptó, porque la alternativa era un trimestre de trabajo de integración por una funcionalidad de poco valor. Si después los miembros de nivel oro se quejan con fuerza, la entrada del mapa de contextos le dice al siguiente equipo exactamente qué se decidió y por qué, y la integración puede planearse como se debe.
+El intercambio es visible. Los beneficios de la app no son beneficios de fidelización, y un miembro de nivel oro no verá en la app los beneficios de su nivel. El equipo lo aceptó, porque la alternativa era un trimestre de trabajo de integración por una funcionalidad de poco valor. Si después los miembros de nivel oro se quejan con fuerza, la entrada del mapa de contextos le dice al siguiente equipo exactamente qué se decidió y por qué, y la integración puede planificarse como se debe.
 
 ## Cuándo usarlo
 
-- El valor de conectar dos contextos es bajo en comparación con el costo de construir y mantener la conexión.
+- El valor de conectar dos contextos es bajo en comparación con el coste de construir y mantener la conexión.
 - El otro sistema no tiene una interfaz utilizable, y crear una requeriría la hoja de ruta de otro equipo.
-- El traslape entre los contextos es lo bastante pequeño para que cada uno lo resuelva localmente con código o datos simples.
+- El solapamiento entre los contextos es lo bastante pequeño para que cada uno lo resuelva localmente con código o datos simples.
 - Las personas usuarias pueden cubrir el hueco por sí mismas con un enlace, un paso manual o un informe, y rara vez necesitan hacerlo.
-- La distancia organizacional es grande: departamentos, empresas o regímenes regulatorios distintos vuelven lenta la coordinación.
+- La distancia organizacional es grande: departamentos, empresas o regímenes regulatorios distintos ralentizan la coordinación.
 - Estás decidiendo dónde no gastar esfuerzo, para que tu [Dominio central](../dominio-central/) reciba más.
 
 ## Cuándo no usarlo
 
-- Las personas usuarias necesitan información consistente y al día en ambos contextos, y la inconsistencia causaría daño real (reservaciones dobles, precios equivocados, violaciones de cumplimiento).
+- Las personas usuarias necesitan información consistente y al día en ambos contextos, y la inconsistencia causaría daño real (reservas dobles, precios equivocados, violaciones de cumplimiento).
 - La capacidad duplicada es grande o compleja, así que construirla dos veces es más caro que integrarse una vez.
 - Los datos duplicados deben mantenerse sincronizados. Dos copias mantenidas de forma independiente del mismo hecho se separan rápido.
 - Los dos contextos son centrales para el mismo proceso de negocio. Separarlos empuja el trabajo de integración hacia las personas, que lo harán con hojas de cálculo y copiar y pegar.
@@ -189,16 +189,16 @@ El intercambio es visible. Los beneficios de la app no son beneficios de lealtad
 | Sin código de integración, contratos ni coordinación entre equipos | Funcionalidad o datos duplicados en cada contexto |
 | Cada equipo avanza a su propio ritmo con autonomía total | Las personas usuarias pueden ver información inconsistente o necesitar cambiar de aplicación |
 | Soluciones locales simples y especializadas | Revertir la decisión después significa construir la integración desde cero |
-| Elimina el acoplamiento en tiempo de ejecución y las fallas en cascada entre contextos | Las oportunidades que necesitan datos combinados son más difíciles de aprovechar |
+| Elimina el acoplamiento en tiempo de ejecución y los fallos en cascada entre contextos | Las oportunidades que necesitan datos combinados son más difíciles de aprovechar |
 | Libera esfuerzo para trabajo más valioso | Puede confundirse con descuido a menos que la decisión quede registrada |
 
-La tensión central está entre los costos del acoplamiento y los costos de la duplicación. El instinto de [No te repitas](../no-te-repitas/) (DRY) empuja hacia una sola implementación compartida. Pero DRY trata del conocimiento dentro de un diseño, y entre contextos delimitados la misma palabra a menudo significa un conocimiento distinto. Cuando dos contextos compartirían solo un poco, la duplicación es barata y local, mientras que el acoplamiento es caro y se extiende. Elige caminos separados cuando el valor de la integración es claramente pequeño, y pon por escrito las condiciones bajo las cuales lo revisarías de nuevo.
+La tensión central está entre los costes del acoplamiento y los costes de la duplicación. El instinto de [No te repitas](../no-te-repitas/) (DRY) empuja hacia una sola implementación compartida. Pero DRY trata del conocimiento dentro de un diseño, y entre contextos delimitados la misma palabra a menudo significa un conocimiento distinto. Cuando dos contextos compartirían solo un poco, la duplicación es barata y local, mientras que el acoplamiento es caro y se extiende. Elige caminos separados cuando el valor de la integración es claramente pequeño, y pon por escrito las condiciones bajo las cuales lo revisarías de nuevo.
 
 ## Notas de implementación
 
-- **Registra la decisión.** Pon la relación en el mapa de contextos con una justificación corta y un detonador para revisarla, como «integrar si más del 5% de los tickets de soporte mencionan los puntos».
-- **Mantén pequeñas las soluciones locales.** Si tu versión local de la capacidad del otro contexto empieza a crecer, esa es una señal de que la decisión debería revisarse, no de que deberías construir un segundo sistema de lealtad.
-- **Nombra las cosas de forma distinta.** Llamar «beneficios de la app» a la funcionalidad en lugar de «beneficios de lealtad» evita que las personas usuarias y desarrolladoras esperen que coincida con el otro sistema.
+- **Registra la decisión.** Pon la relación en el mapa de contextos con una justificación corta y un desencadenante para revisarla, como «integrar si más del 5 % de los tickets de soporte mencionan los puntos».
+- **Mantén pequeñas las soluciones locales.** Si tu versión local de la capacidad del otro contexto empieza a crecer, esa es una señal de que la decisión debería revisarse, no de que deberías construir un segundo sistema de fidelización.
+- **Nombra las cosas de forma distinta.** Llamar «beneficios de la app» a la funcionalidad en lugar de «beneficios de fidelización» evita que las personas usuarias y desarrolladoras esperen que coincida con el otro sistema.
 - **Prefiere los puentes a nivel de interfaz.** Los enlaces y la navegación integrada ayudan a las personas usuarias sin crear dependencias de datos.
 - **Cuidado con la integración oculta.** Un script nocturno que copia una tabla «solo esta vez» es una integración. Asúmela como tal o quítala.
 - **Revísalo periódicamente.** Los mapas de contextos cambian a medida que cambia el negocio; revisa las relaciones de caminos separados cuando cambie la estrategia.
@@ -207,7 +207,7 @@ La tensión central está entre los costos del acoplamiento y los costos de la d
 
 - Evans describe el patrón en *Domain-Driven Design* con la observación de que la integración siempre es cara y a veces el beneficio es pequeño, y el *Domain-Driven Design Reference* de 2015 lo mantiene entre los patrones de mapeo de contextos.
 - La guía de análisis de dominio de Microsoft lista caminos separados entre las relaciones de contexto a considerar al modelar microservicios.
-- Muchas organizaciones operan herramientas internas (informes de gastos, mesas de ayuda, reservación de salas) que mantienen sus propias listas de personas empleadas o de clientes en lugar de integrarse con todos los demás sistemas, enlazando hacia fuera donde se necesita.
+- Muchas organizaciones operan herramientas internas (informes de gastos, servicios de asistencia, reserva de salas) que mantienen sus propias listas de personas empleadas o de clientes en lugar de integrarse con todos los demás sistemas, enlazando hacia fuera donde se necesita.
 
 ## Patrones relacionados
 
@@ -218,7 +218,7 @@ La tensión central está entre los costos del acoplamiento y los costos de la d
 - [Núcleo compartido](../núcleo-compartido/): el acoplamiento más estrecho entre contextos; caminos separados es el más suelto.
 - [Asociación](../asociación/): coordinación estrecha entre dos equipos; apropiada cuando el valor de la integración es alto, que es el caso opuesto.
 - [Cliente-proveedor](../cliente-proveedor/): la relación que hay que negociar cuando la integración de verdad vale la pena.
-- [No te repitas](../no-te-repitas/): el principio que caminos separados parece violar, y por qué no aplica entre las fronteras de los contextos.
+- [No te repitas](../no-te-repitas/): el principio que caminos separados parece violar, y por qué no se aplica entre las fronteras de los contextos.
 
 ## Referencias y lecturas adicionales
 

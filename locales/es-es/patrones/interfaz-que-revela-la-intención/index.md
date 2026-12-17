@@ -53,9 +53,9 @@ subscription.update({
 });
 ```
 
-Soporte quiere pausar la suscripción de una persona cliente durante dos meses mientras viaja. ¿Qué banderas debería pasar la persona desarrolladora? ¿`effectiveDate` significa cuándo empieza la pausa o cuándo termina? ¿`status: "paused"` con `prorate: true` emite un crédito? ¿`skipInvoice` es obligatorio, o también suprime el correo de aviso de cancelación? La única forma de averiguarlo es leer 200 líneas de `update`, y luego leer el calendarizador de facturas al que llama, porque el comportamiento real depende de ambos.
+Soporte quiere pausar la suscripción de una persona cliente durante dos meses mientras viaja. ¿Qué banderas debería pasar la persona desarrolladora? ¿`effectiveDate` significa cuándo empieza la pausa o cuándo termina? ¿`status: "paused"` con `prorate: true` emite un crédito? ¿`skipInvoice` es obligatorio, o también suprime el correo de aviso de cancelación? La única forma de averiguarlo es leer 200 líneas de `update`, y después leer el planificador de facturas al que llama, porque el comportamiento real depende de ambos.
 
-Cada quien llama hace este viaje. Algunos adivinan. Una integración pasó `status: "canceled"` con `prorate: true` con la intención de hacer un reembolso, y en cambio creó un crédito que se aplicó a la siguiente factura de una suscripción que ya no tenía ninguna. La revisión de código no lo detectó porque la llamada se veía plausible. La interfaz exponía el mecanismo (campos de estado y banderas) en lugar de las intenciones que de verdad tienen las personas clientes y el personal de soporte: pausar, reanudar, cancelar al final del periodo, cancelar ahora con reembolso, cambiar de plan.
+Cada persona que llama hace este recorrido. Algunos adivinan. Una integración pasó `status: "canceled"` con `prorate: true` con la intención de hacer un reembolso, y en cambio creó un crédito que se aplicó a la siguiente factura de una suscripción que ya no tenía ninguna. La revisión de código no lo detectó porque la llamada parecía plausible. La interfaz exponía el mecanismo (campos de estado y banderas) en lugar de las intenciones que de verdad tienen las personas clientes y el personal de soporte: pausar, reanudar, cancelar al final del periodo, cancelar ahora con reembolso, cambiar de plan.
 
 Sin nombres que revelen la intención, el [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming)) deja de rendir frutos. La implementación está oculta en teoría, pero cada persona desarrolladora todavía debe entenderla para usar el objeto, así que toda su complejidad se filtra en la cabeza de todos.
 
@@ -255,7 +255,7 @@ Algunos detalles llevan el patrón más allá de los nombres de los métodos. `R
 
 ## Cuándo no usarlo
 
-- Para funciones auxiliares privadas muy dentro de un módulo, donde la claridad sigue importando pero el costo de renombrar es bajo y un vocabulario de dominio completo es excesivo.
+- Para funciones auxiliares privadas muy dentro de un módulo, donde la claridad sigue importando pero el coste de renombrar es bajo y un vocabulario de dominio completo es excesivo.
 - Cuando el vocabulario del dominio todavía no está asentado. Elige nombres provisionales, pero no pases días puliendo una API cuyos conceptos van a cambiar el próximo sprint; vuelve a ella cuando el lenguaje se estabilice.
 - Para las API de infraestructura genérica cuyo propósito de verdad es mecánico (`putObject`, `readBytes`). El mecanismo es su intención.
 - Cuando dividir una operación flexible produciría docenas de métodos casi idénticos sin significado de dominio. Algunas bolsas de opciones (por ejemplo, los filtros de búsqueda) son parámetros honestos, no intenciones ocultas.
@@ -268,7 +268,7 @@ Algunos detalles llevan el patrón más allá de los nombres de los métodos. `R
 | Los lugares de llamada se leen como enunciados del dominio y son fáciles de revisar | Encontrar buenos nombres lleva tiempo y conversación con personas expertas |
 | Quienes llaman no necesitan entender la implementación | Más métodos, y más estrechos, agrandan la superficie pública |
 | La implementación puede cambiar libremente detrás de intenciones estables | Renombrar operaciones públicas se propaga a quienes llaman y a otros equipos |
-| El mal uso se vuelve más difícil porque cada operación hace cumplir sus propias reglas | Un nombre específico pero equivocado puede engañar más que uno vago |
+| El mal uso resulta más difícil porque cada operación hace cumplir sus propias reglas | Un nombre específico pero equivocado puede engañar más que uno vago |
 | Las interfaces sirven además como documentación viva del modelo | Requiere disciplina mantener los nombres sincronizados mientras el dominio evoluciona |
 
 La tensión central está entre la generalidad y el significado. Una interfaz general (un solo `update` con opciones) es pequeña y parece anticipar cada necesidad, pero le carga la comprensión a cada quien llama. Una interfaz con significado (un método por intención) le pide más a quien la diseña y tiene más puntos de entrada, pero cada uno es obvio. En el código de dominio, prefiere el significado: el dominio cambia en términos de intenciones («ahora permitimos pausas de hasta 90 días»), así que una interfaz organizada de la misma forma cambia en los mismos lugares. Guarda las interfaces genéricas, con forma de mecanismo, para la infraestructura, donde el mecanismo es el propósito.
@@ -276,7 +276,7 @@ La tensión central está entre la generalidad y el significado. Una interfaz ge
 ## Notas de implementación
 
 - **Escribe primero el cliente.** Esboza el lugar de llamada o una prueba antes del cuerpo del método. Si el lugar de llamada necesita un comentario que lo explique, el nombre no está terminado.
-- **Refactoriza los nombres libremente mientras puedas.** Dentro de una base de código, [Cambiar declaración de función](../cambiar-declaración-de-función/) es barato con las herramientas modernas. A través de fronteras entre servicios, versiona la API y conserva el nombre viejo como un alias obsoleto por un tiempo.
+- **Refactoriza los nombres libremente mientras puedas.** Dentro de una base de código, [Cambiar declaración de función](../cambiar-declaración-de-función/) es barato con las herramientas modernas. A través de fronteras entre servicios, versiona la API y conserva el nombre antiguo como un alias obsoleto por un tiempo.
 - **Vigila los argumentos bandera.** Un booleano que selecciona el comportamiento es una señal fuerte para dividir el método. Los tipos de unión de literales son una buena alternativa cuando las variantes de verdad son parámetros.
 - **Separa las consultas de los comandos.** Nombra las consultas como preguntas o sustantivos (`isActiveOn`, `quoteCancellation`) y los comandos como verbos (`cancelNow`). Así quien lee sabe qué es seguro llamar dos veces.
 - **Nombra los resultados, no solo los métodos.** Los tipos de retorno como `CancellationQuote` revelan la intención mejor que las tuplas o los números sueltos.

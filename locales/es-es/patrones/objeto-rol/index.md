@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-El Objeto rol divide una entidad en un núcleo que guarda lo que siempre es cierto sobre ella (identidad, nombre, dirección) y un conjunto de objetos rol que guardan lo que es cierto solo mientras desempeña un papel particular (cliente, proveedor, empleado). El núcleo administra sus roles, los clientes le piden al núcleo el rol que les interesa, y cada rol se puede agregar o quitar mientras la entidad sigue viva. Es la respuesta estándar a «esta cosa a veces es compradora, a veces vendedora y a veces ambas».
+El Objeto rol divide una entidad en un núcleo que guarda lo que siempre es cierto sobre ella (identidad, nombre, dirección) y un conjunto de objetos rol que guardan lo que es cierto solo mientras desempeña un papel particular (cliente, proveedor, empleado). El núcleo gestiona sus roles, los clientes le piden al núcleo el rol que les interesa, y cada rol se puede agregar o quitar mientras la entidad sigue viva. Es la respuesta estándar a «esta cosa a veces es compradora, a veces vendedora y a veces ambas».
 
 ## También conocido como
 
@@ -33,7 +33,7 @@ Roles. El patrón se discute a menudo bajo el encabezado más amplio de la [prog
 
 ## Intención
 
-Adaptar un objeto a las necesidades de distintos clientes mediante objetos rol adjuntos de forma transparente, cada uno representando un rol que el objeto desempeña en el contexto de ese cliente. Es casi como lo plantean Dirk Bäumer, Dirk Riehle, Wolf Siberski y Martina Wulf. El objeto administra su conjunto de roles de forma dinámica, y cada contexto ve solo el rol que necesita.
+Adaptar un objeto a las necesidades de distintos clientes mediante objetos rol adjuntos de forma transparente, cada uno representando un rol que el objeto desempeña en el contexto de ese cliente. Es casi como lo plantean Dirk Bäumer, Dirk Riehle, Wolf Siberski y Martina Wulf. El objeto gestiona su conjunto de roles de forma dinámica, y cada contexto ve solo el rol que necesita.
 
 ## Problema
 
@@ -43,7 +43,7 @@ Considera un marketplace de empresa a empresa. Las compañías se registran, y e
 - Algunas compañías venden. Los vendedores tienen una cuenta bancaria para pagos, una tasa de comisión, una calificación de preparación de pedidos y un saldo pendiente.
 - Algunas compañías hacen ambas cosas, y un comprador puede volverse vendedor el próximo mes o tener las ventas suspendidas después de una disputa.
 
-El primer intento usa herencia: `BuyerCompany extends Company` y `SellerCompany extends Company`. Eso falla en cuanto una compañía es ambas. Una clase `BuyerSellerCompany` arregla ese caso e invita a que un tercer rol (socio logístico) duplique otra vez el número de clases. Peor aún, un objeto no puede cambiar de clase: cuando un comprador empieza a vender, tendrías que crear un objeto nuevo con una identidad nueva y parchar cada referencia al viejo.
+El primer intento usa herencia: `BuyerCompany extends Company` y `SellerCompany extends Company`. Eso falla en cuanto una compañía es ambas. Una clase `BuyerSellerCompany` arregla ese caso e invita a que un tercer rol (socio logístico) duplique otra vez el número de clases. Peor aún, un objeto no puede cambiar de clase: cuando un comprador empieza a vender, tendrías que crear un objeto nuevo con una identidad nueva y parchear cada referencia al viejo.
 
 El segundo intento pone todo en `Company`. Ahora tiene `creditLimitCents`, `paymentTermsDays`, `payoutAccount`, `commissionRate` y `fulfillmentRating`, cada uno opcional, cada uno sin sentido para algunas compañías. El servicio de pagos verifica `if (company.payoutAccount)` para decidir si algo es un vendedor, y el equipo de riesgos agrega una bandera `isSellingSuspended` que la mitad del código olvida verificar. La clase se está convirtiendo en un [Objeto dios](../objeto-dios/), y el concepto de «vendedor» solo existe como un patrón de campos que aceptan nulos.
 
@@ -53,7 +53,7 @@ El segundo intento pone todo en `Company`. Ahora tiene `creditLimitCents`, `paym
 - **Los roles van y vienen.** Una compañía gana y pierde roles a lo largo de su vida, y el objeto central debe sobrevivir a esos cambios.
 - **Los roles llevan su propio estado y sus propias reglas.** La tasa de comisión y el saldo de pagos de un vendedor son datos reales con invariantes reales, no adornos.
 - **Los subsistemas deberían mantenerse separados.** El equipo de compras no debería necesitar leer ni compilar el código de ventas, y viceversa.
-- **Las combinaciones están abiertas.** Cualquier subconjunto de roles puede aplicar a la vez, así que una clase por combinación no escala.
+- **Las combinaciones están abiertas.** Cualquier subconjunto de roles puede aplicarse a la vez, así que una clase por combinación no escala.
 - **A veces los clientes necesitan tratar cualquier rol como la entidad.** Un servicio de notificaciones puede recibir un rol de vendedor y aun así necesitar el nombre y el correo de la compañía.
 
 ## Solución
@@ -62,7 +62,7 @@ Separa la entidad en un núcleo y sus roles, y dales a ambos la misma interfaz b
 
 Los participantes son:
 
-- **Componente**: la interfaz común al núcleo y a sus roles, como `Party` con `id`, `legalName` y `contactEmail`. También declara las operaciones de administración de roles: `hasRole`, `getRole`, `addRole`, `removeRole`.
+- **Componente**: la interfaz común al núcleo y a sus roles, como `Party` con `id`, `legalName` y `contactEmail`. También declara las operaciones de gestión de roles: `hasRole`, `getRole`, `addRole`, `removeRole`.
 - **Núcleo del componente**: el objeto que guarda la identidad y los datos intrínsecos de la entidad y es dueño de su conjunto de roles.
 - **Rol del componente**: una base abstracta para los roles. Guarda una referencia al núcleo y le reenvía cada operación del Componente, para que un rol pueda ocupar el lugar de la entidad dondequiera que se espere un `Party`.
 - **Roles concretos**: `BuyerRole`, `SellerRole`, etcétera, cada uno agregando el estado y el comportamiento de un rol.
@@ -227,7 +227,7 @@ Un servicio de notificaciones que recibe la instancia de `SellerRole` todavía p
 
 ## Cuándo usarlo
 
-- Una entidad desempeña varios roles, cualquier combinación puede aplicar a la vez y los roles cambian durante su vida (clientes que se vuelven proveedores, empleados que se vuelven contratistas).
+- Una entidad desempeña varios roles, cualquier combinación puede darse a la vez y los roles cambian durante su vida (clientes que se vuelven proveedores, empleados que se vuelven contratistas).
 - Cada rol tiene estado y reglas propios con significado, así que una bandera booleana o un campo que acepta nulos ocultaría comportamiento real.
 - Subsistemas separados se interesan en roles separados, y quieres que cada uno dependa solo del rol que usa.
 - La identidad debe conservarse a través de los cambios de rol porque otros objetos guardan referencias a la entidad.
@@ -237,7 +237,7 @@ Un servicio de notificaciones que recibe la instancia de `SellerRole` todavía p
 
 - La entidad tiene un solo tipo fijo durante toda su vida. Una subclase o una unión discriminada es más simple y la verifica por completo el compilador.
 - Los «roles» difieren solo en unos cuantos valores o en una etiqueta, sin comportamiento. Basta un [Objeto tipo](../objeto-tipo/) o un campo simple.
-- El comportamiento cambia porque la entidad pasa por etapas (borrador, activa, cerrada) y solo aplica una etapa a la vez. Eso es el [Estado](../estado/).
+- El comportamiento cambia porque la entidad pasa por etapas (borrador, activa, cerrada) y solo se aplica una etapa a la vez. Eso es el [Estado](../estado/).
 - Estás modelando permisos, como «este usuario puede aprobar facturas». Eso es el [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/), donde un rol es un paquete de permisos con nombre, no un objeto con estado de dominio.
 - Tu equipo necesita una semántica simple de identidad de objetos en todas partes. Los objetos rol son objetos distintos que representan una entidad, lo que complica las verificaciones de igualdad y la caché.
 
@@ -261,7 +261,7 @@ La tensión central está entre la unidad conceptual y la separación modular. L
 - **Persiste los roles en sus propios registros.** Un mapeo común usa una tabla para el núcleo y una por tipo de rol, con el id de la parte como clave, lo que refleja la [Herencia de tabla por clase](../herencia-de-tabla-por-clase/) pero permite varias filas de rol por parte.
 - **Maneja de forma explícita la eliminación de roles.** Decide si un rol quitado se borra, se archiva con una fecha de fin o solo se desactiva. Quienes auditan normalmente quieren el historial.
 - **Pon las reglas que cruzan roles en el núcleo o en un servicio de dominio.** «Un vendedor debe tener una cuenta bancaria verificada antes de poder comprar a crédito» abarca roles y no debería vivir dentro de uno de ellos.
-- **Prueba los roles por separado.** Construye un núcleo y un solo rol por prueba. Prueba por separado la administración de roles del núcleo (agregar duplicados, quitar, buscar).
+- **Prueba los roles por separado.** Construye un núcleo y un solo rol por prueba. Prueba por separado la gestión de roles del núcleo (agregar duplicados, quitar, buscar).
 - **Llega por refactorización.** [Reemplazar subclase con delegado](../reemplazar-subclase-con-delegado/) es un primer paso natural para pasar de una subclase por rol a los objetos rol.
 
 ## Patrones relacionados

@@ -45,7 +45,7 @@ Imagina un producto de gestión de inventario que se vende a minoristas de produ
 
 Si cada una de esas cosas es código, cada cliente nuevo significa un cambio de código, una publicación y una migración. El equipo de producto intentó con subclases (`BookProduct`, `GroceryProduct`) y se ahogó en combinaciones. Intentó con una columna JSON libre y perdió por completo la validación. El código de validación, de serialización, de auditoría y de los formularios de edición necesitaba saber qué campos tenía un producto, así que cada uno guardaba su propia copia de ese conocimiento, y las copias se desalinearon.
 
-Lo que el sistema necesita es un solo lugar que describa la estructura de un producto y las políticas a su alrededor, una forma de que el código genérico lea esa descripción y una forma segura de cambiarla mientras el sistema corre.
+Lo que el sistema necesita es un solo lugar que describa la estructura de un producto y las políticas a su alrededor, una forma de que el código genérico lea esa descripción y una forma segura de cambiarla mientras el sistema está en ejecución.
 
 ## Contexto y fuerzas
 
@@ -263,7 +263,7 @@ Fíjate en que el MOP se negó a agregar un campo obligatorio. Cuidar la consist
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El comportamiento cambia en tiempo de ejecución sin ediciones de código ni publicaciones | Más difícil de leer: lo que hace el código depende de datos que están en otro lado |
+| El comportamiento cambia en tiempo de ejecución sin ediciones de código ni publicaciones | Más difícil de leer: lo que hace el código depende de datos que están en otro sitio |
 | Una sola descripción de la estructura que comparten todos los componentes genéricos | La verificación de tipos pasa del tiempo de compilación al tiempo de ejecución |
 | Soporta muchos inquilinos o variantes desde una sola base de código | La indirección y las búsquedas cuestan rendimiento |
 | El MOP da un solo lugar protegido para todos los cambios | Un MOP deficiente deja que cambios inconsistentes corrompan el sistema |

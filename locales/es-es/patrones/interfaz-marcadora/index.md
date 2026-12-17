@@ -35,7 +35,7 @@ Interfaz de etiquetado o interfaz etiqueta (tagging interface, tag interface). L
 
 ## Intención
 
-Adjuntar una propiedad semántica a un tipo de una forma que el compilador pueda verificar y que el código pueda probar, sin agregar ningún método. Joshua Bloch, en *Effective Java*, argumenta que esa es la ventaja de una interfaz marcadora sobre una anotación: define un tipo, así que los errores se pueden atrapar en tiempo de compilación en lugar de en tiempo de ejecución.
+Adjuntar una propiedad semántica a un tipo de una forma que el compilador pueda verificar y que el código pueda probar, sin agregar ningún método. Joshua Bloch, en *Effective Java*, argumenta que esa es la ventaja de una interfaz marcadora sobre una anotación: define un tipo, así que los errores se pueden detectar en tiempo de compilación en lugar de en tiempo de ejecución.
 
 ## Problema
 
@@ -50,7 +50,7 @@ Quieres el comportamiento predeterminado opuesto. Un evento debería llegar al l
 - **Algunas propiedades no tienen comportamiento.** Seguro para el log, seguro para la caché, idempotente, inmutable: son promesas, no operaciones.
 - **Fallar cerrado es mejor que fallar abierto.** Para las propiedades de seguridad, sin marcar debería significar «no permitido», para que los tipos nuevos queden excluidos hasta que alguien piense en ellos.
 - **Las verificaciones en tiempo de compilación son más baratas que los incidentes.** Un error de tipo en el editor es mejor que un hallazgo de privacidad en producción.
-- **Algunas verificaciones deben hacerse en tiempo de ejecución.** Los valores que llegan por plomería genérica (buses de mensajes, ganchos de plugins) perdieron sus tipos estáticos.
+- **Algunas verificaciones deben hacerse en tiempo de ejecución.** Los valores que llegan por fontanería genérica (buses de mensajes, ganchos de plugins) perdieron sus tipos estáticos.
 - **El tipado estructural ignora los nombres.** En TypeScript, dos tipos con la misma forma son el mismo tipo, así que un marcador debe cambiar la forma.
 - **Los marcadores se heredan.** Una subclase de una clase marcada también queda marcada, sea o no todavía cierto.
 

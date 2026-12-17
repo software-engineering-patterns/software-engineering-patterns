@@ -35,39 +35,39 @@ Arquitectura de datos orientada a dominios (domain-oriented data architecture). 
 
 ## Intención
 
-Escalar los datos analíticos junto con la organización poniendo la responsabilidad sobre los datos donde vive el conocimiento de esos datos, mientras se mantienen los datos de todos los dominios encontrables, confiables e interoperables.
+Escalar los datos analíticos junto con la organización poniendo la responsabilidad sobre los datos donde vive el conocimiento de esos datos, mientras se mantienen los datos de todos los dominios encontrables, fiables e interoperables.
 
 ## Problema
 
-Imagina una tienda con un equipo central de datos de doce personas ingenieras. Son dueñas del [lago de datos](https://en.wikipedia.org/wiki/Data_lake) y del almacén de datos, y todos los demás equipos dependen de ellas. El equipo de pago cambia la forma en que se registran los descuentos; tres semanas después el tablero de marketing muestra un pico de ingresos que no es real, porque el pipeline central todavía interpreta el formato viejo. El equipo de datos se entera por un directivo enojado. No conocen bien el dominio de pago, así que le preguntan al equipo de pago, que dice que el cambio venía en las notas de la versión.
+Imagina una tienda con un equipo central de datos de doce personas ingenieras. Son dueñas del [lago de datos](https://en.wikipedia.org/wiki/Data_lake) y del almacén de datos, y todos los demás equipos dependen de ellas. El equipo de pago cambia la forma en que se registran los descuentos; tres semanas después el cuadro de mando de marketing muestra un pico de ingresos que no es real, porque el pipeline central todavía interpreta el formato antiguo. El equipo de datos se entera por un directivo enfadado. No conocen bien el dominio de pago, así que le preguntan al equipo de pago, que dice que el cambio venía en las notas de la versión.
 
-Mientras tanto, la cola de solicitudes de conjuntos de datos nuevos es de dos meses. El equipo de cumplimiento de pedidos quiere publicar los datos de tiempos de entrega para el equipo de atención a clientes, pero tiene que pasar por el equipo central, que debe aprender qué significa «entregado» en el mundo de cumplimiento (¿entregado a la paquetería? ¿escaneado en la puerta?). Cada fuente nueva agrega más pipelines que solo entiende el equipo central, y el equipo no puede contratar lo bastante rápido.
+Mientras tanto, la cola de solicitudes de conjuntos de datos nuevos es de dos meses. El equipo de cumplimiento de pedidos quiere publicar los datos de tiempos de entrega para el equipo de atención al cliente, pero tiene que pasar por el equipo central, que debe aprender qué significa «entregado» en el mundo de cumplimiento (¿entregado a la empresa de mensajería? ¿escaneado en la puerta?). Cada fuente nueva añade más pipelines que solo entiende el equipo central, y el equipo no puede contratar lo bastante rápido.
 
-El cuello de botella es estructural. Las personas que entienden los datos (los equipos de dominio) no son dueñas de ellos en lo analítico, y las personas que son dueñas (el equipo central) no los entienden. Agregar personas ingenieras al equipo central, o comprar un lago más grande, no cambia eso.
+El cuello de botella es estructural. Las personas que entienden los datos (los equipos de dominio) no son dueñas de ellos en lo analítico, y las personas que son dueñas (el equipo central) no los entienden. Añadir personas ingenieras al equipo central, o comprar un lago más grande, no cambia eso.
 
 ## Contexto y fuerzas
 
 - **El conocimiento del dominio está distribuido.** El significado de «pedido», «envío» o «cliente activo» vive en los equipos que construyen esos sistemas.
-- **La centralización crea un cuello de botella.** Un solo equipo entre cada productor y cada consumidor se vuelve una cola.
+- **La centralización crea un cuello de botella.** Un solo equipo entre cada productor y cada consumidor se convierte en una cola.
 - **Los consumidores necesitan consistencia.** Quienes analizan y unen datos entre dominios necesitan identificadores, formatos y garantías de calidad compartidos.
-- **La autonomía genera divergencia.** Sin estándares compartidos, los datos descentralizados se vuelven un pantano de tablas incompatibles.
+- **La autonomía genera divergencia.** Sin estándares compartidos, los datos descentralizados se convierten en un pantano de tablas incompatibles.
 - **Los equipos de dominio tienen habilidades de datos y tiempo limitados.** Pedirle a cada equipo que opere su propia infraestructura de datos desde cero no es realista.
-- **El cumplimiento es global.** Las reglas de privacidad, retención y acceso aplican en todas partes, sea quien sea el dueño de los datos.
+- **El cumplimiento es global.** Las reglas de privacidad, retención y acceso se aplican en todas partes, sea quien sea el dueño de los datos.
 
 ## Solución
 
 La malla de datos descansa en cuatro principios descritos por Dehghani.
 
 1. **Propiedad por dominio.** Los datos analíticos son propiedad del dominio que los produce o que mejor los entiende, alineado con los límites de un [Contexto delimitado](../contexto-delimitado/). El equipo de pago es dueño de los datos analíticos de pago de la misma forma que es dueño del servicio de pago.
-2. **Datos como producto.** Cada conjunto de datos publicado es un *producto de datos* con un dueño, consumidores, documentación, un esquema, objetivos de calidad y de frescura, y una política de versionado. Debería ser encontrable, direccionable, confiable, autodescriptivo, interoperable y seguro.
-3. **Plataforma de datos de autoservicio.** Un [Equipo de plataforma](../equipo-de-plataforma/) proporciona almacenamiento, pipelines, catálogo, control de acceso y monitoreo como caminos pavimentados, para que publicar un producto de datos tome días, no una persona ingeniera de datos dedicada.
-4. **Gobierno computacional federado.** Representantes de los dominios y de la plataforma acuerdan unos cuantos estándares globales (identificadores, clasificación de datos personales, formatos de interoperabilidad), y la plataforma los hace cumplir en código en lugar de mediante juntas de revisión.
+2. **Datos como producto.** Cada conjunto de datos publicado es un *producto de datos* con un dueño, consumidores, documentación, un esquema, objetivos de calidad y de frescura, y una política de versionado. Debería ser encontrable, direccionable, fiable, autodescriptivo, interoperable y seguro.
+3. **Plataforma de datos de autoservicio.** Un [Equipo de plataforma](../equipo-de-plataforma/) proporciona almacenamiento, pipelines, catálogo, control de acceso y monitorización como caminos pavimentados, para que publicar un producto de datos lleve días, no una persona ingeniera de datos dedicada.
+4. **Gobierno computacional federado.** Representantes de los dominios y de la plataforma acuerdan unos cuantos estándares globales (identificadores, clasificación de datos personales, formatos de interoperabilidad), y la plataforma los hace cumplir en código en lugar de mediante comités de revisión.
 
 Los participantes son:
 
 - **Producto de datos**: la unidad de arquitectura. Agrupa código (pipelines), datos, metadatos e infraestructura, y expone *puertos de salida* como tablas, archivos o flujos.
 - **Equipo de dominio**: un [Equipo alineado al flujo](../equipo-alineado-al-flujo/) que es dueño de uno o más productos de datos junto con sus servicios operativos.
-- **Plataforma**: la capa de autoservicio que aprovisiona los productos de datos, los registra en un catálogo y ejecuta las revisiones de políticas.
+- **Plataforma**: la capa de autoservicio que aprovisiona los productos de datos, los registra en un catálogo y ejecuta las comprobaciones de políticas.
 - **Grupo de gobierno**: un órgano federado que define las políticas globales; no es dueño de datos.
 - **Consumidores**: analistas, personas científicas de datos y otros productos de datos que leen los puertos de salida.
 
@@ -94,11 +94,11 @@ flowchart TB
     CX --> AN[Analysts and dashboards]
 ```
 
-Cada dominio publica productos de datos a partir de sus propios sistemas. Los dominios río abajo componen productos alineados a la fuente en productos alineados al consumidor, como el valor de vida del cliente. La plataforma aprovisiona cada producto y revisa cada despliegue contra las políticas que escribe el grupo de gobierno. Nadie pasa por un equipo central de pipelines.
+Cada dominio publica productos de datos a partir de sus propios sistemas. Los dominios aguas abajo componen productos alineados a la fuente en productos alineados al consumidor, como el valor de vida del cliente. La plataforma aprovisiona cada producto y comprueba cada despliegue frente a las políticas que escribe el grupo de gobierno. Nadie pasa por un equipo central de pipelines.
 
 ## Ejemplo
 
-El gobierno computacional significa que las políticas se ejecutan como código contra el descriptor de cada producto de datos. El TypeScript de abajo modela un contrato de producto de datos, un conjunto de políticas globales y la revisión de la plataforma que bloquea la publicación cuando falla una política.
+El gobierno computacional significa que las políticas se ejecutan como código contra el descriptor de cada producto de datos. El TypeScript de abajo modela un contrato de producto de datos, un conjunto de políticas globales y la comprobación de la plataforma que bloquea la publicación cuando falla una política.
 
 ```typescript
 type Classification = "public" | "internal" | "personal" | "sensitive-personal";
@@ -202,13 +202,13 @@ const orders: DataProduct = {
 await publish(orders, { register: async (p) => console.log(`registered ${p.id}`) });
 ```
 
-Las políticas son pequeñas, y esa es la idea. El gobierno decide *qué* debe ser verdad (los datos personales tienen una retención acotada, las claves de cliente comparten un nombre); la plataforma ejecuta las revisiones en cada cambio; el equipo de dominio decide todo lo demás. La regla `customer-id-convention` es un ejemplo de un [Lenguaje publicado](../lenguaje-publicado/) para las uniones entre dominios. Los cambios incompatibles de esquema se vuelven una versión nueva del puerto de salida, que los consumidores pueden fijar, de forma muy parecida a los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) para las API.
+Las políticas son pequeñas, y esa es la idea. El gobierno decide *qué* debe ser verdad (los datos personales tienen una retención acotada, las claves de cliente comparten un nombre); la plataforma ejecuta las comprobaciones en cada cambio; el equipo de dominio decide todo lo demás. La regla `customer-id-convention` es un ejemplo de un [Lenguaje publicado](../lenguaje-publicado/) para las uniones entre dominios. Los cambios incompatibles de esquema se convierten en una versión nueva del puerto de salida, que los consumidores pueden fijar, de forma muy parecida a los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) para las API.
 
 ## Cuándo usarlo
 
-- Tu organización tiene muchos dominios y equipos, y un equipo central de datos se volvió el cuello de botella para los conjuntos de datos nuevos.
+- Tu organización tiene muchos dominios y equipos, y un equipo central de datos se ha convertido en el cuello de botella para los conjuntos de datos nuevos.
 - Los equipos de dominio ya son dueños de sus servicios operativos y tienen, o pueden desarrollar, algo de habilidad de ingeniería de datos.
-- Los problemas de calidad de datos se remontan a productores que cambian cosas que un equipo central río abajo interpreta.
+- Los problemas de calidad de datos se remontan a productores que cambian cosas que un equipo central aguas abajo interpreta.
 - Puedes financiar un equipo de plataforma de verdad que construya caminos pavimentados para el almacenamiento, los pipelines, la catalogación y el control de acceso.
 - La dirección está dispuesta a cambiar la propiedad y los incentivos, no solo las herramientas.
 
@@ -217,7 +217,7 @@ Las políticas son pequeñas, y esa es la idea. El gobierno decide *qué* debe s
 - Tu empresa es pequeña, con uno o dos equipos de producto; un solo almacén de datos bien operado con una propiedad clara es más barato y más rápido.
 - Los equipos de dominio no tienen capacidad ni mandato para ser dueños de productos de datos, así que la «propiedad» sería solo de nombre.
 - No hay una plataforma de autoservicio ni presupuesto para una; pedirle a cada equipo que construya sus propios pipelines produce un pantano fragmentado.
-- Tu problema principal es técnico (consultas lentas, costo de almacenamiento). La malla de datos atiende el escalamiento organizacional, no el rendimiento de los motores.
+- Tu problema principal es técnico (consultas lentas, coste de almacenamiento). La malla de datos atiende el escalado organizacional, no el rendimiento de los motores.
 - Una regulación central fuerte exige que un solo equipo controle cada conjunto de datos, y el modelo de gobierno no puede federarse.
 
 ## Ventajas y desventajas
@@ -236,9 +236,9 @@ La tensión central está entre la autonomía y la interoperabilidad. Empuja la 
 
 - **Empieza con dos o tres dominios.** Elige productores con equipos motivados y consumidores reales. Demuestra la plataforma antes de escalarla.
 - **Distingue los productos alineados a la fuente de los alineados al consumidor.** Los productos alineados a la fuente reflejan los hechos de un dominio; los alineados al consumidor (agregados, características) son propiedad del dominio que los necesita.
-- **Trata los puertos de salida como API.** Versiona los esquemas, anuncia las deprecaciones y mantén vivas las versiones viejas durante una ventana definida.
-- **Publica objetivos de nivel de servicio.** Las metas de frescura, completitud y disponibilidad permiten que los consumidores decidan si depender de un producto.
-- **No confundas un catálogo con una malla.** Un catálogo hace encontrables los productos; la propiedad y el gobierno los hacen confiables.
+- **Trata los puertos de salida como API.** Versiona los esquemas, anuncia las deprecaciones y mantén vivas las versiones antiguas durante una ventana definida.
+- **Publica objetivos de nivel de servicio.** Los objetivos de frescura, completitud y disponibilidad permiten que los consumidores decidan si depender de un producto.
+- **No confundas un catálogo con una malla.** Un catálogo hace encontrables los productos; la propiedad y el gobierno los hacen fiables.
 - **Cuidado con la [Ley de Conway](../ley-de-conway/).** Los productos de datos reflejarán los límites de los equipos, así que unos límites de equipo mal trazados producen productos de datos mal trazados.
 - **Evita un repositorio central compartido de pipelines.** Si el código de transformación de cada dominio todavía vive en un solo repositorio cuyo dueño es un solo equipo, la propiedad no se movió.
 

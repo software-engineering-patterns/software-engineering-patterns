@@ -41,7 +41,7 @@ Asegurar que exactamente un receptor consuma cualquier mensaje dado, para que el
 
 ## Problema
 
-Una tienda en línea envía solicitudes de captura de pago a un servicio de pagos. Cuando un pedido se envía, el servicio de preparación de pedidos publica «captura $84.20 del pedido 7781». Para manejar el tráfico del Buen Fin, el equipo de pagos ejecuta seis instancias de su trabajador de capturas.
+Una tienda en línea envía solicitudes de captura de pago a un servicio de pagos. Cuando un pedido se envía, el servicio de preparación de pedidos publica «captura 84,20 $ del pedido 7781». Para gestionar el tráfico del Black Friday, el equipo de pagos ejecuta seis instancias de su trabajador de capturas.
 
 El primer diseño usó la función de difusión del broker, porque era lo que el equipo ya tenía para los eventos de pedidos. Cada instancia recibía cada solicitud de captura. Cada instancia revisaba la base de datos, veía que el pago todavía no estaba capturado y llamaba al proveedor de pagos. A varios clientes se les cobró dos veces antes de que alguien lo notara, y la «corrección» (un candado distribuido alrededor de cada captura) redujo el rendimiento al de una sola instancia.
 
@@ -50,7 +50,7 @@ El trabajo de una solicitud de captura debe ocurrir una vez. Quieres agregar tra
 ## Contexto y fuerzas
 
 - **Algunos mensajes describen trabajo, no noticias.** Un comando como «captura este pago» o «genera esta factura» debería ejecutarse una vez. Un evento como «pedido enviado» puede interesarles a muchas partes.
-- **El rendimiento necesita escalamiento horizontal.** Quieres agregar receptores para procesar más mensajes por segundo sin código de coordinación.
+- **El rendimiento necesita escalado horizontal.** Quieres agregar receptores para procesar más mensajes por segundo sin código de coordinación.
 - **Los receptores fallan.** Un receptor puede caerse después de tomar un mensaje y antes de terminarlo. El mensaje no debe perderse.
 - **El procesamiento exactamente una vez es difícil.** Los brokers normalmente pueden prometer entrega al menos una vez, lo que significa que un mensaje ocasionalmente puede llegar dos veces.
 - **El orden compite con el paralelismo.** Varios receptores trabajando en paralelo terminarán los mensajes en un orden distinto al que se enviaron.
@@ -60,7 +60,7 @@ El trabajo de una solicitud de captura debe ocurrir una vez. Quieres agregar tra
 
 Envía el mensaje por un canal punto a punto. El canal guarda los mensajes hasta que un receptor los toma y entrega cada mensaje a un solo receptor. Si hay varios receptores conectados, se convierten en [Consumidores en competencia](../consumidores-en-competencia/): el canal reparte los mensajes entre ellos, y cada mensaje se consume una vez.
 
-Para sobrevivir a las fallas de los receptores, los brokers combinan la entrega punto a punto con confirmaciones. Un receptor toma un mensaje, lo que lo oculta de los demás receptores por un tiempo (un arrendamiento, un candado o un tiempo de visibilidad). Si el receptor confirma antes de que expire el arrendamiento, el mensaje se elimina. Si se cae o el arrendamiento expira, el mensaje vuelve a estar disponible para otro receptor. Después de un número configurado de intentos fallidos, el broker mueve el mensaje a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
+Para sobrevivir a los fallos de los receptores, los brokers combinan la entrega punto a punto con confirmaciones. Un receptor toma un mensaje, lo que lo oculta de los demás receptores por un tiempo (un arrendamiento, un candado o un tiempo de visibilidad). Si el receptor confirma antes de que expire el arrendamiento, el mensaje se elimina. Si se cae o el arrendamiento expira, el mensaje vuelve a estar disponible para otro receptor. Después de un número configurado de intentos fallidos, el broker mueve el mensaje a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
 
 Los participantes son:
 
@@ -126,7 +126,7 @@ async function requestCapture(queue: PointToPointQueue<CapturePayment>, order: {
 }
 ```
 
-Cada instancia del trabajador ejecuta el mismo ciclo. Ejecutar seis copias de este proceso te da seis consumidores en competencia sin ninguna otra coordinación:
+Cada instancia del trabajador ejecuta el mismo bucle. Ejecutar seis copias de este proceso te da seis consumidores en competencia sin ninguna otra coordinación:
 
 ```typescript
 interface ProcessedCommands {
@@ -177,7 +177,7 @@ process.once("SIGTERM", () => shutdown.abort());
 await runCaptureWorker(captureQueue, processedCommands, paymentProvider, shutdown.signal);
 ```
 
-Aquí se ven dos capas de protección contra los cobros dobles. La tabla de comandos procesados del trabajador le permite saltarse las reentregas que ya manejó sin volver a llamar al proveedor. La clave de [idempotencia](https://en.wikipedia.org/wiki/Idempotence) que se le pasa al proveedor de pagos cubre las ventanas estrechas que la tabla no cubre: un trabajador que capturó el pago y se cayó antes de registrarlo, o dos entregas del mismo mensaje compitiendo entre sí después de que expiró un arrendamiento. Registrar solo después de que la captura tiene éxito importa; registrar primero permitiría que una caída entre ambos pasos marcara como hecha una captura que nunca ocurrió. El canal garantiza un consumidor a la vez; el receptor lo convierte en un solo efecto.
+Aquí se ven dos capas de protección contra los cobros dobles. La tabla de comandos procesados del trabajador le permite saltarse las reentregas que ya gestionó sin volver a llamar al proveedor. La clave de [idempotencia](https://en.wikipedia.org/wiki/Idempotence) que se le pasa al proveedor de pagos cubre las ventanas estrechas que la tabla no cubre: un trabajador que capturó el pago y se cayó antes de registrarlo, o dos entregas del mismo mensaje compitiendo entre sí después de que expiró un arrendamiento. Registrar solo después de que la captura tiene éxito importa; registrar primero permitiría que una caída entre ambos pasos marcara como hecha una captura que nunca ocurrió. El canal garantiza un consumidor a la vez; el receptor lo convierte en un solo efecto.
 
 ## Cuándo usarlo
 
@@ -185,14 +185,14 @@ Aquí se ven dos capas de protección contra los cobros dobles. La tabla de coma
 - Quieres escalar el procesamiento agregando receptores idénticos sin escribir código de coordinación.
 - Necesitas absorber ráfagas: la cola guarda el trabajo mientras los receptores procesan a su propio ritmo (consulta [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/)).
 - El emisor y el receptor deberían estar desacoplados en el tiempo, para que el receptor pueda estar caído por mantenimiento sin que el emisor falle.
-- Exactamente un servicio es responsable de manejar un tipo dado de solicitud, y quieres que esa propiedad se exprese en la topología.
+- Exactamente un servicio es responsable de gestionar un tipo dado de solicitud, y quieres que esa propiedad se exprese en la topología.
 
 ## Cuándo no usarlo
 
-- Varias partes independientes necesitan el mismo mensaje, como el correo, la analítica y la lealtad reaccionando a «pedido realizado». Usa un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/).
+- Varias partes independientes necesitan el mismo mensaje, como el correo, la analítica y la fidelización reaccionando a «pedido realizado». Usa un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/).
 - El orden global estricto importa más que el rendimiento. Los receptores en competencia reordenan el trabajo; usa un solo receptor, o un orden por particiones o por sesiones con una clave de entidad.
 - Quien llama necesita una respuesta inmediata para continuar. Una llamada síncrona, o la [Solicitud-respuesta](../solicitud-respuesta/) con un tiempo de espera, encaja mejor que disparar y olvidar.
-- Planeas tener muchos tipos distintos de receptor en una cola, cada uno tomando solo algunos mensajes. Esa es una señal de que necesitas canales separados, quizás un [Canal por tipo de datos](../canal-por-tipo-de-datos/) para cada tipo de mensaje.
+- Tienes previsto tener muchos tipos distintos de receptor en una cola, cada uno tomando solo algunos mensajes. Esa es una señal de que necesitas canales separados, quizás un [Canal por tipo de datos](../canal-por-tipo-de-datos/) para cada tipo de mensaje.
 - Los mensajes deben reproducirse después para consumidores nuevos. Una cola borra los mensajes una vez consumidos; un log de solo anexado los conserva.
 
 ## Ventajas y desventajas
@@ -205,7 +205,7 @@ Aquí se ven dos capas de protección contra los cobros dobles. La tabla de coma
 | Los receptores que fallan no pierden mensajes; los arrendamientos y la reentrega los recuperan | Los mensajes venenosos pueden dar vueltas hasta llegar a la cola de mensajes muertos |
 | Propiedad clara: una cola, un servicio responsable | Agregar una segunda parte interesada implica cambiar la topología |
 
-La tensión central está entre «una vez» y «de forma confiable». El canal puede asegurarse de que solo un receptor tenga un mensaje a la vez, y las confirmaciones aseguran que el mensaje no se pierda cuando un receptor muere. Esos dos mecanismos juntos producen procesamiento al menos una vez, no exactamente una vez: la brecha entre hacer el trabajo y confirmarlo siempre puede producir un duplicado. Acéptalo y diseña los receptores para que toleren los duplicados, en lugar de perseguir una función del broker que prometa lo contrario en todos los modos de falla.
+La tensión central está entre «una vez» y «de forma fiable». El canal puede asegurarse de que solo un receptor tenga un mensaje a la vez, y las confirmaciones aseguran que el mensaje no se pierda cuando un receptor muere. Esos dos mecanismos juntos producen procesamiento al menos una vez, no exactamente una vez: la brecha entre hacer el trabajo y confirmarlo siempre puede producir un duplicado. Acéptalo y diseña los receptores para que toleren los duplicados, en lugar de perseguir una función del broker que prometa lo contrario en todos los modos de fallo.
 
 ## Notas de implementación
 
@@ -214,7 +214,7 @@ La tensión central está entre «una vez» y «de forma confiable». El canal p
 - **Limita la concurrencia por receptor.** Los tamaños de prefetch o de lote demasiado grandes dejan sin trabajo a otros receptores y hacen más costosas las caídas.
 - **Usa los IDs de mensaje para detectar duplicados.** Donde el broker lo admita, un ID de mensaje determinista le permite descartar los reenvíos accidentales del emisor.
 - **Particiona cuando necesites orden.** Agrupa los mensajes por una clave (por ejemplo, el ID del pedido) en sesiones o particiones para que los mensajes de una entidad se procesen en orden mientras las distintas entidades se ejecutan en paralelo.
-- **Monitorea la antigüedad de la cola, no solo su profundidad.** La antigüedad del mensaje más viejo te dice qué tan atrasado vas en el tiempo, que es lo que sienten las personas usuarias.
+- **Supervisa la antigüedad de la cola, no solo su profundidad.** La antigüedad del mensaje más antiguo te dice cuánto retraso llevas en el tiempo, que es lo que sienten las personas usuarias.
 - **Mantén un tipo de mensaje por cola.** Hace más simples a los receptores y más fáciles de entender los mensajes muertos.
 
 ## Usos conocidos
@@ -234,7 +234,7 @@ La tensión central está entre «una vez» y «de forma confiable». El canal p
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): usa una cola como búfer para suavizar las ráfagas de trabajo.
 - [Receptor idempotente](../receptor-idempotente/): hace inofensivos los mensajes reentregados.
 - [Canal de mensajes muertos](../canal-de-mensajes-muertos/): a donde van los mensajes cuando ningún receptor puede procesarlos.
-- [Consumidor por sondeo](../consumidor-por-sondeo/): el ciclo de recepción que usan la mayoría de los clientes de colas.
+- [Consumidor por sondeo](../consumidor-por-sondeo/): el bucle de recepción que usan la mayoría de los clientes de colas.
 
 ## Referencias y lecturas adicionales
 

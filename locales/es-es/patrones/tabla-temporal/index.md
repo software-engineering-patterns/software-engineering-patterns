@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una tabla temporal empareja cada fila con un periodo que dice cuándo esa versión de la fila fue la vigente en la base de datos. Cuando una fila se actualiza o se borra, la versión vieja no se pierde; pasa al historial con su periodo cerrado. Luego puedes preguntarle a la tabla qué contenía en cualquier instante pasado, o cómo cambió una fila a lo largo de un intervalo, con SQL ordinario. El estándar SQL:2011 llama a esto una tabla versionada por el sistema, y varias bases de datos importantes la admiten de forma nativa.
+Una tabla temporal empareja cada fila con un periodo que dice cuándo esa versión de la fila fue la vigente en la base de datos. Cuando una fila se actualiza o se borra, la versión antigua no se pierde; pasa al historial con su periodo cerrado. Luego puedes preguntarle a la tabla qué contenía en cualquier instante pasado, o cómo cambió una fila a lo largo de un intervalo, con SQL ordinario. El estándar SQL:2011 llama a esto una tabla versionada por el sistema, y varias bases de datos importantes la admiten de forma nativa.
 
 ## También conocido como
 
@@ -42,24 +42,24 @@ Conservar un historial completo y resistente a manipulaciones de cada cambio a u
 
 ## Problema
 
-Una tienda en línea guarda los precios de los productos en una tabla `product_prices` con una fila por producto. El equipo de comercialización actualiza los precios varias veces a la semana. Una clienta disputa un cargo: dice que la página de pago mostraba $49, pero le cobraron $59. La línea del pedido guarda el monto cobrado, así que puedes ver $59, pero nada registra qué decía el catálogo, ni cuándo lo decía. ¿Cambió el precio entre el momento en que agregó el artículo a su carrito y el momento en que pagó? La fila actual solo conoce el precio de hoy.
+Una tienda en línea guarda los precios de los productos en una tabla `product_prices` con una fila por producto. El equipo de comercialización actualiza los precios varias veces a la semana. Una clienta disputa un cargo: dice que la página de pago mostraba 49 $, pero le cobraron 59 $. La línea del pedido guarda el importe cobrado, así que puedes ver 59 $, pero nada registra qué decía el catálogo, ni cuándo lo decía. ¿Cambió el precio entre el momento en que añadió el artículo a su carrito y el momento en que pagó? La fila actual solo conoce el precio de hoy.
 
-El equipo agrega una columna `updated_at`. Eso te dice que el precio cambió recientemente, pero no desde qué valor. Luego alguien agrega un trigger `AFTER UPDATE` que escribe en una tabla `price_audit` hecha a mano. Funciona hasta que una migración agrega una columna a la tabla principal y nadie actualiza el trigger, o una importación masiva desactiva los triggers por velocidad, y la auditoría tiene huecos en silencio. Seis meses después, finanzas pide «cada precio que estaba vigente el Buen Fin a las 10:00 a. m.», y la consulta contra la tabla de auditoría es una maraña de autouniones en la que nadie confía.
+El equipo añade una columna `updated_at`. Eso te dice que el precio cambió recientemente, pero no desde qué valor. Después alguien añade un trigger `AFTER UPDATE` que escribe en una tabla `price_audit` hecha a mano. Funciona hasta que una migración añade una columna a la tabla principal y nadie actualiza el trigger, o una importación masiva desactiva los triggers por velocidad, y la auditoría tiene huecos en silencio. Seis meses después, finanzas pide «cada precio que estaba vigente el Black Friday a las 10:00», y la consulta contra la tabla de auditoría es una maraña de autouniones en la que nadie confía.
 
 El problema de fondo es que una tabla ordinaria es una instantánea del presente. Cada actualización destruye información, y la historia tiene que reconstruirse con código que cada equipo escribe, un poco distinto y un poco mal.
 
 ## Contexto y fuerzas
 
 - **Las actualizaciones sobrescriben.** Un `UPDATE` simple descarta el valor anterior; cualquier historia debe capturarse en el mismo momento, de forma atómica.
-- **La historia debe ser confiable.** Para las auditorías y las disputas, el código de aplicación que puede olvidar u omitir escribir la historia es una base débil.
+- **La historia debe ser fiable.** Para las auditorías y las disputas, el código de aplicación que puede olvidar u omitir escribir la historia es una base débil.
 - **Las consultas deben seguir siendo simples.** Las preguntas «a fecha de» deberían ser una cláusula, no una unión hecha a mano sobre columnas de intervalos.
 - **El almacenamiento crece.** Las filas que se actualizan con frecuencia producen muchas versiones; necesitas una estrategia de retención.
-- **El esquema evoluciona.** Agregar o cambiar columnas debe mantener consistente la historia.
+- **El esquema evoluciona.** Añadir o cambiar columnas debe mantener consistente la historia.
 - **No todo el tiempo es igual.** El momento en que se registró un cambio a menudo es distinto del momento en que tuvo efecto en el negocio. Una tabla temporal captura solo el primero.
 
 ## Solución
 
-Agrega dos columnas de marca de tiempo que señalen el inicio y el fin del periodo de cada versión de fila, y deja que la base de datos las mantenga. La versión actual tiene un fin abierto (un valor máximo en un futuro lejano). En un `UPDATE`, la base de datos cierra el periodo de la versión vieja en el tiempo de la transacción e inserta la versión nueva con un periodo que empieza entonces. En un `DELETE`, cierra el periodo y no inserta nada. Las versiones viejas viven en una tabla de historial, ya sea una tabla separada que gestiona la base de datos o la misma tabla, según el producto.
+Añade dos columnas de marca de tiempo que señalen el inicio y el fin del periodo de cada versión de fila, y deja que la base de datos las mantenga. La versión actual tiene un fin abierto (un valor máximo en un futuro lejano). En un `UPDATE`, la base de datos cierra el periodo de la versión antigua en el tiempo de la transacción e inserta la versión nueva con un periodo que empieza entonces. En un `DELETE`, cierra el periodo y no inserta nada. Las versiones antiguas viven en una tabla de historial, ya sea una tabla separada que gestiona la base de datos o la misma tabla, según el producto.
 
 Las consultas ganan una cláusula `FOR SYSTEM_TIME`:
 
@@ -187,13 +187,13 @@ export async function investigatePriceDispute(
 }
 ```
 
-Si el hallazgo muestra $49 en el momento del carrito y $59 en el pago, con un cambio de alguien de comercialización en medio, la disputa queda explicada y la tienda puede decidir si respeta el precio del carrito. Fíjate en que las marcas de tiempo son tiempo de la base de datos en Tiempo Universal Coordinado (UTC): SQL Server registra las columnas de periodo en UTC, así que convierte las horas locales que ven las personas usuarias antes de consultar.
+Si el hallazgo muestra 49 $ en el momento del carrito y 59 $ en el pago, con un cambio de alguien de comercialización en medio, la disputa queda explicada y la tienda puede decidir si respeta el precio del carrito. Fíjate en que las marcas de tiempo son tiempo de la base de datos en Tiempo Universal Coordinado (UTC): SQL Server registra las columnas de periodo en UTC, así que convierte las horas locales que ven las personas usuarias antes de consultar.
 
 ## Cuándo usarlo
 
 - Necesitas responder «¿qué decía esta fila en el tiempo t?» para auditorías, disputas o depuración.
 - Las regulaciones o los controles internos exigen un registro inmutable de los cambios a los datos maestros como los precios, los límites, los permisos o las tarifas.
-- Quieres recuperarte de las malas actualizaciones leyendo la versión anterior, sin restaurar un respaldo.
+- Quieres recuperarte de las malas actualizaciones leyendo la versión anterior, sin restaurar una copia de seguridad.
 - Tu base de datos admite el versionado por el sistema de forma nativa, así que la historia se mantiene en el motor en lugar de con triggers que escribes tú.
 - Los cambios tienen efecto cuando se registran, así que el tiempo de transacción es el único tiempo que importa.
 
@@ -215,17 +215,17 @@ Si el hallazgo muestra $49 en el momento del carrito y $59 en el pago, con un ca
 | Las consultas existentes siguen funcionando sin cambios | El soporte varía: nativo en SQL Server, MariaDB y Db2, ausente del núcleo de PostgreSQL |
 | Simplifica la recuperación de las actualizaciones erróneas | Las filas registran los valores cambiados, no la intención ni la razón de negocio |
 
-La tensión central está entre una historia automática y confiable y una historia expresiva. Como la base de datos es dueña del reloj, nadie puede reescribir el registro, que es exactamente lo que quieren quienes auditan. Pero esa misma regla significa que no puedes decir «este precio en realidad era válido desde el lunes» cuando lo capturas el miércoles. Si tu dominio solo se preocupa por cuándo el sistema sabía algo, una tabla temporal es historia casi gratis. Si se preocupa por cuándo las cosas eran verdad en el mundo, una tabla temporal es la mitad de la respuesta.
+La tensión central está entre una historia automática y fiable y una historia expresiva. Como la base de datos es dueña del reloj, nadie puede reescribir el registro, que es exactamente lo que quieren quienes auditan. Pero esa misma regla significa que no puedes decir «este precio en realidad era válido desde el lunes» cuando lo capturas el miércoles. Si tu dominio solo se preocupa por cuándo el sistema sabía algo, una tabla temporal es historia casi gratis. Si se preocupa por cuándo las cosas eran verdad en el mundo, una tabla temporal es la mitad de la respuesta.
 
 ## Notas de implementación
 
-- **Guarda quién lo cambió.** El periodo dice cuándo, no quién. Agrega una columna `ChangedBy` o similar que la aplicación siempre asigne, para que las versiones del historial lleven al actor.
-- **Planea la retención.** SQL Server admite un periodo de retención del historial, y MariaDB admite particionar el historial por tiempo. Decide cuánto tiempo se conserva la historia antes de que la tabla crezca demasiado.
+- **Guarda quién lo cambió.** El periodo dice cuándo, no quién. Añade una columna `ChangedBy` o similar que la aplicación siempre asigne, para que las versiones del historial lleven al actor.
+- **Planifica la retención.** SQL Server admite un periodo de retención del historial, y MariaDB admite particionar el historial por tiempo. Decide cuánto tiempo se conserva la historia antes de que la tabla crezca demasiado.
 - **Indexa la tabla de historial.** Las consultas temporales filtran por las columnas de periodo y la clave; un índice agrupado sobre `(SysEnd, SysStart)` o sobre la clave más el periodo es lo típico.
 - **Cuidado con el tiempo de transacción.** El inicio del periodo es la hora de inicio de la transacción en muchos motores, así que varias actualizaciones dentro de una transacción larga pueden compartir una marca de tiempo y algunas versiones intermedias pueden no aparecer como filas de historial separadas.
 - **Cambios de esquema.** Algunos motores requieren desactivar el versionado por el sistema, alterar ambas tablas y volver a activarlo. Escríbelo como script en tus migraciones (consulta [Migraciones de base de datos versionadas](../migraciones-de-base-de-datos-versionadas/)) y pruébalo.
 - **Sin soporte nativo.** En PostgreSQL, una tabla de historial basada en triggers o una extensión como `temporal_tables` da un efecto parecido, aunque el código de aplicación o las personas usuarias con privilegios pueden saltársela.
-- **Recuperación barata a un punto en el tiempo.** Ante una actualización masiva equivocada, una consulta `AS OF` justo antes del error te da las filas que hay que devolver.
+- **Recuperación barata a un punto en el tiempo.** Ante una actualización masiva equivocada, una consulta `AS OF` justo antes del error te da las filas que hay que restaurar.
 
 ## Usos conocidos
 
@@ -236,7 +236,7 @@ La tensión central está entre una historia automática y confiable y una histo
 
 ## Patrones relacionados
 
-- [Datos bitemporales](../datos-bitemporales/): agrega el tiempo de validez, para que puedas separar cuándo algo era verdad de cuándo se registró.
+- [Datos bitemporales](../datos-bitemporales/): añade el tiempo de validez, para que puedas separar cuándo algo era verdad de cuándo se registró.
 - [Borrado lógico](../borrado-lógico/): registra solo si una fila está borrada, no cómo cambió.
 - [Pista de auditoría](../pista-de-auditoría/): registra las acciones y los actores, a menudo a nivel de negocio; una tabla temporal registra imágenes de filas.
 - [Dimensión de cambio lento](../dimensión-de-cambio-lento/): las dimensiones de tipo 2 conservan versiones de filas con fechas efectivas en los almacenes de datos.

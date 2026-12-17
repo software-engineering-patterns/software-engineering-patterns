@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La vista de plantilla genera una página partiendo de la página misma: marcado en su mayoría estático con marcadores incrustados donde van los valores dinámicos. Al momento de la solicitud, un motor de plantillas llena los marcadores a partir de un modelo que prepara el controlador. Como la plantilla se parece a la salida, quienes diseñan y quienes desarrollan pueden leerla y editarla directamente, y por eso casi todos los frameworks web que generan del lado del servidor incluyen un motor de plantillas.
+La vista de plantilla genera una página partiendo de la página misma: marcado en su mayoría estático con marcadores incrustados donde van los valores dinámicos. En el momento de la solicitud, un motor de plantillas llena los marcadores a partir de un modelo que prepara el controlador. Como la plantilla se parece a la salida, quienes diseñan y quienes desarrollan pueden leerla y editarla directamente, y por eso casi todos los frameworks web que generan del lado del servidor incluyen un motor de plantillas.
 
 ## También conocido como
 
@@ -37,13 +37,13 @@ Página de servidor (Server Page, como en las páginas JSP, ASP y PHP), motor de
 
 ## Intención
 
-Separar cómo se ve una página del código que calcula sus datos, expresando la página como marcado con marcadores de posición y llenándolos a partir de un modelo preparado al momento de generar la salida.
+Separar el aspecto de una página del código que calcula sus datos, expresando la página como marcado con marcadores de posición y llenándolos a partir de un modelo preparado en el momento de generar la salida.
 
 ## Problema
 
 Una aplicación de facturación les envía por correo a los clientes una factura en HTML y muestra la misma factura en pantalla. La primera versión construye el HTML en el código: una función concatena cadenas, recorre las líneas de la factura, da formato a la moneda y agrega las etiquetas de cierre. Funciona hasta que el equipo de diseño pide un layout nuevo. Cada cambio, incluso mover la línea de impuestos, implica editar TypeScript, encontrar el `+` correcto en una función de 200 líneas y esperar que las etiquetas sigan balanceadas.
 
-Luego llega un informe de bug. Un cliente nombró a su empresa `<script>alert(1)</script> Ltd`, y la página de la factura ejecutó el script. Alguien olvidó escapar un campo entre docenas. Es un hueco de [cross-site scripting](https://en.wikipedia.org/wiki/Cross-site_scripting) (XSS), y el código que arma cadenas facilita crearlo y dificulta detectarlo.
+Luego llega un informe de bug. Un cliente nombró a su empresa `<script>alert(1)</script> Ltd`, y la página de la factura ejecutó el script. Alguien olvidó escapar un campo entre docenas. Es un hueco de [cross-site scripting](https://en.wikipedia.org/wiki/Cross-site_scripting) (XSS), y el código que monta cadenas facilita crearlo y dificulta detectarlo.
 
 Lo que el equipo quiere es ver la página como página: un archivo que se lea como el HTML que produce, donde las partes dinámicas sean evidentes, donde el escape ocurra por defecto y donde una persona diseñadora pueda ajustar el layout sin tocar el código de negocio.
 
@@ -51,14 +51,14 @@ Lo que el equipo quiere es ver la página como página: un archivo que se lea co
 
 - **Las páginas son mayormente estáticas.** La estructura y el estilo de una factura cambian rara vez comparados con los números que contiene.
 - **Distintas personas son dueñas de distintas partes.** Quienes diseñan son dueños del marcado y los estilos; quienes desarrollan, de los datos y la lógica.
-- **Las partes dinámicas necesitan lógica.** Los ciclos sobre las líneas de la factura, los condicionales para descuentos opcionales y el formato del dinero y las fechas tienen que vivir en algún lugar.
+- **Las partes dinámicas necesitan lógica.** Los bucles sobre las líneas de la factura, los condicionales para descuentos opcionales y el formato del dinero y las fechas tienen que vivir en algún lugar.
 - **La lógica en las plantillas se expande.** Todo lenguaje de plantillas permite escribir código real en la página, y con el tiempo ese código se acumula hasta que la plantilla es un programa.
 - **Seguridad por defecto.** Los valores que vienen de las personas usuarias deben escaparse según el contexto de salida (texto HTML, atributos, URLs), y el escape no debe depender de la memoria.
 - **Las herramientas importan.** Los editores, los linters y las vistas previas funcionan mejor cuando la plantilla se parece a la salida final.
 
 ## Solución
 
-Escribe cada página como una plantilla: marcado estático con marcadores para el contenido dinámico. Los marcadores pueden ser sustituciones simples (`{{ customer.name }}`), condicionales y ciclos. Un motor de plantillas analiza la plantilla y, al momento de la solicitud, evalúa los marcadores contra un modelo que proporciona el controlador.
+Escribe cada página como una plantilla: marcado estático con marcadores para el contenido dinámico. Los marcadores pueden ser sustituciones simples (`{{ customer.name }}`), condicionales y bucles. Un motor de plantillas analiza la plantilla y, en el momento de la solicitud, evalúa los marcadores contra un modelo que proporciona el controlador.
 
 El consejo clave de Fowler es mantener la plantilla tan tonta como sea posible y empujar la lógica hacia un **objeto auxiliar**. La plantilla le hace preguntas simples al auxiliar («¿la factura está vencida?», «¿cuál es el total con formato?») y nunca calcula nada por sí misma. Esto mantiene la plantilla legible para personas que no programan y mantiene la lógica fácil de probar.
 
@@ -70,7 +70,7 @@ Los participantes son:
 - **Auxiliar**: un objeto que envuelve el modelo y expone valores listos para la presentación y predicados simples.
 - **Controlador**: elige la plantilla y construye el modelo; consulta [Controlador frontal](../controlador-frontal/) y [Controlador de página](../controlador-de-página/).
 
-La decisión que lo define es la dirección de la generación. En la vista de plantilla, la **salida guía** el proceso: recorres la plantilla y jalas datos donde los marcadores los piden. Su hermana, la [Vista de transformación](../vista-de-transformación/), hace lo contrario: recorres los **datos de entrada** y emites salida por cada elemento que encuentras. Cuando necesitas un aspecto común para todo el sitio encima de cualquiera de las dos, agrega una [Vista en dos pasos](../vista-en-dos-pasos/).
+La decisión que lo define es la dirección de la generación. En la vista de plantilla, la **salida guía** el proceso: recorres la plantilla y extraes datos donde los marcadores los piden. Su hermana, la [Vista de transformación](../vista-de-transformación/), hace lo contrario: recorres los **datos de entrada** y emites salida por cada elemento que encuentras. Cuando necesitas un aspecto común para todo el sitio encima de cualquiera de las dos, agrega una [Vista en dos pasos](../vista-en-dos-pasos/).
 
 ## Estructura
 
@@ -180,7 +180,7 @@ class InvoiceHelper {
 }
 ```
 
-Ahora la plantilla se lee como la página. Contiene solo sustitución, un ciclo y condicionales sobre predicados del auxiliar.
+Ahora la plantilla se lee como la página. Contiene solo sustitución, un bucle y condicionales sobre predicados del auxiliar.
 
 ```typescript
 export const invoiceTemplate = (h: InvoiceHelper) => html`
@@ -219,7 +219,7 @@ export async function showInvoice(invoiceId: string): Promise<string> {
 
 El cliente llamado `<script>alert(1)</script> Ltd` ahora se muestra como texto inofensivo, porque cada valor pasa por `escapeHtml` a menos que sea un `SafeHtml` producido por la propia etiqueta `html`. El auxiliar se puede probar con aserciones simples (`expect(helper.total).toBe("$123.00")`), y a la plantilla no le queda nada que valga la pena probar unitariamente más allá de un snapshot.
 
-La misma estructura aplica sin cambios con un lenguaje de plantillas dedicado como Handlebars, Jinja, Razor o ERB: la plantilla tiene marcadores, el auxiliar o el modelo de vista hace el razonamiento y el motor escapa por defecto.
+La misma estructura se aplica sin cambios con un lenguaje de plantillas dedicado como Handlebars, Jinja, Razor o ERB: la plantilla tiene marcadores, el auxiliar o el modelo de vista hace el razonamiento y el motor escapa por defecto.
 
 ## Cuándo usarlo
 
@@ -227,11 +227,11 @@ La misma estructura aplica sin cambios con un lenguaje de plantillas dedicado co
 - Equipos donde las personas diseñadoras o editoras de contenido necesitan cambiar el marcado sin tocar la lógica de la aplicación.
 - Quieres que el código fuente de una página se parezca a su salida, para que los editores, las vistas previas y la revisión de código sean sencillos.
 - Producir formatos de texto distintos de HTML a partir de una forma fija, como archivos de configuración, esqueletos de migraciones SQL o correos de texto plano.
-- Cualquier situación donde la generación por defecto de tu framework sea un motor de plantillas; usarlo como se pensó es mejor que pelear contra él.
+- Cualquier situación donde la generación por defecto de tu framework sea un motor de plantillas; usarlo como se pensó es mejor que luchar contra él.
 
 ## Cuándo no usarlo
 
-- La estructura de la salida la determina la estructura de la entrada, por ejemplo al generar un árbol de documento arbitrario o un modelo de contenido cuyos tipos de elementos varían. La [Vista de transformación](../vista-de-transformación/) lo maneja de forma más natural.
+- La estructura de la salida la determina la estructura de la entrada, por ejemplo al generar un árbol de documento arbitrario o un modelo de contenido cuyos tipos de elementos varían. La [Vista de transformación](../vista-de-transformación/) lo gestiona de forma más natural.
 - Debes aplicar un aspecto global a muchas páginas y cambiarlo por inquilino o por dispositivo. Usa una [Vista en dos pasos](../vista-en-dos-pasos/), posiblemente con plantillas para cada paso.
 - Interfaces muy interactivas del lado del cliente, donde un framework de componentes que vuelve a generar la salida ante cambios de estado encaja mejor que las plantillas de una sola pasada.
 - Cuando las plantillas ya se convirtieron en programas, con llamadas a la base de datos, reglas de negocio y condicionales anidados. Agregar más plantillas no ayudará; mueve primero la lógica a los auxiliares y al dominio.
@@ -247,7 +247,7 @@ La misma estructura aplica sin cambios con un lenguaje de plantillas dedicado co
 | Rápido de construir en el caso común de páginas mayormente estáticas | Los fragmentos de layout repetidos tienden a copiarse entre plantillas a menos que agregues un paso de layout |
 | Funciona con cualquier estilo de controlador | Los errores en las plantillas suelen detectarse tarde, a menos que el motor verifique tipos |
 
-La tensión central está entre la expresividad y la disciplina. Un lenguaje de plantillas lo bastante poderoso para manejar páginas reales es lo bastante poderoso para contener lógica de negocio, y la comodidad de escribir «solo una condición más» en la plantilla es constante. El patrón funciona cuando tratas la plantilla como la generación tonta de un auxiliar inteligente: el auxiliar es código ordinario y probado, y la plantilla se mantiene cerca del marcado simple.
+La tensión central está entre la expresividad y la disciplina. Un lenguaje de plantillas lo bastante poderoso para gestionar páginas reales es lo bastante poderoso para contener lógica de negocio, y la comodidad de escribir «solo una condición más» en la plantilla es constante. El patrón funciona cuando tratas la plantilla como la generación tonta de un auxiliar inteligente: el auxiliar es código ordinario y probado, y la plantilla se mantiene cerca del marcado simple.
 
 ## Notas de implementación
 

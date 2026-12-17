@@ -3,7 +3,7 @@ title: Mensajería
 slug: mensajería
 category: enterprise-integration
 kind: pattern
-summary: Integra aplicaciones enviando mensajes pequeños y autocontenidos a través de canales administrados por un sistema de mensajería, para que emisores y receptores nunca tengan que estar disponibles al mismo tiempo.
+summary: Integra aplicaciones enviando mensajes pequeños y autocontenidos a través de canales gestionados por un sistema de mensajería, para que emisores y receptores nunca tengan que estar disponibles al mismo tiempo.
 aliases:
   - Middleware orientado a mensajes
   - Mensajería asíncrona
@@ -37,15 +37,15 @@ La mensajería conecta aplicaciones haciendo que intercambien pequeños paquetes
 
 ## Intención
 
-Permitir que las aplicaciones se transfieran datos y solicitudes de forma frecuente, inmediata, confiable y asíncrona, usando formatos acordados, sin requerir que ambas aplicaciones estén en ejecución al mismo tiempo ni que sepan dónde está la otra.
+Permitir que las aplicaciones se transfieran datos y solicitudes de forma frecuente, inmediata, fiable y asíncrona, usando formatos acordados, sin requerir que ambas aplicaciones estén en ejecución al mismo tiempo ni que sepan dónde está la otra.
 
 ## Problema
 
 Una tienda en línea confirma los pedidos en su servicio de pedidos, y el sistema del almacén convierte los pedidos confirmados en listas de preparación de pedidos. La primera versión hacía que el pago llamara directamente a la API del almacén. Funcionó hasta que el sistema del almacén se cayó por una actualización de la base de datos a las 2 a. m. durante una venta relámpago: cada pago que intentaba avisarle al almacén fallaba, y los clientes veían errores por una caída en un sistema del que nunca habían oído hablar. La corrección agregó reintentos, lo que hizo el pago más lento durante la caída y no ayudó cuando el almacén estuvo caído una hora.
 
-El equipo consideró volver a los archivos nocturnos, que era como funcionaba la integración vieja del almacén. Pero el envío el mismo día necesita los pedidos en el piso del almacén en minutos, no mañana.
+El equipo consideró volver a los archivos nocturnos, que era como funcionaba la integración antigua del almacén. Pero el envío el mismo día necesita los pedidos en la nave del almacén en minutos, no mañana.
 
-Lo que necesitan es un lugar donde el servicio de pedidos pueda poner «envía el pedido 8812» que lo guarde de forma segura hasta que el almacén esté listo, lo entregue en cuanto el almacén devuelva y lo haga en milisegundos cuando todo está sano. También necesitan que el almacén pueda bajar el ritmo durante una venta sin que el servicio de pedidos tenga que saberlo ni preocuparse.
+Lo que necesitan es un lugar donde el servicio de pedidos pueda poner «envía el pedido 8812» que lo guarde de forma segura hasta que el almacén esté listo, lo entregue en cuanto el almacén vuelva y lo haga en milisegundos cuando todo está sano. También necesitan que el almacén pueda bajar el ritmo durante una venta sin que el servicio de pedidos tenga que saberlo ni preocuparse.
 
 ## Contexto y fuerzas
 
@@ -54,12 +54,12 @@ Lo que necesitan es un lugar donde el servicio de pedidos pueda poner «envía e
 - **Confiabilidad.** Los datos entregados no deben perderse, ni siquiera ante caídas y reinicios.
 - **Velocidades distintas.** Los productores pueden tener ráfagas; los consumidores pueden procesar a un ritmo constante. Algo tiene que absorber la diferencia.
 - **Independencia de ubicación.** Los emisores no deberían necesitar conocer los nombres de host, el número de instancias ni la topología de despliegue de los receptores.
-- **La asincronía es más difícil de razonar.** Sin respuesta inmediata, con posibles duplicados, posible reordenamiento y fallas que aparecen después y en otro lugar.
-- **Infraestructura nueva.** Un sistema de mensajería es una cosa más que operar, asegurar y monitorear.
+- **La asincronía es más difícil de razonar.** Sin respuesta inmediata, con posibles duplicados, posible reordenamiento y fallos que aparecen después y en otro lugar.
+- **Infraestructura nueva.** Un sistema de mensajería es una cosa más que operar, asegurar y supervisar.
 
 ## Solución
 
-Usa un sistema de mensajería para mover datos entre aplicaciones como unidades del patrón [Mensaje](../mensaje/) enviadas a través de un [Canal de mensajes](../canal-de-mensajes/). Una aplicación emisora empaca sus datos en un mensaje, una unidad autocontenida con un encabezado y un cuerpo, y lo escribe en un canal. El sistema de mensajería guarda el mensaje de forma durable y se lo entrega a la aplicación receptora, reintentando hasta que el receptor lo confirma. Ninguna aplicación llama a la otra; cada una habla solo con el sistema de mensajería.
+Usa un sistema de mensajería para mover datos entre aplicaciones como unidades del patrón [Mensaje](../mensaje/) enviadas a través de un [Canal de mensajes](../canal-de-mensajes/). Una aplicación emisora empaqueta sus datos en un mensaje, una unidad autocontenida con un encabezado y un cuerpo, y lo escribe en un canal. El sistema de mensajería guarda el mensaje de forma durable y se lo entrega a la aplicación receptora, reintentando hasta que el receptor lo confirma. Ninguna aplicación llama a la otra; cada una habla solo con el sistema de mensajería.
 
 Hohpe y Woolf describen cinco pasos por los que pasa cada mensaje: el emisor *crea* el mensaje, lo *envía* a un canal, el sistema de mensajería lo *entrega* en la máquina del receptor, el receptor lo *recibe* del canal y finalmente lo *procesa*. Entre «enviar» y «recibir», el mensaje le pertenece al sistema de mensajería, que es lo que permite que los dos lados vivan en líneas de tiempo separadas. Esto a menudo se resume como «enviar y olvidar» combinado con «guardar y reenviar».
 
@@ -210,13 +210,13 @@ await orders.confirm({
 startWarehouse(messaging, async (order) => console.info(`pick list created for ${order.orderId}`));
 ```
 
-La prueba que importa son las últimas líneas: el emisor tiene éxito mientras el receptor está caído, y el receptor procesa el atraso cuando devuelve. Sin reintentos en el pago, sin páginas de error y sin conocimiento del despliegue del almacén en el servicio de pedidos. El costo aparece en el consumidor, que debe ignorar los duplicados, y en la lista de mensajes muertos, que alguien debe monitorear.
+La prueba que importa son las últimas líneas: el emisor tiene éxito mientras el receptor está caído, y el receptor procesa el atraso cuando vuelve. Sin reintentos en el pago, sin páginas de error y sin conocimiento del despliegue del almacén en el servicio de pedidos. El coste aparece en el consumidor, que debe ignorar los duplicados, y en la lista de mensajes muertos, que alguien debe supervisar.
 
 ## Cuándo usarlo
 
 - Las aplicaciones deberían seguir funcionando cuando sus socios de integración están caídos, lentos o desplegándose.
 - El emisor no necesita una respuesta inmediata, o puede obtenerla después mediante un mensaje de respuesta.
-- Los datos deben moverse en segundos, con más frecuencia de lo que permite un calendario de archivos, y de forma tan confiable que perderlos sea inaceptable.
+- Los datos deben moverse en segundos, con más frecuencia de lo que permite un calendario de archivos, y de forma tan fiable que perderlos sea inaceptable.
 - La carga llega en ráfagas y el receptor debería procesar a su propio ritmo, la idea detrás de la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/).
 - Un cambio debe llegar a varias aplicaciones, y el emisor no debería necesitar saber cuáles son.
 - Necesitas agregar, quitar o escalar receptores sin cambiar a los emisores.
@@ -226,8 +226,8 @@ La prueba que importa son las últimas líneas: el emisor tiene éxito mientras 
 - Quien llama realmente necesita una respuesta antes de poder continuar, y la interacción es corta. Una [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/) síncrona es más simple.
 - Estás moviendo extracciones grandes en bloque según un calendario. La [Transferencia de archivos](../transferencia-de-archivos/) es más barata y más fácil de auditar.
 - Varias aplicaciones deben ver un solo valor fuertemente consistente en todo momento. La mensajería te da [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency).
-- Todo el sistema es una aplicación pequeña en un solo proceso. Basta con una llamada a función o un evento dentro del proceso; un broker agrega costo operativo para nada.
-- El equipo no tiene capacidad para operar o pagar un sistema de mensajería ni para construir la idempotencia, el monitoreo y el manejo de mensajes muertos que requieren los flujos asíncronos.
+- Todo el sistema es una aplicación pequeña en un solo proceso. Basta con una llamada a función o un evento dentro del proceso; un broker agrega coste operativo para nada.
+- El equipo no tiene capacidad para operar o pagar un sistema de mensajería ni para construir la idempotencia, la supervisión y la gestión de mensajes muertos que requieren los flujos asíncronos.
 
 ## Ventajas y desventajas
 
@@ -235,29 +235,29 @@ La prueba que importa son las últimas líneas: el emisor tiene éxito mientras 
 | --- | --- |
 | El emisor y el receptor no necesitan estar disponibles al mismo tiempo | Más difícil de razonar: sin respuesta inmediata, los flujos se extienden en el tiempo |
 | Los mensajes sobreviven a las caídas una vez que el sistema los aceptó | Los duplicados y el reordenamiento son normales; los receptores deben lidiar con ellos |
-| Absorbe las ráfagas y permite que los receptores escalen de forma independiente | Otra pieza de infraestructura que ejecutar, asegurar y monitorear |
+| Absorbe las ráfagas y permite que los receptores escalen de forma independiente | Otra pieza de infraestructura que ejecutar, asegurar y supervisar |
 | Los emisores no conocen la ubicación ni el número de los receptores | El rastreo y la depuración de extremo a extremo necesitan herramientas extra |
 | Admite comunicación uno a uno y uno a muchos | Consistencia eventual entre aplicaciones |
 | Los mensajes pequeños mueven datos en milisegundos | Los mensajes fallidos se acumulan en silencio a menos que alguien los vigile |
 
-La tensión central está entre el desacoplamiento y la inmediatez. La mensajería elimina el requisito de que ambos lados estén arriba a la vez y elimina el conocimiento de la ubicación del otro, y a cambio el emisor renuncia a saber, en este momento, qué pasó. La mayoría de los demás patrones del catálogo existen para manejar ese intercambio: la [Solicitud-respuesta](../solicitud-respuesta/) y el [Identificador de correlación](../identificador-de-correlación/) traen de vuelta las respuestas, la [Entrega garantizada](../entrega-garantizada/) y el [Canal de mensajes muertos](../canal-de-mensajes-muertos/) manejan lo que no llega, y el [Receptor idempotente](../receptor-idempotente/) maneja lo que llega dos veces.
+La tensión central está entre el desacoplamiento y la inmediatez. La mensajería elimina el requisito de que ambos lados estén activos a la vez y elimina el conocimiento de la ubicación del otro, y a cambio el emisor renuncia a saber, en este momento, qué pasó. La mayoría de los demás patrones del catálogo existen para gestionar ese intercambio: la [Solicitud-respuesta](../solicitud-respuesta/) y el [Identificador de correlación](../identificador-de-correlación/) traen de vuelta las respuestas, la [Entrega garantizada](../entrega-garantizada/) y el [Canal de mensajes muertos](../canal-de-mensajes-muertos/) gestionan lo que no llega, y el [Receptor idempotente](../receptor-idempotente/) gestiona lo que llega dos veces.
 
 ## Notas de implementación
 
 - **Supón entrega al menos una vez.** La mayoría de los brokers vuelven a entregar después de una caída o de una confirmación perdida. Haz [idempotente](https://en.wikipedia.org/wiki/Idempotence) cada manejador, indexado por un identificador de negocio o por el identificador del mensaje.
 - **Confirma después de procesar, no antes.** Confirmar al recibir pierde mensajes cuando el manejador se cae.
-- **Envía de forma confiable junto con tu base de datos.** Escribir en una base de datos y luego en un broker puede dejar una cosa hecha y la otra no. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que el mensaje se guarde en la misma transacción que el cambio de estado.
+- **Envía de forma fiable junto con tu base de datos.** Escribir en una base de datos y luego en un broker puede dejar una cosa hecha y la otra no. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que el mensaje se guarde en la misma transacción que el cambio de estado.
 - **Limita los reintentos.** Reintenta unas cuantas veces, luego mueve el mensaje a un canal de mensajes muertos y alerta. Un mensaje venenoso reintentado sin fin bloquea todo lo que viene detrás.
 - **Oculta el broker detrás de un puerto.** Mantén el código cliente del broker en adaptadores, como la interfaz `Messaging` de arriba, para que el código de la aplicación siga siendo fácil de probar y portable.
-- **Versiona los formatos de los mensajes.** Pon un tipo y una versión en cada mensaje y acepta las versiones viejas durante los despliegues.
+- **Versiona los formatos de los mensajes.** Pon un tipo y una versión en cada mensaje y acepta las versiones antiguas durante los despliegues.
 - **Rastrea a través de los saltos.** Propaga los identificadores de correlación y de rastreo en los encabezados para poder seguir un pedido por cada servicio.
-- **Mide el atraso.** La profundidad de la cola y la antigüedad del mensaje más viejo son las señales de salud más útiles de una integración por mensajería.
+- **Mide el atraso.** La profundidad de la cola y la antigüedad del mensaje más antiguo son las señales de salud más útiles de una integración por mensajería.
 
 ## Usos conocidos
 
 - Los sistemas bancarios y de pagos han dependido durante décadas de IBM MQ (antes MQSeries) para mover transacciones entre las aplicaciones del mainframe y las distribuidas.
 - La Java Message Service API y el Advanced Message Queuing Protocol (AMQP) estandarizaron la mensajería para Java y para la interoperabilidad a nivel de protocolo, respectivamente.
-- Los proveedores de nube ofrecen mensajería administrada, como Amazon SQS y SNS, Azure Service Bus y Google Cloud Pub/Sub.
+- Los proveedores de nube ofrecen mensajería gestionada, como Amazon SQS y SNS, Azure Service Bus y Google Cloud Pub/Sub.
 - Apache Kafka se usa ampliamente como un log durable y reproducible para la mensajería entre servicios y los pipelines de datos.
 - Los frameworks de microservicios como Spring Cloud Stream, MassTransit y NServiceBus ofrecen abstracciones a nivel de aplicación sobre estos brokers.
 

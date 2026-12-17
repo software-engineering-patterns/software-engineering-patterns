@@ -33,9 +33,9 @@ Organizar la lógica de dominio por tabla, para que las reglas de cada tabla viv
 
 Mantienes una aplicación de cuentas por cobrar construida sobre una plataforma donde la biblioteca de acceso a datos devuelve tablas de filas (un `DataTable` en memoria, un result set o un dataframe). Las pantallas están enlazadas directamente a esas tablas: una cuadrícula de facturas abiertas, un formulario que muestra un cliente. La lógica de negocio es modesta pero real. El saldo pendiente de una factura es su total menos los pagos. Una factura está vencida cuando pasó la fecha de vencimiento y todavía se debe algo. Los recargos por pago tardío dependen de las condiciones de pago del cliente. Los pagos se aplican empezando por la factura más antigua.
 
-El código original ponía esta lógica en guiones de transacción y manejadores de eventos de la interfaz. El «saldo pendiente» se calcula en cuatro lugares: la cuadrícula de facturas, el trabajo de cartas de cobranza, el estado de cuenta del cliente y la pantalla de pagos. Uno de ellos olvidó restar las notas de crédito.
+El código original ponía esta lógica en guiones de transacción y manejadores de eventos de la interfaz. El «saldo pendiente» se calcula en cuatro lugares: la cuadrícula de facturas, el trabajo de cartas de reclamación de cobro, el estado de cuenta del cliente y la pantalla de pagos. Uno de ellos olvidó restar las notas de crédito.
 
-Un [Modelo de dominio](../modelo-de-dominio/) completo significaría mapear cada fila a objetos y de vuelta, peleando contra una plataforma cuyas herramientas (cuadrículas, informes, enlace de datos) esperan tablas. Quieres un hogar por concepto sin renunciar a los conjuntos de registros.
+Un [Modelo de dominio](../modelo-de-dominio/) completo significaría mapear cada fila a objetos y de vuelta, luchando contra una plataforma cuyas herramientas (cuadrículas, informes, enlace de datos) esperan tablas. Quieres un hogar por concepto sin renunciar a los conjuntos de registros.
 
 ## Contexto y fuerzas
 
@@ -191,14 +191,14 @@ export async function receivePayment(
 }
 ```
 
-La regla del saldo pendiente ahora existe una sola vez, en `InvoiceModule.amountDue`, y el trabajo de estados de cuenta, el de cobranza y la pantalla de pagos le preguntan al módulo en lugar de recalcularla. El módulo también es fácil de probar unitariamente: construye un `RecordSet` a partir de un arreglo literal y llama a sus métodos. Lo que el módulo no puede hacer es darle a una factura individual su propio comportamiento. Si las facturas de mayoreo y las de menudeo necesitaran reglas de recargo distintas, terminarías evaluando una columna de tipo dentro del módulo, que es la señal de que un [Modelo de dominio](../modelo-de-dominio/) serviría mejor.
+La regla del saldo pendiente ahora existe una sola vez, en `InvoiceModule.amountDue`, y el trabajo de estados de cuenta, el de cobros y la pantalla de pagos le preguntan al módulo en lugar de recalcularla. El módulo también es fácil de probar unitariamente: construye un `RecordSet` a partir de un array literal y llama a sus métodos. Lo que el módulo no puede hacer es darle a una factura individual su propio comportamiento. Si las facturas de venta al por mayor y las de venta al por menor necesitaran reglas de recargo distintas, terminarías evaluando una columna de tipo dentro del módulo, que es la señal de que un [Modelo de dominio](../modelo-de-dominio/) serviría mejor.
 
 ## Cuándo usarlo
 
 - Tu plataforma y tus herramientas están construidas alrededor de conjuntos de registros: `DataSet` y `DataTable` de .NET, cuadrículas y informes enlazados a datos, o código centrado en dataframes.
 - La lógica de negocio es moderada: más de la que unos cuantos guiones pueden contener con limpieza, menos de la que necesita un modelo de objetos rico.
 - Gran parte de la lógica opera sobre muchas filas de una tabla a la vez (totales, asignaciones, cambios de estado por lotes).
-- Quieres las reglas de cada tabla en una clase sin el costo de mapear cada fila a un objeto.
+- Quieres las reglas de cada tabla en una clase sin el coste de mapear cada fila a un objeto.
 - Las pantallas se enlazan directamente a datos tabulares y quieres que los mismos datos fluyan sin cambios por la lógica de negocio.
 
 ## Cuándo no usarlo

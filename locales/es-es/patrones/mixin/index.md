@@ -55,7 +55,7 @@ Copiar el código en cada clase es la tercera idea, y termina con cuatro impleme
 
 - **Las capacidades son ortogonales.** Las marcas de tiempo, el borrado lógico, las versiones y el registro de eventos no dependen unos de otros y aplican a distintos subconjuntos de clases.
 - **La herencia simple es una camisa de fuerza.** TypeScript, Java y C# permiten una sola superclase, así que una jerarquía no puede expresar cada combinación.
-- **Las capacidades necesitan acceso a `this`.** Leen y escriben los campos propios de la entidad y deben poder llamarse como métodos, así que las funciones auxiliares simples se sienten incómodas.
+- **Las capacidades necesitan acceso a `this`.** Leen y escriben los campos propios de la entidad y deben poder llamarse como métodos, así que las funciones auxiliares simples resultan incómodas.
 - **Los tipos deberían seguir siendo precisos.** Después de componer, `invoice.softDelete()` debería pasar la verificación de tipos y `shipment.softDelete()` no.
 - **El orden de composición puede importar.** Cuando dos capacidades sobrescriben el mismo método, el resultado depende de cuál se aplique al final.
 - **El acoplamiento oculto es un peligro conocido.** Los mixins que dependen en silencio de los campos o los nombres de métodos de otros se vuelven difíciles de cambiar.
@@ -230,7 +230,7 @@ Fíjate en la restricción de `SoftDeletable`: aplicarlo directamente a `Aggrega
 - Varias clases sin relación necesitan la misma capacidad pequeña y autocontenida, y una clase base común se la impondría a clases que no deberían tenerla.
 - La capacidad necesita vivir en el objeto, con acceso a `this`, porque quienes llaman la invocan como método o los frameworks la inspeccionan como propiedad.
 - Quieres combinar capacidades por clase en distintos subconjuntos, cosa que una sola cadena de herencia no puede expresar.
-- Tu lenguaje o framework tiene mixins o traits de primera clase (Ruby, Scala, Dart, Python), así que el idioma le resulta familiar al equipo.
+- Tu lenguaje o framework tiene mixins o traits de primera clase (Ruby, Scala, Dart, Python), así que el modismo le resulta familiar al equipo.
 - Estás construyendo un framework o una biblioteca donde los usuarios componen clases base a partir de capacidades documentadas.
 
 ## Cuándo no usarlo
@@ -260,7 +260,7 @@ La tensión central está entre la comodidad y el acoplamiento. Un mixin sigue s
 - **Pon prefijos o espacios de nombres al estado interno.** Dos mixins con un campo `status` chocarán en silencio. Los campos privados de ECMAScript (`#field`) son por clase y lo evitan, a costa de ser invisibles para otros mixins y subclases.
 - **Cuida los parámetros del constructor.** La firma rest `any[]` significa que el mixin no puede tipar los argumentos del constructor de la base. Evita los mixins con parámetros de constructor propios; inicializa los campos con valores predeterminados.
 - **La emisión de declaraciones tiene límites.** Con `declaration: true`, las clases exportadas construidas con mixins que tienen miembros privados o protegidos pueden provocar errores, porque las expresiones de clase anónimas no se pueden describir en un archivo `.d.ts`. Mantén públicos los miembros de los mixins o mantén internas las clases mezcladas.
-- **El orden de aplicación es parte del diseño.** Si dos mixins sobrescriben el mismo método y llaman a `super`, el más externo se ejecuta primero. Documenta el orden o, mejor, evita las sobrescrituras que se traslapan.
+- **El orden de aplicación es parte del diseño.** Si dos mixins sobrescriben el mismo método y llaman a `super`, el más externo se ejecuta primero. Documenta el orden o, mejor, evita las sobrescrituras que se solapan.
 - **El manual de TypeScript también describe una alternativa.** Aplica los mixins copiando los miembros del prototipo a una clase declarada con interfaces coincidentes (fusión de declaraciones). Evita las fábricas de clases pero se salta parte de la verificación de tipos; prefiere el estilo de fábrica que se muestra aquí para el código nuevo.
 - **Prueba los mixins sobre una base mínima.** Aplica cada mixin a una clase de prueba diminuta y verifica su comportamiento una vez, en lugar de volver a probarlo en cada entidad.
 

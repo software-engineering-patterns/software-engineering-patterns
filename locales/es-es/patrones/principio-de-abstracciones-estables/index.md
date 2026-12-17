@@ -44,21 +44,21 @@ El SAP es el último de los principios de acoplamiento, y solo tiene sentido jun
 
 ## Explicación
 
-La noción de estabilidad de Martin no trata de con qué frecuencia cambia el código. Trata de qué tan difícil es cambiarlo, medido según quién depende de él. Define unas cuantas métricas, que Wikipedia resume bajo las [métricas de paquetes de software](https://en.wikipedia.org/wiki/Software_package_metrics):
+La noción de estabilidad de Martin no trata de con qué frecuencia cambia el código. Trata de lo difícil que es cambiarlo, medido según quién depende de él. Define unas cuantas métricas, que Wikipedia resume bajo las [métricas de paquetes de software](https://en.wikipedia.org/wiki/Software_package_metrics):
 
 - **Fan-in (Ca, acoplamientos aferentes)**: el número de clases fuera del componente que dependen de clases dentro de él.
 - **Fan-out (Ce, acoplamientos eferentes)**: el número de clases dentro del componente que dependen de clases fuera de él.
 - **Inestabilidad (I)**: `I = Ce / (Ca + Ce)`. Cero significa máximamente estable (muchos dependientes, ninguna dependencia). Uno significa máximamente inestable (ningún dependiente, así que nada te impide cambiarlo).
-- **Abstracción (A)**: el número de clases abstractas e interfaces dividido entre el número total de clases. Cero significa totalmente concreto, uno significa totalmente abstracto.
+- **Abstracción (A)**: el número de clases abstractas e interfaces dividido por el número total de clases. Cero significa totalmente concreto, uno significa totalmente abstracto.
 
-Grafica cada componente en un plano con I en el eje horizontal y A en el eje vertical. Dos esquinas son sanas. La superior izquierda (I = 0, A = 1) es un componente estable y totalmente abstracto, como un paquete de interfaces que el resto del sistema implementa. La inferior derecha (I = 1, A = 0) es un componente inestable y totalmente concreto, como la raíz de composición de una aplicación o un adaptador para un proveedor específico.
+Representa cada componente en un plano con I en el eje horizontal y A en el eje vertical. Dos esquinas son sanas. La superior izquierda (I = 0, A = 1) es un componente estable y totalmente abstracto, como un paquete de interfaces que el resto del sistema implementa. La inferior derecha (I = 1, A = 0) es un componente inestable y totalmente concreto, como la raíz de composición de una aplicación o un adaptador para un proveedor específico.
 
 Las otras dos esquinas son un problema:
 
 - **La zona de dolor** (cerca de I = 0, A = 0) contiene componentes que son concretos y de los que se depende mucho. Cada cambio se propaga por todos los dependientes, así que nadie quiere cambiarlos, y aun así son concretos, así que la única forma de extenderlos es editarlos. Un módulo compartido del esquema de la base de datos es el residente clásico.
 - **La zona de inutilidad** (cerca de I = 1, A = 1) contiene abstracciones que nadie implementa ni usa. Normalmente son sobras: interfaces creadas «por flexibilidad» que nunca tuvieron una segunda implementación.
 
-La línea de (0, 1) a (1, 0) es lo que Martin llama la **secuencia principal**. Su ecuación es `A + I = 1`. La **distancia** de un componente a ella, `D = |A + I - 1|`, es un solo número entre 0 y 1 que te dice qué tan desequilibrado está. No necesitas que los componentes estén exactamente sobre la línea; quieres que estén cerca de ella, y quieres saber cuáles se alejan.
+La línea de (0, 1) a (1, 0) es lo que Martin llama la **secuencia principal**. Su ecuación es `A + I = 1`. La **distancia** de un componente a ella, `D = |A + I - 1|`, es un solo número entre 0 y 1 que te dice lo desequilibrado que está. No necesitas que los componentes estén exactamente sobre la línea; quieres que estén cerca de ella, y quieres saber cuáles se alejan.
 
 ¿Por qué la abstracción rescata a un componente estable? Por el [Principio abierto-cerrado](../principio-abierto-cerrado/). El código que depende de una interfaz puede recibir comportamiento nuevo mediante una implementación nueva, en algún otro componente inestable, sin que el componente estable cambie en absoluto. Entonces la estabilidad deja de ser una jaula.
 
@@ -66,7 +66,7 @@ Algunos componentes concretos están legítimamente en la zona de dolor porque n
 
 ## Ejemplo
 
-Piensa en una tienda en línea dividida en paquetes de workspace. El equipo ejecuta en la integración continua un pequeño script que lee el grafo de paquetes y reporta las métricas de cada paquete. El script de abajo trabaja con granularidad de módulo (cuenta los paquetes dependientes, no las clases dependientes), que es más gruesa que la definición de Martin y suficiente para detectar los valores atípicos.
+Piensa en una tienda en línea dividida en paquetes de workspace. El equipo ejecuta en la integración continua un pequeño script que lee el grafo de paquetes e informa de las métricas de cada paquete. El script de abajo trabaja con granularidad de módulo (cuenta los paquetes dependientes, no las clases dependientes), que es más gruesa que la definición de Martin y suficiente para detectar los valores atípicos.
 
 ```typescript
 interface ComponentInfo {
@@ -132,7 +132,7 @@ for (const m of analyzeComponents(shop)) {
 
 El informe señala `@shop/db-schema`: tres paquetes dependen de él, no depende de nada y solo contiene tipos concretos de filas y auxiliares de consultas. Cada cambio del esquema obliga a editar orders, reporting y checkout. Mientras tanto, `@shop/payments-api` es igual de estable y no causa dolor, porque es casi por completo interfaces.
 
-Así se ve `@shop/payments-api`, y así vive el código volátil del proveedor en un paquete inestable que depende de él.
+Este es el aspecto de `@shop/payments-api`, y así vive el código volátil del proveedor en un paquete inestable que depende de él.
 
 ```typescript
 // @shop/payments-api: stable and abstract
@@ -199,12 +199,12 @@ Agregar un segundo proveedor significa agregar un paquete inestable nuevo. `@sho
 
 ## Cómo aplicar el principio
 
-1. **Dibuja el grafo de componentes.** La mayoría de los ecosistemas pueden producir uno: los manifiestos del workspace, escáneres de importaciones como dependency-cruiser o Madge para TypeScript, NDepend para .NET, JDepend para Java. Necesitas el fan-in, el fan-out y un conteo de tipos abstractos contra concretos.
+1. **Dibuja el grafo de componentes.** La mayoría de los ecosistemas pueden producir uno: los manifiestos del workspace, escáneres de importaciones como dependency-cruiser o Madge para TypeScript, NDepend para .NET, JDepend para Java. Necesitas el fan-in, el fan-out y un recuento de tipos abstractos contra concretos.
 2. **Calcula I, A y D.** Ordena por D y mira los primeros. Ignora lo que sabes que no es volátil.
 3. **Para un componente en la zona de dolor**, pregúntate qué cambia en él. Extrae la política estable a interfaces en ese componente (o en un componente abstracto nuevo), y empuja el código concreto volátil a un componente nuevo, del que dependan menos, que las implemente. Los dependientes cambian a las interfaces.
 4. **Para un componente en la zona de inutilidad**, borra las abstracciones sin uso o fusiónalas en el componente que las usa.
 5. **Verifica la dirección con el Principio de dependencias estables.** Después del cambio, cada dependencia debería apuntar de un componente menos estable a uno más estable. Si un componente abstracto depende de uno concreto, la abstracción tiene una fuga.
-6. **Da seguimiento a D con el tiempo.** Una línea de tendencia en la integración continua atrapa la deriva mucho antes de que alguien sienta el dolor.
+6. **Sigue la evolución de D con el tiempo.** Una línea de tendencia en la integración continua detecta la deriva mucho antes de que alguien sienta el dolor.
 
 ## Mal uso y límites
 
@@ -212,7 +212,7 @@ Las métricas son burdas. Contar clases trata igual una interfaz de diez líneas
 
 La estabilidad en el sentido de Martin ignora con qué frecuencia cambia de verdad el código. Un paquete con mucho fan-in que nunca cambia no es un problema; un paquete con un fan-in moderado que cambia cada sprint puede serlo. Combinar las métricas del grafo con la frecuencia de cambio del control de versiones (con qué frecuencia se toca cada paquete) da una imagen mucho mejor.
 
-El principio también puede empujar a los equipos hacia la abstracción especulativa: una interfaz por cada clase «porque el paquete es estable». Ese costo es real, en indirección, en una navegación más difícil, en pruebas que hacen mock de todo. Ver [No vas a necesitarlo](../no-vas-a-necesitarlo/). Las abstracciones deberían venir de una necesidad real de variar el comportamiento, que normalmente se descubre cuando llega la segunda implementación.
+El principio también puede empujar a los equipos hacia la abstracción especulativa: una interfaz por cada clase «porque el paquete es estable». Ese coste es real, en indirección, en una navegación más difícil, en pruebas que hacen mock de todo. Ver [No vas a necesitarlo](../no-vas-a-necesitarlo/). Las abstracciones deberían venir de una necesidad real de variar el comportamiento, que normalmente se descubre cuando llega la segunda implementación.
 
 Por último, el SAP trata de las dependencias en tiempo de compilación y de publicación. No dice nada directamente sobre el acoplamiento en tiempo de ejecución entre servicios, donde una API «estable» se mantiene estable con versionado y contratos y no con interfaces.
 
@@ -225,7 +225,7 @@ Por último, el SAP trata de las dependencias en tiempo de compilación y de pub
 | Concentra la volatilidad en componentes hoja que son baratos de cambiar | Requiere una raíz de composición para conectar las implementaciones concretas con las abstracciones |
 | Hace visible la intención arquitectónica en el grafo de paquetes | Fomenta la abstracción prematura si se aplica como regla y no como diagnóstico |
 
-La tensión central está entre la flexibilidad y lo directo. Las abstracciones te compran la libertad de cambiar el comportamiento sin tocar código muy usado, y te cuestan una capa de indirección cada vez que alguien lo lee. El SAP te dice dónde vale la pena pagar ese costo: en los componentes de los que todo depende y que todavía cambian. En todos los demás lugares, el código concreto y simple suele ser la mejor opción.
+La tensión central está entre la flexibilidad y lo directo. Las abstracciones te compran la libertad de cambiar el comportamiento sin tocar código muy usado, y te cuestan una capa de indirección cada vez que alguien lo lee. El SAP te dice dónde vale la pena pagar ese coste: en los componentes de los que todo depende y que todavía cambian. En todos los demás lugares, el código concreto y simple suele ser la mejor opción.
 
 ## Patrones relacionados
 

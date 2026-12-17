@@ -40,7 +40,7 @@ Sacar los datos sensibles de tantos sistemas como sea posible reemplazándolos c
 
 ## Problema
 
-Imagina un negocio de suscripciones que cobra a sus clientes cada mes. La primera versión del código de facturación guardaba el [número de cuenta principal](https://en.wikipedia.org/wiki/Payment_card_number) (PAN) en la tabla `customers` para que el trabajo de renovación pudiera cobrarlo. Luego soporte al cliente quiso ver la tarjeta registrada, así que el PAN se fue a la réplica de lectura de la herramienta de soporte. El data warehouse copiaba la tabla cada noche. Una sesión de depuración agregó los cuerpos de las solicitudes a los logs, y ahora también hay números de tarjeta en el índice de logs.
+Imagina un negocio de suscripciones que cobra a sus clientes cada mes. La primera versión del código de facturación guardaba el [número de cuenta principal](https://en.wikipedia.org/wiki/Payment_card_number) (PAN) en la tabla `customers` para que el trabajo de renovación pudiera cobrarlo. Después, atención al cliente quiso ver la tarjeta registrada, así que el PAN se fue a la réplica de lectura de la herramienta de soporte. El data warehouse copiaba la tabla cada noche. Una sesión de depuración añadió los cuerpos de las solicitudes a los logs, y ahora también hay números de tarjeta en el índice de logs.
 
 Cada uno de esos sistemas ahora está dentro del alcance del [Payment Card Industry Data Security Standard](https://en.wikipedia.org/wiki/Payment_Card_Industry_Data_Security_Standard) (PCI DSS). Cada uno necesita segmentación de red, revisiones de acceso, cifrado en reposo, escaneos trimestrales y la atención de un auditor. Peor aún, una brecha en cualquiera de ellos (una credencial del warehouse filtrada, un bucket de logs mal configurado) expone tarjetas reales.
 
@@ -49,11 +49,11 @@ Cifrar la columna ayuda, pero poco. Cada servicio que lee la columna necesita la
 ## Contexto y fuerzas
 
 - **La mayoría de los sistemas necesitan una referencia, no el valor.** La facturación necesita «la tarjeta del cliente 42», la analítica necesita «la misma tarjeta se usó dos veces», soporte necesita «Visa terminación 4242». Casi nada necesita el PAN completo.
-- **El alcance del cumplimiento sigue a los datos.** Bajo PCI DSS, cualquier sistema que guarda, procesa o transmite datos de tarjetahabientes, o que puede afectar su seguridad, está dentro del alcance. Menos sistemas que tocan PANs significan una auditoría más pequeña y barata.
+- **El alcance del cumplimiento sigue a los datos.** Bajo PCI DSS, cualquier sistema que guarda, procesa o transmite datos de titulares de tarjetas, o que puede afectar su seguridad, está dentro del alcance. Menos sistemas que tocan PANs significan una auditoría más pequeña y barata.
 - **Los formatos están incrustados.** Los esquemas heredados, las reglas de validación y los archivos de socios esperan un número de 16 dígitos. Cambiar cada columna a un blob opaco es caro.
 - **Algunos procesos deben recuperar el original.** Cobrar una tarjeta, emitir un reembolso o atender una solicitud legal necesita el valor real.
 - **Los joins y la deduplicación importan.** Quienes analizan datos quieren saber si dos pedidos usaron la misma tarjeta sin verla.
-- **La bóveda se vuelve un blanco.** Concentrar todos los secretos en un lugar hace de ese lugar el sistema más valioso que operas.
+- **La bóveda se convierte en un blanco.** Concentrar todos los secretos en un lugar hace de ese lugar el sistema más valioso que operas.
 
 ## Solución
 
@@ -84,7 +84,7 @@ flowchart LR
     PG -- PAN --> Acquirer[Card network]
 ```
 
-El número de tarjeta toma un camino corto: del navegador al servicio de tokenización y, más tarde, de la bóveda, a través del conector de pagos, a la red de tarjetas. El servicio de pedidos, su base de datos, el warehouse y el trabajo de facturación solo ven tokens. Solo el servicio de tokenización, la bóveda y el conector de pagos están dentro del entorno de datos de tarjetahabientes; los demás pueden argumentarse fuera del alcance, sujeto a lo que acepte tu evaluador.
+El número de tarjeta toma un camino corto: del navegador al servicio de tokenización y, más tarde, de la bóveda, a través del conector de pagos, a la red de tarjetas. El servicio de pedidos, su base de datos, el warehouse y el trabajo de facturación solo ven tokens. Solo el servicio de tokenización, la bóveda y el conector de pagos están dentro del entorno de datos de titulares de tarjetas; los demás pueden argumentarse fuera del alcance, sujeto a lo que acepte tu evaluador.
 
 ## Ejemplo
 
@@ -186,7 +186,7 @@ export class CardTokenizer {
 }
 ```
 
-El token conserva los últimos cuatro dígitos porque los recibos y las pantallas de soporte los necesitan, y PCI DSS permite mostrarlos. Hacer que los tokens fallen la [verificación de Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) es una salvaguarda común para que, si un token se filtra a un campo de tarjeta, se rechace en lugar de cobrarse. Una bóveda de producción además reintentaría ante una colisión de tokens, que reporta la restricción de unicidad del almacén.
+El token conserva los últimos cuatro dígitos porque los recibos y las pantallas de soporte los necesitan, y PCI DSS permite mostrarlos. Hacer que los tokens fallen la [verificación de Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) es una salvaguarda común para que, si un token se filtra a un campo de tarjeta, se rechace en lugar de cobrarse. Una bóveda de producción además reintentaría ante una colisión de tokens, que señala la restricción de unicidad del almacén.
 
 Así es como lo usa el resto del sistema. El servicio de pedidos nunca tiene el número de tarjeta después de la primera llamada, y solo el conector de pagos está en la lista de destokenización.
 
@@ -222,19 +222,19 @@ function repeatCards(rows: { cardToken: string }[]): Set<string> {
 // new CardTokenizer(store, audit, dataKey, fingerprintKey, new Set(["payment-connector"]));
 ```
 
-Todavía mejor que este diseño es no recibir nunca el PAN. La mayoría de los proveedores de pagos ofrecen campos alojados o bibliotecas del lado del cliente que envían la tarjeta directo del navegador al proveedor y le entregan un token a tu página. Entonces el proveedor opera la bóveda, y tus servidores quedan por completo fuera del camino de los datos de tarjetahabientes.
+Todavía mejor que este diseño es no recibir nunca el PAN. La mayoría de los proveedores de pagos ofrecen campos alojados o bibliotecas del lado del cliente que envían la tarjeta directo del navegador al proveedor y le entregan un token a tu página. Entonces el proveedor opera la bóveda, y tus servidores quedan por completo fuera del camino de los datos de titulares de tarjetas.
 
 ## Cuándo usarlo
 
-- Manejas datos de tarjetas de pago y quieres reducir el alcance de PCI DSS a la menor cantidad posible de sistemas.
-- Identificadores sensibles (números de seguridad social, cuentas bancarias, números de expediente médico) necesitan guardarse, unirse y mostrarse en forma parcial en muchos sistemas, pero solo unos pocos necesitan el valor completo.
+- Gestionas datos de tarjetas de pago y quieres reducir el alcance de PCI DSS a la menor cantidad posible de sistemas.
+- Identificadores sensibles (números de la Seguridad Social, cuentas bancarias, números de expediente médico) necesitan guardarse, unirse y mostrarse en forma parcial en muchos sistemas, pero solo unos pocos necesitan el valor completo.
 - Los datos deben fluir hacia la analítica, los entornos de prueba o procesadores de terceros que nunca deberían ver el original.
 - Los esquemas existentes y los formatos de socios exigen valores que se parezcan al original, así que los tokens que preservan el formato evitan una migración costosa.
 - Necesitas un solo punto de paso para auditar y revocar el acceso a una clase de datos sensibles.
 
 ## Cuándo no usarlo
 
-- Solo un sistema toca los datos, y necesita el texto plano para la mayoría de sus operaciones. Cifrar el campo con una clave bien administrada, como en el [Cifrado de sobre](../cifrado-de-sobre/), es más simple.
+- Solo un sistema toca los datos, y necesita el texto plano para la mayoría de sus operaciones. Cifrar el campo con una clave bien gestionada, como en el [Cifrado de sobre](../cifrado-de-sobre/), es más simple.
 - Necesitas calcular sobre el valor mismo (consultas por rango de salarios, coincidencias difusas de nombres). Los tokens aleatorios destruyen esa estructura.
 - Los datos son un secreto que usa tu propio software, como una clave de API o una contraseña de base de datos. Eso es [Gestión de secretos](../gestión-de-secretos/).
 - Contraseñas. Guárdalas con [Hash de contraseñas con sal](../hash-de-contraseñas-con-sal/); nunca deberías poder recuperarlas.
@@ -245,7 +245,7 @@ Todavía mejor que este diseño es no recibir nunca el PAN. La mayoría de los p
 | Ventajas | Desventajas |
 | --- | --- |
 | La mayoría de los sistemas no tienen nada sensible, así que una brecha ahí solo expone tokens | La bóveda concentra el riesgo y debe ser el sistema mejor defendido que operas |
-| Puede reducir mucho el alcance del cumplimiento y el costo de la auditoría | Cada destokenización agrega una llamada de red y una dependencia de la disponibilidad de la bóveda |
+| Puede reducir mucho el alcance del cumplimiento y el coste de la auditoría | Cada destokenización añade una llamada de red y una dependencia de la disponibilidad de la bóveda |
 | Los tokens que preservan el formato caben en los esquemas, validadores y archivos existentes | Preservar el formato filtra algo de información (longitud, últimos cuatro, a veces el prefijo del emisor) |
 | La destokenización está centralizada, así que el acceso es fácil de auditar y revocar | Los tokens deterministas permiten joins, y con ellos el análisis de frecuencias |
 | Los tokens se pueden acotar por comercio, por entorno o por socio | Dejar los tokens de un proveedor significa una exportación masiva coordinada |
@@ -254,12 +254,12 @@ La tensión central está entre reducir la exposición y mantener útiles los da
 
 ## Notas de implementación
 
-- **Tokeniza en el borde.** Entre más pronto se vuelva token un valor, menos sistemas lo ven. Quita los campos sensibles de los logs de solicitudes antes de escribirlos.
+- **Tokeniza en el borde.** Cuanto antes se convierta un valor en token, menos sistemas lo ven. Quita los campos sensibles de los logs de solicitudes antes de escribirlos.
 - **Separa las claves por propósito.** Usa una clave para cifrar los originales y otra para el HMAC de las huellas, y guarda ambas en un servicio de gestión de claves o en un [módulo de seguridad de hardware](https://en.wikipedia.org/wiki/Hardware_security_module) (HSM). Un SHA-256 simple de un número de tarjeta no es una huella segura: el espacio de PANs válidos es lo bastante pequeño para la fuerza bruta.
-- **Elige el determinismo a propósito.** Los tokens deterministas (misma entrada, mismo token) soportan joins y deduplicación. Los tokens aleatorios por uso son más seguros cuando no se necesita un join. Algunos sistemas emiten ambos.
+- **Elige el determinismo a propósito.** Los tokens deterministas (misma entrada, mismo token) admiten joins y deduplicación. Los tokens aleatorios por uso son más seguros cuando no se necesita un join. Algunos sistemas emiten ambos.
 - **Acota con rigor la destokenización.** Autentica a los llamadores con algo más fuerte que un secreto compartido, como el [TLS mutuo](../tls-mutuo/), y verifica los permisos en cada solicitud ([Mediación completa](../mediación-completa/)).
 - **Vigila las anomalías de destokenización.** Un llamador que resuelve miles de tokens que nunca había resuelto es una brecha en curso. Limita la tasa y alerta.
-- **Planea la disponibilidad.** Si el checkout depende de la bóveda, la bóveda necesita la misma redundancia que tu base de datos. Considera si la tokenización puede seguir mientras la destokenización está degradada.
+- **Planifica la disponibilidad.** Si el checkout depende de la bóveda, la bóveda necesita la misma redundancia que tu base de datos. Considera si la tokenización puede seguir mientras la destokenización está degradada.
 - **Prueba con tokens, no con datos reales.** Copia los tokens de producción a staging y apunta staging a una bóveda de prueba que tenga tarjetas falsas, para que los entornos de prueba nunca contengan valores reales.
 
 ## Usos conocidos
@@ -267,17 +267,17 @@ La tensión central está entre reducir la exposición y mantener útiles los da
 - Los proveedores de pagos como Stripe, Braintree y Adyen devuelven tokens o IDs de método de pago para las tarjetas guardadas, así que los comercios nunca guardan PANs.
 - Las redes de tarjetas emiten tokens de red mediante servicios como Visa Token Service y Mastercard Digital Enablement Service; las billeteras móviles como Apple Pay y Google Pay dependen de ellos.
 - HashiCorp Vault Enterprise ofrece un motor de secretos Transform con modos de tokenización y de cifrado que preserva el formato.
-- Google Cloud Sensitive Data Protection soporta transformaciones de seudonimización, incluidos el cifrado que preserva el formato y el hash criptográfico, para quitar la identificación de conjuntos de datos.
+- Google Cloud Sensitive Data Protection admite transformaciones de seudonimización, incluidos el cifrado que preserva el formato y el hash criptográfico, para quitar la identificación de conjuntos de datos.
 
 ## Patrones relacionados
 
 - [Cifrado de sobre](../cifrado-de-sobre/): protege los datos donde se guardan; la tokenización, en cambio, los saca de la mayoría de los lugares. Una bóveda suele usar cifrado de sobre por dentro.
 - [Gestión de secretos](../gestión-de-secretos/): guarda las claves de las que depende la bóveda; protege tus credenciales, mientras que la tokenización protege los datos de tus clientes.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): el razonamiento detrás de limitar la destokenización a pocos llamadores.
-- [Defensa en profundidad](../defensa-en-profundidad/): la tokenización es una capa; la segmentación de red, el control de acceso y el monitoreo alrededor de la bóveda son otras.
+- [Defensa en profundidad](../defensa-en-profundidad/): la tokenización es una capa; la segmentación de red, el control de acceso y la monitorización alrededor de la bóveda son otras.
 - [Pista de auditoría](../pista-de-auditoría/): cada destokenización debe dejar un registro.
 - [Mediación completa](../mediación-completa/): verifica el permiso del llamador en cada llamada de destokenización, no una vez por sesión.
-- [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): trata a los llamadores de la bóveda como no confiables hasta que cada solicitud se autentica y autoriza.
+- [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): trata a los llamadores de la bóveda como si no fueran de confianza hasta que cada solicitud se autentica y autoriza.
 
 ## Referencias y lecturas adicionales
 

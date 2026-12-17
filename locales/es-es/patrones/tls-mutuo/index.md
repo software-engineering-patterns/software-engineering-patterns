@@ -44,24 +44,24 @@ Autenticar a ambas partes de una conexión con claves que nunca salen de manos d
 
 ## Problema
 
-Tu servicio de pagos corre en un clúster junto a otros cuarenta servicios. Hoy confía en cualquier solicitud que llega por la red interna, porque «solo nuestros servicios pueden llegar a él». Luego una vulnerabilidad en un contenedor de analítica de marketing le da a un atacante una shell dentro del clúster. Desde ahí llama directamente al endpoint interno de reembolsos del servicio de pagos. Nada lo detiene, porque la red era la única verificación.
+Tu servicio de pagos corre en un clúster junto a otros cuarenta servicios. Hoy confía en cualquier solicitud que llega por la red interna, porque «solo nuestros servicios pueden llegar a él». Después, una vulnerabilidad en un contenedor de analítica de marketing le da a un atacante una shell dentro del clúster. Desde ahí llama directamente al endpoint interno de reembolsos del servicio de pagos. Nada lo detiene, porque la red era la única verificación.
 
-Intentas agregar claves de API compartidas entre servicios. Ahora hay cientos de secretos de larga duración en variables de entorno, cada servicio que tiene una clave puede hacerse pasar por su dueño, las claves casi nunca se rotan porque rotarlas significa despliegues coordinados, y una clave capturada de un log funciona desde cualquier parte. Sigues sin tener una respuesta fuerte a «¿qué carga de trabajo es esta, de verdad?».
+Intentas añadir claves de API compartidas entre servicios. Ahora hay cientos de secretos de larga duración en variables de entorno, cada servicio que tiene una clave puede hacerse pasar por su dueño, las claves casi nunca se rotan porque rotarlas significa despliegues coordinados, y una clave capturada de un log funciona desde cualquier parte. Sigues sin tener una respuesta fuerte a «¿qué carga de trabajo es esta, de verdad?».
 
 Lo que quieres es que cada carga de trabajo tenga su propia identidad, demostrada con una clave privada que nunca envía a ninguna parte, rotada automáticamente y verificada en cada conexión.
 
 ## Contexto y fuerzas
 
 - **La red no es una frontera de confianza.** El movimiento lateral después de comprometer una carga de trabajo es el camino común en las brechas reales. La [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/) supone que el atacante ya está dentro.
-- **Los secretos al portador se pueden repetir.** Un token o una clave que se envía en cada solicitud se puede robar en tránsito, de los logs o de volcados de memoria, y luego usarse en otro lado.
+- **Los secretos al portador se pueden repetir.** Un token o una clave que se envía en cada solicitud se puede robar en tránsito, de los logs o de volcados de memoria, y después usarse en otro sitio.
 - **El cifrado ya hace falta.** El tráfico entre servicios lleva datos personales y de pagos, así que de todas formas vas a desplegar TLS.
 - **Los certificados expiran y deben rotarse.** Las duraciones cortas limitan el daño de una clave robada pero exigen una emisión y una recarga totalmente automatizadas.
-- **Operar una PKI es difícil.** Una [infraestructura de clave pública](https://en.wikipedia.org/wiki/Public_key_infrastructure) necesita una raíz protegida, emisión, revocación o duraciones cortas, y monitoreo.
+- **Operar una PKI es difícil.** Una [infraestructura de clave pública](https://en.wikipedia.org/wiki/Public_key_infrastructure) necesita una raíz protegida, emisión, revocación o duraciones cortas, y monitorización.
 - **Algunos saltos rompen el TLS de extremo a extremo.** Los balanceadores de carga y gateways que terminan TLS ven el certificado del cliente; los servicios detrás de ellos no, a menos que la identidad se reenvíe de forma segura.
 
 ## Solución
 
-Dale a cada carga de trabajo un certificado [X.509](https://en.wikipedia.org/wiki/X.509) emitido por una [autoridad certificadora](https://en.wikipedia.org/wiki/Certificate_authority) (CA) privada que tú controlas. El certificado nombra a la carga de trabajo, por ejemplo con un SPIFFE ID en el nombre alternativo del sujeto, como `spiffe://prod.example.com/ns/payments/sa/refund-worker`. Configura cada servidor para que pida un certificado de cliente, rechace las conexiones cuyo certificado no encadene a tu CA, y luego autorice al par según la identidad de su certificado. Configura cada cliente para que presente su certificado y verifique el del servidor de la forma habitual.
+Dale a cada carga de trabajo un certificado [X.509](https://en.wikipedia.org/wiki/X.509) emitido por una [autoridad certificadora](https://en.wikipedia.org/wiki/Certificate_authority) (CA) privada que tú controlas. El certificado nombra a la carga de trabajo, por ejemplo con un SPIFFE ID en el nombre alternativo del sujeto, como `spiffe://prod.example.com/ns/payments/sa/refund-worker`. Configura cada servidor para que pida un certificado de cliente, rechace las conexiones cuyo certificado no encadene a tu CA, y después autorice al par según la identidad de su certificado. Configura cada cliente para que presente su certificado y verifique el del servidor de la forma habitual.
 
 Durante el handshake de TLS 1.3 (RFC 8446), el servidor envía un CertificateRequest; el cliente responde con su certificado y un mensaje CertificateVerify, una firma sobre la transcripción del handshake hecha con su clave privada. Esa firma demuestra la posesión de la clave para esta conexión específica, así que un certificado capturado por sí solo no sirve.
 
@@ -213,17 +213,17 @@ Dos decisiones importan. El servidor confía solo en el paquete de la CA interna
 ## Cuándo usarlo
 
 - Tráfico entre servicios dentro de una plataforma donde quieres identidad de carga de trabajo y cifrado en cada salto, como parte de una postura de confianza cero.
-- APIs entre empresas donde los socios pueden administrar certificados, por ejemplo en la banca abierta y las redes de pago.
+- APIs entre empresas donde los socios pueden gestionar certificados, por ejemplo en la banca abierta y las redes de pago.
 - Dispositivos en campo (sensores de IoT, terminales punto de venta) que reciben un certificado en la fabricación o en el registro.
 - Despliegues de OAuth que necesitan tokens restringidos al remitente, usando el RFC 8705 para atar los tokens a un certificado de cliente.
-- Conexiones a bases de datos, intermediarios de mensajes y cachés que soportan autenticación de cliente basada en certificados.
+- Conexiones a bases de datos, intermediarios de mensajes y cachés que admiten autenticación de cliente basada en certificados.
 
 ## Cuándo no usarlo
 
 - Para aplicaciones basadas en navegador con personas usuarias comunes. Los certificados de cliente en los navegadores tienen mala usabilidad; usa sesiones con [Autenticación multifactor](../autenticación-multifactor/).
 - Para APIs públicas con muchos consumidores pequeños e independientes que no pueden operar herramientas de ciclo de vida de certificados. Las [Claves de API](../clave-de-api/) o las credenciales de cliente de OAuth son mucho más fáciles de adoptar.
-- Cuando no tienes automatización para la emisión y la rotación. Los certificados administrados a mano con duración de un año causan caídas cuando expiran y dan una protección débil cuando se roban.
-- Como única capa de autorización cuando las llamadas actúan en nombre de personas usuarias finales. El mTLS identifica al servicio que llama, no a la persona; agrega tokens que lleven el contexto de la persona.
+- Cuando no tienes automatización para la emisión y la rotación. Los certificados gestionados a mano con duración de un año causan caídas cuando expiran y dan una protección débil cuando se roban.
+- Como única capa de autorización cuando las llamadas actúan en nombre de personas usuarias finales. El mTLS identifica al servicio que llama, no a la persona; añade tokens que lleven el contexto de la persona.
 - Cuando TLS se termina en un intermediario que no puedes configurar para verificar y reenviar de forma segura la identidad del cliente.
 
 ## Ventajas y desventajas
@@ -232,29 +232,29 @@ Dos decisiones importan. El servidor confía solo en el paquete de la CA interna
 | --- | --- |
 | Prueba de posesión: un certificado robado no sirve sin la clave privada | Requiere una PKI: protección de la CA, emisión, rotación, distribución del paquete de confianza |
 | Ningún secreto compartido viaja por la red ni se guarda en la configuración | La expiración de certificados es una causa clásica de caídas |
-| Cifrado y autenticación en un solo mecanismo | Depurar fallas del handshake es más difícil que leer un 401 |
+| Cifrado y autenticación en un solo mecanismo | Depurar fallos del handshake es más difícil que leer un 401 |
 | La identidad se verifica antes de que cualquier byte de la solicitud llegue al código de la aplicación | Los proxies que terminan TLS rompen la identidad de extremo a extremo si no se configuran con cuidado |
 | Los certificados de corta duración limitan el radio de impacto de un robo de claves | Identifica cargas de trabajo, no personas; sigue necesitando tokens para el contexto de la persona |
 
-La tensión central es la fortaleza contra la carga operativa. El mTLS te da más o menos la identidad de servicio práctica más fuerte que hay, pero solo si los certificados son de corta duración y se rotan automáticamente, y esa automatización es un sistema real que hay que construir o adoptar. Los equipos que adoptan mTLS sin ella terminan con certificados de larga duración copiados de un lado a otro como contraseñas, lo que les da el costo de una PKI con la seguridad de una clave de API. Si no puedes automatizar, empieza con una malla o un sistema de identidad de la plataforma que lo haga por ti.
+La tensión central es la fortaleza frente a la carga operativa. El mTLS te da más o menos la identidad de servicio práctica más fuerte que hay, pero solo si los certificados son de corta duración y se rotan automáticamente, y esa automatización es un sistema real que hay que construir o adoptar. Los equipos que adoptan mTLS sin ella terminan con certificados de larga duración copiados de un lado a otro como contraseñas, lo que les da el coste de una PKI con la seguridad de una clave de API. Si no puedes automatizar, empieza con una malla o un sistema de identidad de la plataforma que lo haga por ti.
 
 ## Notas de implementación
 
 - **Automatiza el ciclo de vida.** Usa un sistema de identidad de cargas de trabajo como SPIFFE/SPIRE, cert-manager o la CA integrada de una malla de servicios. Apunta a duraciones de certificados medidas en horas o días.
-- **Usa un paquete de confianza dedicado.** Confía solo en tu CA interna (y en su sucesora durante la rotación) para los certificados de cliente. Publica tanto la raíz vieja como la nueva durante la rotación de la CA.
+- **Usa un paquete de confianza dedicado.** Confía solo en tu CA interna (y en su sucesora durante la rotación) para los certificados de cliente. Publica tanto la raíz antigua como la nueva durante la rotación de la CA.
 - **Autoriza según el nombre alternativo del sujeto.** Haz coincidir exactamente los SAN de tipo URI o DNS. Rechaza los certificados con cero o varias identidades de carga de trabajo.
-- **Maneja la terminación a propósito.** Si un gateway termina el mTLS, haz que reenvíe la identidad verificada en un header que sobrescriba en cada solicitud, y haz que el backend acepte ese header solo del gateway, idealmente por otro salto mTLS. Esta es una forma de [Descarga en la pasarela](../descarga-en-la-pasarela/).
-- **Protege las claves privadas.** Genéralas en la carga de trabajo, mantenlas en memoria o en un volumen tmpfs, y nunca las pongas en imágenes ni en Git. Las claves de CA de larga duración van en un módulo de seguridad de hardware, administradas mediante la [Gestión de secretos](../gestión-de-secretos/).
+- **Gestiona la terminación a propósito.** Si un gateway termina el mTLS, haz que reenvíe la identidad verificada en un header que sobrescriba en cada solicitud, y haz que el backend acepte ese header solo del gateway, idealmente por otro salto mTLS. Esta es una forma de [Descarga en la pasarela](../descarga-en-la-pasarela/).
+- **Protege las claves privadas.** Genéralas en la carga de trabajo, mantenlas en memoria o en un volumen tmpfs, y nunca las pongas en imágenes ni en Git. Las claves de CA de larga duración van en un módulo de seguridad de hardware, gestionadas mediante la [Gestión de secretos](../gestión-de-secretos/).
 - **Vigila la expiración.** Exporta como métrica la vida restante de cada certificado y alerta mucho antes de que llegue a cero.
-- **Prueba los caminos de falla.** Las pruebas de integración deben demostrar que se rechazan la ausencia de certificado, un certificado expirado, un certificado de otra CA y una identidad válida pero no autorizada.
+- **Prueba los caminos de fallo.** Las pruebas de integración deben demostrar que se rechazan la ausencia de certificado, un certificado expirado, un certificado de otra CA y una identidad válida pero no autorizada.
 
 ## Usos conocidos
 
 - Istio y Linkerd activan automáticamente el mTLS entre las cargas de trabajo de la malla, emitiendo y rotando certificados de carga de trabajo mediante sus propias CA.
 - SPIFFE define un formato estándar de identidad de cargas de trabajo (SPIFFE IDs y SVIDs), y SPIRE es su implementación de referencia.
-- El proxy Envoy soporta la validación de certificados de cliente, la coincidencia de SAN y el reenvío de los detalles del certificado del cliente a los servicios de destino.
-- Amazon API Gateway y Azure API Management soportan TLS mutuo para la autenticación de clientes en APIs públicas.
-- Kubernetes mismo usa certificados de cliente para autenticar al kubelet y a quienes administran ante el servidor de la API.
+- El proxy Envoy admite la validación de certificados de cliente, la coincidencia de SAN y el reenvío de los detalles del certificado del cliente a los servicios de destino.
+- Amazon API Gateway y Azure API Management admiten TLS mutuo para la autenticación de clientes en APIs públicas.
+- Kubernetes mismo usa certificados de cliente para autenticar al kubelet y a quienes administran el clúster ante el servidor de la API.
 
 ## Patrones relacionados
 

@@ -35,12 +35,12 @@ Reducir el acoplamiento entre paquetes permitiendo que un cliente dependa solo d
 
 Imagina un módulo de facturación dentro de un sistema de comercio más grande. Cuando se emite una factura, facturación debe entregársela al cliente. La primera implementación es la obvia: el `InvoiceService` importa el cliente de correo del equipo, que envuelve la API HTTP de un proveedor externo de correo, y lo llama directamente.
 
-Meses después, los costos de esa importación son visibles:
+Meses después, los costes de esa importación son visibles:
 
 - El paquete de facturación ahora depende del paquete de correo, que depende de una biblioteca HTTP, de un motor de plantillas y de la configuración del proveedor. Compilar o probar facturación implica compilar todo eso.
 - El paquete de correo necesita `Invoice` para generar el mensaje, así que importa facturación. Ahora tienes un [ciclo de dependencias](https://en.wikipedia.org/wiki/Circular_dependency) entre dos paquetes, y la herramienta de compilación o el bundler empieza a advertir sobre importaciones circulares. (El catálogo lo llama [Dependencia circular](../dependencia-circular/).)
 - Finanzas quiere que las facturas se entreguen por un portal de clientes para algunos clientes y por correo postal para otros. Cada canal nuevo implica editar facturación.
-- Las pruebas unitarias de la facturación o envían correos reales o parchan las importaciones de módulos, lo cual es frágil.
+- Las pruebas unitarias de la facturación o envían correos reales o parchean las importaciones de módulos, lo cual es frágil.
 
 A las reglas de negocio de facturación no les importa cómo viaja una factura. Les importa que se entregue y enterarse de la referencia de entrega. La dependencia apunta del código estable y valioso hacia la infraestructura volátil, lo cual está al revés.
 
@@ -245,11 +245,11 @@ Cuando finanzas pide la entrega por portal, un nuevo `PortalInvoiceDelivery` va 
 | --- | --- |
 | Las dependencias apuntan hacia el código estable; el cliente se compila y se prueba solo | Un tipo más, y a menudo un paquete más, que nombrar y mantener |
 | Rompe los ciclos entre paquetes | La clase concreta aun así debe elegirse en algún lugar, lo que requiere código de conexión o un contenedor |
-| Muchas implementaciones, incluidos los falsos de prueba, pueden cumplir un contrato | Navegar de quien llama al código que se ejecuta toma un salto extra |
+| Muchas implementaciones, incluidos los falsos de prueba, pueden cumplir un contrato | Navegar de quien llama al código que se ejecuta lleva un salto extra |
 | El contrato está redactado en el vocabulario del cliente, no del proveedor | Una interfaz diseñada demasiado pronto tiende a encajar con la primera implementación y con nada más |
 | Los paquetes de implementación pueden intercambiarse o cargarse de forma selectiva | Las fronteras entre paquetes deben hacerse cumplir, o alguien importará la implementación directamente |
 
-La tensión central está entre el desacoplamiento y lo directo. Cada interfaz separada le compra independencia al cliente al costo de una abstracción extra y un paso de ensamblado. La recompensa es grande cuando el cliente es valioso y estable y la implementación es volátil o pesada, lo que describe casi cualquier llamada del dominio a la infraestructura. Es casi nula cuando ambos lados son pequeños y cambian juntos. Pregúntate hacia dónde quieres que apunte la flecha, e introduce la interfaz solo donde la flecha actual apunta en la dirección equivocada.
+La tensión central está entre el desacoplamiento y lo directo. Cada interfaz separada le compra independencia al cliente al coste de una abstracción extra y un paso de ensamblado. La recompensa es grande cuando el cliente es valioso y estable y la implementación es volátil o pesada, lo que describe casi cualquier llamada del dominio a la infraestructura. Es casi nula cuando ambos lados son pequeños y cambian juntos. Pregúntate hacia dónde quieres que apunte la flecha, e introduce la interfaz solo donde la flecha actual apunta en la dirección equivocada.
 
 ## Notas de implementación
 
@@ -257,14 +257,14 @@ La tensión central está entre el desacoplamiento y lo directo. Cada interfaz s
 - **Elige dónde vive la interfaz.** En el paquete del cliente es la opción por defecto. Muévela a un paquete de contratos aparte y diminuto cuando varios clientes no relacionados la usan o cuando las implementaciones no deberían depender de todo el cliente.
 - **Usa importaciones de solo tipos.** En TypeScript, `import type` garantiza que el paquete de la implementación necesite el paquete del cliente solo en tiempo de compilación para la interfaz, lo que mantiene pequeños los bundles y evita sorpresas en el orden de carga.
 - **Haz cumplir la frontera.** Una regla de lint (por ejemplo, `import/no-restricted-paths` de eslint-plugin-import) o un verificador de dependencias en CI evita que alguien importe la implementación de vuelta en el cliente.
-- **Mantén el ensamblado en un solo lugar.** La [Inyección de dependencias](../inyección-de-dependencias/) mediante constructores, conectada en una raíz de composición, es el ensamblador más simple. Un [Plugin](../plugin/) lee la configuración para elegir la implementación; un [Registro](../registro/) o un [Localizador de servicios](../localizador-de-servicios/) permite que el cliente la busque, al costo de una dependencia oculta.
+- **Mantén el ensamblado en un solo lugar.** La [Inyección de dependencias](../inyección-de-dependencias/) mediante constructores, conectada en una raíz de composición, es el ensamblador más simple. Un [Plugin](../plugin/) lee la configuración para elegir la implementación; un [Registro](../registro/) o un [Localizador de servicios](../localizador-de-servicios/) permite que el cliente la busque, al coste de una dependencia oculta.
 - **Mantén estrechas las interfaces.** Una interfaz por cada capacidad que necesita el cliente, no una interfaz para todo lo que ofrece un proveedor. Este es el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
 - **No separes cada clase.** Los objetos de dominio que llaman a otros objetos de dominio del mismo paquete no necesitan una interfaz.
 
 ## Usos conocidos
 
 - JDBC: las interfaces de `java.sql` (`Connection`, `Statement`, `ResultSet`) vienen con la plataforma Java, y el driver de cada proveedor de bases de datos las implementa en un artefacto aparte. Las aplicaciones compilan solo contra las interfaces.
-- SLF4J: el código de las aplicaciones y las bibliotecas depende del artefacto `slf4j-api`, y la implementación del registro (Logback, Log4j y otras) se proporciona por separado al momento del despliegue.
+- SLF4J: el código de las aplicaciones y las bibliotecas depende del artefacto `slf4j-api`, y la implementación del registro (Logback, Log4j y otras) se proporciona por separado en el momento del despliegue.
 - OpenTelemetry: la especificación separa los paquetes de API, de los que dependen las bibliotecas instrumentadas, de los paquetes del SDK, que las aplicaciones instalan para recolectar y exportar realmente la telemetría.
 - La guía de revisión de código de Go recomienda que las interfaces generalmente pertenezcan al paquete que usa valores del tipo de la interfaz, no al paquete que las implementa, lo cual es este patrón como convención del lenguaje.
 - Los puertos de la arquitectura hexagonal son interfaces separadas de las que es dueño el núcleo de la aplicación, con adaptadores que las implementan en paquetes externos.

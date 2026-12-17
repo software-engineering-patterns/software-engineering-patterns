@@ -40,9 +40,9 @@ Es la «I» de SOLID. Martin Fowler describe las interfaces resultantes como *in
 
 ## Origen
 
-Martin desarrolló el principio mientras asesoraba a Xerox en los años noventa. Según su relato, un sistema de impresoras nuevo tenía una sola clase `Job` que usaba cada tarea: imprimir, engrapar, enviar faxes. Cada tarea dependía de la clase completa, así que un cambio para una tarea obligaba a recompilar y volver a desplegar todas las demás, y las compilaciones se habían vuelto dolorosamente lentas. La corrección fue poner una interfaz separada delante de `Job` para cada tipo de tarea. La clase `Job` las implementaba todas, pero el código de engrapado solo veía la interfaz de engrapado.
+Martin desarrolló el principio mientras asesoraba a Xerox en los años noventa. Según su relato, un sistema de impresoras nuevo tenía una sola clase `Job` que usaba cada tarea: imprimir, grapar, enviar faxes. Cada tarea dependía de la clase completa, así que un cambio para una tarea obligaba a recompilar y volver a desplegar todas las demás, y las compilaciones se habían vuelto dolorosamente lentas. La corrección fue poner una interfaz separada delante de `Job` para cada tipo de tarea. La clase `Job` las implementaba todas, pero el código de grapado solo veía la interfaz de grapado.
 
-Martin publicó el principio en un artículo de 1996 en *C++ Report*, «The Interface Segregation Principle», y lo incluyó en *Agile Software Development* (2002) y en *Clean Architecture* (2017). El costo de compilación que lo motivó es menos dramático en los lenguajes modernos, pero el problema de [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) de fondo es el mismo.
+Martin publicó el principio en un artículo de 1996 en *C++ Report*, «The Interface Segregation Principle», y lo incluyó en *Agile Software Development* (2002) y en *Clean Architecture* (2017). El coste de compilación que lo motivó es menos dramático en los lenguajes modernos, pero el problema de [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) de fondo es el mismo.
 
 ## Explicación
 
@@ -88,7 +88,7 @@ Mira lo que sale mal en la práctica:
 
 - Para probar unitariamente `AvailabilityBadge`, debes escribir un falso con siete métodos, seis de los cuales lanzan «not implemented». Cada vez que alguien agrega un método a `InventoryService`, cada falso de la base de código se rompe.
 - Cuando el equipo de auditoría cambia `exportAuditCsv` para que transmita las filas en flujo, la compilación del paquete de la tienda se rompe, y hay que volver a desplegarlo por un cambio que no le importa.
-- Quien revisa el código no puede saber por el constructor que el indicador solo lee. En principio podría ajustar conteos o reconstruir índices.
+- Quien revisa el código no puede saber por el constructor que el indicador solo lee. En principio podría ajustar recuentos o reconstruir índices.
 - Quien escribe una caché de solo lectura delante del inventario debe implementar `reserve` y `adjustCount` de algún modo, normalmente lanzando un error, lo que viola el [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/).
 
 Después de la segregación, cada cliente depende de una interfaz de rol del tamaño de sus necesidades. Una sola clase todavía las implementa todas.

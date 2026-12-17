@@ -31,7 +31,7 @@ El mecanismo común mínimo te dice que minimices la maquinaria que comparte má
 
 ## También conocido como
 
-Minimizar el mecanismo compartido (Minimize shared mechanism). En la infraestructura moderna, la misma idea aparece como aislamiento de inquilinos, particionamiento de caché y aislamiento de un proceso por sitio.
+Minimizar el mecanismo compartido (Minimize shared mechanism). En la infraestructura moderna, la misma idea aparece como aislamiento de inquilinos, particionado de caché y aislamiento de un proceso por sitio.
 
 ## Intención
 
@@ -41,7 +41,7 @@ Reducir el número de caminos por los que un principal puede leer, inferir o per
 
 La formulación de Saltzer y Schroeder de 1975 es directa: «Minimiza la cantidad de mecanismo común a más de una persona usuaria y del que dependen todas». Dan dos razones. «Cada mecanismo compartido (sobre todo uno que involucra variables compartidas) representa un posible camino de información entre personas usuarias». Y «cualquier mecanismo que sirve a todas las personas usuarias debe certificarse a satisfacción de cada una de ellas».
 
-Así se ve eso hoy. Un producto de inteligencia de negocios atiende a cientos de empresas desde un solo servicio de Node.js. Generar informes es lento, así que alguien agrega una caché para todo el proceso:
+Este es su aspecto hoy. Un producto de inteligencia de negocio atiende a cientos de empresas desde un solo servicio de Node.js. Generar informes es lento, así que alguien añade una caché para todo el proceso:
 
 ```typescript
 const renderCache = new Map<string, RenderedReport>(); // shared by every tenant
@@ -57,7 +57,7 @@ async function renderReport(reportId: string): Promise<RenderedReport> {
 declare function renderUncached(reportId: string): Promise<RenderedReport>;
 ```
 
-Los IDs de informe son secuenciales por inquilino, así que el informe 42 del inquilino A y el informe 42 del inquilino B comparten una clave de caché. Un cliente abre su propio informe y ve las cifras de ingresos de un competidor. La corrección parece obvia (poner el ID del inquilino en la clave) y sí detiene la fuga directa, pero la caché sigue siendo compartida. Un inquilino que genera miles de informes desaloja las entradas de todos los demás. Un inquilino curioso puede medir los tiempos de respuesta para saber si un ID de informe dado se vio hace poco en otro lado, un pequeño [ataque de canal lateral](https://en.wikipedia.org/wiki/Side-channel_attack). Y un solo bug en la construcción de la clave, en cualquier parte del código, vuelve a abrir la fuga para todos los inquilinos a la vez.
+Los IDs de informe son secuenciales por inquilino, así que el informe 42 del inquilino A y el informe 42 del inquilino B comparten una clave de caché. Un cliente abre su propio informe y ve las cifras de ingresos de un competidor. La corrección parece obvia (poner el ID del inquilino en la clave) y sí detiene la fuga directa, pero la caché sigue siendo compartida. Un inquilino que genera miles de informes desaloja las entradas de todos los demás. Un inquilino curioso puede medir los tiempos de respuesta para saber si un ID de informe dado se vio hace poco en otro sitio, un pequeño [ataque de canal lateral](https://en.wikipedia.org/wiki/Side-channel_attack). Y un solo bug en la construcción de la clave, en cualquier parte del código, reabre la fuga para todos los inquilinos a la vez.
 
 El problema de fondo no es la clave de caché. Es que un mecanismo que guarda los datos de todos, dimensionado según la carga de todos y alcanzable por las solicitudes de todos, está en medio del sistema, y cada inquilino tiene que confiar en cada línea de código que lo toca.
 
@@ -65,7 +65,7 @@ El problema de fondo no es la clave de caché. Es que un mecanismo que guarda lo
 
 - **Compartir es eficiente.** Una caché, un pool, un proceso usa menos memoria y menos conexiones que cientos.
 - **Compartir crea canales.** El estado compartido puede filtrarse directamente por bugs, e indirectamente por tiempos, desalojos, contención y mensajes de error. El nombre clásico es [canal encubierto](https://en.wikipedia.org/wiki/Covert_channel).
-- **Los mecanismos compartidos deben satisfacer a todos.** Un componente que usan todos los inquilinos debe ser tan confiable como lo exija el inquilino más exigente, y su falla los afecta a todos.
+- **Los mecanismos compartidos deben satisfacer a todos.** Un componente que usan todos los inquilinos debe ser tan fiable como lo exija el inquilino más exigente, y su fallo los afecta a todos.
 - **Los mecanismos separados cuestan más.** Las instancias por inquilino multiplican la memoria, la configuración y el trabajo de operación.
 - **Algo de compartición es inevitable.** Vas a compartir un kernel, una red, un motor de base de datos o, como mínimo, el hardware. La pregunta es cuánto y qué partes.
 - **Menos mecanismos, y más simples, son más fáciles de revisar.** La [Economía de mecanismos](../economía-de-mecanismos/) empuja hacia un solo componente bien auditado, mientras que el mecanismo común mínimo empuja hacia muchas copias aisladas.
@@ -83,7 +83,7 @@ Los participantes son:
 - **Registro de alcances**: un componente compartido, deliberadamente diminuto, que asocia un principal autenticado con sus mecanismos con alcance.
 - **Mecanismo compartido residual**: lo que debe seguir siendo común, mantenido al mínimo y tratado como parte de la base de confianza.
 
-Distingue este patrón de sus vecinos. El [Mamparo](../mamparo/) aísla pools de recursos para que una falla en una parte no agote al resto; su objetivo es la disponibilidad. El mecanismo común mínimo aísla mecanismos para que la información no fluya entre principales; su objetivo es la confidencialidad y la integridad, aunque normalmente obtienes de regalo una disponibilidad al estilo del mamparo. El [Vecino ruidoso](../vecino-ruidoso/) es el antipatrón que ves cuando los inquilinos comparten demasiada capacidad. La [Arquitectura sin nada compartido](../arquitectura-sin-nada-compartido/) evita compartir entre nodos para escalar, que es un eje distinto de compartir entre personas usuarias.
+Distingue este patrón de sus vecinos. El [Mamparo](../mamparo/) aísla pools de recursos para que un fallo en una parte no agote al resto; su objetivo es la disponibilidad. El mecanismo común mínimo aísla mecanismos para que la información no fluya entre principales; su objetivo es la confidencialidad y la integridad, aunque normalmente obtienes de regalo una disponibilidad al estilo del mamparo. El [Vecino ruidoso](../vecino-ruidoso/) es el antipatrón que ves cuando los inquilinos comparten demasiada capacidad. La [Arquitectura sin nada compartido](../arquitectura-sin-nada-compartido/) evita compartir entre nodos para escalar, que es un eje distinto de compartir entre personas usuarias.
 
 ## Estructura
 
@@ -276,7 +276,7 @@ El proceso, el código del generador y el almacén de informes siguen siendo com
 - Datos realmente públicos e idénticos, como recursos estáticos o un catálogo de productos que todas las personas usuarias ven igual. Compartir esa caché no filtra nada.
 - Sistemas de una sola persona usuaria o de un solo dominio de confianza, donde cada persona usuaria ya confía en todas las demás.
 - Cuando las copias por principal multiplicarían código de seguridad complejo. Una sola biblioteca de autorización bien revisada es mejor que cien forks de ella; duplica el estado, no la lógica.
-- Cuando el costo del aislamiento no guarda proporción con el riesgo, por ejemplo un plan gratuito para aficionados en un servicio pequeño donde un proceso dedicado por persona usuaria agotaría el host.
+- Cuando el coste del aislamiento no guarda proporción con el riesgo, por ejemplo un plan gratuito para aficionados en un servicio pequeño donde un proceso dedicado por persona usuaria agotaría el host.
 
 ## Ventajas y desventajas
 
@@ -288,7 +288,7 @@ El proceso, el código del generador y el almacén de informes siguen siendo com
 | Una base compartida más pequeña que revisar y certificar | El aislamiento es parcial; el hardware y los kernels siguen compartidos |
 | Simplifica la baja de clientes y el borrado de datos | Puede chocar con la economía de mecanismos si se duplica la lógica |
 
-La tensión central está entre la eficiencia y el aislamiento, y entre el mecanismo común mínimo y la economía de mecanismos. Compartir es más barato, y un mecanismo es más fácil de revisar que muchos. Resuélvela separando el estado y compartiendo el código: cada principal tiene su propia caché, pool y claves, mientras que el código que los administra es una sola implementación pequeña y revisada. Luego elige qué tan afuera trazar la frontera (objeto, proceso, contenedor, máquina virtual, hardware separado) según cuánto desconfíen los principales entre sí.
+La tensión central está entre la eficiencia y el aislamiento, y entre el mecanismo común mínimo y la economía de mecanismos. Compartir es más barato, y un mecanismo es más fácil de revisar que muchos. Resuélvela separando el estado y compartiendo el código: cada principal tiene su propia caché, pool y claves, mientras que el código que los gestiona es una sola implementación pequeña y revisada. Después elige hasta dónde llevar la frontera (objeto, proceso, contenedor, máquina virtual, hardware separado) según cuánto desconfíen los principales entre sí.
 
 ## Notas de implementación
 
@@ -312,7 +312,7 @@ La tensión central está entre la eficiencia y el aislamiento, y entre el mecan
 - [Mamparo](../mamparo/): aísla capacidad para la disponibilidad; el mecanismo común mínimo aísla estado para la confidencialidad.
 - [Vecino ruidoso](../vecino-ruidoso/): el antipatrón que aparece cuando los inquilinos comparten demasiada capacidad.
 - [Arquitectura sin nada compartido](../arquitectura-sin-nada-compartido/): evita compartir entre nodos para escalar, no entre personas usuarias por seguridad.
-- [Caja de arena](../caja-de-arena/): confina código no confiable; a menudo es el mecanismo que le da a cada principal su propio espacio.
+- [Caja de arena](../caja-de-arena/): confina código que no es de confianza; a menudo es el mecanismo que le da a cada principal su propio espacio.
 - [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/): lleva la misma idea a pilas completas de infraestructura por grupo de inquilinos.
 - [Economía de mecanismos](../economía-de-mecanismos/): el principio en competencia; comparte el código simple, separa el estado.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): limita lo que cada principal puede hacer; el mecanismo común mínimo limita lo que los principales comparten.

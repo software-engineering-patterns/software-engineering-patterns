@@ -29,30 +29,30 @@ related:
 
 ## Resumen
 
-El modelado de amenazas es una conversación estructurada sobre seguridad en tiempo de diseño. Dibujas cómo funciona el sistema, con sus componentes, flujos de datos y fronteras de confianza, luego recorres ese dibujo con una lista de verificación como STRIDE para encontrar lo que podría hacer un atacante, y registras una decisión para cada amenaza: mitigarla, eliminarla, transferirla o aceptarla. El resultado es un documento corto y vivo que convierte una preocupación vaga en un backlog priorizado de cambios de diseño concretos.
+El modelado de amenazas es una conversación estructurada sobre seguridad en tiempo de diseño. Dibujas cómo funciona el sistema, con sus componentes, flujos de datos y fronteras de confianza, después recorres ese dibujo con una lista de verificación como STRIDE para encontrar lo que podría hacer un atacante, y registras una decisión para cada amenaza: mitigarla, eliminarla, transferirla o aceptarla. El resultado es un documento corto y vivo que convierte una preocupación vaga en un backlog priorizado de cambios de diseño concretos.
 
 ## También conocido como
 
-Análisis de riesgos arquitectónicos (architectural risk analysis), revisión de diseño de seguridad. Los equipos que usan un método en particular a menudo nombran la actividad por él: «una sesión de STRIDE», «hacer PASTA» o «LINDDUN» para las revisiones enfocadas en privacidad.
+Análisis de riesgos arquitectónicos (architectural risk analysis), revisión de diseño de seguridad. Los equipos que usan un método en particular a menudo nombran la actividad por él: «una sesión de STRIDE», «hacer PASTA» o «LINDDUN» para las revisiones centradas en la privacidad.
 
 ## Intención
 
-Encontrar las fallas de seguridad mientras todavía son baratas de corregir, en el pizarrón y no en producción, razonando de forma explícita sobre qué estás protegiendo, quién podría atacarlo, dónde cambia de manos la confianza y qué defensas atienden qué amenazas.
+Encontrar los fallos de seguridad mientras todavía son baratos de corregir, en la pizarra y no en producción, razonando de forma explícita sobre qué estás protegiendo, quién podría atacarlo, dónde cambia de manos la confianza y qué defensas atienden qué amenazas.
 
 ## Problema
 
-Tu equipo está agregando reembolsos de autoservicio a una plataforma de comercio electrónico. Los clientes hacen clic en «Solicitar reembolso» en la aplicación web; un servicio de reembolsos verifica el pedido, llama al proveedor de pagos y escribe un registro en la base de datos del libro contable. Los agentes de soporte también pueden emitir reembolsos desde una consola interna. La función sale en tres sprints.
+Tu equipo está añadiendo reembolsos de autoservicio a una plataforma de comercio electrónico. Los clientes hacen clic en «Solicitar reembolso» en la aplicación web; un servicio de reembolsos verifica el pedido, llama al proveedor de pagos y escribe un registro en la base de datos del libro contable. Los agentes de soporte también pueden emitir reembolsos desde una consola interna. La función sale en tres sprints.
 
 Nadie en el equipo es descuidado. La API valida la entrada, la base de datos usa consultas parametrizadas y cada endpoint exige login. Aun así, nadie se ha hecho las preguntas que importan para esta función. ¿Puede un cliente solicitar un reembolso del pedido de otra persona cambiando un ID en la URL? ¿Se puede enviar el mismo reembolso dos veces en paralelo y pagarse dos veces? Si un agente de soporte emite un reembolso fraudulento a un amigo, ¿alguien puede demostrar quién lo hizo? ¿El webhook del proveedor de pagos verifica su firma, o el servicio va a aceptar un mensaje falso de «reembolso exitoso» de cualquiera en internet? ¿La consola interna confía en la red en la que está?
 
-Cada una de esas es una falla de diseño, no un bug de código. La revisión de código y los escáneres no son buenos para encontrar fallas de diseño, porque el código implementa fielmente un diseño que nunca consideró el ataque. Las pruebas de penetración encuentran algunas, pero solo después de que el sistema está construido, cuando corregirlas podría significar rehacer el modelo de datos. Sin un paso deliberado que pregunte «¿qué puede salir mal?» contra el diseño mismo, la seguridad depende de quien por casualidad piense en la pregunta correcta en el momento correcto.
+Cada uno de esos es un fallo de diseño, no un bug de código. La revisión de código y los escáneres no son buenos para encontrar fallos de diseño, porque el código implementa fielmente un diseño que nunca consideró el ataque. Las pruebas de penetración encuentran algunas, pero solo después de que el sistema está construido, cuando corregirlas podría significar rehacer el modelo de datos. Sin un paso deliberado que pregunte «¿qué puede salir mal?» contra el diseño mismo, la seguridad depende de quien por casualidad piense en la pregunta correcta en el momento correcto.
 
 ## Contexto y fuerzas
 
-- **Las fallas de diseño cuestan más corregirlas después.** Mover una verificación de autorización o agregar una clave de idempotencia es un cambio pequeño en un diagrama y una migración en producción.
+- **Los fallos de diseño cuestan más de corregir después.** Mover una verificación de autorización o añadir una clave de idempotencia es un cambio pequeño en un diagrama y una migración en producción.
 - **La experiencia en seguridad es escasa.** La mayoría de los equipos no puede poner a un especialista en seguridad en cada discusión de diseño, así que el método tiene que funcionarles a ingenieros comunes.
 - **Los atacantes piensan en sistemas.** Encadenan debilidades pequeñas a través de componentes y fronteras de confianza, algo que revisar un archivo a la vez no revela.
-- **La lluvia de ideas es dispareja.** Las sesiones sin estructura de «piensa como hacker» encuentran las amenazas que la gente ya conoce y se pierden categorías enteras.
+- **La lluvia de ideas es irregular.** Las sesiones sin estructura de «piensa como hacker» encuentran las amenazas que la gente ya conoce y se pierden categorías enteras.
 - **El tiempo es limitado.** Un método que toma semanas por función se va a saltar. Tiene que poder reducirse a una hora para un cambio pequeño.
 - **No toda amenaza merece una corrección.** Necesitas una forma de priorizar las amenazas y registrar con honestidad los riesgos aceptados, para que el modelo impulse decisiones en lugar de producir una lista interminable.
 
@@ -79,7 +79,7 @@ Los participantes son:
 - **Registro de amenazas**: cada amenaza con su elemento afectado, calificación, respuesta, responsable y estado.
 - **Participantes**: los ingenieros que construyen la función, una persona facilitadora e, idealmente, alguien con experiencia en seguridad. Quienes construyen importan más; saben dónde están los esqueletos enterrados.
 
-Un refinamiento útil es **STRIDE por elemento**. No toda categoría aplica a todo elemento: las entidades externas están expuestas sobre todo a la suplantación y el repudio; los flujos de datos, a la manipulación, la divulgación de información y la denegación de servicio; los almacenes de datos, a la manipulación, la divulgación de información, la denegación de servicio y el repudio cuando guardan logs; los procesos, a las seis. Cruzar una frontera de confianza es donde se concentran las amenazas, así que empieza ahí.
+Un refinamiento útil es **STRIDE por elemento**. No toda categoría se aplica a todo elemento: las entidades externas están expuestas sobre todo a la suplantación y el repudio; los flujos de datos, a la manipulación, la divulgación de información y la denegación de servicio; los almacenes de datos, a la manipulación, la divulgación de información, la denegación de servicio y el repudio cuando guardan logs; los procesos, a las seis. Cruzar una frontera de confianza es donde se concentran las amenazas, así que empieza ahí.
 
 ## Estructura
 
@@ -178,7 +178,7 @@ export function expiredAcceptances(decisions: ThreatDecision[], today: Date): Th
 }
 ```
 
-El modelo de la función de reembolsos y algunas de sus decisiones se ven así. Una prueba en la suite del servicio convierte el modelo en un control de paso.
+El modelo de la función de reembolsos y algunas de sus decisiones tienen este aspecto. Una prueba en la suite del servicio convierte el modelo en un control de paso.
 
 ```typescript
 const refundModel: ModelElement[] = [
@@ -233,22 +233,22 @@ if (stale.length > 0) {
 }
 ```
 
-El código no encuentra las amenazas por ti; eso lo hacen las personas en la sesión. Lo que hace es mantener honesto el modelo. Agregar un almacén de datos nuevo al modelo sin clasificar sus amenazas rompe el build, y un riesgo aceptado expira en silencio en lugar de vivir para siempre.
+El código no encuentra las amenazas por ti; eso lo hacen las personas en la sesión. Lo que hace es mantener honesto el modelo. Añadir un almacén de datos nuevo al modelo sin clasificar sus amenazas rompe el build, y un riesgo aceptado expira en silencio en lugar de vivir para siempre.
 
 ## Cuándo usarlo
 
-- Estás diseñando un sistema, servicio o función nuevo que maneja dinero, datos personales, credenciales u operaciones privilegiadas.
-- Un cambio agrega o mueve una frontera de confianza: una integración externa nueva, un endpoint público, un webhook, un modelo de inquilinos nuevo o un cambio a otra red.
+- Estás diseñando un sistema, servicio o función nuevo que gestiona dinero, datos personales, credenciales u operaciones privilegiadas.
+- Un cambio añade o mueve una frontera de confianza: una integración externa nueva, un endpoint público, un webhook, un modelo de inquilinos nuevo o un cambio a otra red.
 - Estás introduciendo un mecanismo nuevo de autenticación o autorización.
 - El cumplimiento o los clientes exigen evidencia de un diseño seguro (por ejemplo, muchos marcos de desarrollo seguro esperan un análisis de amenazas documentado).
-- Después de un incidente, para encontrar fallas hermanas de la que se explotó.
+- Después de un incidente, para encontrar fallos hermanos del que se explotó.
 - Al inicio de una refactorización mayor, cuando el diseño de todas formas está abierto al cambio.
 
 ## Cuándo no usarlo
 
 - Como un control de paso único que el equipo de seguridad sella al final. Un modelo producido después de congelar el diseño documenta los riesgos en lugar de reducirlos.
 - Para cambios triviales dentro de una frontera de confianza existente que no tocan datos sensibles, como un cambio de texto o una refactorización interna con comportamiento idéntico. Actualiza el modelo existente solo si cambia el diagrama.
-- Como sustituto de la programación segura, el escaneo de dependencias o las pruebas. El modelado de amenazas encuentra fallas de diseño; dice poco sobre un desbordamiento de buffer en una biblioteca.
+- Como sustituto de la programación segura, el escaneo de dependencias o las pruebas. El modelado de amenazas encuentra fallos de diseño; dice poco sobre un desbordamiento de buffer en una biblioteca.
 - Cuando no va a asistir nadie que conozca el sistema. Un modelo construido por gente de fuera a partir de la documentación se pierde los flujos de datos reales.
 - Para producir un catálogo exhaustivo de todo ataque concebible. Apunta a las amenazas que importan para este sistema, priorizadas y con decisiones.
 
@@ -256,35 +256,35 @@ El código no encuentra las amenazas por ti; eso lo hacen las personas en la ses
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Encuentra las fallas de diseño temprano, cuando corregirlas es barato | Toma tiempo de ingeniería que a algunos equipos les parece improductivo |
+| Encuentra los fallos de diseño pronto, cuando corregirlas es barato | Toma tiempo de ingeniería que a algunos equipos les parece improductivo |
 | Les da a quienes no son especialistas un método repetible (STRIDE, cuatro preguntas) | La calidad depende mucho de la persona facilitadora y de quienes participan |
 | Produce decisiones explícitas y revisables, incluidos los riesgos aceptados | Los modelos se desactualizan conforme cambia el sistema |
 | Construye un entendimiento compartido de la seguridad en el equipo | Puede degenerar en papeleo de casillas sin seguimiento |
 | Prioriza el trabajo de seguridad según el riesgo real para este sistema | Las calificaciones son subjetivas; los equipos discuten la severidad |
 
-La tensión central está entre la exhaustividad y la sostenibilidad. Un modelo riguroso con cada elemento y cada categoría atrapa más, pero cuesta tanto que los equipos lo hacen una vez y nunca lo actualizan. Un modelo rápido hecho para cada cambio significativo atrapa menos por sesión, pero se mantiene vigente y se vuelve hábito. Favorece el hábito. El propio consejo de Shostack es que cualquier modelado de amenazas es mejor que ninguno, y una sesión de una hora en el pizarrón para cada cambio de diseño significativo va a encontrar más problemas reales en un año que un solo ejercicio exhaustivo que se vuelve obsoleto.
+La tensión central está entre la exhaustividad y la sostenibilidad. Un modelo riguroso con cada elemento y cada categoría detecta más, pero cuesta tanto que los equipos lo hacen una vez y nunca lo actualizan. Un modelo rápido hecho para cada cambio significativo detecta menos por sesión, pero se mantiene vigente y se convierte en hábito. Favorece el hábito. El propio consejo de Shostack es que cualquier modelado de amenazas es mejor que ninguno, y una sesión de una hora en la pizarra para cada cambio de diseño significativo va a encontrar más problemas reales en un año que un solo ejercicio exhaustivo que queda obsoleto.
 
 ## Notas de implementación
 
-- **Empieza con el diagrama, y discútelo.** El desacuerdo sobre cómo se ve el sistema es en sí un hallazgo. Marca las fronteras de confianza de forma explícita.
+- **Empieza con el diagrama, y discútelo.** El desacuerdo sobre cómo es el sistema es en sí un hallazgo. Marca las fronteras de confianza de forma explícita.
 - **Limita el tiempo de las sesiones.** De sesenta a noventa minutos por función funciona bien. Recorre primero elemento por elemento a través de las fronteras.
 - **Registra decisiones, no solo amenazas.** Una amenaza sin respuesta, responsable y ticket es ruido. Enlaza las mitigaciones con tickets y, donde se pueda, con pruebas.
 - **Haz la aceptación explícita y temporal.** Los riesgos aceptados necesitan a una persona que los apruebe con nombre y una fecha de revisión, como en el ejemplo.
 - **Usa más que STRIDE cuando convenga.** Los árboles de ataque sirven para objetivos de alto valor («robar fondos»); LINDDUN, para las preguntas de privacidad; los casos de abuso, para la lógica de negocio como reembolsos y cupones.
 - **Versiona el modelo con el código.** Un modelo en el repositorio se actualiza en el mismo pull request que el diseño. Herramientas como OWASP Threat Dragon y la Microsoft Threat Modeling Tool pueden guardar los modelos como archivos.
-- **Vuelve a revisar después de un cambio.** Haz de «¿esto cambió el diagrama?» una pregunta en la revisión de diseño y en la [Revisión de código](../revisión-de-código/) de los cambios arquitectónicos.
+- **Vuelve a comprobarlo después de un cambio.** Haz de «¿esto cambió el diagrama?» una pregunta en la revisión de diseño y en la [Revisión de código](../revisión-de-código/) de los cambios arquitectónicos.
 - **Enseña con juegos.** El juego de cartas Elevation of Privilege de Microsoft, creado por Shostack, es una buena forma de que un equipo empiece.
 
 ## Usos conocidos
 
 - Microsoft hizo del modelado de amenazas una actividad obligatoria en su Security Development Lifecycle (SDL) y publica gratis la Microsoft Threat Modeling Tool, que está construida alrededor de STRIDE.
 - OWASP mantiene Threat Dragon, una herramienta de modelado de amenazas de código abierto, y la Threat Modeling Cheat Sheet.
-- El Threat Modeling Manifesto (2020) lo escribió un grupo de practicantes, entre ellos Adam Shostack, para capturar los valores y principios compartidos de la práctica.
+- El Threat Modeling Manifesto (2020) lo escribió un grupo de profesionales, entre ellos Adam Shostack, para recoger los valores y principios compartidos de la práctica.
 - LINDDUN, de KU Leuven, aplica un enfoque parecido a STRIDE a las amenazas a la privacidad.
 
 ## Patrones relacionados
 
-- [Defensa en profundidad](../defensa-en-profundidad/): el modelado de amenazas muestra dónde un solo control es lo único entre un atacante y un activo, que es donde agregas capas.
+- [Defensa en profundidad](../defensa-en-profundidad/): el modelado de amenazas muestra dónde un solo control es lo único entre un atacante y un activo, que es donde añades capas.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): muchas amenazas de elevación de privilegios se mitigan reduciendo lo que puede hacer cada componente.
 - [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): la respuesta cuando el modelo muestra que la red interna se trata como una frontera de confianza que no puede sostener.
 - [Mediación completa](../mediación-completa/): la mitigación habitual para las amenazas de elevación de privilegios que se encuentran en cada ruta de solicitud.
