@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 45 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 50 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (45)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 
 ## Diseño orientado a objetos
 
@@ -55,3 +55,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Máquina de estados finitos](máquina-de-estados-finitos/): Modela el ciclo de vida de un componente como un conjunto fijo de estados con nombre y transiciones explícitas impulsadas por eventos entre ellos, para que cada cambio permitido esté declarado y cualquier otro cambio se rechace.
 - [Módulo](módulo/): Agrupa el estado y las funciones relacionados detrás de una unidad con nombre que expone una API pública pequeña y mantiene privado todo lo demás.
 - [Interceptor](interceptor/): Deja que un framework llame a extensiones registradas en puntos bien definidos de su procesamiento, pasándoles un objeto de contexto, para que se puedan agregar servicios nuevos sin cambiar el framework.
+- [Fachada envolvente](fachada-envolvente/): Encapsula una API de bajo nivel basada en funciones (como las llamadas al sistema operativo) dentro de clases pequeñas, cohesivas y seguras en tipos que administran por ti los manejadores, los errores y la limpieza.
+- [Configurador de componentes](configurador-de-componentes/): Permite que una aplicación enlace, inicialice, suspenda, reanude y desenlace implementaciones de componentes en tiempo de ejecución, guiada por la configuración, sin detener ni reconstruir la aplicación.
+- [Interfaz de extensión](interfaz-de-extensión/): Permite que un componente exporte varias interfaces separadas y que los clientes pidan en tiempo de ejecución la que necesitan, para que el componente pueda adquirir capacidades nuevas sin romper a los clientes existentes.
+- [Plugin](plugin/): Elige qué implementación de una interfaz usa la aplicación a partir de la configuración al arrancar, en lugar de fijar la elección en el código que compila contra la interfaz.
+- [Especificación](especificación/): Envuelve en su propio objeto una regla de negocio que responde "¿este objeto califica?", para que la regla pueda nombrarse, combinarse con and, or y not, y reutilizarse para verificar, consultar y construir.
