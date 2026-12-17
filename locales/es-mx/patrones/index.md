@@ -1,6 +1,6 @@
 # Patrones
 
-Este es el catálogo completo: 617 entradas en 19 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 719 entradas en 23 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
@@ -14,7 +14,9 @@ Este es el catálogo completo: 617 entradas en 19 categorías. Cada entrada es u
 - [Resiliencia](#resiliencia) (26)
 - [Diseño en la nube](#diseño-en-la-nube) (29)
 - [Microservicios](#microservicios) (23)
-- [Concurrencia](#concurrencia) (18)
+- [Concurrencia](#concurrencia) (30)
+- [Programación funcional](#programación-funcional) (31)
+- [Datos](#datos) (4)
 - [Seguridad](#seguridad) (25)
 - [Pruebas](#pruebas) (33)
 - [Interfaz de usuario](#interfaz-de-usuario) (24)
@@ -22,7 +24,9 @@ Este es el catálogo completo: 617 entradas en 19 categorías. Cada entrada es u
 - [DevOps y entrega](#devops-y-entrega) (34)
 - [Organización](#organización) (33)
 - [IA y aprendizaje automático](#ia-y-aprendizaje-automático) (38)
-- [Antipatrones](#antipatrones) (49)
+- [Antipatrones](#antipatrones) (59)
+- [Olores de código](#olores-de-código) (31)
+- [Refactorizaciones](#refactorizaciones) (14)
 
 ## Diseño orientado a objetos
 
@@ -445,6 +449,63 @@ Patrones para trabajar de forma segura y eficiente con hilos, tareas, candados y
 - [Suspensión con guarda](suspensión-con-guarda/): Quien llama y necesita que se cumpla una precondición se suspende hasta que otra parte la vuelve verdadera, luego la revisa de nuevo y procede, en lugar de fallar o girar en un ciclo.
 - [Productor-consumidor](productor-consumidor/): Desacopla el código que crea el trabajo del código que lo procesa con un búfer acotado, para que cada lado se ejecute a su propio ritmo y el lado rápido espere cuando el búfer esté lleno o vacío.
 - [Pool de hilos](pool-de-hilos/): Mantén un conjunto fijo de hilos worker de vida larga que toman tareas de una cola compartida, para que el trabajo se ejecute de forma concurrente sin pagar por crear un hilo por tarea ni dejar que el número de hilos crezca sin límite.
+- [Futuro y promesa](futuro-y-promesa/): Representa un resultado que todavía no existe como un valor ordinario que puedes pasar, combinar y esperar, mientras un lado escritor separado lo llena exactamente una vez.
+- [Modelo de actores](modelo-de-actores/): Construye un sistema concurrente a partir de actores, cada uno dueño de un estado privado y un buzón, que interactúan solo enviándose mensajes asíncronos y manejan un mensaje a la vez.
+- [Procesos secuenciales comunicantes](procesos-secuenciales-comunicantes/): Estructura un programa concurrente como procesos secuenciales independientes que no comparten estado y se coordinan solo enviando valores por canales.
+- [Bifurcación-unión](bifurcación-unión/): Divide una tarea en subtareas independientes, ejecútalas en paralelo, espera a que todas terminen y combina sus resultados, de forma recursiva hasta que las piezas sean lo bastante pequeñas para resolverse directamente.
+- [Robo de trabajo](robo-de-trabajo/): Dale a cada worker su propia cola doble de tareas y deja que los workers inactivos roben del extremo lejano de la cola de un worker ocupado, para que la carga se equilibre sola sin una cola central compartida.
+- [Barrera](barrera/): Haz que un grupo fijo de workers paralelos espere en un punto de sincronización hasta que todos hayan llegado, y luego libéralos juntos hacia la siguiente fase.
+- [Copia en escritura](copia-en-escritura/): Deja que muchos lectores compartan una copia de ciertos datos, y haz una copia privada solo en el momento en que alguien necesite cambiarlos.
+- [Bucle de eventos](bucle-de-eventos/): Ejecuta muchas actividades concurrentes en un solo hilo esperando repetidamente el siguiente evento y ejecutando su manejador hasta terminar.
+- [Concurrencia estructurada](concurrencia-estructurada/): Ata cada tarea concurrente a un alcance léxico que no puede salir hasta que todas sus tareas hayan terminado, para que los errores y la cancelación fluyan a lo largo del árbol de llamadas.
+- [Memoria transaccional de software](memoria-transaccional-de-software/): Agrupa las lecturas y escrituras de memoria compartida en transacciones que se confirman de forma atómica o se reintentan, en lugar de proteger la memoria con candados.
+- [Búfer circular](búfer-circular/): Guarda una cola acotada en un arreglo fijo y preasignado cuyas posiciones de lectura y escritura dan la vuelta, para que los datos fluyan entre productores y consumidores sin asignaciones ni candados.
+- [Control de concurrencia optimista](control-de-concurrencia-optimista/): Deja que las transacciones avancen sin candados, luego revisa al confirmar que nada de lo que leyeron haya cambiado, y reintenta o rechaza las que entran en conflicto.
+
+## Programación funcional
+
+Patrones basados en funciones puras, datos inmutables, composición y tipos algebraicos.
+
+- [Función pura](función-pura/): Una función cuyo resultado depende solo de sus argumentos y que no cambia nada fuera de sí misma, así que la misma entrada siempre da la misma salida.
+- [Función de orden superior](función-de-orden-superior/): Una función que recibe otras funciones como argumentos o devuelve una función como resultado, para que el comportamiento pueda pasarse y armarse como si fuera datos.
+- [Composición de funciones](composición-de-funciones/): Construye una función nueva pasando la salida de una función a la entrada de la siguiente, para que los pasos pequeños se combinen en un pipeline.
+- [Currificación](currificación/): Convierte una función que recibe varios argumentos en una cadena de funciones que reciben un argumento cada una, para que cualquier prefijo de los argumentos pueda aportarse antes.
+- [Aplicación parcial](aplicación-parcial/): Fija ahora algunos de los argumentos de una función y obtén de vuelta una función nueva que recibe solo los restantes.
+- [Clausura](clausura/): Una función empaquetada con las variables del alcance donde se creó, para que pueda seguir usándolas después de que ese alcance haya regresado.
+- [Funtor](funtor/): Un tipo que envuelve valores en alguna estructura o contexto y ofrece una operación map que cumple leyes, para que puedas transformar los valores sin desempacar ni alterar la estructura que los rodea.
+- [Funtor aplicativo](funtor-aplicativo/): Un funtor que además puede elevar valores simples y combinar varios valores envueltos independientes con una sola función, para que puedas validar muchos campos a la vez y recolectar todos los errores, o ejecutar efectos independientes lado a lado.
+- [Mónada](mónada/): Un tipo con una forma de envolver un valor simple y una operación flatMap que encadena pasos, donde cada paso recibe el resultado anterior y devuelve un valor envuelto nuevo, para que el contexto (falla, ausencia, registro, asincronía, varios resultados) se maneje una vez en lugar de en cada paso.
+- [Monoide](monoide/): Un tipo con una forma asociativa de combinar dos valores y un valor vacío que no cambia nada, lo que te permite fusionar cualquier número de valores en cualquier agrupación, en paralelo, de forma incremental o entre máquinas, y obtener siempre la misma respuesta.
+- [Tipo opción](tipo-opción/): Representa un valor que puede estar ausente con un tipo explícito, ya sea Some(value) o None, para que el compilador obligue a cada quien llama a manejar el caso faltante en lugar de dejar que se cuele null.
+- [Tipo resultado](tipo-resultado/): Devuelve un valor de éxito o un error con tipo desde una función que puede fallar, para que las fallas esperadas aparezcan en la firma y el compilador obligue a quienes llaman a manejarlas, en lugar de esconderlas en excepciones.
+- [Programación orientada a rieles](programación-orientada-a-rieles/): Compone pasos que pueden fallar como un pipeline de dos vías, donde el éxito fluye por una vía y el primer error desvía el resto de la ejecución a una vía de falla.
+- [Lente](lente/): Un par de getter y setter de primera clase y componible que se enfoca en una parte de una estructura inmutable, para que puedas leer y actualizar campos profundos sin copiar a mano.
+- [Tipo de datos algebraico](tipo-de-datos-algebraico/): Construye tipos de datos combinando campos ("y", un producto) y alternativas ("o", una suma), para que cada valor sea exactamente un caso conocido y el compilador pueda revisar que se maneje cada caso.
+- [Memoización](memoización/): Recuerda el resultado de una función pura para cada entrada distinta, para que las llamadas repetidas con los mismos argumentos devuelvan la respuesta guardada en lugar de volver a calcularla.
+- [Evaluación perezosa](evaluación-perezosa/): Retrasa el cálculo de un valor hasta que algo de verdad lo necesite, y calcúlalo como máximo una vez, para que puedas describir datos grandes o infinitos y pagar solo por la parte que usas.
+- [Estilo de paso de continuaciones](estilo-de-paso-de-continuaciones/): Escribe funciones que nunca devuelven un resultado directamente, sino que reciben una función extra, la continuación, y la llaman con el resultado, haciendo del flujo de control un valor explícito.
+- [Mónada libre](mónada-libre/): Describe un programa como una estructura de datos de instrucciones, y luego ejecútalo después con el intérprete que elijas.
+- [Tagless final](tagless-final/): Escribe la lógica de negocio contra una interfaz abstracta de operaciones cuyo tipo de resultado es un parámetro, para que cada intérprete elija qué significa ejecutar el programa.
+- [Núcleo funcional, capa imperativa](núcleo-funcional-capa-imperativa/): Pon las decisiones en funciones puras sobre valores simples y empuja toda la E/S a una capa externa delgada que reúne las entradas, llama al núcleo y lleva a cabo sus resultados.
+- [Haz irrepresentables los estados ilegales](haz-irrepresentables-los-estados-ilegales/): Da forma a tus tipos para que las combinaciones de datos que serían inválidas en el dominio no puedan construirse en absoluto, y el compilador las rechace.
+- [Analiza, no valides](analiza-no-valides/): Revisa la entrada no confiable una sola vez en la frontera convirtiéndola en un tipo más preciso, para que el resto del programa reciba la prueba de que las revisiones pasaron en lugar de volver a revisar.
+- [Estado de tipo](estado-de-tipo/): Rastrea el estado de protocolo de un objeto en su tipo estático, para que llamar a una operación en el estado equivocado sea un error de compilación en lugar de una falla en tiempo de ejecución.
+- [Tipo con marca](tipo-con-marca/): Agrega una etiqueta que solo existe en tiempo de compilación a un tipo primitivo o estructural para que los valores que comparten una representación, como dos tipos de ID en cadena, no puedan confundirse.
+- [Constructor inteligente](constructor-inteligente/): Esconde el constructor en bruto de un tipo y expón una función que revisa la entrada y devuelve un valor válido o una falla explícita, para que nunca puedan crearse instancias inválidas.
+- [Plegado](plegado/): Colapsa una estructura de datos recursiva en un solo resultado aportando una función por caso y dejando que un recorrido genérico combine las piezas.
+- [Trampolín](trampolín/): Haz segura para la pila la recursión profunda o mutua haciendo que cada paso devuelva una descripción de la siguiente llamada, que luego ejecuta un pequeño ciclo, en lugar de llamarla directamente.
+- [Estilo sin puntos](estilo-sin-puntos/): Define funciones componiendo otras funciones, sin nombrar los argumentos sobre los que operan, para que una transformación de datos se lea como una secuencia de pasos.
+- [Combinador de analizadores](combinador-de-analizadores/): Construye analizadores como valores ordinarios y combina los pequeños en otros más grandes con funciones de orden superior, para que la gramática se escriba directamente en el lenguaje anfitrión.
+- [Reductor](reductor/): Calcula el siguiente estado de una pieza de datos como una función pura del estado actual y una acción, para que cada cambio sea explícito, se pueda repetir y sea fácil de probar.
+
+## Datos
+
+Patrones para almacenar, mover, versionar y consultar datos, desde los esquemas hasta los flujos.
+
+- [Caché de lectura directa](caché-de-lectura-directa/): Pon una caché frente a un almacén de datos para que quienes llaman solo le pregunten a la caché, y la caché misma cargue desde el almacén las entradas que faltan.
+- [Caché de escritura directa](caché-de-escritura-directa/): Cada escritura va al sistema de registro y a la caché en la misma operación síncrona, para que la caché nunca guarde datos más viejos que la última escritura exitosa.
+- [Caché de escritura diferida](caché-de-escritura-diferida/): Confirma las escrituras en cuanto la caché las guarda, y persístelas después en el sistema de registro en lotes fusionados.
+- [Desnormalización](desnormalización/): Guarda a propósito copias redundantes o agregados precalculados de los datos para que las lecturas importantes eviten uniones y cálculos costosos.
 
 ## Seguridad
 
@@ -735,3 +796,68 @@ Respuestas comunes a problemas recurrentes que parecen razonables pero hacen má
 - [Frontend ocupado](frontend-ocupado/) (antipatrón): La capa que acepta las solicitudes de las personas usuarias también hace trabajo de larga duración o que consume muchos recursos, así que los trabajos lentos dejan sin recursos a las solicitudes ordinarias y todo el frontend se tiene que escalar para la tarea más pesada.
 - [E/S conversadora](e-s-conversadora/) (antipatrón): Una operación hace muchas solicitudes de E/S pequeñas (llamadas de red, consultas a la base de datos o escrituras de archivos) donde bastarían unas cuantas más grandes, así que el costo fijo de cada solicitud domina el tiempo total.
 - [Obtención innecesaria](obtención-innecesaria/) (antipatrón): Una operación obtiene más datos de los que necesita, como cada columna, cada fila o todo un grafo de objetos, y luego descarta la mayor parte en el código de la aplicación.
+- [Instanciación inadecuada](instanciación-inadecuada/) (antipatrón): Crear una instancia nueva, en cada solicitud, de un objeto que está pensado para crearse una vez y compartirse, como un pool de base de datos o un cliente HTTP.
+- [Persistencia monolítica](persistencia-monolítica/) (antipatrón): Guardar en un solo almacén de datos cada tipo de dato que produce una aplicación, así que cargas de trabajo sin relación compiten por los mismos recursos y ninguna obtiene el almacenamiento que necesita.
+- [Sin caché](sin-caché/) (antipatrón): Obtener de su fuente en cada solicitud los mismos datos que rara vez cambian, en lugar de mantener una copia cerca de donde se usan.
+- [Vecino ruidoso](vecino-ruidoso/) (antipatrón): Un inquilino o una carga de trabajo en un sistema compartido consume tanto de un recurso común que los demás inquilinos ven un rendimiento degradado.
+- [Tormenta de reintentos](tormenta-de-reintentos/) (antipatrón): Los clientes reintentan las solicitudes fallidas de forma tan agresiva que el tráfico extra impide que un servicio en apuros se recupere.
+- [E/S síncrona](e-s-síncrona/) (antipatrón): Bloquear el hilo que llama o el bucle de eventos mientras termina una operación de E/S, así que el proceso no puede hacer otro trabajo mientras tanto.
+- [Cono de helado](cono-de-helado/) (antipatrón): Una suite de pruebas con la forma al revés, donde la mayoría de las verificaciones se hacen con pruebas manuales y de extremo a extremo lentas, y con muy pocas pruebas unitarias rápidas debajo.
+- [Prueba intermitente](prueba-intermitente/) (antipatrón): Una prueba automatizada que pasa o falla con el mismo código, según los tiempos, el orden o el entorno, y no según si el código es correcto.
+- [Prueba frágil](prueba-frágil/) (antipatrón): Una prueba que se rompe cuando el código cambia de formas que no afectan el comportamiento que debe verificar, porque está acoplada a la estructura, a los datos o al contexto en lugar de a los resultados.
+- [Estado mutable compartido](estado-mutable-compartido/) (antipatrón): Datos que varios hilos, tareas o solicitudes concurrentes pueden leer y cambiar sin un dueño claro ni coordinación, lo que produce carreras, actualizaciones perdidas y bugs difíciles de reproducir.
+
+## Olores de código
+
+Síntomas superficiales en el código que suelen apuntar a un problema de diseño más profundo que vale la pena revisar.
+
+- [Nombre misterioso](nombre-misterioso/) (olor de código): Una función, variable, campo, tipo o módulo cuyo nombre no dice lo que hace o lo que guarda, así que cada lector tiene que deducir su significado a partir del código.
+- [Código duplicado](código-duplicado/) (olor de código): La misma lógica, o el mismo conocimiento, aparece en más de un lugar, así que cada cambio se tiene que encontrar y hacer de forma consistente en todos ellos.
+- [Función larga](función-larga/) (olor de código): Una función que hace tantas cosas, con tantos niveles de detalle, que no puedes ver lo que hace sin leer cada línea.
+- [Lista de parámetros larga](lista-de-parámetros-larga/) (olor de código): Una función que recibe tantos parámetros que los puntos de llamada son difíciles de leer, fáciles de equivocar y dolorosos de cambiar.
+- [Datos globales](datos-globales/) (olor de código): Datos que cualquier código en cualquier parte del programa puede leer y cambiar, así que no puedes saber quién los modificó, cuándo ni por qué.
+- [Datos mutables](datos-mutables/) (olor de código): Datos que se cambian en su lugar después de crearse, desde código lejano a donde se leen, así que una parte del programa rompe a otra en silencio.
+- [Cambio divergente](cambio-divergente/) (olor de código): Un módulo se sigue editando por varias razones sin relación, una señal de que mezcla responsabilidades que deberían vivir por separado.
+- [Cirugía de escopeta](cirugía-de-escopeta/) (olor de código): Un solo cambio lógico obliga a hacer muchas ediciones pequeñas dispersas en muchos módulos, así que una edición olvidada se vuelve un bug.
+- [Envidia de funcionalidad](envidia-de-funcionalidad/) (olor de código): Una función pasa más tiempo con los datos de otro módulo que con los suyos, así que probablemente vive en el lugar equivocado.
+- [Grupos de datos](grupos-de-datos/) (olor de código): Los mismos pocos datos siguen viajando juntos por campos y listas de parámetros sin que nunca se conviertan en un objeto propio.
+- [Obsesión por los primitivos](obsesión-por-los-primitivos/) (olor de código): Conceptos del dominio como el dinero, los identificadores, las direcciones de correo y las unidades se representan con cadenas y números desnudos en lugar de con tipos propios.
+- [Switches repetidos](switches-repetidos/) (olor de código): El mismo switch o la misma cadena de if-else sobre el mismo código de tipo aparece en varios lugares, así que agregar un caso significa encontrar y editar cada copia.
+- [Bucles](bucles/) (olor de código): Un ciclo escrito a mano que filtra, transforma y acumula en un solo cuerpo esconde lo que calcula el código; un pipeline de colecciones normalmente lo dice con más claridad.
+- [Elemento perezoso](elemento-perezoso/) (olor de código): Una función, clase o nivel de una jerarquía que hace demasiado poco para justificar el nombre, el archivo y la indirección que agrega.
+- [Generalidad especulativa](generalidad-especulativa/) (olor de código): Ganchos, abstracciones, parámetros y puntos de extensión agregados para necesidades que podrían surgir algún día, que vuelven más difícil leer y cambiar el código de hoy.
+- [Campo temporal](campo-temporal/) (olor de código): Un campo que guarda un valor con significado solo parte del tiempo, como durante un algoritmo o en un estado, y deja a quienes leen adivinando cuándo pueden confiar en él.
+- [Cadenas de mensajes](cadenas-de-mensajes/) (olor de código): Código que pasa por una serie de objetos (a.b().c().d()) para obtener lo que necesita, y se ata a la forma de cada objeto del camino.
+- [Intermediario innecesario](intermediario-innecesario/) (olor de código): Una clase cuyos métodos sobre todo reenvían llamadas a otro objeto, lo que agrega una capa que leer y mantener sin agregar comportamiento.
+- [Tráfico de información privilegiada](tráfico-de-información-privilegiada/) (olor de código): Dos módulos intercambian detalles privados entre sí a espaldas de sus interfaces públicas, así que ninguno puede cambiar sin romper al otro.
+- [Clase grande](clase-grande/) (olor de código): Una clase que intenta hacer demasiado, lo que se nota en demasiados campos, demasiados métodos o demasiado código, así que es difícil de entender, probar y cambiar con seguridad.
+- [Clases alternativas con interfaces diferentes](clases-alternativas-con-interfaces-diferentes/) (olor de código): Dos clases hacen el mismo trabajo pero exponen nombres de métodos y firmas distintos, así que los llamadores no pueden cambiar una por la otra y tienen que tratar cada una como caso especial.
+- [Clase de datos](clase-de-datos/) (olor de código): Una clase que guarda campos y accesores pero ningún comportamiento, mientras la lógica que trabaja sobre sus datos vive en otras clases que la manipulan con detalle.
+- [Legado rechazado](legado-rechazado/) (olor de código): Una subclase hereda métodos o datos que no quiere, y los ignora, los sobrescribe para que no hagan nada o lanza un error, lo que indica una jerarquía que no encaja.
+- [Comentarios](comentarios/) (olor de código): Comentarios usados para explicar qué hace un código poco claro, que funcionan como desodorante sobre un código que sería más claro si se refactorizara para decir lo mismo por sí solo.
+- [Código muerto](código-muerto/) (olor de código): Código que nunca puede ejecutarse, o cuyos resultados nadie usa, que se queda en el código fuente donde cuesta tiempo de lectura, pruebas y mantenimiento sin entregar nada.
+- [Número mágico](número-mágico/) (olor de código): Un literal numérico sin explicación en el código, cuyo significado, origen y relación con otros valores quien lee tiene que adivinar.
+- [Argumento bandera](argumento-bandera/) (olor de código): Un parámetro booleano (o parecido) cuyo único trabajo es decirle a una función cuál de dos comportamientos hacer, así que la función hace dos cosas y sus llamadas se leen como acertijos.
+- [Código en flecha](código-en-flecha/) (olor de código): Condicionales y bucles anidados a gran profundidad que empujan el trabajo real muy a la derecha, con forma de punta de flecha, difíciles de leer, probar y cambiar.
+- [Jerarquías de herencia paralelas](jerarquías-de-herencia-paralelas/) (olor de código): Dos jerarquías de clases que se reflejan entre sí, así que cada vez que agregas una subclase a una tienes que agregar una subclase correspondiente a la otra.
+- [Explosión combinatoria](explosión-combinatoria/) (olor de código): Muchos métodos o clases casi idénticos, uno por cada combinación de unas cuantas opciones independientes, así que el código crece de forma multiplicativa cada vez que se agrega una opción.
+- [Complejidad condicional](complejidad-condicional/) (olor de código): Lógica de ramificación que creció tanto, se anidó tanto o se enredó tanto que nadie puede saber qué camino corre para una entrada dada sin rastrearlo a mano.
+
+## Refactorizaciones
+
+Transformaciones pequeñas que preservan el comportamiento y mejoran el diseño del código existente.
+
+- [Extraer función](extraer-función/) (refactorización): Toma un fragmento de código que hace una cosa reconocible, muévelo a su propia función y ponle a esa función el nombre de para qué sirve el fragmento.
+- [Integrar función](integrar-función/) (refactorización): Reemplaza las llamadas a una función con el cuerpo de la función, y luego borra la función, cuando el cuerpo es tan claro como el nombre o la indirección ya no se justifica.
+- [Extraer variable](extraer-variable/) (refactorización): Dale un nombre a una expresión compleja, o a una parte con significado de ella, asignándola a una variable local y usando la variable en su lugar.
+- [Integrar variable](integrar-variable/) (refactorización): Reemplaza las referencias a una variable local con la expresión que se le asignó, y luego quita la variable, cuando su nombre no dice más que la expresión.
+- [Cambiar declaración de función](cambiar-declaración-de-función/) (refactorización): Cambia el nombre, los parámetros o el orden de los parámetros de una función, y actualiza cada llamador, para que la declaración diga lo que hace la función y pida lo que necesita.
+- [Encapsular variable](encapsular-variable/) (refactorización): Haz pasar cada lectura y escritura de datos muy usados por un par de funciones, para que el acceso se pueda controlar, observar y cambiar en un solo lugar.
+- [Renombrar variable](renombrar-variable/) (refactorización): Dale a una variable un nombre que diga qué guarda y para qué, y actualiza cada referencia, para que quienes leen entiendan el código sin descifrarlo.
+- [Introducir objeto parámetro](introducir-objeto-parámetro/) (refactorización): Reemplaza un grupo de parámetros que siempre viajan juntos con un solo objeto, y luego dale a ese objeto el comportamiento que le corresponde al grupo.
+- [Combinar funciones en clase](combinar-funciones-en-clase/) (refactorización): Cuando varias funciones operan sobre el mismo conjunto de datos, reúne los datos y esas funciones en una clase para que la lógica compartida tenga un solo hogar.
+- [Combinar funciones en transformación](combinar-funciones-en-transformación/) (refactorización): Reúne los cálculos que derivan valores de un registro en una sola función que recibe el registro y devuelve una copia enriquecida con todos los campos derivados.
+- [Dividir fase](dividir-fase/) (refactorización): Divide el código que hace dos cosas distintas en secuencia en dos fases unidas por una estructura de datos intermedia explícita, para que cada fase se pueda entender y cambiar por sí sola.
+- [Encapsular registro](encapsular-registro/) (refactorización): Reemplaza un registro simple y mutable que muchas partes del código leen y escriben directamente con una clase que controla el acceso a sus datos.
+- [Encapsular colección](encapsular-colección/) (refactorización): Impide que una clase entregue su colección mutable; devuelve una vista de solo lectura o una copia y proporciona métodos para agregar y quitar elementos.
+- [Reemplazar primitivo con objeto](reemplazar-primitivo-con-objeto/) (refactorización): Envuelve un valor primitivo que tiene significado en el dominio, como una prioridad, una dirección de correo o un monto, en una clase pequeña propia para que las reglas y el comportamiento de ese valor tengan un solo hogar.
