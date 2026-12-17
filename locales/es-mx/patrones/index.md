@@ -1,6 +1,6 @@
 # Patrones
 
-Este es el catálogo completo: 719 entradas en 23 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 801 entradas en 24 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
@@ -16,7 +16,8 @@ Este es el catálogo completo: 719 entradas en 23 categorías. Cada entrada es u
 - [Microservicios](#microservicios) (23)
 - [Concurrencia](#concurrencia) (30)
 - [Programación funcional](#programación-funcional) (31)
-- [Datos](#datos) (4)
+- [Datos](#datos) (35)
+- [Diseño guiado por el dominio](#diseño-guiado-por-el-dominio) (6)
 - [Seguridad](#seguridad) (25)
 - [Pruebas](#pruebas) (33)
 - [Interfaz de usuario](#interfaz-de-usuario) (24)
@@ -26,7 +27,7 @@ Este es el catálogo completo: 719 entradas en 23 categorías. Cada entrada es u
 - [IA y aprendizaje automático](#ia-y-aprendizaje-automático) (38)
 - [Antipatrones](#antipatrones) (59)
 - [Olores de código](#olores-de-código) (31)
-- [Refactorizaciones](#refactorizaciones) (14)
+- [Refactorizaciones](#refactorizaciones) (59)
 
 ## Diseño orientado a objetos
 
@@ -506,6 +507,48 @@ Patrones para almacenar, mover, versionar y consultar datos, desde los esquemas 
 - [Caché de escritura directa](caché-de-escritura-directa/): Cada escritura va al sistema de registro y a la caché en la misma operación síncrona, para que la caché nunca guarde datos más viejos que la última escritura exitosa.
 - [Caché de escritura diferida](caché-de-escritura-diferida/): Confirma las escrituras en cuanto la caché las guarda, y persístelas después en el sistema de registro en lotes fusionados.
 - [Desnormalización](desnormalización/): Guarda a propósito copias redundantes o agregados precalculados de los datos para que las lecturas importantes eviten uniones y cálculos costosos.
+- [Persistencia políglota](persistencia-políglota/): Usa distintas tecnologías de almacenamiento de datos para distintos tipos de datos dentro de un mismo sistema, eligiendo cada almacén según cómo se escriben, se leen y se mantienen consistentes sus datos.
+- [Captura de datos de cambios](captura-de-datos-de-cambios/): Convierte cada inserción, actualización y borrado confirmado en una base de datos en un flujo ordenado de eventos de cambio que otros sistemas pueden consumir.
+- [Instantánea](instantánea/): Guarda periódicamente el estado calculado de un agregado con fuente de eventos para que cargarlo repita solo los eventos registrados después de la instantánea.
+- [Borrado lógico](borrado-lógico/): Marca un registro como borrado con una bandera o una marca de tiempo en lugar de quitarlo, para que desaparezca del uso normal pero todavía pueda restaurarse, auditarse o purgarse después.
+- [Tabla temporal](tabla-temporal/): Deja que la base de datos conserve cada versión pasada de cada fila con el periodo en que estuvo vigente, para que puedas consultar la tabla tal como era en cualquier momento.
+- [Datos bitemporales](datos-bitemporales/): Registra dos líneas de tiempo independientes para cada hecho, cuándo era verdad en el mundo y cuándo lo sabía el sistema, para que puedas corregir el pasado sin perder lo que creías antes.
+- [Dimensión de cambio lento](dimensión-de-cambio-lento/): Decide, atributo por atributo, cómo maneja una dimensión de un almacén de datos los cambios en los datos descriptivos, desde sobrescribir el valor hasta conservar una fila nueva versionada con fechas efectivas.
+- [Esquema de estrella](esquema-de-estrella/): Modela los datos analíticos como una tabla de hechos central con mediciones numéricas rodeada de tablas de dimensiones desnormalizadas que las describen, para que las consultas sean uniones simples y agregaciones rápidas.
+- [Esquema de copo de nieve](esquema-de-copo-de-nieve/): Un modelo dimensional cuyas tablas de dimensiones están normalizadas en cadenas de tablas de consulta más pequeñas, que cambia un mantenimiento más simple y menos redundancia por más uniones en el momento de la consulta.
+- [Bóveda de datos](bóveda-de-datos/): Un método de modelado de almacenes de datos que separa las claves de negocio (hubs), las relaciones (links) y la historia descriptiva (satélites) en tablas de solo inserción, para que muchas fuentes puedan integrarse y auditarse sin volver a modelar.
+- [Lago de datos](lago-de-datos/): Deposita los datos crudos de muchas fuentes en un almacenamiento barato y escalable en su formato original, y aplica la estructura solo cuando alguien los lee.
+- [Lakehouse de datos](lakehouse-de-datos/): Pon una capa de tablas transaccional y funciones de almacén de datos (esquemas, confirmaciones ACID, indexación, gobierno) directamente sobre archivos abiertos en un almacenamiento de objetos barato, para que una sola copia de los datos sirva tanto a la BI como al aprendizaje automático.
+- [Arquitectura medallón](arquitectura-medallón/): Organiza los datos de un lago o un lakehouse en capas bronce (cruda), plata (limpia y conformada) y oro (lista para el negocio), y construye cada capa solo a partir de la anterior.
+- [Arquitectura lambda](arquitectura-lambda/): Procesa dos veces un conjunto de datos maestro inmutable, con una capa de lotes lenta y exacta y una capa de velocidad rápida y aproximada, y fusiona sus vistas en el momento de la consulta.
+- [Arquitectura kappa](arquitectura-kappa/): Trata un registro inmutable y que se puede repetir como el sistema de registro y ejecuta cada cálculo, en vivo e histórico, por un solo camino de procesamiento de flujos.
+- [Malla de datos](malla-de-datos/): Entrega los datos analíticos a los dominios de negocio que los producen, publícalos como productos de datos con dueño en una plataforma compartida de autoservicio y haz cumplir las reglas comunes mediante un gobierno federado y automatizado.
+- [Extraer, transformar, cargar](extraer-transformar-cargar/): Saca los datos de los sistemas de origen, límpialos y dales forma en un paso de procesamiento separado, y solo entonces escribe el resultado terminado en el almacén destino.
+- [Extraer, cargar, transformar](extraer-cargar-transformar/): Copia primero los datos crudos de la fuente a la plataforma destino, y luego transfórmalos ahí, usando el cómputo propio del destino y código de transformación versionado.
+- [MapReduce](mapreduce/): Procesa en paralelo un conjunto de datos enorme mapeando cada registro a pares clave-valor, agrupando los pares por clave entre máquinas y reduciendo cada grupo a un resultado.
+- [Procesamiento de flujos](procesamiento-de-flujos/): Calcula resultados de forma continua sobre flujos ilimitados de eventos a medida que llegan, conservando estado entre eventos, en lugar de esperar a procesar por lotes los datos guardados.
+- [Ventanas](ventanas/): Corta un flujo ilimitado de eventos en grupos finitos basados en el tiempo para que puedas agregar, unir y emitir resultados de forma continua.
+- [Marca de agua](marca-de-agua/): Rastrea qué tanto ha avanzado el tiempo del evento en un flujo, para que los operadores sepan cuándo una ventana de tiempo está lo bastante completa para emitirse y qué datos cuentan como tardíos.
+- [Modelo entidad-atributo-valor](modelo-entidad-atributo-valor/): Guarda los atributos dispersos y abiertos como filas de (entidad, atributo, valor) en lugar de como columnas, cambiando la simplicidad de las consultas y la integridad por flexibilidad de esquema.
+- [Lista de adyacencia](lista-de-adyacencia/): Guarda un árbol en una tabla relacional dándole a cada fila una clave foránea hacia su padre, y usa consultas recursivas para recorrerlo.
+- [Tabla de clausura](tabla-de-clausura/): Guarda un árbol como una tabla aparte que contiene cada par de ancestro y descendiente, para que las consultas de subárboles y de ancestros se vuelvan uniones simples sin recursión.
+- [Modelo de conjuntos anidados](modelo-de-conjuntos-anidados/): Numera los nodos de un árbol en un recorrido en profundidad para que cada nodo tenga un valor izquierdo y uno derecho que encierren a todos sus descendientes, haciendo que leer un subárbol sea una sola consulta por rango.
+- [Ruta materializada](ruta-materializada/): Guarda la cadena completa de ancestros de cada nodo de un árbol como una columna de texto, para que las consultas de subárboles y de ancestros se vuelvan coincidencias de prefijo simples.
+- [Diseño de tabla única](diseño-de-tabla-única/): Guarda varios tipos de entidad en una sola tabla NoSQL, con claves genéricas y sobrecargadas con la forma necesaria para que cada patrón de acceso sea una sola consulta.
+- [Expandir y contraer](expandir-y-contraer/): Haz un cambio incompatible de esquema o de interfaz en tres pasos compatibles hacia atrás (agrega la forma nueva, migra todo a ella y luego quita la forma vieja) para que ningún despliegue rompa nunca una versión en ejecución.
+- [Migraciones de base de datos versionadas](migraciones-de-base-de-datos-versionadas/): Haz evolucionar un esquema de base de datos mediante una serie ordenada e inmutable de scripts de cambio numerados, con una tabla dentro de la base de datos que registra cuáles se han aplicado.
+- [Pool de conexiones](pool-de-conexiones/): Mantén un conjunto acotado de conexiones abiertas a la base de datos o a la red y préstalas a las solicitudes, en lugar de abrir y cerrar una conexión por cada unidad de trabajo.
+
+## Diseño guiado por el dominio
+
+Patrones estratégicos y tácticos para modelar dominios de negocio complejos en el código.
+
+- [Lenguaje ubicuo](lenguaje-ubicuo/): Construye con las personas expertas en el dominio un vocabulario compartido y preciso, y úsalo en todas partes: en la conversación, los documentos, las pruebas y el código.
+- [Contexto delimitado](contexto-delimitado/): Traza una frontera explícita alrededor de un modelo y su lenguaje, para que cada parte de un sistema grande pueda tener un modelo propio y consistente.
+- [Mapa de contextos](mapa-de-contextos/): Documenta cada contexto delimitado y las relaciones reales entre ellos, incluido quién depende de quién y cómo se traducen los modelos.
+- [Entidad](entidad/): Modela un objeto de dominio que se define por una identidad continua a lo largo del tiempo y de los cambios de estado, y no por sus atributos.
+- [Agregado](agregado/): Agrupa entidades y objetos de valor en un conjunto con una raíz que protege sus invariantes y que se carga, se cambia y se guarda como una sola unidad.
+- [Servicio de dominio](servicio-de-dominio/): Pon una operación de dominio importante que no pertenece de forma natural a ninguna entidad ni objeto de valor en un servicio sin estado nombrado en el lenguaje ubicuo.
 
 ## Seguridad
 
@@ -861,3 +904,48 @@ Transformaciones pequeñas que preservan el comportamiento y mejoran el diseño 
 - [Encapsular registro](encapsular-registro/) (refactorización): Reemplaza un registro simple y mutable que muchas partes del código leen y escriben directamente con una clase que controla el acceso a sus datos.
 - [Encapsular colección](encapsular-colección/) (refactorización): Impide que una clase entregue su colección mutable; devuelve una vista de solo lectura o una copia y proporciona métodos para agregar y quitar elementos.
 - [Reemplazar primitivo con objeto](reemplazar-primitivo-con-objeto/) (refactorización): Envuelve un valor primitivo que tiene significado en el dominio, como una prioridad, una dirección de correo o un monto, en una clase pequeña propia para que las reglas y el comportamiento de ese valor tengan un solo hogar.
+- [Reemplazar temporal con consulta](reemplazar-temporal-con-consulta/) (refactorización): Convierte una variable local que guarda el resultado de un cálculo en una función (normalmente un método o un getter) que lo calcula, para que otro código pueda usar el cálculo y las funciones largas sean más fáciles de dividir.
+- [Extraer clase](extraer-clase/) (refactorización): Divide una clase que hace el trabajo de dos moviendo un grupo coherente de campos y métodos a una clase nueva, y haz que la original guarde una referencia a ella.
+- [Integrar clase](integrar-clase/) (refactorización): Integra una clase que ya no hace lo suficiente para justificarse en la clase que la usa, moviendo sus campos y métodos y borrándola.
+- [Ocultar delegado](ocultar-delegado/) (refactorización): Cuando los clientes pasan a través de un objeto para llamar métodos de otro objeto que este guarda, agrega en el primer objeto un método que haga la llamada por ellos, para que los clientes ya no dependan del objeto que está detrás.
+- [Eliminar intermediario](eliminar-intermediario/) (refactorización): Cuando una clase dedica la mayor parte de su interfaz a reenviar llamadas a otro objeto, dales a los clientes el delegado y déjalos llamarlo directamente, borrando los métodos de reenvío.
+- [Sustituir algoritmo](sustituir-algoritmo/) (refactorización): Reemplaza el cuerpo de una función con un algoritmo más claro o más simple que produce los mismos resultados, sin cambiar el nombre ni la firma de la función.
+- [Mover función](mover-función/) (refactorización): Mueve una función del módulo o clase donde vive al que tiene los datos y colaboradores que más usa, para que el código relacionado esté junto.
+- [Mover campo](mover-campo/) (refactorización): Mueve un campo del registro o clase donde vive al que de forma más natural es dueño de los datos, actualizando cada lector y escritor para que use el hogar nuevo.
+- [Mover sentencias a la función](mover-sentencias-a-la-función/) (refactorización): Cuando las mismas sentencias se ejecutan cada vez que se llama a una función, muévelas dentro de esa función para que el código repetido viva en un solo lugar.
+- [Mover sentencias a los llamadores](mover-sentencias-a-los-llamadores/) (refactorización): Cuando los llamadores de una función necesitan versiones distintas de algún comportamiento que está dentro de ella, saca ese comportamiento de la función y ponlo en cada llamador.
+- [Reemplazar código en línea con llamada a función](reemplazar-código-en-línea-con-llamada-a-función/) (refactorización): Reemplaza un fragmento de código en línea con una llamada a una función existente que ya hace el mismo trabajo, para que la intención tenga nombre y la lógica viva en un solo lugar.
+- [Deslizar sentencias](deslizar-sentencias/) (refactorización): Mueve una sentencia o un grupo de sentencias hacia arriba o hacia abajo dentro de una función para que el código que trabaja junto quede junto.
+- [Dividir bucle](dividir-bucle/) (refactorización): Convierte un bucle que hace varios trabajos en varios bucles que hacen un trabajo cada uno, para que cada uno se pueda entender, extraer y cambiar por separado.
+- [Reemplazar bucle con pipeline](reemplazar-bucle-con-pipeline/) (refactorización): Reescribe un bucle que filtra, transforma y acumula una colección como una cadena de operaciones de colecciones como filter, map y reduce.
+- [Eliminar código muerto](eliminar-código-muerto/) (refactorización): Borra el código que nunca puede ejecutarse o cuyos resultados nunca se usan, y confía en que el control de versiones lo recuerde.
+- [Dividir variable](dividir-variable/) (refactorización): Dale a cada propósito su propia variable cuando una variable se asigna varias veces por razones distintas, para que cada variable se asigne una vez y tenga el nombre de lo que guarda.
+- [Renombrar campo](renombrar-campo/) (refactorización): Cambia el nombre de un campo de un registro, clase o estructura de datos para que diga lo que significan los datos, actualizando cada lector y escritor, incluidos los que están fuera del código.
+- [Reemplazar variable derivada con consulta](reemplazar-variable-derivada-con-consulta/) (refactorización): Quita una variable guardada cuyo valor siempre se puede calcular a partir de otros datos, y calcúlalo bajo demanda, para que nunca pueda desincronizarse.
+- [Cambiar referencia a valor](cambiar-referencia-a-valor/) (refactorización): Convierte un objeto pequeño y mutable que se comparte por referencia en un valor inmutable que se compara por su contenido y se reemplaza, nunca se actualiza en su lugar.
+- [Cambiar valor a referencia](cambiar-valor-a-referencia/) (refactorización): Cuando muchas copias de un objeto de datos en realidad representan una sola cosa del mundo real, reemplaza las copias con referencias a una única instancia compartida que se obtiene de un repositorio.
+- [Descomponer condicional](descomponer-condicional/) (refactorización): Extrae la condición y cada rama de una sentencia if complicada a funciones con el nombre de su intención, para que la condicional se lea como un enunciado de la regla de negocio.
+- [Consolidar expresión condicional](consolidar-expresión-condicional/) (refactorización): Cuando una serie de verificaciones separadas llevan todas al mismo resultado, combínalas en una sola condición y dale un nombre.
+- [Reemplazar condicional anidado con cláusulas de guarda](reemplazar-condicional-anidado-con-cláusulas-de-guarda/) (refactorización): Maneja los casos inusuales con retornos tempranos al inicio de una función, para que el camino normal deje de estar enterrado bajo capas de bloques if y else anidados.
+- [Reemplazar condicional con polimorfismo](reemplazar-condicional-con-polimorfismo/) (refactorización): Mueve cada rama de una condicional que decide según un tipo a una clase propia, y deja que el despacho dinámico del lenguaje elija el comportamiento correcto.
+- [Introducir caso especial](introducir-caso-especial/) (refactorización): Reemplaza las verificaciones repetidas de un valor particular, como un cliente faltante o desconocido, con un objeto de caso especial que contesta las mismas preguntas con el comportamiento predeterminado acordado.
+- [Introducir aserción](introducir-aserción/) (refactorización): Cuando el código solo funciona si alguna condición es verdadera, enuncia esa condición en una aserción para que quienes leen vean la suposición y las violaciones fallen de inmediato.
+- [Separar consulta de modificador](separar-consulta-de-modificador/) (refactorización): Divide una función que devuelve un valor y además cambia el estado en una consulta sin efectos secundarios y un modificador aparte, para que los llamadores puedan preguntar sin actuar por accidente.
+- [Parametrizar función](parametrizar-función/) (refactorización): Fusiona varias funciones que hacen lo mismo con distintos valores literales en una sola función que recibe esos valores como parámetros.
+- [Eliminar argumento bandera](eliminar-argumento-bandera/) (refactorización): Reemplaza un argumento booleano o enum que los llamadores pasan para elegir qué lógica ejecuta una función con una función separada y con nombre explícito para cada opción.
+- [Preservar el objeto completo](preservar-el-objeto-completo/) (refactorización): Cuando un llamador saca varios valores de un objeto solo para pasárselos a una función, pasa el objeto mismo y deja que la función lea lo que necesita.
+- [Reemplazar parámetro con consulta](reemplazar-parámetro-con-consulta/) (refactorización): Cuando una función puede averiguar por sí misma el valor de un parámetro, quita el parámetro y haz que la función calcule o busque el valor.
+- [Reemplazar consulta con parámetro](reemplazar-consulta-con-parámetro/) (refactorización): Cuando una función sale a leer un valor de una variable global, del reloj o de otro objeto del que no debería depender, convierte ese valor en un parámetro y deja que el llamador lo proporcione.
+- [Eliminar método de asignación](eliminar-método-de-asignación/) (refactorización): Cuando un campo no debería cambiar después de crear un objeto, borra su setter y asigna el campo una sola vez, en el constructor o en una fábrica, para que el código declare que es fijo.
+- [Reemplazar constructor con función de fábrica](reemplazar-constructor-con-función-de-fábrica/) (refactorización): Reemplaza las llamadas directas a un constructor con una función con nombre que crea el objeto, para que la creación pueda tener un nombre con significado, elegir una subclase, reutilizar instancias o validar primero.
+- [Reemplazar función con comando](reemplazar-función-con-comando/) (refactorización): Convierte una función en un objeto con un método execute, para que sus variables locales se vuelvan campos y la lógica se pueda dividir, extender, deshacer o ejecutar después.
+- [Reemplazar comando con función](reemplazar-comando-con-función/) (refactorización): Convierte de vuelta en una función simple un objeto comando que no hace nada más que ejecutar un cálculo, para que los llamadores dejen de pagar por un objeto que nunca necesitaron.
+- [Subir método](subir-método/) (refactorización): Mueve a su superclase compartida un método que dos o más subclases definen de forma idéntica, para que el comportamiento viva en un solo lugar.
+- [Subir campo](subir-campo/) (refactorización): Mueve a su superclase compartida un campo que dos o más subclases declaran cada una con el mismo propósito, y decláralo ahí una sola vez.
+- [Subir cuerpo del constructor](subir-cuerpo-del-constructor/) (refactorización): Mueve al constructor de la superclase el código de inicialización que repiten varios constructores de subclases, y haz que cada subclase llegue a él mediante una llamada a super.
+- [Bajar método](bajar-método/) (refactorización): Mueve un método de una superclase a la única subclase, o a las pocas subclases, que de verdad lo necesitan, para que el padre deje de prometer un comportamiento que la mayoría de sus hijas no puede proporcionar.
+- [Bajar campo](bajar-campo/) (refactorización): Mueve un campo de una superclase a la subclase, o a las pocas subclases, que de verdad lo usan, para que las demás subclases dejen de cargar estado que no significa nada para ellas.
+- [Reemplazar código de tipo con subclases](reemplazar-código-de-tipo-con-subclases/) (refactorización): Convierte un campo que dice qué tipo de cosa es un objeto en un conjunto de subclases, para que el comportamiento que varía según el tipo pueda vivir en cada subclase en lugar de en condicionales.
+- [Eliminar subclase](eliminar-subclase/) (refactorización): Reemplaza las subclases que ya no cargan suficiente comportamiento distinto con un campo en la superclase, para que la variación se vuelva datos en lugar de un tipo.
+- [Extraer superclase](extraer-superclase/) (refactorización): Cuando dos clases hacen cosas parecidas, crea un padre común y mueve a él sus campos y métodos compartidos, para que el comportamiento compartido se escriba una sola vez.
+- [Colapsar jerarquía](colapsar-jerarquía/) (refactorización): Fusiona una subclase con su superclase, o la superclase con la subclase, cuando las dos se volvieron tan parecidas que mantenerlas separadas solo agrega indirección.
