@@ -1,13 +1,13 @@
 # Patrones
 
-Este es el catálogo completo: 90 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 95 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
 - [Principios](#principios) (30)
-- [Arquitectura de software](#arquitectura-de-software) (1)
+- [Arquitectura de software](#arquitectura-de-software) (6)
 
 ## Diseño orientado a objetos
 
@@ -118,3 +118,8 @@ Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando n
 Estructuras a gran escala para sistemas completos, como capas, arquitectura hexagonal y tuberías y filtros.
 
 - [Arquitectura en capas](arquitectura-en-capas/): Organiza un sistema en capas horizontales, cada una de las cuales ofrece servicios a la capa de arriba y depende solo de la capa de abajo.
+- [Arquitectura cliente-servidor](arquitectura-cliente-servidor/): Divide un sistema en servidores que son dueños de recursos y ofrecen servicios, y clientes que solicitan esos servicios a través de una red.
+- [Arquitectura entre pares](arquitectura-entre-pares/): Construye un sistema a partir de nodos iguales que actúan cada uno como cliente y servidor a la vez, compartiendo recursos directamente entre sí en lugar de a través de un servidor central.
+- [Tuberías y filtros](tuberías-y-filtros/): Divide una tarea de procesamiento en una secuencia de pasos independientes (filtros) conectados por canales (tuberías), para que cada paso transforme un flujo de datos y lo pase al siguiente.
+- [Pizarra](pizarra/): Deja que varios componentes especialistas independientes cooperen en un problema sin una solución determinista conocida, leyendo y refinando resultados parciales en un almacén de datos compartido, bajo la dirección de un componente de control.
+- [Intermediario](intermediario/): Desacopla a los clientes de la ubicación y la implementación de los servicios remotos enrutando cada solicitud a través de un intermediario que encuentra el servidor correcto, reenvía la llamada y devuelve el resultado.
