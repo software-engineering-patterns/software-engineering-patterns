@@ -1,4 +1,4 @@
-// Client-side search over /search-index.json.
+// Client-side search over /search-index/<locale>.json.
 
 /** The search target from a query string, or '' when there is none. */
 export function targetFromSearch(search: string): string {

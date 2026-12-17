@@ -7,7 +7,7 @@ The content is not stored here. `scripts/sync-content.mjs` copies it from `../lo
 ```sh
 pnpm install
 pnpm run dev       # local development
-pnpm run build     # static site in build/, plus search index, sitemaps, and llms.txt
+pnpm run build     # static site in build/, plus per-locale search indexes, sitemaps, and llms.txt
 pnpm run check     # svelte-check
 ```
 

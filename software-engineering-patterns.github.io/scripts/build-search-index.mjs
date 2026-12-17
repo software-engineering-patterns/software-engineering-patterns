@@ -1,10 +1,11 @@
-// Builds build/search-index.json from the generated HTML.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Builds build/search-index/<locale>.json, one file per locale, from the
+// generated HTML, so the browser downloads only the locale it searches.
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 
 const BUILD = process.argv[2] ?? 'build';
-// Kept small: the index holds every entry page, and the browser downloads
-// it whole on the first search.
+// Kept small: each locale's index holds every entry page in that locale, and
+// the browser downloads it whole on the first search.
 const MAX_TEXT = 4000;
 const DEFAULTS = ['en-gb', 'en-001', 'en-us', 'en'];
 const LOCALE = /^[a-z]{2,3}(-[a-z0-9]{2,8})+$/i;
@@ -53,7 +54,7 @@ function localeOf(url) {
 const pages = [];
 for (const file of walk(BUILD)) {
 	const url = urlFor(file);
-	if (url === '/404' || url === '/search-index') continue;
+	if (url === '/404' || url.startsWith('/search-index')) continue;
 	const html = readFileSync(file, 'utf8');
 	if (/<meta[^>]+http-equiv=["']refresh/i.test(html)) continue;
 	if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html)) continue;
@@ -70,9 +71,20 @@ const defaultLocale =
 	process.argv[3] === 'none' ? null : (process.argv[3] ?? DEFAULTS.find((l) => locales.has(l)) ?? null);
 const entries = pages
 	.filter((p) => process.argv[3] === 'all' || !p.locale || p.locale === defaultLocale)
-	.map((p) => ({ u: p.url, t: p.title, h: p.headings.join(' | '), x: p.text }))
-	.filter((e) => e.t || e.x)
-	.sort((a, b) => (a.u < b.u ? -1 : 1));
+	.filter((p) => p.title || p.text)
+	.sort((a, b) => (a.url < b.url ? -1 : 1));
 
-writeFileSync(join(BUILD, 'search-index.json'), JSON.stringify(entries));
-console.log(`search index: ${entries.length} pages (${process.argv[3] === 'all' ? `all ${locales.size} locales` : `default locale: ${defaultLocale ?? 'none'}`})`);
+// Pages without a locale prefix go in the default locale's file.
+const byLocale = new Map();
+for (const p of entries) {
+	const key = p.locale ?? defaultLocale ?? DEFAULTS[2];
+	if (!byLocale.has(key)) byLocale.set(key, []);
+	byLocale.get(key).push({ u: p.url, t: p.title, h: p.headings.join(' | '), x: p.text });
+}
+
+const OUT = join(BUILD, 'search-index');
+rmSync(join(BUILD, 'search-index.json'), { force: true });
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+for (const [locale, list] of byLocale) writeFileSync(join(OUT, `${locale}.json`), JSON.stringify(list));
+console.log(`search index: ${entries.length} pages in ${byLocale.size} locale files (${process.argv[3] === 'all' ? `all ${locales.size} locales` : `default locale: ${defaultLocale ?? 'none'}`})`);

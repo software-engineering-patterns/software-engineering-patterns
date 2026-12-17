@@ -4,24 +4,24 @@
 	import type { Snippet } from 'svelte';
 	import { ui, fill } from '#lib/i18n.js';
 	import { LOCALE_CODES, DEFAULT_LOCALE } from '#lib/locales.js';
+	import { pickLocale } from '#lib/detect-locale.js';
 
 	let { children }: { children?: Snippet } = $props();
 
 	let target = $state('');
 	let results = $state<SearchResult[] | null>(null);
 	let failed = $state(false);
-	let indexPromise: Promise<IndexEntry[]> | null = null;
+	// One index file per locale; each is fetched once, on its first search.
+	const indexes = new Map<string, Promise<IndexEntry[]>>();
 
 	const onHome = $derived(page.url.pathname === '/');
-	// Search lives at /?q=; the language comes from the browser, and results
-	// in that locale are listed first.
+	// Search lives at /?q=; the language comes from the browser, and only that
+	// locale's index is downloaded and searched.
 	let locale = $state(DEFAULT_LOCALE);
 	$effect(() => {
-		const langs = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase());
-		locale = LOCALE_CODES.find((c) => langs.some((l) => l === c || (l.startsWith(c.split('-')[0]) && c !== DEFAULT_LOCALE))) ?? DEFAULT_LOCALE;
+		locale = pickLocale(LOCALE_CODES, DEFAULT_LOCALE);
 	});
 	let t = $derived(ui(locale));
-	const inLocale = (url: string) => url.startsWith(`/${locale}/`);
 
 	// Client-only: the home page is prerendered, so the query is read here.
 	$effect(() => {
@@ -34,17 +34,22 @@
 			results = null;
 			return;
 		}
+		const loc = locale;
 		failed = false;
-		indexPromise ??= fetch('/search-index.json').then((r) => {
-			if (!r.ok) throw new Error(String(r.status));
-			return r.json() as Promise<IndexEntry[]>;
-		});
-		indexPromise.then(
+		if (!indexes.has(loc))
+			indexes.set(
+				loc,
+				fetch(`/search-index/${loc}.json`).then((r) => {
+					if (!r.ok) throw new Error(String(r.status));
+					return r.json() as Promise<IndexEntry[]>;
+				})
+			);
+		indexes.get(loc)!.then(
 			(index) => {
-				if (q === target) results = search(index, q).sort((a, b) => Number(inLocale(b.url)) - Number(inLocale(a.url)));
+				if (q === target && loc === locale) results = search(index, q);
 			},
 			() => {
-				indexPromise = null;
+				indexes.delete(loc);
 				failed = true;
 			}
 		);
