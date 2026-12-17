@@ -25,15 +25,15 @@ related:
 
 ## Resumen
 
-Un campo temporal es un campo de instancia que se fija solo en ciertas circunstancias y está vacío, viejo o sin significado el resto del tiempo. Esperas que un objeto necesite todos sus campos; cuando algunos importan solo durante una llamada a un método, o solo cuando el objeto está en un estado particular, quienes leen tienen que averiguar cuándo es válido el campo, y el sistema de tipos no los puede ayudar. Martin Fowler y Kent Beck describen el olor en *Refactoring* y recomiendan darles a los campos huérfanos un hogar propio, normalmente una clase nueva cuyos campos siempre sean válidos.
+Un campo temporal es un campo de instancia que se fija solo en ciertas circunstancias y está vacío, obsoleto o sin significado el resto del tiempo. Esperas que un objeto necesite todos sus campos; cuando algunos importan solo durante una llamada a un método, o solo cuando el objeto está en un estado particular, quienes leen tienen que averiguar cuándo es válido el campo, y el sistema de tipos no los puede ayudar. Martin Fowler y Kent Beck describen el olor en *Refactoring* y recomiendan darles a los campos huérfanos un hogar propio, normalmente una clase nueva cuyos campos siempre sean válidos.
 
 ## Síntomas
 
-- Campos declarados opcionales (`field?: T`) o inicializados con `null`, arreglos vacíos o valores centinela, que luego se llenan al inicio de un método y que todos los demás métodos ignoran.
+- Campos declarados opcionales (`field?: T`) o inicializados con `null`, arrays vacíos o valores centinela, que después se rellenan al inicio de un método y que todos los demás métodos ignoran.
 - Aserciones de no nulo (`this.currentPosition!`) o verificaciones defensivas `if (!this.x) throw` dispersas por las funciones auxiliares privadas.
 - Un comentario como «solo es válido durante `planRoute()`» o «se fija cuando el estado es delivered».
 - Un método público que empieza reiniciando varios campos, porque la llamada anterior los dejó sucios.
-- Grupos de campos opcionales que están todos presentes o todos ausentes a la vez, según una bandera de estado.
+- Grupos de campos opcionales que están todos presentes o todos ausentes a la vez, según un indicador de estado.
 - Métodos que producen resultados distintos según si se llamó antes a algún otro método.
 
 ## Por qué perjudica
@@ -42,22 +42,22 @@ Un campo temporal es un campo de instancia que se fija solo en ciertas circunsta
 
 **Debilita las invariantes.** Una [invariante de clase](https://en.wikipedia.org/wiki/Class_invariant) es una condición que se cumple para un objeto durante toda su vida. Los campos temporales hacen imposible enunciar invariantes simples: «`currentPosition` está fijado» es verdad solo entre dos líneas de un método. Cada función auxiliar tiene que confiar en que se llamó en el momento correcto o volver a verificar.
 
-**Anula al verificador de tipos.** En TypeScript, un campo que a veces es undefined se tiene que tipar como opcional, así que cada lectura necesita una verificación o una aserción. Las aserciones son afirmaciones que el compilador no puede verificar; cuando alguien llama a una función auxiliar desde un lugar nuevo, la afirmación se vuelve falsa en silencio.
+**Anula al verificador de tipos.** En TypeScript, un campo que a veces es undefined se tiene que tipar como opcional, así que cada lectura necesita una verificación o una aserción. Las aserciones son afirmaciones que el compilador no puede verificar; cuando alguien llama a una función auxiliar desde un lugar nuevo, la afirmación pasa a ser falsa en silencio.
 
-**Se rompe con la reentrada y la concurrencia.** Si el algoritmo se vuelve asíncrono (digamos que empieza a esperar una API de tiempos de traslado), dos llamadas traslapadas sobre la misma instancia van a sobrescribir los campos temporales de la otra. Los servicios compartidos en un servidor web son justo los objetos que reciben llamadas traslapadas.
+**Se rompe con la reentrada y la concurrencia.** Si el algoritmo pasa a ser asíncrono (digamos que empieza a esperar una API de tiempos de traslado), dos llamadas solapadas sobre la misma instancia van a sobrescribir los campos temporales de la otra. Los servicios compartidos en un servidor web son justo los objetos que reciben llamadas solapadas.
 
 **Esconde un concepto que falta.** Los campos que viajan juntos suelen pertenecer a algo con nombre: una ruta en construcción, un registro de entrega, un intento de pago. Dejarlos dispersos en una clase anfitriona mantiene invisible ese concepto y empuja a la anfitriona hacia la [Clase grande](../clase-grande/).
 
 ## Causas
 
 - **Evitar una lista de parámetros larga.** Un algoritmo complejo necesita compartir muchos valores entre sus métodos auxiliares. En lugar de pasarlos todos (una [Lista de parámetros larga](../lista-de-parámetros-larga/)), el autor los guarda en campos. Fowler identifica esta como la causa clásica.
-- **Modelar estados con campos opcionales.** Una entidad pasa por un ciclo de vida, y cada etapa agrega datos. El cambio más fácil es un campo opcional más en el tipo existente.
-- **Guardar en caché a mitad del cálculo.** Un campo guarda un resultado intermedio «para no volver a calcularlo», y nadie lo limpia de forma confiable.
-- **Convertir código procedimental en clases.** Las variables locales se vuelven campos cuando una función larga se divide en métodos sin introducir un objeto nuevo que sea su dueño.
+- **Modelar estados con campos opcionales.** Una entidad pasa por un ciclo de vida, y cada etapa añade datos. El cambio más fácil es un campo opcional más en el tipo existente.
+- **Guardar en caché a mitad del cálculo.** Un campo guarda un resultado intermedio «para no volver a calcularlo», y nadie lo limpia de forma fiable.
+- **Convertir código procedimental en clases.** Las variables locales se convierten en campos cuando una función larga se divide en métodos sin introducir un objeto nuevo que sea su dueño.
 
 ## Ejemplo
 
-Un servicio de despacho planea la ruta de una furgoneta de reparto con una heurística simple del vecino más cercano. Para evitar pasar estado entre las funciones auxiliares, el autor usó campos.
+Un servicio de despacho planifica la ruta de una furgoneta de reparto con una heurística simple del vecino más cercano. Para evitar pasar estado entre las funciones auxiliares, el autor usó campos.
 
 ```typescript
 interface Position {
@@ -111,7 +111,7 @@ class DispatchService {
 }
 ```
 
-Tres de los cuatro campos de la clase son temporales. `DispatchService` probablemente es un singleton de larga vida, así que `route` incluso sobrevive a la llamada y se devuelve por referencia: una llamada posterior vacía y vuelve a llenar el mismo arreglo que el llamador anterior todavía tiene.
+Tres de los cuatro campos de la clase son temporales. `DispatchService` probablemente es un singleton de larga vida, así que `route` incluso sobrevive a la llamada y se devuelve por referencia: una llamada posterior vacía y vuelve a rellenar el mismo array que el llamador anterior todavía tiene.
 
 La corrección es [Reemplazar función con comando](../reemplazar-función-con-comando/), una variante de [Extraer clase](../extraer-clase/) para los algoritmos: crea un objeto cuya vida entera es el cálculo de una ruta, para que cada campo sea válido desde la construcción hasta el final.
 
@@ -214,7 +214,7 @@ El compilador ahora acota el tipo en cada rama, así que ningún campo se lee nu
 - [Extraer clase](../extraer-clase/): dales a los campos temporales, y a los métodos que los usan, una clase propia cuyas instancias siempre estén completamente inicializadas.
 - [Reemplazar función con comando](../reemplazar-función-con-comando/): cuando los campos existen para servir a un algoritmo, convierte el algoritmo en un objeto comando que vive durante una ejecución.
 - [Mover función](../mover-función/): después de extraer la clase, mueve a ella cada método que toca los campos.
-- [Introducir caso especial](../introducir-caso-especial/): cuando el código se ramifica según si los campos están fijados, proporciona un objeto de caso especial para la situación de «no fijado» en lugar de verificar valores vacíos en todos lados.
+- [Introducir caso especial](../introducir-caso-especial/): cuando el código se ramifica según si los campos están fijados, proporciona un objeto de caso especial para la situación de «no fijado» en lugar de verificar valores vacíos en todas partes.
 - [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/): para los campos que dependen del estado, modela cada estado como su propia variante para que no se puedan construir combinaciones inválidas.
 
 ## Cuándo usarlo
@@ -224,16 +224,16 @@ Tolerar un campo temporal es razonable cuando:
 - Es una caché calculada de forma diferida que siempre es válida cuando se lee, porque un solo getter privado la llena en el primer acceso. Eso es [Inicialización diferida](../inicialización-diferida/), no un campo temporal.
 - El objeto es un auxiliar privado de vida corta que ya vive durante exactamente una operación, así que «temporal» y «vida» coinciden.
 - Un framework exige que los campos se asignen en un método del ciclo de vida (por ejemplo, el callback de montaje de un componente de UI) y el framework garantiza el orden.
-- El perfilado muestra que asignar un objeto comando por llamada importa en un ciclo caliente, lo que es raro en la práctica.
+- El perfilado muestra que asignar un objeto comando por llamada importa en un bucle caliente, lo que es raro en la práctica.
 
 ## Cuándo no usarlo
 
 Corrige el olor en lugar de tolerarlo cuando:
 
-- El objeto anfitrión es compartido o de larga vida, como un servicio, un controlador o un repositorio que puede recibir llamadas traslapadas.
+- El objeto anfitrión es compartido o de larga vida, como un servicio, un controlador o un repositorio que puede recibir llamadas solapadas.
 - Las funciones auxiliares necesitan aserciones de no nulo o verificaciones defensivas para leer los campos.
-- Aparecieron bugs por valores viejos que dejó una llamada anterior.
-- Varios campos opcionales dependen de una bandera de estado, así que son posibles las combinaciones inválidas.
+- Aparecieron bugs por valores obsoletos que dejó una llamada anterior.
+- Varios campos opcionales dependen de un indicador de estado, así que son posibles las combinaciones inválidas.
 - Los campos forman un grupo coherente al que le puedes poner nombre, lo que significa que hay una clase faltante esperando a que la extraigan.
 
 ## Patrones relacionados

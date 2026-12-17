@@ -3,7 +3,7 @@ title: Tipado con cadenas
 slug: tipado-con-cadenas
 category: anti-patterns
 kind: anti-pattern
-summary: Valores que tienen estructura, reglas o un conjunto fijo de opciones se pasan como cadenas simples, así que el sistema de tipos no puede atrapar los errores y cada consumidor debe volver a analizarlos y validarlos.
+summary: Valores que tienen estructura, reglas o un conjunto fijo de opciones se pasan como cadenas simples, así que el sistema de tipos no puede detectar los errores y cada consumidor debe volver a analizarlos y validarlos.
 aliases:
   - Código tipado con cadenas
   - Tipado por cadenas
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-El código tipado con cadenas usa `string` donde corresponde un tipo más específico: estados de pedidos, códigos de moneda, identificadores, fechas, montos de dinero, nombres de eventos, claves de configuración, incluso listas codificadas como texto separado por comas. Cada uno de estos tiene reglas (un conjunto fijo de valores, un formato, un significado distinto al de otras cadenas), pero como cadenas simples son intercambiables a los ojos del compilador. Los errores tipográficos compilan, los argumentos se intercambian en silencio, y el código de análisis y validación se duplica en cada lugar donde se usa el valor.
+El código tipado con cadenas usa `string` donde corresponde un tipo más específico: estados de pedidos, códigos de moneda, identificadores, fechas, importes de dinero, nombres de eventos, claves de configuración, incluso listas codificadas como texto separado por comas. Cada uno de estos tiene reglas (un conjunto fijo de valores, un formato, un significado distinto al de otras cadenas), pero como cadenas simples son intercambiables a los ojos del compilador. Los errores tipográficos compilan, los argumentos se intercambian en silencio, y el código de análisis y validación se duplica en cada lugar donde se usa el valor.
 
 ## También conocido como
 
@@ -43,18 +43,18 @@ El término en inglés, «stringly typed», es un juego de palabras con «strong
 - **El mismo literal escrito en muchos lugares.** `"pending_payment"` aparece en veinte archivos, y uno de ellos dice `"pending-payment"`.
 - **Análisis en cada uso.** `parseFloat(order.total)`, `new Date(sub.renewsAt)`, `tags.split(",")` repetidos en cada consumidor.
 - **Estructura codificada dentro de las cadenas.** `"US:CA:94107"` para la clave de una dirección, `"admin|billing|support"` para los roles, `"2026-Q4"` que alguien divide por el guion.
-- **Bugs de argumentos intercambiados.** Un ID de cliente que se pasa donde se esperaba un ID de pedido, atrapado solo en producción porque ambos son `string`.
+- **Bugs de argumentos intercambiados.** Un ID de cliente que se pasa donde se esperaba un ID de pedido, detectado solo en producción porque ambos son `string`.
 - **Switches sobre cadenas con una rama predeterminada que esconde los errores tipográficos.** `switch (event.type)` con un `default: break;` que ignora en silencio `"order.shiped"`.
 - **Diccionarios usados como objetos.** `Record<string, string>` para datos con una forma conocida, leídos con `settings["retryCount"]`.
 
 ## Causas
 
 - **Las cadenas son el mínimo común denominador.** HTTP, JSON (JavaScript Object Notation), CSV, las variables de entorno y las columnas de las bases de datos te entregan cadenas, y el camino de menor resistencia es dejarlas como cadenas.
-- **Los tipos se sienten como ceremonia.** Declarar una unión o un objeto de valor para «solo un estado» parece excesivo en el momento.
-- **Descubrimiento tardío de la estructura.** Un campo empieza como texto libre, luego adquiere reglas («debe ser uno de estos cinco»), y nadie revisa su tipo.
-- **Formatos de serialización que se filtran hacia dentro.** La forma de la carga útil JSON se vuelve la forma del modelo de dominio.
+- **Los tipos parecen ceremonia.** Declarar una unión o un objeto de valor para «solo un estado» parece excesivo en el momento.
+- **Descubrimiento tardío de la estructura.** Un campo empieza como texto libre, después adquiere reglas («debe ser uno de estos cinco»), y nadie revisa su tipo.
+- **Formatos de serialización que se filtran hacia dentro.** La forma de la carga útil JSON pasa a ser la forma del modelo de dominio.
 - **Hábitos de los lenguajes dinámicos.** En los lenguajes sin tipos estáticos, usar cadenas para todo cuesta menos, y el hábito se traslada a TypeScript.
-- **La flexibilidad como meta.** «Quizá necesitemos estados nuevos después, así que dejémoslo como cadena» cambia una seguridad conocida por una flexibilidad especulativa.
+- **La flexibilidad como objetivo.** «Quizá necesitemos estados nuevos después, así que dejémoslo como cadena» cambia una seguridad conocida por una flexibilidad especulativa.
 
 ## Consecuencias
 
@@ -62,7 +62,7 @@ El término en inglés, «stringly typed», es un juego de palabras con «strong
 - **La validación se duplica y es inconsistente.** Cada consumidor verifica (o se le olvida verificar) el formato, y las verificaciones se van separando.
 - **Refactorizar es buscar y reemplazar.** Renombrar un estado significa buscar con grep un literal y esperar haber encontrado cada variante, incluidas las que se construyen concatenando.
 - **Se pierde el soporte del IDE (entorno de desarrollo integrado).** Sin autocompletado, sin «buscar todas las referencias», sin verificaciones de exhaustividad.
-- **Bugs de precisión y de configuración regional.** El dinero como `"19.99"` pasa por `parseFloat`, adquiere el redondeo del punto flotante y se vuelve a romper en una configuración regional que escribe `"19,99"`.
+- **Bugs de precisión y de configuración regional.** El dinero como `"19.99"` pasa por `parseFloat`, adquiere el redondeo de la coma flotante y se vuelve a romper en una configuración regional que escribe `"19,99"`.
 - **Huecos de seguridad.** Las cadenas que cargan estructura, como fragmentos de SQL, rutas de archivos o HTML, invitan a la inyección cuando se concatenan en lugar de construirse a partir de partes tipadas.
 
 ## Ejemplo
@@ -104,19 +104,19 @@ export async function onOrderEvent(event: { type: string; orderId: string }) {
 }
 ```
 
-Esto compila sin ninguna advertencia, y contiene cuatro bugs. Los ID del cliente y del pedido están intercambiados. El servicio `"2-day"` no coincide con el `"2day"` que espera la integración con la paquetería. La fecha está en formato estadounidense de mes/día, no en el formato ISO 8601 que supone la columna de la base de datos. Y los pedidos cancelados nunca se manejan, porque `"order.canceld"` nunca coincide con el tipo de evento real. Cada bug lo va a encontrar un cliente.
+Esto compila sin ninguna advertencia, y contiene cuatro bugs. Los ID del cliente y del pedido están intercambiados. El servicio `"2-day"` no coincide con el `"2day"` que espera la integración con la empresa de mensajería. La fecha está en formato estadounidense de mes/día, no en el formato ISO 8601 que supone la columna de la base de datos. Y los pedidos cancelados nunca se gestionan, porque `"order.canceld"` nunca coincide con el tipo de evento real. Cada bug lo va a encontrar un cliente.
 
 ## Solución refactorizada
 
 Dale a cada concepto un tipo que codifique sus reglas, y convierte las cadenas en esos tipos una sola vez, en el borde del sistema. Dentro, el código trabaja solo con los tipos precisos. Esto es [Analiza, no valides](../analiza-no-valides/) aplicado a los valores de todos los días.
 
-**Los conjuntos cerrados se vuelven uniones de literales.** Las uniones de literales de cadena de TypeScript mantienen legible el formato de red y te dan autocompletado y verificaciones de exhaustividad.
+**Los conjuntos cerrados pasan a ser uniones de literales.** Las uniones de literales de cadena de TypeScript mantienen legible el formato de red y te dan autocompletado y verificaciones de exhaustividad.
 
-**Los identificadores se vuelven tipos con marca.** Un [Tipo con marca](../tipo-con-marca/) le agrega a una cadena una etiqueta en tiempo de compilación, así que `OrderId` y `CustomerId` no se pueden intercambiar, sin costo en tiempo de ejecución.
+**Los identificadores pasan a ser tipos con marca.** Un [Tipo con marca](../tipo-con-marca/) le añade a una cadena una etiqueta en tiempo de compilación, así que `OrderId` y `CustomerId` no se pueden intercambiar, sin coste en tiempo de ejecución.
 
-**Los valores estructurados se vuelven objetos.** Los pesos, las fechas y el dinero se vuelven un [Objeto de valor](../objeto-de-valor/) o tipos integrados adecuados, creados mediante un [Constructor inteligente](../constructor-inteligente/) que rechaza la entrada inválida.
+**Los valores estructurados pasan a ser objetos.** Los pesos, las fechas y el dinero pasan a ser un [Objeto de valor](../objeto-de-valor/) o tipos integrados adecuados, creados mediante un [Constructor inteligente](../constructor-inteligente/) que rechaza la entrada inválida.
 
-**Los tipos de eventos se vuelven una unión discriminada**, un [Tipo de datos algebraico](../tipo-de-datos-algebraico/), así que el compilador conoce cada caso.
+**Los tipos de eventos pasan a ser una unión discriminada**, un [Tipo de datos algebraico](../tipo-de-datos-algebraico/), así que el compilador conoce cada caso.
 
 ```typescript
 type Brand<T, B extends string> = T & { readonly __brand: B };
@@ -193,21 +193,21 @@ Los cuatro bugs del original ahora son errores de compilación o se rechazan en 
 
 Al hacer esto en TypeScript surgen unas cuantas decisiones:
 
-- **¿Uniones o enums?** Las uniones de literales de cadena se borran en tiempo de compilación, se serializan como ellas mismas y funcionan bien con JSON. Las declaraciones `enum` de TypeScript generan objetos en tiempo de ejecución y tienen algunos comportamientos sorprendentes, así que muchos equipos prefieren un arreglo `const` más una unión derivada, como con `carriers` arriba, lo que además te da una lista en tiempo de ejecución para validar.
+- **¿Uniones o enums?** Las uniones de literales de cadena se borran en tiempo de compilación, se serializan como ellas mismas y funcionan bien con JSON. Las declaraciones `enum` de TypeScript generan objetos en tiempo de ejecución y tienen algunos comportamientos sorprendentes, así que muchos equipos prefieren un array `const` más una unión derivada, como con `carriers` arriba, lo que además te da una lista en tiempo de ejecución para validar.
 - **Las marcas son solo de tiempo de compilación.** Un cast como `"ord_9QX2" as OrderId` se salta la verificación, así que mantén los casts dentro de los analizadores y de los fixtures de prueba. Si un identificador además tiene una regla de formato, verifícala en el analizador antes del cast.
-- **Las verificaciones en tiempo de ejecución siguen importando.** Los tipos desaparecen cuando el programa corre. Todo lo que llega de fuera (cuerpos HTTP, mensajes de colas, variables de entorno, filas de la base de datos) debe pasar por un analizador, o los tipos son una ficción amable.
-- **Mantén pequeño el objeto de valor.** Un `Weight` con gramos y un par de métodos de conversión basta. La meta es hacer que los valores inválidos no se puedan representar, no construir una biblioteca de unidades.
+- **Las verificaciones en tiempo de ejecución siguen importando.** Los tipos desaparecen cuando el programa se ejecuta. Todo lo que llega de fuera (cuerpos HTTP, mensajes de colas, variables de entorno, filas de la base de datos) debe pasar por un analizador, o los tipos son una ficción amable.
+- **Mantén pequeño el objeto de valor.** Un `Weight` con gramos y un par de métodos de conversión basta. El objetivo es hacer que los valores inválidos no se puedan representar, no construir una biblioteca de unidades.
 
-Haz el cambio de forma incremental. Empieza con el concepto que causa más bugs, a menudo los identificadores o los estados. Introduce el tipo, usa [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/) en un punto de llamada, y luego deja que el compilador te lleve al resto. Los [template literal types](https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html) de TypeScript también pueden tipar cadenas estructuradas, como `` `order.${"paid" | "canceled"}` ``, cuando un formato de cadena de verdad es la representación correcta.
+Haz el cambio de forma incremental. Empieza con el concepto que causa más bugs, a menudo los identificadores o los estados. Introduce el tipo, usa [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/) en un punto de llamada, y después deja que el compilador te lleve al resto. Los [template literal types](https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html) de TypeScript también pueden tipar cadenas estructuradas, como `` `order.${"paid" | "canceled"}` ``, cuando un formato de cadena de verdad es la representación correcta.
 
 ## Cuándo usarlo
 
 Las cadenas simples son una elección razonable en unas cuantas situaciones:
 
-- **Texto de verdad libre.** Los nombres, las descripciones, los comentarios y las direcciones tal como los escriben las personas usuarias no tienen un conjunto cerrado de valores. Envolverlos no agrega nada.
+- **Texto de verdad libre.** Los nombres, las descripciones, los comentarios y las direcciones tal como los escriben las personas usuarias no tienen un conjunto cerrado de valores. Envolverlos no aporta nada.
 - **En la frontera de serialización.** Los formatos de red, las columnas de las bases de datos y las líneas de log son cadenas por naturaleza. Mantenlos como cadenas ahí, y conviértelos de inmediato al entrar.
-- **Conjuntos abiertos que controla alguien más.** Las etiquetas, los nombres de banderas de funcionalidades de un servicio remoto o los atributos de productos definidos por los comerciantes pueden ser legítimamente ilimitados. Valida el formato, pero no finjas conocer el conjunto completo.
-- **Scripts desechables.** Una migración única que lee un CSV y lo escribe en otro lado no necesita un modelo de dominio.
+- **Conjuntos abiertos que controla alguien más.** Las etiquetas, los nombres de indicadores de funcionalidades de un servicio remoto o los atributos de productos definidos por los comerciantes pueden ser legítimamente ilimitados. Valida el formato, pero no finjas conocer el conjunto completo.
+- **Scripts desechables.** Una migración única que lee un CSV y lo escribe en otro sitio no necesita un modelo de dominio.
 - **Interoperabilidad con sistemas dinámicos.** Algunas interfaces de plugins o de scripting intercambian cadenas por diseño; contenlas en un adaptador.
 
 ## Cuándo no usarlo

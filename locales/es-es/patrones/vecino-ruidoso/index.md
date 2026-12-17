@@ -29,16 +29,16 @@ related:
 
 ## Resumen
 
-Un vecino ruidoso es un inquilino, un cliente o una carga de trabajo cuya actividad en una infraestructura compartida degrada la experiencia de todos los demás. En un sistema [multiinquilino](https://en.wikipedia.org/wiki/Multitenancy), los inquilinos comparten CPU, conexiones a la base de datos, colas, cachés y enlaces de red. Cuando nada limita cuánto de eso puede tomar un solo inquilino, la importación masiva, el script descontrolado o el pico de tráfico de un inquilino se vuelve la caída de todos los inquilinos. El antipatrón no es el inquilino ocupado; es el diseño que deja que un inquilino ocupado desplace al resto.
+Un vecino ruidoso es un inquilino, un cliente o una carga de trabajo cuya actividad en una infraestructura compartida degrada la experiencia de todos los demás. En un sistema [multiinquilino](https://en.wikipedia.org/wiki/Multitenancy), los inquilinos comparten CPU, conexiones a la base de datos, colas, cachés y enlaces de red. Cuando nada limita cuánto de eso puede tomar un solo inquilino, la importación masiva, el script descontrolado o el pico de tráfico de un inquilino se convierte en la caída de todos los inquilinos. El antipatrón no es el inquilino ocupado; es el diseño que deja que un inquilino ocupado desplace al resto.
 
 ## También conocido como
 
-El Azure Architecture Center de Microsoft lo describe como el antipatrón Noisy Neighbor. El mismo término se usa para las máquinas virtuales que comparten un host físico, donde el uso de disco o de caché de un huésped vuelve lentos a sus vecinos. También vas a oír «inquilino ruidoso», «acaparador de recursos» o «el cliente que corrió la exportación».
+El Azure Architecture Center de Microsoft lo describe como el antipatrón Noisy Neighbor. El mismo término se usa para las máquinas virtuales que comparten un host físico, donde el uso de disco o de caché de un huésped ralentiza a sus vecinos. También vas a oír «inquilino ruidoso», «acaparador de recursos» o «el cliente que lanzó la exportación».
 
 ## Síntomas
 
 - **Problemas de rendimiento que van y vienen con la actividad de un cliente.** La latencia de todos los inquilinos se dispara al mismo tiempo, y esos momentos coinciden con los trabajos por lotes o el horario laboral de un solo inquilino.
-- **Promedios sanos que esconden inquilinos descontentos.** Las métricas agregadas se ven aceptables, pero el desglose por inquilino muestra a la mayoría sufriendo mientras uno consume la mayor parte de la capacidad.
+- **Promedios sanos que esconden inquilinos descontentos.** Las métricas agregadas parecen aceptables, pero el desglose por inquilino muestra a la mayoría sufriendo mientras uno consume la mayor parte de la capacidad.
 - **Los tiempos de espera en las colas dominan la latencia.** Los elementos de trabajo esperan en una cola compartida de primero en entrar, primero en salir detrás de miles de elementos de un solo inquilino.
 - **Se alcanzan límites compartidos de forma inesperada.** Los pools de conexiones, las cuotas de API de un tercero o las unidades de rendimiento de la base de datos se agotan durante el pico de un inquilino.
 - **Los tickets de soporte se amontonan.** Muchos clientes se quejan a la vez de la lentitud, y ninguno de ellos hizo nada fuera de lo común.
@@ -47,9 +47,9 @@ El Azure Architecture Center de Microsoft lo describe como el antipatrón Noisy 
 ## Causas
 
 - **Recursos compartidos sin límites por inquilino.** Los pools, las colas y las flotas de workers se dimensionan para la carga total y suponen que los inquilinos se comportan de forma parecida.
-- **Cargas de trabajo con formas muy distintas.** La mayoría de los inquilinos hace solicitudes interactivas pequeñas; unos cuantos corren exportaciones, importaciones o trabajos de analítica grandes por la misma ruta.
+- **Cargas de trabajo con formas muy distintas.** La mayoría de los inquilinos hace solicitudes interactivas pequeñas; unos cuantos ejecutan exportaciones, importaciones o trabajos de analítica grandes por la misma ruta.
 - **Planificación global de primero en entrar, primero en salir.** Una sola cola atiende el trabajo en orden de llegada, así que quien envía más trabajo primero es atendido primero.
-- **Presión de costos hacia el empaquetado denso.** Poner muchos inquilinos en una infraestructura compartida es el punto de la multitenencia y su principal ventaja económica. El aislamiento cuesta dinero, así que se pospone.
+- **Presión de costes hacia el empaquetado denso.** Poner muchos inquilinos en una infraestructura compartida es el punto de la multitenencia y su principal ventaja económica. El aislamiento cuesta dinero, así que se pospone.
 - **Falta telemetría a nivel de inquilino.** Sin métricas por inquilino, nadie ve un desequilibrio hasta que duele.
 - **Funcionalidades sin límites.** Una API que acepta «exportar todo» sin paginación ni tope de tamaño invita a un uso de recursos sin límite.
 
@@ -57,13 +57,13 @@ El Azure Architecture Center de Microsoft lo describe como el antipatrón Noisy 
 
 - **Niveles de servicio impredecibles.** Tus objetivos de nivel de servicio dependen de lo que esté haciendo el inquilino más ocupado, que no controlas.
 - **Resultados injustos.** Los inquilinos pequeños pagan el precio del uso de un inquilino grande, lo que socava la confianza y puede violar compromisos contractuales.
-- **Sobreaprovisionamiento caro.** La reacción habitual es agregar capacidad para todos con tal de absorber los picos de un solo inquilino.
-- **Escalamientos y abandono.** Los clientes afectados escalan sus quejas, y algunos se van, mientras que el inquilino ruidoso puede no saber que causó algo.
+- **Sobreaprovisionamiento caro.** La reacción habitual es añadir capacidad para todos con tal de absorber los picos de un solo inquilino.
+- **Escalados y abandono.** Los clientes afectados escalan sus quejas, y algunos se van, mientras que el inquilino ruidoso puede no saber que causó algo.
 - **Respuesta a incidentes más difícil.** Sin aislamiento, un solo actor malicioso (o el bug de un solo inquilino) tiene un radio de impacto que abarca todo el sistema.
 
 ## Ejemplo
 
-Una plataforma de facturación de software como servicio (SaaS) les permite a los inquilinos generar lotes de facturas en PDF. Todas las solicitudes van a una sola cola en memoria atendida por un pool fijo de workers. La mayoría de los inquilinos envía de 10 a 50 facturas a fin de mes; un inquilino grande envía 40,000.
+Una plataforma de facturación de software como servicio (SaaS) les permite a los inquilinos generar lotes de facturas en PDF. Todas las solicitudes van a una sola cola en memoria atendida por un pool fijo de workers. La mayoría de los inquilinos envía de 10 a 50 facturas a fin de mes; un inquilino grande envía 40 000.
 
 ```typescript
 interface InvoiceJob {
@@ -99,7 +99,7 @@ export class InvoiceRenderer {
 }
 ```
 
-A las 9:00 del primer día del mes, el inquilino grande envía 40,000 facturas. Con 16 workers a unos 200 milisegundos por factura, la cola tarda más de ocho minutos en vaciarse. Un inquilino pequeño que envía 12 facturas a las 9:01 espera detrás de las 40,000. Nada está roto, y aun así cientos de clientes ven sus facturas «atoradas» mientras un solo cliente obtiene un rendimiento excelente.
+A las 9:00 del primer día del mes, el inquilino grande envía 40 000 facturas. Con 16 workers a unos 200 milisegundos por factura, la cola tarda más de ocho minutos en vaciarse. Un inquilino pequeño que envía 12 facturas a las 9:01 espera detrás de las 40 000. Nada está roto, y aun así cientos de clientes ven sus facturas «atascadas» mientras un solo cliente obtiene un rendimiento excelente.
 
 ## Solución refactorizada
 
@@ -204,24 +204,24 @@ La planificación justa es una capa. Un enfoque completo suele combinar varias:
 - **Particiones de [Mamparo](../mamparo/)** para los distintos tipos de cargas de trabajo, como pools de workers separados para las solicitudes interactivas y las exportaciones masivas, para que un lote nunca pueda dejar sin recursos al tráfico interactivo.
 - **Ubicación por niveles.** Mueve a los inquilinos con un uso desproporcionado a una capacidad dedicada, usando [Sellos de despliegue](../sellos-de-despliegue/) o una base de datos dedicada. Muchos productos SaaS venden esto como un nivel premium.
 - **La [Fragmentación aleatoria](../fragmentación-aleatoria/)** asigna cada inquilino a un subconjunto pequeño y aleatorio de workers o de nodos, para que un inquilino ruidoso afecte solo a los pocos inquilinos que comparten exactamente su subconjunto.
-- **El manejo con una [Cola de prioridad](../cola-de-prioridad/)** cuando algún trabajo es más urgente, aunque la prioridad por sí sola no es justicia: un inquilino ruidoso de alta prioridad igual deja sin recursos a sus pares.
-- **Telemetría por inquilino.** Etiqueta cada métrica, log y traza con un identificador de inquilino. No puedes administrar lo que no puedes atribuir.
+- **La gestión con una [Cola de prioridad](../cola-de-prioridad/)** cuando algún trabajo es más urgente, aunque la prioridad por sí sola no es justicia: un inquilino ruidoso de alta prioridad igual deja sin recursos a sus pares.
+- **Telemetría por inquilino.** Etiqueta cada métrica, log y traza con un identificador de inquilino. No puedes gestionar lo que no puedes atribuir.
 
 ## Cuándo usarlo
 
 Aceptar algo del riesgo de vecino ruidoso es una concesión razonable y deliberada cuando:
 
-- **Los inquilinos son pocos, parecidos y confiables.** Los equipos internos con cargas de trabajo comparables pueden no justificar todavía los controles por inquilino.
-- **El costo domina y los niveles de servicio son de mejor esfuerzo.** Un nivel gratuito puede compartir capacidad de forma laxa, siempre que los niveles de pago estén aislados de él.
+- **Los inquilinos son pocos, parecidos y fiables.** Los equipos internos con cargas de trabajo comparables pueden no justificar todavía los controles por inquilino.
+- **El coste domina y los niveles de servicio son de mejor esfuerzo.** Un nivel gratuito puede compartir capacidad de forma laxa, siempre que los niveles de pago estén aislados de él.
 - **La capacidad de sobra es grande en relación con cualquier inquilino.** Si el inquilino más grande puede usar como máximo una fracción pequeña del sistema, la contención no puede perjudicar mucho a los demás.
-- **Estás validando un producto.** Al principio, sal con una infraestructura compartida simple, instrumenta el uso por inquilino y agrega aislamiento una vez que veas un desequilibrio real.
+- **Estás validando un producto.** Al principio, sal con una infraestructura compartida simple, instrumenta el uso por inquilino y añade aislamiento una vez que veas un desequilibrio real.
 
 ## Cuándo no usarlo
 
 - **Cuando los inquilinos tienen niveles de servicio contractuales.** Los clientes que pagan no deberían depender del comportamiento de los demás.
 - **Cuando las cargas de trabajo varían por órdenes de magnitud.** Los trabajos masivos y las solicitudes interactivas no deben compartir un pool sin límites.
-- **Cuando los inquilinos corren código o consultas que no controlas.** Los informes definidos por el usuario, los scripts o las integraciones pueden consumir recursos sin límite.
-- **Cuando el modo de falla de un solo inquilino puede afectar a todos.** Un ciclo de reintentos en la integración de un cliente nunca debería volverse un incidente de todo el sistema.
+- **Cuando los inquilinos ejecutan código o consultas que no controlas.** Los informes definidos por el usuario, los scripts o las integraciones pueden consumir recursos sin límite.
+- **Cuando el modo de fallo de un solo inquilino puede afectar a todos.** Un bucle de reintentos en la integración de un cliente nunca debería convertirse en un incidente de todo el sistema.
 
 ## Patrones relacionados
 
@@ -232,7 +232,7 @@ Aceptar algo del riesgo de vecino ruidoso es una concesión razonable y delibera
 - [Fragmentación aleatoria](../fragmentación-aleatoria/): limita cuántos inquilinos comparten destino con cualquier inquilino ruidoso.
 - [Sellos de despliegue](../sellos-de-despliegue/): mueve a los inquilinos grandes a su propia copia del stack.
 - [Cola de prioridad](../cola-de-prioridad/): ordena el trabajo por importancia, como complemento de la planificación justa.
-- [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): suaviza las ráfagas, pero necesita justicia por inquilino para no volverse la FIFO compartida del ejemplo.
+- [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): suaviza las ráfagas, pero necesita justicia por inquilino para no convertirse en la FIFO compartida del ejemplo.
 
 ## Referencias y lecturas adicionales
 

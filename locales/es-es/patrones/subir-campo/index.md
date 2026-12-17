@@ -28,30 +28,30 @@ Subir campo toma un [campo](https://en.wikipedia.org/wiki/Field_(computer_scienc
 
 ## Motivación
 
-Las subclases a menudo se desarrollan de forma independiente, o una superclase se introduce tarde con [Extraer superclase](../extraer-superclase/), mucho después de que existen sus hijas. De cualquier forma, terminas con clases hermanas que guardan la misma pieza de información en sus propias declaraciones: `durationMinutes` en una, `lengthMins` en otra, `duration` en una tercera. Luego a cada subclase le crece su propio código para validar, formatear y calcular con ese valor.
+Las subclases a menudo se desarrollan de forma independiente, o una superclase se introduce tarde con [Extraer superclase](../extraer-superclase/), mucho después de que existen sus hijas. De cualquier forma, terminas con clases hermanas que guardan la misma pieza de información en sus propias declaraciones: `durationMinutes` en una, `lengthMins` en otra, `duration` en una tercera. Después a cada subclase le crece su propio código para validar, formatear y calcular con ese valor.
 
 Fowler describe el análisis como fijarse en cómo se usan los campos. Si se usan de formas parecidas, probablemente son el mismo concepto, y los puedes subir. Hacerlo tiene dos beneficios:
 
 - **Quita declaraciones duplicadas.** Los datos duplicados son menos peligrosos que la lógica duplicada, pero aun así permiten que las subclases discrepen, por ejemplo que una guarde minutos y otra segundos, o que una haga opcional el campo y otra no.
-- **Habilita mover el comportamiento.** En cuanto el campo vive en la superclase, los métodos de las subclases que lo usan se vuelven candidatos para [Subir método](../subir-método/). Esta es la ganancia más grande. Subir campo rara vez se hace por sí mismo.
+- **Habilita mover el comportamiento.** En cuanto el campo vive en la superclase, los métodos de las subclases que lo usan pasan a ser candidatos para [Subir método](../subir-método/). Esta es la ganancia más grande. Subir campo rara vez se hace por sí mismo.
 
 El trabajo interesante está en la primera parte: decidir que dos campos con nombres distintos son la misma cosa. Los nombres mienten, y los tipos solos no bastan. Dos campos `number` llamados `limit` pueden ser un límite de crédito en una clase y un límite de tasa en otra. Lee el código que los usa. Revisa unidades, rangos, valores predeterminados, si admiten nulos y quién los asigna. Si los usos coinciden, usa [Renombrar campo](../renombrar-campo/) para darles el mismo nombre, y entonces subirlos es mecánico.
 
-En TypeScript hay una complicación extra. Los campos se pueden declarar de varias formas: como un campo de clase con o sin inicializador, como una propiedad de parámetro del constructor (`constructor(readonly id: string)`), o con `declare` para decir «esto existe pero no emitas nada». Bajo la semántica moderna de `useDefineForClassFields`, que es la predeterminada cuando apuntas a ES2022 o posterior, una declaración de campo en una subclase no es solo una anotación de tipo. Define una propiedad nueva en la instancia después de que corre el constructor de la superclase. Eso significa que una declaración sobrante en una subclase puede reiniciar en silencio a `undefined` el valor que subiste. La mecánica de abajo toma esto en cuenta.
+En TypeScript hay una complicación extra. Los campos se pueden declarar de varias formas: como un campo de clase con o sin inicializador, como una propiedad de parámetro del constructor (`constructor(readonly id: string)`), o con `declare` para decir «esto existe pero no emitas nada». Bajo la semántica moderna de `useDefineForClassFields`, que es la predeterminada cuando apuntas a ES2022 o posterior, una declaración de campo en una subclase no es solo una anotación de tipo. Define una propiedad nueva en la instancia después de que se ejecuta el constructor de la superclase. Eso significa que una declaración sobrante en una subclase puede reiniciar en silencio a `undefined` el valor que subiste. La mecánica siguiente lo tiene en cuenta.
 
 ## Mecánica
 
 1. **Inspecciona cada uso de los campos candidatos** para asegurarte de que se usan de la misma forma: mismo significado, mismas unidades, mismo ciclo de vida. Si no, detente; esto no es un solo campo.
-2. **Si los campos tienen nombres distintos, usa [Renombrar campo](../renombrar-campo/)** para que compartan el nombre que quieres en la superclase. Corre las pruebas.
+2. **Si los campos tienen nombres distintos, usa [Renombrar campo](../renombrar-campo/)** para que compartan el nombre que quieres en la superclase. Ejecuta las pruebas.
 3. **Si los campos tienen tipos distintos o distinta opcionalidad, reconcílialos.** Elige el tipo que sea correcto para todas las subclases. Endurece el más laxo solo si sus llamadores ya respetan el contrato más estricto.
 4. **Crea el campo en la superclase.** Hazlo `protected` si las subclases lo usan directamente pero el código de fuera no debería, o `public readonly` si es parte de la forma pública. Un campo `private` en la superclase es invisible para las subclases, así que aquí rara vez es lo correcto.
 5. **Decide dónde se inicializa el campo.** Si cada subclase lo asigna en su constructor, el movimiento correcto más simple es aceptarlo como parámetro del constructor de la superclase y pasarlo mediante `super(...)`. Eso lleva de forma natural a [Subir cuerpo del constructor](../subir-cuerpo-del-constructor/).
-6. **Borra los campos de las subclases.** Borra la declaración por completo; no dejes atrás un `fieldName: Type;` a secas. TypeScript reporta el error 2612 («Property will overwrite the base property») cuando `useDefineForClassFields` está activado y una subclase vuelve a declarar un campo de la base sin inicializador, lo que atrapa la mayoría de los sobrantes.
-7. **Corre las pruebas.**
+6. **Borra los campos de las subclases.** Borra la declaración por completo; no dejes atrás un `fieldName: Type;` a secas. TypeScript señala el error 2612 («Property will overwrite the base property») cuando `useDefineForClassFields` está activado y una subclase vuelve a declarar un campo de la base sin inicializador, lo que detecta la mayoría de los sobrantes.
+7. **Ejecuta las pruebas.**
 
 ## Ejemplo
 
-Un sistema de agenda de una clínica tiene citas presenciales y por vídeo. Las dos subclases registran la duración de la cita y al profesional clínico, pero las escribieron personas distintas.
+Un sistema de citas de una clínica tiene citas presenciales y por vídeo. Las dos subclases registran la duración de la cita y al profesional clínico, pero las escribieron personas distintas.
 
 ```typescript
 abstract class Appointment {
@@ -97,11 +97,11 @@ class VideoAppointment extends Appointment {
 }
 ```
 
-Al leer los usos, `durationMinutes` y `lengthMins` son los dos minutos, los dos obligatorios, y los dos se asignan una vez al reservar. `clinicianId` y `providerId` guardan los dos un ID de la misma tabla de personal; el equipo de agenda confirma que «provider» era solo otra palabra para el mismo rol. `roomCode` y `meetingUrl` de verdad son distintos y se quedan donde están.
+Al leer los usos, `durationMinutes` y `lengthMins` son los dos minutos, los dos obligatorios, y los dos se asignan una vez al reservar. `clinicianId` y `providerId` guardan los dos un ID de la misma tabla de personal; el equipo de citas confirma que «provider» era solo otra palabra para el mismo rol. `roomCode` y `meetingUrl` de verdad son distintos y se quedan donde están.
 
-**Paso 1: renombra.** Usa la refactorización de renombrar de tu editor para cambiar `lengthMins` a `durationMinutes` y `providerId` a `clinicianId` en `VideoAppointment`, actualizando a cada llamador. Corre las pruebas.
+**Paso 1: renombra.** Usa la refactorización de renombrar de tu editor para cambiar `lengthMins` a `durationMinutes` y `providerId` a `clinicianId` en `VideoAppointment`, actualizando a cada llamador. Ejecuta las pruebas.
 
-**Paso 2: agrega los campos a la superclase e inicialízalos mediante `super`.**
+**Paso 2: añade los campos a la superclase e inicialízalos mediante `super`.**
 
 ```typescript
 abstract class Appointment {
@@ -153,7 +153,7 @@ class VideoAppointment extends Appointment {
 }
 ```
 
-Si hubieras dejado `readonly durationMinutes: number;` en una subclase después de agregarlo a la superclase, la semántica de campos de clase de ES2022 definiría una propiedad propia nueva en la instancia después de que devuelve `super()`, con valor `undefined`, y `endsAt()` devolvería una fecha inválida. El compilador de TypeScript señala este caso, lo que es una buena razón para mantener activados `useDefineForClassFields` y el modo estricto.
+Si hubieras dejado `readonly durationMinutes: number;` en una subclase después de añadirlo a la superclase, la semántica de campos de clase de ES2022 definiría una propiedad propia nueva en la instancia después de que devuelve `super()`, con valor `undefined`, y `endsAt()` devolvería una fecha inválida. El compilador de TypeScript señala este caso, lo que es una buena razón para mantener activados `useDefineForClassFields` y el modo estricto.
 
 **Paso 4: la ganancia.** Con el campo en la superclase, `endsAt` y `finishTime` son visiblemente el mismo método. Renombra uno para que coincida con el otro y aplica [Subir método](../subir-método/):
 
@@ -201,7 +201,7 @@ El método `overlaps` es nuevo. Antes no se podía escribir de forma sensata, po
 
 - **Cuando los campos solo comparten un nombre o un tipo.** Dos cadenas `status` con distintos valores permitidos son campos distintos. Subirlas crea un solo campo con un significado incoherente. Revisa los usos, no las declaraciones.
 - **Cuando solo algunas subclases tienen el campo.** Ponerlo en la superclase obliga a cada subclase a cargar un valor que no significa nada para ella, normalmente como `null` o un valor de relleno. Eso es un [Campo temporal](../campo-temporal/) o un [Legado rechazado](../legado-rechazado/) en ciernes. Introduce una superclase intermedia para las subclases que lo comparten, o deja la duplicación.
-- **Cuando la superclase es una clase compartida de un framework o una biblioteca.** No es tuya, y agregarle estado afecta a todos sus demás usuarios. Agrega una clase intermedia propia.
+- **Cuando la superclase es una clase compartida de un framework o una biblioteca.** No es tuya, y añadirle estado afecta a todos sus demás usuarios. Añade una clase intermedia propia.
 - **Cuando las subclases necesitan invariantes distintos sobre el valor.** Si las citas presenciales tienen que durar de 15 a 120 minutos y las de vídeo de 5 a 60, un solo campo sigue estando bien, pero cada subclase tiene que conservar su propia validación. No subas la validación junto con el campo a menos que las reglas sean las mismas.
 - **Cuando varios campos siempre viajan juntos.** Si estás a punto de subir por separado un inicio, un fin y una zona horaria, considera si son un olor de [Grupos de datos](../grupos-de-datos/) que primero merece su propio objeto de valor.
 

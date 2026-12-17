@@ -3,7 +3,7 @@ title: Intermediario innecesario
 slug: intermediario-innecesario
 category: code-smells
 kind: code-smell
-summary: Una clase cuyos métodos sobre todo reenvían llamadas a otro objeto, lo que agrega una capa que leer y mantener sin agregar comportamiento.
+summary: Una clase cuyos métodos sobre todo reenvían llamadas a otro objeto, lo que añade una capa que leer y mantener sin añadir comportamiento.
 aliases:
   - Intermediario
   - Middle Man
@@ -31,29 +31,29 @@ El [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_progr
 ## Síntomas
 
 - La mayoría de los métodos públicos de una clase son de una línea, de la forma `return this.delegate.sameName(...args)`, con firmas idénticas o casi idénticas.
-- Agregarle una funcionalidad al delegado siempre requiere agregar un método de reenvío correspondiente al envoltorio, en el mismo pull request.
+- Añadirle una funcionalidad al delegado siempre requiere añadir un método de reenvío correspondiente al envoltorio, en el mismo pull request.
 - El envoltorio no tiene estado propio excepto la referencia a su delegado.
-- Las pruebas del envoltorio simulan al delegado y verifican que cada llamada se reenvió, lo que prueba la plomería en lugar de algún comportamiento.
+- Las pruebas del envoltorio simulan al delegado y verifican que cada llamada se reenvió, lo que prueba la fontanería en lugar de algún comportamiento.
 - Las discusiones en la revisión de código sobre «en qué capa debería ir esto» ocurren con regularidad, y la respuesta suele ser «en la de abajo».
-- Nombres como `Manager`, `Handler` o `Service` en una clase que no administra, maneja ni sirve nada por sí misma.
+- Nombres como `Manager`, `Handler` o `Service` en una clase que no administra, gestiona ni sirve nada por sí misma.
 
 ## Por qué perjudica
 
-**Cada funcionalidad cuesta el doble.** Cada capacidad nueva del objeto real necesita un método correspondiente en el intermediario, más su prueba, más su documentación. La capa de reenvío se vuelve una caseta de cobro en cada cambio y una fuente frecuente de [Cirugía de escopeta](../cirugía-de-escopeta/).
+**Cada funcionalidad cuesta el doble.** Cada capacidad nueva del objeto real necesita un método correspondiente en el intermediario, más su prueba, más su documentación. La capa de reenvío se convierte en un peaje en cada cambio y una fuente frecuente de [Cirugía de escopeta](../cirugía-de-escopeta/).
 
-**Esconde dónde vive el comportamiento.** Quien quiere saber qué hace `inventory.reserve()` abre el envoltorio, encuentra un reenvío y abre el siguiente archivo. John Ousterhout los llama «pass-through methods» (métodos de paso) en *A Philosophy of Software Design*: hacen más superficiales las clases, porque agregan interfaz sin agregar funcionalidad.
+**Esconde dónde vive el comportamiento.** Quien quiere saber qué hace `inventory.reserve()` abre el envoltorio, encuentra un reenvío y abre el siguiente archivo. John Ousterhout los llama «pass-through methods» (métodos de paso) en *A Philosophy of Software Design*: hacen más superficiales las clases, porque añaden interfaz sin añadir funcionalidad.
 
-**Se desincroniza.** Los métodos de reenvío rara vez se mantienen perfectamente alineados con el delegado. Uno recibe un argumento predeterminado que el otro no tiene, o se traga un error que el delegado reporta, y las dos interfaces divergen de formas que nadie quiso.
+**Se desincroniza.** Los métodos de reenvío rara vez se mantienen perfectamente alineados con el delegado. Uno recibe un argumento predeterminado que el otro no tiene, o se traga un error que el delegado notifica, y las dos interfaces divergen de formas que nadie quiso.
 
 **Invita lógica mal ubicada.** Como la capa existe, la gente pone cosas en ella: un poco de validación aquí, una conversión allá. Pronto las reglas «reales» están divididas entre dos clases, y ninguna está completa.
 
 ## Causas
 
-- **Corregir de más las cadenas de mensajes.** Aplicar [Ocultar delegado](../ocultar-delegado/) a cada cadena agrega un método de reenvío cada vez. Uno a la vez, cada uno es razonable; juntos, convierten la clase servidora en un intermediario. Fowler presenta Ocultar delegado y Eliminar intermediario como inversas justo por esta razón: la cantidad correcta de ocultamiento cambia conforme evoluciona un sistema.
+- **Corregir de más las cadenas de mensajes.** Aplicar [Ocultar delegado](../ocultar-delegado/) a cada cadena añade un método de reenvío cada vez. Uno a la vez, cada uno es razonable; juntos, convierten la clase servidora en un intermediario. Fowler presenta Ocultar delegado y Eliminar intermediario como inversas justo por esta razón: la cantidad correcta de ocultamiento cambia conforme evoluciona un sistema.
 - **Plantillas de arquitectura en capas.** Una regla de que cada controlador debe llamar a un servicio, y cada servicio debe llamar a un repositorio, crea clases de servicio sin trabajo que hacer cuando una operación es puro acceso a datos.
 - **El comportamiento se fue, el cascarón se quedó.** La clase alguna vez tuvo lógica; una refactorización la movió al delegado, y los métodos de reenvío se quedaron por compatibilidad.
-- **Necesidades futuras imaginadas.** «Quizá después queramos agregar caché o validación aquí.» Cuando el después nunca llega, esto se traslapa con la [Generalidad especulativa](../generalidad-especulativa/).
-- **Delegación usada para emular la herencia.** Una clase envuelve a otra para reutilizar su interfaz y reenvía casi todo, sin que el envoltorio agregue ni cambie nunca ningún comportamiento.
+- **Necesidades futuras imaginadas.** «Quizá después queramos añadir caché o validación aquí.» Cuando el después nunca llega, esto se solapa con la [Generalidad especulativa](../generalidad-especulativa/).
+- **Delegación usada para emular la herencia.** Una clase envuelve a otra para reutilizar su interfaz y reenvía casi todo, sin que el envoltorio añada ni cambie nunca ningún comportamiento.
 
 ## Ejemplo
 
@@ -101,9 +101,9 @@ class InventoryService {
 }
 ```
 
-Cuatro de cinco métodos reenvían sin cambios. Cuando el libro de existencias reciba una operación `transfer` el próximo sprint, alguien va a agregar también `InventoryService.transfer`, con una prueba que verifique que ocurrió el reenvío.
+Cuatro de cinco métodos reenvían sin cambios. Cuando el libro de existencias reciba una operación `transfer` el próximo sprint, alguien va a añadir también `InventoryService.transfer`, con una prueba que verifique que ocurrió el reenvío.
 
-[Eliminar intermediario](../eliminar-intermediario/) permite que los clientes usen el libro de existencias de forma directa. La única pieza de comportamiento real, la regla de disponibilidad, se mueve junto a los datos a partir de los que calcula, aquí como una función sobre `StockLevel` (igual se podría volver un método del libro de existencias con [Mover función](../mover-función/)):
+[Eliminar intermediario](../eliminar-intermediario/) permite que los clientes usen el libro de existencias de forma directa. La única pieza de comportamiento real, la regla de disponibilidad, se mueve junto a los datos a partir de los que calcula, aquí como una función sobre `StockLevel` (también se podría convertir en un método del libro de existencias con [Mover función](../mover-función/)):
 
 ```typescript
 export function availableUnits(level: StockLevel | undefined): number {
@@ -141,9 +141,9 @@ export async function reserveStockForOrder(ledger: StockLedger, order: Order): P
 }
 ```
 
-El código del checkout ahora depende de una interfaz en lugar de dos, agregar `transfer` al libro de existencias no necesita ningún cambio en un envoltorio, y `reserveStockForOrder` es una función con lógica real que vale la pena probar. (Una versión de producción haría atómicas la verificación y la reserva dentro del libro de existencias; la división aquí mantiene corto el ejemplo).
+El código del checkout ahora depende de una interfaz en lugar de dos, añadir `transfer` al libro de existencias no necesita ningún cambio en un envoltorio, y `reserveStockForOrder` es una función con lógica real que vale la pena probar. (Una versión de producción haría atómicas la verificación y la reserva dentro del libro de existencias; la división aquí mantiene corto el ejemplo).
 
-Si después necesitas un comportamiento transversal alrededor de cada llamada al libro de existencias, como métricas o reintentos, agrega un envoltorio *entonces*, y no va a ser un intermediario: va a ser un [Decorador](../decorador/) o un [Proxy](../proxy/) que hace algo en cada llamada.
+Si después necesitas un comportamiento transversal alrededor de cada llamada al libro de existencias, como métricas o reintentos, añade un envoltorio *entonces*, y no va a ser un intermediario: va a ser un [Decorador](../decorador/) o un [Proxy](../proxy/) que hace algo en cada llamada.
 
 ## Refactorizaciones que ayudan
 
@@ -155,11 +155,11 @@ Si después necesitas un comportamiento transversal alrededor de cada llamada al
 
 ## Cuándo usarlo
 
-Una capa de reenvío es una elección razonable y deliberada cuando agrega algo, aunque muchos de sus métodos parezcan reenvíos simples:
+Una capa de reenvío es una elección razonable y deliberada cuando añade algo, aunque muchos de sus métodos parezcan reenvíos simples:
 
 - Es una [Fachada](../fachada/) que da una interfaz más simple sobre varios colaboradores, para que los clientes no tengan que coordinarlos.
 - Es una [Capa anticorrupción](../capa-anticorrupción/) o un [Adaptador](../adaptador/) que traduce entre tu modelo y uno externo; la traducción es el comportamiento.
-- Es un [Proxy](../proxy/) o un [Decorador](../decorador/) que agrega control de acceso, caché, logs, reintentos o carga diferida en cada llamada.
+- Es un [Proxy](../proxy/) o un [Decorador](../decorador/) que añade control de acceso, caché, logs, reintentos o carga diferida en cada llamada.
 - Es una frontera de módulo que esconde al delegado a propósito, para que otro equipo o paquete lo pueda cambiar sin romperte. Aquí, reenviar es el precio del [Ocultamiento de información](../ocultamiento-de-información/).
 - Esconde un delegado que estás reemplazando de forma activa, como con la [Rama por abstracción](../rama-por-abstracción/) durante una migración.
 
@@ -167,9 +167,9 @@ Una capa de reenvío es una elección razonable y deliberada cuando agrega algo,
 
 Quita el intermediario en lugar de tolerarlo cuando:
 
-- La mitad o más de sus métodos reenvían sin cambios, y la clase no agrega traducción, política ni coordinación.
+- La mitad o más de sus métodos reenvían sin cambios, y la clase no añade traducción, política ni coordinación.
 - Cada cambio al delegado requiere un cambio correspondiente en el envoltorio.
-- Su existencia se justifica solo por una regla de capas o por «quizá agreguemos algo aquí después».
+- Su existencia se justifica solo por una regla de capas o por «quizá añadamos algo aquí después».
 - Sus pruebas solo verifican que las llamadas se reenvían.
 - La lógica empezó a filtrarse en él, dividiendo una responsabilidad entre dos clases.
 
@@ -178,8 +178,8 @@ Quita el intermediario en lugar de tolerarlo cuando:
 - [Eliminar intermediario](../eliminar-intermediario/): la refactorización que elimina el olor.
 - [Ocultar delegado](../ocultar-delegado/) y [Cadenas de mensajes](../cadenas-de-mensajes/): la presión opuesta. Ocultar muy poco da cadenas de mensajes; ocultar demasiado da un intermediario. Muévete entre los dos conforme cambia el diseño.
 - [Elemento perezoso](../elemento-perezoso/): un intermediario es un tipo específico de elemento perezoso cuyo único trabajo es reenviar.
-- [Delegación](../delegación/): el mecanismo detrás tanto de los buenos envoltorios como de este olor; la diferencia es si el objeto que delega agrega algo.
-- [Fachada](../fachada/), [Proxy](../proxy/), [Decorador](../decorador/), [Adaptador](../adaptador/): patrones de envoltorio que parecen intermediarios pero cada uno agrega una responsabilidad clara.
+- [Delegación](../delegación/): el mecanismo detrás tanto de los buenos envoltorios como de este olor; la diferencia es si el objeto que delega añade algo.
+- [Fachada](../fachada/), [Proxy](../proxy/), [Decorador](../decorador/), [Adaptador](../adaptador/): patrones de envoltorio que parecen intermediarios pero cada uno añade una responsabilidad clara.
 - [Integrar función](../integrar-función/): la corrección a pequeña escala cuando solo algunos reenvíos no tienen sentido.
 
 ## Referencias y lecturas adicionales

@@ -46,17 +46,17 @@ Los comentarios no son malos. El olor es un uso particular de ellos: un [comenta
 
 Un comentario que explica qué hace el código es una segunda copia del mismo conocimiento, en un lenguaje que el compilador no verifica. Cuando el código cambia, nada obliga a que el comentario cambie. Con el tiempo los dos se separan, y un comentario desactualizado es peor que ninguno: quienes leen confían en él, y les dice algo falso. Es el mismo problema de divergencia que hace caro al [Código duplicado](../código-duplicado/).
 
-Los comentarios explicativos también **esconden diseño faltante**. Si necesitas un comentario que diga «este bloque calcula el descuento de lealtad», el código te está diciendo que hay un concepto llamado descuento de lealtad sin nombre en el programa. Dale un nombre (una función, una variable, un tipo) y el concepto se vuelve algo que puedes llamar, probar, buscar y reutilizar. Un comentario le da un nombre solo para quienes lo leen en ese único lugar.
+Los comentarios explicativos también **esconden diseño faltante**. Si necesitas un comentario que diga «este bloque calcula el descuento de fidelización», el código te está diciendo que hay un concepto llamado descuento de fidelización sin nombre en el programa. Dale un nombre (una función, una variable, un tipo) y el concepto se convierte en algo que puedes llamar, probar, buscar y reutilizar. Un comentario le da un nombre solo para quienes lo leen en ese único lugar.
 
 Por último, el ruido cuesta atención. Un archivo donde cada línea está narrada entrena a quienes leen a saltarse los comentarios, así que el único comentario que importa («no reordenes estas llamadas; el proveedor de pagos exige la captura después de la liquidación») se salta junto con el resto.
 
 ## Causas
 
-- **Código escrito para funcionar primero, y luego explicado en lugar de limpiado.** Comentar es más rápido que refactorizar, así que la explicación se atornilla encima.
+- **Código escrito para funcionar primero, y después explicado en lugar de limpiado.** Comentar es más rápido que refactorizar, así que la explicación se añade encima a la fuerza.
 - **Funciones largas y malos nombres.** Los comentarios compensan la [Función larga](../función-larga/) y el [Nombre misterioso](../nombre-misterioso/).
-- **Reglas que exigen comentarios en todos lados.** Los estándares de código o los linters que piden un comentario de documentación en cada miembro producen código repetitivo que no dice nada.
+- **Reglas que exigen comentarios en todas partes.** Los estándares de código o los linters que piden un comentario de documentación en cada miembro producen código repetitivo que no dice nada.
 - **Hábitos de enseñanza.** Los tutoriales comentan cada línea para principiantes, y ese estilo se traslada al código de producción.
-- **Miedo a borrar.** El código comentado y las notas viejas se quedan porque nadie está seguro de que sea seguro quitarlos.
+- **Miedo a borrar.** El código comentado y las notas antiguas se quedan porque nadie está seguro de que sea seguro quitarlos.
 
 ## Ejemplo
 
@@ -97,7 +97,7 @@ export function canShipToday(order: Order, stock: Map<string, number>, now: Date
 
 Cada comentario es una etiqueta para una idea sin nombre: «cada línea está en existencia», «antes de la hora de corte», «un día hábil», «el papeleo de aduanas está listo». Hay una línea comentada que nadie se atreve a borrar, y la aritmética de zonas horarias se repite tres veces con un desfase fijo de una hora que está mal la mitad del año, porque la hora de Europa Central cambia al horario de verano. El comentario sobre UTC+1 hizo que ese bug pareciera deliberado.
 
-Refactorizar con [Extraer función](../extraer-función/) y [Extraer variable](../extraer-variable/) convierte cada comentario en un nombre. El manejo de zonas horarias se mueve a un solo lugar, donde se puede hacer bien. El único comentario que sobrevive explica una razón de negocio que el código no puede expresar.
+Refactorizar con [Extraer función](../extraer-función/) y [Extraer variable](../extraer-variable/) convierte cada comentario en un nombre. La gestión de zonas horarias se mueve a un solo lugar, donde se puede hacer bien. El único comentario que sobrevive explica una razón de negocio que el código no puede expresar.
 
 ```typescript
 interface OrderLine { sku: string; quantity: number }
@@ -157,7 +157,7 @@ const order: Order = {
 console.log(canShipToday(order, stock, new Date("2026-06-09T10:30:00Z")));
 ```
 
-La función de nivel superior ahora se lee como la regla de negocio, y cada pieza se puede probar por sí sola. La línea comentada desapareció; el control de versiones la recuerda si alguien la necesita. El comentario sobreviviente es un comentario de *por qué*: registra una restricción externa al código (el proceso del agente aduanal) que ningún renombramiento podría expresar. Comparar cadenas de fecha ISO funciona porque `YYYY-MM-DD` se ordena lexicográficamente en orden de fecha, que es el tipo de detalle sutil que también podría merecer un comentario corto.
+La función de nivel superior ahora se lee como la regla de negocio, y cada pieza se puede probar por sí sola. La línea comentada desapareció; el control de versiones la recuerda si alguien la necesita. El comentario sobreviviente es un comentario de *por qué*: registra una restricción externa al código (el proceso del agente de aduanas) que ningún renombramiento podría expresar. Comparar cadenas de fecha ISO funciona porque `YYYY-MM-DD` se ordena lexicográficamente en orden de fecha, que es el tipo de detalle sutil que también podría merecer un comentario corto.
 
 Donde un comentario enuncia un supuesto («aquí los elementos deben estar ordenados»), el mejor movimiento suele ser [Introducir aserción](../introducir-aserción/), para que el supuesto se verifique en lugar de solo enunciarse.
 
@@ -197,7 +197,7 @@ Refactoriza en lugar de comentar cuando:
 
 - [Nombre misterioso](../nombre-misterioso/): muchos comentarios explicativos existen solo porque un nombre no es claro; corrige el nombre y el comentario se va.
 - [Función larga](../función-larga/): los comentarios de sección dentro de una función son la señal clásica de que hay que dividirla.
-- [Interfaz que revela la intención](../interfaz-que-revela-la-intención/): la meta de diseño de tener nombres que digan qué hace el código, para que quien lee no necesite leer cómo.
+- [Interfaz que revela la intención](../interfaz-que-revela-la-intención/): el objetivo de diseño de tener nombres que digan qué hace el código, para que quien lee no necesite leer cómo.
 - [Código muerto](../código-muerto/): el código comentado es código muerto con ruido extra.
 - [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/): el lugar para el «por qué» que abarca más de una función, donde un comentario en el código se perdería.
 - [Documentación como código](../documentación-como-código/): mantener la documentación en prosa en el control de versiones junto al código, revisada como el código.

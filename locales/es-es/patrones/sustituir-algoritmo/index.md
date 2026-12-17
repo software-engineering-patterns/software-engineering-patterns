@@ -25,36 +25,36 @@ related:
 
 ## Resumen
 
-Sustituir algoritmo reemplaza todo el cuerpo de una función con un [algoritmo](https://en.wikipedia.org/wiki/Algorithm) distinto que da las mismas respuestas. El nombre, los parámetros y el tipo de retorno se quedan igual; solo cambia el «cómo». Recurres a esta refactorización cuando te das cuenta de que hay una forma más simple de calcular el resultado, cuando una función de biblioteca ya hace el trabajo, o cuando el enfoque actual es demasiado lento o demasiado enrevesado para cambiarlo con seguridad. Es el movimiento más directo del catálogo *Refactoring* de Martin Fowler: en lugar de mejorar el código paso a paso, tiras el cuerpo viejo y escribes uno nuevo.
+Sustituir algoritmo reemplaza todo el cuerpo de una función con un [algoritmo](https://en.wikipedia.org/wiki/Algorithm) distinto que da las mismas respuestas. El nombre, los parámetros y el tipo de retorno se quedan igual; solo cambia el «cómo». Recurres a esta refactorización cuando te das cuenta de que hay una forma más simple de calcular el resultado, cuando una función de biblioteca ya hace el trabajo, o cuando el enfoque actual es demasiado lento o demasiado enrevesado para cambiarlo con seguridad. Es el movimiento más directo del catálogo *Refactoring* de Martin Fowler: en lugar de mejorar el código paso a paso, desechas el cuerpo antiguo y escribes uno nuevo.
 
 ## Motivación
 
-La mayoría de las [refactorizaciones](https://en.wikipedia.org/wiki/Code_refactoring) son pasos pequeños y mecánicos que puedes aplicar sin pensar mucho en el problema que resuelve el código. Sustituir algoritmo es distinta. Te pide entender el problema lo suficiente para reconocer que existe una mejor solución, y luego cambiarla por completo.
+La mayoría de las [refactorizaciones](https://en.wikipedia.org/wiki/Code_refactoring) son pasos pequeños y mecánicos que puedes aplicar sin pensar mucho en el problema que resuelve el código. Sustituir algoritmo es distinta. Te pide entender el problema lo suficiente para reconocer que existe una mejor solución, y después cambiarla por completo.
 
 Hay algunas razones comunes para hacerlo:
 
-- **Encontraste una forma más simple.** La primera versión de una función a menudo se escribe mientras su autor todavía está descubriendo el problema. En cuanto lo entiendes, un bucle anidado lleno de banderas puede reducirse a una búsqueda en tabla, un ordenamiento o una sola pasada. El propio ejemplo de Fowler reemplaza una cadena de sentencias `if`, cada una buscando un nombre, con una lista y un solo `find`.
+- **Encontraste una forma más simple.** La primera versión de una función a menudo se escribe mientras su autor todavía está descubriendo el problema. En cuanto lo entiendes, un bucle anidado lleno de indicadores puede reducirse a una búsqueda en tabla, una ordenación o una sola pasada. El propio ejemplo de Fowler reemplaza una cadena de sentencias `if`, cada una buscando un nombre, con una lista y un solo `find`.
 - **Una biblioteca ya lo hace.** La aritmética de fechas escrita a mano, la eliminación de duplicados, la agrupación o el relleno de cadenas casi siempre se pueden reemplazar con una llamada a la biblioteca estándar mejor probada que cualquier cosa que escribas hoy. Ver [Reinventar la rueda](../reinventar-la-rueda/).
-- **El algoritmo ya no encaja con los datos.** Una comparación O(n²) que estaba bien para 50 registros se vuelve un incidente en producción con 50,000. Lo que corrige eso es un algoritmo distinto, no un ajuste al existente.
-- **Estás por cambiar el comportamiento.** Si el código actual está tan enredado que agregar el siguiente requisito es riesgoso, puede salir más barato reescribirlo con una forma que haga obvio el cambio, y luego hacer el cambio como un paso aparte.
+- **El algoritmo ya no encaja con los datos.** Una comparación O(n²) que estaba bien para 50 registros se convierte en un incidente en producción con 50 000. Lo que corrige eso es un algoritmo distinto, no un ajuste al existente.
+- **Estás a punto de cambiar el comportamiento.** Si el código actual está tan enredado que añadir el siguiente requisito es arriesgado, puede salir más barato reescribirlo con una forma que haga obvio el cambio, y después hacer el cambio como un paso aparte.
 
-El consejo de Fowler en la segunda edición es descomponer primero. Una función grande y compleja es demasiado grande para sustituirla en un solo movimiento, y no vas a tener confianza en que el reemplazo sea equivalente. Usa [Extraer función](../extraer-función/) y [Descomponer condicional](../descomponer-condicional/) para partirla en piezas, y luego sustituye el algoritmo de la pieza pequeña que lo merezca. La sustitución funciona mejor en una función lo bastante corta para tenerla en la cabeza y con un contrato claro.
+El consejo de Fowler en la segunda edición es descomponer primero. Una función grande y compleja es demasiado grande para sustituirla en un solo movimiento, y no vas a tener confianza en que el reemplazo sea equivalente. Usa [Extraer función](../extraer-función/) y [Descomponer condicional](../descomponer-condicional/) para partirla en piezas, y después sustituye el algoritmo de la pieza pequeña que lo merezca. La sustitución funciona mejor en una función lo bastante corta para tenerla en la cabeza y con un contrato claro.
 
-La red de seguridad importa aquí más que en casi cualquier otra refactorización. Como estás escribiendo lógica nueva en lugar de mover líneas existentes, cada caso límite que manejaba el código viejo (a menudo por accidente) es algo que el código nuevo podría manejar distinto. Las buenas pruebas, o una comparación directa de las salidas vieja y nueva, son lo que hace de esto una refactorización en lugar de una reescritura con esperanza incluida.
+La red de seguridad importa aquí más que en casi cualquier otra refactorización. Como estás escribiendo lógica nueva en lugar de mover líneas existentes, cada caso límite que gestionaba el código antiguo (a menudo por accidente) es algo que el código nuevo podría gestionar de otra forma. Las buenas pruebas, o una comparación directa de las salidas antigua y nueva, son lo que hace de esto una refactorización en lugar de una reescritura con esperanza incluida.
 
 ## Mecánica
 
-1. **Reduce el objetivo.** Asegúrate de que el código que quieres reemplazar viva en una sola función con una entrada y una salida claras. Si no es así, extráelo primero. Entre más pequeña sea la función, más fácil es demostrar que el reemplazo es equivalente.
+1. **Reduce el objetivo.** Asegúrate de que el código que quieres reemplazar viva en una sola función con una entrada y una salida claras. Si no es así, extráelo primero. Cuanto más pequeña sea la función, más fácil es demostrar que el reemplazo es equivalente.
 2. **Fija el comportamiento actual.** Asegúrate de que haya pruebas que cubran la función, incluidos los casos raros: entrada vacía, duplicados, empates, valores frontera y datos inválidos. Si el código es heredado y no tiene pruebas, escribe pruebas que sigan la [Prueba de caracterización](../prueba-de-caracterización/) y registren lo que de verdad hace hoy, no lo que crees que debería hacer.
-3. **Escribe el algoritmo nuevo junto al viejo.** Dale un nombre temporal, o conserva el cuerpo viejo en una segunda función, para poder llamar a las dos. Prefiere primero la versión correcta más simple; optimiza solo si tienes una razón medida.
-4. **Compara lo viejo con lo nuevo.** Corre las pruebas existentes contra la versión nueva. Luego ve más allá: genera muchas entradas (al azar, o a partir de muestras de producción) y afirma que las funciones vieja y nueva coinciden en cada una. Esta verificación diferencial es la forma más rápida de encontrar casos límite para los que nadie escribió una prueba.
+3. **Escribe el algoritmo nuevo junto al antiguo.** Dale un nombre temporal, o conserva el cuerpo antiguo en una segunda función, para poder llamar a las dos. Prefiere primero la versión correcta más simple; optimiza solo si tienes una razón medida.
+4. **Compara lo antiguo con lo nuevo.** Ejecuta las pruebas existentes contra la versión nueva. Después ve más allá: genera muchas entradas (al azar, o a partir de muestras de producción) y afirma que las funciones antigua y nueva coinciden en cada una. Esta verificación diferencial es la forma más rápida de encontrar casos límite para los que nadie escribió una prueba.
 5. **Decide qué significa «lo mismo».** Si las salidas difieren solo en formas que los llamadores no pueden observar, como el orden de una colección sin orden, documéntalo y normaliza la comparación. Si difieren de una forma que los llamadores sí pueden observar, detente: o corriges el algoritmo nuevo o tratas la diferencia como un cambio de comportamiento deliberado en un commit aparte.
-6. **Cambia el cuerpo.** Reemplaza el cuerpo viejo con el nuevo, borra la función temporal y corre toda la suite de pruebas. Haz commit.
-7. **Conserva la prueba de comparación solo mientras sea útil.** En cuanto desaparece la implementación vieja, la prueba diferencial no tiene contra qué comparar. Convierte los casos límite que encontró en pruebas unitarias ordinarias.
+6. **Cambia el cuerpo.** Reemplaza el cuerpo antiguo con el nuevo, borra la función temporal y ejecuta toda la suite de pruebas. Haz commit.
+7. **Conserva la prueba de comparación solo mientras sea útil.** En cuanto desaparece la implementación antigua, la prueba diferencial no tiene contra qué comparar. Convierte los casos límite que encontró en pruebas unitarias ordinarias.
 
 ## Ejemplo
 
-Un servicio de reservación de salas de una empresa de coworking tiene una función que encuentra reservaciones dobles. Se escribió cuando cada sede tenía una docena de salas y unas cuantas docenas de reservaciones al día. Ahora corre cada noche sobre todas las sedes y tarda minutos.
+Un servicio de reserva de salas de una empresa de coworking tiene una función que encuentra reservas dobles. Se escribió cuando cada sede tenía una docena de salas y unas cuantas docenas de reservas al día. Ahora se ejecuta cada noche sobre todas las sedes y tarda minutos.
 
 ```typescript
 export interface Booking {
@@ -82,9 +82,9 @@ export function findConflicts(bookings: readonly Booking[]): Array<[string, stri
 }
 ```
 
-El código es correcto, pero compara cada reservación con todas las demás, incluidas las de otras salas. Un mejor algoritmo agrupa las reservaciones por sala, ordena cada grupo por hora de inicio y lo recorre manteniendo una lista de reservaciones que siguen «activas». Solo las reservaciones activas pueden traslaparse con la actual.
+El código es correcto, pero compara cada reserva con todas las demás, incluidas las de otras salas. Un mejor algoritmo agrupa las reservas por sala, ordena cada grupo por hora de inicio y lo recorre manteniendo una lista de reservas que siguen «activas». Solo las reservas activas pueden solaparse con la actual.
 
-Antes de escribirlo, fija el comportamiento. Un par de pruebas enfocadas describen el contrato, y una prueba diferencial compara las versiones vieja y nueva con miles de entradas aleatorias. El orden dentro de cada par y el orden de los pares en el resultado no son parte del contrato (los llamadores los ponen en un conjunto), así que la comparación los normaliza.
+Antes de escribirlo, fija el comportamiento. Un par de pruebas centradas describen el contrato, y una prueba diferencial compara las versiones antigua y nueva con miles de entradas aleatorias. El orden dentro de cada par y el orden de los pares en el resultado no son parte del contrato (los llamadores los ponen en un conjunto), así que la comparación los normaliza.
 
 ```typescript
 import { findConflicts as findConflictsOld } from "./conflicts-old.js";
@@ -116,7 +116,7 @@ test("new conflict finder agrees with the old one", () => {
 });
 ```
 
-La primera versión del recorrido se veía así:
+La primera versión del recorrido era así:
 
 ```typescript
 // First attempt: fails the differential test.
@@ -127,7 +127,7 @@ for (const booking of sorted) {
 }
 ```
 
-La prueba diferencial falló en pocas corridas. La culpable fue una reservación de duración cero, donde `start` es igual a `end`. El código viejo nunca la reportaba como conflicto, porque `a.start < b.end` es falso cuando `b` no tiene duración y empieza en el mismo momento que `a`. El primer recorrido sí la reportaba. ¿Una reservación de duración cero es un conflicto? Quizá no, pero decidirlo es una pregunta de producto, y esto es una refactorización. Así que el algoritmo nuevo conserva la regla vieja de forma explícita:
+La prueba diferencial falló en pocas ejecuciones. La culpable fue una reserva de duración cero, donde `start` es igual a `end`. El código antiguo nunca la notificaba como conflicto, porque `a.start < b.end` es falso cuando `b` no tiene duración y empieza en el mismo momento que `a`. El primer recorrido sí la notificaba. ¿Una reserva de duración cero es un conflicto? Quizá no, pero decidirlo es una pregunta de producto, y esto es una refactorización. Así que el algoritmo nuevo conserva la regla antigua de forma explícita:
 
 ```typescript
 export function findConflicts(bookings: readonly Booking[]): Array<[string, string]> {
@@ -152,7 +152,7 @@ export function findConflicts(bookings: readonly Booking[]): Array<[string, stri
 }
 ```
 
-(`Map.groupBy` y `toSorted` necesitan una configuración `lib` de ES2023 o ES2024 en `tsconfig.json`; en objetivos más viejos, un pequeño bucle de agrupación y `[...roomBookings].sort(...)` hacen el mismo trabajo.)
+(`Map.groupBy` y `toSorted` necesitan una configuración `lib` de ES2023 o ES2024 en `tsconfig.json`; en objetivos más antiguos, un pequeño bucle de agrupación y `[...roomBookings].sort(...)` hacen el mismo trabajo.)
 
 Los llamadores no cambian en absoluto:
 
@@ -164,23 +164,23 @@ for (const [first, second] of conflicts) {
 }
 ```
 
-La versión nueva agrupa por sala en una pasada, ordena cada sala una vez y solo compara reservaciones cuyos rangos de tiempo podrían traslaparse. Para una noche típica de miles de reservaciones repartidas entre cientos de salas, eso convierte millones de comparaciones en unos cuantos miles. El caso de duración cero ahora es una prueba unitaria con nombre, la prueba diferencial se puede retirar junto con el archivo viejo, y si el equipo de producto decide después que las reservaciones de duración cero deberían entrar en conflicto, ese cambio es una condición en un lugar obvio.
+La versión nueva agrupa por sala en una pasada, ordena cada sala una vez y solo compara reservas cuyos rangos de tiempo podrían solaparse. Para una noche típica de miles de reservas repartidas entre cientos de salas, eso convierte millones de comparaciones en unos cuantos miles. El caso de duración cero ahora es una prueba unitaria con nombre, la prueba diferencial se puede retirar junto con el archivo antiguo, y si el equipo de producto decide después que las reservas de duración cero deberían entrar en conflicto, ese cambio es una condición en un lugar obvio.
 
-Fíjate en el orden de las operaciones: la mejora de velocidad era la motivación, pero la corrección fue primero. Si hubieras cambiado el cuerpo y lo hubieras liberado, la diferencia de la duración cero habría salido como una alerta inexplicable en una recepción.
+Fíjate en el orden de las operaciones: la mejora de velocidad era la motivación, pero la corrección fue primero. Si hubieras cambiado el cuerpo y lo hubieras publicado, la diferencia de la duración cero habría salido como una alerta inexplicable en una recepción.
 
 ## Cuándo usarlo
 
 - **Cuando ves una forma claramente más simple de calcular el mismo resultado.** Una secuencia de casos especiales que en realidad es una búsqueda en tabla, un bucle que en realidad es una llamada a biblioteca, o una solución recursiva que en realidad es una sola pasada.
-- **Cuando una biblioteca estándar o una dependencia confiable ya lo implementa.** Reemplazar el ordenamiento, la agrupación, la aritmética de fechas o el análisis hechos a mano con la versión de la plataforma quita código que de otro modo tendrías que mantener.
+- **Cuando una biblioteca estándar o una dependencia fiable ya lo implementa.** Reemplazar la ordenación, la agrupación, la aritmética de fechas o el análisis hechos a mano con la versión de la plataforma quita código que de otro modo tendrías que mantener.
 - **Cuando la medición muestra que el algoritmo es el cuello de botella.** Un perfilador señala una función, y la corrección es una mejor [estructura de datos](https://en.wikipedia.org/wiki/Data_structure) o un mejor enfoque en lugar de microajustar el bucle existente.
 - **Cuando necesitas cambiar el comportamiento de una función y la implementación actual se resiste.** Sustituye primero, sin cambiar el comportamiento, para que el siguiente cambio de funcionalidad sea pequeño y revisable.
 - **Cuando la función es pequeña y está bien cubierta por pruebas.** Esa es la condición que hace seguro un cambio completo.
 
 ## Cuándo no usarlo
 
-- **Cuando la función es grande y enredada.** Sustituir una función de 200 líneas en un solo movimiento es una reescritura, no una refactorización. Descomponla primero con [Extraer función](../extraer-función/), y luego sustituye las partes que lo necesiten.
-- **Cuando no puedes verificar la equivalencia.** Sin pruebas ni una forma de comparar las salidas vieja y nueva, no vas a saber de qué comportamientos accidentales dependen los llamadores. Escribe pruebas de caracterización antes de tocar nada.
-- **Cuando «más simple» es cuestión de gustos.** Cambiar un bucle legible por una cadena densa de combinadores, o al revés, cuesta tiempo de revisión y agrega riesgo sin mejorar nada. Usa [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/) cuando el pipeline sea claramente más claro, y si no, déjalo en paz.
+- **Cuando la función es grande y enredada.** Sustituir una función de 200 líneas en un solo movimiento es una reescritura, no una refactorización. Descomponla primero con [Extraer función](../extraer-función/), y después sustituye las partes que lo necesiten.
+- **Cuando no puedes verificar la equivalencia.** Sin pruebas ni una forma de comparar las salidas antigua y nueva, no vas a saber de qué comportamientos accidentales dependen los llamadores. Escribe pruebas de caracterización antes de tocar nada.
+- **Cuando «más simple» es cuestión de gustos.** Cambiar un bucle legible por una cadena densa de combinadores, o al revés, cuesta tiempo de revisión y añade riesgo sin mejorar nada. Usa [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/) cuando el pipeline sea claramente más claro, y si no, déjalo en paz.
 - **Cuando no hace falta el algoritmo más rápido.** Un algoritmo más ingenioso suele ser más difícil de leer. Si el actual es lo bastante rápido para datos realistas, el intercambio es malo. Ver [Optimización prematura](../optimización-prematura/).
 - **Cuando en realidad quieres cambiar el comportamiento.** Corregir un bug y sustituir un algoritmo en el mismo commit hace que los dos sean más difíciles de revisar y de revertir. Hazlos como dos pasos separados.
 - **Cuando necesitas algoritmos distintos en tiempo de ejecución.** Si la elección del algoritmo depende de la configuración, del tamaño de los datos o del cliente, lo que quieres es el patrón [Estrategia](../estrategia/), no una sustitución de una sola vez.
@@ -207,4 +207,4 @@ Fíjate en el orden de las operaciones: la mejora de velocidad era la motivació
 - Joshua Bloch, *Effective Java*, 3.ª edición, Addison-Wesley, 2018. El ítem «Know and use the libraries» defiende reemplazar los algoritmos escritos a mano con los estándar.
 - Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest y Clifford Stein, *Introduction to Algorithms*, 4.ª edición, MIT Press, 2022. Una referencia para los algoritmos que probablemente vas a sustituir.
 - Alexander Shvets, «Substitute Algorithm», Refactoring.Guru. <https://refactoring.guru/substitute-algorithm>
-- Wikipedia, «Test oracle». Contexto sobre cómo una prueba decide si una salida es correcta; en una prueba diferencial, la implementación vieja cumple ese papel. <https://en.wikipedia.org/wiki/Test_oracle>
+- Wikipedia, «Test oracle». Contexto sobre cómo una prueba decide si una salida es correcta; en una prueba diferencial, la implementación antigua cumple ese papel. <https://en.wikipedia.org/wiki/Test_oracle>

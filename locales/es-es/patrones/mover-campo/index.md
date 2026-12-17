@@ -29,7 +29,7 @@ Mover campo reubica un dato de un registro, clase u objeto a otro, y redirige ca
 
 ## Motivación
 
-Fred Brooks escribió en *The Mythical Man-Month* que mostrar tus tablas (las estructuras de datos) hace obvios los diagramas de flujo (el código). Fowler plantea algo parecido al motivar Mover campo: buena parte de la fuerza de un programa viene de sus [estructuras de datos](https://en.wikipedia.org/wiki/Data_structure). Cuando los datos tienen buena forma, el código que los usa es simple. Cuando tienen mala forma, el código tiene que compensar en todos lados: cargar valores extra, copiarlos entre objetos y mantener esas copias sincronizadas.
+Fred Brooks escribió en *The Mythical Man-Month* que mostrar tus tablas (las estructuras de datos) hace obvios los diagramas de flujo (el código). Fowler plantea algo parecido al motivar Mover campo: buena parte de la fuerza de un programa viene de sus [estructuras de datos](https://en.wikipedia.org/wiki/Data_structure). Cuando los datos tienen buena forma, el código que los usa es simple. Cuando tienen mala forma, el código tiene que compensar en todas partes: cargar valores extra, copiarlos entre objetos y mantener esas copias sincronizadas.
 
 Rara vez aciertas con las estructuras de datos al primer intento. Aprendes el dominio conforme construyes, y un campo que parecía pertenecer a un cliente resulta pertenecer al contrato del cliente, o un valor que parecía por artículo resulta ser por pedido. Mover campo es cómo corriges eso en cuanto lo ves.
 
@@ -38,21 +38,21 @@ Señales de que un campo está en el lugar equivocado:
 - **Siempre lo pasas junto con otro objeto.** Cada vez que le das a una función un `Account`, también le das `account.currency`, o al revés. Ese es el olor [Grupos de datos](../grupos-de-datos/), y el campo probablemente pertenece a la cosa con la que viaja.
 - **Un cambio en un registro obliga a un cambio en otro.** Actualizar la categoría fiscal de un producto significa actualizar cada línea de pedido que la copió. Esa es la [Cirugía de escopeta](../cirugía-de-escopeta/) a nivel de datos.
 - **Las copias se desvían.** El mismo hecho se guarda en dos lugares, y un informe de bug muestra que no coinciden. Un solo hogar es la cura, la forma en estructuras de datos de una [fuente única de verdad](https://en.wikipedia.org/wiki/Single_source_of_truth).
-- **Una función se movió, y sus datos deberían seguirla.** Después de [Mover función](../mover-función/), la función puede volver a su hogar viejo por un campo. Mover también ese campo termina el trabajo.
+- **Una función se movió, y sus datos deberían seguirla.** Después de [Mover función](../mover-función/), la función puede volver a su hogar antiguo por un campo. Mover también ese campo termina el trabajo.
 - **Un grupo de campos quiere su propia clase.** Cuando varios campos se mueven juntos, en realidad estás haciendo [Extraer clase](../extraer-clase/), que usa Mover campo para cada miembro.
 
 Un caso especial e importante es mover un campo de muchas instancias a un objeto compartido. Si cada `Subscription` guarda su propia duración de prueba, pero esa duración en realidad es una propiedad del `Plan`, moverla al plan cambia el programa de «cada suscripción tiene un valor» a «todas las suscripciones de un plan comparten un valor». Eso solo es una refactorización si cada suscripción de un plan ya tiene el mismo valor. Lo demuestras primero, normalmente con una aserción, antes de quitar la copia por instancia.
 
 ## Mecánica
 
-1. **Asegúrate de que el campo esté encapsulado.** Todas las lecturas y escrituras deberían pasar por accesores. Para un registro simple, aplica [Encapsular registro](../encapsular-registro/); para un solo campo o variable expuesto, [Encapsular variable](../encapsular-variable/). Corre las pruebas. Este paso es lo que hace seguro el resto, porque después solo hay dos lugares (el getter y el setter) que tocan el campo directamente.
-2. **Crea el campo y sus accesores en el destino.** Corre el compilador.
-3. **Asegúrate de que el origen pueda llegar al destino.** Normalmente un campo o una función existente te da el objeto destino. Si no, agrega una referencia, o decide que el movimiento necesita otra forma.
-4. **Si el destino es compartido, verifica que los valores coincidan.** Agrega una aserción (ver [Introducir aserción](../introducir-aserción/)) en el setter o en el constructor de que el valor del origen es igual al del destino. Corre las pruebas, y para datos importantes, córrela en producción por un tiempo, registrando en logs en lugar de lanzar excepciones.
-5. **Cambia los accesores del origen para que usen el campo del destino.** El getter lee del destino; el setter escribe en el destino (o, para un valor compartido, se quita). Corre las pruebas.
-6. **Quita el campo del origen.** Corre las pruebas. Luego considera si los llamadores deberían hablar directamente con el destino, y si es así, actualízalos y quita los accesores del origen.
+1. **Asegúrate de que el campo esté encapsulado.** Todas las lecturas y escrituras deberían pasar por accesores. Para un registro simple, aplica [Encapsular registro](../encapsular-registro/); para un solo campo o variable expuesto, [Encapsular variable](../encapsular-variable/). Ejecuta las pruebas. Este paso es lo que hace seguro el resto, porque después solo hay dos lugares (el getter y el setter) que tocan el campo directamente.
+2. **Crea el campo y sus accesores en el destino.** Ejecuta el compilador.
+3. **Asegúrate de que el origen pueda llegar al destino.** Normalmente un campo o una función existente te da el objeto destino. Si no, añade una referencia, o decide que el movimiento necesita otra forma.
+4. **Si el destino es compartido, verifica que los valores coincidan.** Añade una aserción (ver [Introducir aserción](../introducir-aserción/)) en el setter o en el constructor de que el valor del origen es igual al del destino. Ejecuta las pruebas, y para datos importantes, ejecútala en producción durante un tiempo, registrando en logs en lugar de lanzar excepciones.
+5. **Cambia los accesores del origen para que usen el campo del destino.** El getter lee del destino; el setter escribe en el destino (o, para un valor compartido, se quita). Ejecuta las pruebas.
+6. **Quita el campo del origen.** Ejecuta las pruebas. Después considera si los llamadores deberían hablar directamente con el destino, y si es así, actualízalos y quita los accesores del origen.
 
-Para los datos persistentes, agrega un paso de esquema. Una columna no se puede mover en un solo despliegue sin tiempo fuera de servicio, así que usa [Expandir y contraer](../expandir-y-contraer/): agrega la columna nueva, escribe en las dos, rellena, cambia las lecturas, deja de escribir en la columna vieja y por último bórrala. Cada fase es su propio despliegue, y el encapsulamiento con accesores del paso 1 es lo que mantiene pequeño el lado de la aplicación en cada fase.
+Para los datos persistentes, añade un paso de esquema. Una columna no se puede mover en un solo despliegue sin tiempo fuera de servicio, así que usa [Expandir y contraer](../expandir-y-contraer/): añade la columna nueva, escribe en las dos, rellena, cambia las lecturas, deja de escribir en la columna antigua y por último bórrala. Cada fase es su propio despliegue, y el encapsulamiento con accesores del paso 1 es lo que mantiene pequeño el lado de la aplicación en cada fase.
 
 ## Ejemplo
 
@@ -138,9 +138,9 @@ export class Plan {
 }
 ```
 
-El compilador lista cada lugar donde se construye un `Plan`. Llena los valores a partir de la tabla de registro.
+El compilador lista cada lugar donde se construye un `Plan`. Rellena los valores a partir de la tabla de registro.
 
-**Paso 3: verifica que los valores coincidan.** Antes de cambiar las lecturas, agrega una aserción temporal en el constructor de `Subscription` y córrela contra la suite de pruebas y una exportación de datos de producción.
+**Paso 3: verifica que los valores coincidan.** Antes de cambiar las lecturas, añade una aserción temporal en el constructor de `Subscription` y ejecútala contra la suite de pruebas y una exportación de datos de producción.
 
 ```typescript
 if (trialDays !== plan.trialDays) {
@@ -185,7 +185,7 @@ export class Subscription {
 }
 ```
 
-**Paso 5: quita el campo viejo y la tabla de búsqueda.** El flujo de registro se simplifica:
+**Paso 5: quita el campo antiguo y la tabla de búsqueda.** El flujo de registro se simplifica:
 
 ```typescript
 const team = new Plan("team", "Team", 4_900, 30);
@@ -195,24 +195,24 @@ subscription.extendTrial(7); // support grants a week
 console.log(subscription.trialEndsAt.toISOString()); // 2026-07-08T00:00:00.000Z
 ```
 
-En la base de datos, esto fue una migración de expandir y contraer: agregar `plans.trial_days` y `subscriptions.trial_extension_days`, rellenar las dos a partir del viejo `subscriptions.trial_days`, cambiar la aplicación a los accesores nuevos y borrar la columna vieja una versión después.
+En la base de datos, esto fue una migración de expandir y contraer: añadir `plans.trial_days` y `subscriptions.trial_extension_days`, rellenar las dos a partir del antiguo `subscriptions.trial_days`, cambiar la aplicación a los accesores nuevos y borrar la columna antigua una versión después.
 
 Fíjate en que el setter genérico desapareció. Mover el campo dejó ver que «fijar la duración de prueba» nunca fue una operación real; «extender la prueba» sí lo era. Es un efecto secundario común: cuando los datos encuentran su hogar correcto, las operaciones sobre ellos reciben nombres más claros.
 
 ## Cuándo usarlo
 
 - **Cuando un campo siempre se usa junto con los datos de otro objeto.** Muévelo junto a los datos con los que viaja.
-- **Cuando cambiar un valor obliga a actualizar copias en otros lados.** Guárdalo una vez, en el dueño, y deja que los demás lo lean a través de una referencia.
-- **Cuando aplicar [Mover función](../mover-función/) dejó una función que vuelve por datos.** Mueve también los datos, para que el hogar nuevo de la función sea autosuficiente.
+- **Cuando cambiar un valor obliga a actualizar copias en otros sitios.** Guárdalo una vez, en el dueño, y deja que los demás lo lean a través de una referencia.
+- **Cuando aplicar [Mover función](../mover-función/) dejó una función que vuelve a por datos.** Mueve también los datos, para que el hogar nuevo de la función sea autosuficiente.
 - **Cuando estás dividiendo una clase.** [Extraer clase](../extraer-clase/) es una secuencia de pasos de Mover campo y Mover función.
 - **Cuando los valores duplicados entre instancias en realidad son una propiedad compartida.** Muévelos al objeto compartido, después de demostrar que todas las instancias coinciden.
 
 ## Cuándo no usarlo
 
 - **Cuando la copia es intencional.** Una línea de pedido guarda el precio al momento de la compra justo para que los cambios posteriores al catálogo no reescriban la historia. Eso es una instantánea, no un campo mal ubicado. Moverlo al producto sería un bug.
-- **Cuando el campo es parte de un formato de transmisión o de una API pública.** Los consumidores externos dependen de su ubicación. Conserva el campo viejo como una vista calculada y obsoleta, o versiona la API.
+- **Cuando el campo es parte de un formato de transmisión o de una API pública.** Los consumidores externos dependen de su ubicación. Conserva el campo antiguo como una vista calculada y obsoleta, o versiona la API.
 - **Cuando las instancias no coinciden y no has decidido qué significa eso.** Mover un valor por instancia a un objeto compartido cambia el comportamiento de cada instancia que difiere. Resuelve primero las diferencias.
-- **Cuando el origen no tiene un camino confiable al destino.** Si llegar al hogar nuevo requiere una consulta a la base de datos o una larga cadena de objetos (ver [Cadenas de mensajes](../cadenas-de-mensajes/)), el movimiento puede costar más en acoplamiento de lo que ahorra.
+- **Cuando el origen no tiene un camino fiable al destino.** Si llegar al hogar nuevo requiere una consulta a la base de datos o una larga cadena de objetos (ver [Cadenas de mensajes](../cadenas-de-mensajes/)), el movimiento puede costar más en acoplamiento de lo que ahorra.
 - **Cuando no puedes encapsular primero el campo.** Un campo que se lee directamente desde docenas de módulos, o desde datos serializados que no controlas, no es seguro de mover hasta que el acceso pase por accesores.
 
 ## Patrones relacionados

@@ -25,13 +25,13 @@ related:
 
 ## Resumen
 
-Reemplazar condicional con polimorfismo toma un `switch` o una cadena `if`/`else` que elige un comportamiento según el tipo de cosa que está viendo, y mueve cada rama a una clase (u objeto) que representa ese tipo. La condicional original se vuelve una sola llamada a un método, y el [despacho dinámico](https://en.wikipedia.org/wiki/Dynamic_dispatch) elige la rama por ti. Es una de las refactorizaciones del capítulo «Simplifying Conditional Logic» de *Refactoring* de Martin Fowler, y es la cura clásica para la misma verificación de tipo repetida en muchos lugares.
+Reemplazar condicional con polimorfismo toma un `switch` o una cadena `if`/`else` que elige un comportamiento según el tipo de cosa que está viendo, y mueve cada rama a una clase (u objeto) que representa ese tipo. La condicional original se convierte en una sola llamada a un método, y el [despacho dinámico](https://en.wikipedia.org/wiki/Dynamic_dispatch) elige la rama por ti. Es una de las refactorizaciones del capítulo «Simplifying Conditional Logic» de *Refactoring* de Martin Fowler, y es la cura clásica para la misma verificación de tipo repetida en muchos lugares.
 
 ## Motivación
 
-Un solo `switch` sobre un tipo rara vez es un problema. Lo lees una vez, ves cada caso y sigues adelante. El problema empieza cuando el mismo switch aparece tres, cinco, diez veces a lo largo de un código: uno para calcular un precio, uno para decidir un límite, uno para mostrar una etiqueta, uno para elegir una cola de soporte. Cada switch codifica una rebanada de lo que significa ser un «plan pro» o un «envío de carga», y ese conocimiento está disperso. Agregar un tipo nuevo significa cazar cada switch, y el que se te pase se convierte en un bug en producción. Fowler nombra este olor [Switches repetidos](../switches-repetidos/), y es una forma específica y dolorosa de la [Cirugía de escopeta](../cirugía-de-escopeta/).
+Un solo `switch` sobre un tipo rara vez es un problema. Lo lees una vez, ves cada caso y sigues adelante. El problema empieza cuando el mismo switch aparece tres, cinco, diez veces a lo largo de un código: uno para calcular un precio, uno para decidir un límite, uno para mostrar una etiqueta, uno para elegir una cola de soporte. Cada switch codifica una rebanada de lo que significa ser un «plan pro» o un «envío de carga», y ese conocimiento está disperso. Añadir un tipo nuevo significa cazar cada switch, y el que se te pase se convierte en un bug en producción. Fowler nombra este olor [Switches repetidos](../switches-repetidos/), y es una forma específica y dolorosa de la [Cirugía de escopeta](../cirugía-de-escopeta/).
 
-El [polimorfismo](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) le da la vuelta a eso. En lugar de muchas funciones que conocen cada una todos los tipos, obtienes una clase por tipo que sabe todo de sí misma. Agregar un tipo significa agregar una clase. Cambiar cómo se comporta un tipo significa editar un archivo. Este es el [Principio abierto-cerrado](../principio-abierto-cerrado/) a la escala de una sola refactorización: el conjunto de tipos queda abierto a la extensión mientras el código que llama queda cerrado.
+El [polimorfismo](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) le da la vuelta a eso. En lugar de muchas funciones que conocen cada una todos los tipos, obtienes una clase por tipo que sabe todo de sí misma. Añadir un tipo significa añadir una clase. Cambiar cómo se comporta un tipo significa editar un archivo. Este es el [Principio abierto-cerrado](../principio-abierto-cerrado/) a la escala de una sola refactorización: el conjunto de tipos queda abierto a la extensión mientras el código que llama queda cerrado.
 
 Fowler también señala un segundo uso, más discreto. A veces tienes un comportamiento base con variaciones: la mayoría de los casos hacen lo mismo, y unos cuantos hacen algo especial. Pon el comportamiento común en una superclase y deja que las subclases sobrescriban solo lo que difiere. La condicional que antes decía «si es uno de estos casos especiales, haz esto en su lugar» desaparece en las sobrescrituras.
 
@@ -44,16 +44,16 @@ Señales de que esta refactorización va a valer la pena:
 
 ## Mecánica
 
-Los pasos de Fowler, adaptados a TypeScript. Corre las pruebas después de cada paso.
+Los pasos de Fowler, adaptados a TypeScript. Ejecuta las pruebas después de cada paso.
 
-1. **Asegúrate de que haya algo en qué colgar el comportamiento.** Si el tipo es un campo de cadena o de enum en un registro simple, crea primero una clase por tipo, normalmente con [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/). Si el registro se comparte mucho y no se puede volver una clase, envuélvelo en una clase nueva.
+1. **Asegúrate de que haya algo en qué colgar el comportamiento.** Si el tipo es un campo de cadena o de enum en un registro simple, crea primero una clase por tipo, normalmente con [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/). Si el registro se comparte mucho y no se puede convertir en una clase, envuélvelo en una clase nueva.
 2. **Crea una fábrica que devuelva la instancia correcta para cada tipo.** Este es el único lugar que todavía hace switch sobre el tipo. [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/) describe el movimiento.
 3. **Cambia el código que llama para que pase por la fábrica.** Los llamadores ahora tienen una instancia de la clase correcta, aunque todas las clases todavía tengan el mismo comportamiento.
 4. **Mueve la función que contiene la condicional a la clase base.** Si la condicional es solo parte de una función más grande, usa primero [Extraer función](../extraer-función/) para que la condicional quede sola.
-5. **Elige una subclase y sobrescribe el método con una copia de la rama de esa subclase.** Ajusta el cuerpo para que use `this` en lugar del campo de tipo. Corre las pruebas.
-6. **Repite con cada rama.** Después de cada una, puedes dejar la rama en el método base como código muerto hasta el final, o reemplazarla con un throw para atrapar cualquier despacho que se te haya pasado.
+5. **Elige una subclase y sobrescribe el método con una copia de la rama de esa subclase.** Ajusta el cuerpo para que use `this` en lugar del campo de tipo. Ejecuta las pruebas.
+6. **Repite con cada rama.** Después de cada una, puedes dejar la rama en el método base como código muerto hasta el final, o reemplazarla con un throw para detectar cualquier despacho que se te haya pasado.
 7. **Deja el caso predeterminado en la clase base, o haz el método abstracto.** Si ahora cada tipo sobrescribe el método, decláralo `abstract` para que el compilador obligue a los tipos futuros a implementarlo.
-8. **Repite con cada función que hacía switch sobre el mismo tipo.** Cada una se vuelve un método de la jerarquía.
+8. **Repite con cada función que hacía switch sobre el mismo tipo.** Cada una se convierte en un método de la jerarquía.
 
 Cuando la condicional describe un comportamiento base con unas cuantas excepciones, los pasos son los mismos, pero la clase base conserva la lógica común y solo las excepciones reciben sobrescrituras.
 
@@ -105,7 +105,7 @@ export function supportResponseHours(sub: Subscription): number {
 }
 ```
 
-El equipo de facturación es dueño de `monthlyChargeCents`, el equipo de producto es dueño de `seatLimit`, y soporte es dueño de `supportResponseHours`. Cuando la empresa agregue un plan «team», los tres equipos tienen que acordarse de cambiar su código. Alguien no se va a acordar.
+El equipo de facturación es dueño de `monthlyChargeCents`, el equipo de producto es dueño de `seatLimit`, y soporte es dueño de `supportResponseHours`. Cuando la empresa añada un plan «team», los tres equipos tienen que acordarse de cambiar su código. Alguien no se va a acordar.
 
 **Pasos 1 y 2: clases y una fábrica.** Envuelve el registro en una clase por plan, con una fábrica que hace el único switch restante.
 
@@ -193,7 +193,7 @@ console.log(plan.canAddSeat()); // true
 console.log(plan.supportResponseHours()); // 24
 ```
 
-Agregar un plan «team» ahora significa una clase nueva y un caso nuevo en `planFor`. Como `monthlyChargeCents` y `seatLimit` son `abstract`, el compilador de TypeScript se niega a compilar hasta que la clase nueva los implemente. Como `supportResponseHours` tiene un valor predeterminado, el plan team recibe soporte de 72 horas a menos que alguien decida otra cosa, lo que es una decisión de producto que ahora puedes ver en un solo lugar. Fíjate también en que `canAddSeat` vive en la clase base y funciona para cada plan; el comportamiento que antes necesitaba su propio switch a menudo se puede expresar en términos de los métodos polimórficos.
+Añadir un plan «team» ahora significa una clase nueva y un caso nuevo en `planFor`. Como `monthlyChargeCents` y `seatLimit` son `abstract`, el compilador de TypeScript se niega a compilar hasta que la clase nueva los implemente. Como `supportResponseHours` tiene un valor predeterminado, el plan team recibe soporte de 72 horas a menos que alguien decida otra cosa, lo que es una decisión de producto que ahora puedes ver en un solo lugar. Fíjate también en que `canAddSeat` vive en la clase base y funciona para cada plan; el comportamiento que antes necesitaba su propio switch a menudo se puede expresar en términos de los métodos polimórficos.
 
 ### La alternativa de TypeScript: uniones exhaustivas
 
@@ -214,24 +214,24 @@ export function seatLimitOf(sub: Subscription): number {
 }
 ```
 
-Esto quita el peor riesgo de los switches repetidos (el caso que se pasa) sin introducir clases. La elección entre los dos es el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) en miniatura. Las clases hacen barato agregar un tipo nuevo y caro agregar una operación nueva, porque cada clase necesita el método nuevo. Los switches exhaustivos hacen barato agregar una operación y caro agregar un tipo. Si tus planes cambian seguido y tus operaciones son estables, gana el polimorfismo. Si el conjunto de tipos es fijo y siguen llegando operaciones nuevas (informes, exportaciones, migraciones), una unión con switches exhaustivos suele ser mejor, y el patrón [Visitante](../visitante/) es la forma orientada a objetos de obtener la misma propiedad.
+Esto quita el peor riesgo de los switches repetidos (el caso que se pasa) sin introducir clases. La elección entre los dos es el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) en miniatura. Las clases hacen barato añadir un tipo nuevo y caro añadir una operación nueva, porque cada clase necesita el método nuevo. Los switches exhaustivos hacen barato añadir una operación y caro añadir un tipo. Si tus planes cambian a menudo y tus operaciones son estables, gana el polimorfismo. Si el conjunto de tipos es fijo y siguen llegando operaciones nuevas (informes, exportaciones, migraciones), una unión con switches exhaustivos suele ser mejor, y el patrón [Visitante](../visitante/) es la forma orientada a objetos de obtener la misma propiedad.
 
 ## Cuándo usarlo
 
 - **Cuando el mismo switch de tipo aparece en varias funciones.** Una clase por tipo reúne el conocimiento disperso en un solo lugar. Este es el caso central.
-- **Cuando se agregan tipos nuevos con más frecuencia que operaciones nuevas.** Cada tipo nuevo se vuelve una clase nueva en lugar de ediciones a cada switch.
+- **Cuando se añaden tipos nuevos con más frecuencia que operaciones nuevas.** Cada tipo nuevo se convierte en una clase nueva en lugar de ediciones a cada switch.
 - **Cuando la mayoría de los tipos comparten comportamiento y unos cuantos difieren.** Una clase base con sobrescrituras expresa «lo de siempre, excepto en estos» con más claridad que una condicional llena de casos especiales.
 - **Cuando las ramas son largas y cargan sus propios datos.** Los precios enterprise necesitan un precio negociado y un mínimo; los precios gratuitos no necesitan nada. Las clases dejan que cada tipo guarde exactamente el estado que necesita.
-- **Cuando el comportamiento debería cambiar en tiempo de ejecución conforme cambia el estado.** Entonces los objetos se vuelven estados y la refactorización te lleva al patrón [Estado](../estado/).
+- **Cuando el comportamiento debería cambiar en tiempo de ejecución conforme cambia el estado.** Entonces los objetos se convierten en estados y la refactorización te lleva al patrón [Estado](../estado/).
 
 ## Cuándo no usarlo
 
 - **Cuando hay una sola condicional en un solo lugar.** Un switch que aparece una vez ya es la expresión más directa de la regla. Una jerarquía de clases para él es [Generalidad especulativa](../generalidad-especulativa/).
 - **Cuando la condicional trata de valores, no de tipos.** `if (total > 5_000)` es una regla de negocio, no un tipo. El polimorfismo no ayuda; [Descomponer condicional](../descomponer-condicional/) o [Consolidar expresión condicional](../consolidar-expresión-condicional/) sí.
-- **Cuando el conjunto de tipos es cerrado y las operaciones se multiplican.** Una unión discriminada con switches exhaustivos, como la de arriba, mantiene cada operación en una sola función legible y el compilador sigue atrapando los casos que faltan.
+- **Cuando el conjunto de tipos es cerrado y las operaciones se multiplican.** Una unión discriminada con switches exhaustivos, como la de arriba, mantiene cada operación en una sola función legible y el compilador sigue detectando los casos que faltan.
 - **Cuando los datos vienen de fronteras de serialización.** Los registros analizados desde JSON o desde una base de datos son objetos simples. Envolverlos en clases en cada frontera cuesta esfuerzo; un tipo unión y funciones puras pueden encajar mejor con tu arquitectura.
 - **Cuando los «tipos» solo difieren en un valor pequeño.** Si la única diferencia entre los planes es un número, pon el número en una tabla de búsqueda o en la configuración. Una clase por fila de una tabla es excesivo.
-- **Cuando necesitarías despacho múltiple.** Si el comportamiento depende de los tipos de dos objetos a la vez (tipo de envío y paquetería, por ejemplo), el polimorfismo de despacho simple se vuelve incómodo. Considera una tabla, un [Visitante](../visitante/), o conserva la condicional.
+- **Cuando necesitarías despacho múltiple.** Si el comportamiento depende de los tipos de dos objetos a la vez (tipo de envío y empresa de mensajería, por ejemplo), el polimorfismo de despacho simple resulta incómodo. Considera una tabla, un [Visitante](../visitante/), o conserva la condicional.
 
 ## Refactorización inversa
 
@@ -244,7 +244,7 @@ No hay una sola inversa con nombre en el catálogo de Fowler, pero puedes recorr
 - [Reemplazar lógica condicional con estrategia](../reemplazar-lógica-condicional-con-estrategia/): la variante de Joshua Kerievsky que mueve las ramas a objetos estrategia separados que guarda la clase original en lugar de crear subclases de ella. Prefiérela cuando la clase anfitriona ya tiene una jerarquía o cuando el comportamiento debería poder intercambiarse en tiempo de ejecución.
 - [Estrategia](../estrategia/): el patrón de diseño al que llegas cuando el comportamiento que varía vive en un delegado.
 - [Estado](../estado/): el patrón de diseño al que llegas cuando el tipo cambia a lo largo de la vida de un objeto.
-- [Introducir caso especial](../introducir-caso-especial/): una aplicación enfocada de la misma idea a un tipo en particular, normalmente «faltante» o «desconocido».
+- [Introducir caso especial](../introducir-caso-especial/): una aplicación centrada de la misma idea a un tipo en particular, normalmente «faltante» o «desconocido».
 - [Descomponer condicional](../descomponer-condicional/): la herramienta correcta cuando la condicional prueba valores en lugar de tipos.
 - [Principio abierto-cerrado](../principio-abierto-cerrado/): el principio que esta refactorización pone en práctica.
 - [Visitante](../visitante/): la alternativa cuando las operaciones cambian con más frecuencia que los tipos.
@@ -257,6 +257,6 @@ No hay una sola inversa con nombre en el catálogo de Fowler, pero puedes recorr
 - Joshua Kerievsky, *Refactoring to Patterns*, Addison-Wesley, 2004. Cubre Replace Conditional Logic with Strategy y Replace State-Altering Conditionals with State.
 - Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Addison-Wesley, 1994. Los patrones Strategy, State y Visitor.
 - Bertrand Meyer, *Object-Oriented Software Construction*, 2.ª edición, Prentice Hall, 1997. La fuente del principio abierto-cerrado y un argumento extenso a favor del enlace dinámico sobre el análisis de casos por tipo.
-- Philip Wadler, «The Expression Problem», mensaje a la lista de correo Java Genericity, 1998. Nombra el compromiso entre agregar tipos y agregar operaciones.
+- Philip Wadler, «The Expression Problem», mensaje a la lista de correo Java Genericity, 1998. Nombra el compromiso entre añadir tipos y añadir operaciones.
 - Manual de TypeScript, «Narrowing», incluidas las uniones discriminadas y la verificación de exhaustividad con `never`. <https://www.typescriptlang.org/docs/handbook/2/narrowing.html>
 - Wikipedia, «Polymorphism (computer science)». <https://en.wikipedia.org/wiki/Polymorphism_(computer_science)>

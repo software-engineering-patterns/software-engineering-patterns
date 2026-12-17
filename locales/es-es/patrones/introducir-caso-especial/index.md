@@ -27,11 +27,11 @@ related:
 
 ## Resumen
 
-Introducir caso especial encuentra código que verifica una y otra vez un valor en particular (normalmente `null`, `undefined` o un centinela como `"unknown"`) y luego hace lo mismo como respaldo cada vez. Reemplaza ese valor con un objeto de caso especial que tiene la misma interfaz que la cosa real y que devuelve él mismo el comportamiento de respaldo. Los llamadores dejan de verificar y simplemente llaman métodos. Martin Fowler le da este nombre en la segunda edición de *Refactoring*; en la primera edición era la más estrecha Introduce Null Object.
+Introducir caso especial encuentra código que verifica una y otra vez un valor en particular (normalmente `null`, `undefined` o un centinela como `"unknown"`) y después hace lo mismo como alternativa cada vez. Reemplaza ese valor con un objeto de caso especial que tiene la misma interfaz que la cosa real y que devuelve él mismo el comportamiento alternativo. Los llamadores dejan de verificar y simplemente llaman métodos. Martin Fowler le da este nombre en la segunda edición de *Refactoring*; en la primera edición era la más estrecha Introduce Null Object.
 
 ## Motivación
 
-Imagina una tienda que deja que la gente pague como invitada. Los pedidos de invitados no tienen registro de cliente, así que `order.customer` es `null`. Cada pieza de código que toca a un cliente ahora empieza igual: el recibo imprime «Guest» si no hay cliente, el módulo de lealtad devuelve cero puntos, el módulo de descuentos se salta el descuento de miembro, el módulo de correo se salta el marketing. Cada una de esas verificaciones es pequeña y obvia. Juntas son [Código duplicado](../código-duplicado/) con una política escondida adentro. Si el negocio decide que los invitados deberían recibir un descuento de bienvenida, tienes que encontrar cada `if (customer === null)` y decidir a cuáles les importa.
+Imagina una tienda que deja que la gente pague como invitada. Los pedidos de invitados no tienen registro de cliente, así que `order.customer` es `null`. Cada pieza de código que toca a un cliente ahora empieza igual: el recibo imprime «Guest» si no hay cliente, el módulo de fidelización devuelve cero puntos, el módulo de descuentos se salta el descuento de miembro, el módulo de correo se salta el marketing. Cada una de esas verificaciones es pequeña y obvia. Juntas son [Código duplicado](../código-duplicado/) con una política escondida dentro. Si el negocio decide que los invitados deberían recibir un descuento de bienvenida, tienes que encontrar cada `if (customer === null)` y decidir a cuáles les importa.
 
 Peor aún, cada llamador nuevo tiene que acordarse de la verificación. Olvídala una vez y obtienes `TypeError: Cannot read properties of null`, el error que Tony Hoare llamó su «error de mil millones de dólares» al recordar cuando inventó la [referencia nula](https://en.wikipedia.org/wiki/Null_pointer).
 
@@ -43,20 +43,20 @@ Fowler describe el resultado como el patrón [Caso especial](../caso-especial/) 
 
 La mecánica de Fowler funciona con clases, objetos literales y registros transformados. El sujeto es el tipo cuyo valor especial estás reemplazando (aquí, `Customer`).
 
-1. **Agrega al sujeto una propiedad de verificación del caso especial** que devuelva `false`. Por ejemplo, `get isGuest() { return false; }`.
+1. **Añade al sujeto una propiedad de verificación del caso especial** que devuelva `false`. Por ejemplo, `get isGuest() { return false; }`.
 2. **Crea una clase u objeto de caso especial** con solo esa propiedad, que devuelva `true`.
-3. **Aplica [Extraer función](../extraer-función/) al código de comparación.** Reemplaza cada `customer === null` (o `customer.id === "guest"`) con una llamada a una sola función, como `isGuest(customer)`. Ahora el conocimiento de cómo se ve lo «especial» está en un solo lugar.
+3. **Aplica [Extraer función](../extraer-función/) al código de comparación.** Reemplaza cada `customer === null` (o `customer.id === "guest"`) con una llamada a una sola función, como `isGuest(customer)`. Ahora el conocimiento de qué aspecto tiene lo «especial» está en un solo lugar.
 4. **Introduce el objeto de caso especial en el código.** Dondequiera que se crea o se devuelve el valor especial (una búsqueda en un repositorio, un parser, un parámetro predeterminado), devuelve en su lugar el objeto de caso especial.
 5. **Cambia el cuerpo de la función de comparación** para que use la propiedad: `return customer.isGuest;`.
 6. **Prueba.**
-7. **Mueve el comportamiento de respaldo común al caso especial.** Por cada cliente cuya rama de caso especial hace lo mismo que las demás, dale al objeto de caso especial un método o una propiedad que devuelva esa respuesta, y borra la rama. [Combinar funciones en clase](../combinar-funciones-en-clase/) o [Combinar funciones en transformación](../combinar-funciones-en-transformación/) ayudan cuando la lógica de respaldo está dispersa.
+7. **Mueve el comportamiento alternativo común al caso especial.** Por cada cliente cuya rama de caso especial hace lo mismo que las demás, dale al objeto de caso especial un método o una propiedad que devuelva esa respuesta, y borra la rama. [Combinar funciones en clase](../combinar-funciones-en-clase/) o [Combinar funciones en transformación](../combinar-funciones-en-transformación/) ayudan cuando la lógica alternativa está dispersa.
 8. **Integra la función de comparación** con [Integrar función](../integrar-función/) dondequiera que los llamadores todavía necesiten distinguir el caso especial, para que lean `customer.isGuest` directamente.
 
-Los clientes cuyo respaldo difiere del común conservan una verificación explícita. Está bien: el caso especial cubre la respuesta común, y las excepciones siguen visibles.
+Los clientes cuya alternativa difiere de la común conservan una verificación explícita. Está bien: el caso especial cubre la respuesta común, y las excepciones siguen visibles.
 
 ## Ejemplo
 
-**Antes.** Un servicio de pedidos en una tienda que soporta el pago como invitado. Cuatro módulos verifican si falta el cliente.
+**Antes.** Un servicio de pedidos en una tienda que admite el pago como invitado. Cuatro módulos verifican si falta el cliente.
 
 ```typescript
 interface CustomerRecord {
@@ -182,7 +182,7 @@ console.log(receiptGreeting(order)); // Thanks for your order, Guest!
 console.log(pointsEarned(order)); // 0
 ```
 
-`memberDiscountCents` no necesitó ningún manejo especial: un invitado tiene cero puntos de lealtad, así que la regla general ya da la respuesta correcta. Eso pasa seguido en cuanto el caso especial carga valores razonables, y es la señal más fuerte de que la refactorización valió la pena.
+`memberDiscountCents` no necesitó ninguna gestión especial: un invitado tiene cero puntos de fidelización, así que la regla general ya da la respuesta correcta. Eso pasa a menudo en cuanto el caso especial carga valores razonables, y es la señal más fuerte de que la refactorización valió la pena.
 
 ### Variaciones
 
@@ -192,17 +192,17 @@ console.log(pointsEarned(order)); // 0
 
 ## Cuándo usarlo
 
-- **Cuando muchos llamadores verifican el mismo valor especial y luego hacen lo mismo.** Ese respaldo repetido es una política, y pertenece a un solo objeto.
+- **Cuando muchos llamadores verifican el mismo valor especial y después hacen lo mismo.** Esa alternativa repetida es una política, y pertenece a un solo objeto.
 - **Cuando olvidar la verificación causa caídas.** Reemplazar `null` con un objeto hace imposible desreferenciar por accidente el caso faltante.
-- **Cuando los valores de respaldo de verdad son razonables.** Un invitado de verdad tiene cero puntos y ningún consentimiento de marketing, así que las respuestas predeterminadas son correctas, no solo convenientes.
+- **Cuando los valores alternativos de verdad son razonables.** Un invitado de verdad tiene cero puntos y ningún consentimiento de marketing, así que las respuestas predeterminadas son correctas, no solo convenientes.
 - **Cuando cargas datos en una frontera clara.** Un repositorio, un parser o un mapeador es un lugar único natural para sustituir el caso especial.
 - **Cuando el caso especial es un concepto real del dominio.** «Invitado», «sin asignar» o «cliente sin cita» merecen un nombre en el código.
 
 ## Cuándo no usarlo
 
 - **Cuando todos los llamadores reaccionan distinto.** Si cada cliente hace algo distinto ante un valor faltante, el caso especial no tiene ningún comportamiento común que guardar, y solo mueves las verificaciones.
-- **Cuando la ausencia tiene que notarse.** Un método de pago faltante debería detener el pago, no actuar en silencio como uno vacío. Esconder un error real detrás de valores predeterminados plausibles es la falla clásica del objeto nulo. Mejor falla ruidosamente; ver [Falla rápido](../falla-rápido/).
-- **Cuando el sistema de tipos ya lo maneja bien.** En TypeScript estricto, `Customer | undefined` con encadenamiento opcional (`customer?.name ?? "Guest"`) es claro y lo verifica el compilador. Si hay dos o tres verificaciones de ese tipo, eso suele bastar.
+- **Cuando la ausencia tiene que notarse.** Un método de pago faltante debería detener el pago, no actuar en silencio como uno vacío. Esconder un error real detrás de valores predeterminados plausibles es el fallo clásico del objeto nulo. Mejor falla ruidosamente; ver [Falla rápido](../falla-rápido/).
+- **Cuando el sistema de tipos ya lo gestiona bien.** En TypeScript estricto, `Customer | undefined` con encadenamiento opcional (`customer?.name ?? "Guest"`) es claro y lo verifica el compilador. Si hay dos o tres verificaciones de ese tipo, eso suele bastar.
 - **Cuando el caso especial violaría el contrato del sujeto.** Si `GuestCustomer.email` tiene que devolver una cadena pero un invitado no tiene ninguna, devolver `""` les miente a los llamadores. Haz honesto el tipo, como hace el ejemplo con `string | undefined`, o conserva la verificación explícita. Ver el [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/).
 - **Cuando los datos se serializan.** Un objeto de caso especial escrito de vuelta en una base de datos o en una API como si fuera un cliente real puede crear registros fantasma. Conviértelo de vuelta a `null` en la frontera de salida.
 
@@ -217,7 +217,7 @@ Fowler no nombra una inversa. Para deshacer el cambio, integra el comportamiento
 - [Introducir objeto nulo](../introducir-objeto-nulo/): el nombre más estrecho de la primera edición, que también usa Joshua Kerievsky en *Refactoring to Patterns*. Solo trata con `null`; Introducir caso especial lo generaliza a cualquier valor acordado.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): el movimiento general; Introducir caso especial lo aplica a un solo valor.
 - [Código duplicado](../código-duplicado/): las verificaciones de null repetidas son una forma de él.
-- [Combinar funciones en clase](../combinar-funciones-en-clase/): ayuda a reunir el comportamiento de respaldo en el caso especial.
+- [Combinar funciones en clase](../combinar-funciones-en-clase/): ayuda a reunir el comportamiento alternativo en el caso especial.
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): el caso especial tiene que respetar el contrato del sujeto.
 
 ## Referencias y lecturas adicionales

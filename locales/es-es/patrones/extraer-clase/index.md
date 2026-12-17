@@ -25,13 +25,13 @@ related:
 
 ## Resumen
 
-Extraer clase toma una clase que creció hasta cargar dos o más responsabilidades, elige un grupo coherente de campos y los métodos que trabajan sobre ellos, y mueve ese grupo a una clase nueva. La clase original conserva una referencia a la nueva y delega en ella donde los llamadores todavía necesitan la interfaz vieja. Es la contraparte a nivel de clase de [Extraer función](../extraer-función/): una forma de darle a un concepto escondido un nombre y una frontera. Su inversa es [Integrar clase](../integrar-clase/).
+Extraer clase toma una clase que creció hasta cargar dos o más responsabilidades, elige un grupo coherente de campos y los métodos que trabajan sobre ellos, y mueve ese grupo a una clase nueva. La clase original conserva una referencia a la nueva y delega en ella donde los llamadores todavía necesitan la interfaz antigua. Es la contraparte a nivel de clase de [Extraer función](../extraer-función/): una forma de darle a un concepto escondido un nombre y una frontera. Su inversa es [Integrar clase](../integrar-clase/).
 
 ## Motivación
 
-Las clases rara vez empiezan demasiado grandes. Alguien escribe una clase `Subscription` con un plan, un estado y una fecha de renovación. Un mes después, el equipo de facturación agrega la marca de la tarjeta del cliente y sus últimos cuatro dígitos para que el correo de renovación pueda decir «vamos a cobrar a tu Visa con terminación 4242». Luego las fechas de vencimiento, para que el sistema pueda avisar de las tarjetas por vencer. Luego un método para dar formato a la etiqueta de la tarjeta, un método para verificar si venció, un campo para el token del proveedor de pagos. Cada adición fue razonable por sí sola. Juntas convirtieron `Subscription` en dos clases que comparten un nombre.
+Las clases rara vez empiezan demasiado grandes. Alguien escribe una clase `Subscription` con un plan, un estado y una fecha de renovación. Un mes después, el equipo de facturación añade la marca de la tarjeta del cliente y sus últimos cuatro dígitos para que el correo de renovación pueda decir «vamos a cobrar a tu Visa acabada en 4242». Después las fechas de caducidad, para que el sistema pueda avisar de las tarjetas a punto de caducar. Después un método para dar formato a la etiqueta de la tarjeta, un método para verificar si ha caducado, un campo para el token del proveedor de pagos. Cada adición fue razonable por sí sola. Juntas convirtieron `Subscription` en dos clases que comparten un nombre.
 
-La guía de Fowler en *Refactoring* es que una clase debería ser una abstracción nítida que maneja unas cuantas responsabilidades claras. Cuando ves un subconjunto de los datos y un subconjunto de los métodos que parecen ir juntos, y que cambian juntos, hay una clase intentando salir. Señales concretas:
+La guía de Fowler en *Refactoring* es que una clase debería ser una abstracción nítida que gestiona unas cuantas responsabilidades claras. Cuando ves un subconjunto de los datos y un subconjunto de los métodos que parecen ir juntos, y que cambian juntos, hay una clase intentando salir. Señales concretas:
 
 - **Un grupo de campos comparte un prefijo o un sufijo**: `cardBrand`, `cardLast4`, `cardExpMonth`, `cardExpYear`. El prefijo es el nombre de la clase que falta.
 - **Un grupo de métodos usa solo algunos campos.** Si pudieras trazar una línea a través de la clase donde los métodos de cada lado tocan solo los campos de su lado, la clase tiene baja [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)).
@@ -41,16 +41,16 @@ La guía de Fowler en *Refactoring* es que una clase debería ser una abstracci�
 
 Una prueba útil, adaptada de Fowler: pregúntate qué pasaría si quitaras uno de estos campos o métodos. Si un grupo de otros campos perdería sentido con él, ese grupo es candidato a la extracción.
 
-La ganancia es el [Principio de responsabilidad única](../principio-de-responsabilidad-única/) aplicado a código real en lugar de a un pizarrón. Cada clase se vuelve más pequeña y más fácil de probar, la clase nueva se puede reutilizar (los clientes también tienen tarjetas, no solo las suscripciones), y los cambios en un área dejan de propagarse a pruebas sin relación. Extraer clase también es la cura principal para una [Clase grande](../clase-grande/) y el primer paso para salir de un [Objeto dios](../objeto-dios/).
+La ganancia es el [Principio de responsabilidad única](../principio-de-responsabilidad-única/) aplicado a código real en lugar de a una pizarra. Cada clase se hace más pequeña y más fácil de probar, la clase nueva se puede reutilizar (los clientes también tienen tarjetas, no solo las suscripciones), y los cambios en un área dejan de propagarse a pruebas sin relación. Extraer clase también es la cura principal para una [Clase grande](../clase-grande/) y el primer paso para salir de un [Objeto dios](../objeto-dios/).
 
 ## Mecánica
 
 1. **Decide cómo dividir las responsabilidades.** Anota qué campos y métodos pertenecen al concepto nuevo. Si la división no es clara, a menudo es mejor empezar por los datos y dejar que los métodos los sigan.
-2. **Crea la clase nueva** y ponle el nombre de la responsabilidad que asume. Si el nombre de la clase vieja ya no encaja con lo que queda, renómbrala también (o planea hacerlo).
-3. **Crea un enlace de la clase vieja a la nueva.** Normalmente la clase vieja construye una instancia y es su dueña, en un campo. Evita un enlace de vuelta de la nueva a la vieja a menos que de verdad lo necesites; las referencias en una sola dirección son más simples.
-4. **Usa [Mover campo](../mover-campo/) con cada campo que quieras mover.** Prueba después de cada uno. Por ahora conserva los accesores viejos en la clase original como métodos que delegan, para que los llamadores todavía no cambien.
+2. **Crea la clase nueva** y ponle el nombre de la responsabilidad que asume. Si el nombre de la clase antigua ya no encaja con lo que queda, renómbrala también (o planifica hacerlo).
+3. **Crea un enlace de la clase antigua a la nueva.** Normalmente la clase antigua construye una instancia y es su dueña, en un campo. Evita un enlace de vuelta de la nueva a la antigua a menos que de verdad lo necesites; las referencias en una sola dirección son más simples.
+4. **Usa [Mover campo](../mover-campo/) con cada campo que quieras mover.** Prueba después de cada uno. Por ahora conserva los accesores antiguos en la clase original como métodos que delegan, para que los llamadores todavía no cambien.
 5. **Usa [Mover función](../mover-función/) para mover los métodos a la clase nueva.** Empieza con los métodos de más bajo nivel (los que otros llaman en lugar de los que llaman a otros), para que cada movimiento tenga menos dependencias que reconectar. Prueba después de cada movimiento.
-6. **Revisa las interfaces de las dos clases.** Quita los métodos que delegan y que ningún llamador necesita, renombra los métodos cuyos nombres solo tenían sentido en el contexto viejo, y decide si la clase nueva se debería exponer a los clientes.
+6. **Revisa las interfaces de las dos clases.** Quita los métodos que delegan y que ningún llamador necesita, renombra los métodos cuyos nombres solo tenían sentido en el contexto antiguo, y decide si la clase nueva se debería exponer a los clientes.
 7. **Decide si expones el objeto nuevo.** Si lo expones, decide si es una referencia o un valor inmutable. Si puede ser un valor, [Cambiar referencia a valor](../cambiar-referencia-a-valor/) hace seguro compartirlo.
 
 ## Ejemplo
@@ -108,7 +108,7 @@ export class Subscription {
 
 Los cinco campos `card*` comparten un prefijo, y `cardLabel` y `cardExpiresBefore` usan solo esos. La página de configuración de la cuenta, que trata con clientes y no con suscripciones, duplicó la lógica de la etiqueta. Es evidencia suficiente.
 
-**Pasos 2 y 3: crea la clase y enlázala.** Constrúyela en el constructor viejo para que los llamadores no se vean afectados.
+**Pasos 2 y 3: crea la clase y enlázala.** Constrúyela en el constructor antiguo para que los llamadores no resulten afectados.
 
 ```typescript
 export class PaymentCard {
@@ -125,7 +125,7 @@ export class PaymentCard {
 }
 ```
 
-**Paso 4: mueve los campos, uno a la vez, conservando los accesores que delegan.** Después de los cinco movimientos, la suscripción se ve así por dentro, mientras que su superficie pública es la misma.
+**Paso 4: mueve los campos, uno a la vez, conservando los accesores que delegan.** Después de los cinco movimientos, la suscripción queda así por dentro, mientras que su superficie pública es la misma.
 
 ```typescript
 export class Subscription {
@@ -213,27 +213,27 @@ console.log(card.label(), card.expiresBefore(new Date(2026, 5, 15)));
 sub.card = new PaymentCard("Mastercard", "4444", 11, 2029, "tok_1a2b3c");
 ```
 
-La firma final del constructor cambió, lo que es un cambio incompatible para cualquiera que construya suscripciones. En un código con muchas llamadas, conserva por un tiempo la forma vieja del constructor (o agrega una fábrica estática) y migra los llamadores con [Cambiar declaración de función](../cambiar-declaración-de-función/). La refactorización aun así vale la pena: la regla de vencimiento ahora tiene sus propias pruebas unitarias que no necesitan un plan, un número de asientos ni una fecha de renovación, y la siguiente funcionalidad, soportar el débito bancario como método de pago alternativo, tiene una costura obvia donde puede ir una interfaz `PaymentMethod`.
+La firma final del constructor cambió, lo que es un cambio incompatible para cualquiera que construya suscripciones. En un código con muchas llamadas, conserva por un tiempo la forma antigua del constructor (o añade una fábrica estática) y migra los llamadores con [Cambiar declaración de función](../cambiar-declaración-de-función/). La refactorización aun así vale la pena: la regla de caducidad ahora tiene sus propias pruebas unitarias que no necesitan un plan, un número de asientos ni una fecha de renovación, y la siguiente funcionalidad, admitir el adeudo bancario como método de pago alternativo, tiene una costura obvia donde puede ir una interfaz `PaymentMethod`.
 
 ## Cuándo usarlo
 
 - **Cuando un subconjunto de campos y métodos forma su propio concepto**, a menudo visible como un prefijo de nombre compartido o un grupo de campos que siempre se fijan juntos.
 - **Cuando una clase cambia por razones sin relación.** Si dos equipos o dos tipos de solicitudes de funcionalidades siguen editando la misma clase en lugares distintos, divídela siguiendo esa línea.
-- **Cuando quieres reutilizar parte de una clase en otro lado.** Extraer la parte deja que otras clases la tengan sin heredar ni copiar el resto.
+- **Cuando quieres reutilizar parte de una clase en otro sitio.** Extraer la parte deja que otras clases la tengan sin heredar ni copiar el resto.
 - **Cuando probar un comportamiento requiere construir mucho estado sin relación.** Una clase más pequeña solo necesita sus propios datos en una prueba.
 - **Cuando solo varía parte de una clase.** Extraer la parte que varía te deja reemplazarla con implementaciones distintas (un paso hacia la [Estrategia](../estrategia/) o hacia [Reemplazar subclase con delegado](../reemplazar-subclase-con-delegado/)) sin crear subclases de todo.
 
 ## Cuándo no usarlo
 
 - **Cuando la «responsabilidad» es un campo sin comportamiento.** Un envoltorio con una sola propiedad y sin reglas todavía no es una clase; deja el campo donde está, o usa [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/) si el valor tiene reglas propias.
-- **Cuando la división cortaría a través de un grupo muy unido.** Si los métodos que quieres mover leen constantemente campos que quieres conservar, y viceversa, las dos mitades en realidad son un solo concepto. Extraer crea dos clases que platican entre sí todo el tiempo ([Envidia de funcionalidad](../envidia-de-funcionalidad/) en las dos direcciones).
+- **Cuando la división cortaría a través de un grupo muy unido.** Si los métodos que quieres mover leen constantemente campos que quieres conservar, y viceversa, las dos mitades en realidad son un solo concepto. Extraer crea dos clases que conversan entre sí todo el tiempo ([Envidia de funcionalidad](../envidia-de-funcionalidad/) en las dos direcciones).
 - **Cuando la clase es un contenedor de datos en una frontera.** Un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) que refleja un payload JSON o una fila de base de datos tiene la forma de su formato. Modela el concepto en tu código de dominio en lugar de reestructurar el tipo de transporte.
-- **Cuando necesitarías de inmediato una referencia de vuelta.** Si la clase nueva solo puede hacer su trabajo llamando de vuelta a la vieja para la mayoría de sus datos, encontraste un generador de [Cadenas de mensajes](../cadenas-de-mensajes/), no una frontera limpia. Reconsidera la división.
-- **Cuando la frontera es especulativa.** Dividir una clase de 120 líneas en cuatro clases de 30 líneas por si algún día se reutiliza una parte agrega navegación sin beneficio. Espera a que la presión sea real; ver [Generalidad especulativa](../generalidad-especulativa/).
+- **Cuando necesitarías de inmediato una referencia de vuelta.** Si la clase nueva solo puede hacer su trabajo llamando de vuelta a la antigua para la mayoría de sus datos, encontraste un generador de [Cadenas de mensajes](../cadenas-de-mensajes/), no una frontera limpia. Reconsidera la división.
+- **Cuando la frontera es especulativa.** Dividir una clase de 120 líneas en cuatro clases de 30 líneas por si algún día se reutiliza una parte añade navegación sin beneficio. Espera a que la presión sea real; ver [Generalidad especulativa](../generalidad-especulativa/).
 
 ## Refactorización inversa
 
-[Integrar clase](../integrar-clase/) es la inversa exacta: integra una clase que ya no se gana su lugar de vuelta en la clase que la usa. Las dos se usan a menudo en secuencia. Cuando las responsabilidades están mal divididas entre dos clases, integra una en la otra para obtener una sola clase combinada, y luego vuelve a extraer siguiendo una línea mejor.
+[Integrar clase](../integrar-clase/) es la inversa exacta: integra una clase que ya no se gana su lugar de vuelta en la clase que la usa. Las dos se usan a menudo en secuencia. Cuando las responsabilidades están mal divididas entre dos clases, integra una en la otra para obtener una sola clase combinada, y después vuelve a extraer siguiendo una línea mejor.
 
 ## Patrones relacionados
 

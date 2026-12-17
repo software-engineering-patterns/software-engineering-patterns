@@ -31,35 +31,35 @@ Reemplazar temporal con consulta toma una variable local temporal que captura el
 
 Las variables temporales parecen inofensivas, y muchas lo son. Un `const basePrice = this.quantity * this.itemPrice` al inicio de un método nombra una idea y evita repetir la aritmética. El problema aparece cuando intentas dividir el método.
 
-Cada variable local que lee un fragmento se vuelve un parámetro cuando extraes ese fragmento, y cada local que el fragmento escribe se vuelve un valor de retorno. Un método de cuarenta líneas con seis temporales puede convertir cada extracción en una función con cinco parámetros, lo que a menudo es peor que lo que tenías al principio. La observación de Fowler en *Refactoring* es que las temporales son la razón principal por la que los métodos largos se resisten a la descomposición, y que convertirlas en consultas quita esa resistencia. En cuanto `basePrice` es un método del objeto, cualquier fragmento extraído puede llamar a `this.basePrice` por sí mismo; no hace falta pasar nada.
+Cada variable local que lee un fragmento se convierte en un parámetro cuando extraes ese fragmento, y cada local que el fragmento escribe se convierte en un valor de retorno. Un método de cuarenta líneas con seis temporales puede convertir cada extracción en una función con cinco parámetros, lo que a menudo es peor que lo que tenías al principio. La observación de Fowler en *Refactoring* es que las temporales son la razón principal por la que los métodos largos se resisten a la descomposición, y que convertirlas en consultas quita esa resistencia. En cuanto `basePrice` es un método del objeto, cualquier fragmento extraído puede llamar a `this.basePrice` por sí mismo; no hace falta pasar nada.
 
-Hay un segundo beneficio: la reutilización. Una temporal solo es visible dentro de la función que la declaró. Si el mismo cálculo se necesita en tres métodos de la clase, cada uno lo vuelve a calcular en línea, a menudo con pequeñas diferencias. Un método de consulta es una sola definición que cada método de la clase puede usar, y si la regla cambia hay un solo lugar que cambiar.
+Hay un segundo beneficio: la reutilización. Una temporal solo es visible dentro de la función que la declaró. Si el mismo cálculo se necesita en tres métodos de la clase, cada uno lo recalcula en línea, a menudo con pequeñas diferencias. Un método de consulta es una sola definición que cada método de la clase puede usar, y si la regla cambia hay un solo lugar que cambiar.
 
 Un tercer beneficio, más sutil, es la claridad del flujo de datos. Una variable declarada con `let` y asignada en varios lugares obliga a quien lee a seguir su valor a lo largo de la función. Una consulta no tiene historia: siempre significa lo mismo. Reemplazar temporales con consultas empuja el código hacia el estilo de la [transparencia referencial](https://en.wikipedia.org/wiki/Referential_transparency), donde una expresión se puede reemplazar con su valor sin cambiar el comportamiento.
 
 Esta refactorización tiene límites que tienes que respetar:
 
 - **La variable se tiene que calcular una vez y nunca reasignarse.** Si una temporal se asigna en varios lugares, en realidad son varias variables que comparten un nombre; aplica primero [Dividir variable](../dividir-variable/).
-- **El cálculo tiene que dar la misma respuesta cada vez que se llama** dentro del contexto donde lo usas. Una temporal que toma una instantánea de `Date.now()`, de un número aleatorio o del estado actual de una colección mutable antes de que un bucle la modifique no se puede convertir simplemente en una consulta, porque llamarla después daría otro resultado.
+- **El cálculo tiene que dar la misma respuesta cada vez que se llama** dentro del contexto donde lo usas. Una temporal que hace una instantánea de `Date.now()`, de un número aleatorio o del estado actual de una colección mutable antes de que un bucle la modifique no se puede convertir simplemente en una consulta, porque llamarla después daría otro resultado.
 - **La consulta no debe tener efectos secundarios.** Esa es la [Separación de comandos y consultas](../separación-de-comandos-y-consultas/) en acción. Si la expresión cambia estado, separa primero el cambio con [Separar consulta de modificador](../separar-consulta-de-modificador/).
 
-La objeción habitual es el rendimiento: ahora el cálculo corre cada vez que se llama a la consulta en lugar de una sola vez. En casi todo el código de negocio esto no importa, y Fowler es explícito en que deberías refactorizar primero por claridad y perfilar después. Si después el perfilador muestra que una consulta está caliente, la puedes guardar en caché, y eso es mucho más fácil en una clase bien factorizada que en un método enredado.
+La objeción habitual es el rendimiento: ahora el cálculo se ejecuta cada vez que se llama a la consulta en lugar de una sola vez. En casi todo el código de negocio esto no importa, y Fowler es explícito en que deberías refactorizar primero por claridad y perfilar después. Si después el perfilador muestra que una consulta está caliente, la puedes guardar en caché, y eso es mucho más fácil en una clase bien factorizada que en un método enredado.
 
 ## Mecánica
 
 1. **Verifica que la variable quede determinada antes de usarse, y que el código que la calcula devuelva el mismo valor cada vez.** Busca reasignaciones, lecturas de estado mutable que cambie entre la asignación y los usos, y llamadas con efectos secundarios.
 2. **Si la variable todavía no es de solo lectura, hazla de solo lectura** (`const` en TypeScript) y compila. El compilador te va a avisar de cualquier reasignación escondida.
 3. **Prueba.**
-4. **Extrae el lado derecho de la asignación a una función.** Si estás en una clase, hazla un método o un getter para que pueda leer los campos. Usa [Extraer función](../extraer-función/), y si la expresión lee otras temporales, pásalas como parámetros o reemplaza primero esas temporales con consultas, trabajando desde la dependencia más interna hacia afuera.
+4. **Extrae el lado derecho de la asignación a una función.** Si estás en una clase, hazla un método o un getter para que pueda leer los campos. Usa [Extraer función](../extraer-función/), y si la expresión lee otras temporales, pásalas como parámetros o reemplaza primero esas temporales con consultas, trabajando desde la dependencia más interna hacia fuera.
 5. **Prueba.**
 6. **Usa [Integrar variable](../integrar-variable/) para quitar la temporal**, reemplazando cada lectura de la variable con una llamada a la función nueva.
-7. **Prueba y luego haz commit.**
+7. **Prueba y después haz commit.**
 
-Repite con cada temporal que quieras quitar. El orden importa: empieza con las temporales que dependen solo de campos y parámetros, y luego pasa a las que dependen de esas.
+Repite con cada temporal que quieras quitar. El orden importa: empieza con las temporales que dependen solo de campos y parámetros, y después pasa a las que dependen de esas.
 
 ## Ejemplo
 
-Un espacio de coworking les cobra a sus miembros las reservas de salas de juntas. El método de precios de la reserva ha acumulado varias temporales.
+Un espacio de coworking les cobra a sus miembros las reservas de salas de reuniones. El método de precios de la reserva ha acumulado varias temporales.
 
 ```typescript
 type MembershipTier = "basic" | "pro" | "enterprise";
@@ -127,9 +127,9 @@ Mientras tanto, el módulo de facturas necesita las horas facturables y el descu
   }
 ```
 
-Como `tier` es un tipo unión, la verificación de exhaustividad de TypeScript acepta este `switch` sin un caso default, y no va a compilar si se agrega un nivel nuevo sin tarifa.
+Como `tier` es un tipo unión, la verificación de exhaustividad de TypeScript acepta este `switch` sin un caso default, y no va a compilar si se añade un nivel nuevo sin tarifa.
 
-**Paso 4: el descuento y el recargo por hora pico.**
+**Paso 4: el descuento y el recargo por hora punta.**
 
 ```typescript
   get discountCents(): number {
@@ -191,9 +191,9 @@ console.log(invoiceLine(booking));
 
 - **Cuando la variable es una instantánea.** Si la temporal captura un estado que cambia más adelante en la función, como un saldo antes de un retiro o `Date.now()` al inicio de una solicitud, la temporal está congelando un momento de forma deliberada. Una consulta devolvería el valor nuevo y cambiaría el comportamiento.
 - **Cuando el cálculo es caro y se llama repetidamente en un bucle.** Una consulta que va a la base de datos, a la red o recorre una colección grande no se debería llamar mil veces donde una temporal la evaluaba una vez. Conserva la temporal, o guarda el resultado en caché de forma explícita.
-- **Cuando el cálculo tiene efectos secundarios.** Una temporal que guarda el resultado de `queue.pop()` o `counter.next()` no se puede volver una consulta sin volver a llamar al efecto secundario.
-- **Cuando la función ya es pequeña.** En una función de diez líneas con una temporal, la temporal es la opción más clara. [Extraer variable](../extraer-variable/) existe justo para agregar temporales útiles.
-- **Fuera de una clase, cuando la consulta necesitaría muchos parámetros.** En las funciones simples, una consulta no puede leer campos, así que cada entrada se vuelve un parámetro. Si el reemplazo necesita cuatro argumentos, la ganancia es pequeña; considera [Combinar funciones en clase](../combinar-funciones-en-clase/) o [Reemplazar función con comando](../reemplazar-función-con-comando/) para obtener un objeto cuyos campos puedan leer las consultas.
+- **Cuando el cálculo tiene efectos secundarios.** Una temporal que guarda el resultado de `queue.pop()` o `counter.next()` no se puede convertir en una consulta sin volver a llamar al efecto secundario.
+- **Cuando la función ya es pequeña.** En una función de diez líneas con una temporal, la temporal es la opción más clara. [Extraer variable](../extraer-variable/) existe justo para añadir temporales útiles.
+- **Fuera de una clase, cuando la consulta necesitaría muchos parámetros.** En las funciones simples, una consulta no puede leer campos, así que cada entrada se convierte en un parámetro. Si el reemplazo necesita cuatro argumentos, la ganancia es pequeña; considera [Combinar funciones en clase](../combinar-funciones-en-clase/) o [Reemplazar función con comando](../reemplazar-función-con-comando/) para obtener un objeto cuyos campos puedan leer las consultas.
 
 ## Refactorización inversa
 

@@ -25,19 +25,19 @@ related:
 
 ## Resumen
 
-Reemplazar subclase con delegado toma el comportamiento que una subclase agrega o sobrescribe y lo mueve a un objeto aparte, el delegado, que la superclase guarda en un campo. Las instancias que antes se creaban como la subclase ahora se crean como la superclase con un delegado adjunto. La variación deja de ser un hecho fijo sobre la clase de un objeto y se vuelve una pieza que puedes intercambiar, agregar o combinar. Martin Fowler la agregó en la segunda edición de *Refactoring* (2018); es la contraparte del lado de la subclase de [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/).
+Reemplazar subclase con delegado toma el comportamiento que una subclase añade o sobrescribe y lo mueve a un objeto aparte, el delegado, que la superclase guarda en un campo. Las instancias que antes se creaban como la subclase ahora se crean como la superclase con un delegado adjunto. La variación deja de ser un hecho fijo sobre la clase de un objeto y pasa a ser una pieza que puedes intercambiar, añadir o combinar. Martin Fowler la añadió en la segunda edición de *Refactoring* (2018); es la contraparte del lado de la subclase de [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/).
 
 ## Motivación
 
 Heredar es la forma más directa de decir «estos objetos se comportan como aquellos, excepto por esto». Es rápido de escribir y fácil de leer. También tiene tres límites que aparecen conforme crece un sistema:
 
-- **Solo tienes un eje.** Una clase solo puede variar en una cosa mediante la herencia. Si los pedidos varían por velocidad de entrega y también por si son un regalo, las subclases te dan `ExpressOrder`, `GiftOrder` y luego `ExpressGiftOrder`. Cada eje nuevo multiplica las clases.
-- **Un objeto no puede cambiar de clase.** Si un cliente mejora a exprés un pedido estándar después de hacerlo, el objeto pedido no se puede volver un `ExpressOrder`. Tendrías que construir un objeto nuevo y redirigir todo lo que hacía referencia al viejo.
-- **El acoplamiento es estrecho.** Una subclase ve los detalles internos protegidos de su padre y se ve afectada por cada cambio en ellos. Este es el [problema de la clase base frágil](https://en.wikipedia.org/wiki/Fragile_base_class).
+- **Solo tienes un eje.** Una clase solo puede variar en una cosa mediante la herencia. Si los pedidos varían por velocidad de entrega y también por si son un regalo, las subclases te dan `ExpressOrder`, `GiftOrder` y después `ExpressGiftOrder`. Cada eje nuevo multiplica las clases.
+- **Un objeto no puede cambiar de clase.** Si un cliente mejora a exprés un pedido estándar después de hacerlo, el objeto pedido no se puede convertir en un `ExpressOrder`. Tendrías que construir un objeto nuevo y redirigir todo lo que hacía referencia al antiguo.
+- **El acoplamiento es estrecho.** Una subclase ve los detalles internos protegidos de su padre y resulta afectada por cada cambio en ellos. Este es el [problema de la clase base frágil](https://en.wikipedia.org/wiki/Fragile_base_class).
 
 La [Delegación](../delegación/) atiende los tres. El objeto anfitrión guarda una referencia a un delegado y le reenvía el comportamiento que varía. Los delegados se pueden reemplazar en tiempo de ejecución, un anfitrión puede guardar varios delegados para varios ejes, y la interfaz entre anfitrión y delegado es explícita. Esta es la forma práctica del consejo del Gang of Four de «preferir la composición de objetos sobre la herencia de clases», que se discute en [Composición sobre herencia](../composición-sobre-herencia/).
 
-La postura de Fowler es equilibrada, y vale la pena repetirla: no dice que la herencia esté mal. A menudo empieza con una subclase porque es simple, y usa esta refactorización cuando uno de los límites de arriba empieza a doler. Saber que el movimiento existe y es mecánico es lo que hace seguro empezar con la herencia.
+La postura de Fowler es equilibrada, y vale la pena repetirla: no dice que la herencia esté mal. A menudo empieza con una subclase porque es simple, y usa esta refactorización cuando uno de los límites anteriores empieza a doler. Saber que el movimiento existe y es mecánico es lo que hace seguro empezar con la herencia.
 
 **En qué se diferencia de Reemplazar superclase con delegado.** Aquí la *subclase* es la parte que quitas: el padre se queda y gana un delegado que carga el comportamiento de la variante. En [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) la *superclase* es la parte que quitas: la hija deja de heredar y en su lugar guarda una instancia del que era su padre. Usa esta cuando la herencia es una buena relación de «es un tipo de» pero demasiado rígida; usa la otra cuando la herencia nunca fue una verdadera relación de «es un».
 
@@ -47,15 +47,15 @@ Estos pasos siguen la segunda edición de Fowler. Prueba después de cada paso q
 
 1. **Envuelve la construcción.** Si hay muchos llamadores del constructor de la subclase, aplica [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/), para que la decisión de qué tipo construir ocurra en un solo lugar.
 2. **Crea una clase delegada vacía.** Su constructor recibe los datos específicos de la subclase y, normalmente, una referencia de vuelta al anfitrión (la que era la superclase).
-3. **Agrega un campo a la superclase** para guardar el delegado. Al principio es opcional: su ausencia significa «comportamiento estándar».
+3. **Añade un campo a la superclase** para guardar el delegado. Al principio es opcional: su ausencia significa «comportamiento estándar».
 4. **Haz que la creación de la subclase inicialice el delegado.** En la fábrica (o en el constructor de la subclase), crea el delegado y guárdalo en el campo nuevo.
 5. **Elige un método de la subclase y aplica [Mover función](../mover-función/) para llevarlo al delegado.** Deja el método de la subclase en su lugar, reenviando al delegado, para que todavía no se rompa nada.
 6. **Mueve los datos que necesita el método, o haz referencia a ellos.** Los datos que solo son de la subclase se mueven al delegado. Los datos que pertenecen al anfitrión se alcanzan mediante la referencia de vuelta.
-7. **Mueve el reenvío.** Si los llamadores de fuera de la clase usan el método, pon el despacho en el método de la superclase, protegido por una revisión del delegado: si hay delegado, pregúntale; si no, ejecuta el comportamiento estándar. Quita la versión de la subclase.
+7. **Mueve el reenvío.** Si los llamadores de fuera de la clase usan el método, pon el despacho en el método de la superclase, protegido por una comprobación del delegado: si hay delegado, pregúntale; si no, ejecuta el comportamiento estándar. Quita la versión de la subclase.
 8. **Prueba, y repite los pasos 5 a 7** hasta que la subclase no guarde nada.
-9. **Reemplaza la construcción de la subclase** con la construcción de la superclase más un delegado, y luego borra la subclase.
+9. **Reemplaza la construcción de la subclase** con la construcción de la superclase más un delegado, y después borra la subclase.
 
-Si las revisiones de guarda del paso 7 se multiplican, un seguimiento común es darle un delegado a cada anfitrión, incluido uno «estándar», y convertir los delegados en una pequeña jerarquía propia. Eso quita las revisiones `if (this.delegate)` con [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/). Fowler también muestra esta variante. Fíjate en lo que construiste en ese punto: la herencia devolvió, pero en un tipo delegado pequeño y enfocado en lugar de en la clase principal del dominio.
+Si las comprobaciones de guarda del paso 7 se multiplican, un seguimiento común es darle un delegado a cada anfitrión, incluido uno «estándar», y convertir los delegados en una pequeña jerarquía propia. Eso quita las comprobaciones `if (this.delegate)` con [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/). Fowler también muestra esta variante. Fíjate en lo que construiste en ese punto: la herencia volvió, pero en un tipo delegado pequeño y centrado en lugar de en la clase principal del dominio.
 
 ## Ejemplo
 
@@ -127,7 +127,7 @@ export function createOrder(id: string, lines: readonly OrderLine[], placedAt: D
 }
 ```
 
-**Pasos 5 a 9: mueve el comportamiento al delegado.** `shippingCents` en la subclase llamaba a `super`; en el delegado recibe en su lugar el monto estándar como parámetro, lo que evita que el delegado tenga que volver al anfitrión por algo que el anfitrión simplemente le puede pasar. `estimatedDelivery` necesita el `placedAt` del pedido, que se queda en el anfitrión y se lee mediante la referencia de vuelta.
+**Pasos 5 a 9: mueve el comportamiento al delegado.** `shippingCents` en la subclase llamaba a `super`; en el delegado recibe en su lugar el importe estándar como parámetro, lo que evita que el delegado tenga que volver al anfitrión por algo que el anfitrión simplemente le puede pasar. `estimatedDelivery` necesita el `placedAt` del pedido, que se queda en el anfitrión y se lee mediante la referencia de vuelta.
 
 ```typescript
 export class ExpressDelivery {
@@ -194,9 +194,9 @@ order.giftMessage = "Happy birthday, Sam!";
 console.log(order.isExpress, order.shippingCents(), order.estimatedDelivery().toISOString()); // true, 2449, next day
 ```
 
-La opción de regalo se agregó aquí como datos simples en `Order` porque es pequeña. Si le crecieran sus propias reglas (material de envoltura, una hoja de empaque aparte, restricciones de entrega) podría volverse un segundo delegado. Cada eje obtiene su propio delegado y se componen, en lugar de multiplicar subclases.
+La opción de regalo se añadió aquí como datos simples en `Order` porque es pequeña. Si le crecieran sus propias reglas (material de envoltura, una hoja de embalaje aparte, restricciones de entrega) podría convertirse en un segundo delegado. Cada eje obtiene su propio delegado y se componen, en lugar de multiplicar subclases.
 
-Fíjate también en el costo. `Order` ahora contiene lógica de despacho (`this.#express ? ... : ...`) que la versión con subclase no necesitaba; la herencia hacía ese despacho gratis. Y quienes leen tienen que mirar dos clases para ver cómo se comporta un pedido exprés, lo que también era cierto antes, pero ahora el vínculo es un campo en lugar de un `extends`. Esos son los compromisos que aceptas a cambio de la flexibilidad.
+Fíjate también en el coste. `Order` ahora contiene lógica de despacho (`this.#express ? ... : ...`) que la versión con subclase no necesitaba; la herencia hacía ese despacho gratis. Y quienes leen tienen que mirar dos clases para ver cómo se comporta un pedido exprés, lo que también era cierto antes, pero ahora el vínculo es un campo en lugar de un `extends`. Esos son los compromisos que aceptas a cambio de la flexibilidad.
 
 ## Cuándo usarlo
 
@@ -208,7 +208,7 @@ Fíjate también en el costo. `Order` ahora contiene lógica de despacho (`this.
 
 ## Cuándo no usarlo
 
-- **Cuando la variación se fija al crear el objeto y hay un solo eje.** Una subclase es más simple, y la herencia se encarga del despacho por ti. No pagues por adelantado el costo de la delegación.
+- **Cuando la variación se fija al crear el objeto y hay un solo eje.** Una subclase es más simple, y la herencia se encarga del despacho por ti. No pagues por adelantado el coste de la delegación.
 - **Cuando la subclase guarda muy poco.** Si la subclase solo difiere en una constante, [Eliminar subclase](../eliminar-subclase/) es un paso más pequeño que construir un delegado.
 - **Cuando la relación de subclase no es para nada de «es un tipo de».** Si la hija solo extendió al padre para tomar prestado su código, el problema es el padre; usa [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/).
 - **Cuando el delegado necesitaría casi todo del anfitrión.** Un delegado que vuelve a llamar a su anfitrión por cada campo es [Envidia de funcionalidad](../envidia-de-funcionalidad/) con otra forma. Replantea la división.
@@ -216,14 +216,14 @@ Fíjate también en el costo. `Order` ahora contiene lógica de despacho (`this.
 
 ## Refactorización inversa
 
-La segunda edición de *Refactoring* no menciona una inversa directa. Para devolver, mueve los métodos del delegado a una subclase nueva con la mecánica de [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/), usando la presencia del delegado como código de tipo. La Replace Delegation with Inheritance de la primera edición atendía la relación del lado de la superclase y se quitó en la segunda edición.
+La segunda edición de *Refactoring* no menciona una inversa directa. Para revertirla, mueve los métodos del delegado a una subclase nueva con la mecánica de [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/), usando la presencia del delegado como código de tipo. La Replace Delegation with Inheritance de la primera edición atendía la relación del lado de la superclase y se quitó en la segunda edición.
 
 ## Patrones relacionados
 
 - [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/): el movimiento espejo, que quita una superclase inapropiada en lugar de una subclase rígida.
 - [Composición sobre herencia](../composición-sobre-herencia/): el principio de diseño que esta refactorización pone en práctica.
 - [Delegación](../delegación/): el mecanismo subyacente de reenviar trabajo a un objeto que se guarda.
-- [Estrategia](../estrategia/): el delegado a menudo se vuelve una Estrategia, sobre todo en cuanto también hay un delegado «estándar».
+- [Estrategia](../estrategia/): el delegado a menudo se convierte en una Estrategia, sobre todo en cuanto también hay un delegado «estándar».
 - [Estado](../estado/): cuando el delegado cambia conforme el objeto avanza por un ciclo de vida, es el patrón Estado.
 - [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/): su variante indirecta llega a una forma parecida partiendo de un campo de tipo.
 - [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/): el primer paso, que centraliza la creación.

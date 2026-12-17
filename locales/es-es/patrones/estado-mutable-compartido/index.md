@@ -29,45 +29,45 @@ related:
 
 ## Resumen
 
-El estado mutable compartido son datos que más de un flujo de control concurrente puede alcanzar y cambiar: hilos en un servicio de Java, funciones `async` que se traslapan en Node.js, solicitudes atendidas por el mismo proceso, workers que comparten memoria. Cada pieza es razonable por sí sola; la combinación es el problema. Cuando dos flujos leen y escriben los mismos datos sin coordinación, el resultado depende de los tiempos, así que obtienes actualizaciones perdidas, objetos actualizados a medias y datos de una persona usuaria que se filtran en la solicitud de otra.
+El estado mutable compartido son datos que más de un flujo de control concurrente puede alcanzar y cambiar: hilos en un servicio de Java, funciones `async` que se solapan en Node.js, solicitudes atendidas por el mismo proceso, workers que comparten memoria. Cada pieza es razonable por sí sola; la combinación es el problema. Cuando dos flujos leen y escriben los mismos datos sin coordinación, el resultado depende de los tiempos, así que obtienes actualizaciones perdidas, objetos actualizados a medias y datos de una persona usuaria que se filtran en la solicitud de otra.
 
 ## También conocido como
 
 Estado compartido sin sincronizar, estado global compartido. La comunidad de Rust resume la regla que viola como «aliasing XOR mutability»: un valor puede tener muchos lectores o un escritor, nunca ambos a la vez. Brian Goetz y sus coautores enuncian la misma idea al principio de *Java Concurrency in Practice* (2006): cuando varios hilos acceden a una variable de estado mutable sin sincronización, el programa está roto, y lo arreglas no compartiendo la variable, haciéndola inmutable o sincronizando cada acceso.
 
-Esta entrada trata del riesgo de concurrencia. Los olores de código vecinos [Datos mutables](../datos-mutables/) y [Datos globales](../datos-globales/) del *Refactoring* de Fowler describen los mismos ingredientes en código de un solo hilo, donde el costo es sobre todo de comprensión: no puedes saber quién cambió un valor. El estado mutable compartido es en lo que se convierten esos olores una vez que dos cosas corren al mismo tiempo.
+Esta entrada trata del riesgo de concurrencia. Los olores de código vecinos [Datos mutables](../datos-mutables/) y [Datos globales](../datos-globales/) del *Refactoring* de Fowler describen los mismos ingredientes en código de un solo hilo, donde el coste es sobre todo de comprensión: no puedes saber quién cambió un valor. El estado mutable compartido es en lo que se convierten esos olores una vez que dos cosas se ejecutan al mismo tiempo.
 
 ## Síntomas
 
-- **Heisenbugs.** Fallas que desaparecen cuando agregas logs o conectas un depurador, porque eso cambia los tiempos. El término es un juego de palabras con el principio de incertidumbre de Heisenberg; ver [Heisenbug](https://en.wikipedia.org/wiki/Heisenbug).
-- **Actualizaciones perdidas y totales imposibles.** El inventario se vuelve negativo, los contadores cuentan de menos, dos clientes obtienen el mismo asiento, un saldo está desfasado exactamente por una transacción.
+- **Heisenbugs.** Fallos que desaparecen cuando añades logs o conectas un depurador, porque eso cambia los tiempos. El término es un juego de palabras con el principio de incertidumbre de Heisenberg; ver [Heisenbug](https://en.wikipedia.org/wiki/Heisenbug).
+- **Actualizaciones perdidas y totales imposibles.** El inventario pasa a ser negativo, los contadores cuentan de menos, dos clientes obtienen el mismo asiento, un saldo está desfasado exactamente por una transacción.
 - **Datos de la persona usuaria equivocada.** Una respuesta contiene el nombre de otro inquilino o el ID de otra solicitud, normalmente bajo carga.
 - **Problemas solo bajo carga o en producción.** Todo funciona en una ejecución local de una sola persona usuaria y se rompe con 50 solicitudes concurrentes.
 - **Pruebas intermitentes alrededor de la concurrencia.** Pruebas que pasan solas y fallan en paralelo, o que fallan una vez de cada cien ejecuciones. Ver [Prueba intermitente](../prueba-intermitente/).
-- **Candados defensivos por todos lados.** Código salpicado de `synchronized` o de llamadas a mutex que nadie puede justificar, más los interbloqueos y la contención que provocan.
+- **Bloqueos defensivos por todas partes.** Código salpicado de `synchronized` o de llamadas a mutex que nadie puede justificar, más los interbloqueos y la contención que provocan.
 - **Variables `let` a nivel de módulo o singletons mutables** que guardan datos por solicitud como «la persona usuaria actual», «el inquilino actual» o «la transacción actual».
 
 ## Causas
 
-- **Tratar la concurrencia como algo de último momento.** El código escrito para un llamador a la vez luego lo corre un pool de hilos, un framework web asíncrono o un entorno serverless que reutiliza instancias.
-- **La comodidad de las globales.** Un mapa a nivel de módulo o un [Singleton](../singleton/) es el lugar más fácil para guardar datos en caché o esconder «la solicitud actual», y funciona perfecto en una demo.
-- **Malentender el entorno de ejecución.** «JavaScript tiene un solo hilo, así que no hay carreras» es verdad a medias. JavaScript no tiene carreras de datos sobre los objetos ordinarios, pero cada `await` es un punto donde corren otras tareas, así que una secuencia de verificar y luego actuar que abarca un `await` es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition).
-- **Aliasing.** Devolver un arreglo o un mapa interno desde un método entrega una referencia mutable. El bliki de Fowler llama a la versión de un solo hilo un aliasing bug; con concurrencia se vuelve una carrera.
-- **Verificar y luego actuar, y leer-modificar-escribir.** «Si hay suficientes existencias, decreméntalas» y `count = count + 1` son dos o tres pasos que deben ocurrir como uno solo. Sin [atomicidad](https://en.wikipedia.org/wiki/Linearizability), otro flujo se puede colar en medio. Esta es la misma forma que el bug de seguridad de [tiempo de verificación a tiempo de uso](https://en.wikipedia.org/wiki/Time_of_check_to_time_of_use).
+- **Tratar la concurrencia como algo de último momento.** El código escrito para un llamador a la vez después lo ejecuta un pool de hilos, un framework web asíncrono o un entorno serverless que reutiliza instancias.
+- **La comodidad de las globales.** Un mapa a nivel de módulo o un [Singleton](../singleton/) es el lugar más fácil para guardar datos en caché o esconder «la solicitud actual», y funciona perfectamente en una demo.
+- **Malentender el entorno de ejecución.** «JavaScript tiene un solo hilo, así que no hay carreras» es verdad a medias. JavaScript no tiene carreras de datos sobre los objetos ordinarios, pero cada `await` es un punto donde se ejecutan otras tareas, así que una secuencia de verificar y después actuar que abarca un `await` es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition).
+- **Aliasing.** Devolver un array o un mapa interno desde un método entrega una referencia mutable. El bliki de Fowler llama a la versión de un solo hilo un aliasing bug; con concurrencia se convierte en una carrera.
+- **Verificar y después actuar, y leer-modificar-escribir.** «Si hay suficientes existencias, decreméntalas» y `count = count + 1` son dos o tres pasos que deben ocurrir como uno solo. Sin [atomicidad](https://en.wikipedia.org/wiki/Linearizability), otro flujo se puede colar en medio. Esta es la misma forma que el bug de seguridad de [tiempo de verificación a tiempo de uso](https://en.wikipedia.org/wiki/Time_of_check_to_time_of_use).
 - **Escalar hacia fuera sin repensar el estado.** Una caché en memoria que era la fuente de verdad en un servidor está mal en el momento en que arranca una segunda instancia.
 
 ## Consecuencias
 
 - **Datos corruptos.** Las actualizaciones perdidas y las invariantes inconsistentes llegan a la base de datos y al libro mayor, donde son caras de encontrar y de reparar.
 - **Incidentes de seguridad y privacidad.** Los datos por solicitud en variables compartidas se filtran entre personas usuarias.
-- **Defectos que no se pueden reproducir.** El bug depende de un intercalado específico, así que aparece en producción en el tráfico pico y nunca en la máquina de un desarrollador. Los costos de depuración son muy altos.
+- **Defectos que no se pueden reproducir.** El bug depende de un intercalado específico, así que aparece en producción en el tráfico pico y nunca en la máquina de un desarrollador. Los costes de depuración son muy altos.
 - **Miedo al cambio.** La gente tiene miedo de tocar código sobre el que no puede razonar, así que se calcifica.
-- **Fallas relacionadas con los candados.** Arreglar las carreras a pedazos con candados introduce interbloqueos, inversión de prioridades y colapso del rendimiento bajo contención.
-- **Escalamiento bloqueado.** No puedes correr de forma segura más instancias ni más hilos, así que el trabajo de rendimiento se estanca.
+- **Fallos relacionados con los bloqueos.** Arreglar las carreras a trozos con bloqueos introduce interbloqueos, inversión de prioridades y colapso del rendimiento bajo contención.
+- **Escalado bloqueado.** No puedes ejecutar de forma segura más instancias ni más hilos, así que el trabajo de rendimiento se estanca.
 
 ## Ejemplo
 
-Un servicio de entradas vende entradas de admisión general. Un middleware fija el cliente actual, y el código de reservas verifica las existencias, aplica una retención de pago y luego decrementa las existencias.
+Un servicio de entradas vende entradas de admisión general. Un middleware fija el cliente actual, y el código de reservas verifica las existencias, aplica una retención de pago y después decrementa las existencias.
 
 ```typescript
 // tickets.ts
@@ -126,9 +126,9 @@ De una sola causa salen tres bugs distintos:
 
 1. **Actualización perdida (sobreventa).** Las dos solicitudes leen `available = 2` antes de que cualquiera llegue a `stock.set`, así que las dos tienen éxito y las dos escriben 0. Se venden cuatro entradas para una sección del recinto que tiene dos.
 2. **Fuga de contexto.** `currentCustomerId` se vuelve a leer después del `await`, cuando el middleware de Bob ya lo sobrescribió. La reserva pagada de Alice queda registrada a nombre de Bob.
-3. **Aliasing.** `allReservations` devuelve el arreglo interno, así que un endpoint de informes que ordena o vacía su resultado cambia los propios datos del servicio.
+3. **Aliasing.** `allReservations` devuelve el array interno, así que un endpoint de informes que ordena o vacía su resultado cambia los propios datos del servicio.
 
-No hay hilos involucrados. El mismo código en Java o Go, con hilos reales, agregaría encima lecturas desgarradas y problemas de visibilidad de memoria.
+No hay hilos involucrados. El mismo código en Java o Go, con hilos reales, añadiría encima lecturas desgarradas y problemas de visibilidad de memoria.
 
 ## Solución refactorizada
 
@@ -211,11 +211,11 @@ console.log(desk.reservations().length); // 1, and callers get a copy
 
 Qué cambió:
 
-- **Un dueño, operaciones atómicas.** `Inventory` es el único código que toca las cantidades, y `tryTake` verifica y decrementa en un solo paso síncrono. El `await` ahora está después de que las existencias ya se tomaron, con un `giveBack` compensatorio si el pago falla. En un lenguaje con hilos, la misma clase protegería sus métodos con un candado, que es el patrón [Objeto monitor](../objeto-monitor/).
+- **Un dueño, operaciones atómicas.** `Inventory` es el único código que toca las cantidades, y `tryTake` verifica y decrementa en un solo paso síncrono. El `await` ahora está después de que las existencias ya se tomaron, con un `giveBack` compensatorio si el pago falla. En un lenguaje con hilos, la misma clase protegería sus métodos con un bloqueo, que es el patrón [Objeto monitor](../objeto-monitor/).
 - **Sin contexto ambiental.** El cliente viaja como parámetro. Cuando pasar un parámetro por muchas capas no es práctico, usa un mecanismo por tarea como `AsyncLocalStorage` de Node o el almacenamiento local de hilo, nunca una variable de módulo.
 - **Valores inmutables en la frontera.** Cada reserva es un [Objeto inmutable](../objeto-inmutable/) congelado, y las colecciones se devuelven como copias. Los llamadores pueden leer con libertad sin coordinación. Para las colecciones de mucha lectura, la [Copia en escritura](../copia-en-escritura/) da la misma garantía sin copiar en cada lectura.
 
-Esto arregla la carrera dentro de un proceso. Una vez que corres dos instancias, las existencias en memoria están mal sin importar con cuánto cuidado las protejas, porque cada instancia tiene su propia copia. Mueve el estado compartido al sistema construido para coordinarlo, y haz que la actualización sea condicional:
+Esto arregla la carrera dentro de un proceso. Una vez que ejecutas dos instancias, las existencias en memoria están mal sin importar con cuánto cuidado las protejas, porque cada instancia tiene su propia copia. Mueve el estado compartido al sistema construido para coordinarlo, y haz que la actualización sea condicional:
 
 ```typescript
 interface Sql { query(text: string, params: unknown[]): Promise<{ rowCount: number | null }> }
@@ -235,26 +235,26 @@ La base de datos hace la verificación y el decremento como una sola sentencia a
 
 El estado mutable compartido a veces es la herramienta correcta, siempre que sea deliberado, tenga dueño y esté coordinado:
 
-- **Estructuras de datos críticas para el rendimiento.** Las colas, las cachés y los contadores concurrentes dentro de los entornos de ejecución y de las bases de datos comparten memoria a propósito, construidos por especialistas con atómicos y un razonamiento cuidadoso sobre el ordenamiento de memoria (`java.util.concurrent` de Java es el ejemplo canónico). Usa estas bibliotecas en lugar de hacer las tuyas.
+- **Estructuras de datos críticas para el rendimiento.** Las colas, las cachés y los contadores concurrentes dentro de los entornos de ejecución y de las bases de datos comparten memoria a propósito, construidos por especialistas con atómicos y un razonamiento cuidadoso sobre la ordenación de memoria (`java.util.concurrent` de Java es el ejemplo canónico). Usa estas bibliotecas en lugar de hacer las tuyas.
 - **Trabajo numérico en paralelo.** Los workers que dividen un búfer grande en regiones disjuntas (por ejemplo, `SharedArrayBuffer` con `Atomics` en JavaScript) evitan copiar gigabytes de datos. Cada región sigue teniendo exactamente un escritor a la vez.
 - **Configuración y cachés de todo el proceso, de lectura casi exclusiva**, que se escriben una vez al arrancar, o que se reemplazan por completo con un intercambio atómico de referencia, para que los lectores siempre vean una versión completa.
-- **Herramientas y scripts de un solo hilo** donde nada corre de forma concurrente. Entonces tienes, como mucho, los olores más leves de [Datos mutables](../datos-mutables/) y [Datos globales](../datos-globales/).
+- **Herramientas y scripts de un solo hilo** donde nada se ejecuta de forma concurrente. Entonces tienes, como mucho, los olores más leves de [Datos mutables](../datos-mutables/) y [Datos globales](../datos-globales/).
 
 ## Cuándo no usarlo
 
 - **Para datos por solicitud o por persona usuaria.** La persona usuaria actual, el inquilino, la configuración regional y la transacción pertenecen a parámetros o a un contexto local de la tarea, nunca a variables de módulo ni a singletons.
-- **Cuando una verificación y una actualización abarcan un `await` o la liberación de un candado.** Haz atómico el par o compensa la falla.
+- **Cuando una verificación y una actualización abarcan un `await` o la liberación de un bloqueo.** Haz atómico el par o compensa el fallo.
 - **Cuando los datos deben ser correctos entre instancias.** El estado en memoria de un servicio escalado de forma horizontal es, en el mejor de los casos, una caché; mantén la fuente de verdad en un almacén con transacciones o actualizaciones condicionales.
 - **Cuando devuelves colecciones u objetos internos.** Devuelve copias o vistas inmutables.
-- **Cuando no puedes nombrar al dueño.** Si nadie puede decir qué componente tiene permitido cambiar los datos, el diseño necesita un dueño antes que un candado.
+- **Cuando no puedes nombrar al dueño.** Si nadie puede decir qué componente tiene permitido cambiar los datos, el diseño necesita un dueño antes que un bloqueo.
 
 ## Patrones relacionados
 
-- [Datos mutables](../datos-mutables/): el olor de código de los datos que se cambian desde muchos lugares; el estado mutable compartido le agrega concurrencia.
+- [Datos mutables](../datos-mutables/): el olor de código de los datos que se cambian desde muchos lugares; el estado mutable compartido le añade concurrencia.
 - [Datos globales](../datos-globales/): el olor de los datos alcanzables desde cualquier lugar, un portador común del estado mutable compartido.
 - [Objeto inmutable](../objeto-inmutable/): el estado que no puede cambiar se puede compartir sin coordinación.
 - [Modelo de actores](../modelo-de-actores/): evita compartir dándole a cada pieza de estado un dueño que procesa los mensajes de forma secuencial.
-- [Objeto monitor](../objeto-monitor/): coordina el acceso protegiendo los métodos de un objeto con un candado.
+- [Objeto monitor](../objeto-monitor/): coordina el acceso protegiendo los métodos de un objeto con un bloqueo.
 - [Copia en escritura](../copia-en-escritura/): permite que muchos lectores compartan un valor mientras los escritores trabajan sobre copias privadas.
 - [Control de concurrencia optimista](../control-de-concurrencia-optimista/): detecta las actualizaciones en conflicto sobre datos compartidos al momento de confirmar.
 - [Singleton](../singleton/): un hogar frecuente del estado mutable compartido accidental.

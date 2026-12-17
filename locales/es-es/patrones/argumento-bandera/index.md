@@ -36,7 +36,7 @@ Un argumento bandera es un parámetro, normalmente un `boolean`, que un llamador
 ## Síntomas
 
 - Llamadas con literales sueltos `true`, `false` o `null` que no puedes leer sin abrir la función: `createUser(data, true, false)`.
-- Parámetros llamados `isX`, `skipY`, `forceZ`, `dryRun`, `silent` o `mode` que se verifican una vez cerca del inicio de la función y luego la dividen en dos caminos.
+- Parámetros llamados `isX`, `skipY`, `forceZ`, `dryRun`, `silent` o `mode` que se verifican una vez cerca del inicio de la función y después la dividen en dos caminos.
 - Comentarios en las llamadas como `/* sendEmail */ true`, un remedio para una firma ilegible.
 - Los llamadores casi siempre pasan un literal, nunca una variable. La elección se conoce cuando se escribe el código, no en tiempo de ejecución.
 - Varias banderas en una función, así que el cuerpo prueba combinaciones de ellas y algunas combinaciones no tienen sentido o están prohibidas (`preview: true, sendEmail: true`).
@@ -44,30 +44,30 @@ Un argumento bandera es un parámetro, normalmente un `boolean`, que un llamador
 
 ## Por qué perjudica
 
-**Las llamadas se vuelven ilegibles.** `bookAppointment(patient, slot, true)` esconde el hecho más importante de la llamada. Quienes revisan tienen que saltar a la definición para saber que `true` significa «es una emergencia, sáltate el depósito y llama al médico de guardia». Intercambia dos booleanos por error y el compilador queda feliz, porque los dos son booleanos. A esto a veces se le llama la «trampa booleana».
+**Las llamadas se hacen ilegibles.** `bookAppointment(patient, slot, true)` esconde el hecho más importante de la llamada. Quienes revisan tienen que saltar a la definición para saber que `true` significa «es una emergencia, sáltate el depósito y llama al médico de guardia». Intercambia dos booleanos por error y el compilador queda feliz, porque los dos son booleanos. A esto a veces se le llama la «trampa booleana».
 
 **La función hace dos cosas.** Una bandera es un anuncio de que la función tiene dos trabajos. Cada trabajo tiene sus propias precondiciones, efectos secundarios y pruebas, pero comparten un nombre, una firma y un cuerpo. Los cambios en un camino ponen en riesgo al otro, y el [Principio de responsabilidad única](../principio-de-responsabilidad-única/) se rompe a la escala más pequeña.
 
-**La API esconde lo que es posible.** Quien hojea los exports de un módulo ve `bookAppointment` y nada que mencione emergencias. Las funciones explícitas (`bookRoutineAppointment`, `bookEmergencyAppointment`) documentan las operaciones que soporta el módulo.
+**La API esconde lo que es posible.** Quien hojea los exports de un módulo ve `bookAppointment` y nada que mencione emergencias. Las funciones explícitas (`bookRoutineAppointment`, `bookEmergencyAppointment`) documentan las operaciones que admite el módulo.
 
-**Las banderas se multiplican.** En cuanto existe una bandera, la siguiente variación es más fácil de agregar como una segunda bandera. Tres booleanos dan ocho combinaciones, la mayoría de las cuales nadie ha probado. Así es como un argumento bandera crece hasta volverse [Explosión combinatoria](../explosión-combinatoria/) y [Complejidad condicional](../complejidad-condicional/).
+**Las banderas se multiplican.** En cuanto existe una bandera, la siguiente variación es más fácil de añadir como una segunda bandera. Tres booleanos dan ocho combinaciones, la mayoría de las cuales nadie ha probado. Así es como un argumento bandera crece hasta convertirse en [Explosión combinatoria](../explosión-combinatoria/) y [Complejidad condicional](../complejidad-condicional/).
 
-**Las pruebas se vuelven más difíciles.** Cada bandera duplica los caminos a través de la función, y cada prueba tiene que fijar banderas que no tienen que ver con lo que verifica.
+**Las pruebas se hacen más difíciles.** Cada bandera duplica los caminos a través de la función, y cada prueba tiene que fijar banderas que no tienen que ver con lo que verifica.
 
-**Acopla al llamador con los detalles internos del llamado.** El diseño estructurado llama [acoplamiento de control](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) a un parámetro que dirige lo que hace otro módulo. El llamador tiene que saber que la función tiene dos caminos internos y qué valor selecciona cuál. Cuando el autor de la función después divide, renombra o reordena los caminos, cada llamador se ve afectado, aunque a ninguno le importe la implementación. Una operación con un nombre explícito, en cambio, solo promete un resultado.
+**Acopla al llamador con los detalles internos del llamado.** El diseño estructurado llama [acoplamiento de control](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) a un parámetro que dirige lo que hace otro módulo. El llamador tiene que saber que la función tiene dos caminos internos y qué valor selecciona cuál. Cuando el autor de la función después divide, renombra o reordena los caminos, cada llamador queda afectado, aunque a ninguno le importe la implementación. Una operación con un nombre explícito, en cambio, solo promete un resultado.
 
 ## Causas
 
-- **Reutilizar mediante un parámetro.** Un segundo comportamiento se parece en un 80 por ciento al primero, así que agregarle una bandera a la función existente parece más barato que escribir una nueva.
+- **Reutilizar mediante un parámetro.** Un segundo comportamiento se parece en un 80 % al primero, así que añadirle una bandera a la función existente parece más barato que escribir una nueva.
 - **Miedo a cambiar las llamadas.** Un parámetro opcional nuevo con un valor predeterminado hace que los llamadores existentes sigan compilando.
 - **Pensar en la implementación, no en las operaciones.** El desarrollador ve «el mismo código con un `if`» en lugar de «dos cosas distintas que hace el negocio».
-- **Pasar una decisión hacia abajo por una cadena de llamadas.** Un manejador de nivel superior conoce el modo y lo pasa como booleano a través de cuatro capas, en lugar de elegir una vez la operación correcta.
-- **Firmas generadas o impuestas por un framework.** Algunas formas de callbacks y manejadores obligan a pasar un booleano, y la costumbre se extiende a código que sí tiene opción.
+- **Pasar una decisión hacia abajo por una cadena de llamadas.** Un gestor de nivel superior conoce el modo y lo pasa como booleano a través de cuatro capas, en lugar de elegir una vez la operación correcta.
+- **Firmas generadas o impuestas por un framework.** Algunas formas de callbacks y gestores obligan a pasar un booleano, y la costumbre se extiende a código que sí tiene opción.
 - **Hábitos del lenguaje.** En los lenguajes sin argumentos con nombre, los booleanos posicionales son la forma predeterminada de expresar opciones.
 
 ## Ejemplo
 
-Un servicio de agendamiento de una clínica reserva citas. Las emergencias se saltan el depósito, pasan al frente de la fila y le avisan al médico de guardia. Alguien agregó una bandera.
+Un servicio de citas de una clínica reserva citas. Las emergencias se saltan el depósito, pasan al principio de la cola y le avisan al médico de guardia. Alguien añadió una bandera.
 
 ```typescript
 interface Patient { id: string; name: string; cardOnFile: string | null }
@@ -147,7 +147,7 @@ await importEmergencyAppointment(patient, slot);
 
 La combinación sin sentido desapareció porque no hay ninguna función para ella. Cada función tiene ahora una suite de pruebas corta y honesta: las reservas de rutina necesitan una tarjeta y retienen un depósito, las reservas de emergencia le avisan al médico, y ninguna suite tiene que mencionar los asuntos de la otra. El camino de importación, antes disfrazado de `true, false`, ahora es una operación con nombre y un comentario que dice para quién es, y alguien que revisa puede preguntar si siquiera debería existir.
 
-A veces el booleano de verdad es un dato, no una elección de operación. Un formulario web envía `isEmergency` desde una casilla, y el manejador tiene que ramificarse según ese valor en algún lugar. Eso está bien: ramifica una vez en el borde y llama a la función explícita.
+A veces el booleano de verdad es un dato, no una elección de operación. Un formulario web envía `isEmergency` desde una casilla, y el gestor tiene que ramificarse según ese valor en algún lugar. Eso está bien: ramifica una vez en el borde y llama a la función explícita.
 
 ```typescript
 export async function handleBookingRequest(body: { patientId: string; slotId: string; isEmergency: boolean }) {
@@ -161,13 +161,13 @@ declare function loadPatient(id: string): Promise<Patient>;
 declare function loadSlot(id: string): Promise<Slot>;
 ```
 
-Fowler hace esta distinción en su entrada de bliki: el olor es una bandera que el llamador fija como literal para elegir comportamiento. Un booleano que llega desde los datos, y se decide en tiempo de ejecución, se puede pasar razonablemente como valor, aunque ramificar temprano, como arriba, sigue leyéndose mejor.
+Fowler hace esta distinción en su entrada de bliki: el olor es una bandera que el llamador fija como literal para elegir comportamiento. Un booleano que llega desde los datos, y se decide en tiempo de ejecución, se puede pasar razonablemente como valor, aunque ramificar pronto, como arriba, sigue leyéndose mejor.
 
 ## Refactorizaciones que ayudan
 
-- [Eliminar argumento bandera](../eliminar-argumento-bandera/): la cura directa. Crea una función explícita para cada valor de la bandera, mueve cada llamada a la función correspondiente y luego borra la bandera.
+- [Eliminar argumento bandera](../eliminar-argumento-bandera/): la cura directa. Crea una función explícita para cada valor de la bandera, mueve cada llamada a la función correspondiente y después borra la bandera.
 - [Extraer función](../extraer-función/): saca los pasos compartidos a un auxiliar privado para que las funciones explícitas se mantengan pequeñas.
-- [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): cuando la bandera selecciona una familia de comportamientos que se repite en muchas funciones, la bandera en realidad es un tipo, y los objetos que conocen su propio comportamiento quitan la ramificación en todos lados.
+- [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): cuando la bandera selecciona una familia de comportamientos que se repite en muchas funciones, la bandera en realidad es un tipo, y los objetos que conocen su propio comportamiento quitan la ramificación en todas partes.
 - [Introducir objeto parámetro](../introducir-objeto-parámetro/): cuando quedan varias opciones de verdad independientes (formato, paginación, configuración regional), un objeto de opciones con campos con nombre al menos hace legibles las llamadas: `exportReport(report, { includeCharts: true })`.
 - [Parametrizar función](../parametrizar-función/) es la dirección inversa: fusiona funciones que difieren solo en un valor. Úsala cuando la diferencia sea un dato (un porcentaje, un límite), no un comportamiento.
 
@@ -178,7 +178,7 @@ Un parámetro booleano o de modo es una elección razonable cuando:
 - **El valor de verdad llega desde los datos** en tiempo de ejecución (la casilla de una persona usuaria, una preferencia guardada) y el comportamiento de la función varía solo en un detalle pequeño, como `setVisible(visible)` o `toggleItem(id, checked)`.
 - **Es un setter de una propiedad booleana.** `setEnabled(enabled: boolean)` es más claro que `enable()` más `disable()` cuando los llamadores siempre tienen un valor a la mano.
 - **Es un campo con nombre en un objeto de opciones** de una utilidad de bajo nivel, como `fs.mkdir(path, { recursive: true })`. Los campos con nombre quitan el problema de legibilidad, aunque no el de los dos comportamientos.
-- **La API pública está congelada** y no puedes agregar funciones sin una versión mayor. Conserva la bandera, agrega envoltorios explícitos y marca la bandera como obsoleta después.
+- **La API pública está congelada** y no puedes añadir funciones sin una versión mayor. Conserva la bandera, añade envoltorios explícitos y marca la bandera como obsoleta después.
 
 ## Cuándo no usarlo
 

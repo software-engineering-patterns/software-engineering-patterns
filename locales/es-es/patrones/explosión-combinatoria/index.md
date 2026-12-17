@@ -3,7 +3,7 @@ title: Explosión combinatoria
 slug: explosión-combinatoria
 category: code-smells
 kind: code-smell
-summary: Muchos métodos o clases casi idénticos, uno por cada combinación de unas cuantas opciones independientes, así que el código crece de forma multiplicativa cada vez que se agrega una opción.
+summary: Muchos métodos o clases casi idénticos, uno por cada combinación de unas cuantas opciones independientes, así que el código crece de forma multiplicativa cada vez que se añade una opción.
 aliases:
   - Explosión de clases
   - Explosión de métodos
@@ -35,18 +35,18 @@ La explosión combinatoria es el olor del código que tiene un método o una cla
 
 - Nombres de métodos formados por una raíz compartida más una cola creciente de calificativos unidos con `And`, `With` o `By`.
 - Nombres de clases que concatenan funcionalidades: `RetryingAuditedSmsNotifier`.
-- Cuerpos que son 90 por ciento idénticos, y difieren solo en qué filtros, pasos o envoltorios incluyen.
-- Solicitudes de funcionalidades que se contestan con «todavía no tenemos un método para esa combinación», seguido de un método nuevo.
+- Cuerpos que son idénticos en un 90 %, y difieren solo en qué filtros, pasos o envoltorios incluyen.
+- Solicitudes de funcionalidades que se contestan con «todavía no tenemos un método para esa combinación», acompañado de un método nuevo.
 - Huecos en la cuadrícula: algunas combinaciones existen, otras no, y nadie sabe si las que faltan están prohibidas o simplemente nunca se escribieron.
 - Una función con varios parámetros que son cada uno un [Argumento bandera](../argumento-bandera/), cuyo cuerpo es una maraña de condiciones sobre sus combinaciones. Es el mismo olor escondido dentro de una sola firma.
 
 ## Por qué perjudica
 
-**El crecimiento es multiplicativo.** Con opciones de tamaños N, M y K, la cobertura completa necesita N por M por K variantes. Agregar una opción más de sí o no duplica la cuenta. Ningún equipo las escribe todas, así que el código termina con un subconjunto arbitrario determinado por las solicitudes que llegaron por casualidad.
+**El crecimiento es multiplicativo.** Con opciones de tamaños N, M y K, la cobertura completa necesita N por M por K variantes. Añadir una opción más de sí o no duplica el recuento. Ningún equipo las escribe todas, así que el código termina con un subconjunto arbitrario determinado por las solicitudes que llegaron por casualidad.
 
 **La duplicación viene incluida.** Cada variante repite la lógica compartida. Un bug en el filtro de precio se tiene que corregir en cada método que filtra por precio, y alguno se va a pasar por alto. Ver [Código duplicado](../código-duplicado/).
 
-**La API es impredecible.** Los llamadores no pueden adivinar si existe una combinación. Leen la lista de métodos, encuentran el más parecido y luego filtran el resto en memoria, a menudo cargando muchos más datos de los que necesitan.
+**La API es impredecible.** Los llamadores no pueden adivinar si existe una combinación. Leen la lista de métodos, encuentran el más parecido y después filtran el resto en memoria, a menudo cargando muchos más datos de los que necesitan.
 
 **Las pruebas son imposibles de terminar.** Las pruebas o cubren cada variante (caro y repetitivo) o una muestra (lo que deja sin probar la mayoría de las variantes). Ninguna de las dos te dice que cada opción funciona por sí sola y se compone correctamente con las demás, que es lo que de verdad quieres saber.
 
@@ -54,8 +54,8 @@ La explosión combinatoria es el olor del código que tiene un método o una cla
 
 ## Causas
 
-- **Agregar exactamente lo que se pidió.** Cada requisito nuevo llega como «buscar por categoría y marca», y la respuesta más rápida es un método con ese nombre.
-- **La herencia como única herramienta para la variación.** Cada funcionalidad se agrega con una subclase, y cada par de funcionalidades necesita su propia subclase.
+- **Añadir exactamente lo que se pidió.** Cada requisito nuevo llega como «buscar por categoría y marca», y la respuesta más rápida es un método con ese nombre.
+- **La herencia como única herramienta para la variación.** Cada funcionalidad se añade con una subclase, y cada par de funcionalidades necesita su propia subclase.
 - **Métodos de consulta que reflejan las pantallas de la interfaz de usuario.** Cada pantalla recibe un método de repositorio dedicado.
 - **Una abstracción que falta.** El código no tiene el concepto de «un filtro» o «un paso» como valor, así que la combinación no se puede representar como datos; se tiene que representar como código.
 
@@ -97,7 +97,7 @@ class ProductRepository {
 }
 ```
 
-Seis métodos cubren un puñado de las 16 combinaciones de cuatro filtros opcionales encima de la categoría. Fíjate bien en `findInStockByCategoryUnderPrice`: usa `<` donde `findByCategoryUnderPrice` usa `<=`, así que un producto de 50.00 dólares aparece en una pantalla y no en la otra. Nadie lo hizo a propósito. Y cuando el equipo de móviles pide «en existencia, por marca, debajo de un precio, mejor calificados», la única respuesta es un séptimo método.
+Seis métodos cubren un puñado de las 16 combinaciones de cuatro filtros opcionales encima de la categoría. Fíjate bien en `findInStockByCategoryUnderPrice`: usa `<` donde `findByCategoryUnderPrice` usa `<=`, así que un producto de 50,00 dólares aparece en una pantalla y no en la otra. Nadie lo hizo a propósito. Y cuando el equipo de móviles pide «en existencia, por marca, debajo de un precio, mejor calificados», la única respuesta es un séptimo método.
 
 Cada filtro es independiente de los demás, así que convierte cada uno en un valor y compónlos. Este es el patrón [Especificación](../especificación/):
 
@@ -134,9 +134,9 @@ const clearance = repo.find(all(inCategory("jackets"), not(inStock)));
 const giftIdeas = repo.find(all(any(inCategory("socks"), inCategory("insoles")), pricedAtMost(1_500)));
 ```
 
-El repositorio tiene un solo método. Cada filtro se escribe una vez, así que «debajo de un precio» tiene una sola definición y el bug de `<` contra `<=` no puede ocurrir. Cada filtro se prueba una vez por sí solo, y unas cuantas pruebas verifican los combinadores. Agregar un filtro de color es una línea, no una duplicación. Kerievsky describe este movimiento como Replace Implicit Language with Interpreter (reemplazar un lenguaje implícito con un [Intérprete](../intérprete/)): los nombres de los métodos eran un lenguaje de consulta implícito, y ahora el lenguaje es explícito.
+El repositorio tiene un solo método. Cada filtro se escribe una vez, así que «debajo de un precio» tiene una sola definición y el bug de `<` contra `<=` no puede ocurrir. Cada filtro se prueba una vez por sí solo, y unas cuantas pruebas verifican los combinadores. Añadir un filtro de color es una línea, no una duplicación. Kerievsky describe este movimiento como Replace Implicit Language with Interpreter (reemplazar un lenguaje implícito con un [Intérprete](../intérprete/)): los nombres de los métodos eran un lenguaje de consulta implícito, y ahora el lenguaje es explícito.
 
-Las pruebas también cambian de forma. En lugar de una prueba por método del repositorio, escribes una prueba pequeña por especificación (`pricedAtMost(5_000)` acepta un producto de exactamente 5,000 centavos y rechaza uno de 5,001) y unas cuantas para los combinadores (`all()` sin argumentos coincide con todo, `not` invierte). Esas pruebas, más una prueba de integración de que el repositorio aplica cualquier especificación que reciba, cubren cada combinación, incluidas las que nadie ha pedido todavía.
+Las pruebas también cambian de forma. En lugar de una prueba por método del repositorio, escribes una prueba pequeña por especificación (`pricedAtMost(5_000)` acepta un producto de exactamente 5000 céntimos y rechaza uno de 5001) y unas cuantas para los combinadores (`all()` sin argumentos coincide con todo, `not` invierte). Esas pruebas, más una prueba de integración de que el repositorio aplica cualquier especificación que reciba, cubren cada combinación, incluidas las que nadie ha pedido todavía.
 
 En un sistema real, el repositorio habla con una base de datos, y filtrar en memoria no es una opción. La misma idea sigue aplicando: haz que cada especificación produzca un fragmento de consulta (una cláusula `WHERE` y sus parámetros, o una llamada a un constructor de consultas) además de, o en lugar de, un predicado en memoria. Muchos constructores de consultas y mapeadores objeto-relacionales ya funcionan así.
 
@@ -174,7 +174,7 @@ const orderShipped: Notifier = new Audited(new Retrying(new SmsNotifier(), 3), c
 await orderShipped.send("+15555550100", "Your order has shipped.");
 ```
 
-Dos canales y dos funcionalidades necesitan cuatro clases, no ocho, y una tercera funcionalidad agrega una clase en lugar de duplicar la cuenta. Cuando las dos dimensiones son ambas «tipos de cosa» en lugar de un núcleo más capas opcionales (por ejemplo, formatos de informe por canales de entrega), el [Puente](../puente/) las divide en dos jerarquías unidas por composición.
+Dos canales y dos funcionalidades necesitan cuatro clases, no ocho, y una tercera funcionalidad añade una clase en lugar de duplicar el recuento. Cuando las dos dimensiones son ambas «tipos de cosa» en lugar de un núcleo más capas opcionales (por ejemplo, formatos de informe por canales de entrega), el [Puente](../puente/) las divide en dos jerarquías unidas por composición.
 
 ## Refactorizaciones que ayudan
 
@@ -191,7 +191,7 @@ Vivir con unos cuantos métodos de combinación es razonable cuando:
 - **Hay solo dos o tres variantes** y ninguna señal de que vengan más. Un conjunto pequeño y fijo de consultas con nombre es más fácil de leer que un framework de especificaciones.
 - **Cada combinación es un concepto de negocio con nombre** y significado propio, como `findReorderCandidates`, en lugar de una pila arbitraria de filtros. Vale la pena conservar los nombres que significan algo para el negocio, y se pueden implementar internamente con especificaciones.
 - **El rendimiento exige consultas afinadas a mano** para unas cuantas combinaciones calientes, cada una respaldada por un índice específico. Conserva esas con nombre y usa consultas componibles para el resto.
-- **Las opciones no son independientes.** Si algunas combinaciones son ilegales, una lista explícita de las variantes soportadas documenta las reglas mejor que un combinador que permite cualquier cosa.
+- **Las opciones no son independientes.** Si algunas combinaciones son ilegales, una lista explícita de las variantes admitidas documenta las reglas mejor que un combinador que permite cualquier cosa.
 
 ## Cuándo no usarlo
 
@@ -199,9 +199,9 @@ Refactoriza cuando:
 
 - Los nombres de métodos o clases son concatenaciones de opciones independientes.
 - Las variantes del mismo filtro o de la misma funcionalidad se han separado, como con el bug de `<` y `<=`.
-- Cada requisito nuevo agrega una variante en lugar de reutilizar piezas.
+- Cada requisito nuevo añade una variante en lugar de reutilizar piezas.
 - Los llamadores cargan resultados amplios y filtran en memoria porque la combinación que necesitan no existe.
-- Agregar una opción duplicaría el número de métodos o de clases.
+- Añadir una opción duplicaría el número de métodos o de clases.
 
 ## Patrones relacionados
 

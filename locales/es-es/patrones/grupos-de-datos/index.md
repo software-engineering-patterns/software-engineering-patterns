@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-Los grupos de datos son conjuntos de valores que siguen apareciendo juntos: los mismos tres o cuatro campos en varias clases, el mismo puñado de parámetros en muchas firmas de funciones. Una hora de inicio, una hora de fin y una zona horaria. Una calle, una ciudad, un código postal y un país. Un monto y una moneda. Es claro que van juntos, y aun así el código nunca lo dice, así que cada función tiene que aceptarlos, validarlos y pasarlos por separado. La cura es darle al grupo un nombre y un tipo, y luego dejar que el comportamiento se junte a su alrededor.
+Los grupos de datos son conjuntos de valores que siguen apareciendo juntos: los mismos tres o cuatro campos en varias clases, el mismo puñado de parámetros en muchas firmas de funciones. Una hora de inicio, una hora de fin y una zona horaria. Una calle, una ciudad, un código postal y un país. Un importe y una moneda. Es claro que van juntos, y aun así el código nunca lo dice, así que cada función tiene que aceptarlos, validarlos y pasarlos por separado. La cura es darle al grupo un nombre y un tipo, y después dejar que el comportamiento se reúna a su alrededor.
 
 ## Síntomas
 
@@ -40,25 +40,25 @@ Fowler y Beck ofrecen una prueba nítida: borra uno de los valores. Si los demá
 
 ## Por qué perjudica
 
-Un grupo de datos es un concepto que falta. El dominio tiene un «intervalo de tiempo» o una «dirección», pero el código solo tiene valores sueltos, así que todo lo que esa idea debería poseer termina en otro lado.
+Un grupo de datos es un concepto que falta. El dominio tiene un «intervalo de tiempo» o una «dirección», pero el código solo tiene valores sueltos, así que todo lo que esa idea debería poseer termina en otro sitio.
 
-- **Las firmas se vuelven largas y frágiles.** Cada función que toca el concepto recibe tres o cuatro parámetros en lugar de uno. Eso por sí solo causa el olor de la [Lista de parámetros larga](../lista-de-parámetros-larga/), y agregar un quinto integrante (una zona horaria agregada después, por ejemplo) significa editar cada firma de la cadena.
+- **Las firmas se hacen largas y frágiles.** Cada función que toca el concepto recibe tres o cuatro parámetros en lugar de uno. Eso por sí solo causa el olor de la [Lista de parámetros larga](../lista-de-parámetros-larga/), y añadir un quinto integrante (una zona horaria añadida después, por ejemplo) significa editar cada firma de la cadena.
 - **Las reglas se duplican o se olvidan.** «El fin debe ser después del inicio» se debería verificar una vez, cuando se crea un intervalo. Con valores sueltos, cada receptor o lo vuelve a verificar o confía en que alguien más arriba lo hizo. Las dos cosas son malas: la primera duplica código, la segunda deja entrar datos inválidos por la única ruta que lo olvidó.
-- **Los argumentos confundidos compilan.** Dos parámetros `Date`, o dos parámetros `string`, se pueden intercambiar sin ningún error de tipos. Intercambiar el inicio y el fin produce duraciones negativas y verificaciones de traslape invertidas que solo aparecen en los casos límite.
-- **El comportamiento no tiene hogar.** La duración, el traslape, la contención y el formato son operaciones naturales de un intervalo de tiempo. Sin un tipo donde ponerlas, se vuelven funciones libres en módulos de utilidades, a menudo escritas dos veces.
+- **Los argumentos confundidos compilan.** Dos parámetros `Date`, o dos parámetros `string`, se pueden intercambiar sin ningún error de tipos. Intercambiar el inicio y el fin produce duraciones negativas y verificaciones de solapamiento invertidas que solo aparecen en los casos límite.
+- **El comportamiento no tiene hogar.** La duración, el solapamiento, la contención y el formato son operaciones naturales de un intervalo de tiempo. Sin un tipo donde ponerlas, se convierten en funciones libres en módulos de utilidades, a menudo escritas dos veces.
 - **Esconde el lenguaje del dominio.** La gente del equipo dice «intervalo». El código dice `startsAt, endsAt, timeZone`. El desajuste hace el código más difícil de leer y de discutir.
 
 ## Causas
 
-- **Crecimiento incremental.** Una función empieza con `startsAt` y `endsAt`. Después alguien agrega `timeZone` para corregir un bug. Cada paso fue pequeño, y nadie se detuvo a notar que el trío se había vuelto un concepto.
+- **Crecimiento incremental.** Una función empieza con `startsAt` y `endsAt`. Después alguien añade `timeZone` para corregir un bug. Cada paso fue pequeño, y nadie se detuvo a notar que el trío se había convertido en un concepto.
 - **Reflejar las formas del almacenamiento o del transporte.** Las filas de la base de datos y las cargas útiles JSON son planas, así que el código que las lee se queda plano, y lo plano se propaga hacia dentro.
 - **Copiar y pegar firmas.** Una función nueva se escribe copiando una vecina, y hereda su lista de parámetros.
-- **Reticencia a crear tipos pequeños.** Algunos equipos ven una clase de dos campos como ceremonia. En TypeScript, un tipo de objeto en línea se siente barato pero rara vez recibe un nombre o comportamiento, así que no arregla el problema.
+- **Reticencia a crear tipos pequeños.** Algunos equipos ven una clase de dos campos como ceremonia. En TypeScript, un tipo de objeto en línea parece barato pero rara vez recibe un nombre o comportamiento, así que no arregla el problema.
 - **[Obsesión por los primitivos](../obsesión-por-los-primitivos/).** La costumbre de usar tipos integrados para los conceptos del dominio tiende a dejar los conceptos de varios valores como grupos de primitivos.
 
 ## Ejemplo
 
-Un sistema de reservas de salas de juntas pasa la hora de inicio, la hora de fin y la zona horaria por cada capa.
+Un sistema de reservas de salas de reuniones pasa la hora de inicio, la hora de fin y la zona horaria por cada capa.
 
 ```typescript
 interface Booking {
@@ -103,9 +103,9 @@ const service = new BookingService();
 service.book("room-4b", "dana@example.com", new Date("2026-03-02T15:00:00Z"), new Date("2026-03-02T16:00:00Z"), "America/Chicago");
 ```
 
-Aplica la prueba de borrar a `startsAt`, `endsAt` y `timeZone`: ninguno significa mucho sin los otros. La verificación de «fin después del inicio» vive solo en `book`, así que una ruta de reprogramación agregada el próximo trimestre se tiene que acordar de repetirla. Y `overlaps` recibe cuatro fechas seguidas, una firma que prácticamente invita a intercambiar un argumento.
+Aplica la prueba de borrar a `startsAt`, `endsAt` y `timeZone`: ninguno significa mucho sin los otros. La verificación de «fin después del inicio» vive solo en `book`, así que una ruta de reprogramación añadida el próximo trimestre se tiene que acordar de repetirla. Y `overlaps` recibe cuatro fechas seguidas, una firma que prácticamente invita a intercambiar un argumento.
 
-La refactorización empieza con [Introducir objeto parámetro](../introducir-objeto-parámetro/) (o [Extraer clase](../extraer-clase/) para los campos de `Booking`), y crea un `TimeSlot`. Luego viene el paso que paga todo el ejercicio: mover al tipo nuevo el comportamiento que usa el grupo.
+La refactorización empieza con [Introducir objeto parámetro](../introducir-objeto-parámetro/) (o [Extraer clase](../extraer-clase/) para los campos de `Booking`), y crea un `TimeSlot`. Después viene el paso que paga todo el ejercicio: mover al tipo nuevo el comportamiento que usa el grupo.
 
 ```typescript
 export class TimeSlot {
@@ -183,7 +183,7 @@ Una advertencia: si te detienes después de introducir el objeto parámetro y nu
 - [Introducir objeto parámetro](../introducir-objeto-parámetro/): reemplaza un grupo recurrente de parámetros con un solo objeto. Empieza con las firmas que aparecen con más frecuencia.
 - [Extraer clase](../extraer-clase/): cuando el grupo es un conjunto de campos dentro de una clase, sácalos a su propia clase y guarda una referencia a ella.
 - [Preservar el objeto completo](../preservar-el-objeto-completo/): una vez que el objeto existe, pásalo completo en lugar de volver a desempacarlo en sus partes en cada llamada.
-- [Mover función](../mover-función/): mueve al tipo nuevo las funciones libres que operan sobre el grupo (duración, traslape, formato). Aquí es donde de verdad se cura el olor.
+- [Mover función](../mover-función/): mueve al tipo nuevo las funciones libres que operan sobre el grupo (duración, solapamiento, formato). Aquí es donde de verdad se cura el olor.
 - [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/): a menudo útil en la misma pasada, para integrantes individuales del grupo como la zona horaria.
 
 ## Cuándo usarlo
@@ -192,7 +192,7 @@ Estas son las situaciones en las que tolerar el olor es una elección razonable.
 
 - Los valores aparecen juntos solo en uno o dos lugares, y el grupo no tiene comportamiento propio. Un par de coordenadas que se pasa a una sola llamada de dibujo no necesita una clase.
 - Estás en una frontera del sistema que es plana por naturaleza: parámetros de SQL, columnas de un CSV o un esquema de una API externa que no controlas. Mantén la forma plana en el adaptador, y convierte a un tipo adecuado en cuanto los datos entren a tu dominio.
-- La función es crítica para el rendimiento y corre en un ciclo cerrado donde asignar objetos importa de forma medible, como el código numérico sobre arreglos grandes. Perfila primero; esto rara vez es el verdadero cuello de botella.
+- La función es crítica para el rendimiento y se ejecuta en un bucle cerrado donde asignar objetos importa de forma medible, como el código numérico sobre arrays grandes. Perfila primero; esto rara vez es el verdadero cuello de botella.
 - Los valores aparecen juntos solo por coincidencia. Si borrar uno deja a los demás con significado, no son un grupo, y juntarlos acoplaría ideas sin relación.
 
 ## Cuándo no usarlo
@@ -203,7 +203,7 @@ Estas son las situaciones en las que deberías corregir el olor en lugar de vivi
 - La validación del grupo está duplicada, o falta en algunas rutas.
 - Un bug vino de intercambiar valores del mismo tipo.
 - Sigues escribiendo funciones auxiliares que reciben todo el grupo como argumentos; esas funciones quieren ser métodos.
-- Estás a punto de agregarle otro integrante al grupo, lo que significaría editar cada firma que lo carga.
+- Estás a punto de añadirle otro integrante al grupo, lo que significaría editar cada firma que lo carga.
 
 ## Patrones relacionados
 

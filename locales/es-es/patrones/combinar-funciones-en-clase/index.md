@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-Combinar funciones en clase encuentra un grupo de funciones que trabajan todas sobre los mismos datos, normalmente porque todas reciben el mismo registro como primer argumento, y las mueve, junto con esos datos, a una clase. Entonces los llamadores le piden al objeto lo que necesitan en lugar de pasar los datos crudos a funciones libres. La clase le da un hogar a la lógica compartida, quita los argumentos repetidos y hace visible el grupo como un concepto. Se agregó al catálogo en la segunda edición de *Refactoring* de Martin Fowler.
+Combinar funciones en clase encuentra un grupo de funciones que trabajan todas sobre los mismos datos, normalmente porque todas reciben el mismo registro como primer argumento, y las mueve, junto con esos datos, a una clase. Entonces los llamadores le piden al objeto lo que necesitan en lugar de pasar los datos crudos a funciones libres. La clase le da un hogar a la lógica compartida, quita los argumentos repetidos y hace visible el grupo como un concepto. Se añadió al catálogo en la segunda edición de *Refactoring* de Martin Fowler.
 
 ## Motivación
 
@@ -35,15 +35,15 @@ Las clases son la forma básica en que los lenguajes orientados a objetos empaqu
 - El mismo valor derivado se calcula en más de un módulo: «cargo base», «horas extra», «existencias disponibles». A veces con la misma fórmula, a veces con fórmulas sutilmente distintas.
 - Alguien ya extrajo un auxiliar para uno de esos cálculos, pero vive en un archivo de utilidades que la mitad de los llamadores no conoce.
 
-La motivación de Fowler trata en parte de quitar la duplicación y en parte de la comunicación. Poner las funciones en una clase les da una referencia compartida a los datos, así que puedes quitar el argumento repetido de cada llamada. También les da a los demás desarrolladores un lugar obvio donde buscar, y agregar, lógica sobre esos datos. Eso es la [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) en su forma más práctica.
+La motivación de Fowler trata en parte de quitar la duplicación y en parte de la comunicación. Poner las funciones en una clase les da una referencia compartida a los datos, así que puedes quitar el argumento repetido de cada llamada. También les da a los demás desarrolladores un lugar obvio donde buscar, y añadir, lógica sobre esos datos. Eso es la [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) en su forma más práctica.
 
 Hay un segundo beneficio, más silencioso. En cuanto los datos viven dentro de un objeto, el objeto controla cómo se leen y se cambian. Eso abre la puerta a las refactorizaciones del capítulo de encapsulamiento de Fowler, y significa que un valor derivado nunca puede quedar desactualizado: se calcula a partir del estado actual cada vez que lo pides.
 
 ### ¿Clase o transformación?
 
-El catálogo ofrece una alternativa para el mismo olor: [Combinar funciones en transformación](../combinar-funciones-en-transformación/). Una transformación toma el registro crudo y devuelve un registro nuevo con todos los valores derivados agregados como campos. Las dos refactorizaciones resuelven el mismo problema de duplicación, y la regla de Fowler para elegir entre ellas trata de la mutación:
+El catálogo ofrece una alternativa para el mismo olor: [Combinar funciones en transformación](../combinar-funciones-en-transformación/). Una transformación toma el registro crudo y devuelve un registro nuevo con todos los valores derivados añadidos como campos. Las dos refactorizaciones resuelven el mismo problema de duplicación, y la regla de Fowler para elegir entre ellas trata de la mutación:
 
-- Si los datos de origen se **actualizan** en algún lugar del código, usa una clase. Una transformación copia los valores derivados en un momento dado; si después alguien cambia el origen, las copias quedan mal. Una clase vuelve a calcular a partir del estado actual.
+- Si los datos de origen se **actualizan** en algún lugar del código, usa una clase. Una transformación copia los valores derivados en un momento dado; si después alguien cambia el origen, las copias quedan mal. Una clase recalcula a partir del estado actual.
 - Si los datos son de **solo lectura** después de llegar, y sobre todo los pasas a plantillas, serializadores u otros pipelines que esperan datos simples, una transformación encaja bien y mantiene los datos como un valor simple.
 
 La elección también sigue el estilo del código. Un equipo que se apoya en registros inmutables y pipelines funcionales va a encontrar más naturales las transformaciones; un equipo con un modelo de dominio rico va a preferir las clases.
@@ -52,14 +52,14 @@ La elección también sigue el estilo del código. Un equipo que se apoya en reg
 
 1. **Encapsula los datos compartidos.** Aplica [Encapsular registro](../encapsular-registro/) al registro que las funciones tienen en común, para que la clase nueva lo envuelva. Si los datos todavía no están agrupados (las funciones reciben valores sueltos), usa primero [Introducir objeto parámetro](../introducir-objeto-parámetro/).
 2. **Mueve a la clase cada función que usa el registro** con [Mover función](../mover-función/). El parámetro que antes llevaba el registro desaparece, porque ahora la función lo lee de `this`. Los otros parámetros se quedan.
-3. **Busca lógica fuera de estas funciones que manipule los datos.** Los llamadores que calculan algo a partir del registro en línea son candidatos: aplica [Extraer función](../extraer-función/) a esa lógica, y luego muévela también a la clase.
-4. **Corre las pruebas después de cada movimiento.** Cada movimiento es pequeño e independiente, así que una prueba que falla apunta directo al último cambio.
+3. **Busca lógica fuera de estas funciones que manipule los datos.** Los llamadores que calculan algo a partir del registro en línea son candidatos: aplica [Extraer función](../extraer-función/) a esa lógica, y después muévela también a la clase.
+4. **Ejecuta las pruebas después de cada movimiento.** Cada movimiento es pequeño e independiente, así que una prueba que falla apunta directo al último cambio.
 
-Si hay muchos llamadores, deja las viejas funciones libres como delegados delgados mientras los migras, y luego borra los delegados con [Integrar función](../integrar-función/).
+Si hay muchos llamadores, deja las antiguas funciones libres como delegados delgados mientras los migras, y después borra los delegados con [Integrar función](../integrar-función/).
 
 ## Ejemplo
 
-Una empresa de contratación de personal importa registros de turnos de un servicio de control de horas. Tres partes distintas del sistema los usan: la exportación de nómina, el tablero de los gerentes y el módulo de retención de impuestos. Cada una calcula el pago por su cuenta.
+Una empresa de contratación de personal importa registros de turnos de un servicio de control de horas. Tres partes distintas del sistema los usan: la exportación de nómina, el panel de los responsables y el módulo de retención de impuestos. Cada una calcula el pago por su cuenta.
 
 ```typescript
 // Shape of the data as it comes from the time-tracking API.
@@ -93,7 +93,7 @@ export function taxablePayCents(shift: ShiftRecord): number {
 }
 ```
 
-El umbral de 8 horas y el multiplicador de 1.5 por horas extra aparecen en tres archivos. Cuando la empresa negocie una jornada de 7.5 horas, alguien va a actualizar dos de ellos.
+El umbral de 8 horas y el multiplicador de 1,5 por horas extra aparecen en tres archivos. Cuando la empresa negocie una jornada de 7,5 horas, alguien va a actualizar dos de ellos.
 
 **Paso 1: encapsula el registro.** Crea una clase que guarde el registro. Mantén privados los datos originales y expón accesores de lectura para los campos que usan los llamadores.
 
@@ -123,7 +123,7 @@ export class Shift {
 }
 ```
 
-**Paso 2: mueve las funciones adentro.** Empieza por la más simple, `overtimeHours`, luego extrae el cálculo compartido de «horas normales más horas extra» conforme se revela, y mueve encima de él las dos funciones de pago.
+**Paso 2: mueve las funciones dentro.** Empieza por la más simple, `overtimeHours`, luego extrae el cálculo compartido de «horas normales más horas extra» conforme se revela, y mueve encima de él las dos funciones de pago.
 
 ```typescript
 const STANDARD_DAY_HOURS = 8;
@@ -178,7 +178,7 @@ export class Shift {
 }
 ```
 
-Fíjate en que `#record` perdió su modificador `readonly` cuando llegó `correctHours`. Ese cambio registra una decisión de diseño: estos datos ahora cambian después de llegar, que es justo el caso donde Fowler recomienda una clase en lugar de una transformación. La corrección de un gerente actualiza las horas, y cada valor derivado (`overtimeHours`, `grossPayCents`, `taxablePayCents`) la refleja de inmediato, porque ninguno está guardado.
+Fíjate en que `#record` perdió su modificador `readonly` cuando llegó `correctHours`. Ese cambio registra una decisión de diseño: estos datos ahora cambian después de llegar, que es justo el caso donde Fowler recomienda una clase en lugar de una transformación. La corrección de un responsable actualiza las horas, y cada valor derivado (`overtimeHours`, `grossPayCents`, `taxablePayCents`) la refleja de inmediato, porque ninguno está guardado.
 
 **Paso 3: actualiza los llamadores.** Cada módulo envuelve los registros en la frontera y le pregunta al objeto.
 
@@ -225,13 +225,13 @@ El umbral y los multiplicadores ahora aparecen una sola vez. La clase se puede p
 
 ## Patrones relacionados
 
-- [Combinar funciones en transformación](../combinar-funciones-en-transformación/): la alternativa para el mismo olor; agrega los valores derivados a una copia de los datos en lugar de envolverlos. Prefiérela para los datos de solo lectura.
+- [Combinar funciones en transformación](../combinar-funciones-en-transformación/): la alternativa para el mismo olor; añade los valores derivados a una copia de los datos en lugar de envolverlos. Prefiérela para los datos de solo lectura.
 - [Encapsular registro](../encapsular-registro/): el primer paso de la mecánica, que convierte el registro crudo en un objeto que controla el acceso.
 - [Mover función](../mover-función/): el paso que se repite para cada función que se une a la clase.
 - [Extraer clase](../extraer-clase/): la dirección opuesta; separa responsabilidades de una clase existente que creció demasiado.
 - [Introducir objeto parámetro](../introducir-objeto-parámetro/): el paso preparatorio cuando las funciones comparten valores sueltos en lugar de un registro.
 - [Envidia de funcionalidad](../envidia-de-funcionalidad/): el olor del código que usa los datos de otro objeto más que los suyos, que esta refactorización cura.
-- [Modelo de dominio anémico](../modelo-de-dominio-anémico/): el antipatrón de clases de datos con toda la lógica en otro lado; combinar funciones en clases es una salida.
+- [Modelo de dominio anémico](../modelo-de-dominio-anémico/): el antipatrón de clases de datos con toda la lógica en otro sitio; combinar funciones en clases es una salida.
 - [Código duplicado](../código-duplicado/): el olor que a menudo revela, para empezar, la clase que falta.
 
 ## Referencias y lecturas adicionales

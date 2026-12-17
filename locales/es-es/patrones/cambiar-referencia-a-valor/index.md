@@ -25,31 +25,31 @@ related:
 
 ## Resumen
 
-Cambiar referencia a valor toma un objeto que está anidado dentro de otro objeto y que se actualiza en su lugar, y lo convierte en un [objeto de valor](https://en.wikipedia.org/wiki/Value_object): inmutable, comparado por su contenido y reemplazado por completo cada vez que necesita cambiar. En lugar de llamar a `order.address.setStreet(...)`, le das al pedido una dirección nueva. Los bugs de aliasing, donde cambiar el objeto a través de una referencia lo cambia en silencio para cada otro poseedor, se vuelven imposibles. Aparece en *Refactoring* de Martin Fowler en el capítulo sobre organizar datos, y su inversa es [Cambiar valor a referencia](../cambiar-valor-a-referencia/).
+Cambiar referencia a valor toma un objeto que está anidado dentro de otro objeto y que se actualiza en su lugar, y lo convierte en un [objeto de valor](https://en.wikipedia.org/wiki/Value_object): inmutable, comparado por su contenido y reemplazado por completo cada vez que necesita cambiar. En lugar de llamar a `order.address.setStreet(...)`, le das al pedido una dirección nueva. Los bugs de aliasing, donde cambiar el objeto a través de una referencia lo cambia en silencio para cada otro poseedor, pasan a ser imposibles. Aparece en *Refactoring* de Martin Fowler en el capítulo sobre organizar datos, y su inversa es [Cambiar valor a referencia](../cambiar-valor-a-referencia/).
 
 ## Motivación
 
 Cuando un objeto guarda otro, el objeto interno se puede tratar de una de dos formas. Puede ser una referencia: una cosa con identidad propia que actualizas, y cuyas actualizaciones ve todo el que la guarda. O puede ser un valor: un dato, como un número o una fecha, que nunca actualizas sino que reemplazas. Las dos son legítimas, y la elección es sobre el significado. La pregunta que contesta esta refactorización es: cuando el objeto interno en realidad son datos, ¿por qué se comporta como una cosa compartida y mutable?
 
-El problema con los objetos internos mutables es el [aliasing](https://en.wikipedia.org/wiki/Aliasing_(computing)). Dos variables apuntan al mismo objeto, una de ellas lo cambia, y la otra se lleva una sorpresa. Fowler lo llama el bug de aliasing. La forma clásica en el código de negocio: un pedido copia la dirección de envío del cliente cuando se coloca, pero «copia» en realidad significa «guarda una referencia a». Meses después el cliente se muda y actualiza su dirección, y cada pedido, factura y hoja de empaque históricos ahora afirman que se enviaron al lugar nuevo. Nada se cayó. Los registros simplemente están mal.
+El problema con los objetos internos mutables es el [aliasing](https://en.wikipedia.org/wiki/Aliasing_(computing)). Dos variables apuntan al mismo objeto, una de ellas lo cambia, y la otra se lleva una sorpresa. Fowler lo llama el bug de aliasing. La forma clásica en el código de negocio: un pedido copia la dirección de envío del cliente cuando se coloca, pero «copia» en realidad significa «guarda una referencia a». Meses después el cliente se traslada y actualiza su dirección, y cada pedido, factura y hoja de embalaje históricos ahora afirman que se enviaron al lugar nuevo. Nada se cayó. Los registros simplemente están mal.
 
-Los valores resuelven esto haciendo explícito el cambio. Si una dirección no se puede modificar, quien guarda una sabe que se va a quedar como está, y la única forma de «cambiar» la dirección del cliente es darle al cliente un objeto de dirección distinto. El pedido conserva el viejo. También puedes pasar valores libremente, ponerlos en conjuntos, usarlos como claves de caché y compartirlos entre hilos o workers sin candados, porque nada los puede mutar.
+Los valores resuelven esto haciendo explícito el cambio. Si una dirección no se puede modificar, quien guarda una sabe que se va a quedar como está, y la única forma de «cambiar» la dirección del cliente es darle al cliente un objeto de dirección distinto. El pedido conserva el antiguo. También puedes pasar valores libremente, ponerlos en conjuntos, usarlos como claves de caché y compartirlos entre hilos o workers sin bloqueos, porque nada los puede mutar.
 
 Señales típicas:
 
 - Un objeto pequeño con setters (una dirección, una cantidad de dinero, un rango de fechas, un número de teléfono, una coordenada) que guardan varios otros objetos.
-- Copias defensivas por todos lados: `{ ...address }` o `structuredClone(range)` antes de guardarlo o devolverlo, porque alguien se quemó una vez.
+- Copias defensivas por todas partes: `{ ...address }` o `structuredClone(range)` antes de guardarlo o devolverlo, porque alguien se quemó una vez.
 - Comparaciones de igualdad escritas campo por campo en las llamadas, porque `===` compara identidad y eso no es lo que nadie quería decir.
 - Bugs donde cambiar datos en un lugar los cambia inesperadamente en otro.
 - [Obsesión por los primitivos](../obsesión-por-los-primitivos/) que se acaba de corregir con [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/), donde la clase nueva salió mutable por defecto.
 
 ## Mecánica
 
-1. **Verifica que la clase candidata sea inmutable o pueda volverse inmutable.** No debe tener una identidad que le importe al dominio. Si dos instancias con los mismos campos deberían tratarse como cosas distintas (dos clientes que se llaman Ana Silva), es una [Entidad](../entidad/), no un valor, y esta refactorización no le corresponde.
+1. **Verifica que la clase candidata sea inmutable o pueda hacerse inmutable.** No debe tener una identidad que le importe al dominio. Si dos instancias con los mismos campos deberían tratarse como cosas distintas (dos clientes que se llaman Ana Silva), es una [Entidad](../entidad/), no un valor, y esta refactorización no le corresponde.
 2. **Por cada setter, aplica [Eliminar método de asignación](../eliminar-método-de-asignación/).** Los llamadores que usaban el setter ahora construyen una instancia nueva con el campo cambiado y se la asignan al poseedor. Un método de conveniencia como `withStreet(street)` que devuelve una copia modificada mantiene cortas esas llamadas.
 3. **Haz los campos `readonly`.** En TypeScript, el compilador entonces rechaza cualquier asignación restante. Para mayor seguridad, aplica `Object.freeze` a la instancia en el constructor para que los llamadores de JavaScript tampoco puedan mutarla.
-4. **Proporciona igualdad basada en valores.** TypeScript y JavaScript no tienen sobrecarga de operadores, así que `===` seguirá comparando referencias. Agrega un método `equals(other)` que compare campos, y un `key` o `toString` estable si las instancias se tienen que usar como claves de `Map` o miembros de conjuntos.
-5. **Corre las pruebas.** Busca los lugares que dependían de la mutación compartida: código que cambiaba el objeto interno y esperaba que el objeto externo viera el cambio sin reasignación. Esos lugares ahora tienen que asignarle el valor nuevo al poseedor.
+4. **Proporciona igualdad basada en valores.** TypeScript y JavaScript no tienen sobrecarga de operadores, así que `===` seguirá comparando referencias. Añade un método `equals(other)` que compare campos, y un `key` o `toString` estable si las instancias se tienen que usar como claves de `Map` o miembros de conjuntos.
+5. **Ejecuta las pruebas.** Busca los lugares que dependían de la mutación compartida: código que cambiaba el objeto interno y esperaba que el objeto externo viera el cambio sin reasignación. Esos lugares ahora tienen que asignarle el valor nuevo al poseedor.
 6. **Quita las copias defensivas** que ya no hacen falta, y haz commit.
 
 La validación pertenece al constructor. Un valor que solo se puede crear válido, y que nunca puede cambiar después, se mantiene válido toda su vida, lo que es un [invariante de clase](https://en.wikipedia.org/wiki/Class_invariant) fuerte a cambio de muy poco código.
@@ -145,7 +145,7 @@ export class Address {
 }
 ```
 
-**Paso 5: corrige los llamadores que dependían de la mutación.** El compilador ahora rechaza `customer.defaultAddress.setStreet(...)`. La dirección del cliente se tiene que reemplazar, que es lo que en realidad es una mudanza.
+**Paso 5: corrige los llamadores que dependían de la mutación.** El compilador ahora rechaza `customer.defaultAddress.setStreet(...)`. La dirección del cliente se tiene que reemplazar, que es lo que en realidad es un cambio de domicilio.
 
 ```typescript
 export class Customer {
@@ -191,14 +191,14 @@ Fíjate también en lo que no tuviste que escribir: una copia defensiva en `plac
 - **Cuando el objeto representa una medida, una cantidad o una descripción** en lugar de una cosa: dinero, fechas y rangos de fechas, direcciones, coordenadas, unidades, colores, números de versión.
 - **Cuando comparas instancias por su contenido.** Las comparaciones campo por campo en las llamadas son señal de que la clase quiere un método `equals` y semántica de valor.
 - **Cuando necesitas usar instancias como claves o miembros de conjuntos,** o guardar resultados en caché por ellas. Las claves mutables corrompen los mapas cuando cambian.
-- **Cuando el objeto se pasa entre tareas asíncronas, workers o módulos** y quieres descartar la modificación concurrente sin candados. Ver [Estado mutable compartido](../estado-mutable-compartido/).
+- **Cuando el objeto se pasa entre tareas asíncronas, workers o módulos** y quieres descartar la modificación concurrente sin bloqueos. Ver [Estado mutable compartido](../estado-mutable-compartido/).
 - **Cuando quieres registrar la historia.** Los pedidos, las facturas y los registros de auditoría deberían capturar los valores como eran, no enlaces vivos a datos que siguen cambiando.
 
 ## Cuándo no usarlo
 
 - **Cuando el objeto tiene una identidad que importa.** Si una actualización debería verla todo el que guarda el objeto, porque es la misma cosa del mundo real, déjalo como referencia. Un cliente, una cuenta o un producto en un catálogo es una entidad. Usa [Cambiar valor a referencia](../cambiar-valor-a-referencia/) para ir en esa dirección.
-- **Cuando el objeto es grande y cambia seguido en formas pequeñas.** Reemplazar un objeto grande por cada edición diminuta genera mucha reserva de memoria y puede ser lento. Las estructuras de datos persistentes con compartición estructural ayudan, pero a veces un objeto mutable bien encapsulado es más simple.
-- **Cuando un mapeador objeto-relacional o un framework exige objetos mutables con identidad rastreada.** Algunas bibliotecas de persistencia mapean cada clase como una entidad con setters. Revisa si la tuya soporta tipos incrustados o de valor (ver [Valor incrustado](../valor-incrustado/)) antes de pelearte con ella.
+- **Cuando el objeto es grande y cambia a menudo de formas pequeñas.** Reemplazar un objeto grande por cada edición diminuta genera mucha reserva de memoria y puede ser lento. Las estructuras de datos persistentes con compartición estructural ayudan, pero a veces un objeto mutable bien encapsulado es más simple.
+- **Cuando un mapeador objeto-relacional o un framework exige objetos mutables con identidad rastreada.** Algunas bibliotecas de persistencia mapean cada clase como una entidad con setters. Revisa si la tuya admite tipos incrustados o de valor (ver [Valor incrustado](../valor-incrustado/)) antes de pelearte con ella.
 - **Cuando el código crítico para el rendimiento reutiliza un buffer a propósito,** como un bucle de juego que actualiza un vector en su lugar para evitar pausas de recolección de basura. Ese es un compromiso deliberado. Mantenlo local y documentado.
 
 ## Refactorización inversa
@@ -211,7 +211,7 @@ Fíjate también en lo que no tuviste que escribir: una copia defensiva en `plac
 - [Objeto de valor](../objeto-de-valor/): el patrón de diseño que produce esta refactorización.
 - [Objeto inmutable](../objeto-inmutable/): la técnica más amplia de objetos cuyo estado no puede cambiar después de construirse.
 - [Eliminar método de asignación](../eliminar-método-de-asignación/): el principal paso mecánico, aplicado a cada setter.
-- [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/): a menudo crea la clase que luego conviertes en un valor.
+- [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/): a menudo crea la clase que después conviertes en un valor.
 - [Datos mutables](../datos-mutables/): el olor de código que la semántica de valor reduce.
 - [Estado mutable compartido](../estado-mutable-compartido/): el antipatrón detrás de los bugs de aliasing a escala de sistema.
 - [Entidad](../entidad/): el concepto contraparte; objetos definidos por su identidad en lugar de por sus atributos.

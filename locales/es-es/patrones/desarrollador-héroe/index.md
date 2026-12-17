@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un desarrollador héroe es la persona sin la cual un equipo no puede funcionar: la única que entiende el motor de facturación, a la que se llama en cada incidente serio y que en silencio reescribe cosas a las 2 a. m. para que salga la publicación. El equipo la elogia y se apoya en ella, y esa dependencia se vuelve una debilidad estructural. El trabajo hace fila detrás del héroe, el conocimiento se queda en una sola cabeza y el [factor autobús](https://en.wikipedia.org/wiki/Bus_factor) del equipo baja a uno. La corrección es repartir el conocimiento y la propiedad de forma deliberada, y dejar de premiar los rescates por encima de la prevención.
+Un desarrollador héroe es la persona sin la cual un equipo no puede funcionar: la única que entiende el motor de facturación, a la que se llama en cada incidente serio y que en silencio reescribe cosas a las 2:00 para que salga la publicación. El equipo la elogia y se apoya en ella, y esa dependencia se convierte en una debilidad estructural. El trabajo hace fila detrás del héroe, el conocimiento se queda en una sola cabeza y el [factor autobús](https://en.wikipedia.org/wiki/Bus_factor) del equipo baja a uno. La corrección es repartir el conocimiento y la propiedad de forma deliberada, y dejar de premiar los rescates por encima de la prevención.
 
 ## También conocido como
 
@@ -49,24 +49,24 @@ Cultura del héroe, lobo solitario, punto único de conocimiento o «el problema
 ## Causas
 
 - **Premiar el apagar incendios.** Las organizaciones notan los rescates dramáticos y rara vez notan el trabajo silencioso que previene los incendios. La gente responde a lo que se reconoce.
-- **Velocidad por encima de la resiliencia.** Bajo la presión de una fecha límite, mandar cada problema difícil a la persona más rápida es óptimo a nivel local y frágil a nivel global.
+- **Velocidad por encima de la resiliencia.** Bajo la presión de una fecha límite, enviar cada problema difícil a la persona más rápida es óptimo a nivel local y frágil a nivel global.
 - **Propiedad fuerte del código.** Cuando cada módulo «le pertenece» a una persona, nadie más lo revisa a fondo ni lo cambia con confianza.
-- **Los propios incentivos del héroe.** Ser indispensable se siente como seguridad laboral y da estatus. Algunos héroes se aferran al conocimiento sin querer; unos cuantos lo hacen a propósito.
+- **Los propios incentivos del héroe.** Ser indispensable parece seguridad laboral y da estatus. Algunos héroes se aferran al conocimiento sin querer; unos cuantos lo hacen a propósito.
 - **Falta documentación y automatización.** Si desplegar requiere doce pasos manuales que solo una persona conoce, esa persona es el sistema de despliegue.
 - **Falta de personal e interrupciones.** Un héroe al que siempre interrumpen nunca tiene tiempo de enseñar, lo que lo mantiene interrumpido.
 
 ## Consecuencias
 
 - **Un cuello de botella en el rendimiento.** El trabajo que necesita al héroe espera en una fila. En *The Phoenix Project*, el trabajo que pasa por Brent es una razón central por la que la organización de TI no puede entregar.
-- **Fragilidad.** Una enfermedad, una renuncia o unas vacaciones pueden detener la entrega o prolongar las caídas.
+- **Fragilidad.** Una enfermedad, una dimisión o unas vacaciones pueden detener la entrega o prolongar las caídas.
 - **Agotamiento.** Las interrupciones, los llamados de guardia y los rescates constantes agotan al héroe, y la salida que sigue es el riesgo que todos temían.
 - **Deuda de diseño oculta.** Los sistemas construidos y mantenidos por una sola persona reflejan el modelo mental de una sola persona, a menudo sin documentar e inconsistente con el resto de la base de código.
-- **Crecimiento del equipo atrofiado.** Los demás nunca ganan la experiencia de manejar problemas difíciles, así que la dependencia se profundiza con el tiempo.
-- **Estimaciones sesgadas.** Los planes suponen la velocidad del héroe; cuando el trabajo va a alguien más, toma mucho más tiempo.
+- **Crecimiento del equipo atrofiado.** Los demás nunca ganan la experiencia de gestionar problemas difíciles, así que la dependencia se profundiza con el tiempo.
+- **Estimaciones sesgadas.** Los planes suponen la velocidad del héroe; cuando el trabajo va a alguien más, lleva mucho más tiempo.
 
 ## Ejemplo
 
-Aquí hay un script de despliegue de un equipo de pagos. Corre, pero solo porque un ingeniero sabe cuándo y cómo usar sus salidas de emergencia.
+Aquí hay un script de despliegue de un equipo de pagos. Funciona, pero solo porque un ingeniero sabe cuándo y cómo usar sus salidas de emergencia.
 
 ```typescript
 import { execSync } from "node:child_process";
@@ -87,19 +87,19 @@ export function deploy(env: string, skipMigrations = false, force = false): void
 }
 ```
 
-Cada comentario marca un conocimiento que vive en la cabeza de Sam: qué significa «revisa el dashboard», cuándo es seguro `skipMigrations`, por qué existe la pausa y qué hacer cuando el worker se atrasa. Cuando Sam estaba enfermo durante un incidente de liquidación, el ingeniero de guardia pasó cuatro horas leyendo el historial del chat para reconstruir esos pasos.
+Cada comentario marca un conocimiento que vive en la cabeza de Sam: qué significa «revisa el panel», cuándo es seguro `skipMigrations`, por qué existe la pausa y qué hacer cuando el worker se atrasa. Cuando Sam estaba enfermo durante un incidente de liquidación, el ingeniero de guardia pasó cuatro horas leyendo el historial del chat para reconstruir esos pasos.
 
 ## Solución refactorizada
 
-No arreglas esto quitando al héroe. Lo arreglas convirtiendo el conocimiento del héroe en una práctica compartida, verificada y repetible, y cambiando lo que premia la organización. En *The Phoenix Project*, el cambio de rumbo empieza cuando se protege a Brent de las interrupciones y se captura su conocimiento para que otros puedan hacer el trabajo.
+No arreglas esto quitando al héroe. Lo arreglas convirtiendo el conocimiento del héroe en una práctica compartida, verificada y repetible, y cambiando lo que premia la organización. En *The Phoenix Project*, el cambio de rumbo empieza cuando se protege a Brent de las interrupciones y se recoge su conocimiento para que otros puedan hacer el trabajo.
 
 1. **Mide la concentración.** Revisa los datos de autoría y de revisión, el historial de guardias y a quién se etiqueta en los canales de incidentes.
 2. **Codifica el conocimiento en el código.** Reemplaza las verificaciones de «pregúntale a Sam» con precondiciones automatizadas que se explican solas.
 3. **Escribe un [Manual de operaciones](../manual-de-operaciones/)** para los pasos humanos que queden, y haz que alguien que no sea el héroe lo siga.
-4. **Trabajen en pareja y en grupo en las áreas del héroe.** La [Programación en pareja](../programación-en-pareja/) y la [Programación en grupo](../programación-en-grupo/) transfieren conocimiento tácito que la documentación no puede.
-5. **Roten las guardias y las revisiones.** El héroe se vuelve revisor y coach, no quien responde primero.
-6. **Adopten la [Propiedad colectiva del código](../propiedad-colectiva-del-código/).** Cualquiera del equipo puede cambiar cualquier módulo, con revisión.
-7. **Premien la prevención.** Reconozcan a la persona que automatizó el paso frágil, no solo a la que lo arregló a medianoche. Un [Postmortem sin culpa](../postmortem-sin-culpa/) ayuda a cambiar la historia de «quién nos salvó» a «por qué necesitábamos que nos salvaran».
+4. **Trabajad en pareja y en grupo en las áreas del héroe.** La [Programación en pareja](../programación-en-pareja/) y la [Programación en grupo](../programación-en-grupo/) transfieren conocimiento tácito que la documentación no puede.
+5. **Rotad las guardias y las revisiones.** El héroe pasa a ser revisor y coach, no quien responde primero.
+6. **Adoptad la [Propiedad colectiva del código](../propiedad-colectiva-del-código/).** Cualquiera del equipo puede cambiar cualquier módulo, con revisión.
+7. **Premiad la prevención.** Reconoced a la persona que automatizó el paso frágil, no solo a la que lo arregló a medianoche. Un [Postmortem sin culpa](../postmortem-sin-culpa/) ayuda a cambiar la historia de «quién nos salvó» a «por qué necesitábamos que nos salvaran».
 
 El script de despliegue, después de unas semanas de programar en pareja con Sam:
 
@@ -146,15 +146,15 @@ await deploy("prod", [ledgerReconciled(async () => 0), noOpenSettlementBatch(asy
 });
 ```
 
-Las verificaciones ahora dicen lo que Sam sabía, las fallas enlazan al manual de operaciones y la condición de carrera de la caché se maneja consultando una señal de disponibilidad en lugar de una pausa mágica. El ajuste del worker de liquidación se volvió una regla de autoescalamiento más una entrada en el manual de operaciones. Sam sigue siendo quien mejor conoce el sistema, pero los despliegues ya no requieren a Sam, y el próximo incidente lo puede manejar quien esté de guardia.
+Las verificaciones ahora dicen lo que Sam sabía, los fallos enlazan al manual de operaciones y la condición de carrera de la caché se gestiona consultando una señal de disponibilidad en lugar de una pausa mágica. El ajuste del worker de liquidación se convirtió en una regla de autoescalado más una entrada en el manual de operaciones. Sam sigue siendo quien mejor conoce el sistema, pero los despliegues ya no requieren a Sam, y el próximo incidente lo puede gestionar quien esté de guardia.
 
 ## Cuándo usarlo
 
 Depender de un solo experto puede ser una elección razonable y temporal cuando:
 
-- **El equipo es muy pequeño**, como una startup temprana con dos ingenieros, donde la especialización es inevitable. Incluso entonces, pon por escrito los procedimientos críticos.
+- **El equipo es muy pequeño**, como una startup incipiente con dos ingenieros, donde la especialización es inevitable. Incluso entonces, pon por escrito los procedimientos críticos.
 - **Una emergencia genuina necesita ya a la persona más calificada.** Deja que el experto lidere el incidente, con una segunda persona acompañando y tomando notas.
-- **El trabajo es de vida corta y aislado**, como una migración única o un prototipo que se va a tirar, así que el conocimiento no necesita sobrevivir a la tarea.
+- **El trabajo es de vida corta y aislado**, como una migración única o un prototipo que se va a desechar, así que el conocimiento no necesita sobrevivir a la tarea.
 - **Traes a un especialista de forma deliberada** (un experto en criptografía o en bases de datos) para un encargo acotado, con la transferencia de conocimiento como parte del entregable.
 
 ## Cuándo no usarlo
@@ -163,7 +163,7 @@ Depender de un solo experto puede ser una elección razonable y temporal cuando:
 - **Cuando a la misma persona la siguen llamando en las guardias.** Ese es un problema de personal y de diseño, no una fortaleza personal.
 - **Cuando el trabajo hace fila detrás de una sola persona.** El rendimiento del equipo queda limitado por un solo calendario.
 - **Cuando el héroe muestra señales de agotamiento** o ha mencionado que se quiere ir.
-- **Cuando la incorporación es lenta porque «solo Sam sabe».** Cada persona contratada paga el costo.
+- **Cuando la incorporación es lenta porque «solo Sam sabe».** Cada persona contratada paga el coste.
 
 ## Patrones relacionados
 
@@ -183,4 +183,4 @@ Depender de un solo experto puede ser una elección razonable y temporal cuando:
 - Kent Beck, *Extreme Programming Explained: Embrace Change*, Addison-Wesley, 1999; 2.ª edición con Cynthia Andres, 2004. Introduce la propiedad colectiva del código y la programación en pareja como prácticas de equipo.
 - Betsy Beyer, Chris Jones, Jennifer Petoff y Niall Richard Murphy (editores), *Site Reliability Engineering: How Google Runs Production Systems*, O'Reilly Media, 2016. Capítulos sobre el trabajo repetitivo y la carga de las guardias. <https://sre.google/sre-book/eliminating-toil/>
 - Matthew Skelton y Manuel Pais, *Team Topologies*, IT Revolution, 2019. Sobre la carga cognitiva de los equipos y cómo diseñar los equipos para que el trabajo no se canalice a través de personas individuales. <https://teamtopologies.com/book>
-- Tom DeMarco y Timothy Lister, *Peopleware: Productive Projects and Teams*, Dorset House, 1987. Sobre el ritmo sostenible y el costo de las culturas de horas extra.
+- Tom DeMarco y Timothy Lister, *Peopleware: Productive Projects and Teams*, Dorset House, 1987. Sobre el ritmo sostenible y el coste de las culturas de horas extra.

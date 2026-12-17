@@ -36,32 +36,32 @@ Una lista de parámetros larga es la firma de una función con tantos parámetro
 - El mismo grupo de parámetros (`start`, `end`, `timeZone`) que aparece junto en varias firmas. Ese grupo es un caso de [Grupos de datos](../grupos-de-datos/).
 - Parámetros que pasan intactos por varias capas, solo para que los use una función en lo profundo de la pila de llamadas («tramp data», datos vagabundos).
 - Parámetros que la función podría calcular por sí misma a partir de otro argumento que ya recibe.
-- Agregar una opción nueva significa editar una docena de puntos de llamada, la mayoría de los cuales pasan el valor predeterminado.
+- Añadir una opción nueva significa editar una docena de puntos de llamada, la mayoría de los cuales pasan el valor predeterminado.
 - Los linters se quejan, por ejemplo con la regla `max-params` de ESLint.
 
 ## Por qué perjudica
 
-- **Los argumentos intercambiados compilan.** `bookAppointment(patientId, providerId, ...)` y `bookAppointment(providerId, patientId, ...)` son correctos en tipos cuando ambos ID son cadenas. El bug aparece en producción, agendando a un paciente como si fuera un médico.
+- **Los argumentos intercambiados compilan.** `bookAppointment(patientId, providerId, ...)` y `bookAppointment(providerId, patientId, ...)` son correctos en tipos cuando ambos ID son cadenas. El bug aparece en producción, citando a un paciente como si fuera un médico.
 - **Los puntos de llamada son ilegibles.** `true, false, 30, null` no le dice nada a quien lee. Tiene que abrir la firma y contar.
-- **El cambio se propaga hacia fuera.** Agregar, quitar o reordenar un parámetro toca a cada llamador. En una API publicada, esto es un cambio incompatible.
-- **Conceptos escondidos.** Los parámetros que siempre viajan juntos representan un concepto (un intervalo de tiempo, un monto de dinero, una dirección) que no tiene nombre ni hogar. La validación y el comportamiento de ese concepto terminan dispersos.
-- **Señal de una función que hace demasiado.** Una función que necesita diez entradas a menudo toma varias decisiones que pertenecen a otro lado. Las banderas en particular significan que la función hace cosas distintas según quién la llame.
+- **El cambio se propaga hacia fuera.** Añadir, quitar o reordenar un parámetro toca a cada llamador. En una API publicada, esto es un cambio incompatible.
+- **Conceptos escondidos.** Los parámetros que siempre viajan juntos representan un concepto (un intervalo de tiempo, un importe de dinero, una dirección) que no tiene nombre ni hogar. La validación y el comportamiento de ese concepto terminan dispersos.
+- **Señal de una función que hace demasiado.** Una función que necesita diez entradas a menudo toma varias decisiones que pertenecen a otro sitio. Los indicadores en particular significan que la función hace cosas distintas según quién la llame.
 - **Combinatoria de las pruebas.** Cada parámetro independiente multiplica los casos en los que tienes que pensar, y la mayoría de las combinaciones nunca se prueban.
 
-La [aridad](https://en.wikipedia.org/wiki/Arity) a partir de la cual una lista se vuelve «larga» es una cuestión de criterio. *Clean Code* de Robert C. Martin defiende de cero a dos parámetros como lo ideal y trata más de tres como algo que necesita una justificación especial; muchos equipos fijan un umbral de lint de cuatro o cinco. La cantidad importa menos que si quien lee puede entender una llamada sin buscar nada.
+La [aridad](https://en.wikipedia.org/wiki/Arity) a partir de la cual una lista pasa a ser «larga» es una cuestión de criterio. *Clean Code* de Robert C. Martin defiende de cero a dos parámetros como lo ideal y trata más de tres como algo que necesita una justificación especial; muchos equipos fijan un umbral de lint de cuatro o cinco. La cantidad importa menos que si quien lee puede entender una llamada sin buscar nada.
 
 ## Causas
 
 - **Evitar los datos globales.** Pasar todo de forma explícita es una reacción sana ante los [Datos globales](../datos-globales/), llevada demasiado lejos.
-- **Crecimiento incremental.** Cada requisito nuevo agrega un parámetro opcional. Ningún cambio por separado se ve mal.
-- **Funciones extraídas.** Cuando aplicas [Extraer función](../extraer-función/) a una [Función larga](../función-larga/), cada variable local que lee el código extraído se vuelve un parámetro.
+- **Crecimiento incremental.** Cada requisito nuevo añade un parámetro opcional. Ningún cambio por separado parece malo.
+- **Funciones extraídas.** Cuando aplicas [Extraer función](../extraer-función/) a una [Función larga](../función-larga/), cada variable local que lee el código extraído se convierte en un parámetro.
 - **Desacoplamiento tomado al pie de la letra.** A una función se le dan campos individuales en lugar de un objeto, para evitar depender del tipo del objeto, aun cuando cada llamador tiene el objeto a la mano.
-- **Tipos primitivos por todos lados.** Sin tipos pequeños como `TimeSlot` o `Money`, cada concepto se tiene que repartir en varios parámetros primitivos (ver [Obsesión por los primitivos](../obsesión-por-los-primitivos/)).
-- **Interruptores de comportamiento.** Banderas agregadas para reutilizar una función con varios propósitos un poco distintos.
+- **Tipos primitivos por todas partes.** Sin tipos pequeños como `TimeSlot` o `Money`, cada concepto se tiene que repartir en varios parámetros primitivos (ver [Obsesión por los primitivos](../obsesión-por-los-primitivos/)).
+- **Interruptores de comportamiento.** Indicadores añadidos para reutilizar una función con varios propósitos un poco distintos.
 
 ## Ejemplo
 
-El servicio de agendamiento de una clínica tiene una función para agendar citas. Empezó con cuatro parámetros. Ahora tiene once.
+El servicio de citas de una clínica tiene una función para reservar citas. Empezó con cuatro parámetros. Ahora tiene once.
 
 ```typescript
 export async function bookAppointment(
@@ -94,7 +94,7 @@ Varios problemas distintos se esconden en esa firma:
 - `sendReminder` y `reminderMinutesBefore` son otro par donde un valor no tiene sentido sin el otro.
 - `patientEmail` se puede buscar a partir de `patientId`; pasarlo permite que los dos no coincidan.
 
-Aquí está el resultado de aplicar [Introducir objeto parámetro](../introducir-objeto-parámetro/) para el intervalo, una unión discriminada para la modalidad de la visita (ver [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/)), una configuración de recordatorio opcional en lugar del par de banderas, y [Reemplazar parámetro con consulta](../reemplazar-parámetro-con-consulta/) para el correo.
+Aquí está el resultado de aplicar [Introducir objeto parámetro](../introducir-objeto-parámetro/) para el intervalo, una unión discriminada para la modalidad de la visita (ver [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/)), una configuración de recordatorio opcional en lugar del par de indicadores, y [Reemplazar parámetro con consulta](../reemplazar-parámetro-con-consulta/) para el correo.
 
 ```typescript
 export class TimeSlot {
@@ -157,7 +157,7 @@ El argumento `deps` merece un comentario. Las dependencias como los repositorios
 
 - [Introducir objeto parámetro](../introducir-objeto-parámetro/): reemplaza un grupo de parámetros que viajan juntos con un solo objeto. A menudo es el inicio de un tipo de dominio nuevo.
 - [Preservar el objeto completo](../preservar-el-objeto-completo/): cuando sacas varios valores de un objeto solo para pasarlos, pasa el objeto en su lugar.
-- [Reemplazar parámetro con consulta](../reemplazar-parámetro-con-consulta/): quita un parámetro que la función puede derivar de otro parámetro o buscar por sí misma. Su inversa, [Reemplazar consulta con parámetro](../reemplazar-consulta-con-parámetro/), es la correcta cuando la búsqueda agregaría una dependencia no deseada.
+- [Reemplazar parámetro con consulta](../reemplazar-parámetro-con-consulta/): quita un parámetro que la función puede derivar de otro parámetro o buscar por sí misma. Su inversa, [Reemplazar consulta con parámetro](../reemplazar-consulta-con-parámetro/), es la correcta cuando la búsqueda añadiría una dependencia no deseada.
 - [Eliminar argumento bandera](../eliminar-argumento-bandera/): reemplaza un booleano que selecciona el comportamiento con funciones separadas y con nombres explícitos.
 - [Combinar funciones en clase](../combinar-funciones-en-clase/): cuando varias funciones comparten los mismos parámetros, haz que esos parámetros sean campos de una clase.
 - [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/): convierte primitivos relacionados en un solo tipo con significado.
@@ -168,7 +168,7 @@ En TypeScript y JavaScript, un solo objeto de opciones con propiedades con nombr
 
 Tolerar una lista más larga es razonable cuando:
 
-- Los parámetros son de verdad independientes y no hay ninguna agrupación natural. Forzarlos en un objeto llamado `Params` solo agrega un tipo que no significa nada.
+- Los parámetros son de verdad independientes y no hay ninguna agrupación natural. Forzarlos en un objeto llamado `Params` solo añade un tipo que no significa nada.
 - Quieres de forma deliberada que una función no dependa de un objeto más grande, para mantener desacoplados dos módulos. Pasar tres campos es mejor que acoplar un módulo de utilidades a tu modelo de dominio.
 - La función refleja una firma matemática o externa muy conocida, como `clamp(value, min, max)` o un constructor que coincide con un mensaje de un protocolo.
 - Es una función auxiliar privada que se usa en un solo lugar, y el punto de llamada está justo al lado de la definición.
@@ -183,7 +183,7 @@ Reduce la lista cuando:
 - El mismo grupo de parámetros aparece en varias funciones.
 - La función es parte de una API pública o muy usada, donde cada cambio futuro a la lista es un cambio incompatible.
 - Algunos parámetros solo son válidos en combinación con otros, o algunas combinaciones son ilegales.
-- Estás a punto de agregar todavía otro parámetro.
+- Estás a punto de añadir todavía otro parámetro.
 
 ## Patrones relacionados
 

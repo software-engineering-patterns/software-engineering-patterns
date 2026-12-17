@@ -28,16 +28,16 @@ Bajar campo saca un campo de una superclase y lo mueve a la subclase, o a las su
 
 ## Motivación
 
-Las superclases tienden a acumular campos. La primera versión de una clase modela un solo tipo de cosa, así que todos sus campos tienen sentido. Después, las subclases se separan para las variaciones, pero los campos originales se quedan donde estaban. O se agrega un campo al padre porque era el lugar conveniente, aunque solo una hija lo necesitaba. Con el tiempo, la superclase carga una colección de campos de los que cada subclase usa solo algunos, y cada instancia guarda unos cuantos valores que son permanentemente `null`, `0` o una cadena vacía.
+Las superclases tienden a acumular campos. La primera versión de una clase modela un solo tipo de cosa, así que todos sus campos tienen sentido. Después, las subclases se separan para las variaciones, pero los campos originales se quedan donde estaban. O se añade un campo al padre porque era el lugar conveniente, aunque solo una hija lo necesitaba. Con el tiempo, la superclase carga una colección de campos de los que cada subclase usa solo algunos, y cada instancia guarda unos cuantos valores que son permanentemente `null`, `0` o una cadena vacía.
 
-Eso tiene costos más allá de la memoria desperdiciada, que rara vez es el problema:
+Eso tiene costes más allá de la memoria desperdiciada, que rara vez es el problema:
 
-- **Oscurece lo que es cada subclase.** Quien lee la superclase ve un límite de sobregiro y supone que cada cuenta se puede sobregirar. Tiene que leer cada subclase para descubrir que solo una lo usa de verdad.
+- **Oscurece lo que es cada subclase.** Quien lee la superclase ve un límite de descubierto y supone que cualquier cuenta puede quedar en descubierto. Tiene que leer cada subclase para descubrir que solo una lo usa de verdad.
 - **Obliga a usar valores de relleno.** Los constructores de las demás subclases pasan `0`, `null` o `undefined` para un valor que no aplica. El [sistema de tipos](https://en.wikipedia.org/wiki/Type_system) no puede ayudar, porque el tipo del campo en la superclase tiene que permitir el valor de relleno de cada subclase.
-- **Invita a los bugs.** El código genérico que recorre todas las instancias puede leer el campo y tratar el valor de relleno como real. Una cuenta de ahorro con un límite de sobregiro de cero es un dato técnicamente válido, así que nada impide que un informe lo sume.
+- **Invita a los bugs.** El código genérico que recorre todas las instancias puede leer el campo y tratar el valor de relleno como real. Una cuenta de ahorro con un límite de descubierto de cero es un dato técnicamente válido, así que nada impide que un informe lo sume.
 - **Es una forma de [Legado rechazado](../legado-rechazado/).** Las subclases heredan estado que no les sirve, que es la contraparte en datos de heredar métodos que no pueden cumplir.
 
-La guía de Fowler es breve: si un campo lo usa solo una subclase, o una pequeña proporción de las subclases, muévelo a esas subclases. En TypeScript el movimiento también mejora los tipos. Un campo que era `number | null` en el padre, porque algunas subclases no tenían valor, se puede volver un `number` obligatorio simple en la subclase que siempre tiene uno.
+La guía de Fowler es breve: si un campo lo usa solo una subclase, o una pequeña proporción de las subclases, muévelo a esas subclases. En TypeScript el movimiento también mejora los tipos. Un campo que era `number | null` en el padre, porque algunas subclases no tenían valor, se puede convertir en un `number` obligatorio simple en la subclase que siempre tiene uno.
 
 ## Mecánica
 
@@ -47,13 +47,13 @@ La guía de Fowler es breve: si un campo lo usa solo una subclase, o una pequeñ
 4. **Compila.** Cada referencia mediante una variable con tipo de la superclase ahora falla. Para cada una, estrecha el tipo a la subclase, o baja el método que contiene la referencia con [Bajar método](../bajar-método/).
 5. **Quita el campo de cualquier subclase que no lo necesite,** si lo declaraste ahí en el paso 2 por precaución.
 6. **Endurece el tipo** en la declaración de la subclase si la versión de la superclase permitía valores de relleno: quita `| null`, `| undefined` o el marcador de opcional.
-7. **Corre las pruebas.**
+7. **Ejecuta las pruebas.**
 
 Si el paso 4 produce muchos errores en código que lee el campo de forma polimórfica, detente y reconsidera. El campo puede ser parte de lo que significa cada subclase, solo que con un valor distinto para cada una, en cuyo caso pertenece al padre.
 
 ## Ejemplo
 
-Una aplicación bancaria modela cuentas. La protección contra sobregiros se agregó a la superclase `Account` cuando las cuentas de cheques eran el único tipo. Las cuentas de ahorro y de certificado de depósito (CD) llegaron después y heredaron el campo.
+Una aplicación bancaria modela cuentas. La protección contra descubiertos se añadió a la superclase `Account` cuando las cuentas corrientes eran el único tipo. Las cuentas de ahorro y de certificado de depósito (CD) llegaron después y heredaron el campo.
 
 ```typescript
 abstract class Account {
@@ -163,7 +163,7 @@ class CertificateOfDeposit extends Account {
 }
 ```
 
-El comentario «las cuentas de ahorro no se pueden sobregirar» desapareció porque ahora el código lo dice: una cuenta de ahorro no tiene un límite de sobregiro que asignar.
+El comentario «las cuentas de ahorro no pueden quedar en descubierto» desapareció porque ahora el código lo dice: una cuenta de ahorro no tiene un límite de descubierto que asignar.
 
 **Paso 4: corrige el informe de riesgo.** El compilador rechaza `a.overdraftLimitCents` sobre un `Account`. Estrecha a las cuentas que de verdad tienen el campo:
 
@@ -184,23 +184,23 @@ const accounts: Account[] = [
 console.log(totalOverdraftExposure(accounts)); // 50000
 ```
 
-La respuesta es la misma, pero ahora el informe dice lo que significa: la exposición a sobregiros viene de las cuentas de cheques. Cuando el banco lance una línea de crédito empresarial con su propio límite parecido a un sobregiro, el compilador no la va a incluir ni a excluir en silencio; alguien tiene que decidir.
+La respuesta es la misma, pero ahora el informe dice lo que significa: la exposición a descubiertos viene de las cuentas corrientes. Cuando el banco lance una línea de crédito empresarial con su propio límite parecido a un descubierto, el compilador no la va a incluir ni a excluir en silencio; alguien tiene que decidir.
 
 ## Cuándo usarlo
 
 - **Cuando solo una subclase, o una pequeña parte de las subclases, usa un campo de la superclase.** Muévelo a donde se lee.
 - **Cuando las demás subclases pasan valores de relleno para el campo.** Los constructores que pasan `0`, `null` o `""` con un comentario que explica que no aplica son la señal más clara.
 - **Después de [Bajar método](../bajar-método/).** En cuanto los métodos que usaban el campo se movieron a una subclase, el campo normalmente no tiene razón para quedarse en el padre.
-- **Cuando el tipo del campo de la superclase es más laxo de lo que necesita cualquier subclase.** Un campo con tipo `number | null` en el padre porque a algunas subclases les falta un valor se vuelve un `number` obligatorio en la subclase que siempre tiene uno.
-- **Cuando la superclase se está volviendo una [Clase grande](../clase-grande/).** Bajar los campos que pertenecen a variantes particulares es una de las formas más simples de achicarla.
-- **Después de [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/).** Los campos que solo aplicaban a un valor del viejo código de tipo pertenecen a la nueva subclase de ese valor.
+- **Cuando el tipo del campo de la superclase es más laxo de lo que necesita cualquier subclase.** Un campo con tipo `number | null` en el padre porque a algunas subclases les falta un valor pasa a ser un `number` obligatorio en la subclase que siempre tiene uno.
+- **Cuando la superclase se está convirtiendo en una [Clase grande](../clase-grande/).** Bajar los campos que pertenecen a variantes particulares es una de las formas más simples de achicarla.
+- **Después de [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/).** Los campos que solo aplicaban a un valor del antiguo código de tipo pertenecen a la nueva subclase de ese valor.
 
 ## Cuándo no usarlo
 
-- **Cuando cada subclase usa el campo con su propio valor.** Un campo cuyo valor varía según la subclase sigue siendo estado compartido. Los límites de sobregiro que son cero para las cuentas de ahorro por política, pero que el sistema de riesgo tiene que tratar de forma uniforme, quizá queden mejor como un campo de la superclase o un getter abstracto que cada subclase implementa.
+- **Cuando cada subclase usa el campo con su propio valor.** Un campo cuyo valor varía según la subclase sigue siendo estado compartido. Los límites de descubierto que son cero para las cuentas de ahorro por política, pero que el sistema de riesgo tiene que tratar de forma uniforme, quizá queden mejor como un campo de la superclase o un getter abstracto que cada subclase implementa.
 - **Cuando la mayoría de las subclases lo usan.** Bajar un campo a ocho de nueve subclases duplica su declaración y su inicialización ocho veces. Introduce en su lugar una superclase intermedia para las ocho.
 - **Cuando los métodos propios de la superclase leen el campo.** No lo puedes bajar sin bajar también esos métodos, o sin reemplazar la lectura con un gancho abstracto. Haz primero el trabajo con los métodos.
-- **Cuando el campo es parte de una forma persistida o serializada.** Si la superclase se mapea a una sola tabla de base de datos con [Herencia de tabla única](../herencia-de-tabla-única/), o los objetos se serializan a un esquema JSON fijo, mover el campo en el código puede necesitar una migración de datos correspondiente. Eso está bien, pero planéalo; no es una refactorización puramente local.
+- **Cuando el campo es parte de una forma persistida o serializada.** Si la superclase se mapea a una sola tabla de base de datos con [Herencia de tabla única](../herencia-de-tabla-única/), o los objetos se serializan a un esquema JSON fijo, mover el campo en el código puede necesitar una migración de datos correspondiente. Eso está bien, pero planifícalo; no es una refactorización puramente local.
 - **Cuando el campo está en una clase base publicada.** El código externo que lo lee mediante el tipo de la superclase se va a romper.
 
 ## Refactorización inversa

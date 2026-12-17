@@ -38,20 +38,20 @@ Un [número mágico](https://en.wikipedia.org/wiki/Magic_number_(programming)) e
 Nombrar el valor corrige tres problemas a la vez:
 
 - **Declara la intención.** `daysOverdue > PAYMENT_GRACE_PERIOD_DAYS` se lee como una regla de negocio. Quien lee ya no tiene que deducir el significado a partir de un número a secas.
-- **Quita la duplicación escondida.** El mismo 14 suele aparecer en varios lugares: el trabajo de cobranza, el correo de recordatorio, la página de estado de la cuenta. Cuando el negocio cambia el periodo de gracia a 10 días, cambias una línea en lugar de cazar cada 14 en el código y decidir cuáles son el periodo de gracia y cuáles son otra cosa. Los literales dispersos son una forma silenciosa de [Código duplicado](../código-duplicado/), y cambiarlos es un caso clásico de [Cirugía de escopeta](../cirugía-de-escopeta/).
+- **Quita la duplicación escondida.** El mismo 14 suele aparecer en varios lugares: el trabajo de recobro, el correo de recordatorio, la página de estado de la cuenta. Cuando el negocio cambia el periodo de gracia a 10 días, cambias una línea en lugar de cazar cada 14 en el código y decidir cuáles son el periodo de gracia y cuáles son otra cosa. Los literales dispersos son una forma silenciosa de [Código duplicado](../código-duplicado/), y cambiarlos es un caso clásico de [Cirugía de escopeta](../cirugía-de-escopeta/).
 - **Separa valores iguales que significan cosas distintas.** Dos literales con el mismo valor pero significados distintos son el caso peligroso. Si el periodo de gracia y el «número de días para conservar una factura en borrador» son hoy los dos 14, un buscar y reemplazar global va a romper uno de ellos mañana. Dos constantes con nombre y el mismo valor mantienen separados los significados.
 
 Las cadenas merecen la misma atención que los números. Los códigos de estado como `"PD"` y `"ACT"`, los nombres de encabezados, los tipos de evento y las claves de feature flags son todos literales mágicos. Un error de dedo en uno (`"past_due"` contra `"pastDue"`) compila bien y falla en silencio en tiempo de ejecución. En TypeScript, reemplazar esas cadenas con un objeto constante y un tipo unión de literales convierte el error de dedo en un error de compilación, lo que es una ganancia más grande que la legibilidad sola.
 
-No todo literal es mágico. `0` como inicio de una suma, `1` como incremento, `100` en un cálculo de porcentaje y `24 * 60 * 60 * 1000` escrito como expresión suelen ser claros en contexto. El propio consejo de Fowler en la segunda edición es aplicar esta refactorización cuando el significado del literal no es obvio, y dejar en paz los valores bien conocidos. Una constante llamada `ONE` o `ZERO` no agrega nada.
+No todo literal es mágico. `0` como inicio de una suma, `1` como incremento, `100` en un cálculo de porcentaje y `24 * 60 * 60 * 1000` escrito como expresión suelen ser claros en contexto. El propio consejo de Fowler en la segunda edición es aplicar esta refactorización cuando el significado del literal no es obvio, y dejar en paz los valores bien conocidos. Una constante llamada `ONE` o `ZERO` no añade nada.
 
 ## Mecánica
 
 1. **Encuentra un literal cuyo significado no sea obvio.** Lee el código de alrededor y decide qué representa el valor en el dominio. Si no lo puedes decir en unas cuantas palabras, pregunta antes de nombrarlo: un nombre equivocado es peor que un número a secas.
-2. **Declara una constante con un nombre que diga el significado, no el valor.** `PAYMENT_GRACE_PERIOD_DAYS = 14`, nunca `FOURTEEN = 14`. Incluye la unidad en el nombre o en el tipo cuando la unidad sea ambigua (días, centavos, milisegundos, porcentaje).
+2. **Declara una constante con un nombre que diga el significado, no el valor.** `PAYMENT_GRACE_PERIOD_DAYS = 14`, nunca `FOURTEEN = 14`. Incluye la unidad en el nombre o en el tipo cuando la unidad sea ambigua (días, céntimos, milisegundos, porcentaje).
 3. **Elige dónde vive la constante.** Ponla junto al código dueño de la regla: alcance de módulo en el archivo que la usa, un módulo del dominio cuando varios módulos la comparten, o configuración cuando el valor de verdad varía entre entornos. Expórtala solo si otro módulo la necesita.
 4. **Reemplaza cada aparición que tenga el mismo significado.** Busca el literal e inspecciona cada resultado. Reemplaza solo los que significan lo mismo; deja los demás en paz o dales sus propias constantes.
-5. **Compila y corre las pruebas** después de cada reemplazo o pequeño grupo de reemplazos.
+5. **Compila y ejecuta las pruebas** después de cada reemplazo o pequeño grupo de reemplazos.
 6. **Para una familia de literales de cadena relacionados, introduce un conjunto tipado.** En TypeScript, un objeto declarado `as const` más un tipo unión derivado (o una unión de cadenas por sí sola) te da autocompletado y verificación en tiempo de compilación para los códigos de estado y los nombres de eventos.
 7. **Considera un movimiento más fuerte.** Si el literal viaja con comportamiento (formateo, validación, conversión entre unidades), una constante es solo el primer paso. Sigue con [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/).
 
@@ -86,7 +86,7 @@ export function shouldSendReminder(invoice: Invoice, now: Date): boolean {
 }
 ```
 
-Cuenta las preguntas que tiene alguien que lo lee por primera vez. ¿Qué es 86,400,000? ¿Qué significan `"PD"`, `"SUSP"` y `"OVD"`, y qué otros valores puede tener `status`? ¿0.015 es una tasa de recargo por atraso, un impuesto o un cargo del procesador? ¿5,000 centavos es un tope del recargo, y es la misma regla en las dos ramas? ¿El 60 de `shouldSendReminder` es el mismo 60 que el de `assessInvoice`, de modo que cambiar uno exige cambiar el otro?
+Cuenta las preguntas que tiene alguien que lo lee por primera vez. ¿Qué es 86 400 000? ¿Qué significan `"PD"`, `"SUSP"` y `"OVD"`, y qué otros valores puede tener `status`? ¿0,015 es una tasa de recargo por atraso, un impuesto o un cargo del procesador? ¿5000 céntimos es un tope del recargo, y es la misma regla en las dos ramas? ¿El 60 de `shouldSendReminder` es el mismo 60 que el de `assessInvoice`, de modo que cambiar uno exige cambiar el otro?
 
 **Paso 1: nombra los números según su significado.** Cada constante va a nivel de módulo, con la unidad en el nombre.
 
@@ -116,7 +116,7 @@ export const InvoiceStatus = {
 export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus];
 ```
 
-Los valores guardados (`"PD"`, `"OVD"`) siguen iguales, porque probablemente una columna de base de datos o una API externa depende de ellos. Solo el código gana nombres. Un objeto `const` con una unión derivada es una alternativa común a un [enum](https://www.typescriptlang.org/docs/handbook/enums.html) de TypeScript: no tiene semántica extra en tiempo de ejecución, funciona con `isolatedModules` y con las herramientas que solo quitan los tipos, y el tipo unión rechaza los errores de dedo en tiempo de compilación.
+Los valores guardados (`"PD"`, `"OVD"`) siguen iguales, porque probablemente una columna de base de datos o una API externa depende de ellos. Solo el código gana nombres. Un objeto `const` con una unión derivada es una alternativa común a un [enum](https://www.typescriptlang.org/docs/handbook/enums.html) de TypeScript: no tiene semántica extra en tiempo de ejecución, funciona con `isolatedModules` y con las herramientas que solo quitan los tipos, y el tipo unión rechaza los errores tipográficos en tiempo de compilación.
 
 **Después.** Las reglas ahora se leen como reglas.
 
@@ -179,7 +179,7 @@ console.log(result); // { status: "OVD", feeCents: 1949 }
 // Error: Type '"OVERDUE"' is not assignable to type 'InvoiceStatus'.
 ```
 
-Fíjate en que la refactorización también dejó ver duplicación (la fórmula del recargo y el cálculo de días), que luego quitó [Extraer función](../extraer-función/). Eso es típico: en cuanto los valores tienen nombre, la estructura a su alrededor se vuelve visible.
+Fíjate en que la refactorización también dejó ver duplicación (la fórmula del recargo y el cálculo de días), que después quitó [Extraer función](../extraer-función/). Eso es típico: en cuanto los valores tienen nombre, la estructura a su alrededor se hace visible.
 
 Un linter puede mantener fuera los números mágicos nuevos. La regla `no-magic-numbers` de ESLint y su extensión de typescript-eslint señalan los literales numéricos que están fuera de una lista permitida. Úsalas con una lista permitida corta (`0`, `1`, `-1`, `100`) e ignora los archivos de prueba, o la regla produce más ruido que valor.
 
@@ -204,7 +204,7 @@ Una palabra sobre ese archivo `constants.ts`: un solo módulo que guarda cada co
 
 ## Refactorización inversa
 
-No hay una inversa con nombre, pero integrar una constante a veces es lo correcto. Si el nombre de una constante no agrega nada (`MAX_RETRIES_THREE = 3`), o si tiene un solo uso y el contexto hace obvio el valor, reemplaza la constante con su literal, igual que [Integrar variable](../integrar-variable/) quita una local que no se gana su lugar. Si el nombre de una constante solo es poco claro, [Renombrar variable](../renombrar-variable/) es el mejor movimiento.
+No hay una inversa con nombre, pero integrar una constante a veces es lo correcto. Si el nombre de una constante no añade nada (`MAX_RETRIES_THREE = 3`), o si tiene un solo uso y el contexto hace obvio el valor, reemplaza la constante con su literal, igual que [Integrar variable](../integrar-variable/) quita una local que no se gana su lugar. Si el nombre de una constante solo es poco claro, [Renombrar variable](../renombrar-variable/) es el mejor movimiento.
 
 ## Patrones relacionados
 
@@ -214,7 +214,7 @@ No hay una inversa con nombre, pero integrar una constante a veces es lo correct
 - [Obsesión por los primitivos](../obsesión-por-los-primitivos/): el olor más amplio de usar números y cadenas crudos para conceptos del dominio.
 - [Código duplicado](../código-duplicado/): los literales repetidos son duplicación que una búsqueda de texto esconde.
 - [Cirugía de escopeta](../cirugía-de-escopeta/): lo que se siente cambiar un valor repetido y sin nombre.
-- [Integrar variable](../integrar-variable/): deshace una constante cuyo nombre no agrega nada.
+- [Integrar variable](../integrar-variable/): deshace una constante cuyo nombre no añade nada.
 - [Renombrar variable](../renombrar-variable/): corrige una constante cuyo nombre repite su valor.
 
 ## Referencias y lecturas adicionales

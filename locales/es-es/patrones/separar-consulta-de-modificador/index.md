@@ -28,11 +28,11 @@ Separar consulta de modificador toma una función que hace dos cosas a la vez, c
 
 ## Motivación
 
-Una función que devuelve un valor parece una pregunta. Quienes desarrollan llaman a las preguntas con libertad: en un tablero, en una sentencia de log, en una aserción de prueba, dos veces seguidas porque es cómodo. Cuando la pregunta además hace algo (envía un correo, incrementa un contador, consume un elemento de una cola), esas llamadas inocentes se vuelven bugs.
+Una función que devuelve un valor parece una pregunta. Quienes desarrollan llaman a las preguntas con libertad: en un panel, en una sentencia de log, en una aserción de prueba, dos veces seguidas porque es cómodo. Cuando la pregunta además hace algo (envía un correo, incrementa un contador, consume un elemento de una cola), esas llamadas inocentes se convierten en bugs.
 
 La regla práctica de Fowler es que cualquier función que devuelve un valor no debería tener efectos secundarios observables. «Observables» importa. Guardar en caché un resultado calculado, escribir logs para depurar o inicializar un campo de forma perezosa no son cosas que los llamadores observen de una forma que les importe. Enviar un correo de recordatorio, escribir una fila o cambiar lo que devuelve la siguiente llamada sí lo son.
 
-En cuanto una función es una consulta pura, muchas cosas se vuelven más fáciles:
+En cuanto una función es una consulta pura, muchas cosas resultan más fáciles:
 
 - Puedes llamarla tantas veces como quieras, desde cualquier lugar, en cualquier orden.
 - Puedes mover llamadas, guardar resultados en caché o borrar una llamada cuyo resultado no se usa, todo sin cambiar el comportamiento.
@@ -49,8 +49,8 @@ Estos son los pasos de Fowler. Prueba después de cada uno.
 
 1. **Copia la función y ponle a la copia nombre de consulta.** Fíjate en lo que devuelve la función. Si devuelve un total, llama a la copia `totalOverdueCents`; si devuelve la primera coincidencia, llámala `findFirstMiscreant`. Un nombre que se lee como un sustantivo o una pregunta es buena señal.
 2. **Quita cada efecto secundario de la nueva función de consulta.**
-3. **Corre las verificaciones estáticas** (en TypeScript, el compilador y el linter).
-4. **Encuentra cada llamada a la función original.** Si la llamada usa el valor de retorno, reemplázala con una llamada a la consulta, y luego inserta una llamada a la función original en la línea siguiente. Prueba después de cada llamada.
+3. **Ejecuta las verificaciones estáticas** (en TypeScript, el compilador y el linter).
+4. **Encuentra cada llamada a la función original.** Si la llamada usa el valor de retorno, reemplázala con una llamada a la consulta, y después inserta una llamada a la función original en la línea siguiente. Prueba después de cada llamada.
 5. **Quita el valor de retorno de la función original.** Cambia su tipo de retorno a `void` y borra las expresiones `return`. Aplica [Cambiar declaración de función](../cambiar-declaración-de-función/) si además la renombras para que se lea como un comando.
 6. **Prueba.**
 7. **Ordena la duplicación.** El modificador a menudo repite la lógica de búsqueda de la consulta. Haz que el modificador llame a la consulta, o extrae la parte compartida con [Extraer función](../extraer-función/).
@@ -59,7 +59,7 @@ El paso 4 es donde descubres cuántos llamadores solo querían la respuesta. A m
 
 ## Ejemplo
 
-**Antes.** Un módulo de facturación tiene una función que encuentra las facturas vencidas, le envía un recordatorio a cada cliente y devuelve el monto vencido total.
+**Antes.** Un módulo de facturación tiene una función que encuentra las facturas vencidas, le envía un recordatorio a cada cliente y devuelve el importe vencido total.
 
 ```typescript
 interface Invoice {
@@ -92,7 +92,7 @@ export async function checkOverdueInvoices(
 }
 ```
 
-El trabajo nocturno la llama para enviar recordatorios y registrar el total. Luego el equipo del tablero de finanzas necesitó el total vencido, encontró esta función y la llamó en cada carga de página. Los clientes empezaron a recibir un recordatorio cada vez que alguien de finanzas refrescaba el tablero.
+El trabajo nocturno la llama para enviar recordatorios y registrar el total. Después el equipo del panel de finanzas necesitó el total vencido, encontró esta función y la llamó en cada carga de página. Los clientes empezaron a recibir un recordatorio cada vez que alguien de finanzas refrescaba el panel.
 
 **Pasos 1 a 3: una consulta pura.** Copia, renombra, quita los efectos secundarios. Ya no necesita el servicio de correo, es síncrona y recibe una entrada `readonly` para hacer explícita la promesa.
 
@@ -120,14 +120,14 @@ declare const mailer: Mailer;
 declare const logger: { info(message: string): void };
 ```
 
-El tablero solo quiere el número:
+El panel solo quiere el número:
 
 ```typescript
 // Dashboard: before, this sent emails on every refresh.
 const overdue = totalOverdueCents(await invoiceRepo.openInvoices(), new Date());
 ```
 
-El trabajo nocturno quiere las dos cosas, así que recibe la consulta y luego la original:
+El trabajo nocturno quiere las dos cosas, así que recibe la consulta y después la original:
 
 ```typescript
 const now = new Date();
@@ -161,7 +161,7 @@ await sendOverdueReminders(invoices, mailer, now);
 logger.info(`Overdue total: ${(totalOverdueCents(invoices, now) / 100).toFixed(2)}`);
 ```
 
-Puedes hacer pruebas unitarias de `totalOverdueCents` con un arreglo literal y una fecha fija. Puedes probar `sendOverdueReminders` con un servicio de correo falso y verificar exactamente qué correos salieron. Y nadie puede enviar correos por hacer una pregunta. Como extra, el modificador persiste el recordatorio a través del repositorio en lugar de mutar el objeto de entrada, lo que quita un segundo efecto secundario escondido.
+Puedes hacer pruebas unitarias de `totalOverdueCents` con un array literal y una fecha fija. Puedes probar `sendOverdueReminders` con un servicio de correo falso y verificar exactamente qué correos salieron. Y nadie puede enviar correos por hacer una pregunta. Como extra, el modificador persiste el recordatorio a través del repositorio en lugar de mutar el objeto de entrada, lo que quita un segundo efecto secundario escondido.
 
 ## Cuándo usarlo
 
@@ -173,8 +173,8 @@ Puedes hacer pruebas unitarias de `totalOverdueCents` con un arreglo literal y u
 
 ## Cuándo no usarlo
 
-- **Cuando la combinación tiene que ser atómica.** `Array.prototype.pop`, `Map.prototype.delete` devolviendo un booleano, un `UPDATE ... RETURNING` de SQL o el «toma el siguiente trabajo» de una cola combinan lectura y escritura a propósito. Dividirlas crea una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) de verificar y luego actuar: dos workers consultan que «el siguiente trabajo es el 42», y luego los dos lo reclaman. Conserva la operación combinada, ponle nombre de comando (`claimNextJob`) y documenta que devuelve lo que cambió.
-- **Cuando el valor de retorno describe el efecto.** Un modificador que devuelve el ID de la entidad creada, el número de filas actualizadas o una bandera de éxito está informando sobre el cambio, no contestando una pregunta independiente. Fowler lo acepta; la forma estricta del principio de Meyer no, pero la mayoría de los códigos lo encuentran pragmático.
+- **Cuando la combinación tiene que ser atómica.** `Array.prototype.pop`, `Map.prototype.delete` devolviendo un booleano, un `UPDATE ... RETURNING` de SQL o el «toma el siguiente trabajo» de una cola combinan lectura y escritura a propósito. Dividirlas crea una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) de verificar y después actuar: dos workers consultan que «el siguiente trabajo es el 42», y después los dos lo reclaman. Conserva la operación combinada, ponle nombre de comando (`claimNextJob`) y documenta que devuelve lo que cambió.
+- **Cuando el valor de retorno describe el efecto.** Un modificador que devuelve el ID de la entidad creada, el número de filas actualizadas o un indicador de éxito está informando sobre el cambio, no contestando una pregunta independiente. Fowler lo acepta; la forma estricta del principio de Meyer no, pero la mayoría de los códigos lo encuentran pragmático.
 - **Cuando el efecto secundario no es observable.** La inicialización perezosa, la memoización, los contadores de métricas y los logs de depuración no cambian lo que ven los llamadores. Déjalos dentro de la consulta.
 - **Cuando dividir duplica una operación cara.** Si la consulta y el modificador recorren cada uno un millón de registros, el trabajo nocturno ahora recorre dos veces. Pásale el resultado de la consulta al modificador, como hace el ejemplo con `invoices`, o mantenlos combinados en ese único camino crítico.
 - **Cuando la interfaz fluida es el punto.** Los builders y las APIs encadenadas devuelven `this` desde los modificadores. Ese retorno es para encadenar, no una consulta, y está bien.

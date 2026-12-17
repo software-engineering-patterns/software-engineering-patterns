@@ -37,7 +37,7 @@ Los constructores son funciones especiales, y lo que los hace especiales tambié
 - **Un constructor tiene un solo nombre: el nombre de la clase.** `new Shipment(...)` no te puede decir si estás haciendo un envío estándar, exprés o de carga. Recurres a códigos de tipo y argumentos bandera que los llamadores tienen que acertar.
 - **Un constructor se tiene que llamar con `new`.** Eso hace incómodo pasarlo como función, y el código que quiere «algo que cree envíos» tiene que saber que está tratando con una clase.
 - **Un constructor siempre crea una instancia nueva de exactamente esa clase.** No puede devolver una subclase elegida según sus argumentos, reutilizar una instancia existente, ni devolver `null` o un resultado de error ante una entrada inválida. (Técnicamente JavaScript permite que un constructor devuelva otro objeto, pero el código TypeScript que depende de eso es sorprendente y difícil de tipar bien.)
-- **Una clase puede tener una sola implementación de constructor.** TypeScript soporta firmas sobrecargadas, pero un solo cuerpo tiene que manejar cada combinación, lo que tiende a producir una maraña de parámetros opcionales y verificaciones de tipo.
+- **Una clase puede tener una sola implementación de constructor.** TypeScript admite firmas sobrecargadas, pero un solo cuerpo tiene que gestionar cada combinación, lo que tiende a producir una maraña de parámetros opcionales y verificaciones de tipo.
 
 Una función de fábrica no tiene ninguno de estos límites. Tiene un nombre que tú eliges, y puedes tener tantas como necesites. Se puede pasar como valor. Puede devolver cualquier subtipo, decidir entre un objeto nuevo y uno en caché, o devolver un `Result` en lugar de lanzar una excepción. Y como los llamadores dependen de la función y no de `new ClassName`, después puedes cambiar lo que devuelve sin tocarlos.
 
@@ -58,14 +58,14 @@ Aplicar esta refactorización a menudo es el primer paso hacia uno de esos patro
 ## Mecánica
 
 1. **Crea una función de fábrica.** Su cuerpo llama al constructor con los mismos argumentos, o con valores fijos para los argumentos que ahora implica el nombre (por ejemplo, un código de tipo). Dale un nombre que diga lo que crea.
-2. **Reemplaza cada llamada al constructor con una llamada a la función de fábrica.** Corre las pruebas después de cada una, o después de cada lote de reemplazos mecánicos.
-3. **Limita la visibilidad del constructor lo más que puedas.** En TypeScript, márcalo como `private` si la fábrica es un método estático de la clase. Si la fábrica es una función de nivel superior en el mismo módulo, el compilador no puede hacer cumplir que solo ella llame a `new`, así que apóyate en no exportar el valor de la clase (exporta solo su tipo), en una regla de lint o en una convención de revisión de código.
+2. **Reemplaza cada llamada al constructor con una llamada a la función de fábrica.** Ejecuta las pruebas después de cada una, o después de cada lote de reemplazos mecánicos.
+3. **Limita la visibilidad del constructor todo lo que puedas.** En TypeScript, márcalo como `private` si la fábrica es un método estático de la clase. Si la fábrica es una función de nivel superior en el mismo módulo, el compilador no puede hacer cumplir que solo ella llame a `new`, así que apóyate en no exportar el valor de la clase (exporta solo su tipo), en una regla de lint o en una convención de revisión de código.
 
 La segunda edición de Fowler usa una función de nivel superior y señala que la restricción de visibilidad es difícil de expresar en JavaScript. En TypeScript, un método estático con un `private constructor` te da esa garantía gratis, a costa de que la fábrica viva en la clase. Las dos opciones son razonables; elige según si quieres el constructor sellado.
 
 ## Ejemplo
 
-Un servicio de preparación de pedidos crea envíos. El constructor recibe un código de tipo de nivel de servicio y una bandera booleana, y acumuló una lista de reglas que los llamadores tienen que conocer.
+Un servicio de preparación de pedidos crea envíos. El constructor recibe un código de tipo de nivel de servicio y un indicador booleano, y acumuló una lista de reglas que los llamadores tienen que conocer.
 
 ```typescript
 type ServiceLevel = "standard" | "express" | "freight";
@@ -171,7 +171,7 @@ const results = importedRows.map(shipmentFromRow);
 const failures = results.filter((r) => !r.ok);
 ```
 
-Un constructor no podría haber devuelto un `Result`. Y después, cuando los envíos exprés necesiten campos extra para los datos aduanales de la aerolínea de carga, puedes aplicar [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/) y hacer que `Shipment.express` devuelva un `ExpressShipment`. Ningún llamador cambia, porque ningún llamador nombró nunca la clase concreta.
+Un constructor no podría haber devuelto un `Result`. Y después, cuando los envíos exprés necesiten campos extra para los datos aduaneros de la aerolínea de carga, puedes aplicar [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/) y hacer que `Shipment.express` devuelva un `ExpressShipment`. Ningún llamador cambia, porque ningún llamador nombró nunca la clase concreta.
 
 Las funciones de fábrica también son valores simples, lo que ayuda dondequiera que se espera una función:
 
@@ -185,24 +185,24 @@ Los métodos estáticos de este ejemplo no usan `this`, así que pasarlos sin en
 
 ## Cuándo usarlo
 
-- **Cuando el constructor recibe un código de tipo o una bandera que los llamadores tienen que acertar.** Las fábricas con nombre como `express` y `freight` reemplazan el código con un significado. Ver [Eliminar argumento bandera](../eliminar-argumento-bandera/).
+- **Cuando el constructor recibe un código de tipo o un indicador que los llamadores tienen que acertar.** Las fábricas con nombre como `express` y `freight` reemplazan el código con un significado. Ver [Eliminar argumento bandera](../eliminar-argumento-bandera/).
 - **Cuando quieres devolver una subclase, o podrías quererlo después.** La fábrica es la costura para [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/) y para devolver distintas implementaciones de una interfaz.
 - **Cuando la creación a veces debería reutilizar una instancia.** Guardar en caché, internar o devolver una constante compartida (como `Money.zero("USD")`) es imposible con `new`.
-- **Cuando una entrada inválida debería producir un resultado en lugar de una excepción,** o cuando la validación debería correr antes de que exista cualquier objeto.
+- **Cuando una entrada inválida debería producir un resultado en lugar de una excepción,** o cuando la validación debería ejecutarse antes de que exista cualquier objeto.
 - **Cuando varias formas de crear un objeto reciben los mismos tipos de parámetros.** `Temperature.fromCelsius(21)` y `Temperature.fromFahrenheit(70)` no pueden ser los dos constructores con un solo número.
 - **Cuando necesitas una función de creación como valor,** para la inyección de dependencias, tablas de configuración o código de orden superior.
 
 ## Cuándo no usarlo
 
-- **Cuando la clase tiene una sola forma obvia de crearse.** `new Point(x, y)` es perfectamente claro. Un envoltorio `createPoint` agrega un nombre sin agregar significado.
-- **Cuando un framework tiene que instanciar la clase.** Los contenedores de inyección de dependencias, los ORM y los frameworks basados en decoradores a menudo llaman directamente a los constructores. Mantén el constructor accesible para ellos, y agrega fábricas para el código de la aplicación si todavía las quieres.
+- **Cuando la clase tiene una sola forma obvia de crearse.** `new Point(x, y)` es perfectamente claro. Un envoltorio `createPoint` añade un nombre sin añadir significado.
+- **Cuando un framework tiene que instanciar la clase.** Los contenedores de inyección de dependencias, los ORM y los frameworks basados en decoradores a menudo llaman directamente a los constructores. Mantén el constructor accesible para ellos, y añade fábricas para el código de la aplicación si todavía las quieres.
 - **Cuando se esperan subclases.** Un constructor `private` impide que las subclases llamen a `super(...)`. Usa `protected` si las subclases son parte del diseño.
 - **Cuando el objeto tiene muchas partes opcionales.** Diez fábricas para diez combinaciones son peores que un solo [Constructor](../constructor/) (builder) o un solo objeto de opciones.
 - **Cuando de verdad necesitas creación polimórfica.** Si distintos contextos tienen que crear distintas familias de objetos, una sola función de fábrica se va a convertir en una sentencia switch. Usa en su lugar [Método de fábrica](../método-de-fábrica/) o [Fábrica abstracta](../fábrica-abstracta/).
 
 ## Refactorización inversa
 
-El catálogo de Fowler no tiene una inversa con nombre. Cuando una función de fábrica resulta no agregar nada (llama al constructor con los mismos argumentos y no tiene un mejor nombre), aplica [Integrar función](../integrar-función/) en sus llamadores y vuelve a hacer público el constructor.
+El catálogo de Fowler no tiene una inversa con nombre. Cuando una función de fábrica resulta no añadir nada (llama al constructor con los mismos argumentos y no tiene un mejor nombre), aplica [Integrar función](../integrar-función/) en sus llamadores y vuelve a hacer público el constructor.
 
 ## Patrones relacionados
 

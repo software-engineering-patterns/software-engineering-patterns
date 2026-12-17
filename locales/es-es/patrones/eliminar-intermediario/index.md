@@ -25,31 +25,31 @@ related:
 
 ## Resumen
 
-Eliminar intermediario borra los métodos que delegan de una clase y expone el objeto en el que delegan, para que los clientes lo llamen directamente. Es la inversa de [Ocultar delegado](../ocultar-delegado/). Recurres a ella cuando esconder el delegado fue demasiado lejos: la clase servidora se convirtió en una lista larga de métodos de reenvío de una línea, cada funcionalidad nueva del delegado requiere otro método de reenvío en el servidor, y el servidor no agrega ningún significado propio. Esa situación es el olor de código [Intermediario innecesario](../intermediario-innecesario/).
+Eliminar intermediario borra los métodos que delegan de una clase y expone el objeto en el que delegan, para que los clientes lo llamen directamente. Es la inversa de [Ocultar delegado](../ocultar-delegado/). Recurres a ella cuando esconder el delegado fue demasiado lejos: la clase servidora se convirtió en una lista larga de métodos de reenvío de una línea, cada funcionalidad nueva del delegado requiere otro método de reenvío en el servidor, y el servidor no añade ningún significado propio. Esa situación es el olor de código [Intermediario innecesario](../intermediario-innecesario/).
 
 ## Motivación
 
-Ocultar delegado es una buena refactorización con un costo que crece en silencio. Cada método que delega es barato de escribir. Pero cada vez que el delegado gana una funcionalidad que los clientes quieren, alguien tiene que agregar un método correspondiente al servidor. Después de un año, la interfaz del servidor es media copia de la interfaz del delegado, y las responsabilidades propias del servidor son difíciles de encontrar entre los pasos directos.
+Ocultar delegado es una buena refactorización con un coste que crece en silencio. Cada método que delega es barato de escribir. Pero cada vez que el delegado gana una funcionalidad que los clientes quieren, alguien tiene que añadir un método correspondiente al servidor. Después de un año, la interfaz del servidor es media copia de la interfaz del delegado, y las responsabilidades propias del servidor son difíciles de encontrar entre los pasos directos.
 
-Ahí es cuando el encapsulamiento deja de pagarse a sí mismo. El sentido de esconder un delegado era proteger a los clientes de los cambios en la estructura. Pero si los clientes necesitan casi todo lo que ofrece el delegado, ya dependen de toda su interfaz, solo que a través de un proxy que hay que mantener sincronizado a mano. La capa de reenvío se volvió un [Elemento perezoso](../elemento-perezoso/) del lado del servidor: código que existe por existir.
+Ahí es cuando el encapsulamiento deja de pagarse a sí mismo. El sentido de esconder un delegado era proteger a los clientes de los cambios en la estructura. Pero si los clientes necesitan casi todo lo que ofrece el delegado, ya dependen de toda su interfaz, solo que a través de un proxy que hay que mantener sincronizado a mano. La capa de reenvío se ha convertido en un [Elemento perezoso](../elemento-perezoso/) del lado del servidor: código que existe por existir.
 
 Fowler se toma con calma el ir y venir. En *Refactoring* señala que es difícil saber de antemano cuánto ocultamiento es la cantidad correcta, y que no tienes que saberlo: Ocultar delegado y Eliminar intermediario te dejan ajustar conforme cambia el sistema. La [Ley de Deméter](../ley-de-deméter/) es una guía útil, y Fowler ha dicho que preferiría que se llamara la «occasionally useful suggestion of Demeter» (la sugerencia ocasionalmente útil de Deméter), porque aplicarla de forma mecánica produce justo los intermediarios inflados que esta refactorización quita.
 
-Señales de que una clase se volvió un intermediario:
+Señales de que una clase se ha convertido en un intermediario:
 
 - **La mayoría de sus métodos públicos son reenvíos de una línea** al mismo campo.
-- **Agregarle una funcionalidad al delegado normalmente significa agregar también un método al servidor**, sin ningún otro cambio.
+- **Añadirle una funcionalidad al delegado normalmente significa añadir también un método al servidor**, sin ningún otro cambio.
 - **Los nombres de los métodos de reenvío llevan un prefijo** que nombra al delegado (`supplierEmail`, `supplierPhone`, `supplierLeadTimeDays`). El prefijo es el delegado, intentando salir.
 - **Quienes revisan no pueden contestar «¿qué hace esta clase?»** sin listar lo que hace la otra clase.
 
-Quitar el intermediario no significa quitar toda la delegación. Un resultado típico es mixto: los clientes obtienen acceso directo al delegado para sus funcionalidades ordinarias, mientras que el servidor conserva una pequeña cantidad de métodos que delegan donde agrega una regla, un valor predeterminado o una traducción. La meta es que cada método de reenvío que quede esté ahí por una razón que puedas enunciar.
+Quitar el intermediario no significa quitar toda la delegación. Un resultado típico es mixto: los clientes obtienen acceso directo al delegado para sus funcionalidades ordinarias, mientras que el servidor conserva una pequeña cantidad de métodos que delegan donde añade una regla, un valor predeterminado o una traducción. El objetivo es que cada método de reenvío que quede esté ahí por una razón que puedas enunciar.
 
 ## Mecánica
 
 1. **Crea un getter para el delegado** en el servidor, si todavía no existe.
-2. **Por cada uso que haga un cliente de un método que delega, reemplázalo con una llamada a través del getter** (`item.supplierEmail` se vuelve `item.supplier.email`). Prueba después de cada cambio, o después de un lote en un módulo.
-3. **Quita el método que delega en cuanto ningún cliente lo use.** En TypeScript, borrar el método y compilar lista cada llamador que queda. Los editores con soporte para integrar métodos pueden hacer los pasos 2 y 3 juntos: esto es [Integrar función](../integrar-función/) aplicada a cada método de reenvío.
-4. **Conserva los métodos que delegan y agregan comportamiento.** Cualquier cosa que haga más que reenviar, como elegir entre dos fuentes o aplicar un valor predeterminado, se queda en el servidor, y quizá merezca un mejor nombre ahora que destaca.
+2. **Por cada uso que haga un cliente de un método que delega, reemplázalo con una llamada a través del getter** (`item.supplierEmail` pasa a ser `item.supplier.email`). Prueba después de cada cambio, o después de un lote en un módulo.
+3. **Quita el método que delega en cuanto ningún cliente lo use.** En TypeScript, borrar el método y compilar lista cada llamador que queda. Los editores que admiten integrar métodos pueden hacer los pasos 2 y 3 juntos: esto es [Integrar función](../integrar-función/) aplicada a cada método de reenvío.
+4. **Conserva los métodos que delegan y añaden comportamiento.** Cualquier cosa que haga más que reenviar, como elegir entre dos fuentes o aplicar un valor predeterminado, se queda en el servidor, y quizá merezca un mejor nombre ahora que destaca.
 
 ## Ejemplo
 
@@ -125,7 +125,7 @@ export function draftPurchaseOrder(item: InventoryItem, today: Date): PurchaseOr
 }
 ```
 
-El sprint pasado, un desarrollador agregó un campo `preferredOrderingChannel` a `Supplier` y tuvo que agregar también `supplierPreferredOrderingChannel` a `InventoryItem`, sin ningún otro cambio en la clase. Ese era el momento de notar que `InventoryItem` es un intermediario para los datos del proveedor.
+El sprint pasado, un desarrollador añadió un campo `preferredOrderingChannel` a `Supplier` y tuvo que añadir también `supplierPreferredOrderingChannel` a `InventoryItem`, sin ningún otro cambio en la clase. Ese era el momento de notar que `InventoryItem` es un intermediario para los datos del proveedor.
 
 **Paso 1: expón el delegado.** Aquí eso solo requiere quitar `private` del parámetro del constructor. `Supplier` es inmutable, así que entregarlo es seguro.
 
@@ -181,31 +181,31 @@ if (item.needsReorder()) {
 }
 ```
 
-`InventoryItem` perdió siete métodos y ahora se lee como lo que es: niveles de existencias, reglas de reabastecimiento y el único valor derivado del proveedor que depende del artículo. Los campos nuevos del proveedor llegan a compras sin tocar el código de inventario. El costo es que `purchasing.ts` ahora sabe que los artículos tienen proveedores, cosa que en la práctica siempre supo; la cadena `item.supplier.email` refleja una relación real del dominio.
+`InventoryItem` perdió siete métodos y ahora se lee como lo que es: niveles de existencias, reglas de reabastecimiento y el único valor derivado del proveedor que depende del artículo. Los campos nuevos del proveedor llegan a compras sin tocar el código de inventario. El coste es que `purchasing.ts` ahora sabe que los artículos tienen proveedores, cosa que en la práctica siempre supo; la cadena `item.supplier.email` refleja una relación real del dominio.
 
 ## Cuándo usarlo
 
 - **Cuando la mayor parte de la interfaz de una clase es reenvío a un solo delegado.** La clase es un [Intermediario innecesario](../intermediario-innecesario/), y los clientes serían más simples hablando con el delegado.
-- **Cuando cada cambio al delegado obliga a un cambio correspondiente en el servidor.** Ese trabajo de sincronización es el costo de esconder sin el beneficio.
+- **Cuando cada cambio al delegado obliga a un cambio correspondiente en el servidor.** Ese trabajo de sincronización es el coste de esconder sin el beneficio.
 - **Cuando los clientes necesitan de todos modos toda la interfaz del delegado.** Si un módulo usa siete de ocho funcionalidades del delegado mediante reenvíos, depende del delegado; haz honesta esa dependencia.
 - **Cuando el reenvío oscurece las responsabilidades propias del servidor.** Quitar los pasos directos deja ver a quienes leen lo que la clase de verdad hace.
 - **Después de que se fue la razón para esconder.** Quizá el delegado antes probablemente se iba a reemplazar o reestructurar, y eso ya se asentó. La capa protectora ya no hace falta.
 
 ## Cuándo no usarlo
 
-- **Cuando el reenvío es el punto.** Un [Proxy](../proxy/), un [Decorador](../decorador/) o un [Adaptador](../adaptador/) delega por diseño: para controlar el acceso, agregar comportamiento o traducir una interfaz. Cada reenvío hace algo, aunque solo sea un gancho para logs o para carga diferida. Eso no es un intermediario.
-- **Cuando los métodos de reenvío agregan una regla.** Un método que elige un valor predeterminado, aplica una excepción o fusiona dos fuentes es comportamiento real. Consérvalo en el servidor, como con `leadTimeDays` arriba.
-- **Cuando el delegado es volátil.** Si la estructura detrás del servidor está por cambiar, exponerla invita después [Cadenas de mensajes](../cadenas-de-mensajes/) y [Cirugía de escopeta](../cirugía-de-escopeta/). Ocultar delegado existe para ese caso.
+- **Cuando el reenvío es el punto.** Un [Proxy](../proxy/), un [Decorador](../decorador/) o un [Adaptador](../adaptador/) delega por diseño: para controlar el acceso, añadir comportamiento o traducir una interfaz. Cada reenvío hace algo, aunque solo sea un gancho para logs o para carga diferida. Eso no es un intermediario.
+- **Cuando los métodos de reenvío añaden una regla.** Un método que elige un valor predeterminado, aplica una excepción o fusiona dos fuentes es comportamiento real. Consérvalo en el servidor, como con `leadTimeDays` arriba.
+- **Cuando el delegado es volátil.** Si la estructura detrás del servidor está a punto de cambiar, exponerla invita después a [Cadenas de mensajes](../cadenas-de-mensajes/) y [Cirugía de escopeta](../cirugía-de-escopeta/). Ocultar delegado existe para ese caso.
 - **En una frontera de módulo o de servicio.** Si el servidor es la API pública de un paquete y el delegado es interno, exponer el delegado filtra detalles de implementación a consumidores que no puedes actualizar. Una [Fachada](../fachada/) sobre un subsistema debería conservar sus reenvíos.
 - **Cuando solo unos cuantos métodos reenvían.** Dos o tres métodos que delegan en una clase con bastante comportamiento propio no son un olor. Déjalos.
 
 ## Refactorización inversa
 
-[Ocultar delegado](../ocultar-delegado/) es la inversa exacta. Agrega un método de reenvío para que los clientes dejen de navegar a través del servidor hacia el delegado. Espera moverte en las dos direcciones a lo largo de la vida de un código, ajustando la cantidad de ocultamiento conforme aprendes qué estructuras son estables y cuáles no. Si, después de quitar el intermediario, al servidor casi no le queda nada propio, considera [Integrar clase](../integrar-clase/) para integrarlo por completo en su delegado o en sus clientes.
+[Ocultar delegado](../ocultar-delegado/) es la inversa exacta. Añade un método de reenvío para que los clientes dejen de navegar a través del servidor hacia el delegado. Espera moverte en las dos direcciones a lo largo de la vida de un código, ajustando la cantidad de ocultamiento conforme aprendes qué estructuras son estables y cuáles no. Si, después de quitar el intermediario, al servidor casi no le queda nada propio, considera [Integrar clase](../integrar-clase/) para integrarlo por completo en su delegado o en sus clientes.
 
 ## Patrones relacionados
 
-- [Ocultar delegado](../ocultar-delegado/): la inversa, que agrega el reenvío que esta refactorización quita.
+- [Ocultar delegado](../ocultar-delegado/): la inversa, que añade el reenvío que esta refactorización quita.
 - [Intermediario innecesario](../intermediario-innecesario/): el olor de código que esta refactorización cura.
 - [Cadenas de mensajes](../cadenas-de-mensajes/): el olor opuesto; quitar demasiado ocultamiento lo trae de vuelta.
 - [Ley de Deméter](../ley-de-deméter/): el principio detrás de esconder delegados, que se aplica mejor con criterio que de forma mecánica.

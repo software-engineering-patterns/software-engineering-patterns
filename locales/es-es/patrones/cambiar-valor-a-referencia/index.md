@@ -31,25 +31,25 @@ Cambiar valor a referencia reemplaza varias copias del mismo objeto lógico con 
 
 Una estructura de datos a menudo contiene varios registros que se refieren a la misma cosa lógica. Diez pedidos hechos por el mismo cliente cargan cada uno datos del cliente. Puedes representar a ese cliente de dos formas. Cada pedido puede guardar su propia copia, como un valor. O cada pedido puede apuntar a un solo objeto de cliente compartido, como una referencia.
 
-Las copias están perfectamente bien mientras los datos nunca cambien, o mientras los cambios nunca necesiten propagarse. En el momento en que necesitas actualizar los datos compartidos, las copias se vuelven un problema de consistencia. Tienes que encontrar cada copia y actualizar cada una, y si se te pasa una, distintas partes del programa no se ponen de acuerdo sobre el mismo cliente. Un pedido dice que el cliente está en el nivel oro con envío gratis; otro pedido del mismo cliente, cargado por otro camino de código, todavía dice bronce.
+Las copias están perfectamente bien mientras los datos nunca cambien, o mientras los cambios nunca necesiten propagarse. En el momento en que necesitas actualizar los datos compartidos, las copias se convierten en un problema de consistencia. Tienes que encontrar cada copia y actualizar cada una, y si se te pasa una, distintas partes del programa no se ponen de acuerdo sobre el mismo cliente. Un pedido dice que el cliente está en el nivel oro con envío gratis; otro pedido del mismo cliente, cargado por otro camino de código, todavía dice bronce.
 
-La regla práctica de Fowler es cambiar a una referencia cuando necesitas actualizar datos compartidos y las copias se están volviendo una carga. Detrás de esa regla hay una pregunta de modelado: ¿este objeto tiene [identidad](https://en.wikipedia.org/wiki/Identity_(object-oriented_programming))? Un cliente con un ID, una cuenta, un producto en un catálogo o una ubicación en un almacén existe de forma independiente de los pedidos que lo mencionan. En términos del [diseño guiado por el dominio](https://en.wikipedia.org/wiki/Domain-driven_design) es una [Entidad](../entidad/), y el código debería representarla con un objeto por identidad.
+La regla práctica de Fowler es cambiar a una referencia cuando necesitas actualizar datos compartidos y las copias se están convirtiendo en una carga. Detrás de esa regla hay una pregunta de modelado: ¿este objeto tiene [identidad](https://en.wikipedia.org/wiki/Identity_(object-oriented_programming))? Un cliente con un ID, una cuenta, un producto en un catálogo o una ubicación en un almacén existe de forma independiente de los pedidos que lo mencionan. En términos del [diseño guiado por el dominio](https://en.wikipedia.org/wiki/Domain-driven_design) es una [Entidad](../entidad/), y el código debería representarla con un objeto por identidad.
 
 Señales típicas:
 
 - Objetos construidos a partir de los mismos datos de origen en varios lugares, que terminan cada uno como una instancia aparte con el mismo ID.
 - Código de actualización que recorre una colección buscando «cada copia del cliente C-17» para cambiarlas todas.
 - Bugs donde dos pantallas o informes muestran atributos distintos para la misma cosa.
-- Comparaciones por ID (`a.id === b.id`) por todos lados, porque la comparación por identidad (`a === b`) daría la respuesta equivocada.
+- Comparaciones por ID (`a.id === b.id`) por todas partes, porque la comparación por identidad (`a === b`) daría la respuesta equivocada.
 - Presión de memoria por miles de copias idénticas de un objeto grande, aunque eso solo suele resolverse mejor con un [Peso ligero](../peso-ligero/).
 
 ## Mecánica
 
 1. **Crea un [Repositorio](../repositorio/) para las instancias del objeto relacionado, si todavía no existe.** En su forma más simple, es un mapa en memoria de ID a instancia, con una forma de registrar una instancia y una forma de buscarla. Decide cómo se llega a él: pasado como dependencia (lo preferido) o como un singleton a nivel de módulo.
 2. **Asegúrate de que el constructor del objeto anfitrión tenga una forma de buscar la instancia correcta.** El anfitrión normalmente ya conoce el ID del objeto relacionado, así que le puede preguntar al repositorio en lugar de construir uno nuevo.
-3. **Cambia los constructores del objeto anfitrión para que usen el repositorio para obtener el objeto relacionado.** Corre las pruebas después de cada cambio.
+3. **Cambia los constructores del objeto anfitrión para que usen el repositorio para obtener el objeto relacionado.** Ejecuta las pruebas después de cada cambio.
 4. **Carga o registra las instancias compartidas antes de crear a los anfitriones,** o haz que el repositorio las cree en la primera solicitud. Haz explícita esa política; la creación silenciosa puede esconder errores de escritura en los IDs.
-5. **Reemplaza los bucles de actualización** que cambiaban cada copia con una sola actualización a la instancia compartida. Corre las pruebas y haz commit.
+5. **Reemplaza los bucles de actualización** que cambiaban cada copia con una sola actualización a la instancia compartida. Ejecuta las pruebas y haz commit.
 
 El paso que la gente se salta es decidir el tiempo de vida del repositorio. Un mapa en memoria que nunca se limpia guarda cada instancia para siempre, lo que es una fuga de memoria en un servidor de larga duración. Limita el repositorio a una solicitud, un trabajo por lotes o una unidad de trabajo, o usa una política de desalojo.
 
@@ -98,7 +98,7 @@ invoices[0].customer.discountRate = 0.1;
 console.log(invoices.map((i) => i.dueCents)); // [9000, 23750, 8000]: INV-2 missed the change
 ```
 
-Las dos facturas de Northwind guardan dos objetos `Customer` distintos. Actualizar el descuento a través de uno deja al otro desactualizado. La «corrección» obvia es recorrer todas las facturas y actualizar cada cliente con ID `C-17`, lo que funciona hasta que alguien agrega un tercer lugar que guarda clientes.
+Las dos facturas de Northwind guardan dos objetos `Customer` distintos. Actualizar el descuento a través de uno deja al otro desactualizado. La «corrección» obvia es recorrer todas las facturas y actualizar cada cliente con ID `C-17`, lo que funciona hasta que alguien añade un tercer lugar que guarda clientes.
 
 **Paso 1: crea un repositorio.** Mantenlo pequeño y explícito, y pásalo como parámetro en lugar de hacerlo global, para que las pruebas puedan crear uno nuevo.
 
@@ -171,7 +171,7 @@ Hay una alternativa más ligera que vale la pena conocer. En lugar de guardar un
 
 ## Cuándo usarlo
 
-- **Cuando varias copias representan la misma cosa del mundo real y necesitas actualizarla.** La actualización debería ocurrir una vez y verse en todos lados.
+- **Cuando varias copias representan la misma cosa del mundo real y necesitas actualizarla.** La actualización debería ocurrir una vez y verse en todas partes.
 - **Cuando el objeto tiene una identidad en el dominio,** como un número de cliente, un ID de cuenta o un SKU, y dos instancias con la misma identidad nunca deberían discrepar.
 - **Cuando estás escribiendo bucles de actualización que buscan cada copia** de un objeto por ID para mantenerlas sincronizadas.
 - **Cuando los informes o las pantallas muestran datos inconsistentes** para la misma entidad porque distintos caminos de código construyeron sus propias copias.
@@ -182,7 +182,7 @@ Hay una alternativa más ligera que vale la pena conocer. En lugar de guardar un
 - **Cuando el objeto es una descripción, no una cosa.** Las cantidades de dinero, las direcciones capturadas en un pedido, los rangos de fechas y las medidas deberían ser valores. Compartirlos como referencias trae de vuelta los bugs de aliasing. Ver [Cambiar referencia a valor](../cambiar-referencia-a-valor/) y [Objeto de valor](../objeto-de-valor/).
 - **Cuando necesitas una instantánea.** Una factura normalmente debería registrar la tasa de descuento que aplicaba cuando se emitió, no un enlace vivo a la tasa que haya hoy. En su lugar, copia los atributos relevantes en la factura como valores.
 - **Cuando las copias cruzan una frontera de proceso o de servicio.** Dos servicios tienen cada uno su propia copia de los datos del cliente por diseño. Las referencias compartidas no existen a través de una red; usa eventos, un servicio autoritativo o caché con invalidación explícita.
-- **Cuando el repositorio se volvería un caso escondido de [Datos globales](../datos-globales/).** Un mapa a nivel de módulo que cualquier código puede alcanzar y mutar es un problema nuevo. Si no puedes pasar el repositorio de forma explícita o limitar su tiempo de vida, piénsalo dos veces.
+- **Cuando el repositorio se convertiría en un caso escondido de [Datos globales](../datos-globales/).** Un mapa a nivel de módulo que cualquier código puede alcanzar y mutar es un problema nuevo. Si no puedes pasar el repositorio de forma explícita o limitar su tiempo de vida, piénsalo dos veces.
 - **Cuando los datos son inmutables.** Si nadie actualiza nunca al cliente durante la ejecución del programa, las copias no pueden discrepar, y la instancia compartida te da poco más que ahorro de memoria.
 
 ## Refactorización inversa
@@ -196,8 +196,8 @@ Hay una alternativa más ligera que vale la pena conocer. En lugar de guardar un
 - [Repositorio](../repositorio/): el objeto parecido a una colección que entrega las instancias compartidas.
 - [Mapa de identidad](../mapa-de-identidad/): el patrón de la capa de persistencia que garantiza un objeto en memoria por cada fila de la base de datos, que es esta refactorización aplicada dentro de una capa de acceso a datos.
 - [Objeto de valor](../objeto-de-valor/): lo que el objeto debería seguir siendo si no tiene identidad.
-- [Registro](../registro/): un objeto conocido para encontrar servicios o instancias compartidos; útil, pero cuida que no se vuelva estado global.
-- [Peso ligero](../peso-ligero/): comparte instancias inmutables para ahorrar memoria, una meta distinta de compartir estado mutable por consistencia.
+- [Registro](../registro/): un objeto conocido para encontrar servicios o instancias compartidos; útil, pero cuida que no se convierta en estado global.
+- [Peso ligero](../peso-ligero/): comparte instancias inmutables para ahorrar memoria, un objetivo distinto de compartir estado mutable por consistencia.
 - [Datos globales](../datos-globales/): el olor que puede introducir un repositorio descuidado a nivel de toda la aplicación.
 
 ## Referencias y lecturas adicionales

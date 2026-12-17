@@ -3,7 +3,7 @@ title: Problema de consultas N+1
 slug: problema-de-consultas-n-1
 category: anti-patterns
 kind: anti-pattern
-summary: El código carga una lista con una consulta y luego corre una consulta más por cada elemento para cargar los datos relacionados, así que una página que debería costar uno o dos viajes de ida y vuelta a la base de datos cuesta cientos.
+summary: El código carga una lista con una consulta y después ejecuta una consulta más por cada elemento para cargar los datos relacionados, así que una página que debería costar uno o dos viajes de ida y vuelta a la base de datos cuesta cientos.
 aliases:
   - Selects N+1
   - Problema N+1
@@ -30,37 +30,37 @@ related:
 
 ## Resumen
 
-El problema de consultas N+1 ocurre cuando obtienes una lista de N registros padre con una consulta, luego la recorres y emites una consulta separada por cada uno para cargar los datos relacionados. Una consulta se vuelve N+1, y cada una de esas consultas paga un [viaje de ida y vuelta](https://en.wikipedia.org/wiki/Round-trip_delay) completo por la red más el análisis y la planeación en la base de datos. Es el bug de rendimiento más común en las aplicaciones que usan una biblioteca de [mapeo objeto-relacional](https://en.wikipedia.org/wiki/Object%E2%80%93relational_mapping) (ORM), porque la carga diferida hace invisibles en el código las consultas extra.
+El problema de consultas N+1 ocurre cuando obtienes una lista de N registros padre con una consulta, después la recorres y emites una consulta separada por cada uno para cargar los datos relacionados. Una consulta se convierte en N+1, y cada una de esas consultas paga un [viaje de ida y vuelta](https://en.wikipedia.org/wiki/Round-trip_delay) completo por la red más el análisis y la planificación en la base de datos. Es el bug de rendimiento más común en las aplicaciones que usan una biblioteca de [mapeo objeto-relacional](https://en.wikipedia.org/wiki/Object%E2%80%93relational_mapping) (ORM), porque la carga diferida hace invisibles en el código las consultas extra.
 
 ## También conocido como
 
-Selects N+1, SELECT N+1 o simplemente «el N+1». Algunas personas lo escriben «1+N», que refleja mejor el orden: una consulta para la lista, luego N para los detalles. Es la forma específica de las bases de datos, y la más frecuente, de la [E/S conversadora](../e-s-conversadora/).
+Selects N+1, SELECT N+1 o simplemente «el N+1». Algunas personas lo escriben «1+N», que refleja mejor el orden: una consulta para la lista, después N para los detalles. Es la forma específica de las bases de datos, y la más frecuente, de la [E/S conversadora](../e-s-conversadora/).
 
 ## Síntomas
 
-- **Cantidades de consultas que escalan con el tamaño de la página.** Una página que muestra 20 pedidos corre 21 consultas; con 200 pedidos corre 201. El tiempo de respuesta crece de forma lineal con el número de filas mostradas.
+- **Cantidades de consultas que escalan con el tamaño de la página.** Una página que muestra 20 pedidos ejecuta 21 consultas; con 200 pedidos ejecuta 201. El tiempo de respuesta crece de forma lineal con el número de filas mostradas.
 - **Sentencias repetidas y casi idénticas en el log.** `SELECT * FROM customers WHERE id = $1` aparece cientos de veces por solicitud con parámetros distintos.
-- **Rápido en desarrollo, lento en producción.** Las bases de datos locales con diez filas y latencia de menos de un milisegundo esconden el costo. Los datos de producción y una base de datos en otra zona de disponibilidad lo exponen.
-- **Cada consulta individual es rápida.** Los logs de consultas lentas no muestran nada, porque cada consulta toma un milisegundo. El tiempo está en la cantidad, no en ninguna sentencia en particular.
-- **Trazas del monitoreo de rendimiento de aplicaciones (APM) con forma de peine.** La vista de una traza muestra un span seguido de una larga fila de spans de base de datos diminutos e idénticos.
+- **Rápido en desarrollo, lento en producción.** Las bases de datos locales con diez filas y latencia de menos de un milisegundo esconden el coste. Los datos de producción y una base de datos en otra zona de disponibilidad lo exponen.
+- **Cada consulta individual es rápida.** Los logs de consultas lentas no muestran nada, porque cada consulta tarda un milisegundo. El tiempo está en la cantidad, no en ninguna sentencia en particular.
+- **Trazas de la monitorización del rendimiento de aplicaciones (APM) con forma de peine.** La vista de una traza muestra un span acompañado de una larga fila de spans de base de datos diminutos e idénticos.
 - **Plantillas o serializadores que disparan consultas.** El acceso a datos ocurre mientras se renderiza una vista o se serializa JSON, porque un acceso a una propiedad como `order.customer.name` se carga de forma diferida.
 
 ## Causas
 
-- **Carga diferida por defecto.** Muchos ORM implementan la [Carga diferida](../carga-diferida/): los objetos relacionados se cargan en el primer acceso. Esto mantiene simple el código simple y esconde la consulta dentro de un getter de propiedad. El código que parece un ciclo sobre la memoria es un ciclo sobre la red.
-- **Pensar un objeto a la vez.** Las bases de datos relacionales funcionan mejor sobre conjuntos. El código que procesa un objeto a la vez, un síntoma del [desajuste de impedancia objeto-relacional](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch), convierte una operación de conjuntos en un ciclo.
-- **Código en capas que esconde el acceso a datos.** Un método de repositorio `findCustomer(id)` es perfectamente razonable por sí solo. Llamado dentro de un ciclo tres capas más arriba, se vuelve N consultas, y nadie en el punto de llamada lo ve.
+- **Carga diferida por defecto.** Muchos ORM implementan la [Carga diferida](../carga-diferida/): los objetos relacionados se cargan en el primer acceso. Esto mantiene simple el código simple y esconde la consulta dentro de un getter de propiedad. El código que parece un bucle sobre la memoria es un bucle sobre la red.
+- **Pensar un objeto a la vez.** Las bases de datos relacionales funcionan mejor sobre conjuntos. El código que procesa un objeto a la vez, un síntoma del [desajuste de impedancia objeto-relacional](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch), convierte una operación de conjuntos en un bucle.
+- **Código en capas que esconde el acceso a datos.** Un método de repositorio `findCustomer(id)` es perfectamente razonable por sí solo. Llamado dentro de un bucle tres capas más arriba, se convierte en N consultas, y nadie en el punto de llamada lo ve.
 - **GraphQL y los serializadores anidados.** Un resolvedor por campo resuelve de forma natural `order.customer` una vez por pedido a menos que algo agrupe las llamadas.
 - **Datos de prueba pequeños.** Con cinco filas en el fixture, el problema cuesta cinco milisegundos y nadie lo nota.
-- **Funcionalidades agregadas con el tiempo.** Una página de lista primero mostraba los números de pedido. Después alguien agregó el nombre del cliente, luego el número de artículos, luego el estado del envío; cada adición fue un acceso nuevo a una propiedad y una consulta nueva por fila.
+- **Funcionalidades añadidas con el tiempo.** Una página de lista primero mostraba los números de pedido. Después alguien añadió el nombre del cliente, después el número de artículos, después el estado del envío; cada adición fue un acceso nuevo a una propiedad y una consulta nueva por fila.
 
 ## Consecuencias
 
-- **Latencia proporcional a N.** Con 1 ms de viaje de ida y vuelta por la red y 0.5 ms de tiempo de consulta, 200 filas cuestan unos 300 ms de pura carga antes de cualquier trabajo real.
-- **Carga en la base de datos.** Cada consulta consume una conexión y trabajo de análisis, planeación y bloqueo. Cientos de consultas diminutas por solicitud pueden saturar una base de datos que manejaría sin problema unas cuantas consultas más grandes, y pueden agotar un [Pool de conexiones](../pool-de-conexiones/).
-- **Rendimiento impredecible.** El tiempo de respuesta depende de cuántas filas tenga casualmente una persona usuaria. Al cliente con 2,000 pedidos se le acaba el tiempo de espera mientras todos los demás están bien.
-- **Crecimiento oculto del costo.** A medida que las funcionalidades agregan relaciones a la página, N+1 se vuelve 2N+1 o 3N+1.
-- **Diagnósticos engañosos.** Como ninguna consulta individual es lenta, los equipos agregan índices o cachés que no ayudan, o culpan al servidor de la base de datos.
+- **Latencia proporcional a N.** Con 1 ms de viaje de ida y vuelta por la red y 0,5 ms de tiempo de consulta, 200 filas cuestan unos 300 ms de pura carga antes de cualquier trabajo real.
+- **Carga en la base de datos.** Cada consulta consume una conexión y trabajo de análisis, planificación y bloqueo. Cientos de consultas diminutas por solicitud pueden saturar una base de datos que gestionaría sin problema unas cuantas consultas más grandes, y pueden agotar un [Pool de conexiones](../pool-de-conexiones/).
+- **Rendimiento impredecible.** El tiempo de respuesta depende de cuántas filas tenga casualmente una persona usuaria. Al cliente con 2000 pedidos se le acaba el tiempo de espera mientras todos los demás están bien.
+- **Crecimiento oculto del coste.** A medida que las funcionalidades añaden relaciones a la página, N+1 se convierte en 2N+1 o 3N+1.
+- **Diagnósticos engañosos.** Como ninguna consulta individual es lenta, los equipos añaden índices o cachés que no ayudan, o culpan al servidor de la base de datos.
 
 ## Ejemplo
 
@@ -122,7 +122,7 @@ export class OrderHistory {
 
 Con un ORM el mismo problema es más corto y más difícil de ver. `orders.map(o => ({ name: o.customer.name, items: o.items.length }))` parece cálculo puro, pero cada acceso a `o.customer` y a `o.items` dispara una consulta si esas relaciones son diferidas.
 
-Envolver el cuerpo del ciclo en `Promise.all` no lo arreglaría. Las consultas correrían de forma concurrente, así que la latencia baja, pero la base de datos todavía analiza y ejecuta 2N+1 sentencias, y 200 consultas concurrentes de una sola solicitud pueden dejar sin conexiones al pool para todos los demás.
+Envolver el cuerpo del bucle en `Promise.all` no lo arreglaría. Las consultas se ejecutarían de forma concurrente, así que la latencia baja, pero la base de datos todavía analiza y ejecuta 2N+1 sentencias, y 200 consultas concurrentes de una sola solicitud pueden dejar sin conexiones al pool para todos los demás.
 
 ## Solución refactorizada
 
@@ -157,7 +157,7 @@ export class OrderHistoryJoined {
 }
 ```
 
-**Carga por lotes por clave** (el enfoque «1 + 1») cuando los datos relacionados son anchos, se reutilizan o vienen de otro almacén. Carga los padres, junta las claves foráneas distintas y obtén todas las filas relacionadas con una sola consulta `IN` o `= ANY`:
+**Carga por lotes por clave** (el enfoque «1 + 1») cuando los datos relacionados son anchos, se reutilizan o vienen de otro almacén. Carga los padres, reúne las claves foráneas distintas y obtén todas las filas relacionadas con una sola consulta `IN` o `= ANY`:
 
 ```typescript
 export class OrderHistoryBatched {
@@ -197,7 +197,7 @@ export class OrderHistoryBatched {
 
 Tres consultas, sin importar N. Fíjate en el `?? 0`: los pedidos sin artículos no aparecen en un resultado de `GROUP BY`, un detalle fácil de pasar por alto.
 
-**Agrupa de forma automática en el punto de llamada** cuando el ciclo está repartido en código que no puedes reestructurar, como los resolvedores de GraphQL. Un pequeño cargador junta las claves pedidas en el mismo tick y emite una sola consulta, el enfoque que popularizó la biblioteca DataLoader de Facebook:
+**Agrupa de forma automática en el punto de llamada** cuando el bucle está repartido en código que no puedes reestructurar, como los resolvedores de GraphQL. Un pequeño cargador reúne las claves pedidas en el mismo tick y emite una sola consulta, el enfoque que popularizó la biblioteca DataLoader de Facebook:
 
 ```typescript
 export class BatchLoader<K, V> {
@@ -238,7 +238,7 @@ Un cargador de producción también necesita propagar los errores a cada uno de 
 
 En los ORM, la corrección suele ser un cambio de una palabra que le dice a la biblioteca que haga una carga anticipada: `includes` o `preload` en Active Record de Rails, `Include` en Entity Framework Core, `select_related` y `prefetch_related` en Django, `JOIN FETCH` o los grafos de entidades en Hibernate, e `include` en Prisma. Estos generan o una unión o la consulta `IN` por lotes que se mostró arriba.
 
-**Haz que se quede arreglado.** Agrega una prueba que cuente las consultas de un endpoint de lista con, digamos, 50 filas y verifique una constante pequeña. Herramientas como la gema Bullet para Rails y los modos de carga estricta de algunos ORM lanzan un error cuando se carga una asociación diferida dentro de un ciclo.
+**Haz que se quede arreglado.** Añade una prueba que cuente las consultas de un endpoint de lista con, digamos, 50 filas y verifique una constante pequeña. Herramientas como la gema Bullet para Rails y los modos de carga estricta de algunos ORM lanzan un error cuando se carga una asociación diferida dentro de un bucle.
 
 ## Cuándo usarlo
 
@@ -251,9 +251,9 @@ Hay casos acotados en los que las consultas por elemento son una elección razon
 
 ## Cuándo no usarlo
 
-- **Cualquier lista o informe cuya longitud dependa de los datos de las personas usuarias.** Si N puede crecer, el costo crece con él.
-- **Rutas de solicitud con metas de latencia.** Las páginas interactivas y las API deberían tener un número acotado de consultas por solicitud.
-- **Cuando la base de datos es remota.** Cada salto de red multiplica el costo por consulta; las bases de datos en la nube en otra zona lo empeoran.
+- **Cualquier lista o informe cuya longitud dependa de los datos de las personas usuarias.** Si N puede crecer, el coste crece con él.
+- **Rutas de solicitud con objetivos de latencia.** Las páginas interactivas y las API deberían tener un número acotado de consultas por solicitud.
+- **Cuando la base de datos es remota.** Cada salto de red multiplica el coste por consulta; las bases de datos en la nube en otra zona lo empeoran.
 - **Dentro de los resolvedores de GraphQL o de los serializadores.** La resolución anidada produce N+1 por defecto; agrupa ahí desde el principio.
 - **Cuando la corrección sería una unión que devuelve demasiado.** Entonces usa la forma `IN` por lotes en lugar de una unión ancha, para evitar tanto el N+1 como la [Obtención innecesaria](../obtención-innecesaria/).
 
@@ -273,7 +273,7 @@ Hay casos acotados en los que las consultas por elemento son una elección razon
 - Ruby on Rails Guides, «Active Record Query Interface», sección sobre la carga anticipada de asociaciones y el problema de consultas N+1. <https://guides.rubyonrails.org/active_record_querying.html>
 - Microsoft, «Load related data» en la documentación de Entity Framework Core, que cubre la carga anticipada, la explícita y la diferida. <https://learn.microsoft.com/en-us/ef/core/querying/related-data/>
 - Documentación de Django, «QuerySet API reference», `select_related` y `prefetch_related`. <https://docs.djangoproject.com/en/stable/ref/models/querysets/#prefetch-related>
-- Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002. Define Lazy Load y habla del costo de cargar grafos de objetos. <https://martinfowler.com/eaaCatalog/lazyLoad.html>
+- Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002. Define Lazy Load y habla del coste de cargar grafos de objetos. <https://martinfowler.com/eaaCatalog/lazyLoad.html>
 - Markus Winand, «Nested Loops Join and the N+1 Problem», *Use The Index, Luke!*. <https://use-the-index-luke.com/sql/join/nested-loops-join-n1-problem>
 - GraphQL DataLoader, la biblioteca de referencia de agrupación y caché para servidores GraphQL. <https://github.com/graphql/dataloader>
 - Vlad Mihalcea, *High-Performance Java Persistence*, 2016. Cobertura detallada de las estrategias de obtención y de la detección del N+1 en JPA y Hibernate.

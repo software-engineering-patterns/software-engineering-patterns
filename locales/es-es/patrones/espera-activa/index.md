@@ -3,9 +3,9 @@ title: Espera activa
 slug: espera-activa
 category: anti-patterns
 kind: anti-pattern
-summary: El código espera una condición verificándola una y otra vez en un ciclo cerrado, quemando tiempo de procesador y dejando sin recursos al trabajo que espera.
+summary: El código espera una condición verificándola una y otra vez en un bucle cerrado, quemando tiempo de procesador y dejando sin recursos al trabajo que espera.
 aliases:
-  - Ciclo ocupado
+  - Bucle ocupado
   - Giro
   - Sondeo cerrado
   - Busy Waiting
@@ -31,43 +31,43 @@ related:
 
 ## Resumen
 
-La espera activa consiste en verificar una condición repetidamente en un ciclo, sin ceder el control, hasta que se vuelve verdadera: «¿ya está el archivo? ¿ya está libre el candado? ¿ya terminó el trabajo?». El código que espera no hace nada útil, y sin embargo consume todo ese tiempo un núcleo del procesador, una conexión a la base de datos o una cuota de API. En un entorno de ejecución de un solo hilo como JavaScript puede ser peor, porque bloquea el mismo [bucle de eventos](https://en.wikipedia.org/wiki/Event_loop) que habría vuelto verdadera la condición, así que la espera nunca termina.
+La espera activa consiste en verificar una condición repetidamente en un bucle, sin ceder el control, hasta que pasa a ser verdadera: «¿ya está el archivo? ¿ya está libre el cerrojo? ¿ya terminó el trabajo?». El código que espera no hace nada útil, y sin embargo consume todo ese tiempo un núcleo del procesador, una conexión a la base de datos o una cuota de API. En un entorno de ejecución de un solo hilo como JavaScript puede ser peor, porque bloquea el mismo [bucle de eventos](https://en.wikipedia.org/wiki/Event_loop) que habría hecho verdadera la condición, así que la espera nunca termina.
 
 ## También conocido como
 
-Ciclo ocupado, giro o espera giratoria. El artículo de Wikipedia sobre la [espera activa](https://en.wikipedia.org/wiki/Busy_waiting) cubre la visión de los sistemas operativos. Cuando la verificación va por la red («consulta el endpoint de estado lo más rápido posible»), la gente a menudo lo llama sondeo cerrado. Un [spinlock](https://en.wikipedia.org/wiki/Spinlock) es una forma deliberada y acotada de espera activa, que se discute en «Cuándo usarlo».
+Bucle ocupado, giro o espera giratoria. El artículo de Wikipedia sobre la [espera activa](https://en.wikipedia.org/wiki/Busy_waiting) cubre la visión de los sistemas operativos. Cuando la verificación va por la red («consulta el endpoint de estado lo más rápido posible»), la gente a menudo lo llama sondeo cerrado. Un [spinlock](https://en.wikipedia.org/wiki/Spinlock) es una forma deliberada y acotada de espera activa, que se discute en «Cuándo usarlo».
 
 ## Síntomas
 
-- **Un ciclo cuyo cuerpo solo verifica y repite.** `while (!ready) {}`, `while (Date.now() < until) {}` o `for (;;) { if (await isDone()) break; }` sin nada en medio.
-- **Un núcleo fijo al 100% mientras está «inactivo».** El proceso muestra un uso completo de CPU (unidad central de procesamiento) durante periodos en los que debería estar esperando.
+- **Un bucle cuyo cuerpo solo verifica y repite.** `while (!ready) {}`, `while (Date.now() < until) {}` o `for (;;) { if (await isDone()) break; }` sin nada en medio.
+- **Un núcleo fijo al 100 % mientras está «inactivo».** El proceso muestra un uso completo de CPU (unidad central de procesamiento) durante periodos en los que debería estar esperando.
 - **Una interfaz de usuario congelada o un servidor que no responde.** En un navegador o en un proceso de Node.js, un giro síncrono bloquea el renderizado, los temporizadores y las solicitudes entrantes.
 - **Avalanchas de solicitudes contra tus propias dependencias.** Los endpoints de estado, las tablas de colas o los almacenes de objetos reciben miles de solicitudes idénticas por minuto de un puñado de clientes que esperan.
-- **Esperas que tardan más bajo carga.** Los hilos que esperan compiten por los mismos núcleos que los hilos trabajadores a los que esperan, así que entre más esperan, más lento es el trabajo.
-- **Pausas hechas a mano.** Una «pausa» implementada como un ciclo que lee el reloj hasta que pasa suficiente tiempo.
-- **Respuestas estranguladas o limitadas por tasa.** Errores HTTP 429 (Too Many Requests) de un proveedor cuya API solo usas para verificar el estado de un trabajo.
+- **Esperas que tardan más bajo carga.** Los hilos que esperan compiten por los mismos núcleos que los hilos trabajadores a los que esperan, así que cuanto más esperan, más lento es el trabajo.
+- **Pausas hechas a mano.** Una «pausa» implementada como un bucle que lee el reloj hasta que pasa suficiente tiempo.
+- **Respuestas ralentizadas o limitadas por tasa.** Errores HTTP 429 (Too Many Requests) de un proveedor cuya API solo usas para verificar el estado de un trabajo.
 
 ## Causas
 
 - **No hay mecanismo de notificación, o no saber que existe.** Si el productor no tiene forma de avisar «terminé», el sondeo es la única opción, y el sondeo más simple no tiene pausa.
-- **Traducir «espera hasta X» de forma literal.** Un ciclo que verifica X es la transcripción más directa del requisito.
-- **No entender el entorno de ejecución.** Los desarrolladores acostumbrados a los hilos con apropiación escriben un giro en JavaScript y esperan que otro hilo cambie la bandera; no hay otro hilo.
-- **Miedo a la latencia.** Agregar una pausa se siente como hacer el sistema más lento, así que la pausa se deja en cero.
-- **Pruebas que pasan en la máquina del desarrollador.** Con una sola persona usuaria y un portátil inactiva, el CPU desperdiciado es invisible.
+- **Traducir «espera hasta X» de forma literal.** Un bucle que verifica X es la transcripción más directa del requisito.
+- **No entender el entorno de ejecución.** Los desarrolladores acostumbrados a los hilos con apropiación escriben un giro en JavaScript y esperan que otro hilo cambie el indicador; no hay otro hilo.
+- **Miedo a la latencia.** Añadir una pausa parece hacer el sistema más lento, así que la pausa se deja en cero.
+- **Pruebas que pasan en la máquina del desarrollador.** Con una sola persona usuaria y un portátil inactivo, la CPU desperdiciada es invisible.
 - **Copiar código de bajo nivel en contextos de alto nivel.** Un giro que tiene sentido en un kernel durante unos cientos de nanosegundos se copia en código de aplicación que espera segundos.
 
 ## Consecuencias
 
-- **Capacidad y costo desperdiciados.** Cada núcleo que gira es un núcleo que no hace trabajo real. En la infraestructura en la nube lo pagas directamente; en portátiles y teléfonos lo pagas en duración de batería y en calor.
-- **Inanición e inversión de prioridades.** Un hilo de alta prioridad que gira sobre un candado que tiene un hilo de baja prioridad puede impedir que el dueño corra, así que el candado nunca se libera. Este es el riesgo clásico de la [inversión de prioridades](https://en.wikipedia.org/wiki/Priority_inversion).
-- **Interbloqueo en entornos de ejecución de un solo hilo.** En JavaScript, un giro síncrono nunca puede observar un cambio hecho por un callback, porque los callbacks solo corren después de que el giro devuelve.
+- **Capacidad y coste desperdiciados.** Cada núcleo que gira es un núcleo que no hace trabajo real. En la infraestructura en la nube lo pagas directamente; en portátiles y teléfonos lo pagas en duración de batería y en calor.
+- **Inanición e inversión de prioridades.** Un hilo de alta prioridad que gira sobre un cerrojo que tiene un hilo de baja prioridad puede impedir que el dueño se ejecute, así que el cerrojo nunca se libera. Este es el riesgo clásico de la [inversión de prioridades](https://en.wikipedia.org/wiki/Priority_inversion).
+- **Interbloqueo en entornos de ejecución de un solo hilo.** En JavaScript, un giro síncrono nunca puede observar un cambio hecho por un callback, porque los callbacks solo se ejecutan después de que el giro devuelve el control.
 - **Carga autoinfligida sobre los servicios compartidos.** El sondeo cerrado convierte a unos cuantos clientes que esperan en una denegación de servicio contra la base de datos o la API que sondean, y cuando ese servicio se hace lento, el sondeo se convierte en una [Tormenta de reintentos](../tormenta-de-reintentos/).
 - **Mala escalabilidad.** Los que esperan escalan de forma lineal con la carga y consumen recursos cambie algo o no.
 - **Acoplamiento oculto a los tiempos.** El código que «funciona» porque un giro casualmente dura lo suficiente se rompe en hardware más rápido o más lento.
 
 ## Ejemplo
 
-Un servicio de informes le pide a un almacén de datos exportar un informe grande, y luego espera a que el archivo exportado aparezca en el almacenamiento de objetos antes de enviar por correo un enlace de descarga.
+Un servicio de informes le pide a un almacén de datos exportar un informe grande, y después espera a que el archivo exportado aparezca en el almacenamiento de objetos antes de enviar por correo un enlace de descarga.
 
 ```typescript
 interface ObjectStore {
@@ -108,9 +108,9 @@ export function pause(ms: number): void {
 }
 ```
 
-El `await` dentro del ciclo significa que el bucle de eventos no está bloqueado por completo, así que el bug es fácil de pasar por alto en una revisión. Pero cada iteración dispara una solicitud nueva al almacenamiento en cuanto devuelve la anterior. Una exportación que tarda cinco minutos genera decenas de miles de llamadas a `exists`, cada una facturable y cada una contada contra los límites de solicitudes del proveedor de almacenamiento. Corre cincuenta exportaciones en el pico de fin de mes y el cliente de almacenamiento empieza a recibir errores de estrangulamiento, que hacen más lentas todas las demás partes del sistema que usan el mismo bucket.
+El `await` dentro del bucle significa que el bucle de eventos no está bloqueado por completo, así que el bug es fácil de pasar por alto en una revisión. Pero cada iteración dispara una solicitud nueva al almacenamiento en cuanto devuelve la anterior. Una exportación que tarda cinco minutos genera decenas de miles de llamadas a `exists`, cada una facturable y cada una contada contra los límites de solicitudes del proveedor de almacenamiento. Ejecuta cincuenta exportaciones en el pico de fin de mes y el cliente de almacenamiento empieza a recibir errores de limitación, que hacen más lentas todas las demás partes del sistema que usan el mismo bucket.
 
-La función `pause` es peor: es un giro puro de CPU. Mientras corre, el proceso de Node.js no puede atender una verificación de salud, así que el orquestador puede decidir que el proceso está muerto y reiniciarlo a mitad de un lote.
+La función `pause` es peor: es un giro puro de CPU. Mientras se ejecuta, el proceso de Node.js no puede atender una verificación de salud, así que el orquestador puede decidir que el proceso está muerto y reiniciarlo a mitad de un lote.
 
 ## Solución refactorizada
 
@@ -132,7 +132,7 @@ export async function waitForObject(key: string, signal: AbortSignal): Promise<v
 }
 ```
 
-**Cuando debas sondear, sondea con retroceso.** Si el productor no ofrece notificación, usa un ciclo de [Consumidor por sondeo](../consumidor-por-sondeo/) que duerma entre verificaciones, haga crecer el intervalo, agregue fluctuación para que muchos que esperan no se sincronicen y respete una fecha límite mediante un `AbortSignal`.
+**Cuando debas sondear, sondea con retroceso.** Si el productor no ofrece notificación, usa un bucle de [Consumidor por sondeo](../consumidor-por-sondeo/) que duerma entre verificaciones, haga crecer el intervalo, añada fluctuación para que muchos que esperan no se sincronicen y respete una fecha límite mediante un `AbortSignal`.
 
 ```typescript
 import { setTimeout as sleep } from "node:timers/promises";
@@ -178,22 +178,22 @@ Una exportación de cinco minutos ahora cuesta unas veinte solicitudes al almace
 
 **Reemplaza las pausas por giro con temporizadores reales.** `await sleep(ms)` de `node:timers/promises` le cede el control al bucle de eventos. En los worker threads que comparten memoria, `Atomics.wait` bloquea un worker de forma eficiente hasta que otro hilo llama a `Atomics.notify`, sin quemar CPU.
 
-**Entre hilos, usa una condición, no una bandera.** En los lenguajes multihilo la herramienta estándar es una [variable de condición](https://en.wikipedia.org/wiki/Condition_variable) dentro de un [monitor](https://en.wikipedia.org/wiki/Monitor_(synchronization)): el hilo que espera duerme hasta que otro hilo avisa que el estado cambió. Ese es el patrón de [Suspensión con guarda](../suspensión-con-guarda/), y el [Objeto monitor](../objeto-monitor/) lo empaqueta. Las colas bloqueantes, los semáforos, los latches y los futuros son versiones de más alto nivel de la misma idea.
+**Entre hilos, usa una condición, no un indicador.** En los lenguajes multihilo la herramienta estándar es una [variable de condición](https://en.wikipedia.org/wiki/Condition_variable) dentro de un [monitor](https://en.wikipedia.org/wiki/Monitor_(synchronization)): el hilo que espera duerme hasta que otro hilo avisa que el estado cambió. Ese es el patrón de [Suspensión con guarda](../suspensión-con-guarda/), y el [Objeto monitor](../objeto-monitor/) lo empaqueta. Las colas bloqueantes, los semáforos, los latches y los futuros son versiones de más alto nivel de la misma idea.
 
 ## Cuándo usarlo
 
-Girar es una técnica legítima en unos cuantos lugares acotados, donde la espera esperada es más corta que el costo de dormirse y volver a despertar:
+Girar es una técnica legítima en unos cuantos lugares acotados, donde la espera esperada es más corta que el coste de dormirse y volver a despertar:
 
-- **Spinlocks en kernels y entornos de ejecución.** En un multiprocesador, sobre un candado que se retiene por unas docenas de instrucciones es más barato girar que bloquearse, porque un cambio de contexto cuesta más que la espera. Los kernels de sistemas operativos y las bibliotecas sin candados usan esto de forma deliberada.
-- **Candados adaptativos que giran brevemente y luego se bloquean.** Muchas implementaciones de mutex de los entornos de ejecución giran por un tiempo corto y acotado antes de estacionar el hilo, obteniendo lo mejor de ambos.
-- **Código de hardware y embebido.** Esperar unos microsegundos a un registro de un dispositivo cuando no hay interrupción, o en un microcontrolador sin nada más que correr, es una técnica normal.
+- **Spinlocks en kernels y entornos de ejecución.** En un multiprocesador, sobre un cerrojo que se retiene por unas docenas de instrucciones es más barato girar que bloquearse, porque un cambio de contexto cuesta más que la espera. Los kernels de sistemas operativos y las bibliotecas sin cerrojos usan esto de forma deliberada.
+- **Candados adaptativos que giran brevemente y después se bloquean.** Muchas implementaciones de mutex de los entornos de ejecución giran por un tiempo corto y acotado antes de aparcar el hilo, obteniendo lo mejor de ambos.
+- **Código de hardware y embebido.** Esperar unos microsegundos a un registro de un dispositivo cuando no hay interrupción, o en un microcontrolador sin nada más que ejecutar, es una técnica normal.
 - **Sistemas de latencia ultrabaja con núcleos dedicados.** Algunos sistemas de trading y de procesamiento de paquetes fijan un hilo a un núcleo y sondean una cola de forma continua, cambiando un núcleo entero por el menor tiempo de reacción posible. Esta es una decisión de capacidad deliberada, no un accidente.
 
-En cada caso el giro está acotado, medido y corre donde nada más necesita el núcleo.
+En cada caso el giro está acotado, medido y se ejecuta donde nada más necesita el núcleo.
 
 ## Cuándo no usarlo
 
-- **En JavaScript y otros entornos de ejecución de un solo hilo con bucle de eventos.** Un giro síncrono bloquea el único hilo, y un ciclo asíncrono cerrado inunda lo que sea que verifica.
+- **En JavaScript y otros entornos de ejecución de un solo hilo con bucle de eventos.** Un giro síncrono bloquea el único hilo, y un bucle asíncrono cerrado inunda lo que sea que verifica.
 - **Cuando la espera esperada es de milisegundos o más.** Cualquier cosa que involucre E/S (entrada/salida), una red u otro proceso debería bloquearse o suscribirse, no girar.
 - **Cuando la verificación llama a un servicio compartido o medido.** Sondear una API o una base de datos sin pausa cuesta dinero y capacidad para todos.
 - **Cuando el productor te puede notificar.** Usa la notificación. El sondeo es la alternativa, y el sondeo ocupado nunca es la alternativa correcta.
@@ -203,7 +203,7 @@ En cada caso el giro está acotado, medido y corre donde nada más necesita el n
 ## Patrones relacionados
 
 - [Suspensión con guarda](../suspensión-con-guarda/): la forma correcta dentro de un proceso de esperar una condición, durmiendo hasta que se reciba un aviso.
-- [Objeto monitor](../objeto-monitor/): agrupa un candado y variables de condición para que la espera sea segura y eficiente.
+- [Objeto monitor](../objeto-monitor/): agrupa un cerrojo y variables de condición para que la espera sea segura y eficiente.
 - [Consumidor por sondeo](../consumidor-por-sondeo/): el sondeo bien hecho, con intervalos y límites; la espera activa es el sondeo sin el intervalo.
 - [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/) y [Observador](../observador/): reemplazan el preguntar con el recibir avisos.
 - [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/): la misma técnica de intervalo creciente aplicada a los reintentos.

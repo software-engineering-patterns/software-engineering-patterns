@@ -38,7 +38,7 @@ Un [número mágico](https://en.wikipedia.org/wiki/Magic_number_(programming)) e
 - Un comentario junto al número lo explica: `// 15 minutes`. El comentario es un nombre intentando salir.
 - Dos literales están relacionados en secreto (`60 * 60 * 24` en un lugar, `86400` en otro) y solo uno se actualiza.
 - Una revisión de código pregunta «¿de dónde sale este número?» y nadie sabe.
-- Los linters lo marcan: la regla `no-magic-numbers` de ESLint (y su extensión de typescript-eslint) reporta los literales numéricos fuera de una lista permitida.
+- Los linters lo marcan: la regla `no-magic-numbers` de ESLint (y su extensión de typescript-eslint) señala los literales numéricos fuera de una lista permitida.
 
 ## Por qué perjudica
 
@@ -56,14 +56,14 @@ Un [número mágico](https://en.wikipedia.org/wiki/Magic_number_(programming)) e
 
 - **Escribir código mientras el significado está en tu cabeza.** Tú sabes que 0.0825 es la tasa local de impuesto sobre ventas cuando lo tecleas. La siguiente persona que lo lea no.
 - **Copiar fórmulas de especificaciones u hojas de cálculo** sin trasladar los nombres de los términos.
-- **Arreglos pequeños y rápidos.** «Sube el límite de 3 a 5» es más fácil como una edición de un carácter.
+- **Apaños pequeños y rápidos.** «Sube el límite de 3 a 5» es más fácil como una edición de un carácter.
 - **No hay hogar para las constantes.** Si el código no tiene un módulo obvio para las políticas del dominio, la gente pone el literal donde lo necesita.
-- **Los malos nombres desaniman a nombrar.** Los equipos que han visto `const FIVE = 5` concluyen que las constantes no agregan nada. Ahí el problema era el nombre, no la práctica.
+- **Los malos nombres desaniman a nombrar.** Los equipos que han visto `const FIVE = 5` concluyen que las constantes no añaden nada. Ahí el problema era el nombre, no la práctica.
 - **Tratar la configuración como código.** Los valores que deberían ser configurables por entorno se escriben en línea, lo que deriva en el antipatrón de [Codificación rígida](../codificación-rígida/).
 
 ## Ejemplo
 
-Un módulo de facturación de suscripciones decide cuándo reintentar los cargos a tarjeta fallidos, cuándo suspender una cuenta y cuánto impuesto agregar.
+Un módulo de facturación de suscripciones decide cuándo reintentar los cargos a tarjeta fallidos, cuándo suspender una cuenta y cuánto impuesto añadir.
 
 ```typescript
 interface Subscription {
@@ -91,7 +91,7 @@ export function invoiceTotalCents(sub: Subscription): number {
 }
 ```
 
-Preguntas que alguien que revisa tiene que contestar antes de confiar en esto: ¿el `4` de `nextRetryAt` es la misma regla que el `4` de `shouldSuspend`? (Lo es: «deja de reintentar y suspende después de cuatro fallas», pero el código no lo dice). ¿En qué unidades están `3600000` y `604800000`? (Una hora y siete días, en milisegundos). ¿Qué pasa cuando producto quiere un periodo de gracia de diez días: alguien recuerda que `604800000` es el número a cambiar? ¿Y esas tasas de impuesto son tasas estatales, tasas combinadas o algo que el equipo de finanzas va a tener que actualizar cada enero?
+Preguntas que alguien que revisa tiene que contestar antes de confiar en esto: ¿el `4` de `nextRetryAt` es la misma regla que el `4` de `shouldSuspend`? (Lo es: «deja de reintentar y suspende después de cuatro fallos», pero el código no lo dice). ¿En qué unidades están `3600000` y `604800000`? (Una hora y siete días, en milisegundos). ¿Qué pasa cuando producto quiere un periodo de gracia de diez días: alguien recuerda que `604800000` es el número a cambiar? ¿Y esas tasas de impuesto son tasas estatales, tasas combinadas o algo que el equipo de finanzas va a tener que actualizar cada enero?
 
 Esta es la misma lógica con nombres, unidades y un solo hogar para cada política:
 
@@ -148,15 +148,15 @@ console.log(nextRetryAt(sub, new Date("2026-03-01T10:00:00Z"))); // four hours l
 console.log(invoiceTotalCents(sub)); // 2079
 ```
 
-Mejoraron tres cosas más allá de la legibilidad. La regla compartida de «cuatro fallas» ahora tiene un solo nombre, así que la lógica de reintentos y la de suspensión no se pueden separar. Las duraciones se construyen a partir de unidades con nombre, así que `7 * MS_PER_DAY` se puede verificar de un vistazo. Y la tabla de impuestos usa `satisfies` con el tipo de región, así que agregar una región sin tasa no compila en lugar de caer en silencio en Texas, como hacía el ternario anidado.
+Mejoraron tres cosas más allá de la legibilidad. La regla compartida de «cuatro fallos» ahora tiene un solo nombre, así que la lógica de reintentos y la de suspensión no se pueden separar. Las duraciones se construyen a partir de unidades con nombre, así que `7 * MS_PER_DAY` se puede verificar de un vistazo. Y la tabla de impuestos usa `satisfies` con el tipo de región, así que añadir una región sin tasa no compila en lugar de caer en silencio en Texas, como hacía el ternario anidado.
 
-Unas palabras sobre dónde deberían vivir los valores con nombre. Resiste el archivo único `constants.ts` que junta cada número de la aplicación. Se vuelve un cajón de sastre donde `MAX_RETRIES`, `PAGE_SIZE` y `VAT_RATE` están lado a lado sin dueño, y acopla módulos sin relación a través de un solo import. Pon cada constante junto a la política a la que pertenece (el módulo de cobranza es dueño de `dunningPolicy`, el módulo de impuestos es dueño de la tabla de tasas), y expórtala solo si otros módulos de verdad la necesitan. Cuando un valor tiene un dueño fuera de ingeniería, como finanzas para las tasas de impuestos, dilo en un comentario corto y considera si pertenece a datos que el dueño pueda actualizar.
+Unas palabras sobre dónde deberían vivir los valores con nombre. Resiste el archivo único `constants.ts` que reúne cada número de la aplicación. Se convierte en un cajón de sastre donde `MAX_RETRIES`, `PAGE_SIZE` y `VAT_RATE` están lado a lado sin dueño, y acopla módulos sin relación a través de un solo import. Pon cada constante junto a la política a la que pertenece (el módulo de recobro es dueño de `dunningPolicy`, el módulo de impuestos es dueño de la tabla de tasas), y expórtala solo si otros módulos de verdad la necesitan. Cuando un valor tiene un dueño fuera de ingeniería, como finanzas para las tasas de impuestos, dilo en un comentario corto y considera si pertenece a datos que el dueño pueda actualizar.
 
-Fíjate en lo que no se nombró. El `2` de `2 ** sub.failedCharges` es la base del backoff exponencial, y el `1` de `1 + rate` es la identidad aritmética. Llamarlos `TWO` y `ONE` agregaría ruido, no significado. Un buen nombre de constante describe el papel del valor, nunca sus dígitos.
+Fíjate en lo que no se nombró. El `2` de `2 ** sub.failedCharges` es la base del backoff exponencial, y el `1` de `1 + rate` es la identidad aritmética. Llamarlos `TWO` y `ONE` añadiría ruido, no significado. Un buen nombre de constante describe el papel del valor, nunca sus dígitos.
 
 ## Refactorizaciones que ayudan
 
-- [Reemplazar literal mágico](../reemplazar-literal-mágico/): la cura directa. Introduce una constante con nombre y luego reemplaza cada aparición que signifique lo mismo, revisando cada una en lugar de hacer un buscar y reemplazar a ciegas.
+- [Reemplazar literal mágico](../reemplazar-literal-mágico/): la cura directa. Introduce una constante con nombre y después reemplaza cada aparición que signifique lo mismo, revisando cada una en lugar de hacer un buscar y reemplazar a ciegas.
 - [Extraer variable](../extraer-variable/): cuando un literal es parte de una expresión, nombrar el resultado intermedio a menudo también nombra el literal.
 - [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/): cuando el número carga unidades o reglas (dinero, duraciones, porcentajes), un [Objeto de valor](../objeto-de-valor/) como `Duration` o `Money` elimina toda una clase de errores de unidades. Ver [Obsesión por los primitivos](../obsesión-por-los-primitivos/).
 - [Introducir objeto parámetro](../introducir-objeto-parámetro/): cuando varios umbrales relacionados viajan juntos, agrúpalos, como hace `dunningPolicy` arriba.

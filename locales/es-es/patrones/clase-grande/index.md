@@ -47,13 +47,13 @@ Una clase es una unidad de comprensión. Cuando la abres, esperas poder tener su
 
 Las clases grandes también **esconden conceptos**. Un grupo de campos llamados `cardLast4`, `cardBrand`, `cardExpiryMonth` y `cardExpiryYear` es un método de pago que nunca recibió su propio nombre. Sin nombre, no tiene pruebas propias, ni invariantes (¿se permite una tarjeta vencida?), ni un lugar para la lógica que le corresponde, así que esa lógica queda repartida entre los métodos de la clase grande y a menudo duplicada.
 
-**Concentran el cambio y el riesgo.** Cada funcionalidad toca el mismo archivo, lo que vuelve más lentas las revisiones, más frecuentes los conflictos de merge y más probables las regresiones, porque un cambio dirigido a una responsabilidad puede alterar otra a través del estado compartido.
+**Concentran el cambio y el riesgo.** Cada funcionalidad toca el mismo archivo, lo que ralentiza las revisiones, hace, más frecuentes los conflictos de merge y más probables las regresiones, porque un cambio dirigido a una responsabilidad puede alterar otra a través del estado compartido.
 
-Y **se resisten a la reutilización y a las pruebas**. No puedes reutilizar la lógica de cobranza en otro lado sin arrastrar el código de facturación, de notificaciones y de persistencia que tiene al lado. Para probar un comportamiento tienes que construir el objeto entero.
+Y **se resisten a la reutilización y a las pruebas**. No puedes reutilizar la lógica de recobro en otro sitio sin arrastrar el código de facturación, de notificaciones y de persistencia que tiene al lado. Para probar un comportamiento tienes que construir el objeto entero.
 
 ## Causas
 
-- **Acumulación.** Cada funcionalidad agrega «solo un campo más» a la clase que ya está abierta en el editor. Ningún cambio aislado se ve mal.
+- **Acumulación.** Cada funcionalidad añade «solo un campo más» a la clase que ya está abierta en el editor. Ningún cambio aislado parece malo.
 - **Un nombre que invita a todo.** `OrderManager` puede aceptar cualquier código relacionado con pedidos, así que lo acepta.
 - **Miedo a crear clases.** Algunos equipos tratan las clases nuevas como sobrecarga, o un framework hace incómodo conectarlas.
 - **Pensamiento procedimental en un lenguaje de objetos.** Los datos y las funciones sobre ellos se juntan en una clase de servicio por funcionalidad en lugar de modelarse como varios objetos que colaboran.
@@ -61,7 +61,7 @@ Y **se resisten a la reutilización y a las pruebas**. No puedes reutilizar la l
 
 ## Ejemplo
 
-Una plataforma de suscripciones tiene una clase `Subscription`. Empezó pequeña. Ahora maneja el plan, el ciclo de facturación, la tarjeta guardada, los reintentos de pagos fallidos (cobranza) y los correos a clientes.
+Una plataforma de suscripciones tiene una clase `Subscription`. Empezó pequeña. Ahora gestiona el plan, el ciclo de facturación, la tarjeta guardada, los reintentos de pagos fallidos (recobro) y los correos a clientes.
 
 ```typescript
 type Plan = "basic" | "pro" | "team";
@@ -141,7 +141,7 @@ export class Subscription {
 }
 ```
 
-Son apenas unas 80 líneas, pero los grupos ya se ven. `advancePeriod` y `addInterval` tocan solo los campos del periodo. `cardExpiresBefore` toca solo los campos de la tarjeta. `recordFailedPayment` y `shouldCancelForNonPayment` tocan solo los campos de cobranza. En un código real, cada grupo desarrolla sus propios casos límite (prorrateo, actualizaciones de tarjeta, periodos de gracia), y la clase duplica su tamaño cada pocos meses.
+Son apenas unas 80 líneas, pero los grupos ya se ven. `advancePeriod` y `addInterval` tocan solo los campos del periodo. `cardExpiresBefore` toca solo los campos de la tarjeta. `recordFailedPayment` y `shouldCancelForNonPayment` tocan solo los campos de recobro. En un código real, cada grupo desarrolla sus propios casos límite (prorrateo, actualizaciones de tarjeta, periodos de gracia), y la clase duplica su tamaño cada pocos meses.
 
 Aplicar [Extraer clase](../extraer-clase/) una vez por grupo le da a cada concepto un nombre y un hogar:
 
@@ -234,7 +234,7 @@ if (sub.card.expiresBefore(sub.period.end)) console.log("Ask the customer to upd
 console.log(renewalReminderText(sub));
 ```
 
-Cada clase nueva es lo bastante pequeña para probarla a fondo: `BillingPeriod.next` a través de fines de mes y años bisiestos, `DunningSchedule` a través de los conteos de reintentos, `PaymentCard.expiresBefore` en el mes frontera. `Subscription` se redujo al plan, los asientos y el precio, que es lo que prometía el nombre. El texto del recordatorio se fue a una función, porque dar formato al texto de un correo es un asunto de presentación que cambia por razones distintas a las reglas de facturación.
+Cada clase nueva es lo bastante pequeña para probarla a fondo: `BillingPeriod.next` a través de fines de mes y años bisiestos, `DunningSchedule` a través de los recuentos de reintentos, `PaymentCard.expiresBefore` en el mes frontera. `Subscription` se redujo al plan, los asientos y el precio, que es lo que prometía el nombre. El texto del recordatorio se fue a una función, porque dar formato al texto de un correo es un asunto de presentación que cambia por razones distintas a las reglas de facturación.
 
 ## Refactorizaciones que ayudan
 
@@ -242,8 +242,8 @@ Cada clase nueva es lo bastante pequeña para probarla a fondo: `BillingPeriod.n
 - [Extraer superclase](../extraer-superclase/): cuando el grupo es comportamiento compartido con otras clases, súbelo a un padre común. Prefiere la delegación cuando la relación «es un» sea dudosa.
 - [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/): cuando los campos y los métodos aplican solo a algunos tipos de objeto (solo los planes «team» tienen administradores de asientos), divide por tipo.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): cuando la clase es grande por switches repetidos sobre un campo de tipo.
-- [Introducir objeto parámetro](../introducir-objeto-parámetro/): los campos que siempre viajan juntos, una señal de [Grupos de datos](../grupos-de-datos/), a menudo se vuelven la primera clase extraída.
-- [Extraer función](../extraer-función/) y [Mover función](../mover-función/): divide primero los métodos largos, para que puedas ver qué campos usa de verdad cada pieza, y luego mueve las piezas a sus nuevos hogares.
+- [Introducir objeto parámetro](../introducir-objeto-parámetro/): los campos que siempre viajan juntos, una señal de [Grupos de datos](../grupos-de-datos/), a menudo se convierten en la primera clase extraída.
+- [Extraer función](../extraer-función/) y [Mover función](../mover-función/): divide primero los métodos largos, para que puedas ver qué campos usa de verdad cada pieza, y después mueve las piezas a sus nuevos hogares.
 
 Un truco útil de Fowler: fíjate en cómo usan la clase los clientes. Si distintos clientes usan distintos subconjuntos de sus funcionalidades, cada subconjunto es candidato a una clase separada.
 
@@ -254,7 +254,7 @@ Dejar grande una clase es una elección razonable cuando:
 - La clase es un solo concepto cohesivo con muchos atributos de forma natural, como un objeto de transferencia de datos generado para el payload grande de una API externa.
 - Es una [Fachada](../fachada/) que a propósito ofrece una interfaz amplia y simple sobre varios subsistemas, y cada método es una delegación corta.
 - Es código generado (protocol buffers, modelos de ORM, salida de un analizador) que no editas a mano.
-- El código está agendado para borrarse o reemplazarse pronto, y dividirlo solo agregaría rotación.
+- El código está previsto para borrarse o reemplazarse pronto, y dividirlo solo añadiría rotación.
 - Dividirla dispersaría un algoritmo fuertemente acoplado (una máquina de estados, un solucionador numérico) entre clases que de todos modos tendrían que compartir todo su estado.
 
 ## Cuándo no usarlo
@@ -262,7 +262,7 @@ Dejar grande una clase es una elección razonable cuando:
 Divide la clase cuando:
 
 - Puedes nombrar dos o más responsabilidades distintas, y los campos se agrupan siguiendo esas líneas.
-- Los cambios de funcionalidades sin relación siguen cayendo en el mismo archivo, y las revisiones o los merges se están volviendo más lentos por eso.
+- Los cambios de funcionalidades sin relación siguen cayendo en el mismo archivo, y las revisiones o los merges se están ralentizando por eso.
 - Las pruebas de un comportamiento requieren preparar el estado de varios otros.
 - El mismo grupito de campos está duplicado o se pasa de un lado a otro en otras partes.
 - La clase está creciendo hacia un [Objeto dios](../objeto-dios/) del que depende el resto del sistema.
@@ -272,7 +272,7 @@ Divide la clase cuando:
 - [Objeto dios](../objeto-dios/): el antipatrón al final de este camino, donde una clase sabe y controla la mayor parte del sistema. La clase grande es el olor local; el objeto dios es la consecuencia arquitectónica.
 - [Cambio divergente](../cambio-divergente/): una clase que cambia por muchas razones distintas. A menudo es el mismo problema visto desde el historial de versiones en lugar del código fuente.
 - [Función larga](../función-larga/): el análogo a nivel de método, que con frecuencia se encuentra dentro de las clases grandes.
-- [Grupos de datos](../grupos-de-datos/): grupos de campos que viajan juntos y quieren volverse su propia clase.
+- [Grupos de datos](../grupos-de-datos/): grupos de campos que viajan juntos y quieren convertirse en su propia clase.
 - [Principio de responsabilidad única](../principio-de-responsabilidad-única/): el principio que te dice dónde cortar.
 - [Alta cohesión](../alta-cohesión/): el principio GRASP que una división restaura.
 - [Elemento perezoso](../elemento-perezoso/): el olor opuesto, una clase demasiado pequeña para justificarse. No corrijas de más con docenas de clases triviales.

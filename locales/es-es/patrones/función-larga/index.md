@@ -34,7 +34,7 @@ Una función larga mete muchos pasos, decisiones y niveles de detalle en un solo
 - Tienes que hacer scroll para ver toda la función, o colapsas regiones en tu editor para navegarla.
 - Los comentarios funcionan como encabezados de sección: `// validate`, `// compute totals`, `// send email`.
 - Muchas variables locales se declaran arriba y se reasignan a lo largo de toda la función.
-- Anidamiento profundo de condicionales y ciclos, a menudo con sentencias `continue` y `break` tempranas.
+- Anidamiento profundo de condicionales y bucles, a menudo con sentencias `continue` y `break` anticipadas.
 - El nombre de la función es vago (`process`, `handle`, `run`) porque ningún nombre preciso podría cubrir todo lo que hace.
 - Las pruebas de la función necesitan una preparación elaborada y muchos casos, y aun así se les escapan ramas.
 - Los conflictos de merge se concentran en esta función, porque cada funcionalidad la toca.
@@ -51,19 +51,19 @@ La longitud en sí es un indicador indirecto. Lo que perjudica es lo que la long
 - **Imán de cambios.** Como todo vive en un solo lugar, cada cambio va ahí, y la función sigue creciendo. Las funciones largas rara vez se acortan solas.
 - **Malos nombres.** Una función que hace seis cosas no puede tener un nombre corto y preciso, así que termina con uno vago ([Nombre misterioso](../nombre-misterioso/)).
 
-Las funciones pequeñas también tienen un costo: tienes que saltar a sus definiciones. El argumento de Fowler en su artículo «FunctionLength» es que con buenos nombres rara vez necesitas hacerlo, porque el nombre te dice qué hace el cuerpo. Eso solo funciona si los nombres son buenos.
+Las funciones pequeñas también tienen un coste: tienes que saltar a sus definiciones. El argumento de Fowler en su artículo «FunctionLength» es que con buenos nombres rara vez necesitas hacerlo, porque el nombre te dice qué hace el cuerpo. Eso solo funciona si los nombres son buenos.
 
 ## Causas
 
-- **Agregar es más fácil que reestructurar.** Llega un requisito nuevo; el lugar más fácil para ponerlo son unas cuantas líneas más en la función que ya maneja el flujo. Repite durante dos años.
+- **Añadir es más fácil que reestructurar.** Llega un requisito nuevo; el lugar más fácil para ponerlo son unas cuantas líneas más en la función que ya gestiona el flujo. Repite durante dos años.
 - **Hábitos procedimentales.** El código escrito como un script de arriba abajo, como en un [Guion de transacción](../guion-de-transacción/), tiende a crecer de forma lineal con el número de reglas de negocio.
-- **Preocupación por el rendimiento.** Algunos desarrolladores evitan las llamadas por miedo a la sobrecarga. En los entornos de ejecución modernos, el costo de una llamada a función es despreciable para casi todo el código de negocio.
-- **Miedo a romper cosas.** Sin pruebas, extraer una función se siente riesgoso, así que la gente agrega a lo que ya está.
-- **Estado local compartido.** Cuando muchos pasos leen y escriben las mismas variables locales, extraer cualquier paso significa pasar muchos parámetros, lo que se siente peor que dejarlo como está. Esto tiene solución (ver las refactorizaciones de abajo), pero es un disuasivo real.
+- **Preocupación por el rendimiento.** Algunos desarrolladores evitan las llamadas por miedo a la sobrecarga. En los entornos de ejecución modernos, el coste de una llamada a función es despreciable para casi todo el código de negocio.
+- **Miedo a romper cosas.** Sin pruebas, extraer una función parece arriesgado, así que la gente añade a lo que ya está.
+- **Estado local compartido.** Cuando muchos pasos leen y escriben las mismas variables locales, extraer cualquier paso significa pasar muchos parámetros, lo que parece peor que dejarlo como está. Esto tiene solución (ver las refactorizaciones de abajo), pero es un disuasivo real.
 
 ## Ejemplo
 
-Aquí está un manejador de colocación de pedidos de un pequeño backend de comercio electrónico. No es extremo según los estándares de la industria, y ese es el punto: funciones como esta están en todos lados.
+Aquí está un gestor de colocación de pedidos de un pequeño backend de comercio electrónico. No es extremo según los estándares de la industria, y ese es el punto: funciones como esta están en todas partes.
 
 ```typescript
 export async function placeOrder(req: PlaceOrderRequest, deps: Deps): Promise<PlaceOrderResult> {
@@ -111,7 +111,7 @@ export async function placeOrder(req: PlaceOrderRequest, deps: Deps): Promise<Pl
 }
 ```
 
-Los comentarios lo delatan: cada uno es un nombre de función esperando a nacer. La sección de precios además obtiene cada producto dentro del ciclo y calcula el envío y los impuestos en línea, así que nadie puede probar los precios sin simular seis dependencias. Aquí está el mismo comportamiento después de aplicar [Extraer función](../extraer-función/) a cada bloque comentado y [Dividir fase](../dividir-fase/) para separar los precios puros de los efectos secundarios.
+Los comentarios lo delatan: cada uno es un nombre de función esperando a nacer. La sección de precios además obtiene cada producto dentro del bucle y calcula el envío y los impuestos en línea, así que nadie puede probar los precios sin simular seis dependencias. Aquí está el mismo comportamiento después de aplicar [Extraer función](../extraer-función/) a cada bloque comentado y [Dividir fase](../dividir-fase/) para separar los precios puros de los efectos secundarios.
 
 ```typescript
 export async function placeOrder(req: PlaceOrderRequest, deps: Deps): Promise<PlaceOrderResult> {
@@ -161,20 +161,20 @@ function shippingFeeCents(subtotalCents: number, address: Address): number {
 }
 ```
 
-La función de nivel superior ahora se lee como una lista de pasos en un solo nivel de abstracción. `priceOrder` es una [Función pura](../función-pura/) que puedes probar con objetos simples en unos cuantos milisegundos, y el paso de validación devuelve los productos cargados, así que los precios ya no hacen E/S dentro de un ciclo. Las funciones auxiliares `validateRequest`, `chargeOrRelease` y `sendConfirmation` se extraen de la misma forma y no se muestran. La aserción de no nulo en `priceOrder` es segura porque la validación ya confirmó que cada SKU existe; si ese acoplamiento te molesta, haz que la validación devuelva en su lugar una estructura tipada de «línea con precio».
+La función de nivel superior ahora se lee como una lista de pasos en un solo nivel de abstracción. `priceOrder` es una [Función pura](../función-pura/) que puedes probar con objetos simples en unos cuantos milisegundos, y el paso de validación devuelve los productos cargados, así que los precios ya no hacen E/S dentro de un bucle. Las funciones auxiliares `validateRequest`, `chargeOrRelease` y `sendConfirmation` se extraen de la misma forma y no se muestran. La aserción de no nulo en `priceOrder` es segura porque la validación ya confirmó que cada SKU existe; si ese acoplamiento te molesta, haz que la validación devuelva en su lugar una estructura tipada de «línea con precio».
 
 La versión refactorizada no es más corta en total. Es más larga, porque cada función tiene una firma. La ganancia es que cada pieza se puede leer, nombrar, probar y cambiar por sí sola.
 
 ## Refactorizaciones que ayudan
 
-- [Extraer función](../extraer-función/): el caballo de batalla. En *Refactoring*, Fowler señala que casi siempre, acortar una función significa aplicar esta única refactorización. Busca comentarios, cuerpos de ciclos y ramas condicionales como candidatos.
+- [Extraer función](../extraer-función/): el caballo de batalla. En *Refactoring*, Fowler señala que casi siempre, acortar una función significa aplicar esta única refactorización. Busca comentarios, cuerpos de bucles y ramas condicionales como candidatos.
 - [Reemplazar temporal con consulta](../reemplazar-temporal-con-consulta/): convierte las variables temporales en funciones pequeñas, lo que elimina las variables locales compartidas que hacen incómoda la extracción.
 - [Introducir objeto parámetro](../introducir-objeto-parámetro/) y [Preservar el objeto completo](../preservar-el-objeto-completo/): reducen las listas de parámetros que la extracción crearía de otro modo.
-- [Reemplazar función con comando](../reemplazar-función-con-comando/): cuando las variables locales están tan enredadas que la extracción no es práctica, convierte la función en un objeto cuyos campos guardan las variables locales, y luego extrae métodos con libertad.
+- [Reemplazar función con comando](../reemplazar-función-con-comando/): cuando las variables locales están tan enredadas que la extracción no es práctica, convierte la función en un objeto cuyos campos guardan las variables locales, y después extrae métodos con libertad.
 - [Descomponer condicional](../descomponer-condicional/): extrae la condición y cada rama de un `if` complejo a funciones con nombre.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): cuando un `switch` largo selecciona el comportamiento por tipo.
-- [Dividir bucle](../dividir-bucle/): un ciclo que hace dos cosas se vuelve dos ciclos, y cada uno se puede extraer después.
-- [Dividir fase](../dividir-fase/): separa un cálculo en etapas, como «reúne datos, luego calcula, luego actúa», que se comunican mediante una estructura de datos intermedia.
+- [Dividir bucle](../dividir-bucle/): un bucle que hace dos cosas se convierte en dos bucles, y cada uno se puede extraer después.
+- [Dividir fase](../dividir-fase/): separa un cálculo en etapas, como «reúne datos, después calcula, después actúa», que se comunican mediante una estructura de datos intermedia.
 
 ## Cuándo usarlo
 
@@ -182,11 +182,11 @@ Tolerar una función larga es razonable cuando:
 
 - La función es una secuencia plana y lineal de sentencias simples en un solo nivel de abstracción, como un constructor de configuración, un script de migración o una tabla de rutas. Dividirla solo dispersaría una lista.
 - Implementa un algoritmo muy conocido cuya forma publicada es un solo procedimiento, y dividirla oscurecería la correspondencia con la referencia.
-- Es un ciclo interno caliente donde el perfilado demostró que la estructura importa. Esto es raro en el código de negocio y debería respaldarse con mediciones.
+- Es un bucle interno caliente donde el perfilado demostró que la estructura importa. Esto es raro en el código de negocio y debería respaldarse con mediciones.
 - Un `switch` grande mapea muchos casos uno a uno con resultados simples, y el mapeo es la forma más clara.
 - Es una prueba que recorre un escenario largo paso a paso, y cada paso es legible.
 
-*A Philosophy of Software Design* de John Ousterhout es un contrapeso útil: advierte contra dividir las funciones tan finamente que cada pieza sea superficial y quien lee tenga que armar la lógica a través de muchas funciones diminutas. Apunta a funciones que cada una esconda una cantidad significativa de complejidad detrás de un nombre simple.
+*A Philosophy of Software Design* de John Ousterhout es un contrapeso útil: advierte contra dividir las funciones tan finamente que cada pieza sea superficial y quien lee tenga que montar la lógica a través de muchas funciones diminutas. Apunta a funciones que cada una esconda una cantidad significativa de complejidad detrás de un nombre simple.
 
 ## Cuándo no usarlo
 
@@ -196,8 +196,8 @@ Divídela cuando:
 - La función mezcla niveles de abstracción, por ejemplo decisiones de negocio junto al formato de cadenas o al SQL.
 - Distintas secciones cambian por razones distintas, o distintas personas siguen editando distintas partes de ella.
 - No puedes probar una parte sin preparar todas las demás.
-- El anidamiento es lo bastante profundo para producir [Código en flecha](../código-en-flecha/), o la lógica condicional se volvió difícil de seguir ([Complejidad condicional](../complejidad-condicional/)).
-- Estás a punto de agregarle un paso más. Extrae primero, y luego agrega.
+- El anidamiento es lo bastante profundo para producir [Código en flecha](../código-en-flecha/), o la lógica condicional se ha hecho difícil de seguir ([Complejidad condicional](../complejidad-condicional/)).
+- Estás a punto de añadirle un paso más. Extrae primero, y después añade.
 
 ## Patrones relacionados
 
@@ -205,7 +205,7 @@ Divídela cuando:
 - [Código en flecha](../código-en-flecha/): condicionales profundamente anidados, una forma común dentro de las funciones largas.
 - [Complejidad condicional](../complejidad-condicional/): lógica de ramificación que crece hasta dominar una función.
 - [Lista de parámetros larga](../lista-de-parámetros-larga/): extraer funciones de forma ingenua crea listas de parámetros largas; los dos olores a menudo se corrigen juntos.
-- [Nombre misterioso](../nombre-misterioso/): las funciones largas tienden a tener nombres vagos porque ningún nombre preciso les queda.
+- [Nombre misterioso](../nombre-misterioso/): las funciones largas tienden a tener nombres vagos porque ningún nombre preciso les encaja.
 - [Guion de transacción](../guion-de-transacción/): un patrón legítimo que, si se descuida, tiende a producir funciones largas.
 - [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/): la estructura hacia la que se mueve el ejemplo refactorizado, con el cálculo puro separado de la E/S.
 

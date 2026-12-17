@@ -27,38 +27,38 @@ related:
 
 ## Resumen
 
-Parametrizar función detecta dos o más funciones cuya lógica es la misma excepto por algunos valores literales, como `tenPercentRaise` y `fivePercentRaise`, y las reemplaza con una función que recibe los valores que difieren como [parámetros](https://en.wikipedia.org/wiki/Parameter_(computer_programming)). La duplicación desaparece, y la función nueva normalmente maneja casos para los que nadie había escrito todavía una copia. Martin Fowler la presenta en el capítulo «Refactoring APIs» de la segunda edición de *Refactoring*; en la primera edición era Parameterize Method (parametrizar método).
+Parametrizar función detecta dos o más funciones cuya lógica es la misma excepto por algunos valores literales, como `tenPercentRaise` y `fivePercentRaise`, y las reemplaza con una función que recibe los valores que difieren como [parámetros](https://en.wikipedia.org/wiki/Parameter_(computer_programming)). La duplicación desaparece, y la función nueva normalmente gestiona casos para los que nadie había escrito todavía una copia. Martin Fowler la presenta en el capítulo «Refactoring APIs» de la segunda edición de *Refactoring*; en la primera edición era Parameterize Method (parametrizar método).
 
 ## Motivación
 
-Copiar, pegar y ajustar un número es la forma más rápida de agregar una funcionalidad, y deja rastro. Obtienes `freeTierUsage`, `standardTierUsage` y `volumeTierUsage`, cada una de quince líneas, que difieren en dos constantes. Cada una es fácil de leer, pero juntas son [Código duplicado](../código-duplicado/). Una corrección de bug en una (digamos, un error por uno en el límite) se tiene que repetir en las tres, y normalmente no se hace.
+Copiar, pegar y ajustar un número es la forma más rápida de añadir una funcionalidad, y deja rastro. Obtienes `freeTierUsage`, `standardTierUsage` y `volumeTierUsage`, cada una de quince líneas, que difieren en dos constantes. Cada una es fácil de leer, pero juntas son [Código duplicado](../código-duplicado/). Una corrección de bug en una (digamos, un error por uno en el límite) se tiene que repetir en las tres, y normalmente no se hace.
 
 Parametrizar convierte los literales que varían en entradas:
 
 - **La lógica existe una sola vez.** Corrige el bug del límite una vez, pruébalo una vez.
-- **La variación se vuelve visible.** Los llamadores dicen `usageInBand(calls, 10_000, 100_000)`, así que los números que importan están en la llamada en lugar de enterrados en tres cuerpos de funciones.
-- **Los casos nuevos salen gratis.** Cuando producto agregue un nivel «enterprise», no hace falta ninguna función nueva.
-- **La función se vuelve más general y más útil.** Fowler señala que esta generalidad es lo que te deja aplicar la función en otros lados.
+- **La variación se hace visible.** Los llamadores dicen `usageInBand(calls, 10_000, 100_000)`, así que los números que importan están en la llamada en lugar de enterrados en tres cuerpos de funciones.
+- **Los casos nuevos salen gratis.** Cuando producto añada un nivel «enterprise», no hace falta ninguna función nueva.
+- **La función se hace más general y más útil.** Fowler señala que esta generalidad es lo que te deja aplicar la función en otros sitios.
 
-La distinción clave es qué carga el parámetro. Parametrizar función es para datos: números, cadenas, fechas, umbrales. Si el «parámetro» que te tienta agregar es un booleano o un enum que elige entre distintos bloques de lógica, eso es una bandera, y empeora la función. Ese caso es trabajo de [Eliminar argumento bandera](../eliminar-argumento-bandera/), que va en la dirección opuesta y parte una función. La prueba es si el cuerpo se ramificaría según el parámetro nuevo. Si el cuerpo lo usa como valor en el mismo cálculo, parametriza. Si el cuerpo dice `if (mode === ...)`, no lo hagas.
+La distinción clave es qué carga el parámetro. Parametrizar función es para datos: números, cadenas, fechas, umbrales. Si el «parámetro» que te tienta añadir es un booleano o un enum que elige entre distintos bloques de lógica, eso es un indicador, y empeora la función. Ese caso es trabajo de [Eliminar argumento bandera](../eliminar-argumento-bandera/), que va en la dirección opuesta y parte una función. La prueba es si el cuerpo se ramificaría según el parámetro nuevo. Si el cuerpo lo usa como valor en el mismo cálculo, parametriza. Si el cuerpo dice `if (mode === ...)`, no lo hagas.
 
 ## Mecánica
 
 Los pasos de Fowler, con pruebas después de cada uno.
 
 1. **Elige una de las funciones parecidas.** Escoge la que tenga la forma más general, o simplemente la primera.
-2. **Agrega parámetros para los literales que varían**, usando [Cambiar declaración de función](../cambiar-declaración-de-función/). Ponle a cada parámetro un nombre que diga lo que significa (`bottom`, `top`, `ratePerCall`), no de dónde vino.
+2. **Añade parámetros para los literales que varían**, usando [Cambiar declaración de función](../cambiar-declaración-de-función/). Ponle a cada parámetro un nombre que diga lo que significa (`bottom`, `top`, `ratePerCall`), no de dónde vino.
 3. **Actualiza cada llamador de esa función** para que pase los valores literales que antes tenía integrados.
 4. **Prueba.**
 5. **Cambia el cuerpo para que use los parámetros nuevos** en lugar de los literales. Prueba después de cada uno.
-6. **Por cada otra función parecida, reemplaza su cuerpo (o a sus llamadores) con una llamada a la función parametrizada**, pasando sus literales. Prueba después de cada una. Si un caso no encaja del todo, ajusta la función parametrizada para que maneje los dos, y luego continúa.
-7. **Integra las funciones viejas** con [Integrar función](../integrar-función/) en cuanto sean solo envoltorios delgados, a menos que sus nombres todavía carguen un significado útil del dominio.
+6. **Por cada otra función parecida, reemplaza su cuerpo (o a sus llamadores) con una llamada a la función parametrizada**, pasando sus literales. Prueba después de cada una. Si un caso no encaja del todo, ajusta la función parametrizada para que gestione los dos, y después continúa.
+7. **Integra las funciones antiguas** con [Integrar función](../integrar-función/) en cuanto sean solo envoltorios delgados, a menos que sus nombres todavía carguen un significado útil del dominio.
 
-El paso 6 a menudo revela que las funciones «parecidas» manejan los límites de forma distinta: una usa `<`, otra `<=`. Decide qué comportamiento es el correcto, lo que es una decisión de producto tanto como de código, y tómala a propósito.
+El paso 6 a menudo revela que las funciones «parecidas» gestionan los límites de forma distinta: una usa `<`, otra `<=`. Decide qué comportamiento es el correcto, lo que es una decisión de producto tanto como de código, y tómala a propósito.
 
 ## Ejemplo
 
-**Antes.** Un producto de API basado en uso cobra en tres niveles: las primeras 10,000 llamadas al mes son gratis, las llamadas de la 10,001 a la 100,000 cuestan 0.2 centavos cada una, y todo lo que pase de eso cuesta 0.1 centavos. El código de facturación tiene una función por nivel.
+**Antes.** Un producto de API basado en uso cobra en tres niveles: las primeras 10 000 llamadas al mes son gratis, las llamadas de la 10 001 a la 100 000 cuestan 0,2 céntimos cada una, y todo lo que pase de eso cuesta 0,1 céntimos. El código de facturación tiene una función por nivel.
 
 ```typescript
 interface MonthlyUsage {
@@ -85,7 +85,7 @@ export function usageChargeMillicents(usage: MonthlyUsage): number {
 
 Las tres funciones calculan lo mismo, «cuántas llamadas caen entre un límite inferior y uno superior», de tres formas ligeramente distintas. El nivel gratuito no tiene un límite inferior explícito, y el nivel de volumen no tiene límite superior en absoluto.
 
-**Pasos 1 a 5.** Empieza con `standardTierCalls`, que tiene tanto límite inferior como superior, así que es la más general. Agrega parámetros y reemplaza los literales.
+**Pasos 1 a 5.** Empieza con `standardTierCalls`, que tiene tanto límite inferior como superior, así que es la más general. Añade parámetros y reemplaza los literales.
 
 ```typescript
 function callsInBand(usage: MonthlyUsage, bottom: number, top: number): number {
@@ -93,14 +93,14 @@ function callsInBand(usage: MonthlyUsage, bottom: number, top: number): number {
 }
 ```
 
-**Paso 6.** Reemplaza las otras dos. El nivel gratuito es la banda de 0 a 10,000. El nivel de volumen es la banda de 100,000 a infinito, y `Math.min(x, Infinity)` es `x`, así que la misma función sirve. Fíjate en el nivel gratuito: con `bottom = 0`, una cuenta con cero llamadas obtiene `0` de cualquier forma, así que el comportamiento coincide.
+**Paso 6.** Reemplaza las otras dos. El nivel gratuito es la banda de 0 a 10 000. El nivel de volumen es la banda de 100 000 a infinito, y `Math.min(x, Infinity)` es `x`, así que la misma función sirve. Fíjate en el nivel gratuito: con `bottom = 0`, una cuenta con cero llamadas obtiene `0` de cualquier forma, así que el comportamiento coincide.
 
 ```typescript
 const freeCalls = callsInBand(usage, 0, 10_000);
 const volumeCalls = callsInBand(usage, 100_000, Number.POSITIVE_INFINITY);
 ```
 
-**Después.** Con una sola función de banda, los niveles dejan de ser código y se vuelven datos. Eso hace natural el siguiente paso: describir la lista de precios como una tabla.
+**Después.** Con una sola función de banda, los niveles dejan de ser código y pasan a ser datos. Eso hace natural el siguiente paso: describir la lista de precios como una tabla.
 
 ```typescript
 interface PriceBand {
@@ -131,7 +131,7 @@ console.log(usageChargeMillicents({ accountId: "acct_9", apiCalls: 8_000 })); //
 console.log(usageChargeMillicents({ accountId: "acct_9", apiCalls: 150_000 })); // 23000000
 ```
 
-En ese último paso pasaron dos movimientos más. Los tres parámetros de la banda se volvieron un registro `PriceBand`, que es [Introducir objeto parámetro](../introducir-objeto-parámetro/), porque siempre viajan juntos. Y `callsInBand` ahora recibe el conteo de llamadas en lugar de todo el registro de uso, porque nunca necesitó nada más. Cuando ventas negocie una lista de precios a la medida para un cliente grande, pasas un arreglo distinto; no hay código nuevo que escribir.
+En ese último paso pasaron dos movimientos más. Los tres parámetros de la banda se convirtieron en un registro `PriceBand`, que es [Introducir objeto parámetro](../introducir-objeto-parámetro/), porque siempre viajan juntos. Y `callsInBand` ahora recibe el recuento de llamadas en lugar de todo el registro de uso, porque nunca necesitó nada más. Cuando ventas negocie una lista de precios a medida para un cliente grande, pasas un array distinto; no hay código nuevo que escribir.
 
 ### Un caso más pequeño
 
@@ -146,7 +146,7 @@ function applyEnterpriseLateFee(invoiceCents: number): number {
 }
 ```
 
-se vuelven una:
+se convierten en una:
 
 ```typescript
 function applyLateFee(invoiceCents: number, monthlyRate: number): number {
@@ -160,8 +160,8 @@ Si ahora `0.015` aparece en muchas llamadas, dale un nombre con [Reemplazar lite
 
 ## Cuándo usarlo
 
-- **Cuando dos o más funciones tienen la misma lógica y solo difieren en valores literales.** Este es el caso central, y entre más copias haya, más fuerte es.
-- **Cuando estás por escribir la tercera copia.** La [Regla de tres](../regla-de-tres/) es un buen disparador: tolera dos funciones parecidas, parametriza antes de la tercera.
+- **Cuando dos o más funciones tienen la misma lógica y solo difieren en valores literales.** Este es el caso central, y cuantas más copias haya, más fuerte es.
+- **Cuando estás a punto de escribir la tercera copia.** La [Regla de tres](../regla-de-tres/) es un buen disparador: tolera dos funciones parecidas, parametriza antes de la tercera.
 - **Cuando los valores que varían son datos de negocio que van a seguir cambiando.** Las bandas de precios, los umbrales, los límites de reintentos y los porcentajes pertenecen a parámetros o a la configuración, no a nombres de funciones.
 - **Cuando una corrección de bug se tuvo que aplicar a varias funciones casi idénticas.** Esa es la prueba de que las copias son la misma lógica.
 - **Cuando quieres mover la variación a datos.** Parametrizar normalmente es el paso previo a convertir una familia de funciones en una tabla, como en el ejemplo.
@@ -182,7 +182,7 @@ La segunda edición de Fowler no incluye una inversa estricta. El movimiento má
 
 - [Código duplicado](../código-duplicado/): el olor que quita esta refactorización.
 - [Eliminar argumento bandera](../eliminar-argumento-bandera/): la dirección opuesta, para los parámetros que eligen un comportamiento en lugar de aportar datos.
-- [Cambiar declaración de función](../cambiar-declaración-de-función/): el paso mecánico que se usa para agregar los parámetros nuevos.
+- [Cambiar declaración de función](../cambiar-declaración-de-función/): el paso mecánico que se usa para añadir los parámetros nuevos.
 - [Introducir objeto parámetro](../introducir-objeto-parámetro/): el seguimiento natural cuando los parámetros nuevos viajan juntos.
 - [Reemplazar parámetro con consulta](../reemplazar-parámetro-con-consulta/): quita un parámetro que la función podría calcular por sí misma.
 - [Reemplazar literal mágico](../reemplazar-literal-mágico/): nombra los valores literales que ahora pasan los llamadores.

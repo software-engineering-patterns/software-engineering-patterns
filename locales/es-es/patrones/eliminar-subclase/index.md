@@ -3,7 +3,7 @@ title: Eliminar subclase
 slug: eliminar-subclase
 category: refactorings
 kind: refactoring
-summary: Reemplaza las subclases que ya no cargan suficiente comportamiento distinto con un campo en la superclase, para que la variación se vuelva datos en lugar de un tipo.
+summary: Reemplaza las subclases que ya no cargan suficiente comportamiento distinto con un campo en la superclase, para que la variación pase a ser datos en lugar de un tipo.
 aliases:
   - Reemplazar subclase con campos
   - Remove Subclass
@@ -25,17 +25,17 @@ related:
 
 ## Resumen
 
-Eliminar subclase toma un grupo de subclases que solo difieren en unos pocos datos, o en nada, y las reemplaza con un campo en la superclase. La variación que antes se expresaba como «¿qué clase es esta?» se vuelve «¿qué valor guarda este campo?». En la primera edición de *Refactoring* de Martin Fowler se llamaba Replace Subclass with Fields (reemplazar subclase con campos); la segunda edición le cambió el nombre y la hizo la inversa de [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/).
+Eliminar subclase toma un grupo de subclases que solo difieren en unos pocos datos, o en nada, y las reemplaza con un campo en la superclase. La variación que antes se expresaba como «¿qué clase es esta?» pasa a ser «¿qué valor guarda este campo?». En la primera edición de *Refactoring* de Martin Fowler se llamaba Replace Subclass with Fields (reemplazar subclase con campos); la segunda edición le cambió el nombre y la hizo la inversa de [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/).
 
 ## Motivación
 
 Las subclases, la herramienta que te da la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)), son una buena forma de expresar variación en el comportamiento. Son una forma pesada de expresar variación en los datos. Cada subclase es un tipo que quienes leen tienen que encontrar, entender y tener presente, y una jerarquía invita a creer que los tipos se comportan distinto. Cuando no es así, la jerarquía engaña.
 
-Las subclases se vuelven huecas de algunas formas comunes:
+Las subclases se quedan huecas de algunas formas comunes:
 
 - **Se construyeron antes de necesitarse.** Alguien esperaba que a cada tipo le crecieran sus propias reglas, y nunca pasó. Eso es [Generalidad especulativa](../generalidad-especulativa/).
-- **Su comportamiento se fue a otro lado.** Una refactorización movió la lógica interesante a un servicio, un objeto de política o una tabla de búsqueda, y dejó a cada subclase con un getter que devuelve una constante.
-- **Ahora difieren en configuración, no en código.** La gente del negocio quiere agregar un tipo nuevo desde una pantalla de administración. Si cada tipo es una clase, cada tipo nuevo es un despliegue.
+- **Su comportamiento se fue a otro sitio.** Una refactorización movió la lógica interesante a un servicio, un objeto de política o una tabla de búsqueda, y dejó a cada subclase con un getter que devuelve una constante.
+- **Ahora difieren en configuración, no en código.** La gente del negocio quiere añadir un tipo nuevo desde una pantalla de administración. Si cada tipo es una clase, cada tipo nuevo es un despliegue.
 
 En los tres casos las subclases son un [Elemento perezoso](../elemento-perezoso/): estructura que cuesta más entender de lo que aporta. El propio ejemplo de Fowler en la segunda edición es una clase `Person` con subclases `Male` y `Female` que solo responden un código de género; las subclases no hacen nada que no pudiera hacer un campo.
 
@@ -46,13 +46,13 @@ El punto no es que la herencia sea mala. Es que la forma del código debería co
 Estos pasos siguen la segunda edición de Fowler. Prueba después de cada uno.
 
 1. **Envuelve la construcción de las subclases en funciones de fábrica.** Usa [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/) en el constructor de cada subclase, para que los llamadores ya no digan `new DigitalProduct(...)`. Si la elección de la subclase la hace un condicional (por ejemplo, al parsear un registro), mueve ese condicional a una sola fábrica.
-2. **Encapsula las pruebas de tipo.** Si algún código revisa la subclase con `instanceof`, usa [Extraer función](../extraer-función/) para envolver cada revisión en una función con un buen nombre, y luego muévela a la superclase como un método (`isDigital()`). Ahora nadie fuera de la jerarquía depende de los nombres de las subclases.
+2. **Encapsula las pruebas de tipo.** Si algún código revisa la subclase con `instanceof`, usa [Extraer función](../extraer-función/) para envolver cada comprobación en una función con un buen nombre, y después muévela a la superclase como un método (`isDigital()`). Ahora nadie fuera de la jerarquía depende de los nombres de las subclases.
 3. **Crea un campo en la superclase** para representar la variación. Inicialízalo mediante el constructor.
-4. **Cambia los métodos que hacen referencia a la subclase** para que usen el campo nuevo. Cada getter sobrescrito que devolvía una constante se vuelve una lectura del campo (o una búsqueda indexada por él).
+4. **Cambia los métodos que hacen referencia a la subclase** para que usen el campo nuevo. Cada getter sobrescrito que devolvía una constante pasa a ser una lectura del campo (o una búsqueda indexada por él).
 5. **Borra la subclase.** Actualiza la fábrica para que llame al constructor de la superclase con el valor correcto del campo.
 6. **Prueba.** Repite los pasos 4 a 6 para cada subclase.
 
-El paso 2 es el que la gente se salta y después lamenta. Una revisión `instanceof` en una plantilla, un serializador o un evento de analítica sobrevive al borrado de la clase solo como un error de compilación si tienes suerte, y como una revisión silenciosamente falsa si el código no tenía tipos.
+El paso 2 es el que la gente se salta y después lamenta. Una comprobación `instanceof` en una plantilla, un serializador o un evento de analítica sobrevive al borrado de la clase solo como un error de compilación si tienes suerte, y como una comprobación silenciosamente falsa si el código no tenía tipos.
 
 ## Ejemplo
 
@@ -118,7 +118,7 @@ export function createDigitalProduct(sku: string, name: string, priceCents: numb
 }
 ```
 
-**Paso 2: encapsula la prueba de tipo.** El `instanceof` del proceso de pago se vuelve una pregunta que responde el producto.
+**Paso 2: encapsula la prueba de tipo.** El `instanceof` del proceso de pago se convierte en una pregunta que responde el producto.
 
 ```typescript
 // On Product
@@ -129,7 +129,7 @@ get isShippable(): boolean {
 
 `shippingWeightGrams` ahora filtra por `p.isShippable` y lee `weightGrams`, que vas a subir en un momento.
 
-**Pasos 3 a 5: los campos reemplazan a las subclases.** Los dos hechos independientes, «¿se envía?» y «¿cómo se grava?», se vuelven dos campos. El peso sube como un campo que es cero para las cosas que no se envían.
+**Pasos 3 a 5: los campos reemplazan a las subclases.** Los dos hechos independientes, «¿se envía?» y «¿cómo se grava?», se convierten en dos campos. El peso sube como un campo que es cero para las cosas que no se envían.
 
 ```typescript
 type TaxCategory = "physical-goods" | "digital-services";
@@ -206,30 +206,30 @@ Hay dos cosas que notar. Primero, las fábricas sobrevivieron. Son baratas, docu
 ## Cuándo usarlo
 
 - **Cuando las subclases solo sobrescriben getters que devuelven constantes.** Eso son datos disfrazados de tipos.
-- **Cuando los tipos nuevos deberían ser configuración.** Si las personas gerentes de producto u operadoras necesitan agregar tipos sin un despliegue, los tipos tienen que ser datos.
+- **Cuando los tipos nuevos deberían ser configuración.** Si las personas responsables de producto u operadoras necesitan añadir tipos sin un despliegue, los tipos tienen que ser datos.
 - **Cuando las subclases fueron especulativas.** La jerarquía se diseñó para una divergencia que nunca llegó.
 - **Cuando el comportamiento ya se fue.** Después de que el comportamiento se mueve a un servicio, una tabla de políticas o un objeto [Estrategia](../estrategia/), las subclases a menudo son cascarones vacíos.
 - **Cuando la jerarquía fusiona dimensiones independientes.** Si te descubres queriendo un `ShippableDigitalProduct`, campos separados para cada dimensión son un mejor modelo.
 
 ## Cuándo no usarlo
 
-- **Cuando las subclases todavía guardan comportamiento real.** Si `PhysicalProduct` calcula el peso volumétrico y `DigitalProduct` genera claves de licencia, quitarlas significa empujar esa lógica a condicionales sobre el campo nuevo, que es el olor [Switches repetidos](../switches-repetidos/) que luego tendrías que deshacer.
+- **Cuando las subclases todavía guardan comportamiento real.** Si `PhysicalProduct` calcula el peso volumétrico y `DigitalProduct` genera claves de licencia, quitarlas significa empujar esa lógica a condicionales sobre el campo nuevo, que es el olor [Switches repetidos](../switches-repetidos/) que después tendrías que deshacer.
 - **Cuando las subclases cargan campos que no tienen sentido en las demás.** Subirlos significa que cada instancia carga campos opcionales, y el sistema de tipos ya no impide los estados inválidos. Considera en su lugar una unión discriminada.
 - **Cuando el código de fuera depende de los tipos de las subclases.** Una API pública de una biblioteca, un formato de serialización indexado por el nombre de la clase o un contenedor de inyección de dependencias conectado por tipo necesitan todos un plan de migración antes de que borres clases.
-- **Cuando las subclases no difieren en nada.** Si hay una subclase que no agrega nada y no se necesita ningún campo de tipo, lo que quieres es [Colapsar jerarquía](../colapsar-jerarquía/), que fusiona las clases sin introducir un campo.
+- **Cuando las subclases no difieren en nada.** Si hay una subclase que no añade nada y no se necesita ningún campo de tipo, lo que quieres es [Colapsar jerarquía](../colapsar-jerarquía/), que fusiona las clases sin introducir un campo.
 
 ## Refactorización inversa
 
-[Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/) es la inversa. Espera ir de un lado a otro a lo largo de la vida de un sistema: un tipo que empieza como campo se gana una subclase en cuanto crece su comportamiento, y una subclase cuyo comportamiento se va a otro lado vuelve a ser un campo.
+[Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/) es la inversa. Espera ir de un lado a otro a lo largo de la vida de un sistema: un tipo que empieza como campo se gana una subclase en cuanto crece su comportamiento, y una subclase cuyo comportamiento se va a otro sitio vuelve a ser un campo.
 
 ## Patrones relacionados
 
 - [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/): la inversa, que promueve un campo de tipo a subclases cuando el comportamiento empieza a variar.
 - [Colapsar jerarquía](../colapsar-jerarquía/): fusiona una subclase con su padre cuando ya no son distintos; Eliminar subclase es para cuando la diferencia sobrevive como datos.
 - [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/): el primer paso, para que borrar subclases no rompa a los llamadores.
-- [Extraer función](../extraer-función/): se usa para envolver las revisiones `instanceof` antes de moverlas a la superclase.
+- [Extraer función](../extraer-función/): se usa para envolver las comprobaciones `instanceof` antes de moverlas a la superclase.
 - [Elemento perezoso](../elemento-perezoso/): el olor de una clase que hace demasiado poco para justificarse.
-- [Generalidad especulativa](../generalidad-especulativa/): el olor detrás de las subclases que se agregaron para un futuro que nunca llegó.
+- [Generalidad especulativa](../generalidad-especulativa/): el olor detrás de las subclases que se añadieron para un futuro que nunca llegó.
 - [Integrar clase](../integrar-clase/): el movimiento análogo para un objeto delegado que ya no se justifica.
 
 ## Referencias y lecturas adicionales

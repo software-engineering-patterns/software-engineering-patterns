@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una prueba intermitente es una que puede tanto pasar como fallar con exactamente el mismo código. Su resultado depende de algo que la prueba no controla: cuánto tarda una operación asíncrona, qué pruebas corrieron antes, qué hora es, qué devuelve un servicio remoto o cómo se intercalan los hilos. Una sola prueba intermitente es una molestia; una suite llena de ellas destruye lo principal para lo que sirven las pruebas, que es una señal confiable de que un cambio rompió algo.
+Una prueba intermitente es una que puede tanto pasar como fallar con exactamente el mismo código. Su resultado depende de algo que la prueba no controla: cuánto tarda una operación asíncrona, qué pruebas se ejecutaron antes, qué hora es, qué devuelve un servicio remoto o cómo se intercalan los hilos. Una sola prueba intermitente es una molestia; una suite llena de ellas destruye lo principal para lo que sirven las pruebas, que es una señal fiable de que un cambio rompió algo.
 
 ## También conocido como
 
@@ -40,36 +40,36 @@ No confundas la prueba intermitente con la [Prueba frágil](../prueba-frágil/).
 
 ## Síntomas
 
-- **«Nada más vuélvela a correr.»** La reacción estándar ante un build en rojo es presionar reintentar, y normalmente se pone en verde.
+- **«Basta con volver a ejecutarla.»** La reacción estándar ante un build en rojo es pulsar reintentar, y normalmente se pone en verde.
 - **Anotaciones y configuraciones de reintento.** La suite configura reejecuciones automáticas (`retries: 3` en Playwright, `jest.retryTimes` en Jest, una anotación `@Flaky`) y nadie se acuerda de por qué.
-- **Pasa en local, falla en la CI (integración continua).** O al revés. La máquina de CI es más lenta, tiene más núcleos, corre las pruebas en paralelo o está en otra zona horaria.
-- **Falla solo en la suite completa.** La prueba pasa sola y falla cuando corre después de cierta otra prueba, o pasa sola y falla cuando corre en otro orden.
-- **Fallas según la hora del día.** Pruebas que se rompen cerca de la medianoche, a fin de mes, el 29 de febrero o el día del cambio de horario de verano.
+- **Pasa en local, falla en la CI (integración continua).** O al revés. La máquina de CI es más lenta, tiene más núcleos, ejecuta las pruebas en paralelo o está en otra zona horaria.
+- **Falla solo en la suite completa.** La prueba pasa sola y falla cuando se ejecuta después de cierta otra prueba, o pasa sola y falla cuando se ejecuta en otro orden.
+- **Fallos según la hora del día.** Pruebas que se rompen cerca de la medianoche, a fin de mes, el 29 de febrero o el día del cambio de horario de verano.
 - **Llamadas a `sleep` en las pruebas.** Esperas fijas como `await delay(500)` que alguien subió a 2000 «porque la CI es lenta».
-- **Una lista de cuarentena que solo crece.** Las pruebas se desactivan «temporalmente» y nunca devuelven.
+- **Una lista de cuarentena que solo crece.** Las pruebas se desactivan «temporalmente» y nunca vuelven.
 
 ## Causas
 
-El primer estudio empírico grande del problema, de Luo, Hariri, Eloussi y Marinov (2014), examinó las correcciones de pruebas intermitentes en 51 proyectos de código abierto. De los commits que pudieron clasificar, el 45% eran problemas de **espera asíncrona**, el 20% eran problemas de **concurrencia** y el 12% eran de **dependencia del orden de las pruebas**. El resto venía de fugas de recursos, red, tiempo, E/S, aleatoriedad, aritmética de punto flotante y colecciones sin orden. «Eradicating Non-Determinism in Tests» de Fowler agrupa las causas de forma parecida:
+El primer estudio empírico grande del problema, de Luo, Hariri, Eloussi y Marinov (2014), examinó las correcciones de pruebas intermitentes en 51 proyectos de código abierto. De los commits que pudieron clasificar, el 45 % eran problemas de **espera asíncrona**, el 20 % eran problemas de **concurrencia** y el 12 % eran de **dependencia del orden de las pruebas**. El resto venía de fugas de recursos, red, tiempo, E/S, aleatoriedad, aritmética de coma flotante y colecciones sin orden. «Eradicating Non-Determinism in Tests» de Fowler agrupa las causas de forma parecida:
 
-- **Comportamiento asíncrono.** La prueba inicia trabajo que termina después (un manejador de mensajes, un debounce, un trabajo en segundo plano) y luego verifica el resultado después de un sleep fijo. En una máquina rápida el sleep es lo bastante largo; en un runner de CI ocupado no. Sondear con un retraso fijo es una forma, del lado de las pruebas, de [Espera activa](../espera-activa/).
+- **Comportamiento asíncrono.** La prueba inicia trabajo que termina después (un gestor de mensajes, un debounce, un trabajo en segundo plano) y después verifica el resultado después de un sleep fijo. En una máquina rápida el sleep es lo bastante largo; en un runner de CI ocupado no. Sondear con un retraso fijo es una forma, del lado de las pruebas, de [Espera activa](../espera-activa/).
 - **Falta de aislamiento.** Las pruebas comparten una base de datos, un archivo, un puerto, una caché o una variable a nivel de módulo. Una prueba deja datos que cambian el resultado de otra. Meszaros llama a esto un problema de [Fixture compartido](../fixture-compartido/); en el código suele ser [Estado mutable compartido](../estado-mutable-compartido/).
 - **Concurrencia en el sistema bajo prueba.** Una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) real en el código de producción aparece solo de vez en cuando. Aquí la intermitencia es la prueba haciendo su trabajo mal pero con honestidad.
 - **Tiempo.** Llamadas al reloj del sistema, zonas horarias y casos límite del calendario.
 - **Servicios remotos.** Las pruebas que llaman a un sandbox de pagos real, a un servicio de staging compartido o a internet pública heredan cada caída y cada lentitud de esos sistemas.
 - **Orden no especificado.** Aserciones que suponen un orden que el código nunca prometió, por ejemplo filas de una consulta SQL sin `ORDER BY`, o resultados reunidos de tareas en paralelo.
-- **Aleatoriedad.** Datos de prueba aleatorios sin una semilla fija, así que un valor raro dispara una falla una vez al mes.
+- **Aleatoriedad.** Datos de prueba aleatorios sin una semilla fija, así que un valor raro dispara un fallo una vez al mes.
 - **Fugas de recursos.** Conexiones o temporizadores sin cerrar que tarde o temprano agotan un pool, así que las pruebas posteriores fallan.
 
-Luo y colegas también encontraron que la mayoría de las pruebas intermitentes (el 78%) eran intermitentes desde el momento en que se escribieron, lo que sugiere que la corrección empieza en cómo se escriben las pruebas, no solo en cómo se reparan las viejas.
+Luo y colegas también encontraron que la mayoría de las pruebas intermitentes (el 78 %) eran intermitentes desde el momento en que se escribieron, lo que sugiere que la corrección empieza en cómo se escriben las pruebas, no solo en cómo se reparan las antiguas.
 
 ## Consecuencias
 
-- **Señal perdida.** John Micco reportó en el Google Testing Blog en 2016 que alrededor del 1.5% de todas las ejecuciones de pruebas en Google daban un resultado intermitente, que casi el 16% de las pruebas tenía algún nivel de intermitencia, y que alrededor del 84% de las transiciones de verde a rojo observadas en las pruebas posteriores al envío involucraban una prueba intermitente. Cuando la mayor parte del rojo es ruido, la gente aprende a ignorar el rojo.
+- **Señal perdida.** John Micco informó en el Google Testing Blog en 2016 de que alrededor del 1,5 % de todas las ejecuciones de pruebas en Google daban un resultado intermitente, que casi el 16 % de las pruebas tenía algún nivel de intermitencia, y que alrededor del 84 % de las transiciones de verde a rojo observadas en las pruebas posteriores al envío involucraban una prueba intermitente. Cuando la mayor parte del rojo es ruido, la gente aprende a ignorar el rojo.
 - **Bugs reales escondidos.** Si la causa raíz es una carrera en el código de producción, ignorar la prueba significa ignorar un bug de producción. Jeff Listfield lo señala en «Where do our flaky tests come from?» (2017).
-- **Tiempo desperdiciado.** Los ingenieros depuran fallas que no tienen nada que ver con su cambio, y los pipelines gastan cómputo en reejecuciones.
-- **Entrega más lenta.** Los merges se encolan detrás de los reintentos, y los equipos agregan pasos de aprobación manual porque ya no confían en la automatización.
-- **Deterioro de la cobertura.** Las pruebas en cuarentena y las borradas se llevan su cobertura, a menudo de las partes más riesgosas y más concurrentes del sistema.
+- **Tiempo desperdiciado.** Los ingenieros depuran fallos que no tienen nada que ver con su cambio, y los pipelines gastan cómputo en reejecuciones.
+- **Entrega más lenta.** Los merges se encolan detrás de los reintentos, y los equipos añaden pasos de aprobación manual porque ya no confían en la automatización.
+- **Deterioro de la cobertura.** Las pruebas en cuarentena y las borradas se llevan su cobertura, a menudo de las partes más arriesgadas y más concurrentes del sistema.
 
 ## Ejemplo
 
@@ -130,9 +130,9 @@ test("appointment tomorrow morning is due", () => {
 
 Cuenta las formas en que esto puede fallar de forma intermitente:
 
-1. La primera prueba espera 50 ms un envío que tarda hasta 80 ms. Pasa más o menos el 60% de las veces, más en un portátil rápida donde la gente la escribe, menos en la CI.
-2. La segunda prueba solo es válida si las 9:00 de mañana están dentro de las 24 horas a partir de ahora, lo que se cumple después de las 9:00 de hoy y falla antes. Pasa en la tarde y falla en una ejecución de CI en la mañana, y en otra zona horaria la frontera se mueve.
-3. `scheduled` lo comparten todas las pruebas del proceso. Corre la primera prueba antes de la segunda y `due()` ve ambas citas; la de 2030 no vence, así que el conteo todavía resulta ser 1, hasta que alguien agrega una tercera prueba que agenda una cita cercana.
+1. La primera prueba espera 50 ms un envío que tarda hasta 80 ms. Pasa más o menos el 60 % de las veces, más en un portátil rápido donde la gente la escribe, menos en la CI.
+2. La segunda prueba solo es válida si las 9:00 de mañana están dentro de las 24 horas a partir de ahora, lo que se cumple después de las 9:00 de hoy y falla antes. Pasa por la tarde y falla en una ejecución de CI por la mañana, y en otra zona horaria la frontera se mueve.
+3. `scheduled` lo comparten todas las pruebas del proceso. Ejecuta la primera prueba antes de la segunda y `due()` ve ambas citas; la de 2030 no vence, así que el recuento todavía resulta ser 1, hasta que alguien añade una tercera prueba que programa una cita cercana.
 4. El `send` tardío de la segunda prueba cae en `sent` mientras otra prueba está haciendo aserciones sobre él.
 
 ## Solución refactorizada
@@ -208,7 +208,7 @@ test("appointment within 24 hours is due, one just outside is not", async () => 
 });
 ```
 
-Cada prueba ahora es dueña de su almacén, de su mailer y de su reloj (un [Fixture nuevo](../fixture-nuevo/)). No hay sleeps: `book` devuelve una promesa, así que la prueba espera la terminación real. La frontera de tiempo se prueba con exactitud, al milisegundo, y el resultado es el mismo en Tokio a las 3 a. m. y en Chicago a mediodía. El código de producción también mejoró: los llamadores ahora pueden manejar un correo de confirmación fallido en lugar de perderlo en una promesa de disparar y olvidar.
+Cada prueba ahora es dueña de su almacén, de su mailer y de su reloj (un [Fixture nuevo](../fixture-nuevo/)). No hay sleeps: `book` devuelve una promesa, así que la prueba espera la terminación real. La frontera de tiempo se prueba con exactitud, al milisegundo, y el resultado es el mismo en Tokio a las 3:00 y en Chicago a mediodía. El código de producción también mejoró: los llamadores ahora pueden gestionar un correo de confirmación fallido en lugar de perderlo en una promesa de disparar y olvidar.
 
 Cuando de verdad no puedes esperar la terminación (un sistema externo procesa un mensaje después, o un navegador renderiza de forma asíncrona), sondea la condición con un tiempo de espera total generoso y un intervalo corto, en lugar de dormir un tiempo fijo. Herramientas de navegador como Playwright traen esto integrado como aserciones con espera automática; para los temporizadores de tu propio código, los temporizadores falsos (como los timer mocks de Jest o los mock timers de `node:test`) te permiten avanzar el tiempo de forma determinista.
 
@@ -216,23 +216,23 @@ Para una suite intermitente existente:
 
 1. **Mide.** Registra cuándo pasa y cuándo falla cada prueba en cada commit. Una prueba que pasó y falló en el mismo commit es intermitente por definición.
 2. **Pon en cuarentena con un responsable y una fecha límite.** Sácala de la ruta que bloquea los merges para que deje de erosionar la confianza, pero dale seguimiento como a un bug. Una cuarentena sin seguimiento es un borrado con pasos extra.
-3. **Reprodúcela.** Córrela cientos de veces, en orden aleatorio, en paralelo, con el CPU bajo estrés y con el reloj puesto en casos límite. La mayoría de las pruebas intermitentes se pueden hacer fallar a voluntad.
-4. **Corrige la causa, no el síntoma.** Subir un tiempo de espera o agregar un reintento esconde el problema. Si la causa es una carrera en el código de producción, encontraste un bug real.
-5. **Prevén.** Aleatoriza el orden de las pruebas en la CI, corre las pruebas nuevas varias veces antes del merge y usa un linter que detecte los sleeps y las llamadas directas al reloj en el código de pruebas.
+3. **Reprodúcela.** Ejecútala cientos de veces, en orden aleatorio, en paralelo, con la CPU bajo estrés y con el reloj puesto en casos límite. La mayoría de las pruebas intermitentes se pueden hacer fallar a voluntad.
+4. **Corrige la causa, no el síntoma.** Subir un tiempo de espera o añadir un reintento esconde el problema. Si la causa es una carrera en el código de producción, encontraste un bug real.
+5. **Prevén.** Aleatoriza el orden de las pruebas en la CI, ejecuta las pruebas nuevas varias veces antes del merge y usa un linter que detecte los sleeps y las llamadas directas al reloj en el código de pruebas.
 
 ## Cuándo usarlo
 
 Nunca quieres una prueba intermitente, pero tolerar algo de intermitencia puede ser una concesión deliberada:
 
-- **Pruebas de alto nivel contra sistemas externos reales.** Una [Prueba de humo](../prueba-de-humo/) nocturna contra el sandbox de un socio a veces va a fallar porque el sandbox está caído. Eso es aceptable si está fuera de la ruta que bloquea los merges y las fallas se clasifican como problemas del entorno.
-- **Pruebas diseñadas para encontrar bugs de concurrencia.** Las pruebas de estrés y los planificadores aleatorizados son no deterministas a propósito. Pertenecen a una suite separada, con una semilla fija registrada en cada ejecución para que las fallas se puedan reproducir.
-- **Pruebas basadas en propiedades y fuzzing con semillas aleatorias.** Las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/) exploran entradas nuevas en cada ejecución; cuando encuentran una falla, la herramienta reporta la semilla y un caso reducido. Ese es un no determinismo útil, siempre que las fallas encontradas se corrijan siempre.
+- **Pruebas de alto nivel contra sistemas externos reales.** Una [Prueba de humo](../prueba-de-humo/) nocturna contra el sandbox de un socio a veces va a fallar porque el sandbox está caído. Eso es aceptable si está fuera de la ruta que bloquea los merges y los fallos se clasifican como problemas del entorno.
+- **Pruebas diseñadas para encontrar bugs de concurrencia.** Las pruebas de estrés y los planificadores aleatorizados son no deterministas a propósito. Pertenecen a una suite separada, con una semilla fija registrada en cada ejecución para que los fallos se puedan reproducir.
+- **Pruebas basadas en propiedades y fuzzing con semillas aleatorias.** Las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/) exploran entradas nuevas en cada ejecución; cuando encuentran un fallo, la herramienta informa de la semilla y de un caso reducido. Ese es un no determinismo útil, siempre que los fallos encontrados se corrijan siempre.
 - **Cuarentena de corto plazo mientras se trabaja en una corrección.** El reintento automático con seguimiento puede mantener el pipeline en movimiento unos cuantos días mientras alguien se hace cargo de la causa raíz.
 
 ## Cuándo no usarlo
 
 - **En la suite que bloquea los merges.** Cada prueba que funciona como puerta para un merge debe ser determinista, o la puerta no significa nada.
-- **Cuando los reintentos se volvieron permanentes.** Una política de reintentos sin ticket y sin responsable esconde bugs reales y quema cómputo.
+- **Cuando los reintentos se han hecho permanentes.** Una política de reintentos sin ticket y sin responsable esconde bugs reales y quema cómputo.
 - **Cuando una prueba duerme un tiempo fijo.** Reemplaza el sleep con una promesa esperada, un evento o un sondeo acotado de la condición.
 - **Cuando las pruebas comparten estado mutable.** Dale a cada prueba sus propios datos, puertos, directorios y almacenes en memoria.
 - **Cuando el código lee de forma directa el reloj, la aleatoriedad o el entorno.** Inyéctalos para que las pruebas los puedan fijar.
@@ -244,9 +244,9 @@ Nunca quieres una prueba intermitente, pero tolerar algo de intermitencia puede 
 - [Prueba hermética](../prueba-hermética/): las pruebas que no dependen de nada fuera de ellas mismas eliminan la mayor parte de la intermitencia del entorno.
 - [Fixture nuevo](../fixture-nuevo/): construir estado nuevo en cada prueba elimina la dependencia del orden.
 - [Fixture compartido](../fixture-compartido/): compartir la preparación entre pruebas es el camino habitual hacia las pruebas que interactúan.
-- [Estado mutable compartido](../estado-mutable-compartido/): el antipatrón del código de producción detrás de muchas fallas intermitentes de concurrencia, y el del código de pruebas detrás de la dependencia del orden.
+- [Estado mutable compartido](../estado-mutable-compartido/): el antipatrón del código de producción detrás de muchos fallos intermitentes de concurrencia, y el del código de pruebas detrás de la dependencia del orden.
 - [Doble de prueba](../doble-de-prueba/): reemplaza a los colaboradores lentos, remotos o no deterministas, como los relojes y los mailers.
-- [Espera activa](../espera-activa/): los ciclos de dormir y verificar en las pruebas comparten su desperdicio y su fragilidad.
+- [Espera activa](../espera-activa/): los bucles de dormir y verificar en las pruebas comparten su desperdicio y su fragilidad.
 
 ## Referencias y lecturas adicionales
 

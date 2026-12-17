@@ -31,7 +31,7 @@ Una cadena de mensajes aparece cuando un cliente le pide a un objeto otro objeto
 
 ## También conocido como
 
-Choque de trenes (Train Wreck), por cómo una cadena larga de llamadas unidas por puntos se ve como una fila de vagones de ferrocarril enganchados.
+Choque de trenes (Train Wreck), por cómo una cadena larga de llamadas unidas por puntos parece una fila de vagones de ferrocarril enganchados.
 
 ## Síntomas
 
@@ -50,18 +50,18 @@ Choque de trenes (Train Wreck), por cómo una cadena larga de llamadas unidas po
 
 **Encarece las pruebas.** Para probar una función que recorre cuatro eslabones, construyes o simulas cuatro objetos. Los mocks que devuelven mocks son una señal fuerte de que el diseño le está preguntando a los objetos equivocados.
 
-**Esparce el manejo de nulos.** Cada eslabón podría estar ausente. O cada cliente verifica cada paso, o la cadena truena en un punto inesperado. El encadenamiento opcional hace más silenciosa la falla, pero convierte una pregunta estructural en valores `undefined` silenciosos.
+**Esparce la gestión de nulos.** Cada eslabón podría estar ausente. O cada cliente verifica cada paso, o la cadena revienta en un punto inesperado. El encadenamiento opcional hace más silencioso el fallo, pero convierte una pregunta estructural en valores `undefined` silenciosos.
 
 ## Causas
 
-- **Diseño de objetos centrado en los datos.** Las clases exponen sus campos y sus colaboradores, y el comportamiento vive en servicios que sacan los datos. Los objetos se vuelven un grafo que recorrer en lugar de colaboradores a quienes preguntar, a menudo junto con un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
+- **Diseño de objetos centrado en los datos.** Las clases exponen sus campos y sus colaboradores, y el comportamiento vive en servicios que sacan los datos. Los objetos se convierten en un grafo que recorrer en lugar de colaboradores a quienes preguntar, a menudo junto con un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
 - **Comodidad bajo presión de tiempo.** El valor se puede alcanzar, y escribir una cadena es más rápido que encontrar el hogar correcto para la lógica.
 - **Navegación del mapeo objeto-relacional (ORM).** Los grafos de entidades que carga un ORM hacen que la navegación profunda parezca natural, y la carga diferida esconde que cada punto podría ser una consulta a la base de datos.
-- **Crecimiento orgánico.** Cada eslabón se agregó con sensatez en su momento; nadie notó que la ruta se alargaba.
+- **Crecimiento orgánico.** Cada eslabón se añadió con sensatez en su momento; nadie notó que la ruta se alargaba.
 
 ## Ejemplo
 
-Un módulo de facturación calcula el impuesto al valor agregado (IVA) e imprime un encabezado de envío postal. Las dos funciones recorren la misma ruta a través de cuatro objetos.
+Un módulo de facturación calcula el impuesto sobre el valor añadido (IVA) e imprime un encabezado de envío postal. Las dos funciones recorren la misma ruta a través de cuatro objetos.
 
 ```typescript
 class Address {
@@ -123,7 +123,7 @@ function mailingHeader(invoice: Invoice): string {
 
 Las dos funciones saben que un cliente tiene una cuenta y que la cuenta tiene un perfil de facturación. A ninguna le importan las cuentas. Y la regla fiscal (a los clientes empresariales en el extranjero se les aplica la inversión del sujeto pasivo) vive en una función libre, lejos de los datos que lee.
 
-El consejo de Fowler para este olor es ver para qué se usa el final de la cadena, y luego usar [Extraer función](../extraer-función/) en ese código y [Mover función](../mover-función/) para empujarlo cadena abajo. Donde un cliente todavía necesita cruzar un eslabón, [Ocultar delegado](../ocultar-delegado/) quita el paso que no debería conocer.
+El consejo de Fowler para este olor es ver para qué se usa el final de la cadena, y después usar [Extraer función](../extraer-función/) en ese código y [Mover función](../mover-función/) para empujarlo cadena abajo. Donde un cliente todavía necesita cruzar un eslabón, [Ocultar delegado](../ocultar-delegado/) quita el paso que no debería conocer.
 
 ```typescript
 class BillingProfile {
@@ -188,12 +188,12 @@ console.log(invoice.mailingHeader());
 console.log(`VAT: ${invoice.vatCents("NL") / 100}`); // reverse-charged: 0
 ```
 
-La regla fiscal ahora está junto a los datos que lee, `Account` es invisible para el código de facturación, y si después los perfiles de facturación se mudan de las cuentas a los clientes, solo cambia `Customer.billingProfile`. Fíjate en que `Invoice` todavía escribe `this.customer.billingProfile.vatRate(...)`. Eso está bien: cada paso va a un colaborador directo y hace una pregunta con significado de negocio. Contar puntos es una heurística, no la regla.
+La regla fiscal ahora está junto a los datos que lee, `Account` es invisible para el código de facturación, y si después los perfiles de facturación se trasladan de las cuentas a los clientes, solo cambia `Customer.billingProfile`. Fíjate en que `Invoice` todavía escribe `this.customer.billingProfile.vatRate(...)`. Eso está bien: cada paso va a un colaborador directo y hace una pregunta con significado de negocio. Contar puntos es una heurística, no la regla.
 
 ## Refactorizaciones que ayudan
 
-- [Ocultar delegado](../ocultar-delegado/): agrega un método en el primer objeto de la cadena para que los clientes no necesiten conocer el siguiente.
-- [Extraer función](../extraer-función/) y luego [Mover función](../mover-función/): extrae lo que el cliente hace con el final de la cadena y muévelo al objeto dueño de los datos. Esto suele ser mejor que ocultar cada delegado, porque mueve comportamiento en lugar de agregar métodos de reenvío.
+- [Ocultar delegado](../ocultar-delegado/): añade un método en el primer objeto de la cadena para que los clientes no necesiten conocer el siguiente.
+- [Extraer función](../extraer-función/) y después [Mover función](../mover-función/): extrae lo que el cliente hace con el final de la cadena y muévelo al objeto dueño de los datos. Esto suele ser mejor que ocultar cada delegado, porque mueve comportamiento en lugar de añadir métodos de reenvío.
 - [Mover campo](../mover-campo/): cuando una cadena existe porque los datos viven en el objeto equivocado, mueve los datos.
 - [Reemplazar consulta con parámetro](../reemplazar-consulta-con-parámetro/): cuando una función navega desde un objeto solo para llegar a un valor, pasa ese valor en su lugar.
 
@@ -214,13 +214,13 @@ Corrige la cadena en lugar de tolerarla cuando:
 - La misma ruta aparece en varios clientes, o un cambio a una clase intermedia ya causó ediciones en cascada.
 - El cliente toma una decisión de negocio usando los datos del final de la cadena; esa decisión pertenece a los datos.
 - Las pruebas necesitan mocks que devuelven mocks para ejercitar el código.
-- Pueden faltar eslabones, y cada cliente maneja la ausencia de forma distinta.
+- Pueden faltar eslabones, y cada cliente gestiona la ausencia de forma distinta.
 - Corregirla ocultando cada paso convertiría el primer objeto en un [Intermediario innecesario](../intermediario-innecesario/); en ese caso, mueve el comportamiento.
 
 ## Patrones relacionados
 
 - [Ley de Deméter](../ley-de-deméter/): el principio que violan las cadenas de mensajes; habla solo con tus colaboradores inmediatos.
-- [Ocultar delegado](../ocultar-delegado/): la refactorización que acorta una cadena agregando un método de reenvío.
+- [Ocultar delegado](../ocultar-delegado/): la refactorización que acorta una cadena añadiendo un método de reenvío.
 - [Intermediario innecesario](../intermediario-innecesario/): el olor opuesto. Aplicar de más Ocultar delegado produce una clase que solo reenvía; Eliminar intermediario es la refactorización inversa. El buen diseño está entre los dos.
 - [Envidia de funcionalidad](../envidia-de-funcionalidad/): una cadena que termina en un cálculo a menudo es una función que envidia al último objeto de la cadena.
 - [Ordena, no preguntes](../ordena-no-preguntes/): pídeles a los objetos que hagan cosas en lugar de sacarles sus datos, lo que elimina la mayoría de las cadenas.

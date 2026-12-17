@@ -33,31 +33,31 @@ El tráfico de información privilegiada es lo que hueles cuando dos módulos sa
 
 - La clase A lee o asigna directamente los campos de la clase B, y B hace lo mismo con A. La dependencia va en ambas direcciones.
 - Un módulo exporta un tipo cuyos campos son todos públicos y mutables «porque el otro módulo los necesita», y el otro módulo de verdad necesita casi todos.
-- Un cambio en cómo un módulo guarda algo (un arreglo se vuelve un mapa, los centavos se vuelven un objeto `Money`) rompe código en un segundo módulo al que nunca le debió importar.
-- Las invariantes las mantienen dos módulos juntos. Por ejemplo, el módulo de pedidos fija un descuento y el módulo de clientes vuelve a calcular los puntos de lealtad a partir de los mismos números, y los dos tienen que coincidir.
+- Un cambio en cómo un módulo guarda algo (un array pasa a ser un mapa, los céntimos pasan a ser un objeto `Money`) rompe código en un segundo módulo al que nunca le debió importar.
+- Las invariantes las mantienen dos módulos juntos. Por ejemplo, el módulo de pedidos fija un descuento y el módulo de clientes vuelve a calcular los puntos de fidelización a partir de los mismos números, y los dos tienen que coincidir.
 - Las pruebas de un módulo tienen que construir e inspeccionar el estado interno del otro.
 - Una subclase sobrescribe o lee miembros protegidos de su padre de formas que el autor del padre nunca planeó, y cada cambio al padre se tiene que verificar contra esa subclase.
 - Los grafos de imports muestran un ciclo entre dos paquetes que se supone que están separados (ver [Dependencia circular](../dependencia-circular/)).
 
 ## Por qué perjudica
 
-El [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming)) existe para que un módulo pueda cambiar sus detalles internos sin avisarle a nadie. El tráfico de información privilegiada cancela esa promesa. Cada detalle privado del que depende otro módulo se vuelve, en efecto, parte de la interfaz pública, excepto que nadie lo escribió, nadie lo prueba como interfaz y nadie sabe que está ahí hasta que un cambio lo rompe.
+El [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming)) existe para que un módulo pueda cambiar sus detalles internos sin avisarle a nadie. El tráfico de información privilegiada cancela esa promesa. Cada detalle privado del que depende otro módulo pasa a ser, en efecto, parte de la interfaz pública, excepto que nadie lo escribió, nadie lo prueba como interfaz y nadie sabe que está ahí hasta que un cambio lo rompe.
 
-El costo aparece de tres formas. Primero, **los cambios se esparcen**: renombras un campo en el módulo de pedidos y tienes que corregir el módulo de clientes, el trabajo de lealtad y dos scripts de informes. Esa es una [Cirugía de escopeta](../cirugía-de-escopeta/) causada por detalles internos filtrados. Segundo, **las invariantes no tienen un solo dueño**. Si dos módulos escriben en el descuento de un pedido, ninguno puede garantizar que el descuento sea válido, y los bugs aparecen en el hueco entre ellos. Tercero, **los módulos dejan de ser separables**. No puedes extraer uno a su propio paquete, servicio o equipo sin arrastrar al otro, porque su frontera existe solo en la estructura de carpetas, no en el código.
+El coste aparece de tres formas. Primero, **los cambios se esparcen**: renombras un campo en el módulo de pedidos y tienes que corregir el módulo de clientes, el trabajo de fidelización y dos scripts de informes. Esa es una [Cirugía de escopeta](../cirugía-de-escopeta/) causada por detalles internos filtrados. Segundo, **las invariantes no tienen un solo dueño**. Si dos módulos escriben en el descuento de un pedido, ninguno puede garantizar que el descuento sea válido, y los bugs aparecen en el hueco entre ellos. Tercero, **los módulos dejan de ser separables**. No puedes extraer uno a su propio paquete, servicio o equipo sin arrastrar al otro, porque su frontera existe solo en la estructura de carpetas, no en el código.
 
 Las dependencias en dos direcciones son especialmente caras. Una dependencia en una dirección te deja razonar sobre el módulo de abajo por sí solo. Una dependencia en dos direcciones significa que ninguno se puede entender, probar ni desplegar por sí solo.
 
 ## Causas
 
-- **Conveniencia.** El otro módulo ya tiene los datos, y un acceso directo a un campo es una línea, mientras que agregar un método significa tocar el código de alguien más.
+- **Conveniencia.** El otro módulo ya tiene los datos, y un acceso directo a un campo es una línea, mientras que añadir un método significa tocar el código de alguien más.
 - **Módulos divididos por la línea equivocada.** El comportamiento que va junto se puso en dos clases, así que cada una necesita los datos de la otra para hacer su trabajo.
 - **Datos que se desplazaron.** Un campo empezó en una clase, una segunda clase fue tomando poco a poco toda la lógica que lo usa, y el campo nunca se movió.
 - **Herencia usada para reutilizar.** Las subclases se meten en el estado protegido por comodidad. Fowler señala que las subclases siempre saben más de sus padres de lo que a los padres les gustaría.
-- **Un concepto que falta.** Dos módulos comparten una responsabilidad (precios, lealtad, reglas de agendamiento) que merece su propio módulo, pero nadie le ha puesto nombre, así que vive mitad en cada uno.
+- **Un concepto que falta.** Dos módulos comparten una responsabilidad (precios, fidelización, reglas de programación de citas) que merece su propio módulo, pero nadie le ha puesto nombre, así que vive mitad en cada uno.
 
 ## Ejemplo
 
-Una tienda en línea tiene un módulo `orders` y un módulo `customers`. El código del checkout coloca un pedido, aplica un descuento de nivel gold y actualiza los puntos de lealtad. Fíjate con cuánta libertad se mete en las dos clases.
+Una tienda en línea tiene un módulo `orders` y un módulo `customers`. El código del checkout coloca un pedido, aplica un descuento de nivel gold y actualiza los puntos de fidelización. Fíjate con cuánta libertad se mete en las dos clases.
 
 ```typescript
 // customers/customer.ts
@@ -109,9 +109,9 @@ export function placeOrder(order: Order): void {
 }
 ```
 
-Nada aquí está mal en una sola ejecución. El problema es estructural. `Customer` importa `Order` y recorre sus líneas; `Order` importa `Customer`; `placeOrder` escribe cuatro campos en dos clases y es dueño de la regla que convierte el gasto en estatus gold. Si el equipo de lealtad cambia los puntos para que se acumulen por unidad de moneda en lugar de por cada cien centavos, o si el equipo de pedidos cambia `lines` a un mapa con clave por SKU, el cambio se propaga a módulos que son de otras personas.
+Nada aquí está mal en una sola ejecución. El problema es estructural. `Customer` importa `Order` y recorre sus líneas; `Order` importa `Customer`; `placeOrder` escribe cuatro campos en dos clases y es dueño de la regla que convierte el gasto en estatus gold. Si el equipo de fidelización cambia los puntos para que se acumulen por unidad de moneda en lugar de por cada cien céntimos, o si el equipo de pedidos cambia `lines` a un mapa con clave por SKU, el cambio se propaga a módulos que son de otras personas.
 
-La versión refactorizada le da a cada módulo una pequeña interfaz pública y deja que cada uno sea dueño de sus invariantes. El pedido calcula sus propios totales y aplica los descuentos mediante un método. El cliente es dueño de las reglas de lealtad y expone una sola operación, `recordPurchase`. El historial de compras que necesitaba `Customer` se pasa como un valor acotado, no como un `Order` vivo.
+La versión refactorizada le da a cada módulo una pequeña interfaz pública y deja que cada uno sea dueño de sus invariantes. El pedido calcula sus propios totales y aplica los descuentos mediante un método. El cliente es dueño de las reglas de fidelización y expone una sola operación, `recordPurchase`. El historial de compras que necesitaba `Customer` se pasa como un valor acotado, no como un `Order` vivo.
 
 ```typescript
 // customers/customer.ts
@@ -202,7 +202,7 @@ La dependencia ahora va en una sola dirección: `orders` importa un tipo de `cus
 - [Mover función](../mover-función/) y [Mover campo](../mover-campo/): pon el comportamiento y los datos del mismo lado de la frontera. Este es el primer movimiento, y a menudo el único necesario.
 - [Ocultar delegado](../ocultar-delegado/): cuando un módulo tiene que pasar a través de otro, dale un método al módulo de en medio para que los llamadores dejen de depender de sus detalles internos.
 - [Extraer clase](../extraer-clase/): cuando dos módulos comparten una responsabilidad, sácala a un tercer módulo con su propia interfaz clara.
-- [Encapsular registro](../encapsular-registro/) y [Encapsular colección](../encapsular-colección/): deja de exponer campos y arreglos mutables que otros pueden reescribir.
+- [Encapsular registro](../encapsular-registro/) y [Encapsular colección](../encapsular-colección/): deja de exponer campos y arrays mutables que otros pueden reescribir.
 - [Reemplazar subclase con delegado](../reemplazar-subclase-con-delegado/) y [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/): cuando la intimidad es entre una clase padre y una hija, cambia la herencia por composición para que la relación pase por una interfaz pública.
 - [Cambiar valor a referencia](../cambiar-valor-a-referencia/) o su inversa, [Cambiar referencia a valor](../cambiar-referencia-a-valor/): pasa una instantánea en lugar de un objeto vivo cuando el receptor solo necesita leer.
 
@@ -213,7 +213,7 @@ Tolerar un acoplamiento estrecho es razonable en unos cuantos casos acotados:
 - Las dos clases son en realidad un solo concepto dividido por legibilidad, viven en el mismo archivo o paquete y cambian juntas de todos modos (por ejemplo, un analizador y su tipo de token).
 - Una clase es un auxiliar privado o un builder de otra, declarado en el mismo módulo y nunca exportado.
 - Código de pruebas que inspecciona de forma deliberada los detalles internos del código bajo prueba, siempre que el código de producción no lo haga.
-- Ciclos internos críticos para el rendimiento donde una llamada a método o una copia extra es demasiado cara de forma medible y el código está bien aislado.
+- Bucles internos críticos para el rendimiento donde una llamada a método o una copia extra es demasiado cara de forma medible y el código está bien aislado.
 - Un spike o un script de migración de vida corta que se va a borrar.
 
 ## Cuándo no usarlo
@@ -234,7 +234,7 @@ Corrige el olor cuando:
 - [Clase de datos](../clase-de-datos/): los contenedores de datos pasivos invitan a otros módulos a manipular sus campos, que es como empieza buena parte del tráfico de información privilegiada.
 - [Ley de Deméter](../ley-de-deméter/): la pauta de hablar solo con tus colaboradores inmediatos.
 - [Ocultamiento de información](../ocultamiento-de-información/): el principio que viola este olor.
-- [Bajo acoplamiento](../bajo-acoplamiento/): la meta de diseño que restauran las refactorizaciones.
+- [Bajo acoplamiento](../bajo-acoplamiento/): el objetivo de diseño que restauran las refactorizaciones.
 - [Dependencia circular](../dependencia-circular/): el síntoma a nivel de paquete que a menudo acompaña la intimidad en dos direcciones.
 
 ## Referencias y lecturas adicionales

@@ -37,27 +37,27 @@ El cambio divergente es el olor que notas cuando un módulo cambia por muchas ra
 - Las pruebas de la clase necesitan una preparación elaborada para responsabilidades que no le importan a la prueba. Una prueba de una regla fiscal tiene que simular una conexión a la base de datos; una prueba de disposición tiene que proporcionar tasas de impuestos.
 - Dudas antes de cada edición porque no estás seguro de cuál de los muchos trabajos de la clase podría alterar el cambio.
 
-El diagnóstico más rápido es una pregunta que Fowler sugiere en espíritu: «Si agrego una base de datos nueva, cambio estos tres métodos; si agrego un instrumento financiero nuevo, cambio estos cuatro». Cuando puedes ordenar los métodos de un módulo en listas así, encontraste las costuras por donde dividirlo.
+El diagnóstico más rápido es una pregunta que Fowler sugiere en espíritu: «Si añado una base de datos nueva, cambio estos tres métodos; si añado un instrumento financiero nuevo, cambio estos cuatro». Cuando puedes ordenar los métodos de un módulo en listas así, encontraste las costuras por donde dividirlo.
 
 ## Por qué perjudica
 
-El costo del cambio divergente viene de la baja [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)). Un módulo cuyas partes sirven a propósitos distintos obliga a cada lector y a cada editor a cargar en la cabeza todos esos propósitos, aunque solo le importe uno.
+El coste del cambio divergente viene de la baja [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)). Un módulo cuyas partes sirven a propósitos distintos obliga a cada lector y a cada editor a cargar en la cabeza todos esos propósitos, aunque solo le importe uno.
 
 - **Cada cambio tiene un radio de impacto mayor del que debería.** Querías ajustar una tasa de impuesto, pero el archivo también guarda SQL y lógica de renderizado, así que la revisión de código debe verificar que nada más se haya movido. El riesgo es real: las variables locales y las funciones auxiliares compartidas facilitan el acoplamiento accidental entre responsabilidades.
-- **Cambiar de contexto es caro.** Para cambiar una responsabilidad primero la tienes que encontrar entre las otras. Mientras más responsabilidades guarda un módulo, más tarda esa búsqueda y más fácil es editar el lugar equivocado.
-- **Probar se vuelve más difícil.** Las pruebas unitarias de una responsabilidad arrastran colaboradores de las otras. Las pruebas se vuelven lentas, frágiles y llenas de mocks que existen solo porque la clase hace demasiado.
+- **Cambiar de contexto es caro.** Para cambiar una responsabilidad primero la tienes que encontrar entre las otras. Cuantas más responsabilidades guarda un módulo, más tarda esa búsqueda y más fácil es editar el lugar equivocado.
+- **Probar se hace más difícil.** Las pruebas unitarias de una responsabilidad arrastran colaboradores de las otras. Las pruebas pasan a ser lentas, frágiles y llenas de mocks que existen solo porque la clase hace demasiado.
 - **El trabajo en paralelo choca.** Dos desarrolladores que trabajan en funcionalidades sin relación necesitan editar el mismo archivo, así que serializan su trabajo o resuelven conflictos que nunca debieron haber ocurrido.
 - **La reutilización se bloquea.** No puedes reutilizar el cálculo de impuestos en un flujo de checkout nuevo sin arrastrar también el acceso a la base de datos y el renderizado de HTML que viven a su lado.
 
-Este es el problema que el [Principio de responsabilidad única](../principio-de-responsabilidad-única/) describe desde el otro lado. Robert C. Martin define una responsabilidad como una razón para cambiar, ligada a un grupo de personas que pide ese cambio. El cambio divergente es lo que observas en el código cuando un módulo le responde a varios de esos grupos a la vez.
+Este es el problema que el [Principio de responsabilidad única](../principio-de-responsabilidad-única/) describe desde el otro extremo. Robert C. Martin define una responsabilidad como una razón para cambiar, ligada a un grupo de personas que pide ese cambio. El cambio divergente es lo que observas en el código cuando un módulo le responde a varios de esos grupos a la vez.
 
 ## Causas
 
-- **Crecimiento por acumulación.** Una clase empieza pequeña y enfocada. Cada requisito nuevo le agrega «nada más un método más» al lugar que ya tiene los datos, y después de un año le sirve a cinco amos.
+- **Crecimiento por acumulación.** Una clase empieza pequeña y centrada. Cada requisito nuevo le añade «solo un método más» al lugar que ya tiene los datos, y después de un año le sirve a cinco amos.
 - **Organizar por datos en lugar de por cambio.** Todo lo relacionado con las facturas va a `InvoiceService` porque trata de facturas, aunque cargar, ponerle precio e imprimir una factura cambian por razones distintas y a ritmos distintos.
-- **Faltan capas.** En una base de código sin una división clara entre persistencia, lógica de dominio y presentación, las tres terminan en cualquier clase que maneje una solicitud.
-- **Presión de las fechas límite.** Agregarle una rama a un método existente es más rápido que diseñar un colaborador nuevo, y nadie vuelve a dividirlo.
-- **Miedo a las clases pequeñas.** Algunos equipos tratan muchos módulos pequeños como una sobrecarga, así que amontonan responsabilidades en unos cuantos grandes que se sienten más fáciles de encontrar.
+- **Faltan capas.** En una base de código sin una división clara entre persistencia, lógica de dominio y presentación, las tres terminan en cualquier clase que gestione una solicitud.
+- **Presión de las fechas límite.** Añadirle una rama a un método existente es más rápido que diseñar un colaborador nuevo, y nadie vuelve a dividirlo.
+- **Miedo a las clases pequeñas.** Algunos equipos tratan muchos módulos pequeños como una sobrecarga, así que amontonan responsabilidades en unos cuantos grandes que parecen más fáciles de encontrar.
 
 ## Ejemplo
 
@@ -117,7 +117,7 @@ export class InvoiceService {
 
 Haz las tres preguntas. Renombrar una columna toca el primer bloque. Una categoría nueva de tasa reducida en Francia toca el segundo. Una solicitud de exportación a PDF toca el tercero. Los tres caen en el mismo método, así que las tres revisiones deben leerlo completo, y una prueba de impuestos necesita una base de datos falsa.
 
-La refactorización aplica [Dividir fase](../dividir-fase/) para convertir el método en un pipeline (cargar, poner precio, renderizar) con una estructura de datos intermedia explícita, y luego [Extraer clase](../extraer-clase/) para darle a cada fase su propio hogar.
+La refactorización aplica [Dividir fase](../dividir-fase/) para convertir el método en un pipeline (cargar, poner precio, renderizar) con una estructura de datos intermedia explícita, y después [Extraer clase](../extraer-clase/) para darle a cada fase su propio hogar.
 
 ```typescript
 // Domain model shared by the phases.
@@ -215,11 +215,11 @@ Ahora renombrar una columna toca solo `InvoiceRepository`, la tasa francesa nuev
 
 - [Dividir fase](../dividir-fase/): cuando las responsabilidades ocurren en secuencia (leer la entrada, calcular, producir la salida), divide el código en fases unidas por una estructura de datos intermedia. Este suele ser el primer movimiento, porque separa las responsabilidades sin decidir todavía las clases.
 - [Extraer clase](../extraer-clase/): cuando las responsabilidades están intercaladas en lugar de ir en secuencia, mueve cada grupo de campos y métodos relacionados a su propia clase.
-- [Extraer función](../extraer-función/): divide primero los métodos largos en piezas con nombre, para que los grupos de comportamiento se vuelvan visibles antes de moverlos.
+- [Extraer función](../extraer-función/): divide primero los métodos largos en piezas con nombre, para que los grupos de comportamiento se hagan visibles antes de moverlos.
 - [Mover función](../mover-función/): una vez que existe un hogar separado, mueve cada función al módulo cuya responsabilidad atiende.
 - [Combinar funciones en clase](../combinar-funciones-en-clase/): si las funciones extraídas comparten datos, júntalas alrededor de esos datos en una clase nueva.
 
-Un orden práctico: extrae funciones hasta que cada una atienda una sola responsabilidad, etiqueta cada función con la razón por la que cambiaría, y luego divide o mueve siguiendo esas etiquetas. Haz commit y corre las pruebas después de cada paso pequeño.
+Un orden práctico: extrae funciones hasta que cada una atienda una sola responsabilidad, etiqueta cada función con la razón por la que cambiaría, y después divide o mueve siguiendo esas etiquetas. Haz commit y ejecuta las pruebas después de cada paso pequeño.
 
 ## Cuándo usarlo
 
@@ -235,9 +235,9 @@ Estas son las situaciones en las que tolerar el olor es una elección razonable.
 Estas son las situaciones en las que deberías corregir el olor en lugar de vivir con él.
 
 - Distintos equipos o interesados piden cambios al mismo módulo, y su trabajo choca en las revisiones o en los merges.
-- No puedes probar una responsabilidad sin preparar las otras, y la suite de pruebas se está volviendo lenta o intermitente por eso.
+- No puedes probar una responsabilidad sin preparar las otras, y la suite de pruebas se está haciendo lenta o intermitente por eso.
 - Un bug reciente vino de un cambio a una responsabilidad que rompió otra, porque compartían una variable o una función auxiliar.
-- Necesitas reutilizar una responsabilidad en otro lado (por ejemplo, las reglas fiscales en una herramienta de cotización) y no puedes, porque está enredada con la persistencia o la presentación.
+- Necesitas reutilizar una responsabilidad en otro sitio (por ejemplo, las reglas fiscales en una herramienta de cotización) y no puedes, porque está enredada con la persistencia o la presentación.
 - El módulo es un punto caliente: cambia mucho con más frecuencia que sus vecinos, así que cada mejora a su estructura se paga una y otra vez.
 
 ## Patrones relacionados

@@ -3,7 +3,7 @@ title: Jerarquías de herencia paralelas
 slug: jerarquías-de-herencia-paralelas
 category: code-smells
 kind: code-smell
-summary: Dos jerarquías de clases que se reflejan entre sí, así que cada vez que agregas una subclase a una tienes que agregar una subclase correspondiente a la otra.
+summary: Dos jerarquías de clases que se reflejan entre sí, así que cada vez que añades una subclase a una tienes que añadir una subclase correspondiente a la otra.
 aliases:
   - Jerarquías espejo
   - Parallel Inheritance Hierarchies
@@ -27,40 +27,40 @@ related:
 
 ## Resumen
 
-Las jerarquías de herencia paralelas ocurren cuando dos [jerarquías de clases](https://en.wikipedia.org/wiki/Class_hierarchy) crecen al mismo paso: por cada `ParcelShipment` hay un `ParcelRateCalculator`, por cada `FreightShipment` un `FreightRateCalculator`. Martin Fowler y Kent Beck incluyeron el olor en la primera edición de *Refactoring* (1999) como un caso especial de la [Cirugía de escopeta](../cirugía-de-escopeta/): un cambio conceptual, un nuevo tipo de cosa, obliga a editar varias jerarquías a la vez. La cura habitual es hacer que una jerarquía haga referencia a la otra y luego mover comportamiento hasta que una de las dos desaparezca.
+Las jerarquías de herencia paralelas ocurren cuando dos [jerarquías de clases](https://en.wikipedia.org/wiki/Class_hierarchy) crecen al mismo paso: por cada `ParcelShipment` hay un `ParcelRateCalculator`, por cada `FreightShipment` un `FreightRateCalculator`. Martin Fowler y Kent Beck incluyeron el olor en la primera edición de *Refactoring* (1999) como un caso especial de la [Cirugía de escopeta](../cirugía-de-escopeta/): un cambio conceptual, un nuevo tipo de cosa, obliga a editar varias jerarquías a la vez. La cura habitual es hacer que una jerarquía haga referencia a la otra y después mover comportamiento hasta que una de las dos desaparezca.
 
 ## Síntomas
 
-- Agregar una subclase en una jerarquía siempre requiere agregar una subclase en otra. Olvidarlo falla en tiempo de ejecución, no en tiempo de compilación.
+- Añadir una subclase en una jerarquía siempre requiere añadir una subclase en otra. Olvidarlo falla en tiempo de ejecución, no en tiempo de compilación.
 - Los nombres de clases en dos jerarquías comparten prefijos: `ParcelShipment`, `ParcelLabel`, `ParcelRateCalculator`. Fowler señala los prefijos que coinciden como la pista típica.
 - Una fábrica o una búsqueda con una cadena de `instanceof` o un `switch` sobre el tipo que mapea cada clase de una jerarquía a su pareja en otra.
 - Subclases de la segunda jerarquía que hacen un downcast de su argumento a la subclase correspondiente de la primera, porque solo funcionan con esa.
-- Pull requests titulados «Agregar entrega el mismo día» que tocan cinco directorios y crean cinco archivos nuevos con el mismo prefijo.
+- Pull requests titulados «Añadir entrega el mismo día» que tocan cinco directorios y crean cinco archivos nuevos con el mismo prefijo.
 - Un camino de producción que falla con «No rate calculator registered for SameDayShipment».
 
 ## Por qué perjudica
 
 **Un concepto queda repartido en muchos lugares.** «Carga» es una sola idea de negocio, pero su comportamiento vive en tres clases en tres archivos. Para entender cómo funciona la carga tienes que encontrarlas todas, y para cambiarla tienes que cambiarlas todas de forma consistente.
 
-**Agregar una variante es caro y propenso a errores.** El costo de un nuevo método de envío no es una clase; es una clase por jerarquía, más una entrada en cada mapeo. Esa es la clase de fricción que hace que los equipos se resistan a modelar bien los casos nuevos, así que la siguiente variante se mete a la fuerza en una clase existente con una bandera.
+**Añadir una variante es caro y propenso a errores.** El coste de un nuevo método de envío no es una clase; es una clase por jerarquía, más una entrada en cada mapeo. Esa es la clase de fricción que hace que los equipos se resistan a modelar bien los casos nuevos, así que la siguiente variante se mete a la fuerza en una clase existente con un indicador.
 
 **El emparejamiento se impone por convención, no por el compilador.** Nada te impide crear `SameDayShipment` sin `SameDayRateCalculator`. La rama `default` de la fábrica lanza un error, y te enteras cuando le pasa a un cliente.
 
-**Se cuelan los downcasts.** La calculadora de carga necesita campos específicos de carga (número de palés, rampa elevadora), así que recibe un `Shipment` general y lo convierte. Cada conversión es un lugar donde al sistema de tipos se le dijo que mirara para otro lado.
+**Se cuelan los downcasts.** La calculadora de carga necesita campos específicos de carga (número de palés, rampa elevadora), así que recibe un `Shipment` general y lo convierte. Cada conversión es un lugar donde al sistema de tipos se le dijo que mirara hacia otro lado.
 
 **Le sigue la duplicación.** La lógica compartida tiende a duplicarse entre las subclases paralelas, porque las jerarquías se organizan por tipo, y no hay un hogar natural para la lógica que abarca varios tipos dentro de la segunda jerarquía.
 
 ## Causas
 
-- **Separar responsabilidades por tipo en lugar de por asunto.** Un equipo decide que el cálculo de tarifas y el etiquetado no deberían vivir en la clase de envío (a menudo por buenas razones), y luego recurre a la herencia para variarlos por tipo de envío.
+- **Separar responsabilidades por tipo en lugar de por asunto.** Un equipo decide que el cálculo de tarifas y el etiquetado no deberían vivir en la clase de envío (a menudo por buenas razones), y después recurre a la herencia para variarlos por tipo de envío.
 - **Convenciones de un framework** que exigen una clase compañera por modelo, como un serializador, un validador o una vista por entidad.
-- **Evitar un ciclo en las dependencias.** El módulo de envíos no debe depender de la biblioteca de impresión de etiquetas, así que el código de etiquetas va en un módulo separado, y una jerarquía separada se siente como la forma natural para él.
+- **Evitar un ciclo en las dependencias.** El módulo de envíos no debe depender de la biblioteca de impresión de etiquetas, así que el código de etiquetas va en un módulo separado, y una jerarquía separada parece la forma natural para él.
 - **Crecimiento gradual.** La primera clase paralela fue una extracción razonable. La segunda y la tercera copiaron su forma.
 - **La herencia como herramienta predeterminada para la variación**, donde bastaría la delegación o datos simples. Ver [Composición sobre herencia](../composición-sobre-herencia/).
 
 ## Ejemplo
 
-Un servicio de logística soporta tres métodos de envío. Cada uno tiene una clase de envío, una calculadora de tarifas y un renderizador de etiquetas, conectados mediante verificaciones de tipo.
+Un servicio de logística admite tres métodos de envío. Cada uno tiene una clase de envío, una calculadora de tarifas y un renderizador de etiquetas, conectados mediante verificaciones de tipo.
 
 ```typescript
 abstract class Shipment {
@@ -115,9 +115,9 @@ function labelRendererFor(s: Shipment): LabelRenderer {
 }
 ```
 
-Tres jerarquías, nueve clases, dos fábricas que se ramifican por tipo y tres downcasts. Fíjate en que `ParcelRateCalculator` e `InternationalRateCalculator` tienen la misma forma con números distintos; la jerarquía desanima a cualquiera a notarlo, porque cada una vive en su propia subclase de una base distinta. Agregar la entrega el mismo día significa cuatro clases nuevas y dos ediciones en las fábricas, y olvidar una compila sin problemas.
+Tres jerarquías, nueve clases, dos fábricas que se ramifican por tipo y tres downcasts. Fíjate en que `ParcelRateCalculator` e `InternationalRateCalculator` tienen la misma forma con números distintos; la jerarquía desanima a cualquiera a notarlo, porque cada una vive en su propia subclase de una base distinta. Añadir la entrega el mismo día significa cuatro clases nuevas y dos ediciones en las fábricas, y olvidar una compila sin problemas.
 
-La estrategia que sugiere Fowler es hacer que las instancias de una jerarquía hagan referencia a las instancias de la otra, y luego usar [Mover función](../mover-función/) y [Mover campo](../mover-campo/) hasta que a la jerarquía que hace referencia no le quede nada. Aquí las calculadoras y los renderizadores no guardan estado y existen solo para variar el comportamiento por tipo de envío, así que su comportamiento se mueve a las clases de envío, donde ya viven los campos específicos:
+La estrategia que sugiere Fowler es hacer que las instancias de una jerarquía hagan referencia a las instancias de la otra, y después usar [Mover función](../mover-función/) y [Mover campo](../mover-campo/) hasta que a la jerarquía que hace referencia no le quede nada. Aquí las calculadoras y los renderizadores no guardan estado y existen solo para variar el comportamiento por tipo de envío, así que su comportamiento se mueve a las clases de envío, donde ya viven los campos específicos:
 
 ```typescript
 abstract class Shipment {
@@ -183,9 +183,9 @@ function renderLabel(s: ShipmentData): string {
 console.log(renderLabel({ kind: "freight", id: "shp_2", weightKg: 640, pallets: 2, liftgate: true }));
 ```
 
-Las dos «jerarquías» siguen existiendo, pero como un tipo y una tabla. Agregar `"same-day"` a la unión hace que `labelRenderers` no compile hasta que se agregue un renderizador, y cada renderizador recibe el tipo preciso sin downcast. El patrón [Visitante](../visitante/) logra la misma verificación en tiempo de compilación en un diseño basado en clases.
+Las dos «jerarquías» siguen existiendo, pero como un tipo y una tabla. Añadir `"same-day"` a la unión hace que `labelRenderers` no compile hasta que se añada un renderizador, y cada renderizador recibe el tipo preciso sin downcast. El patrón [Visitante](../visitante/) logra la misma verificación en tiempo de compilación en un diseño basado en clases.
 
-¿Cómo decides entre las dos curas? Pregunta hacia dónde fluye el cambio. Si los métodos de envío nuevos llegan seguido y las operaciones nuevas rara vez, pon las operaciones en las clases de envío: agregar un tipo es entonces una sola clase. Si las operaciones nuevas (formularios de aduanas, estimaciones de carbono, cotizaciones de seguro) llegan seguido y los tipos nuevos rara vez, mantén las operaciones en tablas o visitantes separados: agregar una operación es entonces una sola tabla. Este compromiso se conoce como el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem), y las jerarquías paralelas son lo que obtienes cuando pagas el costo de las dos direcciones sin la verificación en tiempo de compilación de ninguna.
+¿Cómo decides entre las dos curas? Pregunta hacia dónde fluye el cambio. Si los métodos de envío nuevos llegan a menudo y las operaciones nuevas rara vez, pon las operaciones en las clases de envío: añadir un tipo es entonces una sola clase. Si las operaciones nuevas (formularios de aduanas, estimaciones de carbono, cotizaciones de seguro) llegan a menudo y los tipos nuevos rara vez, mantén las operaciones en tablas o visitantes separados: añadir una operación es entonces una sola tabla. Este compromiso se conoce como el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem), y las jerarquías paralelas son lo que obtienes cuando pagas el coste de las dos direcciones sin la verificación en tiempo de compilación de ninguna.
 
 ## Refactorizaciones que ayudan
 
@@ -208,7 +208,7 @@ Dos jerarquías espejo pueden ser un diseño deliberado:
 
 Corrige el olor cuando:
 
-- Cada variante nueva requiere una subclase correspondiente en otro lado, y el emparejamiento es uno a uno.
+- Cada variante nueva requiere una subclase correspondiente en otro sitio, y el emparejamiento es uno a uno.
 - La segunda jerarquía hace downcasts para alcanzar los campos de la primera.
 - Las fábricas mapean tipos a sus parejas con cadenas de `instanceof` o búsquedas por cadena que pueden fallar en tiempo de ejecución.
 - Las clases de la segunda jerarquía no guardan estado y existen solo para variar el comportamiento por tipo.
@@ -217,7 +217,7 @@ Corrige el olor cuando:
 ## Patrones relacionados
 
 - [Cirugía de escopeta](../cirugía-de-escopeta/): el olor general de un cambio que toca muchos lugares. Las jerarquías paralelas son el caso donde los lugares son subclases.
-- [Explosión combinatoria](../explosión-combinatoria/): una multiplicación distinta. Las jerarquías paralelas agregan clases en pares (N más N); la explosión combinatoria las multiplica (N por M), una clase por combinación.
+- [Explosión combinatoria](../explosión-combinatoria/): una multiplicación distinta. Las jerarquías paralelas añaden clases en pares (N más N); la explosión combinatoria las multiplica (N por M), una clase por combinación.
 - [Puente](../puente/): una división deliberada en dos jerarquías independientes; útil cuando las dimensiones varían de forma independiente, cosa que las jerarquías paralelas no hacen.
 - [Visitante](../visitante/): una forma aprobada y verificada por el compilador de mantener una jerarquía de operaciones separada de una jerarquía de elementos.
 - [Fábrica abstracta](../fábrica-abstracta/): hace explícitos los emparejamientos intencionales.

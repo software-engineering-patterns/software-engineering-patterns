@@ -35,25 +35,25 @@ Reemplazar código de tipo con subclases toma un campo que clasifica un objeto (
 
 Un código de tipo es una forma perfectamente razonable de empezar. Cuando un pedido puede ser «estándar», «exprés» o «nocturno», un campo que guarda uno de esos valores es lo más simple que funciona. Los problemas aparecen después, cuando el mismo campo se revisa en varios lugares:
 
-- El costo de envío hace switch sobre el tipo.
-- El estimado de entrega hace switch sobre el tipo.
+- El coste de envío hace switch sobre el tipo.
+- La estimación de entrega hace switch sobre el tipo.
 - La impresora de etiquetas hace switch sobre el tipo.
-- Una regla de validación aplica solo cuando el tipo es «nocturno».
+- Una regla de validación se aplica solo cuando el tipo es «nocturno».
 
-Ese es el olor [Switches repetidos](../switches-repetidos/). Cada tipo nuevo significa ir a buscar cada `switch` y agregarle una rama, y que se te pase uno es un bug silencioso. Las subclases lo corrigen poniendo todo el comportamiento de un tipo en un solo lugar. Agregas un tipo, agregas una clase, y el compilador (con un método abstracto) te dice lo que todavía tienes que implementar.
+Ese es el olor [Switches repetidos](../switches-repetidos/). Cada tipo nuevo significa ir a buscar cada `switch` y añadirle una rama, y que se te pase uno es un bug silencioso. Las subclases lo corrigen poniendo todo el comportamiento de un tipo en un solo lugar. Añades un tipo, añades una clase, y el compilador (con un método abstracto) te dice lo que todavía tienes que implementar.
 
-Hay una segunda razón, más discreta. A veces hay campos o métodos que solo tienen sentido para un tipo. Una cuota de ventas tiene sentido para un vendedor y no tiene sentido para una ingeniera, y sin embargo con un código de tipo cada empleado carga un campo `quotaCents` que admite nulos y cada persona que lee tiene que recordar cuándo se asigna. Una subclase puede guardar ese campo y nadie más tiene que verlo. Fowler lo señala explícitamente: las subclases te dejan expresar que una característica aplica solo a algunos tipos, cosa que un campo de código de tipo no puede.
+Hay una segunda razón, más discreta. A veces hay campos o métodos que solo tienen sentido para un tipo. Una cuota de ventas tiene sentido para un vendedor y no tiene sentido para una ingeniera, y sin embargo con un código de tipo cada empleado carga un campo `quotaCents` que admite nulos y cada persona que lee tiene que recordar cuándo se asigna. Una subclase puede guardar ese campo y nadie más tiene que verlo. Fowler lo señala explícitamente: las subclases te dejan expresar que una característica se aplica solo a algunos tipos, cosa que un campo de código de tipo no puede.
 
 Fowler describe dos variantes de la refactorización:
 
 - **Herencia directa.** La clase con el código de tipo (digamos `Employee`) obtiene subclases (`Engineer`, `Salesperson`). Esta es la opción más simple y funciona cuando el tipo nunca cambia después de la construcción y la clase no está usando ya la herencia para otra cosa.
-- **Herencia indirecta.** El código de tipo se vuelve su propia clase pequeña (digamos `EmployeeRole`), y *esa* clase obtiene subclases. El objeto original guarda un rol. Necesitas esto cuando el tipo puede cambiar en tiempo de ejecución (un ingeniero asciende a gerente) o cuando la clase original ya tiene subclases sobre otro eje. La primera edición de *Refactoring* llamaba a esta variante Replace Type Code with State/Strategy (reemplazar código de tipo con estado/estrategia), porque el objeto rol es el patrón [Estado](../estado/) o el patrón [Estrategia](../estrategia/).
+- **Herencia indirecta.** El código de tipo se convierte en su propia clase pequeña (digamos `EmployeeRole`), y *esa* clase obtiene subclases. El objeto original guarda un rol. Necesitas esto cuando el tipo puede cambiar en tiempo de ejecución (un ingeniero asciende a responsable) o cuando la clase original ya tiene subclases sobre otro eje. La primera edición de *Refactoring* llamaba a esta variante Replace Type Code with State/Strategy (reemplazar código de tipo con estado/estrategia), porque el objeto rol es el patrón [Estado](../estado/) o el patrón [Estrategia](../estrategia/).
 
 Si no sabes cuál necesitas, pregúntate «¿este objeto puede cambiar de tipo mientras está vivo?». Un sí significa indirecta.
 
 ## Mecánica
 
-Estos pasos siguen la segunda edición de Fowler. Corre las pruebas después de cada uno.
+Estos pasos siguen la segunda edición de Fowler. Ejecuta las pruebas después de cada uno.
 
 1. **Encapsula el código de tipo.** Asegúrate de que todo lea el tipo mediante un getter (`get type()`), no mediante el campo crudo. Si vas por la herencia indirecta, aplica primero [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/) para que el código de tipo sea una clase de la que puedas heredar.
 2. **Crea una subclase para un valor del código de tipo.** Sobrescribe el getter del tipo en la subclase para que devuelva ese valor literal.
@@ -64,7 +64,7 @@ Estos pasos siguen la segunda edición de Fowler. Corre las pruebas después de 
 7. **Prueba.**
 8. **Mueve el comportamiento.** Usa [Bajar método](../bajar-método/) y [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) en cada método que hacía switch sobre el tipo. Baja los campos que usa solo un tipo con [Bajar campo](../bajar-campo/).
 
-El paso 8 es de donde viene la ganancia. Los pasos 1 a 7 solo crean la forma; hasta que muevas los condicionales, agregaste clases sin quitar nada de complejidad.
+El paso 8 es de donde viene la ganancia. Los pasos 1 a 7 solo crean la forma; hasta que muevas los condicionales, añadiste clases sin quitar nada de complejidad.
 
 ## Ejemplo
 
@@ -114,7 +114,7 @@ const staff = [
 
 Cada llamada al constructor tiene que saber qué argumentos opcionales aplican a qué tipo, y `new Employee("Dev", "engineer", 120_000_00, 900_000_00)` compila sin problema aunque una cifra de ventas en un ingeniero no tenga sentido.
 
-**Pasos 1 a 5: subclases y una fábrica.** El getter del tipo se vuelve abstracto, cada subclase devuelve su literal y una fábrica elige la subclase.
+**Pasos 1 a 5: subclases y una fábrica.** El getter del tipo pasa a ser abstracto, cada subclase devuelve su literal y una fábrica elige la subclase.
 
 ```typescript
 export abstract class Employee {
@@ -207,9 +207,9 @@ for (const e of payroll) {
 }
 ```
 
-Fíjate en lo que cambió. Las sentencias `switch` de `monthlyPayCents` y `onCallEligible` desaparecieron. `quarterlySalesCents` existe solo en `Salesperson`, así que ya no se le puede asignar por accidente a un ingeniero. Agregar un tipo `Contractor` significa agregar una clase y una rama de la fábrica; el `monthlyPayCents` abstracto hace que el compilador se niegue a compilar hasta que escribas la regla de pago. Como `EmployeeType` es una unión, TypeScript también verifica que el `switch` de la fábrica sea exhaustivo.
+Fíjate en lo que cambió. Las sentencias `switch` de `monthlyPayCents` y `onCallEligible` desaparecieron. `quarterlySalesCents` existe solo en `Salesperson`, así que ya no se le puede asignar por accidente a un ingeniero. Añadir un tipo `Contractor` significa añadir una clase y una rama de la fábrica; el `monthlyPayCents` abstracto hace que el compilador se niegue a compilar hasta que escribas la regla de pago. Como `EmployeeType` es una unión, TypeScript también verifica que el `switch` de la fábrica sea exhaustivo.
 
-**La variante indirecta.** Supón que la gente asciende. Con subclases directas, un objeto `Engineer` no se puede volver un `Manager`; tendrías que crear un objeto nuevo y actualizar cada referencia a él. En su lugar, haz que el rol sea lo que tiene subclases:
+**La variante indirecta.** Supón que la gente asciende. Con subclases directas, un objeto `Engineer` no se puede convertir en un `Manager`; tendrías que crear un objeto nuevo y actualizar cada referencia a él. En su lugar, haz que el rol sea lo que tiene subclases:
 
 ```typescript
 abstract class Role {
@@ -259,12 +259,12 @@ Esto es composición en lugar de herencia en la clase principal, y es la misma f
 - **Cuando varias funciones hacen switch sobre el mismo campo de tipo.** De lo contrario, cada tipo nuevo las tocaría a todas. Este es el detonante clásico.
 - **Cuando algunos campos o métodos solo tienen sentido para algunos tipos.** Las subclases dejan que el sistema de tipos diga «solo los vendedores tienen una cuota» en lugar de un comentario.
 - **Cuando estás a punto de aplicar Reemplazar condicional con polimorfismo.** Necesitas que las subclases tengan dónde poner las ramas.
-- **Cuando el conjunto de tipos es abierto y crece.** Nuevos tipos de producto, nuevos métodos de pago, nuevos canales de notificación: agregar una clase es más barato y más seguro que editar cada `switch`.
+- **Cuando el conjunto de tipos es abierto y crece.** Nuevos tipos de producto, nuevos métodos de pago, nuevos canales de notificación: añadir una clase es más barato y más seguro que editar cada `switch`.
 - **Cuando los tipos pueden cambiar en tiempo de ejecución, en la forma indirecta.** Pon la variación en un objeto de rol o de estado para que el objeto principal conserve su identidad.
 
 ## Cuándo no usarlo
 
-- **Cuando el código de tipo solo son datos.** Si nada se ramifica sobre él, o solo se muestra y se guarda, las subclases agregan ceremonia sin ganancia. Un tipo unión o un enum basta.
+- **Cuando el código de tipo solo son datos.** Si nada se ramifica sobre él, o solo se muestra y se guarda, las subclases añaden ceremonia sin ganancia. Un tipo unión o un enum basta.
 - **Cuando hay un solo `switch`, en un solo lugar.** Un condicional bien contenido es más fácil de leer que tres clases. Espera al segundo o tercer switch antes de recurrir a una jerarquía.
 - **Cuando los tipos solo difieren en constantes.** Si `Engineer` y `Manager` solo difirieran en una tasa o una etiqueta, una tabla de búsqueda o un campo hace el trabajo. Esa situación es la que deshace [Eliminar subclase](../eliminar-subclase/).
 - **Cuando el objeto puede cambiar de tipo e ibas a usar herencia directa.** Vas a terminar copiando objetos para «cambiarles la clase». Usa en su lugar la forma indirecta.
@@ -273,7 +273,7 @@ Esto es composición en lugar de herencia en la clase principal, y es la misma f
 
 ## Refactorización inversa
 
-[Eliminar subclase](../eliminar-subclase/) es la inversa. Úsala cuando las subclases dejaron de justificarse: solo difieren en una o dos constantes, o el comportamiento que las justificaba se movió a otro lado.
+[Eliminar subclase](../eliminar-subclase/) es la inversa. Úsala cuando las subclases dejaron de justificarse: solo difieren en una o dos constantes, o el comportamiento que las justificaba se movió a otro sitio.
 
 ## Patrones relacionados
 

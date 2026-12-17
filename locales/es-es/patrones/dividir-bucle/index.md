@@ -31,25 +31,25 @@ Dividir bucle toma un bucle cuyo cuerpo hace dos o más cosas sin relación y lo
 
 ## Motivación
 
-Un bucle que hace varias cosas es una pequeña [Función larga](../función-larga/) escondida dentro de otra más grande. Cada vez que quieres cambiar uno de sus trabajos, tienes que leer y entender todos, porque los trabajos comparten la variable del bucle, el cuerpo y a menudo unos cuantos acumuladores declarados justo arriba. Mezclarlos también hace difícil ver qué variables pertenecen a qué cálculo, y un bug en un acumulador queda justo al lado de código que no intentabas tocar.
+Un bucle que hace varias cosas es una pequeña [Función larga](../función-larga/) escondida dentro de otra más grande. Cada vez que quieres cambiar uno de sus trabajos, tienes que leer y entender todos, porque los trabajos comparten la variable del bucle, el cuerpo y a menudo unos cuantos acumuladores declarados justo encima. Mezclarlos también hace difícil ver qué variables pertenecen a qué cálculo, y un bug en un acumulador queda justo al lado de código que no intentabas tocar.
 
 Dividir el bucle le da a cada cálculo su propio bloque. Cada bloque ahora tiene una entrada (la colección) y una salida (el valor acumulado). Esa forma es exactamente lo que quiere [Extraer función](../extraer-función/): un fragmento contiguo sin locales enredadas. También es lo que quiere [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/): en cuanto un bucle calcula una sola cosa, normalmente se traduce limpiamente a `filter`, `map` y `reduce`.
 
-La objeción que todo el mundo plantea es el rendimiento. Dos pasadas sobre una lista tienen que ser más lentas que una. La respuesta de Fowler es refactorizar primero y optimizar después, guiándote por mediciones. Recorrer dos veces un arreglo en memoria de unos cuantos miles de elementos cuesta microsegundos; casi nunca es el cuello de botella de un programa real, y si un perfilador dice que lo es, puedes volver a fusionar los bucles después de haber aclarado el código. Un punto relacionado: en cuanto los bucles están separados y extraídos, a menudo descubres que algunos llamadores solo necesitan uno de los resultados, así que la división termina haciendo menos trabajo en total. Tratar la pasada extra como un costo antes de medir es [Optimización prematura](../optimización-prematura/).
+La objeción que todo el mundo plantea es el rendimiento. Dos pasadas sobre una lista tienen que ser más lentas que una. La respuesta de Fowler es refactorizar primero y optimizar después, guiándote por mediciones. Recorrer dos veces un array en memoria de unos cuantos miles de elementos cuesta microsegundos; casi nunca es el cuello de botella de un programa real, y si un perfilador dice que lo es, puedes volver a fusionar los bucles después de haber aclarado el código. Un punto relacionado: en cuanto los bucles están separados y extraídos, a menudo descubres que algunos llamadores solo necesitan uno de los resultados, así que la división termina haciendo menos trabajo en total. Tratar la pasada extra como un coste antes de medir es [Optimización prematura](../optimización-prematura/).
 
 El capítulo de Fowler sobre olores de código incluye los [Bucles](../bucles/) como un olor por derecho propio, con el argumento de que los pipelines de colecciones suelen expresar mejor la intención. Dividir bucle es el primer paso para tratar ese olor cuando el bucle hace varias cosas a la vez.
 
-Los compiladores usan la fisión de bucles para mejorar la localidad de caché o permitir la vectorización, y la inversa, la fusión de bucles, para reducir la sobrecarga de los bucles. La refactorización toma prestada la transformación mecánica pero tiene otra meta: divides para quienes leen, no para el procesador.
+Los compiladores usan la fisión de bucles para mejorar la localidad de caché o permitir la vectorización, y la inversa, la fusión de bucles, para reducir la sobrecarga de los bucles. La refactorización toma prestada la transformación mecánica pero tiene otro objetivo: divides para quienes leen, no para el procesador.
 
 ## Mecánica
 
 1. **Copia el bucle.** Duplica todo el bucle, incluido su encabezado, para tener dos bucles idénticos uno tras otro.
 2. **Quita un trabajo de cada copia.** En la primera copia, borra las sentencias que pertenecen al segundo trabajo; en la segunda copia, borra las que pertenecen al primero. Si hay tres trabajos, haz tres copias.
 3. **Busca efectos secundarios duplicados.** Si el cuerpo contiene una sentencia con un efecto externo, como escribir en un log, enviar un mensaje o mutar los elementos, asegúrate de que esa sentencia sobreviva en exactamente un bucle. Duplicar un efecto secundario es la única forma en que esta refactorización puede cambiar el comportamiento.
-4. **Verifica que la colección se pueda recorrer dos veces.** Un arreglo o un `Map` sí se puede. Un generador, un iterable asíncrono de un stream o un cursor de base de datos normalmente no: el segundo bucle no vería nada. Materialízalo primero en un arreglo, o no lo dividas.
-5. **Corre las pruebas.**
+4. **Verifica que la colección se pueda recorrer dos veces.** Un array o un `Map` sí se puede. Un generador, un iterable asíncrono de un stream o un cursor de base de datos normalmente no: el segundo bucle no vería nada. Materialízalo primero en un array, o no lo dividas.
+5. **Ejecuta las pruebas.**
 6. **Desliza la declaración de cada acumulador junto a su bucle.** Usa [Deslizar sentencias](../deslizar-sentencias/) para que cada bucle y la variable que llena formen un solo bloque contiguo.
-7. **Extrae cada bloque a una función.** Ponle a cada una el nombre del valor que calcula. Luego considera si cada una se puede volver un pipeline.
+7. **Extrae cada bloque a una función.** Ponle a cada una el nombre del valor que calcula. Después considera si cada una se puede convertir en un pipeline.
 
 ## Ejemplo
 
@@ -93,7 +93,7 @@ export function summarizeDispatch(parcels: readonly Parcel[], now: Date): Dispat
 }
 ```
 
-El bucle calcula cuatro valores independientes. Ninguna de las cuatro sentencias lee nada que otra escriba, así que la división es segura. No hay efectos secundarios externos, y `parcels` es un arreglo.
+El bucle calcula cuatro valores independientes. Ninguna de las cuatro sentencias lee nada que otra escriba, así que la división es segura. No hay efectos secundarios externos, y `parcels` es un array.
 
 **Paso 1: copia el bucle cuatro veces y quita de cada copia todos los trabajos menos uno.**
 
@@ -128,7 +128,7 @@ export function summarizeDispatch(parcels: readonly Parcel[], now: Date): Dispat
 }
 ```
 
-Las declaraciones se deslizaron hacia abajo para quedar con sus bucles como parte del mismo paso. Corre las pruebas. La función es más larga, y está bien: ahora son cuatro párrafos con fronteras obvias.
+Las declaraciones se deslizaron hacia abajo para quedar con sus bucles como parte del mismo paso. Ejecuta las pruebas. La función es más larga, y está bien: ahora son cuatro párrafos con fronteras obvias.
 
 **Paso 2: extrae cada párrafo a una función.** Cada uno tiene una sola entrada y una sola salida, así que la extracción es mecánica. De paso, los más simples se convierten de forma natural en pipelines.
 
@@ -185,15 +185,15 @@ console.log(summary.lateCount); // 2
 
 `heaviestParcel` se queda como bucle. Podrías escribirlo como un `reduce`, pero el bucle ya es claro, y el sentido de dividir era darle un nombre, no eliminar cada `for`.
 
-Fíjate en lo que te dio la división. La regla de los retrasos, que antes eran dos líneas enterradas a la mitad del bucle, ahora es una [Función pura](../función-pura/) con nombre que el tablero de servicio al cliente puede reutilizar. Cuando el equipo de producto pida «paquetes retrasados por país», puedes componer `isLate` con una función de agrupación en lugar de agregar un quinto trabajo al bucle compartido. Y una prueba de la lista de países ya no necesita construir fechas.
+Fíjate en lo que te dio la división. La regla de los retrasos, que antes eran dos líneas enterradas en mitad del bucle, ahora es una [Función pura](../función-pura/) con nombre que el panel de atención al cliente puede reutilizar. Cuando el equipo de producto pida «paquetes retrasados por país», puedes componer `isLate` con una función de agrupación en lugar de añadir un quinto trabajo al bucle compartido. Y una prueba de la lista de países ya no necesita construir fechas.
 
-Si después un perfilador muestra que `summarizeDispatch` corre sobre millones de paquetes en un camino crítico, puedes volver a fusionar los bucles dentro de una función, detrás de la misma firma. Vas a fusionar código que entiendes, con pruebas para cada cálculo.
+Si después un perfilador muestra que `summarizeDispatch` se ejecuta sobre millones de paquetes en un camino crítico, puedes volver a fusionar los bucles dentro de una función, detrás de la misma firma. Vas a fusionar código que entiendes, con pruebas para cada cálculo.
 
 ## Cuándo usarlo
 
 - **Cuando un bucle calcula dos o más resultados independientes.** Cada acumulador es un trabajo aparte y merece su propio bucle.
 - **Cuando quieres extraer parte del cuerpo de un bucle pero comparte el bucle con código sin relación.** Dividir es el paso que hace posible [Extraer función](../extraer-función/).
-- **Cuando planeas convertir un bucle en un pipeline.** Un bucle que hace una cosa se traduce a `filter`, `map` o `reduce`; un bucle que hace cuatro no. Divide primero, y luego aplica [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/).
+- **Cuando planificas convertir un bucle en un pipeline.** Un bucle que hace una cosa se traduce a `filter`, `map` o `reduce`; un bucle que hace cuatro no. Divide primero, y después aplica [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/).
 - **Cuando un trabajo cambia mucho con más frecuencia que los demás.** Si la regla de paquetes retrasados cambia cada trimestre y el total de peso nunca, separarlos significa que cada cambio toca menos código.
 - **Cuando una variable se reutiliza entre trabajos dentro del bucle.** Dividir a menudo revela que una temporal servía para dos propósitos; continúa con [Dividir variable](../dividir-variable/).
 
@@ -201,14 +201,14 @@ Si después un perfilador muestra que `summarizeDispatch` corre sobre millones d
 
 - **Cuando los trabajos dependen unos de otros dentro de una iteración.** Si la segunda sentencia lee un valor que la primera calculó para el mismo elemento, o la iteración se detiene antes según una combinación de resultados, los trabajos no son independientes. Mejor extrae la parte compartida a una función, o deja el bucle entero.
 - **Cuando la fuente solo se puede consumir una vez.** Los generadores, `for await` sobre un stream de red y los cursores de base de datos se agotan después de la primera pasada. Dividir haría que el segundo bucle no hiciera nada en silencio. Materializar un stream enorme en memoria para permitir la división suele ser un mal intercambio.
-- **Cuando el cuerpo tiene efectos secundarios que tienen que ocurrir una vez por elemento con un intercalado fijo.** Por ejemplo, «escribe el registro y luego actualiza el contador de progreso» para cada elemento. Dividir escribiría primero todos los registros y luego actualizaría el contador, lo que puede cambiar lo que ven los observadores.
+- **Cuando el cuerpo tiene efectos secundarios que tienen que ocurrir una vez por elemento con un intercalado fijo.** Por ejemplo, «escribe el registro y después actualiza el contador de progreso» para cada elemento. Dividir escribiría primero todos los registros y después actualizaría el contador, lo que puede cambiar lo que ven los observadores.
 - **Cuando la medición muestra que el bucle es un punto crítico real.** Un bucle numérico ajustado sobre millones de elementos en un camino de renderizado, simulación o procesamiento de datos puede necesitar de verdad una sola pasada. Conserva el bucle fusionado, dale un nombre claro y prueba cada valor calculado.
-- **Cuando cada iteración es cara.** Si calcular cada elemento cuesta una llamada remota o trabajo pesado (el cuerpo del bucle llama a `fetch`), recorrer dos veces duplica ese costo. Calcula los elementos una vez en un arreglo, y luego divide los bucles sobre ese arreglo.
+- **Cuando cada iteración es cara.** Si calcular cada elemento cuesta una llamada remota o trabajo pesado (el cuerpo del bucle llama a `fetch`), recorrer dos veces duplica ese coste. Calcula los elementos una vez en un array, y después divide los bucles sobre ese array.
 - **Cuando el bucle es corto y ya es claro.** Dos acumuladores simples en un bucle de cinco líneas quizá no valga la pena separarlos. Divide cuando la combinación le cueste esfuerzo a quien lee.
 
 ## Refactorización inversa
 
-El catálogo de Fowler no tiene una inversa con nombre, pero la transformación inversa existe: la fusión de bucles, que combina varios bucles sobre la misma colección en uno. Úsala como una optimización deliberada en cuanto el perfilado muestre que las pasadas extra importan, y conserva el bucle fusionado dentro de una sola función con buen nombre para que los llamadores no se vean afectados.
+El catálogo de Fowler no tiene una inversa con nombre, pero la transformación inversa existe: la fusión de bucles, que combina varios bucles sobre la misma colección en uno. Úsala como una optimización deliberada en cuanto el perfilado muestre que las pasadas extra importan, y conserva el bucle fusionado dentro de una sola función con buen nombre para que los llamadores no resulten afectados.
 
 ## Patrones relacionados
 

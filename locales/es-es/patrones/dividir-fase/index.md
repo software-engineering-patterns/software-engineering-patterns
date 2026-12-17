@@ -25,37 +25,37 @@ related:
 
 ## Resumen
 
-Dividir fase toma un fragmento de código que atiende dos asuntos distintos uno tras otro, como analizar una entrada y luego hacer cálculos con ella, y los separa en dos fases secuenciales. La primera fase produce una estructura de datos intermedia; la segunda consume solo esa estructura. Entonces cada fase se puede leer, probar y cambiar sin pensar en la otra. Martin Fowler la agregó al catálogo en la segunda edición de *Refactoring*, y es el equivalente como refactorización de la forma en que se construye un [compilador](https://en.wikipedia.org/wiki/Compiler).
+Dividir fase toma un fragmento de código que atiende dos asuntos distintos uno tras otro, como analizar una entrada y después hacer cálculos con ella, y los separa en dos fases secuenciales. La primera fase produce una estructura de datos intermedia; la segunda consume solo esa estructura. Entonces cada fase se puede leer, probar y cambiar sin pensar en la otra. Martin Fowler la añadió al catálogo en la segunda edición de *Refactoring*, y es el equivalente como refactorización de la forma en que se construye un [compilador](https://en.wikipedia.org/wiki/Compiler).
 
 ## Motivación
 
-Cuando un fragmento de código mezcla dos temas, cada cambio a cualquiera de los dos requiere que entiendas ambos. La señal favorita de Fowler es el código que primero acomoda sus entradas en una forma utilizable y luego hace el trabajo real. Analizar una solicitud y calcular el precio de un pedido. Leer un archivo CSV y resumirlo. Cargar una configuración y aplicarla. Las dos mitades tienen razones distintas para cambiar: el formato de entrada cambia cuando un socio actualiza su API, la lógica de negocio cambia cuando el equipo de precios actualiza sus reglas. Esa combinación es el olor [Cambio divergente](../cambio-divergente/) a nivel de función.
+Cuando un fragmento de código mezcla dos temas, cada cambio a cualquiera de los dos requiere que entiendas ambos. La señal favorita de Fowler es el código que primero organiza sus entradas en una forma utilizable y después hace el trabajo real. Analizar una solicitud y calcular el precio de un pedido. Leer un archivo CSV y resumirlo. Cargar una configuración y aplicarla. Las dos mitades tienen razones distintas para cambiar: el formato de entrada cambia cuando un socio actualiza su API, la lógica de negocio cambia cuando el equipo de precios actualiza sus reglas. Esa combinación es el olor [Cambio divergente](../cambio-divergente/) a nivel de función.
 
 La corrección más limpia es una frontera firme. La fase uno convierte la entrada desordenada del mundo exterior en una estructura intermedia limpia, tipada y validada. La fase dos trabaja solo con esa estructura y no sabe nada de dónde vino. Los compiladores siempre se han construido así: el [análisis léxico](https://en.wikipedia.org/wiki/Lexical_analysis) convierte el texto en tokens, el análisis sintáctico convierte los tokens en un [árbol de sintaxis abstracta](https://en.wikipedia.org/wiki/Abstract_syntax_tree), y las fases posteriores optimizan y generan código a partir del árbol. Cada fase es un programa pequeño con un solo trabajo y una entrada y una salida bien definidas.
 
 No necesitas un problema del tamaño de un compilador para beneficiarte. Aparecen tres ganancias incluso en funciones pequeñas:
 
 - **Cada fase se puede probar por sí sola.** El cálculo se puede probar con objetos simples, sin construir cadenas JSON ni solicitudes HTTP. El analizador se puede probar sin conocer las reglas de negocio.
-- **Las fases se vuelven reemplazables.** En cuanto el cálculo de precios recibe una estructura intermedia, un segundo camino de entrada (una importación por lotes desde CSV, un mensaje de una cola) solo necesita una primera fase nueva.
+- **Las fases pasan a ser reemplazables.** En cuanto el cálculo de precios recibe una estructura intermedia, un segundo camino de entrada (una importación por lotes desde CSV, un mensaje de una cola) solo necesita una primera fase nueva.
 - **La estructura intermedia documenta el contrato.** Su tipo dice exactamente lo que necesita la segunda fase, que a menudo es menos de lo que contiene la entrada cruda y siempre es más limpio.
 
-Esta es la hermana mayor de [Extraer función](../extraer-función/). Extraer función nombra un fragmento; Dividir fase separa toda una función siguiendo una costura, y la estructura de datos intermedia es lo que hace real la separación. Sin ella tendrías dos funciones que todavía se pasan la misma entrada cruda, con la segunda dependiendo en silencio de detalles que la primera debía esconder. También difiere de [Dividir bucle](../dividir-bucle/), que separa dos actividades que comparten un bucle en lugar de dos etapas que corren una tras otra.
+Esta es la hermana mayor de [Extraer función](../extraer-función/). Extraer función nombra un fragmento; Dividir fase separa toda una función siguiendo una costura, y la estructura de datos intermedia es lo que hace real la separación. Sin ella tendrías dos funciones que todavía se pasan la misma entrada cruda, con la segunda dependiendo en silencio de detalles que la primera debía esconder. También difiere de [Dividir bucle](../dividir-bucle/), que separa dos actividades que comparten un bucle en lugar de dos etapas que se ejecutan una tras otra.
 
 ## Mecánica
 
-Estos pasos siguen la segunda edición de *Refactoring*. Corre las pruebas después de cada paso.
+Estos pasos siguen la segunda edición de *Refactoring*. Ejecuta las pruebas después de cada paso.
 
 1. **Extrae el código de la segunda fase a su propia función** con [Extraer función](../extraer-función/). Al principio recibe los parámetros que necesite, incluidas las entradas crudas.
-2. **Introduce una estructura de datos intermedia** y agrégala como argumento extra a la función extraída. Empieza vacía.
+2. **Introduce una estructura de datos intermedia** y añádela como argumento extra a la función extraída. Empieza vacía.
 3. **Examina cada parámetro de la función de la segunda fase.** Si un parámetro es algo que la primera fase calcula o deriva, muévelo a la estructura intermedia y haz que la segunda fase lo lea de ahí. Quita el parámetro. Repite hasta que la segunda fase reciba solo la estructura intermedia (y cualquier dependencia genuina propia, como una tabla de tarifas).
 4. **Fíjate en el código de la segunda fase que todavía se mete en la entrada cruda.** Cada uno de esos usos es una pieza de trabajo de la primera fase escondida en la segunda. Mueve el cálculo a la primera fase y pasa el resultado a través de la estructura intermedia.
 5. **Extrae el código de la primera fase a su propia función** que devuelva la estructura intermedia.
 
-En una división más grande, la primera fase se puede volver un objeto propio (usando [Reemplazar función con comando](../reemplazar-función-con-comando/)) cuando necesita varias funciones auxiliares y estado compartido.
+En una división más grande, la primera fase se puede convertir en un objeto propio (usando [Reemplazar función con comando](../reemplazar-función-con-comando/)) cuando necesita varias funciones auxiliares y estado compartido.
 
 ## Ejemplo
 
-Un servicio de logística expone un endpoint HTTP que cotiza el precio de enviar un conjunto de paquetes. El cuerpo del manejador llega como JSON desde muchos clientes distintos, algunos de los cuales mandan los pesos como cadenas.
+Un servicio de logística expone un endpoint HTTP que cotiza el precio de enviar un conjunto de paquetes. El cuerpo del gestor llega como JSON desde muchos clientes distintos, algunos de los cuales envían los pesos como cadenas.
 
 ```typescript
 type Zone = "domestic" | "eu" | "world";
@@ -97,11 +97,11 @@ export function quoteShipment(body: unknown, rates: RateCard): { zone: Zone; tot
 }
 ```
 
-Están pasando dos cosas: decodificar una solicitud no confiable y aplicar reglas de precios. Fíjate en el código postal: la lógica de precios cerca del final lee `raw.postcode` directamente, así que el cálculo de precios todavía depende del formato de la solicitud. Ahora el negocio quiere un trabajo por lotes nocturno que cotice envíos desde un archivo CSV. Reutilizar esta función significaría disfrazar las filas del CSV como cuerpos JSON falsos.
+Están pasando dos cosas: decodificar una solicitud no fiable y aplicar reglas de precios. Fíjate en el código postal: la lógica de precios cerca del final lee `raw.postcode` directamente, así que el cálculo de precios todavía depende del formato de la solicitud. Ahora el negocio quiere un trabajo por lotes nocturno que cotice envíos desde un archivo CSV. Reutilizar esta función significaría disfrazar las filas del CSV como cuerpos JSON falsos.
 
 **Paso 1: extrae la segunda fase.** Saca el código de precios a `priceShipment`. Por ahora recibe los valores crudos que usaba.
 
-**Pasos 2 y 3: introduce la estructura intermedia y mueve los parámetros a ella.** Define lo que el cálculo de precios de verdad necesita: un país, un código postal y un peso total. El país, el peso y el código postal se mueven a la estructura uno a la vez, con las pruebas corriendo después de cada movimiento.
+**Pasos 2 y 3: introduce la estructura intermedia y mueve los parámetros a ella.** Define lo que el cálculo de precios de verdad necesita: un país, un código postal y un peso total. El país, el peso y el código postal se mueven a la estructura uno a la vez, con las pruebas ejecutándose después de cada movimiento.
 
 ```typescript
 export interface ShipmentRequest {
@@ -111,9 +111,9 @@ export interface ShipmentRequest {
 }
 ```
 
-**Paso 4: atrapa a los rezagados.** La búsqueda del código postal leía de `raw`. Recortarlo y darle un valor predeterminado es trabajo de decodificación, así que esa parte se mueve a la primera fase. Lo que queda en el cálculo de precios es la regla de negocio sobre las zonas remotas.
+**Paso 4: recoge a los rezagados.** La búsqueda del código postal leía de `raw`. Recortarlo y darle un valor predeterminado es trabajo de decodificación, así que esa parte se mueve a la primera fase. Lo que queda en el cálculo de precios es la regla de negocio sobre las zonas remotas.
 
-**Paso 5: extrae la primera fase.** Lo que queda en el manejador se vuelve `parseShipmentRequest`, que devuelve la estructura intermedia.
+**Paso 5: extrae la primera fase.** Lo que queda en el gestor pasa a ser `parseShipmentRequest`, que devuelve la estructura intermedia.
 
 ```typescript
 // Phase 1: decode untrusted input into a validated ShipmentRequest.
@@ -160,7 +160,7 @@ export function quoteShipment(body: unknown, rates: RateCard): { zone: Zone; tot
 }
 ```
 
-El comportamiento del manejador HTTP no cambió. El nuevo trabajo por lotes solo necesita una primera fase propia:
+El comportamiento del gestor HTTP no cambió. El nuevo trabajo por lotes solo necesita una primera fase propia:
 
 ```typescript
 // Phase 1 for a different input format: one CSV row per shipment.
@@ -184,25 +184,25 @@ Y las reglas de precios se pueden probar con objetos simples: `priceShipment({ d
 
 ## Cuándo usarlo
 
-- **Cuando una función primero prepara o decodifica su entrada, y luego calcula con ella.** Analizar y luego calcular precios, cargar y luego validar, leer y luego resumir.
+- **Cuando una función primero prepara o decodifica su entrada, y después calcula con ella.** Analizar y después calcular precios, cargar y después validar, leer y después resumir.
 - **Cuando las dos mitades cambian por razones distintas.** Que los cambios de formato y los cambios de reglas caigan en la misma función es el olor [Cambio divergente](../cambio-divergente/).
-- **Cuando necesitas una segunda fuente de entrada o un segundo destino de salida.** Una división te deja agregar un analizador de CSV, un consumidor de cola o un renderizador distinto junto al existente, compartiendo la otra fase.
+- **Cuando necesitas una segunda fuente de entrada o un segundo destino de salida.** Una división te deja añadir un analizador de CSV, un consumidor de cola o un renderizador distinto junto al existente, compartiendo la otra fase.
 - **Cuando quieres probar las reglas de negocio sin construir entrada cruda.** La estructura intermedia hace que los datos de prueba sean cortos y legibles.
-- **Cuando una [Función larga](../función-larga/) tiene una forma obvia de «primero hacemos esto, luego hacemos aquello».** Divide las fases antes de extraer piezas más pequeñas dentro de cada una.
-- **Cuando separas el cálculo de la presentación.** Calcula un modelo de resultado, y luego renderízalo como texto, HTML o PDF en una segunda fase.
+- **Cuando una [Función larga](../función-larga/) tiene una forma obvia de «primero hacemos esto, después hacemos aquello».** Divide las fases antes de extraer piezas más pequeñas dentro de cada una.
+- **Cuando separas el cálculo de la presentación.** Calcula un modelo de resultado, y después renderízalo como texto, HTML o PDF en una segunda fase.
 
 ## Cuándo no usarlo
 
 - **Cuando las «fases» están muy entrelazadas.** Si cada paso del cálculo necesita un fragmento distinto de la entrada cruda de una forma que no se puede precalcular, forzar una estructura intermedia produce una copia de la entrada cruda con otro nombre. Busca primero otra costura, o usa [Deslizar sentencias](../deslizar-sentencias/) para ver si el código se puede reagrupar.
 - **Cuando la estructura intermedia sería enorme y pasajera para una función diminuta.** Una función de diez líneas que lee dos campos y los multiplica no necesita dos fases ni un tipo nuevo.
 - **Cuando importan la memoria o el streaming.** Materializar toda la estructura intermedia antes de que empiece la segunda fase puede ser un error con entradas muy grandes. En su lugar, pasa los registros por las dos fases uno a la vez, o usa un diseño de [Tuberías y filtros](../tuberías-y-filtros/).
-- **Cuando la entrada ya llega limpia y tipada.** Si un framework ya validó y tipó la solicitud por ti, la primera fase quizá ya exista; dividir otra vez agrega una capa sin beneficio.
+- **Cuando la entrada ya llega limpia y tipada.** Si un framework ya validó y tipó la solicitud por ti, la primera fase quizá ya exista; dividir otra vez añade una capa sin beneficio.
 - **Cuando no estás seguro de dónde está la costura.** Una división equivocada crea una estructura intermedia por la que pelean las dos fases. Extrae primero funciones más pequeñas, y deja que la costura se revele.
 
 ## Patrones relacionados
 
 - [Extraer función](../extraer-función/): el bloque de construcción; Dividir fase es una serie coordinada de extracciones unidas por una estructura de datos intermedia.
-- [Combinar funciones en transformación](../combinar-funciones-en-transformación/): una transformación que produce una estructura nueva a menudo se vuelve la primera fase.
+- [Combinar funciones en transformación](../combinar-funciones-en-transformación/): una transformación que produce una estructura nueva a menudo se convierte en la primera fase.
 - [Dividir bucle](../dividir-bucle/): separa dos actividades que comparten un bucle, mientras que Dividir fase separa dos etapas en secuencia.
 - [Cambio divergente](../cambio-divergente/): el olor de una unidad que cambia por razones sin relación, que Dividir fase cura.
 - [Función larga](../función-larga/): un anfitrión frecuente de dos fases esperando a separarse.
@@ -217,5 +217,5 @@ Y las reglas de precios se pueden probar con objetos simples: `priceShipment({ d
 - Alfred V. Aho, Monica S. Lam, Ravi Sethi y Jeffrey D. Ullman, *Compilers: Principles, Techniques, and Tools*, 2.ª edición, Addison-Wesley, 2006. La descripción clásica de un programa organizado en fases con representaciones intermedias.
 - Edsger W. Dijkstra, «On the role of scientific thought», EWD 447, 1974. El ensayo que presentó la frase «separation of concerns» (separación de responsabilidades). <https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD447.html>
 - Frank Buschmann, Regine Meunier, Hans Rohnert, Peter Sommerlad y Michael Stal, *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns*, Wiley, 1996. El patrón Pipes and Filters, la generalización de varias etapas.
-- Alexis King, «Parse, don't validate», 2019. Un argumento a favor de convertir la entrada no confiable en tipos precisos en una primera fase. <https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/>
+- Alexis King, «Parse, don't validate», 2019. Un argumento a favor de convertir la entrada no fiable en tipos precisos en una primera fase. <https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/>
 - Wikipedia, «Compiler». <https://en.wikipedia.org/wiki/Compiler>

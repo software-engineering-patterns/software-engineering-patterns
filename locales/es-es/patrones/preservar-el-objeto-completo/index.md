@@ -29,7 +29,7 @@ Preservar el objeto completo reemplaza un grupo de parámetros que se leyeron to
 
 ## Motivación
 
-Busca el patrón donde un llamador desarma un objeto solo para que una función vuelva a juntar las piezas. Al llamador no le importan las piezas; tiene un cliente y quiere un descuento. Cada llamada repite el mismo desempacado, y cada una es un lugar donde alguien puede pasar `customer.joinedAt` cuando quería `customer.lastOrderAt`, porque las dos son fechas y el compilador no las puede distinguir.
+Busca el patrón donde un llamador desmonta un objeto solo para que una función vuelva a reunir las piezas. Al llamador no le importan las piezas; tiene un cliente y quiere un descuento. Cada llamada repite el mismo desempacado, y cada una es un lugar donde alguien puede pasar `customer.joinedAt` cuando quería `customer.lastOrderAt`, porque las dos son fechas y el compilador no las puede distinguir.
 
 Pasar el objeto completo corrige varias cosas a la vez:
 
@@ -40,25 +40,25 @@ Pasar el objeto completo corrige varias cosas a la vez:
 
 La objeción habitual es el acoplamiento. Una función que recibe tres números no depende de nada; una función que recibe un `Customer` depende del tipo `Customer`. Esa objeción es real, y es la razón principal para no aplicar esta refactorización (ver abajo). Pero en la mayor parte del código de aplicación, la función ya conoce conceptualmente el objeto del dominio; los parámetros separados solo esconden ese hecho. En TypeScript también tienes un camino intermedio que otros lenguajes no tienen: gracias al [tipado estructural](https://en.wikipedia.org/wiki/Structural_type_system), puedes aceptar el objeto completo y declarar solo la rebanada que usas, por ejemplo `Pick<Customer, "tier" | "joinedAt" | "lifetimeSpendCents">`. Los llamadores pasan el objeto; la función se mantiene desacoplada de los campos que no lee.
 
-Preservar el objeto completo se parece mucho a [Introducir objeto parámetro](../introducir-objeto-parámetro/), y es fácil confundirlas. Introducir objeto parámetro aplica cuando un grupo de valores viaja junto pero todavía ningún objeto los guarda: creas un tipo nuevo para el grupo (ver [Grupos de datos](../grupos-de-datos/)). Preservar el objeto completo aplica cuando el objeto ya existe y el llamador lo está desarmando. Si te descubres escribiendo un tipo nuevo `DiscountInputs` cuyos campos se copian directo de `Customer`, probablemente lo que quieres es Preservar el objeto completo.
+Preservar el objeto completo se parece mucho a [Introducir objeto parámetro](../introducir-objeto-parámetro/), y es fácil confundirlas. Introducir objeto parámetro se aplica cuando un grupo de valores viaja junto pero todavía ningún objeto los guarda: creas un tipo nuevo para el grupo (ver [Grupos de datos](../grupos-de-datos/)). Preservar el objeto completo se aplica cuando el objeto ya existe y el llamador lo está desmontando. Si te descubres escribiendo un tipo nuevo `DiscountInputs` cuyos campos se copian directo de `Customer`, probablemente lo que quieres es Preservar el objeto completo.
 
 ## Mecánica
 
 La segunda edición de Fowler describe una secuencia que mantiene el código funcionando en cada paso y que sirve incluso cuando no puedes cambiar a todos los llamadores a la vez.
 
 1. **Crea una función vacía con la lista de parámetros que quieres.** Dale un nombre temporal fácil de buscar, como `discountForCustomer`. Recibe el objeto completo.
-2. **Haz que la función nueva llame a la vieja.** En el cuerpo, desempaca el objeto y delega: `return discountFor(c.tier, c.joinedAt, c.lifetimeSpendCents)`. Corre el verificador de tipos.
-3. **Cambia cada llamador para que use la función nueva, uno a la vez.** Corre las pruebas después de cada cambio. Algunos llamadores ahora pueden tener variables locales que solo existían para alimentar la llamada vieja; quítalas con [Eliminar código muerto](../eliminar-código-muerto/) o [Integrar variable](../integrar-variable/).
-4. **Integra la función vieja en la nueva.** En cuanto nadie más llame a la original, aplica [Integrar función](../integrar-función/) para que la lógica viva en la función nueva y lea directamente del objeto.
-5. **Renombra la función nueva con el nombre original** con [Cambiar declaración de función](../cambiar-declaración-de-función/), y actualiza a los llamadores. Los editores que soportan «Rename Symbol» lo hacen en un solo paso.
+2. **Haz que la función nueva llame a la antigua.** En el cuerpo, desempaca el objeto y delega: `return discountFor(c.tier, c.joinedAt, c.lifetimeSpendCents)`. Ejecuta el verificador de tipos.
+3. **Cambia cada llamador para que use la función nueva, uno a la vez.** Ejecuta las pruebas después de cada cambio. Algunos llamadores ahora pueden tener variables locales que solo existían para alimentar la llamada antigua; quítalas con [Eliminar código muerto](../eliminar-código-muerto/) o [Integrar variable](../integrar-variable/).
+4. **Integra la función antigua en la nueva.** En cuanto nadie más llame a la original, aplica [Integrar función](../integrar-función/) para que la lógica viva en la función nueva y lea directamente del objeto.
+5. **Renombra la función nueva con el nombre original** con [Cambiar declaración de función](../cambiar-declaración-de-función/), y actualiza a los llamadores. Los editores que admiten «Rename Symbol» lo hacen en un solo paso.
 
-No todos los llamadores se tienen que mover. Si un llamador arma los valores a partir de varias fuentes (un formulario, el resultado de una consulta, un mensaje) en lugar de a partir de un solo objeto, déjalo por ahora con la función vieja. Puedes conservar las dos funciones lado a lado mientras migras, y decidir después si ese llamador debería construir un objeto apropiado o conservar la versión con primitivos.
+No todos los llamadores se tienen que mover. Si un llamador monta los valores a partir de varias fuentes (un formulario, el resultado de una consulta, un mensaje) en lugar de a partir de un solo objeto, déjalo por ahora con la función antigua. Puedes conservar las dos funciones lado a lado mientras migras, y decidir después si ese llamador debería construir un objeto apropiado o conservar la versión con primitivos.
 
-Si tu editor soporta «Change Signature» con expresiones predeterminadas, a veces puede hacer los pasos 1 a 4 de una sola vez. Revisa el resultado, porque las herramientas a veces dejan en las llamadas las variables locales que ya no se usan.
+Si tu editor admite «Change Signature» con expresiones predeterminadas, a veces puede hacer los pasos 1 a 4 de una sola vez. Revisa el resultado, porque las herramientas a veces dejan en las llamadas las variables locales que ya no se usan.
 
 ## Ejemplo
 
-Un negocio de suscripciones calcula un descuento de lealtad al renovar un plan. La regla depende del nivel del cliente, de cuánto tiempo lleva siendo cliente y de cuánto ha gastado.
+Un negocio de suscripciones calcula un descuento de fidelización al renovar un plan. La regla depende del nivel del cliente, de cuánto tiempo lleva siendo cliente y de cuánto ha gastado.
 
 ```typescript
 type Tier = "basic" | "plus" | "pro";
@@ -88,7 +88,7 @@ export function loyaltyDiscountRate(
 }
 ```
 
-Tres lugares distintos la llaman: el trabajo de renovación, la página de pago y el tablero de la cuenta que muestra una vista previa del precio del año siguiente.
+Tres lugares distintos la llaman: el trabajo de renovación, la página de pago y el panel de la cuenta que muestra una vista previa del precio del año siguiente.
 
 ```typescript
 // renewal job
@@ -123,14 +123,14 @@ export function loyaltyDiscountRateFor(customer: Customer, asOf: Date): number {
 }
 ```
 
-**Paso 3: mueve a los llamadores, uno a la vez,** corriendo las pruebas después de cada uno.
+**Paso 3: mueve a los llamadores, uno a la vez,** ejecutando las pruebas después de cada uno.
 
 ```typescript
 const rate = loyaltyDiscountRateFor(customer, runDate);
 const preview = loyaltyDiscountRateFor(account.owner, new Date());
 ```
 
-**Pasos 4 y 5: integra y renombra.** Sin llamadores restantes en la función vieja, integra su cuerpo en la nueva y recupera el nombre original. Aquí es también donde TypeScript te deja acotar la dependencia. El tipo del parámetro nombra solo los campos que lee la regla, así que una prueba puede pasar un literal pequeño y la función no queda acoplada a `name` ni a `id`.
+**Pasos 4 y 5: integra y renombra.** Sin llamadores restantes en la función antigua, integra su cuerpo en la nueva y recupera el nombre original. Aquí es también donde TypeScript te deja acotar la dependencia. El tipo del parámetro nombra solo los campos que lee la regla, así que una prueba puede pasar un literal pequeño y la función no queda acoplada a `name` ni a `id`.
 
 ```typescript
 export type LoyaltyProfile = Pick<
@@ -170,7 +170,7 @@ Ahora mira el cuerpo. Cada línea le hace una pregunta al cliente. Es una pista 
 - **Cuando es probable que la función necesite más datos de ese objeto después.** Las reglas de negocio crecen. Pasar el objeto significa que el siguiente campo es un cambio a una sola función, no a cada llamador.
 - **Cuando varios parámetros comparten un tipo y es fácil intercambiarlos.** Dos fechas o tres números seguidos son un accidente esperando a pasar; un solo parámetro de objeto no se puede pasar en el orden equivocado.
 - **Cuando te preparas para mover lógica al objeto.** Recibir primero el objeto completo hace explícita la dependencia de la función en él, lo que prepara [Mover función](../mover-función/) para curar la [Envidia de funcionalidad](../envidia-de-funcionalidad/).
-- **Cuando la función llamada ya depende del módulo del objeto.** Si la función vive en el mismo módulo o capa que el tipo, pasar el objeto no agrega ningún acoplamiento nuevo.
+- **Cuando la función llamada ya depende del módulo del objeto.** Si la función vive en el mismo módulo o capa que el tipo, pasar el objeto no añade ningún acoplamiento nuevo.
 
 ## Cuándo no usarlo
 
@@ -178,16 +178,16 @@ Ahora mira el cuerpo. Cada línea le hace una pregunta al cliente. Es una pista 
 - **Cuando la función llamada vive en otro contexto delimitado o en otro servicio.** Pasar una entidad interna completa a través de una frontera de módulo, de paquete o de red filtra su forma. Envía solo los valores que el otro lado necesita, o un tipo dedicado que pertenezca a esa frontera.
 - **Cuando la función usa un solo valor.** `formatTier(customer.tier)` es más claro que `formatTier(customer)`. La refactorización se gana su lugar con dos o más valores de la misma fuente.
 - **Cuando no todos los llamadores tienen el objeto completo.** Si algunos llamadores construyen los valores a partir de un formulario, el resultado de una consulta o un mensaje, obligarlos a construir un `Customer` falso es peor que la lista de parámetros original. Usa [Introducir objeto parámetro](../introducir-objeto-parámetro/) para definir un tipo más pequeño que los dos lados puedan proporcionar, o acota el parámetro con `Pick`.
-- **Cuando el objeto es mutable y compartido, y la función se ejecuta después.** Pasar un objeto a una función que lo guarda o que corre de forma asíncrona significa que la función ve el objeto como está en ese momento, no como estaba en la llamada. Si el llamador quería pasar una instantánea, pasa los valores o una copia.
-- **Cuando ampliaría una superficie de seguridad o de privacidad.** Una función que registra o serializa sus argumentos ahora va a manejar todo el objeto, incluidos campos como el correo o los datos de pago que nunca necesitó.
+- **Cuando el objeto es mutable y compartido, y la función se ejecuta después.** Pasar un objeto a una función que lo guarda o que se ejecuta de forma asíncrona significa que la función ve el objeto como está en ese momento, no como estaba en la llamada. Si el llamador quería pasar una instantánea, pasa los valores o una copia.
+- **Cuando ampliaría una superficie de seguridad o de privacidad.** Una función que registra o serializa sus argumentos ahora va a gestionar todo el objeto, incluidos campos como el correo o los datos de pago que nunca necesitó.
 
 ## Refactorización inversa
 
-El catálogo de Fowler no nombra una inversa directa. En la práctica, cuando necesitas desacoplar una función de un tipo, cambias su firma para que reciba solo los valores que usa con [Cambiar declaración de función](../cambiar-declaración-de-función/), y los llamadores vuelven a desempacar el objeto. En TypeScript, acotar el tipo del parámetro con `Pick` o con una interfaz pequeña a menudo te da ese desacoplamiento sin cambiar las llamadas.
+El catálogo de Fowler no nombra una inversa directa. En la práctica, cuando necesitas desacoplar una función de un tipo, cambias su firma para que reciba solo los valores que usa con [Cambiar declaración de función](../cambiar-declaración-de-función/), y los llamadores vuelven a desempaquetar el objeto. En TypeScript, acotar el tipo del parámetro con `Pick` o con una interfaz pequeña a menudo te da ese desacoplamiento sin cambiar las llamadas.
 
 ## Patrones relacionados
 
-- [Introducir objeto parámetro](../introducir-objeto-parámetro/): la hermana para cuando todavía ningún objeto guarda los valores; crea uno, y luego pásalo.
+- [Introducir objeto parámetro](../introducir-objeto-parámetro/): la hermana para cuando todavía ningún objeto guarda los valores; crea uno, y después pásalo.
 - [Lista de parámetros larga](../lista-de-parámetros-larga/): el olor de código que esta refactorización trata con más frecuencia.
 - [Grupos de datos](../grupos-de-datos/): valores que siempre viajan juntos; si ya viven en un objeto, presérvalo.
 - [Envidia de funcionalidad](../envidia-de-funcionalidad/): una función que lee muchos campos de un objeto puede pertenecer a ese objeto.

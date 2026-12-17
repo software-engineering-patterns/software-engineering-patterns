@@ -29,36 +29,36 @@ related:
 
 ## Resumen
 
-La persistencia monolítica significa poner todos los datos de una aplicación, sin importar su forma, su volumen ni su patrón de acceso, en un solo almacén de datos, normalmente la [base de datos relacional](https://en.wikipedia.org/wiki/Relational_database) con la que empezó el equipo. Los pedidos, los logs de auditoría, el estado de las sesiones, los eventos de clickstream, los documentos subidos y los índices de búsqueda comparten un solo conjunto de núcleos de CPU, un disco, un gestor de candados y un límite de conexiones. El almacén se vuelve un cuello de botella, y una ráfaga de escrituras baratas y de poco valor (líneas de log, telemetría) puede volver lentas las caras y de mucho valor (los checkouts).
+La persistencia monolítica significa poner todos los datos de una aplicación, sin importar su forma, su volumen ni su patrón de acceso, en un solo almacén de datos, normalmente la [base de datos relacional](https://en.wikipedia.org/wiki/Relational_database) con la que empezó el equipo. Los pedidos, los logs de auditoría, el estado de las sesiones, los eventos de clickstream, los documentos subidos y los índices de búsqueda comparten un solo conjunto de núcleos de CPU, un disco, un gestor de bloqueos y un límite de conexiones. El almacén se convierte en un cuello de botella, y una ráfaga de escrituras baratas y de poco valor (líneas de log, telemetría) puede hacer lentas las caras y de mucho valor (los checkouts).
 
 ## También conocido como
 
-El nombre viene del catálogo de antipatrones de rendimiento de Azure de Microsoft. Los equipos lo describen como «una base de datos para todo», «la base de datos es el punto de integración» o simplemente «el gran Postgres». Se traslapa con el estilo de integración de [Base de datos compartida](../base-de-datos-compartida/), pero el énfasis es distinto: la base de datos compartida trata de varias aplicaciones que se acoplan mediante un solo esquema, mientras que la persistencia monolítica trata de una sola aplicación que fuerza cargas de trabajo muy distintas en un solo almacén.
+El nombre viene del catálogo de antipatrones de rendimiento de Azure de Microsoft. Los equipos lo describen como «una base de datos para todo», «la base de datos es el punto de integración» o simplemente «el gran Postgres». Se solapa con el estilo de integración de [Base de datos compartida](../base-de-datos-compartida/), pero el énfasis es distinto: la base de datos compartida trata de varias aplicaciones que se acoplan mediante un solo esquema, mientras que la persistencia monolítica trata de una sola aplicación que fuerza cargas de trabajo muy distintas en un solo almacén.
 
 ## Síntomas
 
-- **Funcionalidades sin relación se vuelven lentas entre sí.** La latencia del checkout sube cada vez que corre el trabajo de analítica del equipo de marketing, o cuando una ráfaga de logs sigue a un despliegue.
-- **La base de datos es el recurso más caliente en cada incidente.** El CPU, las operaciones de E/S por segundo o el rendimiento de escritura del log están al tope, y aun así ninguna consulta individual se ve cara.
-- **Algunas tablas crecen mucho más rápido que el resto.** Una tabla `audit_log` o `events` guarda el 95 por ciento de las filas y la mayor parte del tráfico de escritura, mientras que las tablas centrales del negocio son pequeñas.
-- **Contención de candados y latches.** Las esperas en el log de transacciones, en las páginas de índices o en los candados de filas aparecen en las estadísticas de espera de la base de datos durante los picos.
+- **Funcionalidades sin relación se ralentizan entre sí.** La latencia del checkout sube cada vez que se ejecuta el trabajo de analítica del equipo de marketing, o cuando una ráfaga de logs sigue a un despliegue.
+- **La base de datos es el recurso más caliente en cada incidente.** La CPU, las operaciones de E/S por segundo o el rendimiento de escritura del log están al tope, y aun así ninguna consulta individual parece cara.
+- **Algunas tablas crecen mucho más rápido que el resto.** Una tabla `audit_log` o `events` guarda el 95 % de las filas y la mayor parte del tráfico de escritura, mientras que las tablas centrales del negocio son pequeñas.
+- **Contención de bloqueos y latches.** Las esperas en el log de transacciones, en las páginas de índices o en los bloqueos de filas aparecen en las estadísticas de espera de la base de datos durante los picos.
 - **Datos incómodos con la forma equivocada.** Objetos binarios grandes guardados en columnas de tablas, blobs JSON consultados con escaneos completos, datos de series de tiempo indexados por una marca de tiempo siempre creciente y búsqueda de texto completo hecha con `LIKE '%term%'`.
-- **Escalar significa una máquina más grande.** La única palanca que alguien extrae es el escalamiento vertical de la única base de datos, y cada paso cuesta más que el anterior.
+- **Escalar significa una máquina más grande.** La única palanca que alguien usa es el escalado vertical de la única base de datos, y cada paso cuesta más que el anterior.
 
 ## Causas
 
-- **Empezó pequeña.** Una sola base de datos relacional es un valor predeterminado sensato para un producto nuevo. Cada tipo nuevo de dato se agregó ahí porque la cadena de conexión ya existía.
-- **Las transacciones se sienten más seguras.** Escribir el pedido y su entrada de auditoría en la misma transacción da una consistencia fuerte a la que nadie quiere renunciar, aunque la entrada de auditoría no la necesite.
-- **Miedo operativo a la tecnología nueva.** Operar un segundo almacén significa respaldos, monitoreo, control de acceso y conocimiento de guardia para algo nuevo.
-- **Nadie es dueño del modelo de datos en su conjunto.** Las funcionalidades agregan tablas de forma independiente; nadie se detiene a preguntar qué datos van juntos.
+- **Empezó pequeña.** Una sola base de datos relacional es un valor predeterminado sensato para un producto nuevo. Cada tipo nuevo de dato se añadió ahí porque la cadena de conexión ya existía.
+- **Las transacciones parecen más seguras.** Escribir el pedido y su entrada de auditoría en la misma transacción da una consistencia fuerte a la que nadie quiere renunciar, aunque la entrada de auditoría no la necesite.
+- **Miedo operativo a la tecnología nueva.** Operar un segundo almacén significa copias de seguridad, monitorización, control de acceso y conocimiento de guardia para algo nuevo.
+- **Nadie es dueño del modelo de datos en su conjunto.** Las funcionalidades añaden tablas de forma independiente; nadie se detiene a preguntar qué datos van juntos.
 - **Necesidades de informes atendidas en el almacén operativo.** Los analistas consultan producción de forma directa porque no hay un data warehouse ni una réplica de lectura.
 
 ## Consecuencias
 
 - **Contención entre cargas de trabajo.** Las escrituras de alto volumen y poco valor comparten el log de transacciones, el buffer pool y el presupuesto de E/S con las transacciones críticas.
-- **Almacenamiento desajustado.** Los motores relacionales son excelentes para los registros transaccionales y una mala inversión para los blobs, las series de tiempo de solo agregar o la búsqueda. Pagas precios premium para guardar datos en una forma que los sirve mal.
-- **Opciones de escalamiento limitadas.** No puedes escalar la carga de trabajo de auditoría de forma independiente de la de pedidos. Todo escala junto, o nada escala.
-- **Radio de impacto más grande.** Una migración descontrolada, un candado largo o un disco lleno por los logs tira toda la aplicación.
-- **Mantenimiento más lento.** Los respaldos, las restauraciones, las reconstrucciones de índices y las migraciones de esquema tardan más porque la base de datos guarda muchos más datos de los que necesita el dominio central.
+- **Almacenamiento desajustado.** Los motores relacionales son excelentes para los registros transaccionales y una mala inversión para los blobs, las series de tiempo de solo añadir o la búsqueda. Pagas precios premium para guardar datos en una forma que los sirve mal.
+- **Opciones de escalado limitadas.** No puedes escalar la carga de trabajo de auditoría de forma independiente de la de pedidos. Todo escala junto, o nada escala.
+- **Radio de impacto más grande.** Una migración descontrolada, un bloqueo largo o un disco lleno por los logs tumba toda la aplicación.
+- **Mantenimiento más lento.** Las copias de seguridad, las restauraciones, las reconstrucciones de índices y las migraciones de esquema tardan más porque la base de datos guarda muchos más datos de los que necesita el dominio central.
 
 ## Ejemplo
 
@@ -110,7 +110,7 @@ La misma tabla `analytics_events` también recibe vistas de página, consultas d
 
 ## Solución refactorizada
 
-Separa los datos según cómo se usan, y dale a cada tipo un almacén que le quede. Esto es la [Persistencia políglota](../persistencia-políglota/) aplicada en respuesta a un problema medido. Mantén relacional el núcleo transaccional; mueve a otro lado los datos de solo agregar, de alto volumen o con una forma distinta.
+Separa los datos según cómo se usan, y dale a cada tipo un almacén que le quede. Esto es la [Persistencia políglota](../persistencia-políglota/) aplicada en respuesta a un problema medido. Mantén relacional el núcleo transaccional; mueve a otro sitio los datos de solo añadir, de alto volumen o con una forma distinta.
 
 ```typescript
 import { Pool } from "pg";
@@ -190,15 +190,15 @@ export async function relayOutbox(stream: EventStream, batchSize = 500): Promise
 
 Los eventos de vistas de página y de búsquedas, que de entrada nunca necesitaron una transacción, se saltan la base de datos por completo: esos endpoints publican directo en el stream de eventos. Aguas abajo:
 
-- **El consumidor de auditoría** escribe los eventos en un almacenamiento de objetos inmutable y de solo agregar, particionado por fecha, con una política de retención que coincide con el requisito de siete años. Es barato, durable y nunca compite con los checkouts.
-- **El consumidor de analítica** carga los eventos en un data warehouse columnar donde corren los informes nocturnos, lejos de la base de datos operativa.
-- **El estado de las sesiones** se muda a un almacén de llave-valor con expiración, y las imágenes de los productos se mudan de una columna `bytea` a un almacenamiento de objetos detrás de una red de entrega de contenido.
+- **El consumidor de auditoría** escribe los eventos en un almacenamiento de objetos inmutable y de solo añadir, particionado por fecha, con una política de retención que coincide con el requisito de siete años. Es barato, durable y nunca compite con los checkouts.
+- **El consumidor de analítica** carga los eventos en un data warehouse columnar donde se ejecutan los informes nocturnos, lejos de la base de datos operativa.
+- **El estado de las sesiones** se traslada a un almacén de clave-valor con expiración, y las imágenes de los productos se trasladan de una columna `bytea` a un almacenamiento de objetos detrás de una red de entrega de contenido.
 
 La [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) conserva la garantía que importa (un pedido nunca se registra sin su evento) mientras saca los datos pesados. Algunas pautas para la migración:
 
 - **Mide antes de dividir.** Usa las estadísticas de la base de datos para encontrar qué tablas reciben más escrituras, E/S y almacenamiento. Mueve primero la carga de trabajo más grande y menos transaccional.
 - **Pregunta qué consistencia necesita en realidad cada dato.** La auditoría y la analítica suelen tolerar segundos de retraso. Las reservas de inventario normalmente no.
-- **Cuenta el costo operativo.** Cada almacén nuevo necesita respaldos, monitoreo, seguridad y experiencia. Dos o tres almacenes bien elegidos a menudo le ganan a siete.
+- **Cuenta el coste operativo.** Cada almacén nuevo necesita copias de seguridad, monitorización, seguridad y experiencia. Dos o tres almacenes bien elegidos a menudo le ganan a siete.
 - **Separa también las lecturas.** Cuando el problema son las consultas de informes, una réplica de lectura o una [Vista materializada](../vista-materializada/) puede bastar, sin cambiar dónde se escriben los datos. La [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/) formaliza esa división.
 - **Particiona dentro de un almacén cuando la forma encaja.** Si el problema es una tabla enorme pero su patrón de acceso le queda al motor, la [Fragmentación](../fragmentación/) o el particionamiento de tablas puede ser más simple que una tecnología nueva.
 
@@ -206,7 +206,7 @@ La [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) conser
 
 Un solo almacén a menudo es la elección correcta y deliberada:
 
-- **Productos tempranos y equipos pequeños.** Una sola base de datos relacional bien operada es más barata de operar y más fácil de entender que varias. Divide después, cuando las mediciones lo digan.
+- **Productos incipientes y equipos pequeños.** Una sola base de datos relacional bien operada es más barata de operar y más fácil de entender que varias. Divide después, cuando las mediciones lo digan.
 - **Datos que de verdad necesitan transacciones entre entidades.** Si la ley exige que las entradas de auditoría se confirmen de forma atómica con el cambio que registran, mantenerlas juntas puede ser lo correcto; considera particionar la tabla en su lugar.
 - **Volumen modesto y predecible.** Cuando la carga total es una fracción pequeña de la capacidad de la base de datos y el crecimiento es lento, la contención no va a aparecer.
 - **Un almacén que ya le queda bien a varias formas.** Las bases de datos modernas ofrecen JSON, búsqueda de texto completo y particionamiento. Usar esas funciones es razonable cuando las cargas de trabajo son pequeñas.
@@ -215,9 +215,9 @@ Un solo almacén a menudo es la elección correcta y deliberada:
 
 - **Cuando las escrituras de alto volumen y poco valor comparten recursos con las transacciones críticas.** Los logs, la telemetría y los datos de clickstream no deberían competir con los pagos.
 - **Cuando los datos tienen una forma claramente distinta.** Los binarios grandes, las series de tiempo, los grafos y los índices de búsqueda tienen cada uno almacenes construidos para ellos.
-- **Cuando los requisitos de retención difieren muchísimo.** Siete años de datos de auditoría no deberían volver lentos los respaldos de los pedidos de hoy.
-- **Cuando necesitas escalamiento independiente.** Si una carga de trabajo debe crecer diez veces durante los picos mientras otra se queda plana, sepáralas.
-- **Cuando las consultas de informes corren contra el almacén operativo.** Mueve la analítica a una réplica o a un data warehouse.
+- **Cuando los requisitos de retención difieren muchísimo.** Siete años de datos de auditoría no deberían ralentizar las copias de seguridad de los pedidos de hoy.
+- **Cuando necesitas escalado independiente.** Si una carga de trabajo debe crecer diez veces durante los picos mientras otra se queda plana, sepáralas.
+- **Cuando las consultas de informes se ejecutan contra el almacén operativo.** Mueve la analítica a una réplica o a un data warehouse.
 
 ## Patrones relacionados
 

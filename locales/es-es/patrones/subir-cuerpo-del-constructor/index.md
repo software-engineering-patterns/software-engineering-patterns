@@ -24,7 +24,7 @@ related:
 
 ## Resumen
 
-Subir cuerpo del constructor mueve las sentencias que repiten varios [constructores](https://en.wikipedia.org/wiki/Constructor_(object-oriented_programming)) de subclases al constructor de la superclase, y luego las reemplaza en cada subclase con una llamada a `super(...)` que pasa los argumentos necesarios. Es la versión para constructores de [Subir método](../subir-método/), y necesita su propia entrada porque los constructores siguen reglas especiales: no se heredan ni se sobrescriben como los métodos ordinarios, y el lenguaje restringe lo que puedes hacer antes y después de llamar al padre.
+Subir cuerpo del constructor mueve las sentencias que repiten varios [constructores](https://en.wikipedia.org/wiki/Constructor_(object-oriented_programming)) de subclases al constructor de la superclase, y después las reemplaza en cada subclase con una llamada a `super(...)` que pasa los argumentos necesarios. Es la versión para constructores de [Subir método](../subir-método/), y necesita su propia entrada porque los constructores siguen reglas especiales: no se heredan ni se sobrescriben como los métodos ordinarios, y el lenguaje restringe lo que puedes hacer antes y después de llamar al padre.
 
 ## Motivación
 
@@ -33,25 +33,25 @@ Cuando cada una de varias subclases hermanas asigna los mismos campos, valida la
 Para los métodos ordinarios, simplemente aplicarías [Subir método](../subir-método/). Los constructores son distintos, como señala Fowler. El constructor de una subclase siempre ejecuta el constructor de su padre, así que no puedes «heredar» el cuerpo de un constructor borrándolo. Tienes que mover las sentencias compartidas al constructor de la superclase y llamarlo explícitamente. Y hay restricciones de orden:
 
 - En TypeScript y JavaScript, una clase derivada tiene que llamar a `super(...)` antes de tocar `this`. TypeScript es todavía más estricto cuando la clase tiene propiedades de parámetro o campos inicializados: exige que `super` vaya antes de cualquier código que haga referencia a `this`.
-- El constructor de la superclase corre antes que los inicializadores de campos propios de la subclase. Bajo la semántica de campos de clase de ES2022, un campo de la subclase como `readonly channel = "sms"` todavía no existe mientras corre el constructor del padre.
+- El constructor de la superclase se ejecuta antes que los inicializadores de campos propios de la subclase. Bajo la semántica de campos de clase de ES2022, un campo de la subclase como `readonly channel = "sms"` todavía no existe mientras se ejecuta el constructor del padre.
 
-Estas reglas le dan forma a la refactorización. Las sentencias que solo usan argumentos del constructor se pueden mover al padre y correr primero. Las sentencias que dependen del estado de la subclase no pueden correr en el constructor del padre, porque ese estado todavía no existe. Para esas, la técnica de Fowler es extraer el código compartido a un método ordinario, subir ese método y llamarlo desde el constructor de cada subclase en el punto correcto, después de que la subclase preparó lo que necesita.
+Estas reglas le dan forma a la refactorización. Las sentencias que solo usan argumentos del constructor se pueden mover al padre y ejecutarse primero. Las sentencias que dependen del estado de la subclase no pueden ejecutarse en el constructor del padre, porque ese estado todavía no existe. Para esas, la técnica de Fowler es extraer el código compartido a un método ordinario, subir ese método y llamarlo desde el constructor de cada subclase en el punto correcto, después de que la subclase preparó lo que necesita.
 
 Si los constructores son tan distintos que nada de esto funciona limpiamente, eso es una señal. [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/) te deja escribir la lógica de creación compartida como código simple, sin pelear con el orden de los constructores, y es la salida de emergencia habitual.
 
 ## Mecánica
 
 1. **Define un constructor en la superclase si no lo hay.** Asegúrate de que el constructor de cada subclase lo llame con `super(...)`.
-2. **Usa [Deslizar sentencias](../deslizar-sentencias/) para subir las sentencias comunes hasta justo después de la llamada a `super`** en el constructor de cada subclase. Corre las pruebas. Si una sentencia común no se puede deslizar hacia arriba porque depende de algo que la subclase asigna antes, déjala para el paso 6.
-3. **Mueve las sentencias comunes al constructor de la superclase.** Agrega parámetros al constructor de la superclase para cualquier argumento del constructor que usen las sentencias, y pásalos en la llamada a `super`.
-4. **Borra las sentencias movidas del constructor de cada subclase.** Corre las pruebas.
+2. **Usa [Deslizar sentencias](../deslizar-sentencias/) para subir las sentencias comunes hasta justo después de la llamada a `super`** en el constructor de cada subclase. Ejecuta las pruebas. Si una sentencia común no se puede deslizar hacia arriba porque depende de algo que la subclase asigna antes, déjala para el paso 6.
+3. **Mueve las sentencias comunes al constructor de la superclase.** Añade parámetros al constructor de la superclase para cualquier argumento del constructor que usen las sentencias, y pásalos en la llamada a `super`.
+4. **Borra las sentencias movidas del constructor de cada subclase.** Ejecuta las pruebas.
 5. **Sube los campos** que asignan las sentencias movidas, si todavía están declarados en las subclases, usando [Subir campo](../subir-campo/). Borra por completo las declaraciones de las subclases para evitar la trampa de redefinición de ES2022.
-6. **Para el código común que tiene que correr después de la preparación específica de la subclase,** aplícale [Extraer función](../extraer-función/) en cada subclase, dándole el mismo nombre al método extraído, y luego usa [Subir método](../subir-método/) para moverlo a la superclase. El constructor de cada subclase lo llama como su última sentencia.
-7. **Corre las pruebas** después de cada cambio, y haz commit.
+6. **Para el código común que tiene que ejecutarse después de la preparación específica de la subclase,** aplícale [Extraer función](../extraer-función/) en cada subclase, dándole el mismo nombre al método extraído, y después usa [Subir método](../subir-método/) para moverlo a la superclase. El constructor de cada subclase lo llama como su última sentencia.
+7. **Ejecuta las pruebas** después de cada cambio, y haz commit.
 
 ## Ejemplo
 
-Un servicio de mensajería envía notificaciones por correo electrónico y por SMS (Short Message Service). Las dos subclases se escribieron con meses de diferencia, y sus constructores se traslapan mucho.
+Un servicio de mensajería envía notificaciones por correo electrónico y por SMS (Short Message Service). Las dos subclases se escribieron con meses de diferencia, y sus constructores se solapan mucho.
 
 ```typescript
 type Priority = "low" | "normal" | "urgent";
@@ -112,9 +112,9 @@ class SmsNotification extends Notification {
 
 La superclase usa aserciones de asignación definitiva (`!`) para decirle al compilador «una subclase va a asignar esto», lo que es una pista de que la inicialización pertenece a la superclase. La verificación del inquilino, el ID, el inquilino y la marca de tiempo son iguales en las dos. La verificación de la longitud del cuerpo tiene la misma forma, pero depende de `body` y de `maxBodyLength()`, que pertenecen a la subclase. Las reglas de prioridad difieren.
 
-**Paso 1: desliza hacia arriba las sentencias comunes.** En `SmsNotification`, intercambia las líneas de `id` y `tenantId` para que los dos constructores empiecen con las mismas cuatro sentencias después de `super()`, y haz idénticas las verificaciones del inquilino. Corre las pruebas.
+**Paso 1: desliza hacia arriba las sentencias comunes.** En `SmsNotification`, intercambia las líneas de `id` y `tenantId` para que los dos constructores empiecen con las mismas cuatro sentencias después de `super()`, y haz idénticas las verificaciones del inquilino. Ejecuta las pruebas.
 
-**Paso 2: muévelas al constructor de la superclase.** Las sentencias solo usan el argumento `tenantId`, así que pueden correr antes de que la subclase haga cualquier cosa.
+**Paso 2: muévelas al constructor de la superclase.** Las sentencias solo usan el argumento `tenantId`, así que pueden ejecutarse antes de que la subclase haga cualquier cosa.
 
 ```typescript
 abstract class Notification {
@@ -135,9 +135,9 @@ abstract class Notification {
 }
 ```
 
-Los campos ya no necesitan `!`, y se pueden volver `readonly`, porque ahora la superclase garantiza que se asignan. El constructor es `protected` porque solo las subclases deberían llamarlo.
+Los campos ya no necesitan `!`, y se pueden hacer `readonly`, porque ahora la superclase garantiza que se asignan. El constructor es `protected` porque solo las subclases deberían llamarlo.
 
-**Paso 3: maneja el código que tiene que correr después.** La verificación de la longitud del cuerpo no se puede mover al constructor de la superclase: cuando ese constructor corre, la subclase todavía no asignó `body`. Llamar ahí a `this.maxBodyLength()` funcionaría por accidente en este caso, porque devuelve una constante, pero leer `this.body` vería `undefined`. Así que extrae la verificación a un método con el mismo nombre en las dos subclases, súbelo y llámalo al final del constructor de cada subclase.
+**Paso 3: gestiona el código que tiene que ejecutarse después.** La verificación de la longitud del cuerpo no se puede mover al constructor de la superclase: cuando ese constructor se ejecuta, la subclase todavía no asignó `body`. Llamar ahí a `this.maxBodyLength()` funcionaría por accidente en este caso, porque devuelve una constante, pero leer `this.body` vería `undefined`. Así que extrae la verificación a un método con el mismo nombre en las dos subclases, súbelo y llámalo al final del constructor de cada subclase.
 
 ```typescript
 abstract class Notification {
@@ -214,7 +214,7 @@ Las reglas de prioridad se quedaron en las subclases porque difieren. Después s
 
 ## Patrones relacionados
 
-- [Subir método](../subir-método/): la versión general para métodos ordinarios, y la herramienta que se usa para el código compartido que tiene que correr después de la preparación de la subclase.
+- [Subir método](../subir-método/): la versión general para métodos ordinarios, y la herramienta que se usa para el código compartido que tiene que ejecutarse después de la preparación de la subclase.
 - [Subir campo](../subir-campo/): normalmente se hace justo antes o después, para que el padre declare los campos que ahora inicializa.
 - [Extraer superclase](../extraer-superclase/): crea la superclase cuyo constructor recibe el cuerpo compartido.
 - [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/): la alternativa cuando las reglas de orden de los constructores estorban.

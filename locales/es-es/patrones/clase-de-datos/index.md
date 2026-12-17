@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Una clase de datos tiene campos, getters, setters y nada más. Por sí solo, eso no es un delito. El olor es lo que suele rodearla: otras clases leen sus campos, toman decisiones y escriben los resultados de vuelta, así que las reglas sobre los datos viven en todos lados excepto junto a los datos. Fowler y Beck describen estas clases en *Refactoring* como contenedores de datos tontos que casi con seguridad otras clases están manipulando con demasiado detalle. La corrección es ver quién usa los getters y los setters, y mover ese comportamiento a la clase. La excepción importante es un registro inmutable deliberado que lleva datos entre fases o a través de una frontera, lo cual está bien.
+Una clase de datos tiene campos, getters, setters y nada más. Por sí solo, eso no es un delito. El olor es lo que suele rodearla: otras clases leen sus campos, toman decisiones y escriben los resultados de vuelta, así que las reglas sobre los datos viven en todas partes excepto junto a los datos. Fowler y Beck describen estas clases en *Refactoring* como contenedores de datos tontos que casi con seguridad otras clases están manipulando con demasiado detalle. La corrección es ver quién usa los getters y los setters, y mover ese comportamiento a la clase. La excepción importante es un registro inmutable deliberado que lleva datos entre fases o a través de una frontera, lo cual está bien.
 
 ## Síntomas
 
@@ -43,17 +43,17 @@ Una clase de datos tiene campos, getters, setters y nada más. Por sí solo, eso
 
 El [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming)) es más que esconder campos. Se trata de poner las reglas de ciertos datos junto a esos datos, para que haya un solo lugar que las imponga. Una clase de datos renuncia a ese lugar. Las reglas siguen existiendo, pero están repartidas entre los llamadores, y cada llamador impone su propia versión de ellas.
 
-Eso lleva a tres problemas predecibles. **Las invariantes se rompen**: si cualquier código puede fijar cualquier campo, tarde o temprano algún código fija una combinación que debería ser imposible, y el bug aparece lejos de donde se causó. **La lógica se duplica**: tres servicios calculan cada uno el total de una factura, y uno de ellos olvida el descuento. **Los cambios se esparcen**: cambiar cómo se guardan los datos (una cadena `dueDate` se vuelve un `Date`) significa editar cada llamador en lugar de una sola clase.
+Eso lleva a tres problemas predecibles. **Las invariantes se rompen**: si cualquier código puede fijar cualquier campo, tarde o temprano algún código fija una combinación que debería ser imposible, y el bug aparece lejos de donde se causó. **La lógica se duplica**: tres servicios calculan cada uno el total de una factura, y uno de ellos olvida el descuento. **Los cambios se esparcen**: cambiar cómo se guardan los datos (una cadena `dueDate` pasa a ser un `Date`) significa editar cada llamador en lugar de una sola clase.
 
 Una clase de datos también debilita el vocabulario de tu código. Un `Invoice` que puede hacer `recordPayment` y contestar `isOverdue` se lee como el negocio. Un `Invoice` con ocho setters se lee como una fila de base de datos, y el lenguaje del negocio migra a servicios procedimentales donde es más difícil de encontrar.
 
 ## Causas
 
-- **Diseño que empieza por la base de datos.** Las clases se generan a partir de las tablas, o se escriben a mano para reflejarlas, y el comportamiento se agrega «en otro lado».
+- **Diseño que empieza por la base de datos.** Las clases se generan a partir de las tablas, o se escriben a mano para reflejarlas, y el comportamiento se añade «en otro sitio».
 - **Frameworks que quieren bolsas de propiedades.** Algunos mapeadores objeto-relacionales y serializadores exigen un constructor sin argumentos y setters públicos, y los equipos toman eso como el modelo para todas las clases.
-- **Arquitectura en capas tomada al pie de la letra.** «Las entidades guardan datos; los servicios guardan lógica» se vuelve una regla en lugar de un compromiso, y produce un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
+- **Arquitectura en capas tomada al pie de la letra.** «Las entidades guardan datos; los servicios guardan lógica» se convierte en una regla en lugar de un compromiso, y produce un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
 - **Una clase extraída a medias.** Alguien agrupó campos relacionados en una clase (un buen primer paso) y se detuvo antes de mover el comportamiento.
-- **Hábitos funcionales en un diseño de objetos.** Datos simples más funciones es un buen estilo, pero mezclarlo con objetos mutables te da los costos de ambos.
+- **Hábitos funcionales en un diseño de objetos.** Datos simples más funciones es un buen estilo, pero mezclarlo con objetos mutables te da los costes de ambos.
 
 ## Ejemplo
 
@@ -106,7 +106,7 @@ function addLateFee(invoice: Invoice): void {
 }
 ```
 
-Nada impide que `addLateFee` cambie una factura que ya se pagó, ni que un llamador pague un borrador, ni que el trabajo de recordatorios y el tablero no coincidan en lo que significa «vencida». `recordPayment` confía en que antes se llamó a `issue`. Cada regla es una convención.
+Nada impide que `addLateFee` cambie una factura que ya se pagó, ni que un llamador pague un borrador, ni que el trabajo de recordatorios y el panel no coincidan en lo que significa «vencida». `recordPayment` confía en que antes se llamó a `issue`. Cada regla es una convención.
 
 Mover el comportamiento a la clase con [Mover función](../mover-función/), esconder los campos con [Encapsular registro](../encapsular-registro/) y [Encapsular colección](../encapsular-colección/), y quitar los setters con [Eliminar método de asignación](../eliminar-método-de-asignación/) te da esto:
 
@@ -190,9 +190,9 @@ Fíjate en lo que no se hizo. La clase no recibió un método `toPdf` ni `sendEm
 
 - [Encapsular registro](../encapsular-registro/): reemplaza los campos públicos con accesores para que controles cómo se leen y escriben los datos.
 - [Eliminar método de asignación](../eliminar-método-de-asignación/): para los campos que no deberían cambiar después de la construcción, borra el setter y fíjalos en el constructor.
-- [Encapsular colección](../encapsular-colección/): devuelve copias o vistas de solo lectura y agrega métodos `add` y `remove` que impongan las reglas.
+- [Encapsular colección](../encapsular-colección/): devuelve copias o vistas de solo lectura y añade métodos `add` y `remove` que impongan las reglas.
 - [Mover función](../mover-función/): mueve a la clase la lógica de los llamadores que usan los getters y los setters.
-- [Extraer función](../extraer-función/): cuando solo una parte de la función de un llamador tiene que ver con los datos, extrae primero esa parte y luego muévela.
+- [Extraer función](../extraer-función/): cuando solo una parte de la función de un llamador tiene que ver con los datos, extrae primero esa parte y después muévela.
 - [Combinar funciones en clase](../combinar-funciones-en-clase/): cuando varias funciones libres operan todas sobre el mismo registro, dales una clase junto con ese registro.
 
 ## Cuándo usarlo
@@ -202,7 +202,7 @@ Una clase con solo datos es el diseño correcto cuando:
 - Es un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) o un tipo de payload de API cuyo trabajo es cruzar una frontera (red, proceso, persistencia) y serializarse. Ponerle comportamiento filtraría lógica de dominio a la capa de transporte.
 - Es un resultado intermedio inmutable, como el registro que pasa entre las fases de un cálculo después de [Dividir fase](../dividir-fase/). Fowler lo nombra como el principal caso legítimo.
 - Es un [Objeto de valor](../objeto-de-valor/) sin comportamiento significativo más allá de la igualdad, o un registro de configuración que se lee una vez al arrancar.
-- El código sigue un estilo funcional deliberado: datos inmutables más funciones puras sobre ellos, sin setters en ningún lado. Las reglas siguen viviendo en un solo módulo, solo que no en una clase.
+- El código sigue un estilo funcional deliberado: datos inmutables más funciones puras sobre ellos, sin setters en ningún sitio. Las reglas siguen viviendo en un solo módulo, solo que no en una clase.
 - Es un modelo de lectura o una fila de informe que solo alimenta una vista.
 
 ## Cuándo no usarlo
@@ -221,7 +221,7 @@ Mueve comportamiento a la clase cuando:
 - [Tráfico de información privilegiada](../tráfico-de-información-privilegiada/): cuando la manipulación ocurre entre módulos, las clases de datos a menudo son la mercancía que se intercambia.
 - [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/): una clase legítima y deliberada de solo datos en una frontera.
 - [Objeto de valor](../objeto-de-valor/): objetos pequeños e inmutables, a menudo centrados en datos, pero con igualdad por valor y validación.
-- [Ordena, no preguntes](../ordena-no-preguntes/): la pauta que te dice que le mandes una orden a la factura en lugar de leer sus campos y decidir por ella.
+- [Ordena, no preguntes](../ordena-no-preguntes/): la pauta que te dice que le envíes una orden a la factura en lugar de leer sus campos y decidir por ella.
 - [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/): un complemento a nivel de tipos del encapsulamiento para prevenir combinaciones inválidas de campos.
 
 ## Referencias y lecturas adicionales

@@ -41,33 +41,33 @@ El [código muerto](https://en.wikipedia.org/wiki/Dead_code) es código que ya n
 - Un interruptor de funcionalidad cuyo valor ha sido el mismo en todos los entornos durante meses, lo que deja permanentemente muerto un lado de cada `if`.
 - Bloques de código comentado, a menudo con una nota como «conservar hasta que termine la migración» y una fecha que ya pasó hace mucho.
 - Archivos llamados `legacy-`, `old-` o `-v1` que todavía compilan y todavía aparecen en los resultados de búsqueda.
-- Las herramientas lo reportan: el compilador de TypeScript con `noUnusedLocals` y `noUnusedParameters`, las reglas `no-unused-vars` y `no-unreachable` de ESLint, o un escáner de todo el proyecto como Knip, que encuentra archivos, exports y dependencias sin usar.
+- Las herramientas lo detectan: el compilador de TypeScript con `noUnusedLocals` y `noUnusedParameters`, las reglas `no-unused-vars` y `no-unreachable` de ESLint, o un escáner de todo el proyecto como Knip, que encuentra archivos, exports y dependencias sin usar.
 
 ## Por qué perjudica
 
-El código muerto no es gratis solo porque nunca corre. Cada persona que se lo encuentra tiene que averiguar si importa. Un desarrollador que corrige un bug en el cálculo de impuestos encuentra dos funciones, `calculateTax` y `calculateTaxV2`, y tiene que rastrear los llamadores para saber que solo una está viva. Si adivina mal, corrige la muerta, la entrega, y el bug sigue ahí.
+El código muerto no es gratis solo porque nunca se ejecuta. Cada persona que se lo encuentra tiene que averiguar si importa. Un desarrollador que corrige un bug en el cálculo de impuestos encuentra dos funciones, `calculateTax` y `calculateTaxV2`, y tiene que rastrear los llamadores para saber que solo una está viva. Si adivina mal, corrige la muerta, la entrega, y el bug sigue ahí.
 
-También **miente sobre el sistema**. Un `case` para un método de pago que ya dejaste de soportar sugiere que todavía lo soportas. Las personas nuevas en el equipo construyen su modelo mental a partir de lo que dice el código, y las ramas muertas les enseñan un sistema que ya no existe.
+También **miente sobre el sistema**. Un `case` para un método de pago que ya dejaste de admitir sugiere que todavía lo admites. Las personas nuevas en el equipo construyen su modelo mental a partir de lo que dice el código, y las ramas muertas les enseñan un sistema que ya no existe.
 
 **Grava cada cambio.** Un renombramiento, una actualización de biblioteca o un cambio de tipo también tiene que actualizar el código muerto, o la compilación se rompe. Los equipos gastan horas reales migrando a una versión nueva de una API código que no tiene llamadores.
 
-**Infla las suites de pruebas y los números de cobertura.** Las pruebas que ejercitan funciones muertas pasan para siempre, toman tiempo en cada compilación y hacen que la cobertura se vea mejor de lo que de verdad es la cobertura del comportamiento vivo.
+**Infla las suites de pruebas y los números de cobertura.** Las pruebas que ejercitan funciones muertas pasan para siempre, consumen tiempo en cada compilación y hacen que la cobertura parezca mejor de lo que de verdad es la cobertura del comportamiento vivo.
 
-Por último, el código muerto puede **revivir por accidente**, que es el resultado más peligroso. El caso más conocido es la pérdida bursátil de 2012 en [Knight Capital Group](https://en.wikipedia.org/wiki/Knight_Capital_Group). El código de una función vieja, sin usar durante años, seguía presente en los servidores, y una nueva versión reutilizó una bandera que alguna vez lo había activado. Un servidor se quedó sin el despliegue, la bandera despertó el código viejo y la firma perdió unos 440 millones de dólares en menos de una hora. Borrar el código viejo habría eliminado ese camino por completo.
+Por último, el código muerto puede **revivir por accidente**, que es el resultado más peligroso. El caso más conocido es la pérdida bursátil de 2012 en [Knight Capital Group](https://en.wikipedia.org/wiki/Knight_Capital_Group). El código de una función antigua, sin usar durante años, seguía presente en los servidores, y una nueva versión reutilizó un indicador que alguna vez lo había activado. Un servidor se quedó sin el despliegue, el indicador despertó el código antiguo y la firma perdió unos 440 millones de dólares en menos de una hora. Borrar el código antiguo habría eliminado ese camino por completo.
 
 ## Causas
 
-- **Miedo a borrar.** «Alguien podría necesitarlo» se siente más seguro que quitarlo. Este miedo, acumulado durante años, es el antipatrón [Flujo de lava](../flujo-de-lava/); el código muerto es el residuo que deja en los archivos individuales.
+- **Miedo a borrar.** «Alguien podría necesitarlo» parece más seguro que quitarlo. Este miedo, acumulado durante años, es el antipatrón [Flujo de lava](../flujo-de-lava/); el código muerto es el residuo que deja en los archivos individuales.
 - **Los requisitos cambiaron.** Una decisión de producto retira una funcionalidad, se quita el punto de entrada en la interfaz de usuario y el código detrás se queda.
-- **Refactorización incompleta.** Un desarrollador escribe una implementación nueva, cambia los llamadores y olvida borrar la vieja.
-- **Interruptores de funcionalidades que nunca se limpiaron.** Los interruptores de lanzamiento deben ser de vida corta; sin una fecha de retiro se vuelven bifurcaciones permanentes con un lado muerto. Ver [Interruptor de funcionalidades](../interruptor-de-funcionalidades/).
-- **Código escrito para el futuro.** Ganchos y opciones agregados «por si los necesitamos» que nadie necesitó nunca. Eso es [Generalidad especulativa](../generalidad-especulativa/); en cuanto queda claro que la necesidad no va a llegar, es código muerto.
+- **Refactorización incompleta.** Un desarrollador escribe una implementación nueva, cambia los llamadores y olvida borrar la antigua.
+- **Interruptores de funcionalidades que nunca se limpiaron.** Los interruptores de lanzamiento deben ser de vida corta; sin una fecha de retiro se convierten en bifurcaciones permanentes con un lado muerto. Ver [Interruptor de funcionalidades](../interruptor-de-funcionalidades/).
+- **Código escrito para el futuro.** Ganchos y opciones añadidos «por si los necesitamos» que nadie necesitó nunca. Eso es [Generalidad especulativa](../generalidad-especulativa/); en cuanto queda claro que la necesidad no va a llegar, es código muerto.
 - **Copiar y pegar.** Un desarrollador copia un módulo y solo usa la mitad.
 - **Herramientas débiles.** Los códigos grandes con despacho dinámico, reflexión o enrutamiento basado en cadenas hacen difícil demostrar que algo no se usa, así que nadie lo intenta.
 
 ## Ejemplo
 
-Un servicio de pedidos ha crecido durante tres años. El equipo se pasó a un nuevo motor de precios el año pasado, retiró los pagos con cheque y encendió en todos lados un interruptor de «nuevo checkout» en marzo.
+Un servicio de pedidos ha crecido durante tres años. El equipo se pasó a un nuevo motor de precios el año pasado, retiró los pagos con cheque y encendió en todas partes un interruptor de «nuevo checkout» en marzo.
 
 ```typescript
 type PaymentMethod = "card" | "bank_transfer" | "wallet";
@@ -121,7 +121,7 @@ export function placeOrder(order: Order): { total: number; instructions: string 
 }
 ```
 
-Hay cinco tipos de código muerto en unas cuarenta líneas. El parámetro `legacyRounding` siempre es `false` y solo se lee en un comentario. El bloque comentado es un fósil. `totalCentsLegacy` no tiene llamadores (una búsqueda en todo el proyecto y Knip lo confirman). La rama `!flags.newCheckout` no puede correr en ningún entorno. A la rama «check» solo se puede llegar saltándose el sistema de tipos, y el tipo ya no admite cheques. La versión limpia conserva cada comportamiento vivo y nada más:
+Hay cinco tipos de código muerto en unas cuarenta líneas. El parámetro `legacyRounding` siempre es `false` y solo se lee en un comentario. El bloque comentado es un fósil. `totalCentsLegacy` no tiene llamadores (una búsqueda en todo el proyecto y Knip lo confirman). La rama `!flags.newCheckout` no puede ejecutarse en ningún entorno. A la rama «check» solo se puede llegar saltándose el sistema de tipos, y el tipo ya no admite cheques. La versión limpia conserva cada comportamiento vivo y nada más:
 
 ```typescript
 type PaymentMethod = "card" | "bank_transfer" | "wallet";
@@ -156,7 +156,7 @@ export function placeOrder(order: Order): { total: number; instructions: string 
 }
 ```
 
-La verificación `never` en la rama `default` no es código muerto. Es una verificación de exhaustividad: el compilador demuestra que la rama es inalcanzable hoy y rompe la compilación si alguien agrega un método de pago sin manejarlo. Esa es la diferencia entre una protección deliberada y un estorbo sobrante. Quitar el interruptor también significa borrarlo del servicio de banderas, para que nadie pueda volver a activarlo y despertar el camino viejo.
+La verificación `never` en la rama `default` no es código muerto. Es una verificación de exhaustividad: el compilador demuestra que la rama es inalcanzable hoy y rompe la compilación si alguien añade un método de pago sin gestionarlo. Esa es la diferencia entre una protección deliberada y un estorbo sobrante. Quitar el interruptor también significa borrarlo del servicio de indicadores, para que nadie pueda volver a activarlo y despertar el camino antiguo.
 
 ## Refactorizaciones que ayudan
 
@@ -167,8 +167,8 @@ La verificación `never` en la rama `default` no es código muerto. Es una verif
 
 Pasos prácticos que hacen seguro el borrado:
 
-1. Demuestra que no se usa. Usa el compilador y un escáner para las referencias estáticas, y luego revisa las dinámicas: reflexión, rutas registradas por cadena, manejadores de mensajes, trabajos programados y APIs públicas que consumen otros equipos.
-2. Para cualquier cosa alcanzable desde fuera, agrega primero una línea de log o un contador y observa producción durante unas semanas. Cero accesos a lo largo de un ciclo de negocio completo (incluidos los trabajos de fin de mes) es evidencia fuerte.
+1. Demuestra que no se usa. Usa el compilador y un escáner para las referencias estáticas, y después revisa las dinámicas: reflexión, rutas registradas por cadena, gestores de mensajes, trabajos programados y APIs públicas que consumen otros equipos.
+2. Para cualquier cosa alcanzable desde fuera, añade primero una línea de log o un contador y observa producción durante unas semanas. Cero accesos a lo largo de un ciclo de negocio completo (incluidos los trabajos de fin de mes) es evidencia fuerte.
 3. Borra en un commit pequeño y separado para que sea fácil de revisar y fácil de revertir.
 4. Activa `noUnusedLocals`, `noUnusedParameters` y un escáner de exports muertos en la integración continua para que el código muerto nuevo se detecte en la revisión.
 
@@ -178,9 +178,9 @@ Tolerar código que parece muerto es razonable en unos cuantos casos acotados:
 
 - **APIs públicas de bibliotecas.** Una función exportada sin llamadores en tu repositorio puede tener muchos llamadores en el código de tus usuarios. Márcala como obsoleta, anuncia una versión de retiro y bórrala entonces.
 - **Código alcanzable solo de forma dinámica.** Los puntos de entrada de plugins, los objetivos de reflexión y los ganchos de un framework pueden parecer sin usar para las herramientas estáticas. Márcalos para que las herramientas y las personas sepan que están vivos.
-- **Un interruptor que sigue en un lanzamiento activo.** Los dos lados están vivos hasta que termina el lanzamiento; se vuelve código muerto el día en que termina.
+- **Un interruptor que sigue en un lanzamiento activo.** Los dos lados están vivos hasta que termina el lanzamiento; se convierte en código muerto el día en que termina.
 - **Verificaciones de exhaustividad y aserciones defensivas** como la rama `never` de arriba. Son inalcanzables por diseño y se ganan su lugar.
-- **Durante una migración corta y planeada**, cuando los caminos viejo y nuevo coexisten detrás de una [Rama por abstracción](../rama-por-abstracción/) y el retiro está agendado.
+- **Durante una migración corta y planificada**, cuando los caminos antiguo y nuevo coexisten detrás de una [Rama por abstracción](../rama-por-abstracción/) y el retiro está programado.
 
 ## Cuándo no usarlo
 
@@ -188,17 +188,17 @@ Borra el código cuando:
 
 - Está comentado. El control de versiones guarda el historial; los comentarios no son un archivo histórico.
 - Una función o un módulo no ha tenido llamadas en producción durante un ciclo de negocio completo y no tiene consumidores externos.
-- Un interruptor de funcionalidad ha estado totalmente encendido (o totalmente apagado) en todos lados y el lanzamiento terminó.
+- Un interruptor de funcionalidad ha estado totalmente encendido (o totalmente apagado) en todas partes y el lanzamiento terminó.
 - El código depende de una biblioteca, un servicio o un esquema que estás intentando quitar. El código muerto a menudo es lo que bloquea una actualización.
-- Estás por cambiarlo o migrarlo. Nunca portes código muerto a un framework nuevo.
+- Estás a punto de cambiarlo o migrarlo. Nunca portes código muerto a un framework nuevo.
 - Contiene un camino latente que la configuración podría reactivar, como en el caso de Knight Capital. El código latente que todavía se puede encender es un riesgo, no un archivo histórico.
 
 ## Patrones relacionados
 
 - [Eliminar código muerto](../eliminar-código-muerto/): la refactorización que cura este olor.
-- [Flujo de lava](../flujo-de-lava/): el antipatrón (un hábito organizacional de nunca borrar) que produce código muerto a gran escala. El código muerto es el síntoma en un archivo; el flujo de lava es la falla de proceso en todo un sistema.
+- [Flujo de lava](../flujo-de-lava/): el antipatrón (un hábito organizacional de nunca borrar) que produce código muerto a gran escala. El código muerto es el síntoma en un archivo; el flujo de lava es el fallo de proceso en todo un sistema.
 - [Generalidad especulativa](../generalidad-especulativa/): código escrito para necesidades que nunca llegaron. Está sin usar desde que nace en lugar de abandonarse después, pero la cura es la misma.
-- [Elemento perezoso](../elemento-perezoso/): código que corre pero hace demasiado poco para justificarse. El código muerto no hace nada en absoluto.
+- [Elemento perezoso](../elemento-perezoso/): código que se ejecuta pero hace demasiado poco para justificarse. El código muerto no hace nada en absoluto.
 - [Ancla de barco](../ancla-de-barco/): un componente o una biblioteca sin usar que se conserva porque fue caro de adquirir.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): una fuente importante de ramas muertas cuando los interruptores sobreviven a su lanzamiento.
 - [Comentarios](../comentarios/): el código comentado es los dos olores a la vez.

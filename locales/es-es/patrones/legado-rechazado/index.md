@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-La [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) es un legado: una subclase recibe cada método y cada campo de su padre. El legado rechazado es lo que hueles cuando una subclase no quiere parte de lo que recibió. Deja sin usar campos heredados, sobrescribe métodos heredados con cuerpos vacíos o lanza «no soportado» desde ellos. Fowler y Beck señalan en *Refactoring* que la forma leve, una subclase que ignora parte de la implementación heredada, es común y a menudo inofensiva. La forma fuerte es cuando una subclase rechaza la *interfaz* del padre: los llamadores que tienen una referencia al tipo padre ya no pueden confiar en que un método funcione. Eso rompe el [principio de sustitución de Liskov](https://en.wikipedia.org/wiki/Liskov_substitution_principle) y hay que corregirlo.
+La [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) es un legado: una subclase recibe cada método y cada campo de su padre. El legado rechazado es lo que hueles cuando una subclase no quiere parte de lo que recibió. Deja sin usar campos heredados, sobrescribe métodos heredados con cuerpos vacíos o lanza «no admitido» desde ellos. Fowler y Beck señalan en *Refactoring* que la forma leve, una subclase que ignora parte de la implementación heredada, es común y a menudo inofensiva. La forma fuerte es cuando una subclase rechaza la *interfaz* del padre: los llamadores que tienen una referencia al tipo padre ya no pueden confiar en que un método funcione. Eso rompe el [principio de sustitución de Liskov](https://en.wikipedia.org/wiki/Liskov_substitution_principle) y hay que corregirlo.
 
 ## Síntomas
 
@@ -40,22 +40,22 @@ La [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_program
 
 ## Por qué perjudica
 
-Una jerarquía de clases hace una promesa: cualquier cosa que puedas hacer con el padre, la puedes hacer con cualquier hijo. El código que acepta el tipo padre confía en esa promesa sin fijarse en qué subclase recibió. Cuando una subclase rechaza parte del legado, la promesa se vuelve falsa, y la falla aparece en tiempo de ejecución en código que no hizo nada mal, a menudo lejos de la subclase.
+Una jerarquía de clases hace una promesa: cualquier cosa que puedas hacer con el padre, la puedes hacer con cualquier hijo. El código que acepta el tipo padre confía en esa promesa sin fijarse en qué subclase recibió. Cuando una subclase rechaza parte del legado, la promesa pasa a ser falsa, y el fallo aparece en tiempo de ejecución en código que no hizo nada mal, a menudo lejos de la subclase.
 
-La reacción habitual es defensiva: los llamadores agregan verificaciones `instanceof`, y ahora tienes [Switches repetidos](../switches-repetidos/) sobre el tipo, que es justo lo que el polimorfismo debía quitar. Cada subclase nueva obliga a revisar cada una de esas verificaciones.
+La reacción habitual es defensiva: los llamadores añaden verificaciones `instanceof`, y ahora tienes [Switches repetidos](../switches-repetidos/) sobre el tipo, que es justo lo que el polimorfismo debía quitar. Cada subclase nueva obliga a revisar cada una de esas verificaciones.
 
-Incluso la forma leve tiene costos. Los campos heredados sin usar confunden a quienes leen («¿un producto digital tiene peso?»), inflan los objetos e invitan al mal uso. Los padres moldeados por la unión de las necesidades de todas las subclases crecen hasta volverse difíciles de cambiar, y cada cambio al padre corre el riesgo de romper subclases que solo estaban tomando código prestado. Quienes leen rebotan de arriba abajo por la jerarquía para averiguar qué comportamiento aplica, el [Problema del yoyó](../problema-del-yoyó/).
+Incluso la forma leve tiene costes. Los campos heredados sin usar confunden a quienes leen («¿un producto digital tiene peso?»), inflan los objetos e invitan al mal uso. Los padres moldeados por la unión de las necesidades de todas las subclases crecen hasta hacerse difíciles de cambiar, y cada cambio al padre corre el riesgo de romper subclases que solo estaban tomando código prestado. Quienes leen rebotan de arriba abajo por la jerarquía para averiguar qué comportamiento aplica, el [Problema del yoyó](../problema-del-yoyó/).
 
 ## Causas
 
 - **Herencia para reutilizar código.** Una clase extiende otra para obtener unos cuantos métodos útiles, sin ser un subtipo verdadero. El ejemplo clásico de la biblioteca estándar de Java es `java.util.Stack` extendiendo `Vector`, lo que le da a una pila cada operación de lista, incluida la inserción en medio.
 - **Una generalización prematura.** El padre se diseñó alrededor de las dos primeras subclases; la tercera no encaja, pero extender era la forma más rápida de entregar.
-- **Taxonomía del mundo real por encima del comportamiento.** «Una tarjeta de regalo es un método de pago» es verdad en una conversación. Si soporta cada operación de tu clase `PaymentMethod` es otra pregunta.
+- **Taxonomía del mundo real por encima del comportamiento.** «Una tarjeta de regalo es un método de pago» es verdad en una conversación. Si admite cada operación de tu clase `PaymentMethod` es otra pregunta.
 - **Clases base obesas.** Un padre con muchas responsabilidades garantiza que algunas subclases no las van a querer todas.
 
 ## Ejemplo
 
-Un sistema de checkout modela los métodos de pago con una clase base. Las tarjetas llegaron primero, así que la clase base soporta todo lo que soporta una tarjeta.
+Un sistema de checkout modela los métodos de pago con una clase base. Las tarjetas llegaron primero, así que la clase base admite todo lo que admite una tarjeta.
 
 ```typescript
 export abstract class PaymentMethod {
@@ -105,7 +105,7 @@ declare const giftCards: { hold(code: string, cents: number): Promise<string>; r
 
 `GiftCardPayment` rechaza dos partes de su legado: una de forma ruidosa (`refund` lanza un error) y otra en silencio (`saveForFutureUse` no hace nada, así que una casilla de «recordar este método de pago» parece funcionar y no funciona). `cancelOrder` compila, pasa la revisión y falla en producción con el primer pedido cancelado que se pagó con tarjeta de regalo.
 
-La corrección es hacer que los tipos digan la verdad. El contrato base conserva solo lo que soporta cada método de pago. Las capacidades opcionales se vuelven interfaces separadas que una clase implementa solo si de verdad las tiene, en el espíritu del [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/). Los llamadores que necesitan una capacidad la piden en sus tipos de parámetros, o la verifican una vez y toman un camino alternativo explícito.
+La corrección es hacer que los tipos digan la verdad. El contrato base conserva solo lo que admite cada método de pago. Las capacidades opcionales se convierten en interfaces separadas que una clase implementa solo si de verdad las tiene, en el espíritu del [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/). Los llamadores que necesitan una capacidad la piden en sus tipos de parámetros, o la verifican una vez y toman un camino alternativo explícito.
 
 ```typescript
 export interface PaymentMethod {
@@ -159,12 +159,12 @@ declare const storeCredit: { issue(customerId: string, cents: number): Promise<v
 
 Todavía hay una verificación de tipo en `cancelOrder`, pero es otro tipo de verificación. Pregunta por una capacidad declarada, el compilador sabe qué puede llamar cada rama, y la regla de «las tarjetas de regalo reciben crédito en tienda» ahora vive en el código en lugar de en un mensaje de error. Del mismo modo, la UI del checkout puede ofrecer «guardar este método de pago» solo para un `Storable`.
 
-La segunda forma común es la herencia para reutilizar. Supón que una bitácora de auditoría de solo agregar se escribió como `class AuditLog extends Array<AuditEntry>` para obtener gratis la iteración y `filter`. También hereda `splice`, `pop` y la asignación por índice, que convierten «de solo agregar» en un deseo. [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) lo corrige: guarda un arreglo privado, expón `append` y un iterador de solo lectura, y reenvía solo las operaciones que la bitácora debería tener.
+La segunda forma común es la herencia para reutilizar. Supón que una bitácora de auditoría de solo añadir se escribió como `class AuditLog extends Array<AuditEntry>` para obtener gratis la iteración y `filter`. También hereda `splice`, `pop` y la asignación por índice, que convierten «de solo añadir» en un deseo. [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) lo corrige: guarda un array privado, expón `append` y un iterador de solo lectura, y reenvía solo las operaciones que la bitácora debería tener.
 
 ## Refactorizaciones que ayudan
 
 - [Bajar método](../bajar-método/) y [Bajar campo](../bajar-campo/): la corrección tradicional para la forma leve. Mueve lo que solo usan algunas subclases a esas subclases, o a un hermano nuevo, para que el padre guarde solo lo común.
-- [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/): cuando la subclase heredó para reutilizar y no soporta la interfaz del padre, guarda al antiguo padre como un campo y reenvía solo lo que necesitas.
+- [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/): cuando la subclase heredó para reutilizar y no admite la interfaz del padre, guarda al antiguo padre como un campo y reenvía solo lo que necesitas.
 - [Reemplazar subclase con delegado](../reemplazar-subclase-con-delegado/): cuando el comportamiento que varía se modela mejor como una parte intercambiable que como una subclase.
 - [Extraer superclase](../extraer-superclase/): introduce un padre común más pequeño (o una interfaz) que cada subclase pueda respetar por completo.
 - [Colapsar jerarquía](../colapsar-jerarquía/): cuando una subclase rechaza tanto que apenas difiere de su padre, o apenas pertenece junto a él.
@@ -175,8 +175,8 @@ Tolerar un legado rechazado es razonable cuando:
 
 - La subclase solo ignora parte de la *implementación* heredada (un auxiliar que nunca llama, un campo protegido que no necesita) y respeta por completo la interfaz pública del padre. Fowler y Beck dicen que a menudo no vale la pena corregir esta forma leve.
 - El padre viene de un framework que no puedes cambiar, y el framework exige que lo extiendas dejando la mayoría de los ganchos sin hacer nada (los métodos del ciclo de vida de los componentes de UI, por ejemplo).
-- El método rechazado está documentado como opcional en el contrato del padre, y cada llamador ya maneja por diseño el resultado de «no soportado» (las interfaces de colecciones de Java siguen este enfoque con las operaciones opcionales).
-- La jerarquía es interna, pequeña y está por reemplazarse.
+- El método rechazado está documentado como opcional en el contrato del padre, y cada llamador ya gestiona por diseño el resultado de «no admitido» (las interfaces de colecciones de Java siguen este enfoque con las operaciones opcionales).
+- La jerarquía es interna, pequeña y está a punto de reemplazarse.
 
 ## Cuándo no usarlo
 

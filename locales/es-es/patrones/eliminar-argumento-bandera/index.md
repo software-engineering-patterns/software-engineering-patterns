@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-Eliminar argumento bandera toma una función cuyo llamador pasa un literal, normalmente `true` o `false`, para decirle cuál de dos (o más) comportamientos ejecutar, y la reemplaza con una función con nombre explícito por cada comportamiento. `cancelSubscription(sub, true)` se vuelve `cancelImmediately(sub)`, y `cancelSubscription(sub, false)` se vuelve `cancelAtPeriodEnd(sub)`. Las llamadas empiezan a decir lo que quieren decir. Martin Fowler la incluye en el capítulo «Refactoring APIs» de la segunda edición de *Refactoring*; en la primera edición era Replace Parameter with Explicit Methods (reemplazar parámetro con métodos explícitos).
+Eliminar argumento bandera toma una función cuyo llamador pasa un literal, normalmente `true` o `false`, para decirle cuál de dos (o más) comportamientos ejecutar, y la reemplaza con una función con nombre explícito por cada comportamiento. `cancelSubscription(sub, true)` pasa a ser `cancelImmediately(sub)`, y `cancelSubscription(sub, false)` pasa a ser `cancelAtPeriodEnd(sub)`. Las llamadas empiezan a decir lo que quieren decir. Martin Fowler la incluye en el capítulo «Refactoring APIs» de la segunda edición de *Refactoring*; en la primera edición era Replace Parameter with Explicit Methods (reemplazar parámetro con métodos explícitos).
 
 ## Motivación
 
@@ -53,7 +53,7 @@ Fowler define un argumento bandera de forma estrecha: el llamador pasa un *liter
 
 1. **Crea una función explícita para cada valor de la bandera.** Si la función original tiene una condicional de despacho clara al inicio, aplica [Descomponer condicional](../descomponer-condicional/) para convertir cada rama en su propia función. Si la bandera está entretejida en el cuerpo, empieza creando funciones envoltorio que llamen a la original con cada literal; puedes desenredar el cuerpo después.
 2. **Por cada llamador que pasa un literal, reemplaza la llamada con la función explícita correspondiente.** Prueba después de cada uno.
-3. **Maneja los llamadores que pasan un valor calculado.** O haz que elijan la función explícita con su propia condicional, o conserva la función original como un despachador delgado solo para esos llamadores.
+3. **Gestiona los llamadores que pasan un valor calculado.** O haz que elijan la función explícita con su propia condicional, o conserva la función original como un despachador delgado solo para esos llamadores.
 4. **Cuando ningún llamador pase ya la bandera, quita la función original,** o hazla privada si todavía guarda la lógica compartida.
 5. **Limpia las funciones explícitas.** Quita los parámetros que cada una ya no necesita, usando [Cambiar declaración de función](../cambiar-declaración-de-función/).
 
@@ -105,7 +105,7 @@ export async function cancelSubscription(
 }
 ```
 
-Los llamadores se ven así:
+Los llamadores son así:
 
 ```typescript
 // Customer clicked "Cancel" in account settings
@@ -180,7 +180,7 @@ La condicional no desapareció, y no debería: la decisión es real. Se movió a
 
 ### ¿Y un objeto de opciones?
 
-Una corrección a medias común es reemplazar el booleano posicional con una propiedad con nombre: `cancelSubscription(sub, { immediate: true })`. Eso resuelve el problema de legibilidad en la llamada, y para una elección de verdad dirigida por datos, o para muchas opciones independientes que ajustan un solo comportamiento (`{ includeArchived: true, limit: 50 }`), es un buen diseño. No corrige el problema estructural cuando la opción elige entre dos algoritmos distintos. La función sigue conteniendo los dos, sigue necesitando los dos conjuntos de dependencias, y sigue volviendo inútil «buscar todas las referencias». Usa opciones con nombre para la configuración; usa funciones separadas para comportamientos separados.
+Una corrección a medias común es reemplazar el booleano posicional con una propiedad con nombre: `cancelSubscription(sub, { immediate: true })`. Eso resuelve el problema de legibilidad en la llamada, y para una elección de verdad dirigida por datos, o para muchas opciones independientes que ajustan un solo comportamiento (`{ includeArchived: true, limit: 50 }`), es un buen diseño. No corrige el problema estructural cuando la opción elige entre dos algoritmos distintos. La función sigue conteniendo los dos, sigue necesitando los dos conjuntos de dependencias, y sigue haciendo inútil «buscar todas las referencias». Usa opciones con nombre para la configuración; usa funciones separadas para comportamientos separados.
 
 ## Cuándo usarlo
 
@@ -192,11 +192,11 @@ Una corrección a medias común es reemplazar el booleano posicional con una pro
 
 ## Cuándo no usarlo
 
-- **Cuando en la mayoría de las llamadas el valor viene de datos.** Si casi cada llamador pasa una variable que viene de la entrada de una persona usuaria o de la configuración, un despachador tiene que existir en algún lado. Conserva el parámetro, idealmente como una opción con nombre o un enum descriptivo en lugar de un booleano a secas.
+- **Cuando en la mayoría de las llamadas el valor viene de datos.** Si casi cada llamador pasa una variable que viene de la entrada de una persona usuaria o de la configuración, un despachador tiene que existir en algún sitio. Conserva el parámetro, idealmente como una opción con nombre o un enum descriptivo en lugar de un booleano a secas.
 - **Cuando la bandera ajusta un valor en lugar de elegir un camino.** `formatPrice(cents, { showCurrency: true })` cambia un detalle del mismo algoritmo. Eso es configuración; la refactorización relevante es [Parametrizar función](../parametrizar-función/), en la otra dirección.
 - **Cuando de verdad se usan todas las combinaciones.** Tres opciones independientes usadas en las ocho combinaciones necesitarían ocho funciones. Ahí son más claras las opciones con nombre en una sola función.
-- **Cuando es un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) en tiempo de ejecución.** Un interruptor que se lee de la configuración para cambiar entre el código viejo y el nuevo está pensado para ser temporal y dirigido por datos. Quita el interruptor y el camino viejo cuando termine el despliegue, en lugar de dividir en funciones permanentes.
-- **Cuando la función es una API publicada que no puedes cambiar.** Agrega las funciones explícitas junto a ella, marca como obsoleta la versión con bandera y migra a los llamadores con el tiempo.
+- **Cuando es un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) en tiempo de ejecución.** Un interruptor que se lee de la configuración para cambiar entre el código antiguo y el nuevo está pensado para ser temporal y dirigido por datos. Quita el interruptor y el camino antiguo cuando termine el despliegue, en lugar de dividir en funciones permanentes.
+- **Cuando la función es una API publicada que no puedes cambiar.** Añade las funciones explícitas junto a ella, marca como obsoleta la versión con bandera y migra a los llamadores con el tiempo.
 
 ## Refactorización inversa
 

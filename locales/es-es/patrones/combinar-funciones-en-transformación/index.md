@@ -24,13 +24,13 @@ related:
 
 ## Resumen
 
-Combinar funciones en transformación toma los cálculos dispersos que derivan valores de un registro (un precio de exhibición, un estado de disponibilidad, un monto de impuestos) y los reúne en una sola función, la transformación. La transformación recibe el registro de origen y devuelve un registro nuevo: una copia del original más cada campo derivado. Los clientes leen los campos precalculados en lugar de volver a calcularlos cada uno. Es la gemela orientada a datos de [Combinar funciones en clase](../combinar-funciones-en-clase/), y Martin Fowler presentó las dos en la segunda edición de *Refactoring*.
+Combinar funciones en transformación toma los cálculos dispersos que derivan valores de un registro (un precio de presentación, un estado de disponibilidad, un importe de impuestos) y los reúne en una sola función, la transformación. La transformación recibe el registro de origen y devuelve un registro nuevo: una copia del original más cada campo derivado. Los clientes leen los campos precalculados en lugar de volver a calcularlos cada uno. Es la gemela orientada a datos de [Combinar funciones en clase](../combinar-funciones-en-clase/), y Martin Fowler presentó las dos en la segunda edición de *Refactoring*.
 
 ## Motivación
 
-El software a menudo recibe datos, calcula cosas a partir de ellos y empuja los resultados hacia plantillas, respuestas de API, informes u otros sistemas. Las derivaciones tienden a aparecer dondequiera que se necesitan por primera vez. La página de producto calcula el precio de oferta, los resultados de búsqueda lo vuelven a calcular, y la exportación nocturna a un sitio de comparación de precios lo calcula una tercera vez con una diferencia de redondeo que nadie ha notado todavía.
+El software a menudo recibe datos, calcula cosas a partir de ellos y empuja los resultados hacia plantillas, respuestas de API, informes u otros sistemas. Las derivaciones tienden a aparecer dondequiera que se necesitan por primera vez. La página de producto calcula el precio de oferta, los resultados de búsqueda lo recalculan, y la exportación nocturna a un sitio de comparación de precios lo calcula una tercera vez con una diferencia de redondeo que nadie ha notado todavía.
 
-El punto de Fowler es que ayuda tener todas estas derivaciones en un solo lugar, para que las puedas encontrar, actualizar de forma consistente y evitar el [Código duplicado](../código-duplicado/). Da dos formas de llegar ahí. Una es envolver los datos en una clase y convertir las derivaciones en métodos. La otra es una transformación: una sola función que calcula todos los valores derivados a la vez y adjunta los resultados a una copia de los datos.
+La idea de Fowler es que ayuda tener todas estas derivaciones en un solo lugar, para que las puedas encontrar, actualizar de forma consistente y evitar el [Código duplicado](../código-duplicado/). Da dos formas de llegar ahí. Una es envolver los datos en una clase y convertir las derivaciones en métodos. La otra es una transformación: una sola función que calcula todos los valores derivados a la vez y adjunta los resultados a una copia de los datos.
 
 ¿Por qué elegir una transformación en lugar de una clase? La transformación mantiene los datos como datos simples. Eso importa cuando:
 
@@ -38,19 +38,19 @@ El punto de Fowler es que ayuda tener todas estas derivaciones en un solo lugar,
 - El código ya prefiere la [Función pura](../función-pura/) y los registros [inmutables](https://en.wikipedia.org/wiki/Immutable_object) por encima de los objetos con comportamiento.
 - Quieres calcular todo una vez, en un punto conocido del flujo, en lugar de forma diferida en cada acceso.
 
-La pregunta decisiva, según Fowler, es si los datos de origen se actualizan. Una transformación toma una instantánea. Si después algún código cambia el precio del registro original, la copia enriquecida todavía lleva el precio de oferta viejo, y ahora tienes dos fuentes de verdad que no coinciden. Cuando los datos cambian después de llegar, usa mejor una clase, porque una clase calcula los valores derivados a partir del estado actual.
+La pregunta decisiva, según Fowler, es si los datos de origen se actualizan. Una transformación toma una instantánea. Si después algún código cambia el precio del registro original, la copia enriquecida todavía lleva el precio de oferta antiguo, y ahora tienes dos fuentes de verdad que no coinciden. Cuando los datos cambian después de llegar, usa mejor una clase, porque una clase calcula los valores derivados a partir del estado actual.
 
 Esta refactorización también está cerca de [Dividir fase](../dividir-fase/). Una transformación que produce una estructura de datos nueva, diseñada específicamente para la siguiente etapa del procesamiento, es la frontera entre dos fases. Dividir fase es el movimiento estructural más grande; Combinar funciones en transformación suele ser como empieza su primera fase.
 
-No la confundas con el patrón de mensajería [Enriquecedor de contenido](../enriquecedor-de-contenido/). Un enriquecedor de contenido agrega datos obtenidos de una fuente externa (buscar la dirección de un cliente por su ID) a un mensaje en tránsito. Una transformación en esta refactorización solo deriva valores de lo que el registro ya contiene.
+No la confundas con el patrón de mensajería [Enriquecedor de contenido](../enriquecedor-de-contenido/). Un enriquecedor de contenido añade datos obtenidos de una fuente externa (buscar la dirección de un cliente por su ID) a un mensaje en tránsito. Una transformación en esta refactorización solo deriva valores de lo que el registro ya contiene.
 
 ## Mecánica
 
-1. **Crea una función de transformación que reciba el registro y devuelva una copia de él.** Usa una copia profunda (para datos simples, [`structuredClone`](https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone) funciona bien) para que nada de lo que agregues se pueda filtrar de vuelta al original. Escribe una prueba que verifique que la transformación no muta su entrada.
+1. **Crea una función de transformación que reciba el registro y devuelva una copia de él.** Usa una copia profunda (para datos simples, [`structuredClone`](https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone) funciona bien) para que nada de lo que añadas se pueda filtrar de vuelta al original. Escribe una prueba que verifique que la transformación no muta su entrada.
 2. **Elige un cálculo derivado y mueve su lógica a la transformación como un campo nuevo del resultado.** Si el cálculo es largo, aplica primero [Extraer función](../extraer-función/) y haz que la transformación llame a la función extraída.
 3. **Cambia el código cliente para que lea el campo nuevo** en lugar de calcular el valor por sí mismo.
-4. **Corre las pruebas.**
-5. **Repite con cada cálculo restante.** Borra cada auxiliar viejo cuando su último llamador se haya pasado al campo.
+4. **Ejecuta las pruebas.**
+5. **Repite con cada cálculo restante.** Borra cada auxiliar antiguo cuando su último llamador se haya pasado al campo.
 
 Ponle a la transformación el nombre de lo que hace. La convención de Fowler es `enrichX` cuando la salida es el mismo tipo de registro con más información, y `transformX` cuando la salida es algo distinto.
 
@@ -110,7 +110,7 @@ export function enrichProduct(record: ProductRecord): ProductRecord {
 }
 ```
 
-**Pasos 2 a 5: mueve adentro cada derivación.** Primero el precio, luego la disponibilidad, pasando los clientes al campo conforme aparece cada uno. La transformación terminada:
+**Pasos 2 a 5: mueve dentro cada derivación.** Primero el precio, después la disponibilidad, pasando los clientes al campo conforme aparece cada uno. La transformación terminada:
 
 ```typescript
 const LOW_STOCK_THRESHOLD = 5;
@@ -134,7 +134,7 @@ function effectivePrice(p: ProductRecord): number {
 }
 ```
 
-Los clientes ahora reciben un `ListedProduct` y se vuelven solo de presentación:
+Los clientes ahora reciben un `ListedProduct` y pasan a ser solo de presentación:
 
 ```typescript
 const formatMoney = (cents: number): string => `$${(cents / 100).toFixed(2)}`;
@@ -158,7 +158,7 @@ const listed = (await inventory.fetchProducts()).map(enrichProduct);
 response.json(listed.filter((p) => p.availability !== "sold-out"));
 ```
 
-(`inventory` y `response` representan tu cliente de inventario y tu framework HTTP). La exportación y la página de producto ahora coinciden por construcción. Los productos enriquecidos se serializan directo a JSON para el frontend, que era la razón para preferir aquí una transformación: estos registros son instantáneas de solo lectura para exhibir, y nadie cambia los niveles de existencias a través de ellos.
+(`inventory` y `response` representan tu cliente de inventario y tu framework HTTP). La exportación y la página de producto ahora coinciden por construcción. Los productos enriquecidos se serializan directo a JSON para el frontend, que era la razón para preferir aquí una transformación: estos registros son instantáneas de solo lectura para mostrar, y nadie cambia los niveles de existencias a través de ellos.
 
 Una prueba de la transformación es corta y no necesita mocks:
 
@@ -183,25 +183,25 @@ test("enrichProduct derives fields without mutating its input", () => {
 - **Cuando varios módulos derivan los mismos valores del mismo registro de entrada**, y quieres una sola definición consistente.
 - **Cuando los datos son de solo lectura después de llegar.** Los registros importados, las respuestas de API, los resultados de consultas y los eventos son típicos: se producen una vez y se consumen muchas.
 - **Cuando la salida va a consumidores que quieren datos simples**: plantillas, serializadores, otros servicios o un frontend.
-- **Cuando el código favorece el estilo funcional.** Una transformación es una función pura de un tipo de registro a otro, fácil de probar, componer y correr en un pipeline.
+- **Cuando el código favorece el estilo funcional.** Una transformación es una función pura de un tipo de registro a otro, fácil de probar, componer y ejecutar en un pipeline.
 - **Cuando preparas un [Dividir fase](../dividir-fase/).** Enriquecer la entrada en una estructura intermedia suele ser la primera mitad de separar el cálculo de la presentación.
 
 ## Cuándo no usarlo
 
-- **Cuando los datos de origen se modifican después del enriquecimiento.** Los campos derivados se vuelven viejos y quedan mal en silencio. Usa [Combinar funciones en clase](../combinar-funciones-en-clase/), o vuelve a calcular bajo demanda con [Reemplazar variable derivada con consulta](../reemplazar-variable-derivada-con-consulta/).
+- **Cuando los datos de origen se modifican después del enriquecimiento.** Los campos derivados se quedan obsoletos y son incorrectos en silencio. Usa [Combinar funciones en clase](../combinar-funciones-en-clase/), o recalcula bajo demanda con [Reemplazar variable derivada con consulta](../reemplazar-variable-derivada-con-consulta/).
 - **Cuando los valores derivados son caros y la mayoría de los consumidores necesita solo uno.** Una transformación calcula todo por adelantado. Si un campo requiere un cálculo costoso que solo usa una pantalla, calcula ese de forma diferida.
-- **Cuando la derivación necesita datos externos.** Buscar tipos de cambio o niveles de cliente convierte una transformación pura en una con entrada y salida y modos de falla. Mantén la búsqueda separada (un paso de [Enriquecedor de contenido](../enriquecedor-de-contenido/), o un parámetro de la transformación) para que la transformación siga siendo pura.
-- **Cuando la transformación crecería hasta volverse un cajón de sastre.** Cincuenta campos derivados para doce consumidores, la mayoría de los cuales usa dos, es una señal de que necesitas varias transformaciones más pequeñas y con propósito específico, u otro modelo.
-- **Cuando no puedes impedir la mutación del origen.** En un código donde los registros se mutan en su lugar de forma rutinaria, una instantánea de valores derivados es una trampa. Corrige primero el manejo de la mutación, quizá con [Encapsular registro](../encapsular-registro/).
+- **Cuando la derivación necesita datos externos.** Buscar tipos de cambio o niveles de cliente convierte una transformación pura en una con entrada y salida y modos de fallo. Mantén la búsqueda separada (un paso de [Enriquecedor de contenido](../enriquecedor-de-contenido/), o un parámetro de la transformación) para que la transformación siga siendo pura.
+- **Cuando la transformación crecería hasta convertirse en un cajón de sastre.** Cincuenta campos derivados para doce consumidores, la mayoría de los cuales usa dos, es una señal de que necesitas varias transformaciones más pequeñas y con propósito específico, u otro modelo.
+- **Cuando no puedes impedir la mutación del origen.** En un código donde los registros se mutan en su lugar de forma rutinaria, una instantánea de valores derivados es una trampa. Corrige primero la gestión de la mutación, quizá con [Encapsular registro](../encapsular-registro/).
 
 ## Patrones relacionados
 
 - [Combinar funciones en clase](../combinar-funciones-en-clase/): la alternativa para el mismo olor; prefiere la clase cuando los datos cambian después de crearse.
 - [Dividir fase](../dividir-fase/): una transformación que produce una estructura intermedia nueva suele ser la costura entre dos fases.
 - [Extraer función](../extraer-función/): se usa para sacar un cálculo largo antes de que la transformación lo llame.
-- [Reemplazar variable derivada con consulta](../reemplazar-variable-derivada-con-consulta/): el compromiso opuesto, calcular un valor bajo demanda en lugar de guardarlo; recurre a ella si los campos derivados guardados siguen quedando viejos.
+- [Reemplazar variable derivada con consulta](../reemplazar-variable-derivada-con-consulta/): el compromiso opuesto, calcular un valor bajo demanda en lugar de guardarlo; recurre a ella si los campos derivados guardados siguen quedando obsoletos.
 - [Función pura](../función-pura/): una transformación bien formada lo es, y eso es lo que la hace fácil de probar y reutilizar.
-- [Enriquecedor de contenido](../enriquecedor-de-contenido/): un patrón de integración que agrega a un mensaje datos de fuentes externas, a diferencia de derivarlos del registro mismo.
+- [Enriquecedor de contenido](../enriquecedor-de-contenido/): un patrón de integración que añade a un mensaje datos de fuentes externas, a diferencia de derivarlos del registro mismo.
 - [Código duplicado](../código-duplicado/): el olor que esta refactorización quita con más frecuencia.
 
 ## Referencias y lecturas adicionales

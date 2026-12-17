@@ -29,11 +29,11 @@ related:
 
 ## Resumen
 
-Una prueba frágil falla cuando cambias el sistema bajo prueba de una forma que no debería importarle. Renombras un método privado, juntas dos llamadas a la base de datos en una, le agregas un campo a un registro o cambias la redacción de un mensaje de log, y una docena de pruebas se pone en rojo aunque cada comportamiento visible para la persona usuaria sigue igual. Las pruebas verifican cómo hace el código su trabajo en lugar de cuál es el trabajo, así que castigan la refactorización en lugar de protegerla.
+Una prueba frágil falla cuando cambias el sistema bajo prueba de una forma que no debería importarle. Renombras un método privado, juntas dos llamadas a la base de datos en una, le añades un campo a un registro o cambias la redacción de un mensaje de log, y una docena de pruebas se pone en rojo aunque cada comportamiento visible para la persona usuaria sigue igual. Las pruebas verifican cómo hace el código su trabajo en lugar de cuál es el trabajo, así que castigan la refactorización en lugar de protegerla.
 
 ## También conocido como
 
-Prueba quebradiza, prueba sobreespecificada. Gerard Meszaros cataloga Fragile Test como un olor de pruebas en *xUnit Test Patterns* (2007). Vladimir Khorikov, en *Unit Testing Principles, Practices, and Patterns* (2020), plantea la cualidad opuesta como «resistencia a la refactorización», uno de sus cuatro pilares de una buena prueba unitaria, y llama «falsos positivos» a las fallas que producen las pruebas frágiles.
+Prueba quebradiza, prueba sobreespecificada. Gerard Meszaros cataloga Fragile Test como un olor de pruebas en *xUnit Test Patterns* (2007). Vladimir Khorikov, en *Unit Testing Principles, Practices, and Patterns* (2020), plantea la cualidad opuesta como «resistencia a la refactorización», uno de sus cuatro pilares de una buena prueba unitaria, y llama «falsos positivos» a los fallos que producen las pruebas frágiles.
 
 Frágil no es lo mismo que [Prueba intermitente](../prueba-intermitente/). Una prueba intermitente da resultados distintos con el mismo código. Una prueba frágil da el mismo resultado equivocado cada vez, pero solo después de un cambio que debería haber sido inofensivo. Las dos erosionan la confianza, y necesitan curas distintas.
 
@@ -42,31 +42,31 @@ Frágil no es lo mismo que [Prueba intermitente](../prueba-intermitente/). Una p
 - **Refactorizar rompe pruebas.** Una reestructuración pura que no cambia ningún comportamiento te deja una hora editando archivos de pruebas.
 - **Muchas pruebas fallan por una sola causa.** Cambiar la firma de un constructor, una columna de la base de datos, un selector de CSS (Cascading Style Sheets) o un fixture compartido hace que 30 pruebas fallen a la vez.
 - **Los diffs de las pruebas reflejan los diffs de producción.** Cada pull request que cambia `OrderService` también cambia `OrderService.test.ts` línea por línea, incluso cuando ningún comportamiento cambió.
-- **Verificación de mocks por todos lados.** Las pruebas verifican que el colaborador A se llamó una vez con exactamente estos argumentos, luego se llamó a B, luego a C, incluidos colaboradores internos que no le importan a nadie más.
+- **Verificación de mocks por todas partes.** Las pruebas verifican que el colaborador A se llamó una vez con exactamente estos argumentos, después se llamó a B, después a C, incluidos colaboradores internos que no le importan a nadie más.
 - **Comparaciones de objetos completos como cadenas y snapshots.** Una prueba compara una gran cadena JSON o un snapshot grande, y cualquier campo nuevo, clave reordenada o cambio de formato la hace fallar.
 - **Probar métodos privados.** Las pruebas se meten con casts, reflexión o exports «visibles para pruebas».
-- **«Nada más actualiza el snapshot.»** La respuesta habitual ante una prueba de snapshot en rojo es regenerarlo sin leer el diff.
+- **«Basta con actualizar el snapshot.»** La respuesta habitual ante una prueba de snapshot en rojo es regenerarlo sin leer el diff.
 
 ## Causas
 
 Meszaros agrupa las causas raíz en cuatro «sensibilidades», más unos cuantos hábitos de código específicos:
 
-- **Sensibilidad a la interfaz (Interface Sensitivity).** Las pruebas llaman de forma directa a muchas partes de la interfaz, así que cualquier cambio de firma las rompe. Las pruebas que manejan una UI con clics grabados o selectores crudos son el caso clásico, y son la razón por la que el [Cono de helado](../cono-de-helado/) es tan caro de mantener.
+- **Sensibilidad a la interfaz (Interface Sensitivity).** Las pruebas llaman de forma directa a muchas partes de la interfaz, así que cualquier cambio de firma las rompe. Las pruebas que controlan una UI con clics grabados o selectores crudos son el caso clásico, y son la razón por la que el [Cono de helado](../cono-de-helado/) es tan caro de mantener.
 - **Sensibilidad al comportamiento (Behavior Sensitivity).** Un cambio en un comportamiento rompe pruebas que trataban de otra cosa, porque esas pruebas usaban el comportamiento cambiado para preparar su fixture o para llegar a su objetivo de forma indirecta.
-- **Sensibilidad a los datos (Data Sensitivity).** Las pruebas dependen de filas en un [Fixture compartido](../fixture-compartido/) o en una base de datos sembrada. Alguien agrega un producto para su prueba nueva y tu aserción de «cantidad de productos» se rompe.
-- **Sensibilidad al contexto (Context Sensitivity).** Las pruebas dependen de algo fuera del código: la fecha, la configuración regional, la zona horaria de la máquina, una bandera de funcionalidad.
-- **Software sobreespecificado (Overspecified Software).** Uso intensivo del [Objeto simulado](../objeto-simulado/) para verificar cada llamada saliente, incluidas las llamadas a funciones auxiliares internas. «Mocks Aren't Stubs» de Fowler habla de este costo del estilo «mockista»: las pruebas quedan acopladas a la implementación.
+- **Sensibilidad a los datos (Data Sensitivity).** Las pruebas dependen de filas en un [Fixture compartido](../fixture-compartido/) o en una base de datos sembrada. Alguien añade un producto para su prueba nueva y tu aserción de «cantidad de productos» se rompe.
+- **Sensibilidad al contexto (Context Sensitivity).** Las pruebas dependen de algo fuera del código: la fecha, la configuración regional, la zona horaria de la máquina, un indicador de funcionalidad.
+- **Software sobreespecificado (Overspecified Software).** Uso intensivo del [Objeto simulado](../objeto-simulado/) para verificar cada llamada saliente, incluidas las llamadas a funciones auxiliares internas. «Mocks Aren't Stubs» de Fowler habla de este coste del estilo «mockista»: las pruebas quedan acopladas a la implementación.
 - **Igualdad sensible (Sensitive Equality).** Comparar objetos mediante su forma de cadena, así que los cambios de formato rompen la igualdad.
-- **Fixture frágil (Fragile Fixture).** Se modifica un fixture estándar para que le quede a una prueba nueva, y otras pruebas que lo usaban se rompen.
+- **Fixture frágil (Fragile Fixture).** Se modifica un fixture estándar para que encaje con una prueba nueva, y otras pruebas que lo usaban se rompen.
 
 Debajo de la mayoría de estas está lo mismo: la prueba sabe demasiado. Depende de detalles de implementación que el código era libre de cambiar, lo que viola el [ocultamiento de información](https://en.wikipedia.org/wiki/Information_hiding) desde el lado de las pruebas.
 
 ## Consecuencias
 
-- **La refactorización se detiene.** Cuando cada limpieza cuesta una tarde de reparar pruebas, la gente deja de limpiar. Las pruebas que debían hacer seguro el cambio lo vuelven caro.
-- **El ruido entrena a la gente a editar las pruebas a ciegas.** Si la mayoría de las fallas son falsas alarmas, el hábito se vuelve «haz que la prueba pase». Tarde o temprano una regresión real se «arregla» cambiando el valor esperado.
+- **La refactorización se detiene.** Cuando cada limpieza cuesta una tarde de reparar pruebas, la gente deja de limpiar. Las pruebas que debían hacer seguro el cambio lo hacen caro.
+- **El ruido entrena a la gente a editar las pruebas a ciegas.** Si la mayoría de los fallos son falsas alarmas, el hábito pasa a ser «haz que la prueba pase». Tarde o temprano una regresión real se «arregla» cambiando el valor esperado.
 - **Las pruebas se borran.** Los equipos bajo presión de fechas borran o saltan las pruebas que se rompen con más frecuencia, que a menudo son las que cubren el código más complejo.
-- **Alto costo de mantenimiento.** Meszaros señala que las pruebas frágiles son particularmente dañinas en los proyectos que entregan de forma incremental, porque el código cambia constantemente y las pruebas tienen que cambiar con él.
+- **Alto coste de mantenimiento.** Meszaros señala que las pruebas frágiles son particularmente dañinas en los proyectos que entregan de forma incremental, porque el código cambia constantemente y las pruebas tienen que cambiar con él.
 - **Poca confianza de todos modos.** A pesar de todo ese esfuerzo, una suite que verifica secuencias de llamadas puede pasar mientras el resultado real está mal, porque nadie verificó el resultado.
 
 ## Ejemplo
@@ -126,11 +126,11 @@ test("place order", async () => {
 
 Ahora llegan tres cambios razonables, y ninguno cambia lo que ve el cliente:
 
-1. El equipo de precios agrega `priceAll(skus)` para recortar los viajes de ida y vuelta por la red. Cambiarse a ella rompe las aserciones de cantidad de llamadas y de orden de las llamadas.
+1. El equipo de precios añade `priceAll(skus)` para recortar los viajes de ida y vuelta por la red. Cambiarse a ella rompe las aserciones de cantidad de llamadas y de orden de las llamadas.
 2. El registro del pedido gana un campo `currency`. La comparación exacta del argumento de `save` se rompe.
-3. La carga útil del evento agrega `customerId` para un suscriptor nuevo, o alguien reordena las claves. La comparación de cadenas se rompe.
+3. La carga útil del evento añade `customerId` para un suscriptor nuevo, o alguien reordena las claves. La comparación de cadenas se rompe.
 
-Cada falla es un falso positivo. Mientras tanto, lo único que importa (un pedido de 2 tazas y 1 tetera cuesta $70.00 y se registra como realizado) se verifica solo de forma indirecta, enterrado en una comparación estructural.
+Cada fallo es un falso positivo. Mientras tanto, lo único que importa (un pedido de 2 tazas y 1 tetera cuesta 70,00 $ y se registra como realizado) se verifica solo de forma indirecta, enterrado en una comparación estructural.
 
 ## Solución refactorizada
 
@@ -204,17 +204,17 @@ test("placing an order announces it to other services", async () => {
 });
 ```
 
-Vuelve a reproducir los tres cambios. Cambiarse a `priceAll` significa agregar un método a `PriceList`; ninguna aserción cambia. Un campo `currency` nuevo lo ignoran las pruebas a las que no les importa, y si se vuelve obligatorio en el comando, solo cambia `anOrder`. Agregar `customerId` al evento o reordenar sus claves no cambia nada. Y aun así, un bug real, como multiplicar por la cantidad equivocada u olvidar publicar, sigue haciendo fallar una prueba con un mensaje claro.
+Vuelve a reproducir los tres cambios. Cambiarse a `priceAll` significa añadir un método a `PriceList`; ninguna aserción cambia. Un campo `currency` nuevo lo ignoran las pruebas a las que no les importa, y si pasa a ser obligatorio en el comando, solo cambia `anOrder`. Añadir `customerId` al evento o reordenar sus claves no cambia nada. Y aun así, un bug real, como multiplicar por la cantidad equivocada u olvidar publicar, sigue haciendo fallar una prueba con un mensaje claro.
 
-El mismo razonamiento aplica en otros niveles. Para las pruebas de UI, un [Objeto de página](../objeto-de-página/) pone los selectores en un solo lugar y deja que las pruebas hablen en términos de la persona usuaria («agregar al carrito»), y los localizadores basados en roles o etiquetas sobreviven mejor a los cambios de marcado que las rutas de CSS. Para las pruebas de snapshot, mantén los snapshots pequeños y enfocados, y revisa cada diff de snapshot como revisarías código. Para la sensibilidad a los datos, dale a cada prueba sus propios datos en lugar de depender de filas sembradas compartidas.
+El mismo razonamiento aplica en otros niveles. Para las pruebas de UI, un [Objeto de página](../objeto-de-página/) pone los selectores en un solo lugar y deja que las pruebas hablen en términos de la persona usuaria («añadir al carrito»), y los localizadores basados en roles o etiquetas sobreviven mejor a los cambios de marcado que las rutas de CSS. Para las pruebas de snapshot, mantén los snapshots pequeños y centrados, y revisa cada diff de snapshot como revisarías código. Para la sensibilidad a los datos, dale a cada prueba sus propios datos en lugar de depender de filas sembradas compartidas.
 
 ## Cuándo usarlo
 
 Cierto acoplamiento a los detalles es el propósito de la prueba, y entonces la «fragilidad» es una característica:
 
 - **Contratos publicados y formatos de red.** Si otros equipos analizan tu JSON, una prueba que fija el esquema exacto o los nombres de los campos debería romperse cuando los cambias. Ese es el propósito de las pruebas de contrato.
-- **Protocolos donde la interacción es el comportamiento.** Cuando el resultado que te importa es «se manda exactamente una solicitud de cobro» o «el reintento ocurre después de liberar el candado», verificar la interacción con un mock es la verificación correcta.
-- **Pruebas golden master durante una reescritura.** Las [Pruebas de aprobación](../pruebas-de-aprobación/) y la [Prueba de caracterización](../prueba-de-caracterización/) fijan de forma deliberada y en detalle la salida actual para que se note cualquier diferencia. Acepta la fragilidad durante la vida de la migración, y luego reemplázalas con pruebas enfocadas.
+- **Protocolos donde la interacción es el comportamiento.** Cuando el resultado que te importa es «se envía exactamente una solicitud de cobro» o «el reintento ocurre después de liberar el bloqueo», verificar la interacción con un mock es la verificación correcta.
+- **Pruebas golden master durante una reescritura.** Las [Pruebas de aprobación](../pruebas-de-aprobación/) y la [Prueba de caracterización](../prueba-de-caracterización/) fijan de forma deliberada y en detalle la salida actual para que se note cualquier diferencia. Acepta la fragilidad durante la vida de la migración, y después reemplázalas con pruebas centradas.
 - **Salida de seguridad y de cumplimiento.** Los formatos exactos de los logs de auditoría o de los informes regulatorios pueden ser obligatorios por ley, así que las verificaciones a nivel de byte son adecuadas.
 
 ## Cuándo no usarlo
@@ -227,7 +227,7 @@ Cierto acoplamiento a los detalles es el propósito de la prueba, y entonces la 
 
 ## Patrones relacionados
 
-- [Prueba intermitente](../prueba-intermitente/): fallas no deterministas con código sin cambios, mientras que las pruebas frágiles fallan de forma determinista después de cambios inofensivos.
+- [Prueba intermitente](../prueba-intermitente/): fallos no deterministas con código sin cambios, mientras que las pruebas frágiles fallan de forma determinista después de cambios inofensivos.
 - [Cono de helado](../cono-de-helado/): una suite dominada por pruebas de UI tiene una alta sensibilidad a la interfaz y es frágil por construcción.
 - [Objeto simulado](../objeto-simulado/): poderoso para los contratos salientes, y la principal fuente de pruebas sobreespecificadas cuando se usa para todo.
 - [Objeto falso](../objeto-falso/): una implementación ligera que funciona y que permite que las pruebas hagan aserciones sobre el estado en lugar de sobre las llamadas.

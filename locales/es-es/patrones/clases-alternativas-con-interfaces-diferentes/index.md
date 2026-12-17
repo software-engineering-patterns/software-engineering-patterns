@@ -25,35 +25,35 @@ related:
 
 ## Resumen
 
-Este olor aparece cuando dos (o más) clases desempeñan el mismo papel en tu sistema, pero cada una habla su propio dialecto: una tiene `getRate(parcel)`, la otra tiene `quote(weightKg, dims)`; una devuelve centavos, la otra devuelve una cadena decimal. Como las interfaces difieren, los llamadores no pueden tratar las clases como intercambiables, y se pierde el gran beneficio de las clases, la [sustitución](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)). Fowler y Beck lo incluyen en *Refactoring* con un remedio simple: haz que coincidan los nombres y las firmas de los métodos, mueve comportamiento hasta que los protocolos coincidan, y extrae un padre o una interfaz compartida si queda duplicación.
+Este olor aparece cuando dos (o más) clases desempeñan el mismo papel en tu sistema, pero cada una habla su propio dialecto: una tiene `getRate(parcel)`, la otra tiene `quote(weightKg, dims)`; una devuelve céntimos, la otra devuelve una cadena decimal. Como las interfaces difieren, los llamadores no pueden tratar las clases como intercambiables, y se pierde el gran beneficio de las clases, la [sustitución](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)). Fowler y Beck lo incluyen en *Refactoring* con un remedio simple: haz que coincidan los nombres y las firmas de los métodos, mueve comportamiento hasta que los protocolos coincidan, y extrae un padre o una interfaz compartida si queda duplicación.
 
 ## Síntomas
 
 - Dos clases con responsabilidades parecidas, a menudo con nombres que lo insinúan: `CardBilling` y `InvoiceBilling`, `ObjectStorageUploader` y `LocalDiskStore`, `EmailNotifier` y `SmsSender`.
 - Los llamadores se ramifican según cuál tienen: `if (carrier === "fast") ... else ...`, con los mismos pasos escritos dos veces usando nombres de métodos distintos.
-- El mismo concepto con nombres distintos (`send` contra `dispatch`, `fetch` contra `load`) o en unidades distintas (centavos contra decimales, milisegundos contra segundos).
+- El mismo concepto con nombres distintos (`send` contra `dispatch`, `fetch` contra `load`) o en unidades distintas (céntimos contra decimales, milisegundos contra segundos).
 - Parámetros en un orden o una forma distintos para lo que lógicamente es la misma operación.
-- Agregar una tercera implementación significa editar cada llamador en lugar de escribir una sola clase nueva.
+- Añadir una tercera implementación significa editar cada llamador en lugar de escribir una sola clase nueva.
 - Las pruebas de los llamadores tienen dos suites casi idénticas, una por implementación.
 
 ## Por qué perjudica
 
 El sentido de tener dos clases que hacen el mismo trabajo es que al resto del sistema no le importe con cuál está hablando. Cuando sus interfaces difieren, la diferencia se filtra a cada llamador. Cada llamador tiene que conocer las manías de las dos, así que obtienes [Switches repetidos](../switches-repetidos/) sobre el tipo de implementación dispersos por todo el código.
 
-Eso tiene los costos de siempre. Agregar una tercera implementación toca cada switch. Los bugs se corrigen en una rama y no en la otra. Quienes leen tienen que traducir entre dos vocabularios para un solo concepto, lo que es más lento e invita a errores: ¿aquí `rate.amount` está en centavos o en dólares?
+Eso tiene los costes de siempre. Añadir una tercera implementación toca cada switch. Los bugs se corrigen en una rama y no en la otra. Quienes leen tienen que traducir entre dos vocabularios para un solo concepto, lo que es más lento e invita a errores: ¿aquí `rate.amount` está en céntimos o en dólares?
 
-También hay un costo más sutil. Dos interfaces para un solo papel normalmente significan que nadie ha decidido cuál es el papel. Su contrato (qué pasa cuando falla, qué unidades usa, si es síncrono) lo definen de forma implícita dos clases distintas, y probablemente no coinciden en los casos límite. Hasta que escribas una sola interfaz, no puedes escribir un solo conjunto de pruebas que cada implementación deba pasar.
+También hay un coste más sutil. Dos interfaces para un solo papel normalmente significan que nadie ha decidido cuál es el papel. Su contrato (qué pasa cuando falla, qué unidades usa, si es síncrono) lo definen de forma implícita dos clases distintas, y probablemente no coinciden en los casos límite. Hasta que escribas una sola interfaz, no puedes escribir un solo conjunto de pruebas que cada implementación deba pasar.
 
 ## Causas
 
 - **Autoría independiente.** Dos desarrolladores, o dos equipos, resolvieron el mismo problema en momentos distintos sin ver el trabajo del otro.
 - **APIs de terceros envueltas.** Cada SDK de proveedor tiene sus propios nombres, y los envoltorios delgados conservaron el vocabulario del proveedor en lugar del de tu dominio.
 - **La segunda implementación llegó tarde.** La primera clase se escribió como algo único, sin pensar en una interfaz; cuando llegó un segundo proveedor, alguien copió la forma de su SDK en lugar de la de la primera clase.
-- **Renuencia a cambiar una clase que funciona.** Renombrar los métodos de una clase con muchos llamadores se siente riesgoso, así que la clase nueva recibe sus propios nombres para no tocar la vieja.
+- **Renuencia a cambiar una clase que funciona.** Renombrar los métodos de una clase con muchos llamadores parece arriesgado, así que la clase nueva recibe sus propios nombres para no tocar la antigua.
 
 ## Ejemplo
 
-Un back end de comercio electrónico soporta dos paqueterías. Cada una tiene una clase cliente escrita por un desarrollador distinto.
+Un back end de comercio electrónico admite dos empresas de mensajería. Cada una tiene una clase cliente escrita por un desarrollador distinto.
 
 ```typescript
 interface Parcel { weightGrams: number; lengthCm: number; widthCm: number; heightCm: number }
@@ -109,9 +109,9 @@ async function cheapestQuote(parcel: Parcel, to: Address, fast: ParcelFastClient
 }
 ```
 
-Cada lugar que compra una guía repite las mismas conversiones de unidades y la misma ramificación. Cuando llega una tercera paquetería, `cheapestQuote` y sus hermanas necesitan todas una tercera rama.
+Cada lugar que compra una etiqueta de envío repite las mismas conversiones de unidades y la misma ramificación. Cuando llega una tercera empresa de mensajería, `cheapestQuote` y sus hermanas necesitan todas una tercera rama.
 
-La corrección empieza por decidir cuál es el papel, en los términos de tu dominio, y escribirlo como una interfaz. Luego renombras y le das nueva forma a cada clase para que coincida, usando [Cambiar declaración de función](../cambiar-declaración-de-función/), y mueves las conversiones de unidades de los llamadores a las clases con [Mover función](../mover-función/).
+La corrección empieza por decidir cuál es el papel, en los términos de tu dominio, y escribirlo como una interfaz. Después renombras y le das nueva forma a cada clase para que coincida, usando [Cambiar declaración de función](../cambiar-declaración-de-función/), y mueves las conversiones de unidades de los llamadores a las clases con [Mover función](../mover-función/).
 
 ```typescript
 interface Parcel { weightGrams: number; lengthCm: number; widthCm: number; heightCm: number }
@@ -190,9 +190,9 @@ const best = await cheapestQuote(
 console.log(`Cheapest: ${best.carrier} at ${best.priceCents} cents`);
 ```
 
-Cambiaron tres cosas. Los nombres de los métodos coinciden (`quote`, `createLabel`). Las unidades coinciden (centavos, días, gramos), y cada clase hace su propia conversión. Y hay una interfaz `Carrier` declarada, así que el verificador de tipos impone la coincidencia y una tercera paquetería es una sola clase nueva. Si los clientes de los proveedores vinieran de SDKs que no puedes editar, el mismo resultado se obtiene envolviendo cada SDK en un [Adaptador](../adaptador/); las clases de arriba son, en efecto, adaptadores.
+Cambiaron tres cosas. Los nombres de los métodos coinciden (`quote`, `createLabel`). Las unidades coinciden (céntimos, días, gramos), y cada clase hace su propia conversión. Y hay una interfaz `Carrier` declarada, así que el verificador de tipos impone la coincidencia y una tercera empresa de mensajería es una sola clase nueva. Si los clientes de los proveedores vinieran de SDKs que no puedes editar, el mismo resultado se obtiene envolviendo cada SDK en un [Adaptador](../adaptador/); las clases de arriba son, en efecto, adaptadores.
 
-El [tipado estructural](https://en.wikipedia.org/wiki/Structural_type_system) de TypeScript ayuda aquí: en cuanto las formas coinciden, las clases son sustituibles incluso antes de que agregues `implements Carrier`. Agrega la cláusula `implements` de todos modos, para que un cambio futuro a una clase que rompa la forma compartida falle en la clase y no en algún llamador lejano.
+El [tipado estructural](https://en.wikipedia.org/wiki/Structural_type_system) de TypeScript ayuda aquí: en cuanto las formas coinciden, las clases son sustituibles incluso antes de que añadas `implements Carrier`. Añade la cláusula `implements` de todos modos, para que un cambio futuro a una clase que rompa la forma compartida falle en la clase y no en algún llamador lejano.
 
 ## Refactorizaciones que ayudan
 
@@ -206,18 +206,18 @@ El [tipado estructural](https://en.wikipedia.org/wiki/Structural_type_system) de
 
 Tolerar interfaces distintas es razonable cuando:
 
-- Las clases solo se parecen. Un `PaymentRefund` y un `StoreCredit` los dos «devuelven dinero», pero con reglas, plazos y modos de falla distintos. Forzar una sola interfaz produciría un contrato lleno de parámetros opcionales y errores de «no soportado».
+- Las clases solo se parecen. Un `PaymentRefund` y un `StoreCredit` los dos «devuelven dinero», pero con reglas, plazos y modos de fallo distintos. Forzar una sola interfaz produciría un contrato lleno de parámetros opcionales y errores de «no admitido».
 - Cada clase la usa exactamente un llamador en un solo lugar, y no hay una perspectiva realista de intercambiarlas.
 - Cada una vive en su propio [Contexto delimitado](../contexto-delimitado/), donde cada nombre sigue a propósito el lenguaje de su contexto.
-- Una de ellas está por borrarse, por ejemplo durante una migración de un proveedor viejo a uno nuevo.
+- Una de ellas está a punto de borrarse, por ejemplo durante una migración de un proveedor antiguo a uno nuevo.
 
 ## Cuándo no usarlo
 
 Unifica las interfaces cuando:
 
 - Los llamadores se ramifican según qué implementación tienen, o la misma ramificación aparece en más de un lugar.
-- Esperas agregar otra implementación (otra paquetería, proveedor de pagos o back end de almacenamiento).
-- Quieres probar los llamadores contra un falso, o correr una sola suite de pruebas de contrato contra cada implementación.
+- Esperas añadir otra implementación (otra empresa de mensajería, proveedor de pagos o back end de almacenamiento).
+- Quieres probar los llamadores contra un falso, o ejecutar una sola suite de pruebas de contrato contra cada implementación.
 - Las unidades o las convenciones distintas entre las clases ya causaron un bug.
 
 ## Patrones relacionados
@@ -227,7 +227,7 @@ Unifica las interfaces cuando:
 - [Estrategia](../estrategia/): en lo que se convierten las clases unificadas cuando los llamadores eligen una en tiempo de ejecución.
 - [Switches repetidos](../switches-repetidos/): el síntoma de este olor del lado del llamador.
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): en cuanto las clases comparten una interfaz, cada una tiene que respetar su contrato, no solo sus firmas.
-- [Legado rechazado](../legado-rechazado/): la falla opuesta, donde las clases comparten una interfaz a la que en realidad no se ajustan.
+- [Legado rechazado](../legado-rechazado/): el fallo opuesto, donde las clases comparten una interfaz a la que en realidad no se ajustan.
 - [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/): mantén la interfaz compartida tan pequeña como lo necesite el papel.
 
 ## Referencias y lecturas adicionales

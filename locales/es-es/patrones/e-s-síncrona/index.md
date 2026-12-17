@@ -33,21 +33,21 @@ La E/S síncrona significa que un hilo, o en Node.js el único [bucle de eventos
 
 ## También conocido como
 
-El catálogo de antipatrones de rendimiento de Azure de Microsoft lo llama Synchronous I/O. Los desarrolladores también dicen «E/S bloqueante», y en los círculos de .NET «sync-over-async» (síncrono sobre asíncrono) describe la variante en la que el código se bloquea esperando el resultado de una operación asíncrona (por ejemplo, con `.Result` o `.Wait()`). En Node.js, la forma más común es llamar a las funciones `*Sync`, como `readFileSync`, desde un manejador de solicitudes.
+El catálogo de antipatrones de rendimiento de Azure de Microsoft lo llama Synchronous I/O. Los desarrolladores también dicen «E/S bloqueante», y en los círculos de .NET «sync-over-async» (síncrono sobre asíncrono) describe la variante en la que el código se bloquea esperando el resultado de una operación asíncrona (por ejemplo, con `.Result` o `.Wait()`). En Node.js, la forma más común es llamar a las funciones `*Sync`, como `readFileSync`, desde un gestor de solicitudes.
 
 ## Síntomas
 
-- **CPU bajo, latencia alta, rendimiento bajo.** El servidor está casi inactivo, y aun así las solicitudes se encolan. El cuello de botella es la espera, no el cálculo.
+- **CPU baja, latencia alta, rendimiento bajo.** El servidor está casi inactivo, y aun así las solicitudes se encolan. El cuello de botella es la espera, no el cálculo.
 - **Inanición del pool de hilos.** En los entornos de ejecución basados en hilos, el número de hilos ocupados sube hasta el límite del pool, las solicitudes nuevas esperan un hilo y el entorno de ejecución inyecta lentamente más hilos, que gastan memoria en sus pilas.
-- **Retraso del bucle de eventos.** En Node.js, las métricas de retraso del bucle de eventos se disparan, las verificaciones de salud agotan su tiempo de espera y las solicitudes sin relación se vuelven lentas cada vez que una solicitud toca un archivo grande o un recurso lento.
+- **Retraso del bucle de eventos.** En Node.js, las métricas de retraso del bucle de eventos se disparan, las verificaciones de salud agotan su tiempo de espera y las solicitudes sin relación se ralentizan cada vez que una solicitud toca un archivo grande o un recurso lento.
 - **Una latencia proporcional a la dependencia más lenta para todos.** Una sola llamada lenta retiene solicitudes que ni siquiera usan esa dependencia.
-- **Olores de código.** `readFileSync`, `execSync`, `pbkdf2Sync`, `zlib.gzipSync` en los manejadores; `.Result`, `.Wait()` o `Thread.sleep` en el código del servidor; llamadas síncronas de un cliente HTTP dentro de métodos async.
+- **Olores de código.** `readFileSync`, `execSync`, `pbkdf2Sync`, `zlib.gzipSync` en los gestores; `.Result`, `.Wait()` o `Thread.sleep` en el código del servidor; llamadas síncronas de un cliente HTTP dentro de métodos async.
 
 ## Causas
 
-- **Las API síncronas son más simples de escribir.** Una llamada bloqueante se lee de arriba abajo; el código asíncrono temprano con callbacks era más difícil de seguir. El `async`/`await` moderno elimina la mayor parte de esa excusa.
-- **Código escrito para scripts que se mudó a servidores.** `readFileSync` está bien en una herramienta de línea de comandos o al arrancar, y luego se reutiliza en un manejador de solicitudes.
-- **Bibliotecas heredadas sin interfaces asíncronas.** Los drivers o SDK más viejos solo ofrecen llamadas bloqueantes.
+- **Las API síncronas son más simples de escribir.** Una llamada bloqueante se lee de arriba abajo; el código asíncrono inicial con callbacks era más difícil de seguir. El `async`/`await` moderno elimina la mayor parte de esa excusa.
+- **Código escrito para scripts que se trasladó a servidores.** `readFileSync` está bien en una herramienta de línea de comandos o al arrancar, y después se reutiliza en un gestor de solicitudes.
+- **Bibliotecas heredadas sin interfaces asíncronas.** Los drivers o SDK más antiguos solo ofrecen llamadas bloqueantes.
 - **Migración parcial.** Un controlador asíncrono llama a un repositorio síncrono, o un método síncrono se bloquea esperando a uno asíncrono, así que se pierde el beneficio.
 - **Bloqueo escondido.** Una biblioteca de logs que escribe de forma síncrona al disco, un lector de configuración que vuelve a leer un archivo en cada llamada, o una función de hash pesada en CPU que bloquea tanto como la E/S.
 
@@ -56,8 +56,8 @@ El catálogo de antipatrones de rendimiento de Azure de Microsoft lo llama Synch
 - **Poca escalabilidad.** La concurrencia queda limitada por los hilos (en los servidores de un hilo por solicitud) o por un solo hilo (en los servidores con bucle de eventos) en lugar de por la capacidad real de los recursos. Esto es el corazón del [problema C10k](https://en.wikipedia.org/wiki/C10k_problem).
 - **Memoria desperdiciada.** Cada hilo bloqueado conserva una pila, a menudo de alrededor de un megabyte por defecto, sin hacer nada.
 - **Bloqueo de cabeza de línea.** En un bucle de eventos, una sola operación síncrona lenta retrasa cada otra solicitud, temporizador y verificación de salud del proceso.
-- **Lentitud en cascada.** Los llamadores agotan su tiempo de espera y reintentan, lo que agrega carga y puede desembocar en una [Tormenta de reintentos](../tormenta-de-reintentos/).
-- **Interbloqueos en algunos entornos de ejecución.** Bloquearse esperando un resultado asíncrono mientras se retiene un contexto de sincronización puede provocar un interbloqueo, una falla muy conocida de .NET.
+- **Lentitud en cascada.** Los llamadores agotan su tiempo de espera y reintentan, lo que añade carga y puede desembocar en una [Tormenta de reintentos](../tormenta-de-reintentos/).
+- **Interbloqueos en algunos entornos de ejecución.** Bloquearse esperando un resultado asíncrono mientras se retiene un contexto de sincronización puede provocar un interbloqueo, un fallo muy conocido de .NET.
 
 ## Ejemplo
 
@@ -95,11 +95,11 @@ createServer((req, res) => {
 }).listen(8080);
 ```
 
-Con poca carga esto se siente rápido. Con 200 descargas concurrentes, cada solicitud bloquea el único bucle de eventos para la derivación de la clave, las lecturas de disco, la compresión y la escritura del log, una tras otra. Las solicitudes se atienden estrictamente en secuencia. La latencia p99 sube a segundos, la sonda de disponibilidad agota su tiempo de espera y el orquestador reinicia un proceso perfectamente sano.
+Con poca carga esto parece rápido. Con 200 descargas concurrentes, cada solicitud bloquea el único bucle de eventos para la derivación de la clave, las lecturas de disco, la compresión y la escritura del log, una tras otra. Las solicitudes se atienden estrictamente en secuencia. La latencia p99 sube a segundos, la sonda de disponibilidad agota su tiempo de espera y el orquestador reinicia un proceso perfectamente sano.
 
 ## Solución refactorizada
 
-Usa API asíncronas para la E/S, empuja el trabajo pesado en CPU al pool de workers del entorno de ejecución, manda los cuerpos grandes como stream en lugar de guardarlos en un búfer y guarda en caché lo que no cambia. El manejador es `async` de arriba abajo, así que el bucle de eventos queda libre entre los pasos.
+Usa API asíncronas para la E/S, empuja el trabajo pesado en CPU al pool de workers del entorno de ejecución, envía los cuerpos grandes como stream en lugar de guardarlos en un búfer y guarda en caché lo que no cambia. El gestor es `async` de arriba abajo, así que el bucle de eventos queda libre entre los pasos.
 
 ```typescript
 import { createServer } from "node:http";
@@ -154,7 +154,7 @@ createServer(async (req, res) => {
 
 Los cambios clave:
 
-- **API asíncronas de archivos y de criptografía.** `readFile` y la forma con callback de `pbkdf2` le pasan el trabajo al pool de hilos de libuv y reanudan el manejador cuando termina. Mientras tanto, el bucle de eventos atiende otras solicitudes.
+- **API asíncronas de archivos y de criptografía.** `readFile` y la forma con callback de `pbkdf2` le pasan el trabajo al pool de hilos de libuv y reanudan el gestor cuando termina. Mientras tanto, el bucle de eventos atiende otras solicitudes.
 - **Compresión por streaming.** `pipeline` comprime en trozos y respeta la [Contrapresión](../contrapresión/) de un cliente lento, en lugar de construir todo el búfer comprimido en una sola llamada síncrona.
 - **Sin lecturas de datos estáticos por solicitud.** La plantilla se carga una vez, lo que elimina por completo la E/S (ver [Sin caché](../sin-caché/)).
 - **Logs asíncronos.** Un solo stream de anexado agrupa las escrituras en segundo plano.
@@ -166,7 +166,7 @@ Más pautas:
 - **Mide el retraso del bucle de eventos.** Node.js expone `perf_hooks.monitorEventLoopDelay()`. Alerta cuando el retraso p99 pase de unas cuantas decenas de milisegundos.
 - **Separa el trabajo limitado por CPU.** La E/S asíncrona no ayuda con los cálculos largos en el bucle de eventos. Usa worker threads o un servicio separado para el renderizado pesado, el procesamiento de imágenes o el análisis de JSON grandes.
 - **Hazlo asíncrono hasta el fondo.** Una sola llamada bloqueante en medio de una cadena asíncrona bloquea el hilo de todos modos.
-- **No corrijas de más con sondeo.** Reemplazar una espera bloqueante con un ciclo que revisa una bandera es [Espera activa](../espera-activa/), que desperdicia CPU en lugar de hilos.
+- **No corrijas de más con sondeo.** Reemplazar una espera bloqueante con un bucle que comprueba un indicador es [Espera activa](../espera-activa/), que desperdicia CPU en lugar de hilos.
 - **Las operaciones largas merecen otra interacción.** Si una solicitud de forma legítima tarda minutos, usa la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/) para que el cliente consulte o reciba un callback, en lugar de mantener abierta una conexión.
 
 ## Cuándo usarlo
@@ -175,15 +175,15 @@ La E/S síncrona es la elección correcta y deliberada en estas situaciones:
 
 - **Arranque y apagado.** Leer de forma síncrona la configuración o los certificados antes de que el servidor empiece a escuchar es simple e inofensivo.
 - **Herramientas de línea de comandos y scripts.** Un programa de un solo usuario que hace una cosa a la vez no gana nada con la complejidad asíncrona.
-- **Operaciones locales muy rápidas donde domina la sobrecarga asíncrona.** Leer un archivo diminuto de un sistema de archivos en memoria dentro de un ciclo caliente de un trabajo por lotes puede ser más rápido de forma síncrona.
+- **Operaciones locales muy rápidas donde domina la sobrecarga asíncrona.** Leer un archivo diminuto de un sistema de archivos en memoria dentro de un bucle caliente de un trabajo por lotes puede ser más rápido de forma síncrona.
 - **Entornos de ejecución diseñados para bloquear de forma barata.** Los lenguajes con hilos ligeros, como las goroutines de Go o los hilos virtuales de Java, te dejan escribir código con estilo bloqueante mientras el entorno de ejecución multiplexa la E/S por debajo.
 
 ## Cuándo no usarlo
 
-- **En los manejadores de solicitudes de servidores con bucle de eventos.** Una sola llamada bloqueante detiene cada solicitud del proceso.
-- **En servidores de un hilo por solicitud con alta concurrencia.** Los hilos bloqueados agotan el pool mucho antes de que el CPU esté ocupado.
+- **En los gestores de solicitudes de servidores con bucle de eventos.** Una sola llamada bloqueante detiene cada solicitud del proceso.
+- **En servidores de un hilo por solicitud con alta concurrencia.** Los hilos bloqueados agotan el pool mucho antes de que la CPU esté ocupada.
 - **Al llamar a servicios remotos.** La latencia de la red es impredecible; nunca retengas un hilo ni el bucle por ella.
-- **Al bloquearte esperando un resultado asíncrono.** Síncrono sobre asíncrono combina los costos de ambos modelos y puede provocar interbloqueos.
+- **Al bloquearte esperando un resultado asíncrono.** Síncrono sobre asíncrono combina los costes de ambos modelos y puede provocar interbloqueos.
 - **En bibliotecas que usan otros.** El código de una biblioteca no puede conocer el modelo de concurrencia del llamador, así que debería exponer interfaces asíncronas.
 
 ## Patrones relacionados

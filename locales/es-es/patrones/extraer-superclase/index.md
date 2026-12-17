@@ -24,13 +24,13 @@ related:
 
 ## Resumen
 
-Extraer superclase crea una nueva clase padre para dos o más clases que comparten campos y comportamiento, y luego sube a ella las partes compartidas. Después, cada clase original conserva solo lo que la hace distinta. Es la respuesta basada en herencia al [Código duplicado](../código-duplicado/) repartido entre clases; su hermana basada en composición es [Extraer clase](../extraer-clase/). Martin Fowler la cubre en el capítulo 12 de la segunda edición de *Refactoring* como una secuencia de movimientos más pequeños: [Subir campo](../subir-campo/), [Subir método](../subir-método/) y [Subir cuerpo del constructor](../subir-cuerpo-del-constructor/).
+Extraer superclase crea una nueva clase padre para dos o más clases que comparten campos y comportamiento, y después sube a ella las partes compartidas. Después, cada clase original conserva solo lo que la hace distinta. Es la respuesta basada en herencia al [Código duplicado](../código-duplicado/) repartido entre clases; su hermana basada en composición es [Extraer clase](../extraer-clase/). Martin Fowler la cubre en el capítulo 12 de la segunda edición de *Refactoring* como una secuencia de movimientos más pequeños: [Subir campo](../subir-campo/), [Subir método](../subir-método/) y [Subir cuerpo del constructor](../subir-cuerpo-del-constructor/).
 
 ## Motivación
 
-Las clases parecidas aparecen por razones inocentes. Dos equipos construyen dos funcionalidades. Una clase se copia y se adapta porque la fecha límite es mañana. Un segundo tipo de documento se agrega un año después del primero, y el punto de partida obvio es el primero. El resultado son dos clases con los mismos campos con nombres ligeramente distintos, métodos que hacen lo mismo de formas ligeramente distintas, y correcciones de bugs que caen en una y no en la otra.
+Las clases parecidas aparecen por razones inocentes. Dos equipos construyen dos funcionalidades. Una clase se copia y se adapta porque la fecha límite es mañana. Un segundo tipo de documento se añade un año después del primero, y el punto de partida obvio es el primero. El resultado son dos clases con los mismos campos con nombres ligeramente distintos, métodos que hacen lo mismo de formas ligeramente distintas, y correcciones de bugs que caen en una y no en la otra.
 
-Extraer superclase nombra el concepto común y le da un solo hogar al código compartido. Fowler deja claro que esto no requiere un gran diseño por adelantado. Una visión común del diseño orientado a objetos es que deberías planear las jerarquías a partir de una taxonomía del mundo real («un gerente es un empleado»). En la práctica, argumenta, muchas buenas jerarquías se descubren conforme evoluciona un programa: notas que dos clases hacen lo mismo y subes lo común. La superclase resultante a menudo nombra un concepto para el que las personas expertas del dominio ya tenían una palabra pero el código no.
+Extraer superclase nombra el concepto común y le da un solo hogar al código compartido. Fowler deja claro que esto no requiere un gran diseño por adelantado. Una visión común del diseño orientado a objetos es que deberías planificar las jerarquías a partir de una taxonomía del mundo real («un responsable es un empleado»). En la práctica, argumenta, muchas buenas jerarquías se descubren conforme evoluciona un programa: notas que dos clases hacen lo mismo y subes lo común. La superclase resultante a menudo nombra un concepto para el que las personas expertas del dominio ya tenían una palabra pero el código no.
 
 Señales que la piden:
 
@@ -39,7 +39,7 @@ Señales que la piden:
 - Los llamadores tratan las dos clases de la misma forma y quisieran aceptar cualquiera de las dos mediante un tipo común.
 - Dos clases son [Clases alternativas con interfaces diferentes](../clases-alternativas-con-interfaces-diferentes/): el mismo trabajo, nombres de métodos que no coinciden. Renombrarlos para que coincidan suele ser el primer paso, y después viene una superclase.
 
-**¿Extraer superclase o Extraer clase?** Las dos quitan la duplicación entre clases. Extraer superclase usa la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)); Extraer clase usa la [Delegación](../delegación/), con cada clase original guardando una instancia de un nuevo componente compartido. El consejo de Fowler es probar primero Extraer superclase cuando las clases de verdad son tipos de un mismo concepto, porque es más simple, y recordar que [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) está disponible si la herencia después se vuelve un problema. Si el código compartido es una capacidad más que una identidad («las dos se pueden tasar», «las dos llevan un registro de auditoría»), o si cualquiera de las dos clases ya tiene una superclase, ve directo a Extraer clase.
+**¿Extraer superclase o Extraer clase?** Las dos quitan la duplicación entre clases. Extraer superclase usa la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)); Extraer clase usa la [Delegación](../delegación/), con cada clase original guardando una instancia de un nuevo componente compartido. El consejo de Fowler es probar primero Extraer superclase cuando las clases de verdad son tipos de un mismo concepto, porque es más simple, y recordar que [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) está disponible si la herencia después se convierte en un problema. Si el código compartido es una capacidad más que una identidad («las dos se pueden tasar», «las dos llevan un registro de auditoría»), o si cualquiera de las dos clases ya tiene una superclase, ve directo a Extraer clase.
 
 ## Mecánica
 
@@ -121,9 +121,9 @@ Las dos tienen un número, un cliente, una fecha de emisión, una lista de líne
 
 **Paso 0: haz que los nombres coincidan.** Antes de mover nada, renombra para que las cosas iguales tengan nombres iguales: `noteNumber` a `number`, `clientId` a `customerId`, `createdOn` a `issuedOn`, `add` a `addLine`, `amountCents` a `totalCents`. Cada cambio de nombre es su propia refactorización pequeña, con pruebas entre una y otra.
 
-**Pasos 1 a 3: una superclase vacía, y luego sube los campos, el cuerpo del constructor y los métodos.**
+**Pasos 1 a 3: una superclase vacía, y después sube los campos, el cuerpo del constructor y los métodos.**
 
-**Paso 4: los encabezados comparten un esquema.** Los dos construyen «ETIQUETA número para cliente, emitida en fecha» y la nota de crédito agrega un sufijo. El esquema sube; las partes que difieren se vuelven abstractas o se pueden sobrescribir.
+**Paso 4: los encabezados comparten un esquema.** Los dos construyen «ETIQUETA número para cliente, emitida en fecha» y la nota de crédito añade un sufijo. El esquema sube; las partes que difieren pasan a ser abstractas o se pueden sobrescribir.
 
 ```typescript
 export abstract class BillingDocument {
@@ -214,13 +214,13 @@ console.log(exportLedger([inv, cn]));
 console.log(cn.heading()); // CREDIT NOTE CN-0007 for CUST-88, issued 2026-05-20 (refs INV-2041)
 ```
 
-Dos piezas se quedaron a propósito en las subclases. `dueOn` e `isOverdue` pertenecen solo a las facturas; una nota de crédito nunca está vencida. `originalInvoiceNumber` pertenece solo a las notas de crédito. Resiste la tentación de subirlas «por simetría» con campos opcionales; así es como una superclase se vuelve un cajón de sastre y las subclases empiezan a heredar cosas que rechazan (el olor [Legado rechazado](../legado-rechazado/)).
+Dos piezas se quedaron a propósito en las subclases. `dueOn` e `isOverdue` pertenecen solo a las facturas; una nota de crédito nunca está vencida. `originalInvoiceNumber` pertenece solo a las notas de crédito. Resiste la tentación de subirlas «por simetría» con campos opcionales; así es como una superclase se convierte en un cajón de sastre y las subclases empiezan a heredar cosas que rechazan (el olor [Legado rechazado](../legado-rechazado/)).
 
 La extracción también hizo aparecer un concepto real del dominio. El equipo de finanzas siempre hablaba de «documentos de facturación»; ahora el código también, y la convención de signos para el libro mayor, antes duplicada en la exportación, ahora vive con los documentos mismos.
 
 ## Cuándo usarlo
 
-- **Cuando dos o más clases comparten campos y comportamiento y de verdad son tipos de una misma cosa.** Las facturas y las notas de crédito son las dos documentos de facturación; las cuentas de ahorro y de cheques son las dos cuentas.
+- **Cuando dos o más clases comparten campos y comportamiento y de verdad son tipos de una misma cosa.** Las facturas y las notas de crédito son las dos documentos de facturación; las cuentas de ahorro y las corrientes son las dos cuentas.
 - **Cuando los llamadores quieren tratar a las clases de forma uniforme.** Un supertipo común deja que un bucle, una firma de función o una colección las contenga a todas.
 - **Cuando una corrección se tiene que aplicar dos veces una y otra vez.** La lógica duplicada en clases hermanas se desvía. Un solo hogar detiene la desviación.
 - **Cuando ves el mismo esquema con pasos distintos.** Extraer superclase prepara un [Método plantilla](../método-plantilla/), que a menudo es la forma más limpia para este tipo de duplicación.
@@ -232,11 +232,11 @@ La extracción también hizo aparecer un concepto real del dominio. El equipo de
 - **Cuando cualquiera de las dos clases ya extiende otra cosa.** TypeScript tiene herencia simple. Usa [Extraer clase](../extraer-clase/) o un módulo compartido de funciones.
 - **Cuando la similitud es casual.** Dos clases que hoy comparten tres líneas de código por casualidad pero evolucionan por razones distintas deberían quedarse separadas; acoplarlas mediante una superclase ata sus futuros.
 - **Cuando las subclases necesitarían sobrescribir la mayor parte de lo que subes.** Esa es una señal de que el comportamiento «común» no es común. Una superclase llena de métodos que cada hija sobrescribe es peor que ninguna superclase.
-- **Cuando la jerarquía quedaría profunda.** Agregar un nivel encima de una jerarquía existente de dos niveles hace que quienes leen tengan que subir por varios archivos para entender un método, el [Problema del yoyó](../problema-del-yoyó/).
+- **Cuando la jerarquía quedaría profunda.** Añadir un nivel encima de una jerarquía existente de dos niveles hace que quienes leen tengan que subir por varios archivos para entender un método, el [Problema del yoyó](../problema-del-yoyó/).
 
 ## Refactorización inversa
 
-No hay una inversa exacta. Cuando una superclase que extrajiste termina con una sola subclase que agrega poco, [Colapsar jerarquía](../colapsar-jerarquía/) fusiona las dos. Cuando la herencia resulta ser la relación equivocada, [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) conserva el código compartido pero lo convierte en un componente.
+No hay una inversa exacta. Cuando una superclase que extrajiste termina con una sola subclase que añade poco, [Colapsar jerarquía](../colapsar-jerarquía/) fusiona las dos. Cuando la herencia resulta ser la relación equivocada, [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) conserva el código compartido pero lo convierte en un componente.
 
 ## Patrones relacionados
 

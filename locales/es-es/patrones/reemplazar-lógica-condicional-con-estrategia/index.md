@@ -25,40 +25,40 @@ related:
 
 ## Resumen
 
-Reemplazar lógica condicional con estrategia toma un método cuya lógica condicional elige una de varias variantes de un cálculo, mueve cada variante a su propio objeto detrás de una interfaz común y hace que la clase original delegue en la estrategia que guarda. El resultado es el [patrón Strategy](https://en.wikipedia.org/wiki/Strategy_pattern) de *Design Patterns*. Joshua Kerievsky nombró y describió esta refactorización en *Refactoring to Patterns* (2004). Es pariente cercana de [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) de Fowler, con una diferencia importante: las variantes se vuelven objetos separados con los que se compone el anfitrión, en lugar de subclases del anfitrión.
+Reemplazar lógica condicional con estrategia toma un método cuya lógica condicional elige una de varias variantes de un cálculo, mueve cada variante a su propio objeto detrás de una interfaz común y hace que la clase original delegue en la estrategia que guarda. El resultado es el [patrón Strategy](https://en.wikipedia.org/wiki/Strategy_pattern) de *Design Patterns*. Joshua Kerievsky nombró y describió esta refactorización en *Refactoring to Patterns* (2004). Es pariente cercana de [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) de Fowler, con una diferencia importante: las variantes se convierten en objetos separados con los que se compone el anfitrión, en lugar de subclases del anfitrión.
 
 ## Motivación
 
-Algunos métodos están dominados por un condicional que responde una sola pregunta: ¿qué variante de este algoritmo aplica? Una cotización de envío calculada de una forma para terrestre, de otra para exprés y de una tercera para carga. El cálculo de capital de un préstamo que difiere para préstamos a plazo, créditos revolventes y líneas asesoradas (el ejemplo de Kerievsky). Una regla fiscal que difiere por jurisdicción. El método normalmente empieza con dos ramas y crece una por cada cambio del negocio, hasta que es el olor [Complejidad condicional](../complejidad-condicional/): largo, anidado y arriesgado de tocar porque cada variante comparte el mismo cuerpo y las mismas variables locales.
+Algunos métodos están dominados por un condicional que responde una sola pregunta: ¿qué variante de este algoritmo se aplica? Una cotización de envío calculada de una forma para terrestre, de otra para exprés y de una tercera para carga. El cálculo de capital de un préstamo que difiere para préstamos a plazo, créditos renovables y líneas asesoradas (el ejemplo de Kerievsky). Una regla fiscal que difiere por jurisdicción. El método normalmente empieza con dos ramas y crece una por cada cambio del negocio, hasta que es el olor [Complejidad condicional](../complejidad-condicional/): largo, anidado y arriesgado de tocar porque cada variante comparte el mismo cuerpo y las mismas variables locales.
 
 Poner cada variante en su propia clase te da:
 
 - **Aislamiento.** Cada estrategia guarda la lógica de una variante y solo los datos que necesita. Cambiar los precios exprés no puede romper los precios de carga, porque ya no comparten el cuerpo de un método.
 - **Pruebas independientes.** Puedes probar cada estrategia con unas cuantas llamadas directas, sin construir un objeto anfitrión en el estado exacto que selecciona una rama.
-- **Extensión sin edición.** Agregar una variante significa agregar una clase y registrarla, no editar un condicional por el que pasan todas las demás variantes. Ese es el [Principio abierto-cerrado](../principio-abierto-cerrado/) en la práctica.
+- **Extensión sin edición.** Añadir una variante significa añadir una clase y registrarla, no editar un condicional por el que pasan todas las demás variantes. Ese es el [Principio abierto-cerrado](../principio-abierto-cerrado/) en la práctica.
 - **Elección en tiempo de ejecución.** Como el anfitrión guarda una estrategia en lugar de ser una, la variante se puede elegir desde la configuración, cambiarse por un doble de prueba o cambiar durante la vida del objeto.
 
 Ese último punto es la razón principal para elegir esta refactorización en lugar de Reemplazar condicional con polimorfismo. El movimiento de Fowler crea una subclase del propio anfitrión por cada variante, lo que funciona bien cuando la variante es fija durante la vida del objeto y el anfitrión no tiene mucho más que hacer. Pero la herencia te da un solo eje de variación. Si la clase anfitriona ya tiene subclases, o la variante puede cambiar después de la construcción (un envío que baja de exprés a terrestre), o el mismo cálculo lo necesitan varios anfitriones no relacionados, heredar del anfitrión es la herramienta equivocada. La discusión de Kerievsky sobre este compromiso es en esencia [Composición sobre herencia](../composición-sobre-herencia/) aplicada a un método.
 
-Kerievsky también es franco sobre el costo: más clases, más indirección y la necesidad de pasar datos entre el anfitrión y la estrategia. Si el condicional es pequeño y estable, recomienda dejarlo en paz, o simplemente aplicar [Descomponer condicional](../descomponer-condicional/) para hacerlo legible.
+Kerievsky también es franco sobre el coste: más clases, más indirección y la necesidad de pasar datos entre el anfitrión y la estrategia. Si el condicional es pequeño y estable, recomienda dejarlo en paz, o simplemente aplicar [Descomponer condicional](../descomponer-condicional/) para hacerlo legible.
 
 ## Mecánica
 
 Estos pasos siguen la secuencia de Kerievsky, adaptada a TypeScript.
 
 1. **Identifica el contexto:** la clase cuyo método contiene el condicional (el anfitrión). Escribe o confirma pruebas que cubran cada rama.
-2. **Crea una clase estrategia** con el nombre del comportamiento (por ejemplo `ShippingRate`), y usa [Mover función](../mover-función/) para mover a ella todo el método del cálculo. Deja en el anfitrión un método que delegue para que los llamadores no se vean afectados.
+2. **Crea una clase estrategia** con el nombre del comportamiento (por ejemplo `ShippingRate`), y usa [Mover función](../mover-función/) para mover a ella todo el método del cálculo. Deja en el anfitrión un método que delegue para que los llamadores no resulten afectados.
 3. **Decide cómo obtiene sus datos la estrategia.** Pasa los valores necesarios como parámetros, o pasa el anfitrión mismo y deja que la estrategia le pida lo que necesita. Prefiere pasar valores específicos cuando son pocos; pasar el anfitrión acopla la estrategia a toda la interfaz del anfitrión.
 4. **Dale al anfitrión un campo que guarde la estrategia** y proporciónala mediante el constructor (o una fábrica), para que el anfitrión ya no la construya en línea. Esta es una pequeña aplicación de la [Inyección de dependencias](../inyección-de-dependencias/).
-5. **Aplica [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) dentro de la estrategia:** convierte cada rama en una implementación de la interfaz de la estrategia. En TypeScript, una interfaz con varias clases que la implementan suele ser más limpia que una clase base abstracta. Mueve una rama a la vez y corre las pruebas después de cada una.
+5. **Aplica [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) dentro de la estrategia:** convierte cada rama en una implementación de la interfaz de la estrategia. En TypeScript, una interfaz con varias clases que la implementan suele ser más limpia que una clase base abstracta. Mueve una rama a la vez y ejecuta las pruebas después de cada una.
 6. **Mueve la selección** a donde se crea el anfitrión. El condicional que elige una variante no desaparece; se reduce a una sola búsqueda (un mapa de clave a estrategia, o una fábrica) en un solo lugar.
-7. **Borra el viejo campo de tipo** si el anfitrión guardaba un código solo para dirigir el condicional.
+7. **Borra el antiguo campo de tipo** si el anfitrión guardaba un código solo para dirigir el condicional.
 
 En TypeScript puedes detenerte antes. Si una estrategia tiene un solo método y no tiene estado, un tipo función (`(shipment: Parcel) => number`) es una estrategia perfectamente buena, y un registro de funciones indexado por el nombre de la variante reemplaza la jerarquía de clases. Usa clases cuando las estrategias necesitan parámetros de constructor, varios métodos o nombres que aparezcan en los stack traces y en los logs.
 
 ## Ejemplo
 
-Un servicio de preparación de pedidos cotiza costos de envío. A la clase `Shipment` le creció un condicional con una rama por cada método de envío.
+Un servicio de preparación de pedidos cotiza costes de envío. A la clase `Shipment` le creció un condicional con una rama por cada método de envío.
 
 ```typescript
 type ShippingMethod = "ground" | "express" | "freight" | "pickup";
@@ -99,7 +99,7 @@ class Shipment {
 }
 ```
 
-Funciona, y el `switch` es exhaustivo sobre un tipo unión, así que el compilador lo verifica. El problema es el crecimiento. El próximo trimestre trae la entrega el mismo día con un recargo por zona de la ciudad, precios de carga por transportista y una regla promocional de «terrestre gratis en compras de más de $75». Cada una cae en este método, y las reglas de `express` ya están enredadas con lógica de seguros que el envío terrestre no usa. La misma elección de método también dirige los estimados de entrega en otro archivo, con su propio `switch`: el olor [Switches repetidos](../switches-repetidos/).
+Funciona, y el `switch` es exhaustivo sobre un tipo unión, así que el compilador lo verifica. El problema es el crecimiento. El próximo trimestre trae la entrega el mismo día con un recargo por zona de la ciudad, precios de carga por transportista y una regla promocional de «terrestre gratis en compras de más de 75 $». Cada una cae en este método, y las reglas de `express` ya están enredadas con lógica de seguros que el envío terrestre no usa. La misma elección de método también dirige las estimaciones de entrega en otro archivo, con su propio `switch`: el olor [Switches repetidos](../switches-repetidos/).
 
 **Paso 1: define la interfaz de la estrategia** y mueve el cálculo detrás de ella. La estrategia solo necesita el paquete, así que pasa eso en lugar de todo el envío.
 
@@ -110,7 +110,7 @@ interface ShippingRate {
 }
 ```
 
-**Paso 2: una implementación por rama.** Mueve una rama a la vez, delegando desde el `switch` a la clase nueva, y corre las pruebas después de cada una.
+**Paso 2: una implementación por rama.** Mueve una rama a la vez, delegando desde el `switch` a la clase nueva, y ejecuta las pruebas después de cada una.
 
 ```typescript
 class GroundRate implements ShippingRate {
@@ -179,7 +179,7 @@ const shippingRates: Record<ShippingMethod, ShippingRate> = {
 };
 ```
 
-Tipar el registro como `Record<ShippingMethod, ShippingRate>` conserva la verificación de exhaustividad que tenías con el `switch`: agrega `"same-day"` a la unión y el compilador se queja hasta que registres una estrategia para él.
+Tipar el registro como `Record<ShippingMethod, ShippingRate>` conserva la verificación de exhaustividad que tenías con el `switch`: añade `"same-day"` a la unión y el compilador se queja hasta que registres una estrategia para él.
 
 Y el uso:
 
@@ -198,7 +198,7 @@ const flatRate: ShippingRate = { method: "ground", costCents: () => 500 };
 console.log(new Shipment("ORD-TEST", parcel, flatRate).costCents()); // 500
 ```
 
-La baja de categoría es el caso que descarta heredar de `Shipment`: un objeto no puede cambiar de clase, pero sí puede cambiar de estrategia. Si el `switch` del estimado de entrega también se mueve a `ShippingRate` como un segundo método, el switch repetido también desaparece.
+La baja de categoría es el caso que descarta heredar de `Shipment`: un objeto no puede cambiar de clase, pero sí puede cambiar de estrategia. Si el `switch` de la estimación de entrega también se mueve a `ShippingRate` como un segundo método, el switch repetido también desaparece.
 
 ## Cuándo usarlo
 
@@ -218,7 +218,7 @@ La baja de categoría es el caso que descarta heredar de `Shipment`: un objeto n
 
 ## Refactorización inversa
 
-Kerievsky no nombra una inversa. Cuando las estrategias resultan innecesarias (solo se usa una, o las variantes se colapsaron en una), integra la estrategia de vuelta en el anfitrión con el Inline Class de Fowler y pon cualquier variación que quede de vuelta en un condicional simple. Hazlo sin culpa: un patrón que ya no paga su indirección es un costo.
+Kerievsky no nombra una inversa. Cuando las estrategias resultan innecesarias (solo se usa una, o las variantes se colapsaron en una), integra la estrategia de vuelta en el anfitrión con el Inline Class de Fowler y pon cualquier variación que quede de vuelta en un condicional simple. Hazlo sin culpa: un patrón que ya no paga su indirección es un coste.
 
 ## Patrones relacionados
 
@@ -227,7 +227,7 @@ Kerievsky no nombra una inversa. Cuando las estrategias resultan innecesarias (s
 - [Reemplazar código de tipo con subclases](../reemplazar-código-de-tipo-con-subclases/): la alternativa basada en herencia cuando el código de tipo se fija en la construcción.
 - [Complejidad condicional](../complejidad-condicional/): el olor que trata esta refactorización.
 - [Switches repetidos](../switches-repetidos/): el mismo condicional en varios lugares; una estrategia con varios métodos los quita todos.
-- [Principio abierto-cerrado](../principio-abierto-cerrado/): agregar una estrategia extiende el comportamiento sin editar las ramas existentes.
+- [Principio abierto-cerrado](../principio-abierto-cerrado/): añadir una estrategia extiende el comportamiento sin editar las ramas existentes.
 - [Composición sobre herencia](../composición-sobre-herencia/): el principio de diseño detrás de elegir una estrategia en lugar de subclases.
 - [Inyección de dependencias](../inyección-de-dependencias/): cómo recibe el anfitrión su estrategia.
 

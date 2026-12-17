@@ -3,7 +3,7 @@ title: Colapsar jerarquía
 slug: colapsar-jerarquía
 category: refactorings
 kind: refactoring
-summary: Fusiona una subclase con su superclase, o la superclase con la subclase, cuando las dos se volvieron tan parecidas que mantenerlas separadas solo agrega indirección.
+summary: Fusiona una subclase con su superclase, o la superclase con la subclase, cuando las dos se han vuelto tan parecidas que mantenerlas separadas solo añade indirección.
 aliases:
   - Collapse Hierarchy
 tags:
@@ -28,7 +28,7 @@ Colapsar jerarquía fusiona una clase padre y una clase hija en una sola clase c
 
 ## Motivación
 
-Las jerarquías se desvían. Se extrajo una superclase porque se planeaban dos subclases; una se borró. Una subclase alguna vez sobrescribía cinco métodos; cuatro de esos comportamientos se subieron cuando resultaron ser universales. Un framework exigía una clase base; el framework se quitó y la clase base se quedó. En cada caso terminas con dos clases donde bastaría una, y cada persona que lee paga por la separación:
+Las jerarquías se desvían. Se extrajo una superclase porque se planificaban dos subclases; una se borró. Una subclase alguna vez sobrescribía cinco métodos; cuatro de esos comportamientos se subieron cuando resultaron ser universales. Un framework exigía una clase base; el framework se quitó y la clase base se quedó. En cada caso terminas con dos clases donde bastaría una, y cada persona que lee paga por la separación:
 
 - Para entender un objeto, tiene que leer dos archivos y averiguar qué métodos vienen de dónde.
 - Se pregunta si existen otras subclases, o si se esperan, y busca para averiguarlo.
@@ -37,17 +37,17 @@ Las jerarquías se desvían. Se extrajo una superclase porque se planeaban dos s
 
 Cuando una clase y su padre ya no son distintos, el consejo de Fowler es simple: fusiónalos. La prueba no es «¿esta jerarquía es perfecta?» sino «¿la separación todavía le dice a quien lee algo cierto?».
 
-**Colapsar jerarquía frente a Eliminar subclase.** Es fácil confundirlas, y la elección importa. [Eliminar subclase](../eliminar-subclase/) aplica cuando hay varias subclases cuya diferencia restante son datos: reemplazas las subclases con un campo para que la diferencia sobreviva como un valor. Colapsar jerarquía aplica cuando la diferencia misma desapareció: no hay nada que registrar en un campo, así que simplemente fusionas. Si terminarías con un campo que tiene un solo valor posible, lo que querías era Colapsar jerarquía.
+**Colapsar jerarquía frente a Eliminar subclase.** Es fácil confundirlas, y la elección importa. [Eliminar subclase](../eliminar-subclase/) se aplica cuando hay varias subclases cuya diferencia restante son datos: reemplazas las subclases con un campo para que la diferencia sobreviva como un valor. Colapsar jerarquía se aplica cuando la diferencia misma desapareció: no hay nada que registrar en un campo, así que simplemente fusionas. Si terminarías con un campo que tiene un solo valor posible, lo que querías era Colapsar jerarquía.
 
-**Colapsar jerarquía frente a Integrar clase.** [Integrar clase](../integrar-clase/) es la misma idea para la composición: un objeto delegado que hace demasiado poco se vuelve a integrar en su dueño. Colapsar jerarquía es la versión para la herencia.
+**Colapsar jerarquía frente a Integrar clase.** [Integrar clase](../integrar-clase/) es la misma idea para la composición: un objeto delegado que hace demasiado poco se reintegra en su dueño. Colapsar jerarquía es la versión para la herencia.
 
 ## Mecánica
 
 Estos pasos siguen la segunda edición de Fowler. Prueba después de cada paso.
 
 1. **Elige qué clase quitar.** Normalmente la sobreviviente es la que tiene el nombre que mejor describe la clase fusionada, que suele ser la que los llamadores ya usan. Si el código de fuera instancia la subclase, conservar el nombre de la subclase y quitar el padre puede ser menos disruptivo; si el código se refiere al padre como tipo en muchos lugares, conserva el padre.
-2. **Mueve todo a la sobreviviente.** Usa [Subir campo](../subir-campo/) y [Subir método](../subir-método/) si la que se va es la subclase, o [Bajar campo](../bajar-campo/) y [Bajar método](../bajar-método/) si la que se va es la superclase. Donde un método de la subclase sobrescribe un método del padre, normalmente gana la versión de la subclase; asegúrate de que nada siga dependiendo del comportamiento viejo del padre.
-3. **Ajusta todas las referencias a la clase que vas a quitar** para que usen la sobreviviente: anotaciones de tipo, expresiones `new`, revisiones `instanceof`, imports, registros de inyección de dependencias y configuración de serialización o de mapeo indexada por el nombre de la clase.
+2. **Mueve todo a la sobreviviente.** Usa [Subir campo](../subir-campo/) y [Subir método](../subir-método/) si la que se va es la subclase, o [Bajar campo](../bajar-campo/) y [Bajar método](../bajar-método/) si la que se va es la superclase. Donde un método de la subclase sobrescribe un método del padre, normalmente gana la versión de la subclase; asegúrate de que nada siga dependiendo del comportamiento antiguo del padre.
+3. **Ajusta todas las referencias a la clase que vas a quitar** para que usen la sobreviviente: anotaciones de tipo, expresiones `new`, comprobaciones `instanceof`, imports, registros de inyección de dependencias y configuración de serialización o de mapeo indexada por el nombre de la clase.
 4. **Borra la clase vacía.**
 5. **Prueba.**
 
@@ -165,7 +165,7 @@ export class Subscription {
 }
 ```
 
-Fíjate en las pequeñas limpiezas que salen solas. `protected` se vuelve `private`, porque ya no quedan subclases con quienes compartir. Se agregó un getter `renewsOn` porque una prueba antes se metía en la subclase para revisar la fecha; la clase fusionada lo puede exponer de forma honesta.
+Fíjate en las pequeñas limpiezas que salen solas. `protected` pasa a ser `private`, porque ya no quedan subclases con quienes compartir. Se añadió un getter `renewsOn` porque una prueba antes se metía en la subclase para revisar la fecha; la clase fusionada lo puede exponer de forma honesta.
 
 **Pasos 3 a 5: actualiza las referencias y borra el archivo.**
 
@@ -186,7 +186,7 @@ Si después sí llega un segundo modelo de cobro, está bien. Puedes volver a ap
 ## Cuándo usarlo
 
 - **Cuando una superclase tiene exactamente una subclase y no hay planes de más.** La abstracción no está abstrayendo nada.
-- **Cuando una subclase no agrega nada, o casi nada.** Con el tiempo sus sobrescrituras se subieron o se borraron, y lo que queda es un nombre.
+- **Cuando una subclase no añade nada, o casi nada.** Con el tiempo sus sobrescrituras se subieron o se borraron, y lo que queda es un nombre.
 - **Cuando se quitó un framework o una biblioteca que exigía la clase base.** La clase base es un fósil de esa dependencia.
 - **Cuando quienes leen se pierden una y otra vez entre dos niveles.** Si la gente abre rutinariamente el padre para entender a la hija y viceversa, una sola clase es más fácil de tener en la cabeza.
 - **Después de que otras refactorizaciones dejan vacío un nivel.** Subir método y Bajar método a menudo dejan hueca una clase; colápsala mientras el contexto está fresco.
@@ -196,7 +196,7 @@ Si después sí llega un segundo modelo de cobro, está bien. Puedes volver a ap
 - **Cuando existen otras subclases.** Colapsar un padre en una de varias hijas rompe a las demás. Considera [Eliminar subclase](../eliminar-subclase/) o deja la jerarquía en paz.
 - **Cuando la diferencia que queda son datos reales.** Si la subclase todavía significa «este es el tipo exprés», colapsar pierde esa información. Usa [Eliminar subclase](../eliminar-subclase/), que conserva la diferencia como un campo.
 - **Cuando la superclase es un punto de extensión publicado.** Si una biblioteca expone una clase abstracta para que los usuarios la extiendan, que tu código tenga una subclase no significa que el mundo tenga una. Quitarla rompe a los consumidores.
-- **Cuando la clase base existe para las pruebas o los mocks.** Algunos códigos usan una clase abstracta como interfaz para los dobles de prueba. En TypeScript, prefiere una `interface` para ese papel, y luego colapsa las clases concretas.
+- **Cuando la clase base existe para las pruebas o los mocks.** Algunos códigos usan una clase abstracta como interfaz para los dobles de prueba. En TypeScript, prefiere una `interface` para ese papel, y después colapsa las clases concretas.
 - **Cuando una segunda subclase de verdad es inminente.** Si el segundo tipo está programado para el próximo sprint, y no para «algún día», colapsar ahora solo para volver a extraer la próxima semana es trabajo inútil.
 
 ## Refactorización inversa
@@ -211,7 +211,7 @@ No hay una sola inversa en el catálogo de Fowler. [Extraer superclase](../extra
 - [Subir método](../subir-método/) y [Bajar método](../bajar-método/): los movimientos individuales que vacían una clase en la otra.
 - [Elemento perezoso](../elemento-perezoso/): el olor de una clase que ya no se paga a sí misma.
 - [Generalidad especulativa](../generalidad-especulativa/): el olor detrás de las clases base construidas para tipos que nunca llegaron.
-- [Problema del yoyó](../problema-del-yoyó/): el costo de lectura de las jerarquías profundas o innecesarias que colapsar reduce.
+- [Problema del yoyó](../problema-del-yoyó/): el coste de lectura de las jerarquías profundas o innecesarias que colapsar reduce.
 
 ## Referencias y lecturas adicionales
 
