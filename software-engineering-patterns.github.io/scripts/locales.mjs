@@ -12,7 +12,9 @@ export const LOCALE_LABELS = {
   'hi-001': 'हिन्दी (विश्व)',
   'ar-eg': 'العربية (مصر)',
   'ar-001': 'العربية (العالم)',
-  'es-mx': 'Español (México)'
+  'es-mx': 'Español (México)',
+  'es-001': 'Español (internacional)',
+  'es-es': 'Español (España)'
 };
 
 /** Each locale's name for its own language, for the "Translations" line. @type {Record<string, string>} */
@@ -24,7 +26,9 @@ export const LOCALE_ENDONYMS = {
   'hi-001': 'हिन्दी',
   'ar-eg': 'العربية',
   'ar-001': 'العربية',
-  'es-mx': 'Español'
+  'es-mx': 'Español',
+  'es-001': 'Español',
+  'es-es': 'Español'
 };
 
 /** The HTML lang attribute for each locale. @type {Record<string, string>} */
@@ -36,7 +40,9 @@ export const LOCALE_LANG = {
   'hi-001': 'hi',
   'ar-eg': 'ar-EG',
   'ar-001': 'ar',
-  'es-mx': 'es-MX'
+  'es-mx': 'es-MX',
+  'es-001': 'es',
+  'es-es': 'es-ES'
 };
 
 /** Right-to-left locales, which get <html dir="rtl">. */
@@ -47,7 +53,7 @@ export function localeLabel(code) {
   return LOCALE_LABELS[code] ?? code;
 }
 
-const SERVED_LOCALE_CODES = ['en-us', 'zh-cn', 'zh-001', 'hi-in', 'hi-001', 'ar-eg', 'ar-001', 'es-mx'];
+const SERVED_LOCALE_CODES = ['en-us', 'zh-cn', 'zh-001', 'hi-in', 'hi-001', 'ar-eg', 'ar-001', 'es-mx', 'es-001', 'es-es'];
 
 export const LOCALES = SERVED_LOCALE_CODES.map((code) => ({ code, label: localeLabel(code) }));
 export const DEFAULT_LOCALE = 'en-us';

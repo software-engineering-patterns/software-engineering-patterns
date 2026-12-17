@@ -410,7 +410,7 @@ const es = {
 };
 
 /** @type {Record<string, object>} */
-const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh, 'hi-in': hi, 'hi-001': hi, 'ar-eg': ar, 'ar-001': ar, 'es-mx': es };
+const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh, 'hi-in': hi, 'hi-001': hi, 'ar-eg': ar, 'ar-001': ar, 'es-mx': es, 'es-001': es, 'es-es': es };
 
 /** @param {any} base @param {any} override */
 function deepMerge(base, override) {

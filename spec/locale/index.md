@@ -73,6 +73,9 @@ Conventions for translated pages:
 - es-mx: Mexican Spanish, addressing the reader as “tú”, “” quotation marks;
   established English technical terms (Proxy, Singleton, Webhook) stay as
   they are. Slugs keep accents and ñ.
+- es-es: Spanish as used in Spain, adapted from es-mx: Spain vocabulary
+  (ordenador, móvil, vídeo, clave, informe, devolver, ralentizar), «»
+  quotation marks, and its own spec files for the few titles that change.
 
 While a locale is only partly translated, the site links an untranslated
 entry to its en-us page, so every published link works.
@@ -89,3 +92,5 @@ entry to its en-us page, so every published link works.
 | ar-eg | Complete |
 | ar-001 | Copy of ar-eg, complete |
 | es-mx | Complete |
+| es-001 | Copy of es-mx, complete |
+| es-es | Adapted from es-mx, complete |

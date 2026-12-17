@@ -1,0 +1,832 @@
+en_slug	slug	title
+abstract-factory	fábrica-abstracta	Fábrica abstracta
+builder	constructor	Constructor
+factory-method	método-de-fábrica	Método de fábrica
+prototype	prototipo	Prototipo
+singleton	singleton	Singleton
+adapter	adaptador	Adaptador
+bridge	puente	Puente
+composite	compuesto	Compuesto
+decorator	decorador	Decorador
+facade	fachada	Fachada
+flyweight	peso-ligero	Peso ligero
+proxy	proxy	Proxy
+chain-of-responsibility	cadena-de-responsabilidad	Cadena de responsabilidad
+command	comando	Comando
+interpreter	intérprete	Intérprete
+iterator	iterador	Iterador
+mediator	mediador	Mediador
+memento	memento	Memento
+observer	observador	Observador
+state	estado	Estado
+strategy	estrategia	Estrategia
+template-method	método-plantilla	Método plantilla
+visitor	visitante	Visitante
+object-pool	pool-de-objetos	Pool de objetos
+lazy-initialization	inicialización-diferida	Inicialización diferida
+multiton	multiton	Multiton
+dependency-injection	inyección-de-dependencias	Inyección de dependencias
+inversion-of-control	inversión-de-control	Inversión de control
+service-locator	localizador-de-servicios	Localizador de servicios
+null-object	objeto-nulo	Objeto nulo
+type-object	objeto-tipo	Objeto tipo
+extension-object	objeto-de-extensión	Objeto de extensión
+role-object	objeto-rol	Objeto rol
+mixin	mixin	Mixin
+marker-interface	interfaz-marcadora	Interfaz marcadora
+delegation	delegación	Delegación
+fluent-interface	interfaz-fluida	Interfaz fluida
+private-class-data	datos-privados-de-clase	Datos privados de clase
+servant	sirviente	Sirviente
+double-dispatch	doble-despacho	Doble despacho
+resource-acquisition-is-initialization	la-adquisición-de-recursos-es-inicialización	La adquisición de recursos es inicialización
+immutable-object	objeto-inmutable	Objeto inmutable
+finite-state-machine	máquina-de-estados-finitos	Máquina de estados finitos
+module	módulo	Módulo
+interceptor	interceptor	Interceptor
+wrapper-facade	fachada-envolvente	Fachada envolvente
+component-configurator	configurador-de-componentes	Configurador de componentes
+extension-interface	interfaz-de-extensión	Interfaz de extensión
+plugin	plugin	Plugin
+specification	especificación	Especificación
+information-expert	experto-en-información	Experto en información
+creator	creador	Creador
+controller-grasp	controlador	Controlador
+low-coupling	bajo-acoplamiento	Bajo acoplamiento
+high-cohesion	alta-cohesión	Alta cohesión
+polymorphism-grasp	polimorfismo	Polimorfismo
+pure-fabrication	fabricación-pura	Fabricación pura
+indirection	indirección	Indirección
+protected-variations	variaciones-protegidas	Variaciones protegidas
+single-responsibility-principle	principio-de-responsabilidad-única	Principio de responsabilidad única
+open-closed-principle	principio-abierto-cerrado	Principio abierto-cerrado
+liskov-substitution-principle	principio-de-sustitución-de-liskov	Principio de sustitución de Liskov
+interface-segregation-principle	principio-de-segregación-de-interfaces	Principio de segregación de interfaces
+dependency-inversion-principle	principio-de-inversión-de-dependencias	Principio de inversión de dependencias
+dont-repeat-yourself	no-te-repitas	No te repitas
+keep-it-simple	mantenlo-simple	Mantenlo simple
+you-arent-gonna-need-it	no-vas-a-necesitarlo	No vas a necesitarlo
+law-of-demeter	ley-de-deméter	Ley de Deméter
+separation-of-concerns	separación-de-responsabilidades	Separación de responsabilidades
+information-hiding	ocultamiento-de-información	Ocultamiento de información
+composition-over-inheritance	composición-sobre-herencia	Composición sobre herencia
+tell-dont-ask	ordena-no-preguntes	Ordena, no preguntes
+command-query-separation	separación-de-comandos-y-consultas	Separación de comandos y consultas
+principle-of-least-astonishment	principio-de-la-mínima-sorpresa	Principio de la mínima sorpresa
+robustness-principle	principio-de-robustez	Principio de robustez
+fail-fast	falla-rápido	Falla rápido
+hollywood-principle	principio-de-hollywood	Principio de Hollywood
+convention-over-configuration	convención-sobre-configuración	Convención sobre configuración
+worse-is-better	peor-es-mejor	Peor es mejor
+boy-scout-rule	regla-del-boy-scout	Regla del Boy Scout
+rule-of-three	regla-de-tres	Regla de tres
+acyclic-dependencies-principle	principio-de-dependencias-acíclicas	Principio de dependencias acíclicas
+stable-dependencies-principle	principio-de-dependencias-estables	Principio de dependencias estables
+stable-abstractions-principle	principio-de-abstracciones-estables	Principio de abstracciones estables
+reuse-release-equivalence-principle	principio-de-equivalencia-entre-reutilización-y-liberación	Principio de equivalencia entre reutilización y liberación
+common-closure-principle	principio-de-cierre-común	Principio de cierre común
+common-reuse-principle	principio-de-reutilización-común	Principio de reutilización común
+design-by-contract	diseño-por-contrato	Diseño por contrato
+galls-law	ley-de-gall	Ley de Gall
+layered-architecture	arquitectura-en-capas	Arquitectura en capas
+client-server-architecture	arquitectura-cliente-servidor	Arquitectura cliente-servidor
+peer-to-peer-architecture	arquitectura-entre-pares	Arquitectura entre pares
+pipes-and-filters	tuberías-y-filtros	Tuberías y filtros
+blackboard	pizarra	Pizarra
+broker	intermediario	Intermediario
+presentation-abstraction-control	presentación-abstracción-control	Presentación-abstracción-control
+microkernel-architecture	arquitectura-de-microkernel	Arquitectura de microkernel
+reflection-architecture	reflexión	Reflexión
+hexagonal-architecture	arquitectura-hexagonal	Arquitectura hexagonal
+onion-architecture	arquitectura-de-cebolla	Arquitectura de cebolla
+clean-architecture	arquitectura-limpia	Arquitectura limpia
+event-driven-architecture	arquitectura-dirigida-por-eventos	Arquitectura dirigida por eventos
+service-oriented-architecture	arquitectura-orientada-a-servicios	Arquitectura orientada a servicios
+microservice-architecture	arquitectura-de-microservicios	Arquitectura de microservicios
+modular-monolith	monolito-modular	Monolito modular
+monolithic-architecture	arquitectura-monolítica	Arquitectura monolítica
+serverless-architecture	arquitectura-sin-servidor	Arquitectura sin servidor
+space-based-architecture	arquitectura-basada-en-espacios	Arquitectura basada en espacios
+shared-nothing-architecture	arquitectura-sin-nada-compartido	Arquitectura sin nada compartido
+cell-based-architecture	arquitectura-basada-en-celdas	Arquitectura basada en celdas
+vertical-slice-architecture	arquitectura-de-cortes-verticales	Arquitectura de cortes verticales
+self-contained-systems	sistemas-autocontenidos	Sistemas autocontenidos
+entity-component-system	entidad-componente-sistema	Entidad componente sistema
+rules-engine	motor-de-reglas	Motor de reglas
+command-query-responsibility-segregation	segregación-de-responsabilidades-de-comandos-y-consultas	Segregación de responsabilidades de comandos y consultas
+event-sourcing	fuente-de-eventos	Fuente de eventos
+multitenancy	multitenencia	Multitenencia
+reactive-systems	sistemas-reactivos	Sistemas reactivos
+strangler-fig-application	aplicación-higuera-estranguladora	Aplicación higuera estranguladora
+transaction-script	guion-de-transacción	Guion de transacción
+domain-model	modelo-de-dominio	Modelo de dominio
+table-module	módulo-de-tabla	Módulo de tabla
+service-layer	capa-de-servicio	Capa de servicio
+table-data-gateway	pasarela-de-datos-de-tabla	Pasarela de datos de tabla
+row-data-gateway	pasarela-de-datos-de-fila	Pasarela de datos de fila
+active-record	registro-activo	Registro activo
+data-mapper	mapeador-de-datos	Mapeador de datos
+unit-of-work	unidad-de-trabajo	Unidad de trabajo
+identity-map	mapa-de-identidad	Mapa de identidad
+lazy-load	carga-diferida	Carga diferida
+identity-field	campo-de-identidad	Campo de identidad
+foreign-key-mapping	mapeo-de-clave-foránea	Mapeo de clave foránea
+association-table-mapping	mapeo-de-tabla-de-asociación	Mapeo de tabla de asociación
+dependent-mapping	mapeo-dependiente	Mapeo dependiente
+embedded-value	valor-incrustado	Valor incrustado
+serialized-lob	lob-serializado	LOB serializado
+single-table-inheritance	herencia-de-tabla-única	Herencia de tabla única
+class-table-inheritance	herencia-de-tabla-por-clase	Herencia de tabla por clase
+concrete-table-inheritance	herencia-de-tabla-concreta	Herencia de tabla concreta
+metadata-mapping	mapeo-de-metadatos	Mapeo de metadatos
+query-object	objeto-de-consulta	Objeto de consulta
+repository	repositorio	Repositorio
+page-controller	controlador-de-página	Controlador de página
+front-controller	controlador-frontal	Controlador frontal
+application-controller	controlador-de-aplicación	Controlador de aplicación
+template-view	vista-de-plantilla	Vista de plantilla
+transform-view	vista-de-transformación	Vista de transformación
+two-step-view	vista-en-dos-pasos	Vista en dos pasos
+remote-facade	fachada-remota	Fachada remota
+data-transfer-object	objeto-de-transferencia-de-datos	Objeto de transferencia de datos
+client-session-state	estado-de-sesión-en-el-cliente	Estado de sesión en el cliente
+server-session-state	estado-de-sesión-en-el-servidor	Estado de sesión en el servidor
+database-session-state	estado-de-sesión-en-la-base-de-datos	Estado de sesión en la base de datos
+gateway	pasarela	Pasarela
+mapper	mapeador	Mapeador
+layer-supertype	supertipo-de-capa	Supertipo de capa
+separated-interface	interfaz-separada	Interfaz separada
+registry	registro	Registro
+value-object	objeto-de-valor	Objeto de valor
+money	dinero	Dinero
+special-case	caso-especial	Caso especial
+service-stub	stub-de-servicio	Stub de servicio
+record-set	conjunto-de-registros	Conjunto de registros
+optimistic-offline-lock	bloqueo-optimista-fuera-de-línea	Bloqueo optimista fuera de línea
+pessimistic-offline-lock	bloqueo-pesimista-fuera-de-línea	Bloqueo pesimista fuera de línea
+coarse-grained-lock	bloqueo-de-grano-grueso	Bloqueo de grano grueso
+implicit-lock	bloqueo-implícito	Bloqueo implícito
+file-transfer	transferencia-de-archivos	Transferencia de archivos
+shared-database	base-de-datos-compartida	Base de datos compartida
+remote-procedure-invocation	invocación-de-procedimiento-remoto	Invocación de procedimiento remoto
+messaging	mensajería	Mensajería
+message-channel	canal-de-mensajes	Canal de mensajes
+message	mensaje	Mensaje
+message-router	enrutador-de-mensajes	Enrutador de mensajes
+message-translator	traductor-de-mensajes	Traductor de mensajes
+message-endpoint	extremo-de-mensajes	Extremo de mensajes
+point-to-point-channel	canal-punto-a-punto	Canal punto a punto
+publish-subscribe-channel	canal-de-publicación-suscripción	Canal de publicación-suscripción
+datatype-channel	canal-por-tipo-de-datos	Canal por tipo de datos
+invalid-message-channel	canal-de-mensajes-inválidos	Canal de mensajes inválidos
+dead-letter-channel	canal-de-mensajes-muertos	Canal de mensajes muertos
+guaranteed-delivery	entrega-garantizada	Entrega garantizada
+channel-adapter	adaptador-de-canal	Adaptador de canal
+messaging-bridge	puente-de-mensajería	Puente de mensajería
+message-bus	bus-de-mensajes	Bus de mensajes
+command-message	mensaje-de-comando	Mensaje de comando
+document-message	mensaje-de-documento	Mensaje de documento
+event-message	mensaje-de-evento	Mensaje de evento
+request-reply	solicitud-respuesta	Solicitud-respuesta
+return-address	dirección-de-retorno	Dirección de retorno
+correlation-identifier	identificador-de-correlación	Identificador de correlación
+message-sequence	secuencia-de-mensajes	Secuencia de mensajes
+message-expiration	expiración-de-mensajes	Expiración de mensajes
+format-indicator	indicador-de-formato	Indicador de formato
+content-based-router	enrutador-basado-en-contenido	Enrutador basado en contenido
+message-filter	filtro-de-mensajes	Filtro de mensajes
+dynamic-router	enrutador-dinámico	Enrutador dinámico
+recipient-list	lista-de-destinatarios	Lista de destinatarios
+splitter	divisor	Divisor
+aggregator	agregador	Agregador
+resequencer	resecuenciador	Resecuenciador
+composed-message-processor	procesador-de-mensajes-compuesto	Procesador de mensajes compuesto
+scatter-gather	dispersión-recolección	Dispersión-recolección
+routing-slip	hoja-de-ruta	Hoja de ruta
+process-manager	gestor-de-procesos	Gestor de procesos
+message-broker	intermediario-de-mensajes	Intermediario de mensajes
+envelope-wrapper	envoltura-de-sobre	Envoltura de sobre
+content-enricher	enriquecedor-de-contenido	Enriquecedor de contenido
+content-filter	filtro-de-contenido	Filtro de contenido
+claim-check	comprobante-de-reclamo	Comprobante de reclamo
+normalizer	normalizador	Normalizador
+canonical-data-model	modelo-de-datos-canónico	Modelo de datos canónico
+messaging-gateway	pasarela-de-mensajería	Pasarela de mensajería
+messaging-mapper	mapeador-de-mensajería	Mapeador de mensajería
+transactional-client	cliente-transaccional	Cliente transaccional
+polling-consumer	consumidor-por-sondeo	Consumidor por sondeo
+event-driven-consumer	consumidor-dirigido-por-eventos	Consumidor dirigido por eventos
+competing-consumers	consumidores-en-competencia	Consumidores en competencia
+message-dispatcher	despachador-de-mensajes	Despachador de mensajes
+selective-consumer	consumidor-selectivo	Consumidor selectivo
+durable-subscriber	suscriptor-duradero	Suscriptor duradero
+idempotent-receiver	receptor-idempotente	Receptor idempotente
+service-activator	activador-de-servicios	Activador de servicios
+control-bus	bus-de-control	Bus de control
+detour	desvío	Desvío
+wire-tap	escucha-de-línea	Escucha de línea
+message-history	historial-de-mensajes	Historial de mensajes
+message-store	almacén-de-mensajes	Almacén de mensajes
+smart-proxy	proxy-inteligente	Proxy inteligente
+test-message	mensaje-de-prueba	Mensaje de prueba
+channel-purger	purgador-de-canales	Purgador de canales
+write-ahead-log	registro-de-escritura-anticipada	Registro de escritura anticipada
+segmented-log	registro-segmentado	Registro segmentado
+low-water-mark	marca-de-agua-baja	Marca de agua baja
+high-water-mark	marca-de-agua-alta	Marca de agua alta
+leader-and-followers	líder-y-seguidores	Líder y seguidores
+leader-election	elección-de-líder	Elección de líder
+heartbeat	latido	Latido
+quorum	quórum	Quórum
+generation-clock	reloj-de-generación	Reloj de generación
+lamport-clock	reloj-de-lamport	Reloj de Lamport
+hybrid-logical-clock	reloj-lógico-híbrido	Reloj lógico híbrido
+version-vector	vector-de-versiones	Vector de versiones
+gossip-dissemination	diseminación-por-chismes	Diseminación por chismes
+consistent-hashing	hashing-consistente	Hashing consistente
+two-phase-commit	confirmación-en-dos-fases	Confirmación en dos fases
+replicated-log	registro-replicado	Registro replicado
+paxos	paxos	Paxos
+single-socket-channel	canal-de-un-solo-socket	Canal de un solo socket
+request-pipeline	canalización-de-solicitudes	Canalización de solicitudes
+request-batch	lote-de-solicitudes	Lote de solicitudes
+singular-update-queue	cola-de-actualización-singular	Cola de actualización singular
+request-waiting-list	lista-de-espera-de-solicitudes	Lista de espera de solicitudes
+follower-reads	lecturas-en-seguidores	Lecturas en seguidores
+versioned-value	valor-versionado	Valor versionado
+fixed-partitions	particiones-fijas	Particiones fijas
+key-range-partitions	particiones-por-rango-de-claves	Particiones por rango de claves
+lease	arrendamiento	Arrendamiento
+state-watch	vigilancia-de-estado	Vigilancia de estado
+clock-bound-wait	espera-acotada-por-reloj	Espera acotada por reloj
+emergent-leader	líder-emergente	Líder emergente
+primary-replica-replication	replicación-primario-réplica	Replicación primario-réplica
+multi-leader-replication	replicación-multilíder	Replicación multilíder
+leaderless-replication	replicación-sin-líder	Replicación sin líder
+conflict-free-replicated-data-type	tipo-de-datos-replicado-libre-de-conflictos	Tipo de datos replicado libre de conflictos
+distributed-lock	candado-distribuido	Candado distribuido
+fencing-token	token-de-cercado	Token de cercado
+saga	saga	Saga
+transactional-outbox	bandeja-de-salida-transaccional	Bandeja de salida transaccional
+transactional-inbox	bandeja-de-entrada-transaccional	Bandeja de entrada transaccional
+event-carried-state-transfer	transferencia-de-estado-transportada-por-eventos	Transferencia de estado transportada por eventos
+circuit-breaker	interruptor-automático	Interruptor automático
+retry	reintento	Reintento
+exponential-backoff-with-jitter	retroceso-exponencial-con-fluctuación	Retroceso exponencial con fluctuación
+timeout	tiempo-de-espera	Tiempo de espera
+bulkhead	mamparo	Mamparo
+rate-limiting	limitación-de-tasa	Limitación de tasa
+throttling	estrangulamiento	Estrangulamiento
+load-shedding	descarte-de-carga	Descarte de carga
+backpressure	contrapresión	Contrapresión
+fallback	alternativa-de-respaldo	Alternativa de respaldo
+graceful-degradation	degradación-elegante	Degradación elegante
+health-endpoint-monitoring	monitoreo-de-extremos-de-salud	Monitoreo de extremos de salud
+compensating-transaction	transacción-compensatoria	Transacción compensatoria
+hedged-requests	solicitudes-de-cobertura	Solicitudes de cobertura
+deadline-propagation	propagación-de-plazos	Propagación de plazos
+request-coalescing	fusión-de-solicitudes	Fusión de solicitudes
+steady-state	estado-estable	Estado estable
+handshaking	negociación	Negociación
+let-it-crash	déjalo-fallar	Déjalo fallar
+supervisor-tree	árbol-de-supervisores	Árbol de supervisores
+watchdog-timer	temporizador-de-vigilancia	Temporizador de vigilancia
+queue-based-load-leveling	nivelación-de-carga-basada-en-colas	Nivelación de carga basada en colas
+static-stability	estabilidad-estática	Estabilidad estática
+shuffle-sharding	fragmentación-aleatoria	Fragmentación aleatoria
+failover	conmutación-por-error	Conmutación por error
+idempotency-key	clave-de-idempotencia	Clave de idempotencia
+ambassador	embajador	Embajador
+sidecar	sidecar	Sidecar
+adapter-container	contenedor-adaptador	Contenedor adaptador
+asynchronous-request-reply	solicitud-respuesta-asíncrona	Solicitud-respuesta asíncrona
+backends-for-frontends	backends-para-frontends	Backends para frontends
+cache-aside	caché-lateral	Caché lateral
+choreography	coreografía	Coreografía
+orchestration	orquestación	Orquestación
+compute-resource-consolidation	consolidación-de-recursos-de-cómputo	Consolidación de recursos de cómputo
+deployment-stamps	sellos-de-despliegue	Sellos de despliegue
+externalized-configuration	configuración-externalizada	Configuración externalizada
+federated-identity	identidad-federada	Identidad federada
+gatekeeper	guardián	Guardián
+gateway-aggregation	agregación-en-la-pasarela	Agregación en la pasarela
+gateway-offloading	descarga-en-la-pasarela	Descarga en la pasarela
+gateway-routing	enrutamiento-en-la-pasarela	Enrutamiento en la pasarela
+geode	geodo	Geodo
+index-table	tabla-de-índices	Tabla de índices
+materialized-view	vista-materializada	Vista materializada
+priority-queue	cola-de-prioridad	Cola de prioridad
+quarantine	cuarentena	Cuarentena
+scheduler-agent-supervisor	supervisor-de-agente-programador	Supervisor de agente programador
+sequential-convoy	convoy-secuencial	Convoy secuencial
+sharding	fragmentación	Fragmentación
+static-content-hosting	alojamiento-de-contenido-estático	Alojamiento de contenido estático
+valet-key	clave-de-valet	Clave de valet
+autoscaling	escalado-automático	Escalado automático
+service-mesh	malla-de-servicios	Malla de servicios
+twelve-factor-app	aplicación-de-doce-factores	Aplicación de doce factores
+database-per-service	base-de-datos-por-servicio	Base de datos por servicio
+api-gateway	pasarela-de-api	Pasarela de API
+service-registry	registro-de-servicios	Registro de servicios
+client-side-discovery	descubrimiento-del-lado-del-cliente	Descubrimiento del lado del cliente
+server-side-discovery	descubrimiento-del-lado-del-servidor	Descubrimiento del lado del servidor
+self-registration	autorregistro	Autorregistro
+third-party-registration	registro-por-terceros	Registro por terceros
+decompose-by-business-capability	descomposición-por-capacidad-de-negocio	Descomposición por capacidad de negocio
+decompose-by-subdomain	descomposición-por-subdominio	Descomposición por subdominio
+service-per-team	servicio-por-equipo	Servicio por equipo
+transaction-log-tailing	seguimiento-del-registro-de-transacciones	Seguimiento del registro de transacciones
+polling-publisher	publicador-por-sondeo	Publicador por sondeo
+api-composition	composición-de-api	Composición de API
+microservice-chassis	chasis-de-microservicios	Chasis de microservicios
+service-template	plantilla-de-servicio	Plantilla de servicio
+access-token	token-de-acceso	Token de acceso
+single-service-per-host	un-solo-servicio-por-host	Un solo servicio por host
+service-per-container	servicio-por-contenedor	Servicio por contenedor
+branch-by-abstraction	rama-por-abstracción	Rama por abstracción
+parallel-run	ejecución-en-paralelo	Ejecución en paralelo
+tolerant-reader	lector-tolerante	Lector tolerante
+consumer-driven-contracts	contratos-dirigidos-por-el-consumidor	Contratos dirigidos por el consumidor
+anti-corruption-layer	capa-anticorrupción	Capa anticorrupción
+active-object	objeto-activo	Objeto activo
+monitor-object	objeto-monitor	Objeto monitor
+half-sync-half-async	mitad-síncrono-mitad-asíncrono	Mitad síncrono, mitad asíncrono
+leader-followers-concurrency	líder-seguidores	Líder/seguidores
+thread-local-storage	almacenamiento-local-de-hilo	Almacenamiento local de hilo
+reactor	reactor	Reactor
+proactor	proactor	Proactor
+acceptor-connector	aceptador-conector	Aceptador-conector
+asynchronous-completion-token	token-de-finalización-asíncrona	Token de finalización asíncrona
+scoped-locking	bloqueo-con-alcance	Bloqueo con alcance
+strategized-locking	bloqueo-con-estrategia	Bloqueo con estrategia
+thread-safe-interface	interfaz-segura-para-hilos	Interfaz segura para hilos
+double-checked-locking	bloqueo-con-doble-verificación	Bloqueo con doble verificación
+read-write-lock	candado-de-lectura-escritura	Candado de lectura-escritura
+balking	desistimiento	Desistimiento
+guarded-suspension	suspensión-con-guarda	Suspensión con guarda
+producer-consumer	productor-consumidor	Productor-consumidor
+thread-pool	pool-de-hilos	Pool de hilos
+future-and-promise	futuro-y-promesa	Futuro y promesa
+actor-model	modelo-de-actores	Modelo de actores
+communicating-sequential-processes	procesos-secuenciales-comunicantes	Procesos secuenciales comunicantes
+fork-join	bifurcación-unión	Bifurcación-unión
+work-stealing	robo-de-trabajo	Robo de trabajo
+barrier	barrera	Barrera
+copy-on-write	copia-en-escritura	Copia en escritura
+event-loop	bucle-de-eventos	Bucle de eventos
+structured-concurrency	concurrencia-estructurada	Concurrencia estructurada
+software-transactional-memory	memoria-transaccional-de-software	Memoria transaccional de software
+ring-buffer	búfer-circular	Búfer circular
+optimistic-concurrency-control	control-de-concurrencia-optimista	Control de concurrencia optimista
+pure-function	función-pura	Función pura
+higher-order-function	función-de-orden-superior	Función de orden superior
+function-composition	composición-de-funciones	Composición de funciones
+currying	currificación	Currificación
+partial-application	aplicación-parcial	Aplicación parcial
+closure	clausura	Clausura
+functor	funtor	Funtor
+applicative-functor	funtor-aplicativo	Funtor aplicativo
+monad	mónada	Mónada
+monoid	monoide	Monoide
+option-type	tipo-opción	Tipo opción
+result-type	tipo-resultado	Tipo resultado
+railway-oriented-programming	programación-orientada-a-rieles	Programación orientada a rieles
+lens	lente	Lente
+algebraic-data-type	tipo-de-datos-algebraico	Tipo de datos algebraico
+memoization	memoización	Memoización
+lazy-evaluation	evaluación-perezosa	Evaluación perezosa
+continuation-passing-style	estilo-de-paso-de-continuaciones	Estilo de paso de continuaciones
+free-monad	mónada-libre	Mónada libre
+tagless-final	tagless-final	Tagless final
+functional-core-imperative-shell	núcleo-funcional-capa-imperativa	Núcleo funcional, capa imperativa
+make-illegal-states-unrepresentable	haz-irrepresentables-los-estados-ilegales	Haz irrepresentables los estados ilegales
+parse-dont-validate	analiza-no-valides	Analiza, no valides
+typestate	estado-de-tipo	Estado de tipo
+branded-type	tipo-con-marca	Tipo con marca
+smart-constructor	constructor-inteligente	Constructor inteligente
+fold	plegado	Plegado
+trampoline	trampolín	Trampolín
+point-free-style	estilo-sin-puntos	Estilo sin puntos
+parser-combinator	combinador-de-analizadores	Combinador de analizadores
+reducer	reductor	Reductor
+read-through-cache	caché-de-lectura-directa	Caché de lectura directa
+write-through-cache	caché-de-escritura-directa	Caché de escritura directa
+write-behind-cache	caché-de-escritura-diferida	Caché de escritura diferida
+denormalization	desnormalización	Desnormalización
+polyglot-persistence	persistencia-políglota	Persistencia políglota
+change-data-capture	captura-de-datos-de-cambios	Captura de datos de cambios
+snapshot-event-sourcing	instantánea	Instantánea
+soft-delete	borrado-lógico	Borrado lógico
+temporal-table	tabla-temporal	Tabla temporal
+bitemporal-data	datos-bitemporales	Datos bitemporales
+slowly-changing-dimension	dimensión-de-cambio-lento	Dimensión de cambio lento
+star-schema	esquema-de-estrella	Esquema de estrella
+snowflake-schema	esquema-de-copo-de-nieve	Esquema de copo de nieve
+data-vault	bóveda-de-datos	Bóveda de datos
+data-lake	lago-de-datos	Lago de datos
+data-lakehouse	lakehouse-de-datos	Lakehouse de datos
+medallion-architecture	arquitectura-medallón	Arquitectura medallón
+lambda-architecture	arquitectura-lambda	Arquitectura lambda
+kappa-architecture	arquitectura-kappa	Arquitectura kappa
+data-mesh	malla-de-datos	Malla de datos
+extract-transform-load	extraer-transformar-cargar	Extraer, transformar, cargar
+extract-load-transform	extraer-cargar-transformar	Extraer, cargar, transformar
+mapreduce	mapreduce	MapReduce
+stream-processing	procesamiento-de-flujos	Procesamiento de flujos
+windowing-stream-processing	ventanas	Ventanas
+watermark-stream-processing	marca-de-agua	Marca de agua
+entity-attribute-value-model	modelo-entidad-atributo-valor	Modelo entidad-atributo-valor
+adjacency-list	lista-de-adyacencia	Lista de adyacencia
+closure-table	tabla-de-clausura	Tabla de clausura
+nested-set-model	modelo-de-conjuntos-anidados	Modelo de conjuntos anidados
+materialized-path	ruta-materializada	Ruta materializada
+single-table-design	diseño-de-tabla-única	Diseño de tabla única
+expand-and-contract	expandir-y-contraer	Expandir y contraer
+versioned-database-migrations	migraciones-de-base-de-datos-versionadas	Migraciones de base de datos versionadas
+connection-pool	pool-de-conexiones	Pool de conexiones
+ubiquitous-language	lenguaje-ubicuo	Lenguaje ubicuo
+bounded-context	contexto-delimitado	Contexto delimitado
+context-map	mapa-de-contextos	Mapa de contextos
+entity	entidad	Entidad
+aggregate	agregado	Agregado
+domain-service	servicio-de-dominio	Servicio de dominio
+application-service	servicio-de-aplicación	Servicio de aplicación
+domain-event	evento-de-dominio	Evento de dominio
+factory	fábrica	Fábrica
+module-domain-driven-design	módulo-de-dominio	Módulo de dominio
+shared-kernel	núcleo-compartido	Núcleo compartido
+customer-supplier	cliente-proveedor	Cliente-proveedor
+conformist	conformista	Conformista
+open-host-service	servicio-de-host-abierto	Servicio de host abierto
+published-language	lenguaje-publicado	Lenguaje publicado
+separate-ways	caminos-separados	Caminos separados
+partnership	asociación	Asociación
+core-domain	dominio-central	Dominio central
+generic-subdomain	subdominio-genérico	Subdominio genérico
+supporting-subdomain	subdominio-de-soporte	Subdominio de soporte
+intention-revealing-interface	interfaz-que-revela-la-intención	Interfaz que revela la intención
+event-storming	event-storming	Event Storming
+defense-in-depth	defensa-en-profundidad	Defensa en profundidad
+principle-of-least-privilege	principio-de-mínimo-privilegio	Principio de mínimo privilegio
+fail-safe-defaults	valores-predeterminados-a-prueba-de-fallos	Valores predeterminados a prueba de fallos
+complete-mediation	mediación-completa	Mediación completa
+economy-of-mechanism	economía-de-mecanismos	Economía de mecanismos
+open-design	diseño-abierto	Diseño abierto
+separation-of-privilege	separación-de-privilegios	Separación de privilegios
+least-common-mechanism	mecanismo-común-mínimo	Mecanismo común mínimo
+psychological-acceptability	aceptabilidad-psicológica	Aceptabilidad psicológica
+zero-trust-architecture	arquitectura-de-confianza-cero	Arquitectura de confianza cero
+secure-by-default	seguro-por-defecto	Seguro por defecto
+single-sign-on	inicio-de-sesión-único	Inicio de sesión único
+delegated-authorization	autorización-delegada	Autorización delegada
+role-based-access-control	control-de-acceso-basado-en-roles	Control de acceso basado en roles
+attribute-based-access-control	control-de-acceso-basado-en-atributos	Control de acceso basado en atributos
+relationship-based-access-control	control-de-acceso-basado-en-relaciones	Control de acceso basado en relaciones
+policy-enforcement-point	punto-de-aplicación-de-políticas	Punto de aplicación de políticas
+capability-based-security	seguridad-basada-en-capacidades	Seguridad basada en capacidades
+api-key	clave-de-api	Clave de API
+multi-factor-authentication	autenticación-multifactor	Autenticación multifactor
+salted-password-hashing	hash-de-contraseñas-con-sal	Hash de contraseñas con sal
+mutual-tls	tls-mutuo	TLS mutuo
+secrets-management	gestión-de-secretos	Gestión de secretos
+envelope-encryption	cifrado-de-sobre	Cifrado de sobre
+tokenization-data-security	tokenización	Tokenización
+input-validation	validación-de-entradas	Validación de entradas
+output-encoding	codificación-de-salidas	Codificación de salidas
+parameterized-query	consulta-parametrizada	Consulta parametrizada
+sandbox	caja-de-arena	Caja de arena
+privilege-separation	separación-de-privilegios-de-procesos	Separación de privilegios de procesos
+threat-modeling	modelado-de-amenazas	Modelado de amenazas
+audit-trail	pista-de-auditoría	Pista de auditoría
+arrange-act-assert	preparar-actuar-afirmar	Preparar-actuar-afirmar
+given-when-then	dado-cuando-entonces	Dado-cuando-entonces
+four-phase-test	prueba-en-cuatro-fases	Prueba en cuatro fases
+test-double	doble-de-prueba	Doble de prueba
+mock-object	objeto-simulado	Objeto simulado
+test-stub	stub-de-prueba	Stub de prueba
+fake-object	objeto-falso	Objeto falso
+test-spy	espía-de-prueba	Espía de prueba
+dummy-object	objeto-ficticio	Objeto ficticio
+fresh-fixture	fixture-nuevo	Fixture nuevo
+shared-fixture	fixture-compartido	Fixture compartido
+object-mother	madre-de-objetos	Madre de objetos
+test-data-builder	constructor-de-datos-de-prueba	Constructor de datos de prueba
+custom-assertion	aserción-personalizada	Aserción personalizada
+parameterized-test	prueba-parametrizada	Prueba parametrizada
+page-object	objeto-de-página	Objeto de página
+screenplay-pattern	patrón-screenplay	Patrón Screenplay
+humble-object	objeto-humilde	Objeto humilde
+seam	costura	Costura
+sprout-method	método-brote	Método brote
+wrap-method	método-envolvente	Método envolvente
+characterization-test	prueba-de-caracterización	Prueba de caracterización
+approval-testing	pruebas-de-aprobación	Pruebas de aprobación
+property-based-testing	pruebas-basadas-en-propiedades	Pruebas basadas en propiedades
+mutation-testing	pruebas-de-mutación	Pruebas de mutación
+fuzz-testing	pruebas-de-fuzzing	Pruebas de fuzzing
+test-pyramid	pirámide-de-pruebas	Pirámide de pruebas
+test-driven-development	desarrollo-guiado-por-pruebas	Desarrollo guiado por pruebas
+behavior-driven-development	desarrollo-guiado-por-el-comportamiento	Desarrollo guiado por el comportamiento
+hermetic-test	prueba-hermética	Prueba hermética
+service-virtualization	virtualización-de-servicios	Virtualización de servicios
+smoke-test	prueba-de-humo	Prueba de humo
+chaos-engineering	ingeniería-del-caos	Ingeniería del caos
+model-view-controller	modelo-vista-controlador	Modelo-vista-controlador
+model-view-presenter	modelo-vista-presentador	Modelo-vista-presentador
+model-view-viewmodel	modelo-vista-modelo-de-vista	Modelo-vista-modelo de vista
+model-view-update	modelo-vista-actualización	Modelo-vista-actualización
+presentation-model	modelo-de-presentación	Modelo de presentación
+passive-view	vista-pasiva	Vista pasiva
+flux	flux	Flux
+container-presentational-components	componentes-contenedores-y-de-presentación	Componentes contenedores y de presentación
+higher-order-component	componente-de-orden-superior	Componente de orden superior
+render-props	render-props	Render props
+compound-components	componentes-compuestos	Componentes compuestos
+provider	proveedor	Proveedor
+micro-frontends	microfrontends	Microfrontends
+islands-architecture	arquitectura-de-islas	Arquitectura de islas
+server-side-rendering	renderizado-del-lado-del-servidor	Renderizado del lado del servidor
+static-site-generation	generación-de-sitios-estáticos	Generación de sitios estáticos
+progressive-enhancement	mejora-progresiva	Mejora progresiva
+optimistic-ui	interfaz-optimista	Interfaz optimista
+skeleton-screen	pantalla-esqueleto	Pantalla esqueleto
+virtualized-list	lista-virtualizada	Lista virtualizada
+debounce-and-throttle	debounce-y-throttle	Debounce y throttle
+app-shell	shell-de-aplicación	Shell de aplicación
+atomic-design	diseño-atómico	Diseño atómico
+signals	señales	Señales
+resource-oriented-design	diseño-orientado-a-recursos	Diseño orientado a recursos
+hateoas	hateoas	HATEOAS
+pagination	paginación	Paginación
+api-versioning	versionado-de-api	Versionado de API
+long-running-operation	operación-de-larga-duración	Operación de larga duración
+webhook	webhook	Webhook
+batch-request	solicitud-por-lotes	Solicitud por lotes
+partial-response	respuesta-parcial	Respuesta parcial
+conditional-request	solicitud-condicional	Solicitud condicional
+problem-details	detalles-del-problema	Detalles del problema
+content-negotiation	negociación-de-contenido	Negociación de contenido
+api-deprecation	deprecación-de-api	Deprecación de API
+schema-federation	federación-de-esquemas	Federación de esquemas
+api-first-design	diseño-api-primero	Diseño API primero
+continuous-integration	integración-continua	Integración continua
+continuous-delivery	entrega-continua	Entrega continua
+continuous-deployment	despliegue-continuo	Despliegue continuo
+deployment-pipeline	pipeline-de-despliegue	Pipeline de despliegue
+trunk-based-development	desarrollo-basado-en-el-tronco	Desarrollo basado en el tronco
+feature-toggle	interruptor-de-funcionalidades	Interruptor de funcionalidades
+blue-green-deployment	despliegue-azul-verde	Despliegue azul-verde
+canary-release	lanzamiento-canario	Lanzamiento canario
+dark-launch	lanzamiento-oscuro	Lanzamiento oscuro
+traffic-mirroring	réplica-de-tráfico	Réplica de tráfico
+rolling-deployment	despliegue-gradual	Despliegue gradual
+a-b-testing	pruebas-a-b	Pruebas A/B
+infrastructure-as-code	infraestructura-como-código	Infraestructura como código
+immutable-infrastructure	infraestructura-inmutable	Infraestructura inmutable
+phoenix-server	servidor-fénix	Servidor fénix
+gitops	gitops	GitOps
+policy-as-code	políticas-como-código	Políticas como código
+build-once-deploy-many	compila-una-vez-despliega-muchas	Compila una vez, despliega muchas
+semantic-versioning	versionado-semántico	Versionado semántico
+monorepo	monorepositorio	Monorepositorio
+distributed-tracing	rastreo-distribuido	Rastreo distribuido
+log-aggregation	agregación-de-registros	Agregación de registros
+structured-logging	registro-estructurado	Registro estructurado
+application-metrics	métricas-de-aplicación	Métricas de aplicación
+exception-tracking	seguimiento-de-excepciones	Seguimiento de excepciones
+synthetic-monitoring	monitoreo-sintético	Monitoreo sintético
+service-level-objective	objetivo-de-nivel-de-servicio	Objetivo de nivel de servicio
+error-budget	presupuesto-de-errores	Presupuesto de errores
+golden-signals	señales-doradas	Señales doradas
+runbook	manual-de-operaciones	Manual de operaciones
+blameless-postmortem	postmortem-sin-culpa	Postmortem sin culpa
+incident-command	comando-de-incidentes	Comando de incidentes
+game-day	día-de-simulacro	Día de simulacro
+docs-as-code	documentación-como-código	Documentación como código
+conways-law	ley-de-conway	Ley de Conway
+inverse-conway-maneuver	maniobra-inversa-de-conway	Maniobra inversa de Conway
+stream-aligned-team	equipo-alineado-al-flujo	Equipo alineado al flujo
+platform-team	equipo-de-plataforma	Equipo de plataforma
+enabling-team	equipo-habilitador	Equipo habilitador
+complicated-subsystem-team	equipo-de-subsistema-complicado	Equipo de subsistema complicado
+two-pizza-team	equipo-de-dos-pizzas	Equipo de dos pizzas
+feature-team	equipo-de-funcionalidad	Equipo de funcionalidad
+cross-functional-team	equipo-multifuncional	Equipo multifuncional
+pair-programming	programación-en-pareja	Programación en pareja
+mob-programming	programación-en-grupo	Programación en grupo
+code-review	revisión-de-código	Revisión de código
+collective-code-ownership	propiedad-colectiva-del-código	Propiedad colectiva del código
+architect-also-implements	el-arquitecto-también-implementa	El arquitecto también implementa
+architecture-decision-record	registro-de-decisiones-de-arquitectura	Registro de decisiones de arquitectura
+request-for-comments-process	proceso-de-solicitud-de-comentarios	Proceso de solicitud de comentarios
+architecture-fitness-function	función-de-aptitud-de-arquitectura	Función de aptitud de arquitectura
+walking-skeleton	esqueleto-ambulante	Esqueleto ambulante
+tracer-bullet	bala-trazadora	Bala trazadora
+spike	spike	Spike
+minimum-viable-product	producto-mínimo-viable	Producto mínimo viable
+timeboxing	tiempo-acotado	Tiempo acotado
+work-in-progress-limit	límite-de-trabajo-en-curso	Límite de trabajo en curso
+definition-of-done	definición-de-terminado	Definición de terminado
+user-story	historia-de-usuario	Historia de usuario
+retrospective	retrospectiva	Retrospectiva
+daily-stand-up	reunión-diaria	Reunión diaria
+sustainable-pace	ritmo-sostenible	Ritmo sostenible
+inner-source	inner-source	Inner source
+golden-path	camino-dorado	Camino dorado
+community-of-practice	comunidad-de-práctica	Comunidad de práctica
+dogfooding	dogfooding	Dogfooding
+developer-experience-survey	encuesta-de-experiencia-de-desarrollo	Encuesta de experiencia de desarrollo
+augmented-llm	llm-aumentado	LLM aumentado
+prompt-chaining	encadenamiento-de-prompts	Encadenamiento de prompts
+llm-routing	enrutamiento-de-llm	Enrutamiento de LLM
+sectioning-and-voting	seccionamiento-y-votación	Seccionamiento y votación
+orchestrator-workers	orquestador-trabajadores	Orquestador-trabajadores
+evaluator-optimizer	evaluador-optimizador	Evaluador-optimizador
+autonomous-agent	agente-autónomo	Agente autónomo
+react	react	ReAct
+tool-use	uso-de-herramientas	Uso de herramientas
+retrieval-augmented-generation	generación-aumentada-por-recuperación	Generación aumentada por recuperación
+agentic-retrieval	recuperación-agéntica	Recuperación agéntica
+reflection-agent	reflexión-del-agente	Reflexión del agente
+human-in-the-loop	humano-en-el-circuito	Humano en el circuito
+guardrails	barandillas	Barandillas
+llm-as-a-judge	llm-como-juez	LLM como juez
+few-shot-prompting	prompting-con-pocos-ejemplos	Prompting con pocos ejemplos
+chain-of-thought-prompting	prompting-de-cadena-de-pensamiento	Prompting de cadena de pensamiento
+structured-output	salida-estructurada	Salida estructurada
+semantic-caching	caché-semántica	Caché semántica
+agent-memory	memoria-del-agente	Memoria del agente
+context-window-management	gestión-de-la-ventana-de-contexto	Gestión de la ventana de contexto
+embeddings	embeddings	Embeddings
+feature-store	almacén-de-características	Almacén de características
+hashed-feature	característica-con-hash	Característica con hash
+feature-cross	cruce-de-características	Cruce de características
+transform-ml	transformación	Transformación
+checkpoints	puntos-de-control	Puntos de control
+transfer-learning	aprendizaje-por-transferencia	Aprendizaje por transferencia
+ensembles	ensambles	Ensambles
+cascade	cascada	Cascada
+rebalancing	rebalanceo	Rebalanceo
+reframing	replanteamiento	Replanteamiento
+two-phase-predictions	predicciones-en-dos-fases	Predicciones en dos fases
+stateless-serving-function	función-de-servicio-sin-estado	Función de servicio sin estado
+batch-serving	servicio-por-lotes	Servicio por lotes
+continued-model-evaluation	evaluación-continua-del-modelo	Evaluación continua del modelo
+model-versioning	versionado-de-modelos	Versionado de modelos
+ml-pipeline	pipeline-de-ml	Pipeline de ML
+big-ball-of-mud	gran-bola-de-lodo	Gran bola de lodo
+god-object	objeto-dios	Objeto dios
+spaghetti-code	código-espagueti	Código espagueti
+lava-flow	flujo-de-lava	Flujo de lava
+golden-hammer	martillo-de-oro	Martillo de oro
+boat-anchor	ancla-de-barco	Ancla de barco
+poltergeist	poltergeist	Poltergeist
+functional-decomposition-anti-pattern	descomposición-funcional	Descomposición funcional
+stovepipe-system	sistema-chimenea	Sistema chimenea
+vendor-lock-in	dependencia-del-proveedor	Dependencia del proveedor
+analysis-paralysis	parálisis-por-análisis	Parálisis por análisis
+design-by-committee	diseño-por-comité	Diseño por comité
+mushroom-management	gestión-de-hongos	Gestión de hongos
+death-march	marcha-de-la-muerte	Marcha de la muerte
+cargo-cult-programming	programación-de-culto-al-cargo	Programación de culto al cargo
+copy-and-paste-programming	programación-de-copiar-y-pegar	Programación de copiar y pegar
+reinventing-the-wheel	reinventar-la-rueda	Reinventar la rueda
+not-invented-here	no-inventado-aquí	No inventado aquí
+hard-coding	codificación-rígida	Codificación rígida
+inner-platform-effect	efecto-de-plataforma-interna	Efecto de plataforma interna
+anemic-domain-model	modelo-de-dominio-anémico	Modelo de dominio anémico
+sequential-coupling	acoplamiento-secuencial	Acoplamiento secuencial
+yo-yo-problem	problema-del-yoyó	Problema del yoyó
+circular-dependency	dependencia-circular	Dependencia circular
+distributed-monolith	monolito-distribuido	Monolito distribuido
+nanoservices	nanoservicios	Nanoservicios
+big-bang-rewrite	reescritura-total	Reescritura total
+long-lived-feature-branch	rama-de-funcionalidad-de-larga-vida	Rama de funcionalidad de larga vida
+big-design-up-front	gran-diseño-por-adelantado	Gran diseño por adelantado
+premature-optimization	optimización-prematura	Optimización prematura
+gold-plating	chapado-en-oro	Chapado en oro
+second-system-effect	efecto-del-segundo-sistema	Efecto del segundo sistema
+bikeshedding	discusión-del-cobertizo-para-bicicletas	Discusión del cobertizo para bicicletas
+adding-people-to-a-late-project	agregar-personas-a-un-proyecto-retrasado	Agregar personas a un proyecto retrasado
+hero-developer	desarrollador-héroe	Desarrollador héroe
+snowflake-server	servidor-copo-de-nieve	Servidor copo de nieve
+leaky-abstraction	abstracción-con-fugas	Abstracción con fugas
+dependency-hell	infierno-de-dependencias	Infierno de dependencias
+callback-hell	infierno-de-callbacks	Infierno de callbacks
+busy-waiting	espera-activa	Espera activa
+error-hiding	ocultamiento-de-errores	Ocultamiento de errores
+exceptions-as-control-flow	excepciones-como-control-de-flujo	Excepciones como control de flujo
+stringly-typed	tipado-con-cadenas	Tipado con cadenas
+magic-pushbutton	botón-mágico	Botón mágico
+n-1-query-problem	problema-de-consultas-n-1	Problema de consultas N+1
+busy-database	base-de-datos-ocupada	Base de datos ocupada
+busy-front-end	frontend-ocupado	Frontend ocupado
+chatty-i-o	e-s-conversadora	E/S conversadora
+extraneous-fetching	obtención-innecesaria	Obtención innecesaria
+improper-instantiation	instanciación-inadecuada	Instanciación inadecuada
+monolithic-persistence	persistencia-monolítica	Persistencia monolítica
+no-caching	sin-caché	Sin caché
+noisy-neighbor	vecino-ruidoso	Vecino ruidoso
+retry-storm	tormenta-de-reintentos	Tormenta de reintentos
+synchronous-i-o	e-s-síncrona	E/S síncrona
+ice-cream-cone	cono-de-helado	Cono de helado
+flaky-test	prueba-intermitente	Prueba intermitente
+fragile-test	prueba-frágil	Prueba frágil
+shared-mutable-state	estado-mutable-compartido	Estado mutable compartido
+mysterious-name	nombre-misterioso	Nombre misterioso
+duplicated-code	código-duplicado	Código duplicado
+long-function	función-larga	Función larga
+long-parameter-list	lista-de-parámetros-larga	Lista de parámetros larga
+global-data	datos-globales	Datos globales
+mutable-data	datos-mutables	Datos mutables
+divergent-change	cambio-divergente	Cambio divergente
+shotgun-surgery	cirugía-de-escopeta	Cirugía de escopeta
+feature-envy	envidia-de-funcionalidad	Envidia de funcionalidad
+data-clumps	grupos-de-datos	Grupos de datos
+primitive-obsession	obsesión-por-los-primitivos	Obsesión por los primitivos
+repeated-switches	switches-repetidos	Switches repetidos
+loops-code-smell	bucles	Bucles
+lazy-element	elemento-perezoso	Elemento perezoso
+speculative-generality	generalidad-especulativa	Generalidad especulativa
+temporary-field	campo-temporal	Campo temporal
+message-chains	cadenas-de-mensajes	Cadenas de mensajes
+middle-man	intermediario-innecesario	Intermediario innecesario
+insider-trading	tráfico-de-información-privilegiada	Tráfico de información privilegiada
+large-class	clase-grande	Clase grande
+alternative-classes-with-different-interfaces	clases-alternativas-con-interfaces-diferentes	Clases alternativas con interfaces diferentes
+data-class	clase-de-datos	Clase de datos
+refused-bequest	legado-rechazado	Legado rechazado
+comments-code-smell	comentarios	Comentarios
+dead-code	código-muerto	Código muerto
+magic-number	número-mágico	Número mágico
+flag-argument	argumento-bandera	Argumento bandera
+arrow-code	código-en-flecha	Código en flecha
+parallel-inheritance-hierarchies	jerarquías-de-herencia-paralelas	Jerarquías de herencia paralelas
+combinatorial-explosion	explosión-combinatoria	Explosión combinatoria
+conditional-complexity	complejidad-condicional	Complejidad condicional
+extract-function	extraer-función	Extraer función
+inline-function	integrar-función	Integrar función
+extract-variable	extraer-variable	Extraer variable
+inline-variable	integrar-variable	Integrar variable
+change-function-declaration	cambiar-declaración-de-función	Cambiar declaración de función
+encapsulate-variable	encapsular-variable	Encapsular variable
+rename-variable	renombrar-variable	Renombrar variable
+introduce-parameter-object	introducir-objeto-parámetro	Introducir objeto parámetro
+combine-functions-into-class	combinar-funciones-en-clase	Combinar funciones en clase
+combine-functions-into-transform	combinar-funciones-en-transformación	Combinar funciones en transformación
+split-phase	dividir-fase	Dividir fase
+encapsulate-record	encapsular-registro	Encapsular registro
+encapsulate-collection	encapsular-colección	Encapsular colección
+replace-primitive-with-object	reemplazar-primitivo-con-objeto	Reemplazar primitivo con objeto
+replace-temp-with-query	reemplazar-temporal-con-consulta	Reemplazar temporal con consulta
+extract-class	extraer-clase	Extraer clase
+inline-class	integrar-clase	Integrar clase
+hide-delegate	ocultar-delegado	Ocultar delegado
+remove-middle-man	eliminar-intermediario	Eliminar intermediario
+substitute-algorithm	sustituir-algoritmo	Sustituir algoritmo
+move-function	mover-función	Mover función
+move-field	mover-campo	Mover campo
+move-statements-into-function	mover-sentencias-a-la-función	Mover sentencias a la función
+move-statements-to-callers	mover-sentencias-a-los-llamadores	Mover sentencias a los llamadores
+replace-inline-code-with-function-call	reemplazar-código-en-línea-con-llamada-a-función	Reemplazar código en línea con llamada a función
+slide-statements	deslizar-sentencias	Deslizar sentencias
+split-loop	dividir-bucle	Dividir bucle
+replace-loop-with-pipeline	reemplazar-bucle-con-pipeline	Reemplazar bucle con pipeline
+remove-dead-code	eliminar-código-muerto	Eliminar código muerto
+split-variable	dividir-variable	Dividir variable
+rename-field	renombrar-campo	Renombrar campo
+replace-derived-variable-with-query	reemplazar-variable-derivada-con-consulta	Reemplazar variable derivada con consulta
+change-reference-to-value	cambiar-referencia-a-valor	Cambiar referencia a valor
+change-value-to-reference	cambiar-valor-a-referencia	Cambiar valor a referencia
+decompose-conditional	descomponer-condicional	Descomponer condicional
+consolidate-conditional-expression	consolidar-expresión-condicional	Consolidar expresión condicional
+replace-nested-conditional-with-guard-clauses	reemplazar-condicional-anidado-con-cláusulas-de-guarda	Reemplazar condicional anidado con cláusulas de guarda
+replace-conditional-with-polymorphism	reemplazar-condicional-con-polimorfismo	Reemplazar condicional con polimorfismo
+introduce-special-case	introducir-caso-especial	Introducir caso especial
+introduce-assertion	introducir-aserción	Introducir aserción
+separate-query-from-modifier	separar-consulta-de-modificador	Separar consulta de modificador
+parameterize-function	parametrizar-función	Parametrizar función
+remove-flag-argument	eliminar-argumento-bandera	Eliminar argumento bandera
+preserve-whole-object	preservar-el-objeto-completo	Preservar el objeto completo
+replace-parameter-with-query	reemplazar-parámetro-con-consulta	Reemplazar parámetro con consulta
+replace-query-with-parameter	reemplazar-consulta-con-parámetro	Reemplazar consulta con parámetro
+remove-setting-method	eliminar-método-de-asignación	Eliminar método de asignación
+replace-constructor-with-factory-function	reemplazar-constructor-con-función-de-fábrica	Reemplazar constructor con función de fábrica
+replace-function-with-command	reemplazar-función-con-comando	Reemplazar función con comando
+replace-command-with-function	reemplazar-comando-con-función	Reemplazar comando con función
+pull-up-method	subir-método	Subir método
+pull-up-field	subir-campo	Subir campo
+pull-up-constructor-body	subir-cuerpo-del-constructor	Subir cuerpo del constructor
+push-down-method	bajar-método	Bajar método
+push-down-field	bajar-campo	Bajar campo
+replace-type-code-with-subclasses	reemplazar-código-de-tipo-con-subclases	Reemplazar código de tipo con subclases
+remove-subclass	eliminar-subclase	Eliminar subclase
+extract-superclass	extraer-superclase	Extraer superclase
+collapse-hierarchy	colapsar-jerarquía	Colapsar jerarquía
+replace-subclass-with-delegate	reemplazar-subclase-con-delegado	Reemplazar subclase con delegado
+replace-superclass-with-delegate	reemplazar-superclase-con-delegado	Reemplazar superclase con delegado
+replace-magic-literal	reemplazar-literal-mágico	Reemplazar literal mágico
+replace-error-code-with-exception	reemplazar-código-de-error-con-excepción	Reemplazar código de error con excepción
+introduce-null-object	introducir-objeto-nulo	Introducir objeto nulo
+replace-conditional-logic-with-strategy	reemplazar-lógica-condicional-con-estrategia	Reemplazar lógica condicional con estrategia
+move-accumulation-to-collecting-parameter	mover-acumulación-a-parámetro-colector	Mover acumulación a parámetro colector

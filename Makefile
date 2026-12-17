@@ -18,6 +18,8 @@ validate: ## Validate every entry in locales/en-us/patterns/ and every translate
 	node bin/validate-locale.mjs ar-eg
 	node bin/validate-locale.mjs ar-001
 	node bin/validate-locale.mjs es-mx
+	node bin/validate-locale.mjs es-001
+	node bin/validate-locale.mjs es-es
 
 index: ## Regenerate each locale's patterns/index.md
 	node bin/generate-index.mjs
