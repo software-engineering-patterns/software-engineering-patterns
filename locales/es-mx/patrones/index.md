@@ -1,6 +1,6 @@
 # Patrones
 
-Este es el catálogo completo: 801 entradas en 24 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 831 entradas en 24 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
@@ -17,8 +17,8 @@ Este es el catálogo completo: 801 entradas en 24 categorías. Cada entrada es u
 - [Concurrencia](#concurrencia) (30)
 - [Programación funcional](#programación-funcional) (31)
 - [Datos](#datos) (35)
-- [Diseño guiado por el dominio](#diseño-guiado-por-el-dominio) (6)
-- [Seguridad](#seguridad) (25)
+- [Diseño guiado por el dominio](#diseño-guiado-por-el-dominio) (22)
+- [Seguridad](#seguridad) (32)
 - [Pruebas](#pruebas) (33)
 - [Interfaz de usuario](#interfaz-de-usuario) (24)
 - [Diseño de API](#diseño-de-api) (14)
@@ -27,7 +27,7 @@ Este es el catálogo completo: 801 entradas en 24 categorías. Cada entrada es u
 - [IA y aprendizaje automático](#ia-y-aprendizaje-automático) (38)
 - [Antipatrones](#antipatrones) (59)
 - [Olores de código](#olores-de-código) (31)
-- [Refactorizaciones](#refactorizaciones) (59)
+- [Refactorizaciones](#refactorizaciones) (66)
 
 ## Diseño orientado a objetos
 
@@ -549,11 +549,34 @@ Patrones estratégicos y tácticos para modelar dominios de negocio complejos en
 - [Entidad](entidad/): Modela un objeto de dominio que se define por una identidad continua a lo largo del tiempo y de los cambios de estado, y no por sus atributos.
 - [Agregado](agregado/): Agrupa entidades y objetos de valor en un conjunto con una raíz que protege sus invariantes y que se carga, se cambia y se guarda como una sola unidad.
 - [Servicio de dominio](servicio-de-dominio/): Pon una operación de dominio importante que no pertenece de forma natural a ninguna entidad ni objeto de valor en un servicio sin estado nombrado en el lenguaje ubicuo.
+- [Servicio de aplicación](servicio-de-aplicación/): Un servicio delgado en el borde del modelo de dominio que ejecuta un caso de uso a la vez, cargando agregados, diciéndoles qué hacer y confirmando el resultado, mientras mantiene fuera de sí las reglas de negocio.
+- [Evento de dominio](evento-de-dominio/): Un registro inmutable de algo que pasó en el dominio y que les importa a las personas expertas en el dominio, nombrado en pasado y generado por el modelo para que otras partes del sistema puedan reaccionar.
+- [Fábrica](fábrica/): Un objeto o método cuyo único trabajo es crear un objeto de dominio complejo o un agregado completo en un estado válido, para que los clientes pidan lo que necesitan sin saber cómo se arma.
+- [Módulo de dominio](módulo-de-dominio/): Un grupo con nombre de conceptos de dominio muy relacionados dentro de un contexto delimitado, elegido para que su frontera cuente parte de la historia del modelo y mantenga bajo el acoplamiento entre grupos.
+- [Núcleo compartido](núcleo-compartido/): Dos equipos comparten explícitamente una parte pequeña del modelo de dominio y de su código, de la que son dueños juntos, y acuerdan que ninguno la cambia sin el otro.
+- [Cliente-proveedor](cliente-proveedor/): Un equipo río arriba (el proveedor) y un equipo río abajo (el cliente) acuerdan que las necesidades del de río abajo se planean dentro del trabajo del de río arriba, con pruebas de aceptación automatizadas escritas por el cliente y ejecutadas por el proveedor.
+- [Conformista](conformista/): Cuando un equipo río arriba no te va a acomodar y la traducción cuesta más de lo que ahorra, adopta a propósito el modelo de río arriba como propio y dedica tu esfuerzo a otra cosa.
+- [Servicio de host abierto](servicio-de-host-abierto/): Dales a los muchos consumidores de un contexto delimitado un solo protocolo bien definido y documentado, en lugar de construir una integración a la medida para cada uno.
+- [Lenguaje publicado](lenguaje-publicado/): Intercambia información entre contextos delimitados en un lenguaje compartido y bien documentado al que cada lado traduce de ida y de vuelta, en lugar de hacerlo en el modelo interno de algún contexto.
+- [Caminos separados](caminos-separados/): Cuando el beneficio de integrar dos contextos delimitados es pequeño y el costo es grande, decide no integrarlos en absoluto y deja que cada uno resuelva sus propios problemas de forma independiente.
+- [Asociación](asociación/): Cuando los contextos delimitados de dos equipos tienen éxito o fracasan juntos, haz que planeen, integren y liberen en conjunto como socios en lugar de que uno le dicte al otro.
+- [Dominio central](dominio-central/): Identifica la parte del dominio que le da al negocio su ventaja competitiva, y concentra ahí a tus mejores personas, el modelado más profundo y el diseño más cuidadoso.
+- [Subdominio genérico](subdominio-genérico/): Identifica las partes de tu negocio que necesita toda empresa en tu situación pero en las que ninguna compite, y cómpralas, adóptalas o constrúyelas al mínimo en lugar de modelarlas con cuidado.
+- [Subdominio de soporte](subdominio-de-soporte/): Una parte del negocio que es específica de cómo operas y de la que depende el núcleo, pero que no te diferencia, así que la construyes tú mismo de la forma más simple que puedas.
+- [Interfaz que revela la intención](interfaz-que-revela-la-intención/): Nombra las clases, las operaciones y los parámetros por el efecto y el propósito que tienen en el dominio, no por cómo funcionan, para que quienes llaman puedan usarlos correctamente sin leer la implementación.
+- [Event Storming](event-storming/): Un taller colaborativo en el que las personas desarrolladoras y las expertas en el dominio mapean un proceso de negocio como una línea de tiempo de eventos de dominio en notas adhesivas, para descubrir rápido el dominio, sus problemas y sus fronteras.
 
 ## Seguridad
 
 Patrones de autenticación, autorización, secretos, manejo de entradas y defensa en profundidad.
 
+- [Defensa en profundidad](defensa-en-profundidad/): Protege un activo con varias capas independientes de controles para que la falla de cualquiera de ellas no lo deje expuesto.
+- [Principio de mínimo privilegio](principio-de-mínimo-privilegio/): Dale a cada persona usuaria, proceso y componente solo los permisos que necesita para su trabajo actual, y solo durante el tiempo que los necesite.
+- [Valores predeterminados a prueba de fallos](valores-predeterminados-a-prueba-de-fallos/): Basa las decisiones de acceso en el permiso explícito en lugar de la exclusión, para que todo lo que no se otorgó, y cualquier error, termine en una denegación.
+- [Mediación completa](mediación-completa/): Revisa la autoridad en cada acceso a cada objeto, en lugar de confiar en una revisión anterior, en una decisión en caché o en el camino que tomó la solicitud.
+- [Economía de mecanismos](economía-de-mecanismos/): Mantén los mecanismos de seguridad lo más pequeños y simples posible, para que puedan revisarse, probarse y merecer confianza.
+- [Diseño abierto](diseño-abierto/): Diseña un sistema para que siga siendo seguro aun cuando las personas atacantes sepan exactamente cómo funciona, con la seguridad apoyada solo en secretos pequeños y reemplazables como las llaves.
+- [Separación de privilegios](separación-de-privilegios/): Exige dos o más condiciones independientes, en manos de distintas personas, programas o credenciales, antes de permitir una acción sensible, para que ninguna falla o traición individual baste.
 - [Mecanismo común mínimo](mecanismo-común-mínimo/): Minimiza los mecanismos que comparten varias personas usuarias y de los que todas dependen, porque cada mecanismo compartido es un camino por el que se puede filtrar información y un punto único en el que toda persona usuaria debe confiar.
 - [Aceptabilidad psicológica](aceptabilidad-psicológica/): Diseña los mecanismos de seguridad para que el camino seguro sea el fácil y natural, y para que coincida con la forma en que las personas ya piensan en lo que quieren proteger.
 - [Arquitectura de confianza cero](arquitectura-de-confianza-cero/): No concedas confianza implícita por la ubicación en la red; autentica y autoriza cada solicitud según su persona usuaria, su carga de trabajo y su dispositivo, con contexto actualizado y una política central.
@@ -949,3 +972,10 @@ Transformaciones pequeñas que preservan el comportamiento y mejoran el diseño 
 - [Eliminar subclase](eliminar-subclase/) (refactorización): Reemplaza las subclases que ya no cargan suficiente comportamiento distinto con un campo en la superclase, para que la variación se vuelva datos en lugar de un tipo.
 - [Extraer superclase](extraer-superclase/) (refactorización): Cuando dos clases hacen cosas parecidas, crea un padre común y mueve a él sus campos y métodos compartidos, para que el comportamiento compartido se escriba una sola vez.
 - [Colapsar jerarquía](colapsar-jerarquía/) (refactorización): Fusiona una subclase con su superclase, o la superclase con la subclase, cuando las dos se volvieron tan parecidas que mantenerlas separadas solo agrega indirección.
+- [Reemplazar subclase con delegado](reemplazar-subclase-con-delegado/) (refactorización): Mueve el comportamiento de una subclase a un objeto delegado aparte que guarda la que era la superclase, para que la variación pueda cambiar en tiempo de ejecución y combinarse con otras variaciones.
+- [Reemplazar superclase con delegado](reemplazar-superclase-con-delegado/) (refactorización): Cuando una clase hereda de una superclase cuya interfaz no le queda, deja de heredar y guarda en su lugar una instancia de la que era la superclase, reenviando solo las operaciones que tienen sentido.
+- [Reemplazar literal mágico](reemplazar-literal-mágico/) (refactorización): Dale nombre a un número o una cadena sin explicación en el código reemplazándolo con una constante con buen nombre (o un conjunto tipado de constantes), para que quienes leen vean lo que significa y los cambios ocurran en un solo lugar.
+- [Reemplazar código de error con excepción](reemplazar-código-de-error-con-excepción/) (refactorización): Deja de señalar las fallas con valores de retorno especiales como -1, null o un código de estado, y lanza una excepción que el llamador no pueda ignorar en silencio.
+- [Introducir objeto nulo](introducir-objeto-nulo/) (refactorización): Reemplaza las revisiones repetidas de un colaborador ausente con un objeto de la misma interfaz cuyos métodos hacen lo neutro, no hacer nada, para que los llamadores lo puedan usar sin preguntar si está ahí.
+- [Reemplazar lógica condicional con estrategia](reemplazar-lógica-condicional-con-estrategia/) (refactorización): Mueve cada rama de un condicional que elige entre variantes de un cálculo a su propio objeto estrategia, y deja que el anfitrión delegue en la estrategia que se le haya dado.
+- [Mover acumulación a parámetro colector](mover-acumulación-a-parámetro-colector/) (refactorización): Cuando un método largo va armando un resultado en una variable local, pasa ese acumulador como parámetro a métodos extraídos más pequeños, para que cada uno agregue su parte a la misma colección.
