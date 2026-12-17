@@ -1,6 +1,6 @@
 # Patrones
 
-Este es el catálogo completo: 447 entradas en 14 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 537 entradas en 18 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
@@ -11,13 +11,17 @@ Este es el catálogo completo: 447 entradas en 14 categorías. Cada entrada es u
 - [Arquitectura de aplicaciones empresariales](#arquitectura-de-aplicaciones-empresariales) (48)
 - [Integración empresarial](#integración-empresarial) (64)
 - [Sistemas distribuidos](#sistemas-distribuidos) (40)
-- [Resiliencia](#resiliencia) (13)
+- [Resiliencia](#resiliencia) (26)
+- [Diseño en la nube](#diseño-en-la-nube) (29)
+- [Microservicios](#microservicios) (3)
 - [Seguridad](#seguridad) (25)
 - [Pruebas](#pruebas) (33)
 - [Interfaz de usuario](#interfaz-de-usuario) (24)
 - [Diseño de API](#diseño-de-api) (14)
 - [DevOps y entrega](#devops-y-entrega) (34)
 - [Organización](#organización) (33)
+- [IA y aprendizaje automático](#ia-y-aprendizaje-automático) (38)
+- [Antipatrones](#antipatrones) (7)
 
 ## Diseño orientado a objetos
 
@@ -342,6 +346,61 @@ Patrones que mantienen un sistema funcionando cuando sus dependencias son lentas
 - [Degradación elegante](degradación-elegante/): Diseña el sistema para que mantenga funcionando sus funciones más importantes, con calidad o funcionalidades reducidas, cuando partes de él fallan o cuando se queda corto de capacidad.
 - [Monitoreo de extremos de salud](monitoreo-de-extremos-de-salud/): Expón extremos dedicados que reporten si una instancia de servicio está viva y lista, para que los balanceadores de carga, los orquestadores y el monitoreo puedan actuar según su salud.
 - [Transacción compensatoria](transacción-compensatoria/): Deshaz los efectos de los pasos que ya se confirmaron ejecutando operaciones nuevas que los revierten semánticamente, cuando una operación de varios pasos no puede revertirse de forma atómica.
+- [Solicitudes de cobertura](solicitudes-de-cobertura/): Envía una solicitud a una réplica y, si no ha respondido dentro de una latencia típica, envía una copia a otra réplica y usa la que responda primero.
+- [Propagación de plazos](propagación-de-plazos/): Fija un solo plazo donde una solicitud entra al sistema y pasa el tiempo restante junto con cada llamada posterior, para que ningún servicio siga trabajando en una respuesta que nadie está esperando.
+- [Fusión de solicitudes](fusión-de-solicitudes/): Cuando muchos solicitantes piden lo mismo al mismo tiempo, haz una sola llamada al backend y comparte su resultado con todos ellos.
+- [Estado estable](estado-estable/): Para cada mecanismo que acumula un recurso, como datos, registros, entradas de caché o archivos, construye un mecanismo correspondiente que lo recicle, para que el sistema pueda ejecutarse indefinidamente sin limpieza humana.
+- [Negociación](negociación/): Permite que un servidor les diga a sus clientes, antes de que envíen trabajo, si puede tomar ese trabajo, para que quienes llaman esperen o vayan a otro lado en lugar de amontonarse sobre un servidor ocupado.
+- [Déjalo fallar](déjalo-fallar/): Escribe los workers para el camino feliz, deja que fallen ruidosamente ante cualquier cosa inesperada y confía en un supervisor aislado para que los reinicie en un estado bueno conocido.
+- [Árbol de supervisores](árbol-de-supervisores/): Organiza los procesos en una jerarquía donde cada supervisor vigila a sus hijos, los reinicia según una estrategia declarada cuando fallan y escala a su propio padre cuando los reinicios dejan de ayudar.
+- [Temporizador de vigilancia](temporizador-de-vigilancia/): Ejecuta una cuenta regresiva que un componente sano debe reiniciar con regularidad; si la cuenta regresiva llega alguna vez a cero, supón que el componente está colgado y toma una acción correctiva, como reiniciarlo.
+- [Nivelación de carga basada en colas](nivelación-de-carga-basada-en-colas/): Pon una cola durable entre los productores de trabajo y el servicio que lo hace, para que las ráfagas se acumulen en la cola y el servicio las vacíe a un ritmo constante que pueda sostener.
+- [Estabilidad estática](estabilidad-estática/): Diseña un sistema para que, cuando falle una dependencia, siga haciendo exactamente lo que ya estaba haciendo, sin necesidad de hacer cambios, llamar a un plano de control o pasar a un modo especial de recuperación.
+- [Fragmentación aleatoria](fragmentación-aleatoria/): Dale a cada cliente su propia combinación pequeña de workers, elegida de forma pseudoaleatoria de un pool compartido, para que un problema causado por un cliente afecte solo a los pocos otros cuyas combinaciones se traslapan por completo con la suya.
+- [Conmutación por error](conmutación-por-error/): Mantén lista una copia redundante de un componente crítico, detecta cuando el activo falla y cambia el trabajo a la copia, asegurándote de que el viejo no pueda seguir actuando como si todavía estuviera a cargo.
+- [Clave de idempotencia](clave-de-idempotencia/): El cliente adjunta una clave única a cada solicitud lógica para que el servidor pueda reconocer un reintento y devolver el resultado original en lugar de realizar la operación dos veces.
+
+## Diseño en la nube
+
+Patrones para construir, escalar y operar aplicaciones sobre infraestructura elástica en la nube.
+
+- [Embajador](embajador/): Ejecuta un proceso auxiliar junto a tu servicio que haga de proxy de sus llamadas salientes a una dependencia remota, manejando los detalles de conexión como los reintentos, los tiempos de espera, el enrutamiento y las credenciales para que la aplicación no tenga que hacerlo.
+- [Sidecar](sidecar/): Despliega un proceso de apoyo junto a cada instancia de una aplicación, compartiendo su ciclo de vida, su host y sus recursos, para que puedan agregarse capacidades transversales sin cambiar la propia aplicación.
+- [Contenedor adaptador](contenedor-adaptador/): Ejecuta un contenedor auxiliar junto a una aplicación que traduzca las salidas idiosincráticas de la aplicación, como métricas, registros o señales de salud, a la interfaz estándar que espera el resto de la plataforma.
+- [Solicitud-respuesta asíncrona](solicitud-respuesta-asíncrona/): Acepta de inmediato una solicitud de larga duración con una ubicación de estatus, haz el trabajo en segundo plano y deja que el cliente sondee esa ubicación hasta que el resultado esté listo.
+- [Backends para frontends](backends-para-frontends/): Dale a cada tipo de interfaz de usuario su propio backend del lado del servidor, a cargo del equipo que construye esa interfaz, para que cada cliente reciba una API con la forma de sus pantallas en lugar de un compromiso compartido por todos.
+- [Caché lateral](caché-lateral/): Deja que la aplicación revise primero una caché, cargue desde el almacén de datos ante un fallo y ponga el resultado en la caché, e invalide las entradas en caché cuando cambie los datos subyacentes.
+- [Coreografía](coreografía/): Deja que cada servicio reaccione a los eventos de los demás y publique los suyos, para que un proceso de negocio surja de decisiones locales sin un coordinador central.
+- [Orquestación](orquestación/): Pon a un coordinador a cargo de un proceso de varios pasos, para que le diga a cada servicio qué hacer, rastree el progreso y decida qué pasa después, incluida la compensación.
+- [Consolidación de recursos de cómputo](consolidación-de-recursos-de-cómputo/): Ejecuta varias tareas o componentes en una sola unidad de cómputo cuando sus perfiles de recursos, escalamiento y ciclo de vida encajan, para elevar la utilización y reducir el costo y la carga operativa.
+- [Sellos de despliegue](sellos-de-despliegue/): Despliega muchas copias independientes e idénticas de toda tu pila de aplicación, cada una atendiendo a un subconjunto de tenants o de tráfico, y enruta cada solicitud a su sello.
+- [Configuración externalizada](configuración-externalizada/): Guarda fuera del artefacto desplegable los ajustes que varían entre entornos o cambian en tiempo de ejecución, y haz que la aplicación los lea de su entorno o de un almacén de configuración.
+- [Identidad federada](identidad-federada/): Delega la autenticación de las personas usuarias a proveedores de identidad externos de confianza y acepta los claims firmados que emiten, en lugar de guardar y revisar credenciales en cada aplicación.
+- [Guardián](guardián/): Pon un host dedicado y con privilegios mínimos frente a tus servicios de confianza que valide y sanee cada solicitud antes de pasarla, para que un borde comprometido no pueda alcanzar directamente tus llaves ni tus datos.
+- [Agregación en la pasarela](agregación-en-la-pasarela/): Deja que una pasarela acepte una solicitud del cliente, la distribuya a varios servicios del backend y devuelva una sola respuesta combinada, para que los clientes dejen de pagar por muchos viajes de ida y vuelta.
+- [Descarga en la pasarela](descarga-en-la-pasarela/): Saca de cada servicio los asuntos compartidos y especializados, como la terminación de TLS, la autenticación, la compresión y la limitación de tasa, y llévalos a una pasarela, para que los servicios puedan enfocarse en la lógica de negocio.
+- [Enrutamiento en la pasarela](enrutamiento-en-la-pasarela/): Expón muchos servicios, o muchas versiones de un servicio, detrás de un solo extremo y deja que una pasarela enrute cada solicitud al backend correcto según su ruta, su host, sus encabezados u otros atributos.
+- [Geodo](geodo/): Despliega copias completas de tu backend en varias regiones geográficas, cada una capaz de atender a cualquier persona usuaria y cualquier solicitud sobre datos replicados globalmente, y enruta a las personas usuarias al geodo sano más cercano.
+- [Tabla de índices](tabla-de-índices/): Construye tus propios índices secundarios como tablas extra indexadas por los campos que consultas, para que un almacén de datos que solo busca por clave primaria pueda responder otras consultas de forma eficiente.
+- [Vista materializada](vista-materializada/): Precalcula y guarda los datos que necesita una consulta, con la forma que necesita, para que las lecturas sigan siendo rápidas incluso cuando los datos de origen están dispersos o guardados en un formato incómodo de consultar.
+- [Cola de prioridad](cola-de-prioridad/): Procesa los mensajes urgentes antes que los rutinarios dándoles una prioridad a las solicitudes y dejando que los consumidores tomen primero el trabajo de mayor prioridad.
+- [Cuarentena](cuarentena/): Retén los artefactos de terceros, como paquetes, imágenes de contenedores e imágenes de sistema operativo, en un área aislada hasta que un proceso automatizado los verifique y los marque como seguros de usar.
+- [Supervisor de agente programador](supervisor-de-agente-programador/): Coordina una operación distribuida de varios pasos con un programador que conduce los pasos, agentes que llaman a cada servicio remoto y un supervisor que detecta los pasos atorados o fallidos y los recupera.
+- [Convoy secuencial](convoy-secuencial/): Procesa los mensajes relacionados estrictamente en orden, uno a la vez por grupo, mientras los distintos grupos se procesan en paralelo.
+- [Fragmentación](fragmentación/): Divide un conjunto de datos grande de forma horizontal entre varias bases de datos independientes, llamadas fragmentos, para que el almacenamiento, el rendimiento y las fallas escalen con el número de fragmentos en lugar de con los límites de un solo servidor.
+- [Alojamiento de contenido estático](alojamiento-de-contenido-estático/): Sirve los archivos que no cambian por solicitud (scripts, hojas de estilo, imágenes, descargas, sitios estáticos completos) directamente desde un almacenamiento de objetos y una red de distribución de contenido en lugar de desde tus servidores de aplicaciones.
+- [Llave de valet](llave-de-valet/): Dale a un cliente un token o una URL firmada de vida corta y alcance estrecho para que pueda leer o escribir directamente un recurso específico en un servicio de almacenamiento, sin que tu aplicación retransmita los datos.
+- [Escalado automático](escalado-automático/): Agrega y quita capacidad de cómputo de forma automática en respuesta a la demanda medida o prevista, dentro de los límites que fijes, para que el sistema siga respondiendo sin pagar por capacidad pico ociosa.
+- [Malla de servicios](malla-de-servicios/): Una capa de infraestructura dedicada de proxies, gestionada por un plano de control central, que maneja el tráfico entre servicios (cifrado, identidad, reintentos, tiempos de espera, enrutamiento y telemetría) fuera del código de tu aplicación.
+- [Aplicación de doce factores](aplicación-de-doce-factores/): Doce prácticas para construir servicios que se despliegan limpiamente en plataformas en la nube, manteniendo la configuración en el entorno, los procesos sin estado y desechables, los servicios de respaldo intercambiables y las compilaciones separadas de las publicaciones.
+
+## Microservicios
+
+Patrones para dividir, desplegar y operar un sistema como muchos servicios pequeños que se despliegan de forma independiente.
+
+- [Base de datos por servicio](base-de-datos-por-servicio/): Dale a cada microservicio su propio almacén de datos privado que solo él puede leer y escribir, y comparte los datos solo mediante la API del servicio o sus eventos.
+- [Pasarela de API](pasarela-de-api/): Pon un punto de entrada único frente a tus microservicios que enrute, componga y asegure las solicitudes de los clientes para que los clientes nunca hablen directamente con los servicios internos.
+- [Registro de servicios](registro-de-servicios/): Mantén una base de datos viva de las instancias de los servicios y sus ubicaciones de red, para que los clientes y los enrutadores puedan encontrar instancias sanas en tiempo de ejecución.
 
 ## Seguridad
 
@@ -535,3 +594,58 @@ Patrones de equipos, comunicación y formas de trabajo que moldean cómo se cons
 - [Comunidad de práctica](comunidad-de-práctica/): Un grupo voluntario y entre equipos de personas que comparten un oficio se reúne con regularidad para aprender unas de otras y hacer crecer prácticas compartidas de las que ningún equipo es dueño.
 - [Dogfooding](dogfooding/): Las personas que construyen un producto lo usan ellas mismas, para trabajo real y antes que los clientes, para que sean las primeras en sentir sus defectos y su fricción.
 - [Encuesta de experiencia de desarrollo](encuesta-de-experiencia-de-desarrollo/): Pregunta a los ingenieros, con regularidad y de forma confidencial, cómo sus herramientas, procesos y entorno ayudan o estorban su trabajo, y usa las respuestas junto con los datos de los sistemas para elegir y verificar las mejoras.
+
+## IA y aprendizaje automático
+
+Patrones para preparar datos, entrenar y servir modelos, y construir aplicaciones con modelos de lenguaje.
+
+- [LLM aumentado](llm-aumentado/): Envuelve un modelo de lenguaje con recuperación, herramientas y memoria detrás de una sola interfaz, para que cada flujo de trabajo de nivel superior se construya sobre un modelo que puede buscar información, actuar y recordar.
+- [Encadenamiento de prompts](encadenamiento-de-prompts/): Divide una tarea en una secuencia fija de llamadas a un LLM, donde cada llamada trabaja sobre la salida de la anterior y el código verifica el resultado entre pasos.
+- [Enrutamiento de LLM](enrutamiento-de-llm/): Clasifica primero cada entrada y luego envíala al prompt, al conjunto de herramientas o al modelo más adecuado para ese tipo de entrada.
+- [Seccionamiento y votación](seccionamiento-y-votación/): Corre varias llamadas a un LLM en paralelo, ya sea sobre distintas partes de una tarea (seccionamiento) o sobre la misma tarea varias veces (votación), y combina sus salidas en código.
+- [Orquestador-trabajadores](orquestador-trabajadores/): Un LLM central divide una tarea en subtareas en tiempo de ejecución, delega cada una a una llamada a un LLM trabajador y sintetiza los resultados de los trabajadores en una sola respuesta.
+- [Evaluador-optimizador](evaluador-optimizador/): Una llamada a un LLM produce un candidato, otra lo evalúa contra criterios explícitos y da retroalimentación, y el ciclo se repite hasta que el candidato aprueba o se agota un presupuesto.
+- [Agente autónomo](agente-autónomo/): Deja que un modelo de lenguaje decida su propio siguiente paso en un ciclo, llamando herramientas y leyendo sus resultados, hasta que juzgue cumplida la meta o se agote un presupuesto.
+- [ReAct](react/): Haz que un modelo de lenguaje alterne entre escribir un paso de razonamiento corto y realizar una acción, devolviéndole la observación de cada acción antes de que vuelva a razonar.
+- [Uso de herramientas](uso-de-herramientas/): Describe funciones a un modelo de lenguaje con nombres y esquemas de entrada para que pueda pedirle a tu código que las ejecute, y luego devuélvele los resultados para que los use en su respuesta.
+- [Generación aumentada por recuperación](generación-aumentada-por-recuperación/): Antes de que un modelo de lenguaje responda, busca en tus propios documentos los pasajes relevantes y ponlos en el prompt para que la respuesta se fundamente en fuentes actuales y pueda citarlas.
+- [Recuperación agéntica](recuperación-agéntica/): Deja que un modelo de lenguaje conduzca él mismo la recuperación, decidiendo si buscar, qué fuentes y consultas usar, si los resultados bastan y cuándo volver a buscar.
+- [Reflexión del agente](reflexión-del-agente/): Haz que un modelo de lenguaje critique su propio intento, usando retroalimentación de pruebas o verificaciones cuando sea posible, y usa esa crítica en un intento revisado.
+- [Humano en el circuito](humano-en-el-circuito/): Pausa un sistema de IA en puntos de decisión elegidos para que una persona pueda aprobar, editar o rechazar lo que propone antes de que surta efecto.
+- [Barandillas](barandillas/): Envuelve cada llamada al modelo en verificaciones independientes de entrada y salida que bloquean, reescriben o escalan el contenido que rompe tus políticas.
+- [LLM como juez](llm-como-juez/): Usa un modelo de lenguaje, guiado por una rúbrica, para calificar o comparar las salidas de un sistema de IA y así evaluar la calidad a una escala que la revisión humana no puede alcanzar.
+- [Prompting con pocos ejemplos](prompting-con-pocos-ejemplos/): Muéstrale a un modelo de lenguaje un puñado de ejemplos resueltos de entrada y salida en el prompt para que infiera la tarea, el formato y el criterio que quieres sin ningún entrenamiento.
+- [Prompting de cadena de pensamiento](prompting-de-cadena-de-pensamiento/): Pídele a un modelo de lenguaje que recorra pasos intermedios de razonamiento antes de dar su respuesta, para que los problemas de varios pasos reciban el cómputo que necesitan.
+- [Salida estructurada](salida-estructurada/): Haz que un modelo de lenguaje devuelva datos que cumplan con un esquema declarado, y luego interprétalos y valídalos, para que el código pueda consumir la salida del modelo con la misma confiabilidad que la respuesta de una API.
+- [Caché semántica](caché-semántica/): Reutiliza una respuesta del modelo guardada cuando una solicitud nueva significa lo mismo que una anterior, juzgado por la similitud de los embeddings en lugar del texto exacto.
+- [Memoria del agente](memoria-del-agente/): Dale a un agente LLM un almacén fuera de su ventana de contexto donde escriba lo que aprende y del cual recupere lo relevante, para que el conocimiento sobreviva más allá de un solo prompt.
+- [Gestión de la ventana de contexto](gestión-de-la-ventana-de-contexto/): Trata la ventana de contexto del modelo como un presupuesto escaso y arma cada prompt de forma deliberada, conservando lo que necesita el siguiente paso y compactando, recortando o posponiendo todo lo demás.
+- [Embeddings](embeddings/): Representa entradas de alta cardinalidad o no estructuradas, como palabras, productos o personas usuarias, como vectores densos de pocas dimensiones aprendidos de modo que los elementos parecidos queden cerca entre sí.
+- [Almacén de características](almacén-de-características/): Define las características de aprendizaje automático una sola vez, calcúlalas en un solo lugar y sirve los mismos valores al entrenamiento como historial correcto en el tiempo y a producción como consultas de baja latencia.
+- [Característica con hash](característica-con-hash/): Mapea un valor categórico a una de un número fijo de cubetas con un hash determinista, para que un modelo pueda aceptar valores que nunca vio en el entrenamiento manteniendo acotado el tamaño de su entrada.
+- [Cruce de características](cruce-de-características/): Combina dos o más características categóricas o agrupadas en cubetas en una sola característica sintética para que un modelo simple pueda aprender cómo interactúan.
+- [Transformación](transformación/): Conserva las transformaciones de características del modelo como un artefacto explícito y versionado que se ajusta una sola vez con los datos de entrenamiento y se aplica de forma idéntica durante el entrenamiento y el servicio.
+- [Puntos de control](puntos-de-control/): Guarda periódicamente el estado de entrenamiento completo de un modelo para que el entrenamiento se pueda reanudar después de una falla, y para que los modelos intermedios se puedan evaluar, comparar y reutilizar.
+- [Aprendizaje por transferencia](aprendizaje-por-transferencia/): Parte de un modelo entrenado en una tarea grande y relacionada y adáptalo a tu tarea, para que necesites muchos menos datos etiquetados y mucho menos cómputo que entrenando desde cero.
+- [Ensambles](ensambles/): Combina las predicciones de varios modelos entrenados para resolver el mismo problema, de modo que sus errores individuales se cancelen en parte y la predicción combinada sea más precisa y más estable que cualquiera de ellos.
+- [Cascada](cascada/): Encadena modelos en secuencia para que cada etapa maneje las entradas de las que está segura y pase solo el resto a una etapa posterior, más especializada o más cara.
+- [Rebalanceo](rebalanceo/): Entrena un clasificador útil con datos muy desbalanceados cambiando la mezcla de clases que ve el modelo, el peso que lleva cada clase en la pérdida o la forma en que se plantea el problema.
+- [Replanteamiento](replanteamiento/): Cambia la representación de salida de un problema de aprendizaje automático, por ejemplo convirtiendo una regresión en una clasificación sobre cubetas, para que el modelo pueda expresar lo que de verdad necesita decir.
+- [Predicciones en dos fases](predicciones-en-dos-fases/): Divide una predicción entre un modelo pequeño y rápido que corre en el dispositivo y decide si pasó algo interesante, y un modelo más grande en la nube que corre solo cuando el primero dice que sí.
+- [Función de servicio sin estado](función-de-servicio-sin-estado/): Exporta un modelo entrenado como una función que mapea una solicitud a una predicción sin estado por solicitud, y sírvelo detrás de un endpoint web que pueda escalar horizontalmente sin restricciones.
+- [Servicio por lotes](servicio-por-lotes/): Corre un modelo sobre un conjunto de datos grande con un calendario, usando infraestructura distribuida de procesamiento de datos, y guarda las predicciones para que las aplicaciones las consulten en lugar de llamar al modelo.
+- [Evaluación continua del modelo](evaluación-continua-del-modelo/): Sigue midiendo un modelo desplegado contra la verdad de referencia fresca y los datos de entrada actuales, para detectar cuándo deja de ser lo bastante bueno y saber cuándo reentrenarlo.
+- [Versionado de modelos](versionado-de-modelos/): Trata cada modelo entrenado como una versión inmutable y numerada con su linaje registrado, y sirve las versiones lado a lado para que los clientes y los operadores puedan elegir, comparar y revertir.
+- [Pipeline de ML](pipeline-de-ml/): Expresa la preparación de datos, el entrenamiento, la evaluación y el registro como un grafo versionado de pasos en contenedores que se pueden volver a correr de forma independiente, para que un modelo se pueda reconstruir de forma automática y reproducible.
+
+## Antipatrones
+
+Respuestas comunes a problemas recurrentes que parecen razonables pero hacen más daño que bien.
+
+- [Gran bola de lodo](gran-bola-de-lodo/) (antipatrón): Un sistema sin arquitectura reconocible, donde cada parte se mete en todas las demás y la estructura existe solo por accidente.
+- [Objeto dios](objeto-dios/) (antipatrón): Una sola clase sabe demasiado y hace demasiado, así que cada cambio en el sistema tiene que pasar por ella.
+- [Código espagueti](código-espagueti/) (antipatrón): Código cuyo flujo de control está tan enredado con banderas, saltos y estado compartido que no puedes seguir un camino a través de él sin rastrear cada línea.
+- [Flujo de lava](flujo-de-lava/) (antipatrón): El código experimental o a medio terminar se endurece en producción, y como nadie recuerda por qué está ahí, nadie se atreve a quitarlo.
+- [Martillo de oro](martillo-de-oro/) (antipatrón): Una herramienta o técnica familiar se aplica a cada problema, encaje o no, porque el equipo la conoce bien y ya tuvo éxito con ella.
+- [Ancla de barco](ancla-de-barco/) (antipatrón): Un componente, una biblioteca o una pieza de hardware que no sirve para nada útil se conserva en el sistema, por lo general por lo que costó adquirirlo o construirlo.
+- [Poltergeist](poltergeist/) (antipatrón): Una clase de vida corta, sin estado ni responsabilidad reales, aparece solo para poner en marcha el comportamiento de otros objetos y luego desaparece, agregando indirección sin agregar significado.
