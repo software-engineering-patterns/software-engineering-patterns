@@ -1,11 +1,12 @@
 # Patrones
 
-Este es el catálogo completo: 55 entradas en 2 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 60 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
-- [GRASP](#grasp) (5)
+- [GRASP](#grasp) (9)
+- [Principios](#principios) (1)
 
 ## Diseño orientado a objetos
 
@@ -71,3 +72,13 @@ Patrones generales de software para asignar responsabilidades: pautas para decid
 - [Controlador](controlador/): Dirige cada operación del sistema desde la interfaz de usuario hacia un objeto ajeno a la interfaz que representa el sistema o un caso de uso, y que luego coordina los objetos de dominio que hacen el trabajo.
 - [Bajo acoplamiento](bajo-acoplamiento/): Asigna las responsabilidades de modo que las clases dependan de tan pocas clases, y de tan poco sobre ellas, como el diseño lo permita.
 - [Alta cohesión](alta-cohesión/): Asigna las responsabilidades de modo que cada clase haga un conjunto enfocado de cosas estrechamente relacionadas y siga siendo comprensible, mantenible y reutilizable.
+- [Polimorfismo](polimorfismo/): Cuando el comportamiento varía según el tipo, dale a cada tipo su propia implementación de una operación compartida en lugar de probar el tipo con condicionales.
+- [Fabricación pura](fabricación-pura/): Inventa una clase que no represente ningún concepto del dominio para poder darle una responsabilidad que dañaría la cohesión o el acoplamiento en cualquier otro lugar.
+- [Indirección](indirección/): Pon un objeto intermedio entre dos componentes para que colaboren sin depender directamente uno del otro.
+- [Variaciones protegidas](variaciones-protegidas/): Encuentra los lugares donde es probable el cambio o la inestabilidad y envuélvelos en una interfaz estable para que el resto del sistema no se altere cuando varíen.
+
+## Principios
+
+Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando ningún patrón específico aplica.
+
+- [Principio de responsabilidad única](principio-de-responsabilidad-única/) (principio): Junta el código que cambia por la misma razón y separa el código que cambia por razones distintas, para que cada módulo responda a un solo grupo de interesados.
