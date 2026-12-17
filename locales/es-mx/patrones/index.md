@@ -1,12 +1,12 @@
 # Patrones
 
-Este es el catálogo completo: 70 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 75 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
-- [Principios](#principios) (11)
+- [Principios](#principios) (16)
 
 ## Diseño orientado a objetos
 
@@ -92,3 +92,8 @@ Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando n
 - [Ley de Deméter](ley-de-deméter/) (principio): Un método debería hablar solo con sus colaboradores inmediatos (su propio objeto, sus parámetros, los objetos que crea y sus componentes directos), nunca atravesarlos para llegar a extraños.
 - [Separación de responsabilidades](separación-de-responsabilidades/) (principio): Divide un sistema de modo que cada parte se ocupe de una sola preocupación, lo que te permite razonar sobre ella, cambiarla y probarla sin tener todas las demás en la cabeza.
 - [Ocultamiento de información](ocultamiento-de-información/) (principio): Oculta dentro de un módulo cada decisión de diseño que probablemente cambie, detrás de una interfaz que revele lo menos posible, para que la decisión pueda cambiar sin propagarse por el sistema.
+- [Composición sobre herencia](composición-sobre-herencia/) (principio): Prefiere construir el comportamiento combinando objetos pequeños que guardan referencias entre sí antes que extender clases, y reserva la herencia para relaciones "es un" genuinas y estables.
+- [Ordena, no preguntes](ordena-no-preguntes/) (principio): Dile a un objeto lo que quieres que se haga en lugar de sacarle sus datos, decidir por él y volver a meterle el resultado.
+- [Separación de comandos y consultas](separación-de-comandos-y-consultas/) (principio): Cada método debería o bien cambiar el estado y no devolver nada, o bien devolver un valor y no cambiar nada, nunca ambas cosas.
+- [Principio de la mínima sorpresa](principio-de-la-mínima-sorpresa/) (principio): Haz que un componente se comporte como la mayoría de quienes lo usan ya esperan, para que nada de lo que hace los sorprenda.
+- [Principio de robustez](principio-de-robustez/) (principio): Sé conservador en lo que envías y liberal en lo que aceptas, sabiendo exactamente dónde la tolerancia se vuelve un riesgo.
