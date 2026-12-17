@@ -1,10 +1,11 @@
 # Patrones
 
-Este es el catálogo completo: 50 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 55 entradas en 2 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
+- [GRASP](#grasp) (5)
 
 ## Diseño orientado a objetos
 
@@ -60,3 +61,13 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Interfaz de extensión](interfaz-de-extensión/): Permite que un componente exporte varias interfaces separadas y que los clientes pidan en tiempo de ejecución la que necesitan, para que el componente pueda adquirir capacidades nuevas sin romper a los clientes existentes.
 - [Plugin](plugin/): Elige qué implementación de una interfaz usa la aplicación a partir de la configuración al arrancar, en lugar de fijar la elección en el código que compila contra la interfaz.
 - [Especificación](especificación/): Envuelve en su propio objeto una regla de negocio que responde "¿este objeto califica?", para que la regla pueda nombrarse, combinarse con and, or y not, y reutilizarse para verificar, consultar y construir.
+
+## GRASP
+
+Patrones generales de software para asignar responsabilidades: pautas para decidir qué objeto debe hacer cada trabajo.
+
+- [Experto en información](experto-en-información/): Dale una responsabilidad a la clase que ya tiene la información necesaria para cumplirla.
+- [Creador](creador/): Haz que una clase sea responsable de crear instancias de otra clase cuando las contiene, las agrega, las registra, las usa de cerca o tiene los datos para inicializarlas.
+- [Controlador](controlador/): Dirige cada operación del sistema desde la interfaz de usuario hacia un objeto ajeno a la interfaz que representa el sistema o un caso de uso, y que luego coordina los objetos de dominio que hacen el trabajo.
+- [Bajo acoplamiento](bajo-acoplamiento/): Asigna las responsabilidades de modo que las clases dependan de tan pocas clases, y de tan poco sobre ellas, como el diseño lo permita.
+- [Alta cohesión](alta-cohesión/): Asigna las responsabilidades de modo que cada clase haga un conjunto enfocado de cosas estrechamente relacionadas y siga siendo comprensible, mantenible y reutilizable.
