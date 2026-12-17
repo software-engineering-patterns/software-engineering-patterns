@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 40 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 45 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (40)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (45)
 
 ## Diseño orientado a objetos
 
@@ -50,3 +50,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Datos privados de clase](datos-privados-de-clase/): Mueve los atributos de una clase que se asignan una sola vez a un objeto de datos separado y cerrado, para que ni siquiera los métodos propios de la clase puedan cambiarlos después de la construcción.
 - [Sirviente](sirviente/): Pon una operación compartida por varias clases sin relación en un solo objeto auxiliar que recibe como parámetros los objetos a los que sirve, en lugar de copiar la operación en cada clase.
 - [Doble despacho](doble-despacho/): Elige el código que se ejecuta según los tipos en tiempo de ejecución de dos objetos haciendo dos llamadas virtuales encadenadas, cada una de las cuales resuelve uno de los tipos.
+- [La adquisición de recursos es inicialización](la-adquisición-de-recursos-es-inicialización/): Ata cada recurso a la vida de un objeto que lo adquiere al crearse y lo libera automáticamente cuando sale de su ámbito, para que la limpieza ocurra en cada ruta de salida.
+- [Objeto inmutable](objeto-inmutable/): Construye objetos cuyo estado queda fijo en la construcción y expón operaciones que devuelven objetos nuevos en lugar de cambiar el viejo, para que cualquier referencia se pueda compartir con seguridad.
+- [Máquina de estados finitos](máquina-de-estados-finitos/): Modela el ciclo de vida de un componente como un conjunto fijo de estados con nombre y transiciones explícitas impulsadas por eventos entre ellos, para que cada cambio permitido esté declarado y cualquier otro cambio se rechace.
+- [Módulo](módulo/): Agrupa el estado y las funciones relacionados detrás de una unidad con nombre que expone una API pública pequeña y mantiene privado todo lo demás.
+- [Interceptor](interceptor/): Deja que un framework llame a extensiones registradas en puntos bien definidos de su procesamiento, pasándoles un objeto de contexto, para que se puedan agregar servicios nuevos sin cambiar el framework.
