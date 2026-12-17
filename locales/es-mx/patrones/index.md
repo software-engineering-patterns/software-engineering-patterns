@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 30 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 35 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (30)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (35)
 
 ## Diseño orientado a objetos
 
@@ -40,3 +40,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Inversión de control](inversión-de-control/): Deja que un framework o un contenedor sea dueño del flujo de control y llame a tu código en los momentos correctos, en lugar de que tu código llame a una biblioteca paso a paso.
 - [Localizador de servicios](localizador-de-servicios/): Ofrece un registro central al que el código le pide, en tiempo de ejecución, la implementación de un servicio que necesita, para que quienes llaman dependan del registro en lugar de clases concretas.
 - [Objeto nulo](objeto-nulo/): Representa la ausencia de un colaborador con un objeto que implementa la interfaz esperada y no hace nada, para que quienes llaman nunca tengan que verificar si es nulo.
+- [Objeto tipo](objeto-tipo/): Modela las clases de una cosa como instancias de una clase "tipo" en lugar de como subclases, para que se puedan definir tipos nuevos como datos en tiempo de ejecución sin escribir ni desplegar código.
+- [Objeto de extensión](objeto-de-extensión/): Permite que un objeto adquiera interfaces nuevas a posteriori adjuntando objetos de extensión separados que los clientes buscan por clave, en lugar de ensanchar la interfaz propia del objeto.
+- [Objeto rol](objeto-rol/): Modela los distintos roles que desempeña un objeto como objetos rol separados adjuntos a un núcleo compartido, para que los roles se puedan agregar y quitar en tiempo de ejecución sin subclases.
+- [Mixin](mixin/): Empaqueta una porción reutilizable de comportamiento como una clase parametrizada por su superclase, para que puedas agregarla a muchas clases sin relación sin una jerarquía de herencia profunda.
+- [Interfaz marcadora](interfaz-marcadora/): Etiqueta un tipo con una interfaz que no agrega métodos, para que el código pueda verificar en tiempo de compilación o de ejecución que un valor tiene una propiedad que el sistema de tipos no puede expresar de otra forma.
