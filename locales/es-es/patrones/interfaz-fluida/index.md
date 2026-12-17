@@ -244,7 +244,7 @@ const paymentReminder = every(4).hours().between("09:00", "18:00");
 
 - La API tiene unos cuantos parámetros obligatorios y ninguno opcional. Una llamada simple a una función con parámetros con nombre es más clara.
 - Los métodos tienen efectos secundarios que quienes llaman necesitan ver. Ocultar una escritura en la base de datos a la mitad de una cadena es una trampa para la depuración; mantén los comandos separados de la descripción fluida.
-- La cadena necesitaría ramificaciones, bucles o manejo de errores a la mitad. El código fluido se lee bien solo cuando es lineal; si quienes llaman construyen cadenas con sentencias `if` alrededor de cada paso, un objeto de opciones puede ser más claro.
+- La cadena necesitaría ramificaciones, bucles o gestión de errores a la mitad. El código fluido se lee bien solo cuando es lineal; si quienes llaman construyen cadenas con sentencias `if` alrededor de cada paso, un objeto de opciones puede ser más claro.
 - No puedes permitirte el esfuerzo de diseño. Una API medio fluida con nombres genéricos (`.set("x", 1).set("y", 2)`) te da los costes del encadenamiento sin la legibilidad.
 - La mutación es necesaria por rendimiento y el objeto se compartirá. Un objeto fluido mutable que devuelve `this` invita a errores de alias.
 - El dominio todavía no tiene un vocabulario asentado. Los nombres fluidos fijan un lenguaje que puede cambiar; espera a que los términos sean estables.

@@ -208,7 +208,7 @@ El requisito real de SMS no se parece en nada al `NotificationChannel` presunto:
 
 YAGNI es fácil de malinterpretar como «nunca diseñes». Los equipos que abandonan las prácticas de apoyo (pruebas, refactorización, integración) y se quedan solo con el eslogan terminan con código difícil de cambiar, y entonces cada requisito nuevo de verdad es caro. Eso es un mal uso del principio, no una consecuencia de él. Jeffries y Beck siempre presentaron YAGNI como una parte de un conjunto de prácticas.
 
-También se aplica mal a los atributos de calidad. Saltarse la validación de entradas, el manejo de errores o las verificaciones de seguridad porque «no lo vamos a necesitar» confunde las funcionalidades con la corrección.
+También se aplica mal a los atributos de calidad. Saltarse la validación de entradas, la gestión de errores o las verificaciones de seguridad porque «no lo vamos a necesitar» confunde las funcionalidades con la corrección.
 
 YAGNI tiene menos fuerza donde el cambio es costoso. Una vez que una app móvil publica un cliente de API, no puedes actualizar cada copia instalada. Una vez que una base de datos tiene mil millones de filas, un cambio de esquema es un proyecto. En esos lugares, una cantidad modesta de previsión (versionado, formatos extensibles, campos opcionales) es un seguro barato, y pensar en el [Principio abierto-cerrado](../principio-abierto-cerrado/) vale la pena. Aun así, YAGNI te empuja a añadir el gancho más pequeño que mantenga abiertas las opciones, no la funcionalidad especulativa completa.
 

@@ -91,7 +91,7 @@ Pago envía dos solicitudes y registra cada una bajo su identificador de mensaje
 
 ## Ejemplo
 
-El código del lado del respondedor rara vez necesita más que una regla: copiar el identificador. Este auxiliar construye los encabezados salientes a partir del mensaje que se está manejando, para que cada manejador propague la correlación de forma consistente.
+El código del lado del respondedor rara vez necesita más que una regla: copiar el identificador. Este auxiliar construye los encabezados salientes a partir del mensaje que se está gestionando, para que cada manejador propague la correlación de forma consistente.
 
 ```typescript
 export interface MessageHeaders {

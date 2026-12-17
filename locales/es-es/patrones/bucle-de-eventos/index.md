@@ -39,7 +39,7 @@ Bucle de mensajes o bomba de mensajes (message loop o message pump, en la progra
 
 ## Intención
 
-Manejar un gran número de actividades concurrentes que mayormente esperan en un solo hilo, convirtiendo cada actividad en una secuencia de pasos cortos y no bloqueantes que se planifican cuando su entrada está lista.
+Gestionar un gran número de actividades concurrentes que mayormente esperan en un solo hilo, convirtiendo cada actividad en una secuencia de pasos cortos y no bloqueantes que se planifican cuando su entrada está lista.
 
 ## Problema
 

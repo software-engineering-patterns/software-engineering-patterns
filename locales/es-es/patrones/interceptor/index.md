@@ -306,7 +306,7 @@ La tensión central está entre la apertura y el control. Cada punto de intercep
 
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): cada manejador pasa el control de forma explícita; a los interceptores los llama un despachador en puntos fijos y no conducen el flujo por sí mismos.
 - [Canalización de solicitudes](../canalización-de-solicitudes/): middleware que envuelve una solicitud con llamadas a `next()`; muchos frameworks llaman «interceptores» a su middleware, y en la práctica los dos se confunden.
-- [Decorador](../decorador/): envuelve un objeto para añadir comportamiento; el Interceptor añade comportamiento a los eventos de un framework, en cada solicitud que maneja.
+- [Decorador](../decorador/): envuelve un objeto para añadir comportamiento; el Interceptor añade comportamiento a los eventos de un framework, en cada solicitud que gestiona.
 - [Proxy](../proxy/): un sustituto que puede interceptar las llamadas a un objeto; los proxies dinámicos son una forma común de implementar puntos de intercepción.
 - [Observador](../observador/): notificación sin influencia; un interceptor además puede vetar o modificar.
 - [Plugin](../plugin/) y [Arquitectura de microkernel](../arquitectura-de-microkernel/): enfoques de extensibilidad más amplios en los que los interceptores son a menudo el mecanismo de enganche.

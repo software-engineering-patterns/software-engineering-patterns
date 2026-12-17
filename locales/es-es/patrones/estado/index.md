@@ -274,7 +274,7 @@ La tabla muestra todo el grafo en una pantalla. El patrón Estado se gana su lug
 - El comportamiento de un objeto depende de su modo, y encuentras el mismo condicional sobre un campo de estado en muchos métodos.
 - Cada estado tiene un comportamiento significativo y distinto: validación distinta, efectos secundarios distintos, operaciones legales distintas.
 - Es probable que al ciclo de vida le crezcan estados nuevos, y quieres añadirlos sin editar cada método.
-- Necesitas una respuesta clara y revisable a «¿qué puede pasar desde aquí?» para cada estado, por ejemplo en pedidos, pagos, aprobación de documentos o manejo de conexiones.
+- Necesitas una respuesta clara y revisable a «¿qué puede pasar desde aquí?» para cada estado, por ejemplo en pedidos, pagos, aprobación de documentos o gestión de conexiones.
 - Manejadores de protocolos y analizadores, donde el significado de la siguiente entrada depende de lo que vino antes.
 - Personajes de juegos y herramientas de interfaz cuyos controles se comportan distinto mientras saltan, arrastran o editan.
 

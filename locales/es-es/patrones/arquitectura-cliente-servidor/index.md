@@ -245,7 +245,7 @@ La tensión central es la centralización. Poner el recurso y sus reglas en un s
 ## Notas de implementación
 
 - **Nunca confíes en el cliente.** Valida cada entrada en el servidor, aunque el cliente ya la haya validado.
-- **Prefiere el manejo de solicitudes sin estado.** Mantén el estado de la sesión en la solicitud (un token) o en un almacén compartido, para que cualquier réplica pueda atender cualquier solicitud y puedas escalar horizontalmente.
+- **Prefiere la gestión de solicitudes sin estado.** Mantén el estado de la sesión en la solicitud (un token) o en un almacén compartido, para que cualquier réplica pueda atender cualquier solicitud y puedas escalar horizontalmente.
 - **Diseña para los fallos parciales.** Los clientes necesitan un [Tiempo de espera](../tiempo-de-espera/) en cada llamada, un comportamiento cuidadoso de [Reintento](../reintento/) y operaciones idempotentes en el servidor.
 - **Versiona el protocolo.** Añade campos en lugar de cambiarlos; da soporte a los clientes antiguos durante un periodo definido. Las cajas de las tiendas pueden actualizarse semanas después que el servidor.
 - **Elige el estilo de interacción de forma deliberada.** [Solicitud-respuesta](../solicitud-respuesta/) sobre HTTP es lo predeterminado; los frameworks de [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/) como gRPC hacen que las llamadas parezcan locales, lo cual es cómodo y puede esconder los costes de red.

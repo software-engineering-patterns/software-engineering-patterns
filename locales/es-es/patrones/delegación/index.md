@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Delegar significa que un objeto responde algunas solicitudes pasándoselas a otro objeto, su delegado, en lugar de manejarlas por su cuenta o de heredar su manejo de una superclase. El objeto que delega elige exactamente qué exponer, puede intercambiar al delegado en tiempo de ejecución y conserva sus propias invariantes. La delegación es el mecanismo que hay debajo de muchos patrones conocidos, como la [Estrategia](../estrategia/), el [Decorador](../decorador/) y el [Proxy](../proxy/), y es la forma práctica de la [Composición sobre herencia](../composición-sobre-herencia/).
+Delegar significa que un objeto responde algunas solicitudes pasándoselas a otro objeto, su delegado, en lugar de gestionarlas por su cuenta o de heredar su gestión de una superclase. El objeto que delega elige exactamente qué exponer, puede intercambiar al delegado en tiempo de ejecución y conserva sus propias invariantes. La delegación es el mecanismo que hay debajo de muchos patrones conocidos, como la [Estrategia](../estrategia/), el [Decorador](../decorador/) y el [Proxy](../proxy/), y es la forma práctica de la [Composición sobre herencia](../composición-sobre-herencia/).
 
 ## También conocido como
 

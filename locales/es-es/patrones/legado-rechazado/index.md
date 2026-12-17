@@ -159,7 +159,7 @@ declare const storeCredit: { issue(customerId: string, cents: number): Promise<v
 
 Todavía hay una verificación de tipo en `cancelOrder`, pero es otro tipo de verificación. Pregunta por una capacidad declarada, el compilador sabe qué puede llamar cada rama, y la regla de «las tarjetas de regalo reciben crédito en tienda» ahora vive en el código en lugar de en un mensaje de error. Del mismo modo, la UI del checkout puede ofrecer «guardar este método de pago» solo para un `Storable`.
 
-La segunda forma común es la herencia para reutilizar. Supón que una bitácora de auditoría de solo añadir se escribió como `class AuditLog extends Array<AuditEntry>` para obtener gratis la iteración y `filter`. También hereda `splice`, `pop` y la asignación por índice, que convierten «de solo añadir» en un deseo. [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) lo corrige: guarda un array privado, expón `append` y un iterador de solo lectura, y reenvía solo las operaciones que la bitácora debería tener.
+La segunda forma común es la herencia para reutilizar. Supón que un registro de auditoría de solo añadir se escribió como `class AuditLog extends Array<AuditEntry>` para obtener gratis la iteración y `filter`. También hereda `splice`, `pop` y la asignación por índice, que convierten «de solo añadir» en un deseo. [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/) lo corrige: guarda un array privado, expón `append` y un iterador de solo lectura, y reenvía solo las operaciones que el registro debería tener.
 
 ## Refactorizaciones que ayudan
 

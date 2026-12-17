@@ -214,8 +214,8 @@ El flujo de reembolsos que fallaba ahora llama a `loyalty.reverse(amount)` sin c
 
 ## Cuándo no usarlo
 
-- La ausencia es un error que quien llama debe manejar. Un método de pago faltante o un valor de configuración obligatorio faltante deberían fallar de forma ruidosa; ver [Falla rápido](../falla-rápido/).
-- Quienes llaman necesitan saber si existe lo real y comportarse distinto. Si encuentras `if (promo === NoPromotion)` esparcido por ahí, reintrodujiste la verificación con pasos extra. Usa un [Tipo opción](../tipo-opción/) para que el sistema de tipos obligue a manejarla de forma explícita.
+- La ausencia es un error que quien llama debe gestionar. Un método de pago faltante o un valor de configuración obligatorio faltante deberían fallar de forma ruidosa; ver [Falla rápido](../falla-rápido/).
+- Quienes llaman necesitan saber si existe lo real y comportarse distinto. Si encuentras `if (promo === NoPromotion)` esparcido por ahí, reintrodujiste la verificación con pasos extra. Usa un [Tipo opción](../tipo-opción/) para que el sistema de tipos obligue a gestionarla de forma explícita.
 - La interfaz tiene métodos que devuelven datos sin un valor neutro con significado (un `customerName()`, un `shippingAddress()`). Cualquier valor falso es una mentira que llegará a un usuario. Un [Caso especial](../caso-especial/) con comportamiento explícito, o un tipo de ausencia explícito, es mejor.
 - Necesitas una alternativa que haga algo útil cuando el servicio real falla, como servir datos en caché. Eso es una [Alternativa de respaldo](../alternativa-de-respaldo/), no un objeto nulo.
 - El lenguaje ya te da una opcionalidad concisa y verificada y solo hay uno o dos lugares de llamada. `promo?.discountFor(cart) ?? 0` está bien en un solo lugar de llamada.
@@ -256,7 +256,7 @@ La tensión central está entre la simplicidad y la visibilidad. Un objeto nulo 
 - [Caso especial](../caso-especial/): el patrón general; un Objeto nulo es el Caso especial cuyo comportamiento es «no hacer nada».
 - [Introducir objeto nulo](../introducir-objeto-nulo/): la refactorización que reemplaza las verificaciones de nulo repetidas por este patrón.
 - [Estrategia](../estrategia/): un objeto nulo es a menudo la estrategia que «no hace nada».
-- [Tipo opción](../tipo-opción/): el enfoque opuesto; hace explícita la ausencia y obliga a quien llama a manejarla.
+- [Tipo opción](../tipo-opción/): el enfoque opuesto; hace explícita la ausencia y obliga a quien llama a gestionarla.
 - [Singleton](../singleton/): los objetos nulos sin estado son, de forma natural, instancias únicas compartidas.
 - [Alternativa de respaldo](../alternativa-de-respaldo/): sustituye con un comportamiento alternativo útil ante un fallo, en lugar de un comportamiento neutro ante la ausencia.
 - [Inyección de dependencias](../inyección-de-dependencias/): los objetos nulos son buenos valores predeterminados para las dependencias inyectadas opcionales.

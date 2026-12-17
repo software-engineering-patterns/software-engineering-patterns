@@ -212,7 +212,7 @@ Cada método llama solo a sus propios campos y parámetros. La regla de respaldo
 
 ## Mal uso y límites
 
-El mal uso más visible es contar puntos. Prohibir `a.b().c()` de forma mecánica proscribe código perfectamente bueno (manejo de cadenas, pipelines de colecciones, builders) e invita a rodeos tontos como asignar cada paso a una variable temporal, lo que conserva el acoplamiento y esconde la cadena.
+El mal uso más visible es contar puntos. Prohibir `a.b().c()` de forma mecánica proscribe código perfectamente bueno (gestión de cadenas, pipelines de colecciones, builders) e invita a rodeos tontos como asignar cada paso a una variable temporal, lo que conserva el acoplamiento y esconde la cadena.
 
 El fallo opuesto es envolverlo todo. Si cada pregunta sobre un cliente se vuelve un método en `Order`, entonces `Order` crece una gran superficie de métodos que reenvían y cambia cada vez que `Customer` gana una funcionalidad. *Refactoring* de Fowler trata esto como el smell del [Intermediario innecesario](../intermediario-innecesario/), con Eliminar intermediario como cura. No hay una regla que resuelva el equilibrio; juzga por qué lado cambia más a menudo y qué llamadores necesitan el conocimiento.
 

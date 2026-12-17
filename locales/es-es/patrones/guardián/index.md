@@ -83,7 +83,7 @@ El cliente solo ve al guardián. El guardián rechaza una solicitud con un error
 
 ## Ejemplo
 
-El guardián de abajo usa los tipos web estándar `Request` y `Response` (disponibles en Node.js 18 y posteriores, Deno y Bun). Maneja un extremo de reembolsos: revisa el método y la ruta contra una lista de permitidos, limita el tamaño del cuerpo, valida la forma del JSON, verifica el token de quien llama mediante un verificador inyectado y reenvía una solicitud reconstruida con su propia credencial de servicio. Nunca reenvía a ciegas los encabezados del cliente.
+El guardián de abajo usa los tipos web estándar `Request` y `Response` (disponibles en Node.js 18 y posteriores, Deno y Bun). Gestiona un extremo de reembolsos: revisa el método y la ruta contra una lista de permitidos, limita el tamaño del cuerpo, valida la forma del JSON, verifica el token de quien llama mediante un verificador inyectado y reenvía una solicitud reconstruida con su propia credencial de servicio. Nunca reenvía a ciegas los encabezados del cliente.
 
 ```typescript
 type Route = {

@@ -195,7 +195,7 @@ El principio tampoco significa «nunca sorprendas a nadie en tiempo de ejecució
 | Genera confianza en una API o un producto | Los nombres y los tipos más largos y explícitos añaden verbosidad |
 | Fomenta la consistencia en una base de código | Es difícil de medir; las discusiones pueden volverse subjetivas |
 
-La tensión central está entre la familiaridad y la mejora. Coincidir con las expectativas hace que un componente sea fácil de usar hoy, mientras que algunos de los mejores diseños cambian las expectativas con el tiempo. Resuélvela siendo poco sorprendente en lo pequeño (nombres, valores por defecto, manejo de errores, efectos secundarios) y deliberado en lo grande: cuando rompas con una convención, hazlo de forma explícita, nómbralo con claridad y explica por qué.
+La tensión central está entre la familiaridad y la mejora. Coincidir con las expectativas hace que un componente sea fácil de usar hoy, mientras que algunos de los mejores diseños cambian las expectativas con el tiempo. Resuélvela siendo poco sorprendente en lo pequeño (nombres, valores por defecto, gestión de errores, efectos secundarios) y deliberado en lo grande: cuando rompas con una convención, hazlo de forma explícita, nómbralo con claridad y explica por qué.
 
 ## Patrones relacionados
 

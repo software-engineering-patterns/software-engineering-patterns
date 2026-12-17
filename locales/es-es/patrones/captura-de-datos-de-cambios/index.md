@@ -216,7 +216,7 @@ La tensión central está entre la completitud y el acoplamiento. La CDC basada 
 - **Vigila los slots de replicación y la retención del registro.** En PostgreSQL, un slot de replicación lógica inactivo impide que el servidor descarte los segmentos antiguos del registro, y el uso de disco crece hasta que el slot se consume o se elimina.
 - **Configura a propósito las imágenes de antes.** Algunas bases de datos incluyen solo la clave primaria en la imagen de antes de las actualizaciones y los borrados a menos que se configuren de otra forma.
 - **Usa la clave primaria como clave de los eventos** para que cada cambio de una fila caiga en la misma partición, en orden.
-- **Maneja la evolución del esquema.** Usa un registro de esquemas o un [Lector tolerante](../lector-tolerante/) del lado del consumidor, y anuncia los cambios de columnas como cualquier otro cambio de API.
+- **Gestiona la evolución del esquema.** Usa un registro de esquemas o un [Lector tolerante](../lector-tolerante/) del lado del consumidor, y anuncia los cambios de columnas como cualquier otro cambio de API.
 - **Haz a los consumidores idempotentes y conscientes del orden**, usando las posiciones del registro o las versiones de las filas, como en el ejemplo.
 - **Filtra y transforma cerca de la fuente.** Quita las columnas que los consumidores no deberían ver, como los datos personales, en la configuración del conector en lugar de en cada consumidor.
 - **Supervisa el retraso de extremo a extremo** desde el momento de la confirmación hasta el momento en que el consumidor aplica el cambio, no solo la salud del conector.

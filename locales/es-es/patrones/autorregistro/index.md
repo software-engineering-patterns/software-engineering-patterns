@@ -223,7 +223,7 @@ La tensión central es el conocimiento contra el acoplamiento. La instancia cono
 - **Envía los latidos desde un camino que refleje la salud.** Un temporizador que se dispara mientras el pool de la base de datos está agotado informa de una instancia sana que está fallando cada solicitud; basa el latido en una revisión real de disponibilidad, o deja que el registro sondee un extremo de salud en su lugar (consulta [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/)).
 - **Usa un ID de instancia estable y único** para que un nuevo registro después de un reinicio del registro reemplace la entrada antigua en lugar de duplicarla.
 - **Vuelve a registrarte cuando se rechacen las renovaciones.** Los registros pierden estado después de los reinicios o las conmutaciones; trata «instancia desconocida» como una señal para registrarte otra vez.
-- **Maneja las señales de terminación.** Date de baja, espera más o menos un intervalo de refresco de la caché de los consumidores, drena y luego sal. Las plataformas de contenedores envían `SIGTERM` y esperan un periodo de gracia antes de `SIGKILL`.
+- **Gestiona las señales de terminación.** Date de baja, espera más o menos un intervalo de refresco de la caché de los consumidores, drena y luego sal. Las plataformas de contenedores envían `SIGTERM` y esperan un periodo de gracia antes de `SIGKILL`.
 - **Registra la dirección correcta.** Detrás de NAT (Network Address Translation) o en contenedores, la dirección que ve el proceso puede no ser la que pueden alcanzar los consumidores; pásala desde el entorno.
 - **Pruebas.** Mata el proceso con `SIGKILL` en una prueba de integración y confirma que la entrada desaparece dentro del TTL; reinicia el registro y confirma que la instancia vuelve.
 

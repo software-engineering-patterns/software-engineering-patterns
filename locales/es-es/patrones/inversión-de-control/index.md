@@ -62,7 +62,7 @@ La fontanería debería escribirse una vez. La pregunta es cómo llegan a ejecut
 
 ## Contexto y fuerzas
 
-- **El flujo es el mismo, los pasos difieren.** Recibir, decodificar, manejar, confirmar, reintentar y apagar son idénticos entre workers; solo cambia «manejar».
+- **El flujo es el mismo, los pasos difieren.** Recibir, decodificar, gestionar, confirmar, reintentar y apagar son idénticos entre workers; solo cambia «gestionar».
 - **El flujo de control es donde se esconden los errores.** Los reintentos, los tiempos límite, el orden y el apagado son sutiles. Centralizarlos los corrige en todas partes.
 - **Quienes desarrollan la aplicación deberían enfocarse en la lógica de dominio.** No deberían necesitar entender el protocolo de la cola para enviar una factura.
 - **Los puntos de extensión deben ser estables.** Una vez que muchos equipos se conectan a un framework, cambiar el contrato de los callbacks es costoso.
@@ -231,7 +231,7 @@ Fíjate en lo que se movió. El reintento con backoff, la cola de mensajes muert
 
 ## Cuándo usarlo
 
-- Muchos componentes comparten el mismo ciclo de vida o flujo de control (manejo de solicitudes, procesamiento de trabajos, eventos de interfaz, ejecución de pruebas) y difieren solo en unos cuantos pasos.
+- Muchos componentes comparten el mismo ciclo de vida o flujo de control (gestión de solicitudes, procesamiento de trabajos, eventos de interfaz, ejecución de pruebas) y difieren solo en unos cuantos pasos.
 - El flujo implica políticas sutiles como reintentos, orden, límites de concurrencia, transacciones o apagado que deberían implementarse una vez y correctamente.
 - Estás construyendo un framework, un SDK o una plataforma que otros equipos extienden sin modificarla.
 - El programa es reactivo por naturaleza: espera eventos (solicitudes HTTP, mensajes, clics, temporizadores) y responde a ellos.

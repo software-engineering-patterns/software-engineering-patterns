@@ -39,7 +39,7 @@ Los comentarios no son malos. El olor es un uso particular de ellos: un [comenta
 - Comentarios que describen supuestos en los que el código se apoya en silencio: `// items must be sorted by date here`.
 - Comentarios que contradicen el código, porque el código cambió y el comentario no.
 - Código comentado que se guarda «por si acaso», a menudo sin explicar por qué.
-- Bitácoras de cambios, nombres de autores y fechas al inicio de los archivos, duplicando el control de versiones.
+- Registros de cambios, nombres de autores y fechas al inicio de los archivos, duplicando el control de versiones.
 - Comentarios de documentación en cada getter trivial (`/** Gets the name. */`), generados por costumbre o por una regla de un linter.
 
 ## Por qué perjudica
@@ -190,7 +190,7 @@ Refactoriza en lugar de comentar cuando:
 - El comentario explica qué significa una variable o un parámetro; renómbralo.
 - El comentario enuncia un supuesto que el código podría verificar.
 - El comentario narra línea por línea código obvio.
-- El comentario es código comentado, una bitácora de cambios o una atribución que el control de versiones ya registra.
+- El comentario es código comentado, un registro de cambios o una atribución que el control de versiones ya registra.
 - El comentario se alejó del código; corrígelo o bórralo ya, porque un comentario falso engaña de forma activa.
 
 ## Patrones relacionados

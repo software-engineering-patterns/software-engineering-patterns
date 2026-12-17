@@ -175,7 +175,7 @@ El `TAX_RATE` mal escrito ahora detiene el despliegue en el primer minuto con un
 ## Cuándo no usarlo
 
 - En los resultados de negocio esperados, como una tarjeta rechazada, un artículo agotado o un inicio de sesión fallido. Modélalos como resultados, no como caídas.
-- Con la entrada de personas usuarias no fiables, donde deberías validar y responder de forma útil en lugar de lanzar un error no manejado. (Validar pronto sigue siendo fallar rápido para la solicitud; solo que termina en un 400, no en una caída.)
+- Con la entrada de personas usuarias no fiables, donde deberías validar y responder de forma útil en lugar de lanzar un error no gestionado. (Validar pronto sigue siendo fallar rápido para la solicitud; solo que termina en un 400, no en una caída.)
 - En los ciclos de control críticos para la seguridad física, donde detenerse es más peligroso que continuar en un modo degradado; usa [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/) y [Degradación elegante](../degradación-elegante/).
 - En las funcionalidades opcionales cuyo fallo no debería tumbar el camino principal, como las recomendaciones en una página de pago. Contenlas con una [Alternativa de respaldo](../alternativa-de-respaldo/).
 - Al interoperar con muchas implementaciones externas que no puedes corregir, donde el [Principio de robustez](../principio-de-robustez/) y un [Lector tolerante](../lector-tolerante/) pueden servir mejor para los campos no críticos.
@@ -194,7 +194,7 @@ El `TAX_RATE` mal escrito ahora detiene el despliegue en el primer minuto con un
 
 El mal uso más común es tumbar un proceso completo por una sola solicitud mala. Fallar rápido debería detener la unidad de trabajo que se topó con el defecto, no cada unidad de trabajo en curso. Por eso importa el manejador de nivel superior.
 
-El segundo es tratar los errores de las personas usuarias como defectos. Lanzar una excepción no manejada porque alguien escribió letras en un campo de teléfono es fallar rápido en el lugar equivocado. Valida, explica y deja que lo intenten de nuevo.
+El segundo es tratar los errores de las personas usuarias como defectos. Lanzar una excepción no gestionada porque alguien escribió letras en un campo de teléfono es fallar rápido en el lugar equivocado. Valida, explica y deja que lo intenten de nuevo.
 
 El tercero es el ruido de las aserciones. Verificar cada condición trivial satura el código y esconde las verificaciones importantes. Haz aserciones sobre lo que sería difícil de diagnosticar después, no sobre lo que el sistema de tipos ya garantiza.
 
@@ -206,7 +206,7 @@ Por último, en producción a veces quieres fallar rápido y seguir adelante: no
 | --- | --- |
 | Los defectos salen a la luz cerca de su causa, así que son baratos de corregir | Más fallos visibles, sobre todo al principio |
 | Evita que los datos corruptos se propaguen | Un fallo con un alcance mal elegido puede tumbar más de lo debido |
-| La mala configuración se detecta al desplegar, no por los clientes | Requiere una estrategia de manejo de nivel superior para proteger a las personas usuarias |
+| La mala configuración se detecta al desplegar, no por los clientes | Requiere una estrategia de gestión de nivel superior para proteger a las personas usuarias |
 | Las aserciones documentan las suposiciones en el código | Demasiadas verificaciones saturan el código y ralentizan un poco las rutas críticas |
 | Da confianza en que un sistema en ejecución está en un estado válido | Puede chocar con la interoperabilidad con pares externos descuidados |
 

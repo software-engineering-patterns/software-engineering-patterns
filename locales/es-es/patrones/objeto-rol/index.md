@@ -106,7 +106,7 @@ classDiagram
     PartyRole --> PartyCore : forwards to
 ```
 
-Un cliente que maneja el checkout le pide a la compañía su `BuyerRole` y revisa el límite de crédito. El servicio de pagos le pide a la misma compañía su `SellerRole` y liquida una venta. Ambos roles reenvían las preguntas de identidad (`id`, `legalName`) al `PartyCore` compartido, así que coinciden en quién es la compañía. Añadir el rol de vendedor a un comprador existente es una llamada a `addRole` en el núcleo; nada más cambia y ninguna referencia se rompe.
+Un cliente que gestiona el checkout le pide a la compañía su `BuyerRole` y revisa el límite de crédito. El servicio de pagos le pide a la misma compañía su `SellerRole` y liquida una venta. Ambos roles reenvían las preguntas de identidad (`id`, `legalName`) al `PartyCore` compartido, así que coinciden en quién es la compañía. Añadir el rol de vendedor a un comprador existente es una llamada a `addRole` en el núcleo; nada más cambia y ninguna referencia se rompe.
 
 ## Ejemplo
 
@@ -246,7 +246,7 @@ Un servicio de notificaciones que recibe la instancia de `SellerRole` todavía p
 | Ventajas | Desventajas |
 | --- | --- |
 | Los roles se añaden y quitan en tiempo de ejecución sin cambiar la identidad | Una entidad conceptual ahora son varios objetos, así que la igualdad y la identidad requieren cuidado |
-| Cada rol conserva su propio estado y sus invariantes en un solo lugar | Los clientes deben buscar los roles y manejar su ausencia |
+| Cada rol conserva su propio estado y sus invariantes en un solo lugar | Los clientes deben buscar los roles y gestionar su ausencia |
 | Los subsistemas dependen solo de los roles que usan | Los métodos de reenvío de la clase base de los roles deben mantenerse sincronizados con la interfaz |
 | Sin explosión de clases para las combinaciones de roles | La persistencia es más compleja: los roles normalmente necesitan sus propias tablas o documentos |
 | El núcleo se mantiene pequeño y estable | Las reglas que cruzan roles (un vendedor también debe ser un comprador verificado) no tienen un hogar natural |
@@ -259,7 +259,7 @@ La tensión central está entre la unidad conceptual y la separación modular. L
 - **Mantén delgada la clase base de los roles.** Solo debería reenviar las operaciones del Componente. Si encuentras lógica de negocio ahí, pertenece al núcleo o a un rol concreto.
 - **Elige con cuidado la clave del rol.** Los constructores de clase (como en el ejemplo) dan seguridad de tipos. Los nombres de cadena son más fáciles de persistir y configurar, pero necesitan una tabla de búsqueda tipada para evitar conversiones. El artículo original discute varias formas de especificar qué rol está pidiendo un cliente.
 - **Persiste los roles en sus propios registros.** Un mapeo común usa una tabla para el núcleo y una por tipo de rol, con el id de la parte como clave, lo que refleja la [Herencia de tabla por clase](../herencia-de-tabla-por-clase/) pero permite varias filas de rol por parte.
-- **Maneja de forma explícita la eliminación de roles.** Decide si un rol quitado se borra, se archiva con una fecha de fin o solo se desactiva. Quienes auditan normalmente quieren el historial.
+- **Gestiona de forma explícita la eliminación de roles.** Decide si un rol quitado se borra, se archiva con una fecha de fin o solo se desactiva. Quienes auditan normalmente quieren el historial.
 - **Pon las reglas que cruzan roles en el núcleo o en un servicio de dominio.** «Un vendedor debe tener una cuenta bancaria verificada antes de poder comprar a crédito» abarca roles y no debería vivir dentro de uno de ellos.
 - **Prueba los roles por separado.** Construye un núcleo y un solo rol por prueba. Prueba por separado la gestión de roles del núcleo (añadir duplicados, quitar, buscar).
 - **Llega por refactorización.** [Reemplazar subclase con delegado](../reemplazar-subclase-con-delegado/) es un primer paso natural para pasar de una subclase por rol a los objetos rol.

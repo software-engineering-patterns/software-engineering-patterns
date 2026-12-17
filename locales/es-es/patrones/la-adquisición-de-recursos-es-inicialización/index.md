@@ -240,7 +240,7 @@ Para compilar esto, apunta a un entorno de ejecución que soporte la gestión ex
 | La limpieza se ejecuta en cada ruta de salida, incluidos los errores y los retornos anticipados | Requiere soporte del lenguaje (destructores, `using`, `with`) o envoltorios disciplinados |
 | La lógica de liberación se escribe una vez por tipo de recurso | La vida queda atada a un ámbito, lo que no encaja con todos los recursos |
 | La liberación en orden inverso coincide de forma natural con las dependencias | El trabajo oculto al final del ámbito puede sorprender a quienes leen, sobre todo la liberación asíncrona |
-| Hace explícita en el código la propiedad de los recursos | Los errores durante la liberación requieren un manejo cuidadoso (TypeScript los envuelve en `SuppressedError`) |
+| Hace explícita en el código la propiedad de los recursos | Los errores durante la liberación requieren una gestión cuidadosa (TypeScript los envuelve en `SuppressedError`) |
 | Se compone con pools, cerrojos y transacciones | Un manejador que escapa de su ámbito se libera mientras todavía se le hace referencia |
 
 La tensión central está entre el control automático y el explícito. RAII saca la limpieza de la vista para que no puedas olvidarla, que es justo lo que hace el código más corto y más seguro, y también lo que hace que el fin de un bloque realice trabajo real, posiblemente lento o fallido. Mantén los métodos de liberación rápidos, idempotentes y silenciosos, y el trato está abrumadoramente a tu favor para cualquier recurso cuya vida tenga forma de ámbito.

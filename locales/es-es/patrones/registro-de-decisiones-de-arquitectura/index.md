@@ -6,7 +6,7 @@ kind: pattern
 summary: Un documento corto, numerado e inmutable que registra una decisión de arquitectura significativa junto con su contexto y sus consecuencias.
 aliases:
   - Registro ligero de decisiones de arquitectura
-  - Bitácora de decisiones
+  - Registro de decisiones
   - Architecture Decision Record
   - ADR
   - Lightweight Architecture Decision Record
@@ -29,11 +29,11 @@ related:
 
 ## Resumen
 
-Un registro de decisiones de arquitectura (ADR, Architecture Decision Record) es un archivo de texto corto que recoge una decisión significativa para la arquitectura: el contexto que la forzó, la elección hecha y las consecuencias que se siguen. Los ADR se numeran, se guardan en el control de versiones junto al código y nunca se reescriben una vez aceptados; en su lugar, una decisión posterior sustituye a una anterior. Juntos forman una bitácora de decisiones que explica por qué el sistema es como es.
+Un registro de decisiones de arquitectura (ADR, Architecture Decision Record) es un archivo de texto corto que recoge una decisión significativa para la arquitectura: el contexto que la forzó, la elección hecha y las consecuencias que se siguen. Los ADR se numeran, se guardan en el control de versiones junto al código y nunca se reescriben una vez aceptados; en su lugar, una decisión posterior sustituye a una anterior. Juntos forman un registro de decisiones que explica por qué el sistema es como es.
 
 ## También conocido como
 
-ADR, registro ligero de decisiones de arquitectura (Lightweight Architecture Decision Record), bitácora de decisiones (Decision Log, para la colección). Michael Nygard le dio nombre al formato en su publicación de 2011 «Documenting Architecture Decisions».
+ADR, registro ligero de decisiones de arquitectura (Lightweight Architecture Decision Record), registro de decisiones (Decision Log, para la colección). Michael Nygard le dio nombre al formato en su publicación de 2011 «Documenting Architecture Decisions».
 
 ## Intención
 
@@ -66,12 +66,12 @@ Para cada [decisión significativa para la arquitectura](https://en.wikipedia.or
 - **Decisión**: lo que el equipo va a hacer, en voz activa («Vamos a ...»).
 - **Consecuencias**: lo que resulta más fácil y más difícil como resultado, incluidas las desventajas.
 
-Una vez aceptado un registro, trátalo como inmutable. Si la decisión cambia, escribe un ADR nuevo que sustituya al antiguo, y actualiza solo la línea de estado del antiguo. La colección se lee entonces como la bitácora de un barco: puedes rastrear cómo evolucionó la arquitectura y por qué.
+Una vez aceptado un registro, trátalo como inmutable. Si la decisión cambia, escribe un ADR nuevo que sustituya al antiguo, y actualiza solo la línea de estado del antiguo. La colección se lee entonces como el cuaderno de bitácora de un barco: puedes rastrear cómo evolucionó la arquitectura y por qué.
 
 Los participantes son:
 
 - **Registro de decisión**: un archivo por decisión, lo bastante corto para leerse en unos minutos.
-- **Bitácora de decisiones**: la colección numerada, por lo general con un índice.
+- **Registro de decisiones**: la colección numerada, por lo general con un índice.
 - **Autor**: la persona o la pareja que propone la decisión; a menudo quien está haciendo el trabajo, no solo un arquitecto.
 - **Revisores**: las personas afectadas, que comentan mediante el mismo flujo de [Revisión de código](../revisión-de-código/) que usa el equipo para el código.
 
@@ -222,7 +222,7 @@ La herramienta hace tres cosas que importan: nunca reutiliza un número, nunca b
 | --- | --- |
 | Barato de escribir: una página, texto plano, en el repositorio | Solo es tan bueno como la disciplina para escribirlos en el momento de decidir |
 | Vive junto al código y se versiona con él | Los ADR retroactivos reconstruyen el contexto de forma imperfecta |
-| La historia se conserva mediante la sustitución, no se sobrescribe | Una bitácora larga se hace difícil de navegar sin un índice o etiquetas |
+| La historia se conserva mediante la sustitución, no se sobrescribe | Un registro largo se hace difícil de navegar sin un índice o etiquetas |
 | Les da a los recién llegados y a los futuros mantenedores el «por qué» | Se puede volver burocrático si cada elección pequeña requiere uno |
 | Hace revisables las decisiones mediante pull requests normales | Registra el razonamiento, no el cumplimiento; el código se puede alejar de la decisión |
 
@@ -235,7 +235,7 @@ La tensión central está entre registrar y lo que cuesta hacerlo. Registra muy 
 - **Revisa los ADR como pull requests.** Estado Propuesto mientras el PR está abierto, Aceptado al fusionar. Esto reutiliza un flujo de trabajo que todos ya conocen.
 - **Enlaza en ambos sentidos.** Los registros sustituidos apuntan hacia adelante; los registros nuevos apuntan hacia atrás. Enlaza los ADR desde el código que afectan cuando ayude, por ejemplo en el README de un módulo.
 - **No edites la historia.** Corregir una errata está bien; cambiar lo que se decidió no. Para eso es la sustitución.
-- **Acota la bitácora.** Una bitácora por repositorio o por sistema es lo usual. Las decisiones de toda la organización pueden vivir en una bitácora central a la que hacen referencia las bitácoras de los equipos.
+- **Acota el registro.** Un registro por repositorio o por sistema es lo usual. Las decisiones de toda la organización pueden vivir en un registro central a la que hacen referencia los registros de los equipos.
 - **Evita las decisiones que se pudren.** Un código lleno de restos sin explicación es un [Flujo de lava](../flujo-de-lava/); los ADR facilitan distinguir qué es intencional y qué se puede quitar.
 
 ## Usos conocidos
@@ -253,7 +253,7 @@ La tensión central está entre registrar y lo que cuesta hacerlo. Registra muy 
 - [El arquitecto también implementa](../el-arquitecto-también-implementa/): los arquitectos que construyen tienden a escribir registros de decisiones más realistas.
 - [Revisión de código](../revisión-de-código/): el mecanismo usual para proponer y aceptar los ADR.
 - [Ley de Conway](../ley-de-conway/): muchas decisiones significativas tratan de fronteras que reflejan la estructura de los equipos, y merecen un registro.
-- [Flujo de lava](../flujo-de-lava/): el antipatrón del código sobrante sin explicación que una bitácora de decisiones ayuda a prevenir.
+- [Flujo de lava](../flujo-de-lava/): el antipatrón del código sobrante sin explicación que un registro de decisiones ayuda a prevenir.
 - [Parálisis por análisis](../parálisis-por-análisis/): el modo de fallo cuando un equipo no puede comprometerse con ninguna decisión; un ADR corto con consecuencias explícitas ayuda a los equipos a comprometerse y seguir adelante.
 
 ## Referencias y lecturas adicionales

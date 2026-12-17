@@ -112,7 +112,7 @@ classDiagram
     InvoiceBuilder ..> CustomsDeclaration : uses
 ```
 
-Un cliente como `InvoiceBuilder` tiene un `Product` y llama a `getExtension(Customs)`. El producto revisa su caché y luego le pregunta al registro si algún módulo registró una fábrica para esa clave. Si es así, la fábrica construye un `ProductCustomsDeclaration` envuelto alrededor del producto, el producto lo guarda en caché y el cliente lo recibe tipado como `CustomsDeclaration`. Si no existe una fábrica, o la fábrica decide que este producto no cumple los requisitos, el cliente recibe `undefined` y maneja la ausencia.
+Un cliente como `InvoiceBuilder` tiene un `Product` y llama a `getExtension(Customs)`. El producto revisa su caché y luego le pregunta al registro si algún módulo registró una fábrica para esa clave. Si es así, la fábrica construye un `ProductCustomsDeclaration` envuelto alrededor del producto, el producto lo guarda en caché y el cliente lo recibe tipado como `CustomsDeclaration`. Si no existe una fábrica, o la fábrica decide que este producto no cumple los requisitos, el cliente recibe `undefined` y gestiona la ausencia.
 
 ## Ejemplo
 
@@ -210,7 +210,7 @@ productExtensions.register(Subscriptions, (product) => {
 });
 ```
 
-Los clientes piden exactamente lo que necesitan y manejan la ausencia de forma explícita:
+Los clientes piden exactamente lo que necesitan y gestionan la ausencia de forma explícita:
 
 ```typescript
 interface InvoiceLine { product: Product; quantity: number }
@@ -270,7 +270,7 @@ Fíjate en lo que no pasó: `Product` nunca importó `CustomsDeclaration` ni `Su
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La interfaz del sujeto se mantiene pequeña y estable | Quienes llaman deben manejar una extensión faltante en tiempo de ejecución |
+| La interfaz del sujeto se mantiene pequeña y estable | Quienes llaman deben gestionar una extensión faltante en tiempo de ejecución |
 | Se añaden interfaces nuevas sin editar el sujeto ni sus clientes existentes | El comportamiento se reparte entre módulos, lo que hace más difícil ver el panorama completo |
 | Cada equipo es dueño de su capacidad, su código y sus pruebas | El orden de registro y la carga de módulos pasan a formar parte de la corrección |
 | Las capacidades pueden depender de los datos de la instancia, no solo de la clase | La búsqueda y la caché añaden un poco de sobrecarga y de memoria por objeto |

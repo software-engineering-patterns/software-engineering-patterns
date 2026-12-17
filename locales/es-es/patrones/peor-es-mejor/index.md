@@ -51,7 +51,7 @@ Gabriel nunca zanjó la cuestión. Escribió una réplica, «Worse Is Better Is 
 
 El argumento descansa en unos cuantos mecanismos.
 
-**Las implementaciones simples se publican antes.** Un diseño que no insiste en manejar cada caso lo puede construir un equipo pequeño en poco tiempo. Llega a las personas usuarias mientras el diseño de lo correcto todavía se está especificando.
+**Las implementaciones simples se publican antes.** Un diseño que no insiste en gestionar cada caso lo puede construir un equipo pequeño en poco tiempo. Llega a las personas usuarias mientras el diseño de lo correcto todavía se está especificando.
 
 **Las implementaciones simples se extienden.** El ejemplo de Gabriel son los primeros C y Unix: fáciles de compilar, fáciles de portar, ligeros en recursos. La mitad de los ordenadores que existen son peores que la mediana, observó, y Unix y C funcionaban bien en ellos. Los llamó «los virus de ordenador definitivos».
 
@@ -135,7 +135,7 @@ Este es el compromiso de `EINTR` con ropa moderna. El equipo del servicio public
 
 - Los fallos de corrección son peligrosos o irreversibles: dispositivos médicos, libros contables financieros, sistemas de seguridad física, fronteras de seguridad.
 - La interfaz quedará congelada por mucho tiempo (un protocolo público, un formato de archivo, un SDK muy usado), así que la complejidad que les pasas a quienes llaman se pagará millones de veces.
-- Tus usuarios no están equipados para manejar la complejidad que les empujas, y la vivirán como errores.
+- Tus usuarios no están equipados para gestionar la complejidad que les empujas, y la vivirán como errores.
 - La consistencia es el producto, por ejemplo un lenguaje de consultas o un sistema de tipos donde cada excepción multiplica la confusión.
 - Usas la frase como pretexto para el descuido. Gabriel fue explícito en que «el virus inicial tiene que ser básicamente bueno».
 
@@ -145,7 +145,7 @@ Decide qué cualidades estás intercambiando y pon la decisión por escrito. «D
 
 Mantén correcto el núcleo en lo que sí afirma. Peor es mejor tolera lo incompleto y lo inconsistente; no tolera un sistema que miente en silencio. En el ejemplo, el tipo de resultado es honesto sobre el trabajo parcial.
 
-Haz que la complejidad empujada hacia fuera sea fácil de manejar. Si quienes llaman deben reintentar, haz idempotentes las operaciones. Si quienes llaman deben revisar un estado, usa un tipo que obligue a revisarlo. Un [Tipo resultado](../tipo-resultado/) o una unión discriminada convierte un código de error fácil de ignorar en algo que el compilador le recuerda a la gente.
+Haz que la complejidad empujada hacia fuera sea fácil de gestionar. Si quienes llaman deben reintentar, haz idempotentes las operaciones. Si quienes llaman deben revisar un estado, usa un tipo que obligue a revisarlo. Un [Tipo resultado](../tipo-resultado/) o una unión discriminada convierte un código de error fácil de ignorar en algo que el compilador le recuerda a la gente.
 
 Planea el camino de mejora. El arco optimista del ensayo termina con el sistema «mejorado hasta un punto que es casi lo correcto». Eso solo ocurre si el diseño simple deja espacio para crecer. Un [Esqueleto ambulante](../esqueleto-ambulante/) es una buena forma para esto: de punta a punta, delgado y listo para engrosarse.
 

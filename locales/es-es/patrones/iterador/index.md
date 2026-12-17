@@ -285,7 +285,7 @@ La tensión central está entre la pereza y la visibilidad. Un array es ansioso 
 
 ## Notas de implementación
 
-- **Prefiere los generadores a las clases iteradoras escritas a mano.** Un generador maneja correctamente por ti el estado, `done` y `return()`. Escribe una clase solo cuando el iterador necesite métodos adicionales, como `peek()`.
+- **Prefiere los generadores a las clases iteradoras escritas a mano.** Un generador gestiona correctamente por ti el estado, `done` y `return()`. Escribe una clase solo cuando el iterador necesite métodos adicionales, como `peek()`.
 - **Devuelve un iterador nuevo desde `[Symbol.iterator]()` cada vez.** Un iterable que devuelve el mismo iterador dos veces rompe en silencio el segundo bucle.
 - **Limpia en `finally`.** El código después de un `yield` puede no ejecutarse nunca si el consumidor sale antes, pero un bloque `finally` sí se ejecuta. Cierra ahí archivos, cursores y conexiones.
 - **Decide qué pasa con la modificación concurrente.** Documenta que la mutación durante la iteración no está definida, detéctala con un contador de versión y lanza un error (como hacen las colecciones de Java), o itera sobre una instantánea. Para el estado persistente que no debe cambiar a mitad del recorrido, un iterador puede capturar un [Memento](../memento/) de la posición.

@@ -51,7 +51,7 @@ El Principio de Hollywood invierte eso para un tipo particular de componente. Un
 - **Callbacks y manejadores.** Le pasas una función u objeto al framework, que lo llama ante un evento, como en el [Observador](../observador/) o en un [callback](https://en.wikipedia.org/wiki/Callback_(computer_programming)) registrado en un router HTTP.
 - **Interfaces de ciclo de vida.** Implementas una interfaz como `start`, `stop` o `handle`, y un contenedor llama a esos métodos en un orden definido, como en las arquitecturas de [Plugin](../plugin/).
 
-¿Por qué invertir el control? Porque las partes difíciles y repetidas de un programa suelen ser el flujo de control: la programación de tareas, los reintentos, la concurrencia, el manejo de errores, la liberación de recursos, el orden de los pasos del ciclo de vida. Si cada componente dirige su propio flujo, cada uno reimplementa esas partes, de forma un poco distinta. Cuando el framework es dueño del flujo y llama a los componentes, las partes difíciles se escriben una sola vez y cada componente las hereda.
+¿Por qué invertir el control? Porque las partes difíciles y repetidas de un programa suelen ser el flujo de control: la programación de tareas, los reintentos, la concurrencia, la gestión de errores, la liberación de recursos, el orden de los pasos del ciclo de vida. Si cada componente dirige su propio flujo, cada uno reimplementa esas partes, de forma un poco distinta. Cuando el framework es dueño del flujo y llama a los componentes, las partes difíciles se escriben una sola vez y cada componente las hereda.
 
 Hay un segundo beneficio: la dirección de las dependencias. Un componente de bajo nivel que llama hacia arriba al framework debe conocer los detalles internos del framework, y el framework debe conocerlo a él, lo que crea un ciclo. Un componente de bajo nivel que solo implementa un gancho conoce una interfaz estrecha, y el framework conoce solo esa interfaz. Por eso el principio se menciona a menudo junto con el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/), aunque son ideas distintas.
 
@@ -87,7 +87,7 @@ declare function acquireLock(name: string): Promise<{ release(): Promise<void> }
 declare function syncRates(): Promise<void>;
 ```
 
-Cada trabajo tiene una copia del bucle, de la gestión de bloqueos y del manejo de errores, y cada copia es un poco distinta. Apagar limpiamente es imposible porque nadie puede detener los bucles.
+Cada trabajo tiene una copia del bucle, de la gestión de bloqueos y de la gestión de errores, y cada copia es un poco distinta. Apagar limpiamente es imposible porque nadie puede detener los bucles.
 
 Con el Principio de Hollywood, los trabajos solo declaran lo que hacen. Un ejecutor es dueño de la programación, los bloqueos, los reintentos, los tiempos límite, las métricas y el apagado, y llama a cada trabajo cuando le toca.
 
@@ -205,7 +205,7 @@ Añadir un trabajo ahora consiste en escribir `run`. Los bloqueos, los reintento
 
 ## Cómo aplicar el principio
 
-1. **Identifica el flujo de control que se repite.** Busca bucles, bloques de reintento, secuencias de ciclo de vida y manejo de errores copiados entre componentes.
+1. **Identifica el flujo de control que se repite.** Busca bucles, bloques de reintento, secuencias de ciclo de vida y gestión de errores copiados entre componentes.
 2. **Mueve ese flujo a un solo coordinador** (una clase base, un ejecutor, un despachador) y mantenlo ahí.
 3. **Define un gancho estrecho.** Expón la interfaz mínima que llama el coordinador, como `run(context)` o `handle(event)`. Pasa un objeto de contexto en lugar de dejar que los componentes se estiren de vuelta hacia el coordinador.
 4. **No dejes que los componentes llamen hacia arriba.** Si un componente necesita un servicio del framework, provéelo mediante el contexto o con [Inyección de dependencias](../inyección-de-dependencias/), no importando el coordinador.

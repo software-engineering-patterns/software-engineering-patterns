@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-La Separación de responsabilidades (SoC, por sus siglas en inglés; en inglés, *separation of concerns*) dice que un problema complejo debería dividirse en preocupaciones distintas, aspectos o asuntos que se pueden entender y manejar cada uno por sí solo. En el software, eso normalmente significa mantener cosas como las reglas de negocio, la persistencia, la presentación, el transporte y la seguridad en partes separadas del código, conectadas mediante interfaces estrechas. La recompensa es que puedes pensar en una cosa a la vez, que es la única forma en que las personas manejan sistemas grandes.
+La Separación de responsabilidades (SoC, por sus siglas en inglés; en inglés, *separation of concerns*) dice que un problema complejo debería dividirse en preocupaciones distintas, aspectos o asuntos que se pueden entender y gestionar cada uno por sí solo. En el software, eso normalmente significa mantener cosas como las reglas de negocio, la persistencia, la presentación, el transporte y la seguridad en partes separadas del código, conectadas mediante interfaces estrechas. La recompensa es que puedes pensar en una cosa a la vez, que es la única forma en que las personas gestionan sistemas grandes.
 
 ## Enunciado
 
@@ -56,7 +56,7 @@ Las preocupaciones se pueden separar a lo largo de varios ejes:
 
 - **Por capa técnica.** La presentación, la lógica de aplicación, las reglas de dominio y el acceso a datos, como en una [Arquitectura en capas](../arquitectura-en-capas/).
 - **Por capacidad de negocio.** La facturación, los envíos y el catálogo son dueños cada uno de su propio código y de sus propios datos.
-- **Por calidad o aspecto.** La corrección, el rendimiento, la seguridad y la observabilidad manejados en lugares o pasadas distintos. El middleware y los decoradores son herramientas comunes aquí.
+- **Por calidad o aspecto.** La corrección, el rendimiento, la seguridad y la observabilidad gestionados en lugares o pasadas distintos. El middleware y los decoradores son herramientas comunes aquí.
 - **Por tiempo.** El análisis, la validación, el cálculo y la salida como fases separadas de un pipeline.
 - **Por punto de vista.** Documentos o modelos distintos para interesados distintos, como en los modelos de vistas de arquitectura.
 
@@ -174,7 +174,7 @@ Hay más código, y ese es un coste real. A cambio, cada parte responde a una so
 - **Mantén puro el núcleo.** Empuja la E/S hacia los bordes y mantén las reglas de negocio en funciones que reciben valores y devuelven valores. Esta es la separación más eficaz en la mayoría de las aplicaciones.
 - **Define interfaces estrechas entre las preocupaciones.** Una preocupación debería ver a otra solo mediante una interfaz pequeña con la forma de su propósito, como los puertos del ejemplo.
 - **Elige el eje principal a propósito.** Decide si tu estructura de nivel superior sigue las capacidades de negocio o las capas técnicas, y sé consistente.
-- **Maneja las preocupaciones transversales de forma central.** Usa middleware, decoradores o interceptores para los logs, la autenticación, las métricas y los reintentos en lugar de repetirlos en cada manejador.
+- **Gestiona las preocupaciones transversales de forma central.** Usa middleware, decoradores o interceptores para los logs, la autenticación, las métricas y los reintentos en lugar de repetirlos en cada manejador.
 - **Compruébalo con un cambio.** Elige un cambio plausible («cambiamos de proveedor de correo», «el descuento del nivel oro pasa a 15 %») y cuenta los archivos que toca. Si la respuesta es «muchos», las preocupaciones están enredadas.
 
 ## Mal uso y límites

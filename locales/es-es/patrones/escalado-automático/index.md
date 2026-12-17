@@ -223,7 +223,7 @@ export async function runWorker(receive: () => Promise<{ body: string; ack(): Pr
 | Ventajas | Desventajas |
 | --- | --- |
 | Paga la capacidad más o menos en proporción a la demanda | Reacciona después de los hechos; los picos más rápidos que el tiempo de arranque todavía duelen |
-| Maneja los picos no planificados sin acción humana | Las métricas u objetivos malos causan oscilación o subaprovisionamiento crónico |
+| Gestiona los picos no planificados sin acción humana | Las métricas u objetivos malos causan oscilación o subaprovisionamiento crónico |
 | Reemplaza las instancias fallidas como efecto secundario | Puede amplificar los fallos, escalando hacia afuera una tormenta de reintentos o un despliegue malo |
 | Libera a los equipos de la planificación manual de capacidad de cada servicio | Requiere instancias sin estado, de arranque rápido y que se detengan de forma ordenada |
 | Funciona con políticas programadas y predictivas para los eventos conocidos | Los sistemas posteriores pueden no escalar contigo, moviendo el cuello de botella |
@@ -236,7 +236,7 @@ La tensión central está entre la capacidad de respuesta y la estabilidad. Un b
 - **Fija el máximo a partir de los límites posteriores.** Calcula cuántas instancias permiten el pool de conexiones de la base de datos, las cuotas de los socios y las licencias. Luego protege esas dependencias igualmente con el [Estrangulamiento](../estrangulamiento/) de tu lado.
 - **El escalamiento no es protección contra la sobrecarga.** Mientras llega la capacidad, todavía necesitas el [Descarte de carga](../descarte-de-carga/) o la [Limitación de tasa](../limitación-de-tasa/) para mantener sanas las instancias que tienes.
 - **Haz honesta la disponibilidad.** Las instancias deben pasar las revisiones de disponibilidad de la [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) solo una vez que las cachés estén calientes y las conexiones abiertas, o el balanceador de carga enviará tráfico a instancias que no pueden atenderlo.
-- **Drena al escalar hacia adentro.** Maneja `SIGTERM`, date de baja del balanceador de carga, termina el trabajo en vuelo y sal dentro del periodo de gracia.
+- **Drena al escalar hacia adentro.** Gestiona `SIGTERM`, date de baja del balanceador de carga, termina el trabajo en vuelo y sal dentro del periodo de gracia.
 - **No dependas del escalamiento durante una caída.** Si el plano de control que lanza instancias está afectado, un diseño que necesita instancias nuevas para sobrevivir fallará. La [Estabilidad estática](../estabilidad-estática/) recomienda mantener suficiente capacidad ya en ejecución.
 - **Escala también la plataforma.** Los escaladores automáticos de contenedores añaden pods; un escalador automático del clúster añade los nodos donde caen. Afina ambos, porque el escalamiento de pods se atasca cuando los nodos están llenos.
 - **Cuidado con la amplificación de los despliegues malos.** Una publicación que hace más lenta cada solicitud sube la CPU y dispara el escalamiento hacia afuera de la versión rota. Alerta sobre los eventos de escalamiento junto a los eventos de despliegue.

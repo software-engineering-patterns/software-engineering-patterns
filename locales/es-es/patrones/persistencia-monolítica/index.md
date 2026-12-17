@@ -62,7 +62,7 @@ El nombre viene del catálogo de antipatrones de rendimiento de Azure de Microso
 
 ## Ejemplo
 
-Una tienda en línea registra cada pedido, una entrada en la bitácora de auditoría y un evento de analítica por cada checkout. Los tres van a la misma base de datos relacional, en la misma transacción.
+Una tienda en línea registra cada pedido, una entrada en el registro de auditoría y un evento de analítica por cada checkout. Los tres van a la misma base de datos relacional, en la misma transacción.
 
 ```typescript
 import { Pool, type PoolClient } from "pg";

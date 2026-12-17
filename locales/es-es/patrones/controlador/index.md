@@ -232,7 +232,7 @@ La tensión central está entre una frontera limpia y un intermedio anémico e i
 
 ## Notas de implementación
 
-- **Controlador frente al controlador de MVC.** El controlador de GRASP está en la capa de aplicación y no sabe nada de las vistas. Un controlador de MVC (o la clase controlador de un framework web) es parte de la capa de interfaz de usuario: maneja la entrada, elige una vista y debería delegar en un controlador o un servicio al estilo GRASP. Muchas bases de código confunden los dos, y así es como las rutas terminan llenas de reglas de negocio.
+- **Controlador frente al controlador de MVC.** El controlador de GRASP está en la capa de aplicación y no sabe nada de las vistas. Un controlador de MVC (o la clase controlador de un framework web) es parte de la capa de interfaz de usuario: gestiona la entrada, elige una vista y debería delegar en un controlador o un servicio al estilo GRASP. Muchas bases de código confunden los dos, y así es como las rutas terminan llenas de reglas de negocio.
 - **Controlador frente al [Controlador frontal](../controlador-frontal/) y al [Controlador de página](../controlador-de-página/).** Esos son patrones de presentación web para despachar solicitudes HTTP. Un controlador frontal podría enrutar `POST /returns` a un adaptador, que luego llama al controlador de GRASP.
 - **Controlador frente al [Controlador de aplicación](../controlador-de-aplicación/).** El Controlador de aplicación de Fowler decide el flujo de pantallas y la navegación. El controlador de GRASP no decide nada sobre las pantallas.
 - **Controlador frente a la [Fachada](../fachada/).** Un controlador fachada es una Fachada sobre el dominio. La variedad de caso de uso está más cerca de un manejador de comandos.
@@ -249,7 +249,7 @@ La tensión central está entre una frontera limpia y un intermedio anémico e i
 
 ## Patrones relacionados
 
-- [Modelo-vista-controlador](../modelo-vista-controlador/): un patrón de interfaz de usuario cuyo controlador maneja la entrada; debería delegar en un controlador de GRASP en lugar de reemplazarlo.
+- [Modelo-vista-controlador](../modelo-vista-controlador/): un patrón de interfaz de usuario cuyo controlador gestiona la entrada; debería delegar en un controlador de GRASP en lugar de reemplazarlo.
 - [Controlador frontal](../controlador-frontal/): un solo punto de entrada web que despacha las solicitudes, en la capa de presentación encima de un controlador de GRASP.
 - [Controlador de página](../controlador-de-página/): un manejador web por página o acción, también en la capa de presentación.
 - [Controlador de aplicación](../controlador-de-aplicación/): gestiona la navegación y el flujo de las pantallas, una responsabilidad distinta de la coordinación de casos de uso.

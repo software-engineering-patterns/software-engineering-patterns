@@ -292,7 +292,7 @@ La tensión central está entre la simplicidad y el tiempo ocioso. Una barrera f
 ## Notas de implementación
 
 - **Cuenta generaciones, no solo llegadas.** Una barrera reutilizable debe distinguir las fases sucesivas; el contador de generaciones (o la inversión de sentido) es lo que evita que una parte rápida se cuele por la barrera de la siguiente fase.
-- **Maneja siempre los fallos.** Dales un tiempo de espera a las esperas y rompe la barrera cuando una parte falle, como hace el ejemplo. El `CyclicBarrier` de Java lanza `BrokenBarrierException` a cada hilo que espera por la misma razón.
+- **Gestiona siempre los fallos.** Dales un tiempo de espera a las esperas y rompe la barrera cuando una parte falle, como hace el ejemplo. El `CyclicBarrier` de Java lanza `BrokenBarrierException` a cada hilo que espera por la misma razón.
 - **Escala el algoritmo con el número de núcleos.** Un solo contador compartido se vuelve un punto caliente en máquinas grandes. Las barreras de árbol combinador y de diseminación, descritas por Mellor-Crummey y Scott, reparten el tráfico.
 - **No bloquees un bucle de eventos.** En JavaScript, usa `Atomics.wait` solo en los workers. Para tareas asíncronas en un solo hilo, una barrera asíncrona construida con promesas (cada llegada espera una promesa compartida que resuelve la última llegada) da la misma semántica de fases sin bloquear.
 - **Usa la última llegada.** El `true` que se devuelve (o una acción de barrera) es el lugar para el trabajo de una vez por fase, como una revisión de convergencia o el informe de progreso.

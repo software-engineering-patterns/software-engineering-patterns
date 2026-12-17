@@ -321,11 +321,11 @@ La tensión central está entre la flexibilidad de la disposición y la visibili
 
 ## Usos conocidos
 
-- Express y Koa, los frameworks web de Node.js, estructuran el manejo de solicitudes como una cadena de funciones middleware que reciben un callback `next`.
+- Express y Koa, los frameworks web de Node.js, estructuran la gestión de solicitudes como una cadena de funciones middleware que reciben un callback `next`.
 - ASP.NET Core construye su pipeline de solicitudes con componentes de middleware, cada uno de los cuales puede pasar la solicitud o cortarla.
 - La API de Servlets de Jakarta (antes Java) define `Filter` y `FilterChain`, donde cada filtro llama a `chain.doFilter` para continuar.
 - Los [eventos del DOM](https://en.wikipedia.org/wiki/DOM_events) se propagan desde el elemento objetivo hacia arriba por sus ancestros hasta que un listener detiene la propagación.
-- El [manejo de excepciones](https://en.wikipedia.org/wiki/Exception_handling) en la mayoría de los lenguajes sube por la pila de llamadas hasta que un manejador coincidente atrapa la excepción, una cadena construida por el entorno de ejecución.
+- El [gestión de excepciones](https://en.wikipedia.org/wiki/Exception_handling) en la mayoría de los lenguajes sube por la pila de llamadas hasta que un manejador coincidente atrapa la excepción, una cadena construida por el entorno de ejecución.
 - El libro Design Patterns cita la ayuda contextual en los toolkits de interfaz de usuario, donde una solicitud de ayuda viaja de un widget a sus contenedores hasta que uno tiene ayuda que mostrar.
 
 ## Patrones relacionados

@@ -86,7 +86,7 @@ El proveedor publica una carga útil grande. El lector tolerante del almacén es
 
 ## Ejemplo
 
-El lector de abajo usa unas cuantas funciones auxiliares pequeñas en lugar de una biblioteca de esquemas, para que las reglas de tolerancia sean visibles. Maneja un renombramiento de campo en curso (el proveedor está pasando de `weightGrams` a `shipping.weightGrams`), clases de peligro desconocidas y dimensiones opcionales faltantes.
+El lector de abajo usa unas cuantas funciones auxiliares pequeñas en lugar de una biblioteca de esquemas, para que las reglas de tolerancia sean visibles. Gestiona un renombramiento de campo en curso (el proveedor está pasando de `weightGrams` a `shipping.weightGrams`), clases de peligro desconocidas y dimensiones opcionales faltantes.
 
 ```typescript
 // warehouse/catalog/product-reader.ts

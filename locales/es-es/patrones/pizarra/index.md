@@ -281,7 +281,7 @@ El orden de ejecución no está escrito en ningún sitio. En una factura, el bus
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Maneja problemas sin una estrategia de solución fija | Es difícil de probar: el orden de ejecución varía con los datos |
+| Gestiona problemas sin una estrategia de solución fija | Es difícil de probar: el orden de ejecución varía con los datos |
 | Las fuentes de conocimiento son independientes y fáciles de añadir | La estrategia de control es difícil de diseñar y ajustar |
 | Admite hipótesis parciales, inciertas y en competencia | Garantías débiles: puede detenerse sin una buena solución |
 | Distintos especialistas pueden usar técnicas distintas | El almacén de datos central se vuelve un punto de contención con concurrencia |
@@ -297,7 +297,7 @@ La tensión central está entre la flexibilidad y la previsibilidad. El control 
 - **Mantén explícita e intercambiable la estrategia de control.** Ordenar por beneficio estimado, por coste o por el campo más débil son objetos [Estrategia](../estrategia/) distintos; experimenta con ellos.
 - **Evita los bucles infinitos.** Lleva registro de qué fuentes se ejecutaron contra qué revisión, como hace el ejemplo, o una fuente que no publica nada será elegida para siempre.
 - **Pon un presupuesto y detente.** Limita los pasos o el tiempo, y define qué significa «suficientemente bueno» para cada campo.
-- **Maneja la concurrencia de forma deliberada.** Ejecutar fuentes de conocimiento en paralelo necesita entradas versionadas o verificaciones optimistas para que dos fuentes no sobrescriban a ciegas el trabajo de la otra.
+- **Gestiona la concurrencia de forma deliberada.** Ejecutar fuentes de conocimiento en paralelo necesita entradas versionadas o verificaciones optimistas para que dos fuentes no sobrescriban a ciegas el trabajo de la otra.
 - **Registra todo.** La secuencia de activaciones y publicaciones es la explicación de un resultado, y la herramienta de depuración más útil que tendrás.
 
 ## Usos conocidos

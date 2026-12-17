@@ -171,7 +171,7 @@ Fíjate en que la versión simple no es descuidada. Usa céntimos enteros para e
 - Como veto a cualquier abstracción. Una abstracción bien elegida a menudo hace más simple todo el sistema aunque añada un concepto.
 - Cuando un requisito conocido y casi seguro hace que un diseño un poco más rico sea mucho más barato ahora que después, como una API pública o un formato de datos que será caro cambiar una vez que los clientes dependan de él.
 - Como sinónimo de «familiar». Un equipo puede encontrar fácil una maraña de estado global porque la escribió; eso no la hace simple.
-- Para justificar saltarse trabajo de calidad necesario como la validación, el manejo de errores o las pruebas.
+- Para justificar saltarse trabajo de calidad necesario como la validación, la gestión de errores o las pruebas.
 
 ## Cómo aplicar el principio
 
@@ -185,7 +185,7 @@ Fíjate en que la versión simple no es descuidada. Usa céntimos enteros para e
 
 ## Mal uso y límites
 
-El mal uso más común es confundir lo simplista con lo simple. Quitar el manejo de errores hace el código más corto y el sistema más complicado, porque ahora los fallos aparecen en lugares confusos. Del mismo modo, colapsar cinco módulos bien separados en una sola función grande reduce el número de archivos y aumenta lo que quien lee debe tener en mente a la vez.
+El mal uso más común es confundir lo simplista con lo simple. Quitar la gestión de errores hace el código más corto y el sistema más complicado, porque ahora los fallos aparecen en lugares confusos. Del mismo modo, colapsar cinco módulos bien separados en una sola función grande reduce el número de archivos y aumenta lo que quien lee debe tener en mente a la vez.
 
 Otra trampa es optimizar la simplicidad de una parte a costa del todo. Empujar la complejidad fuera de tu servicio hacia sus llamadores, la base de datos o el equipo de operaciones no la elimina; la mueve a algún lugar menos visible. El ensayo de Richard Gabriel sobre [Peor es mejor](../peor-es-mejor/) describe bien esta tensión: el estilo de Nueva Jersey mantiene simple la implementación aunque la interfaz sufra, mientras que el estilo del MIT mantiene simple la interfaz aunque la implementación sufra. Ninguno es gratis.
 

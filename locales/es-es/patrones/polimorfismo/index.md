@@ -29,7 +29,7 @@ El Polimorfismo, como principio GRASP (General Responsibility Assignment Softwar
 
 ## Intención
 
-Manejar las alternativas que varían según el tipo, y crear componentes intercambiables, asignando el comportamiento que varía a los tipos para los que varía, mediante operaciones con la misma firma. Así quienes llaman dependen de la operación compartida y nunca de la lista de tipos.
+Gestionar las alternativas que varían según el tipo, y crear componentes intercambiables, asignando el comportamiento que varía a los tipos para los que varía, mediante operaciones con la misma firma. Así quienes llaman dependen de la operación compartida y nunca de la lista de tipos.
 
 Larman tomó prestado el nombre de la característica del lenguaje, lo que puede confundir. Esta entrada trata de una decisión de diseño (dónde poner el comportamiento que varía según el tipo), mientras que el [polimorfismo](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) en el sentido de los lenguajes de programación es el mecanismo que hace funcionar esa decisión.
 

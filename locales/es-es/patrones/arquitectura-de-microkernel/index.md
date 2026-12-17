@@ -41,7 +41,7 @@ Hacer que un sistema se adapte a requisitos cambiantes y a muchas variantes de d
 
 ## Problema
 
-Imagina un servicio de preparación de pedidos para un minorista que envía con varias empresas de transporte. La primera versión soportaba una empresa de transporte, con sus llamadas a la API escritas directamente en el flujo del pago. Luego vino una segunda empresa de transporte, luego un mensajero regional para entregas el mismo día en dos ciudades, luego un agente de carga para los artículos voluminosos. Cada integración añadió su propia rama a la función de cotización de tarifas, su propio formato de etiqueta, su propio manejo de errores y sus propias claves de configuración.
+Imagina un servicio de preparación de pedidos para un minorista que envía con varias empresas de transporte. La primera versión soportaba una empresa de transporte, con sus llamadas a la API escritas directamente en el flujo del pago. Luego vino una segunda empresa de transporte, luego un mensajero regional para entregas el mismo día en dos ciudades, luego un agente de carga para los artículos voluminosos. Cada integración añadió su propia rama a la función de cotización de tarifas, su propio formato de etiqueta, su propio gestión de errores y sus propias claves de configuración.
 
 Ahora la lógica central de envíos (elegir la opción elegible más barata, reservarla, guardar el número de rastreo) está enterrada entre cuatro integraciones de empresas de transporte. Corregir un error del mensajero regional requiere publicar el servicio completo. Un socio que quiere su propia integración de empresa de transporte tiene que hacer un fork de la base de código. Las pruebas de la regla de la opción más barata levantan mocks de cada empresa de transporte porque todas están cableadas en una sola función.
 
@@ -94,7 +94,7 @@ flowchart LR
     P1 -. uses .-> Services
 ```
 
-El cliente solo llama al núcleo. Al arrancar, el núcleo carga los manifiestos de los plugins, verifica que cada uno apunte a una versión del contrato que soporta, lo activa con una referencia a los servicios del núcleo y lo anota en el registro. Cuando el cliente pide cotizaciones de envío, el núcleo reparte la solicitud entre todos los plugins que pueden manejar el envío, aísla a los que fallan o agotan su tiempo de espera y aplica la regla central (la cotización elegible más barata) a los resultados.
+El cliente solo llama al núcleo. Al arrancar, el núcleo carga los manifiestos de los plugins, verifica que cada uno apunte a una versión del contrato que soporta, lo activa con una referencia a los servicios del núcleo y lo anota en el registro. Cuando el cliente pide cotizaciones de envío, el núcleo reparte la solicitud entre todos los plugins que pueden gestionar el envío, aísla a los que fallan o agotan su tiempo de espera y aplica la regla central (la cotización elegible más barata) a los resultados.
 
 ## Ejemplo
 

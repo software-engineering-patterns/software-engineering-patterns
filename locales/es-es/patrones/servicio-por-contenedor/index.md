@@ -228,7 +228,7 @@ La tensión central es la eficiencia contra la fuerza del aislamiento y la compl
 ## Notas de implementación
 
 - **Respeta los límites del contenedor, no los del host.** Los entornos de ejecución leen cada vez más los límites de cgroups automáticamente, pero las cachés, los pools de hilos y los ajustes del heap en tu propio código pueden no hacerlo.
-- **Maneja `SIGTERM` como PID 1.** Ejecuta el servicio como el proceso principal del contenedor (o bajo un init diminuto), no detrás de un shell que se trague las señales.
+- **Gestiona `SIGTERM` como PID 1.** Ejecuta el servicio como el proceso principal del contenedor (o bajo un init diminuto), no detrás de un shell que se trague las señales.
 - **Falla la disponibilidad antes de cerrar.** Los balanceadores de carga y las listas de extremos se actualizan de forma asíncrona; un retraso corto evita errores de conexión durante los despliegues.
 - **Registra a la salida estándar** y deja que la plataforma envíe los registros, como recomienda la Twelve-Factor App; consulta [Agregación de registros](../agregación-de-registros/).
 - **Usa la [Configuración externalizada](../configuración-externalizada/).** La misma imagen debe ejecutarse en cada entorno.

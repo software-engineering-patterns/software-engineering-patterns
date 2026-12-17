@@ -265,7 +265,7 @@ Los proxies genéricos como `traced` son cómodos, pero evitan la vista del comp
 - La interfaz que necesita el cliente difiere de la del sujeto. Eso es un [Adaptador](../adaptador/).
 - Quieres una interfaz más simple sobre varios objetos. Eso es una [Fachada](../fachada/).
 - Ocultar la red engañaría a los llamadores. Una llamada remota que parece local invita a un uso conversador y cargado de latencia; se aplican las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing). A veces un cliente explícitamente asíncrono y de grano grueso es más honesto que un proxy transparente.
-- La preocupación pertenece fuera del proceso, como TLS mutuo, reintentos o enrutamiento para cada llamada saliente de un servicio. Un [Embajador](../embajador/) o un proxy de malla de servicios lo maneja sin cambios en el código.
+- La preocupación pertenece fuera del proceso, como TLS mutuo, reintentos o enrutamiento para cada llamada saliente de un servicio. Un [Embajador](../embajador/) o un proxy de malla de servicios lo gestiona sin cambios en el código.
 
 ## Ventajas y desventajas
 
@@ -304,7 +304,7 @@ La tensión central está entre la transparencia y la honestidad. Un proxy es va
 - [Fachada](../fachada/): una interfaz nueva y más simple sobre muchos objetos; un proxy sustituye a uno.
 - [Carga diferida](../carga-diferida/): el patrón empresarial de carga pospuesta, con el proxy virtual como uno de sus estilos de implementación.
 - [Inicialización diferida](../inicialización-diferida/): posponer la creación dentro de un objeto; un proxy virtual lo hace desde fuera, de forma transparente.
-- [Embajador](../embajador/): un proxy fuera del proceso, desplegado junto a un servicio, que maneja las preocupaciones de red en su nombre.
+- [Embajador](../embajador/): un proxy fuera del proceso, desplegado junto a un servicio, que gestiona las preocupaciones de red en su nombre.
 - [Proxy inteligente](../proxy-inteligente/): un patrón de integración empresarial para rastrear mensajes en flujos de solicitud-respuesta; nombre parecido, problema distinto.
 - [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/): el estilo de integración que los proxies remotos hacen parecer llamadas locales.
 

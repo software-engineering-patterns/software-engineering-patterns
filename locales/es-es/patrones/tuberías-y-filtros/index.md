@@ -239,7 +239,7 @@ La API de pedidos en tiempo real reutiliza `validate` y `enrichWithPrices` alime
 | --- | --- |
 | Cada filtro es pequeño, enfocado y se puede probar por separado | Los datos deben convertirse desde y hacia el formato de la tubería en cada frontera |
 | Los filtros se pueden reordenar, reemplazar y reutilizar | Compartir estado entre filtros es incómodo por diseño |
-| El procesamiento incremental mantiene plana la memoria con entradas grandes | El manejo de errores entre etapas necesita un diseño deliberado |
+| El procesamiento incremental mantiene plana la memoria con entradas grandes | La gestión de errores entre etapas necesita un diseño deliberado |
 | Las etapas pueden ejecutarse de forma concurrente y escalar de forma independiente | Muchas etapas pequeñas añaden latencia y coste de búferes |
 | Las canalizaciones se leen como una descripción del proceso | Depurar el recorrido de un registro por etapas distribuidas requiere trazas |
 | Encaja de forma natural tanto con streaming como con lotes | No hay un lugar natural para una transacción que abarque todos los pasos |

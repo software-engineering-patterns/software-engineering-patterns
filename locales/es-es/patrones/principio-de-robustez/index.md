@@ -43,7 +43,7 @@ El RFC 1122 (1989), los requisitos para los hosts de internet, lo reformuló com
 
 [Jon Postel](https://en.wikipedia.org/wiki/Jon_Postel) editó muchas de las primeras especificaciones de los protocolos de internet. En esa época, las especificaciones eran cortas, estaban escritas en inglés y las implementaban equipos distintos en máquinas muy distintas. Las ambigüedades eran inevitables. Si cada implementación rechazaba cualquier cosa un poco inusual, dos implementaciones correctas en espíritu podían negarse a hablar entre sí. La tolerancia dejaba que la red funcionara mientras maduraban las especificaciones.
 
-El principio se extendió mucho más allá de TCP: al correo electrónico, a HTTP y sobre todo a los navegadores web, que, como es bien sabido, renderizan HTML roto en lugar de rechazarlo. Ese último ejemplo también se volvió la prueba principal en contra del principio. Como los navegadores aceptaban marcado mal formado, los autores lo producían, y cada navegador nuevo tenía que reproducir el manejo de errores del dominante. La especificación de HTML5 terminó estandarizando exactamente cómo analizar documentos rotos, convirtiendo años de tolerancia accidental en miles de líneas de comportamiento obligatorio.
+El principio se extendió mucho más allá de TCP: al correo electrónico, a HTTP y sobre todo a los navegadores web, que, como es bien sabido, renderizan HTML roto en lugar de rechazarlo. Ese último ejemplo también se volvió la prueba principal en contra del principio. Como los navegadores aceptaban marcado mal formado, los autores lo producían, y cada navegador nuevo tenía que reproducir la gestión de errores del dominante. La especificación de HTML5 terminó estandarizando exactamente cómo analizar documentos rotos, convirtiendo años de tolerancia accidental en miles de líneas de comportamiento obligatorio.
 
 Eric Allman, el autor de sendmail, volvió sobre el principio en «The Robustness Principle Reconsidered» (*ACM Queue*, 2011), y describió cómo la aceptación liberal había hecho del correo electrónico algo interoperable y a la vez un dolor de cabeza de seguridad. En 2023, el Internet Architecture Board publicó el RFC 9413, «Maintaining Robust Protocols», de Martin Thomson y David Schinazi. Sostiene que tolerar las desviaciones deja que se acumulen hasta volverse requisitos de facto, y que quienes mantienen los protocolos deberían mantener activamente las especificaciones y las implementaciones, corrigiendo las desviaciones en lugar de absorberlas.
 
@@ -51,7 +51,7 @@ Eric Allman, el autor de sendmail, volvió sobre el principio en «The Robustnes
 
 Las dos mitades del principio tienen perfiles de riesgo muy distintos.
 
-**Sé conservador en lo que envías.** Esta mitad no genera controversia. Emite exactamente lo que dicen la especificación o el contrato: mensajes bien formados, codificaciones canónicas, ningún campo opcional que otras partes puedan malinterpretar, ninguna extensión no documentada. Cada par, incluido el más estricto, puede manejar tu salida.
+**Sé conservador en lo que envías.** Esta mitad no genera controversia. Emite exactamente lo que dicen la especificación o el contrato: mensajes bien formados, codificaciones canónicas, ningún campo opcional que otras partes puedan malinterpretar, ninguna extensión no documentada. Cada par, incluido el más estricto, puede gestionar tu salida.
 
 **Sé liberal en lo que aceptas.** En esta mitad entra el juicio. Parte de la tolerancia es claramente buena: ignorar los campos desconocidos de una carga útil JSON para que quien envía pueda añadir funcionalidades sin romperte, aceptar tanto `true` como `"true"` de un socio al que no puedes corregir, o tratar los nombres de los encabezados sin distinguir mayúsculas, como dice la especificación. Esta es la idea detrás del patrón [Lector tolerante](../lector-tolerante/).
 
@@ -199,7 +199,7 @@ La tensión central está entre la interoperabilidad a corto plazo y la salud a 
 - [Validación de entradas](../validación-de-entradas/): la práctica de seguridad que limita hasta qué punto puede ser liberal la aceptación.
 - [Analiza, no valides](../analiza-no-valides/): convierte la entrada suelta en tipos estrictos en la frontera.
 - [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/): permiten que los proveedores sepan exactamente de qué dependen los consumidores, lo que reduce la necesidad de adivinar.
-- [Versionado de API](../versionado-de-api/): maneja los cambios incompatibles de forma explícita en lugar de depender de la tolerancia.
+- [Versionado de API](../versionado-de-api/): gestiona los cambios incompatibles de forma explícita en lugar de depender de la tolerancia.
 - [Capa anticorrupción](../capa-anticorrupción/): una frontera de traducción donde corresponde la tolerancia hacia un modelo externo desordenado.
 - [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/): adivinar con entradas ambiguas es una fuente común de resultados sorprendentes.
 

@@ -54,7 +54,7 @@ async function placeOrder(input: PlaceOrderInput): Promise<Order> {
 
 La firma dice «devuelve un pedido». No dice nada de los cuatro fallos, así que el manejador HTTP atrapa `unknown`, revisa con `instanceof` contra las clases de error que la persona autora recordó, y cae a un 500 para el resto. Cuando alguien del equipo añade un quinto fallo (una revisión de fraude), nada en el compilador le avisa al manejador, a la aplicación móvil ni al importador por lotes que existe un caso nuevo. Los clientes con una tarjeta marcada ven «Something went wrong» en lugar de «Please contact your bank». Mientras tanto, un error de programación genuino, como un `TypeError` por un campo faltante, viaja por los mismos bloques `catch` que una tarjeta rechazada y se registra con el mismo nivel.
 
-El [manejo de excepciones](https://en.wikipedia.org/wiki/Exception_handling) es excelente para los fallos sobre los que quien llama directamente no puede hacer nada. Encaja mal con los resultados que se espera que quien llama gestione, porque las excepciones son invisibles en las firmas de TypeScript y viajan de forma no local.
+El [gestión de excepciones](https://en.wikipedia.org/wiki/Exception_handling) es excelente para los fallos sobre los que quien llama directamente no puede hacer nada. Encaja mal con los resultados que se espera que quien llama gestione, porque las excepciones son invisibles en las firmas de TypeScript y viajan de forma no local.
 
 ## Contexto y fuerzas
 
@@ -71,7 +71,7 @@ Define `Result<T, E>` como una [unión etiquetada](https://en.wikipedia.org/wiki
 
 Quienes llaman entonces hacen una de tres cosas:
 
-- **Manejan** el resultado con un switch sobre él, idealmente de forma exhaustiva.
+- **Gestionan** el resultado con un switch sobre él, idealmente de forma exhaustiva.
 - **Lo propagan**: si es un error, lo devuelven sin cambios; si no, continúan con el valor. El operador `?` de Rust hace esto en un carácter; en TypeScript es un `return` temprano.
 - **Lo transforman** con combinadores: `map` cambia el valor de éxito (Result es un [Funtor](../funtor/)), `mapErr` cambia el error, y `andThen` encadena otro paso que puede fallar (Result es una [Mónada](../mónada/)). Encadenar resultados de punta a punta es el estilo que describe la [Programación orientada a rieles](../programación-orientada-a-rieles/) y que dibuja como dos vías paralelas.
 
@@ -231,7 +231,7 @@ function toHttp(result: Result<Order, PlaceOrderError>): HttpResponse {
 | Ventajas | Desventajas |
 | --- | --- |
 | Los fallos esperados son visibles en las firmas | Más verboso que lanzar excepciones; cada paso debe revisar o propagar |
-| Manejo exhaustivo, que hace cumplir el compilador | TypeScript no tiene un operador `?`, así que propagar significa retornos tempranos o cadenas de combinadores |
+| Gestión exhaustivo, que hace cumplir el compilador | TypeScript no tiene un operador `?`, así que propagar significa retornos tempranos o cadenas de combinadores |
 | Los errores son valores con tipo que llevan datos estructurados | El código asíncrono mezcla `Promise` y `Result`, y la combinación es torpe sin una biblioteca |
 | Separación clara de los fallos de negocio y los errores de programación | Envolver cada excepción como un resultado destruye esa separación |
 | Se compone con `map`, `andThen` y la coincidencia de patrones | Las uniones de errores crecen y deben mapearse entre capas |

@@ -42,7 +42,7 @@ Los pasos que realmente difieren son pocos: cómo traer los datos y cómo analiz
 ## Contexto y fuerzas
 
 - **Una secuencia estable con pasos variables.** El orden de las operaciones es el mismo para cada variante; solo difieren algunos pasos.
-- **Las invariantes deben cumplirse para todas las variantes.** Una subclase nueva no debe saltarse la validación, el manejo de errores ni el informe.
+- **Las invariantes deben cumplirse para todas las variantes.** Una subclase nueva no debe saltarse la validación, la gestión de errores ni el informe.
 - **La duplicación ya provocó desviaciones.** Copias del mismo flujo discrepan de formas que nadie quiso.
 - **Quienes extienden deberían hacer lo mínimo.** Añadir una fuente debería significar escribir dos métodos, no reimplementar el flujo.
 - **La herencia acopla fuertemente.** Las subclases dependen de los detalles internos y del orden de llamadas de la clase base, y los cambios en la clase base se propagan hacia abajo.
@@ -284,7 +284,7 @@ Ambas versiones fijan la secuencia en un solo lugar. La versión con clases te d
 ## Cuándo usarlo
 
 - Varias clases implementan el mismo algoritmo con pequeñas diferencias, y las partes duplicadas empezaron a desviarse.
-- Estás escribiendo un framework o una biblioteca y quieres ofrecer puntos de extensión garantizando que la preparación, la limpieza, el manejo de errores o el logging siempre se ejecuten.
+- Estás escribiendo un framework o una biblioteca y quieres ofrecer puntos de extensión garantizando que la preparación, la limpieza, la gestión de errores o el logging siempre se ejecuten.
 - El orden de los pasos es una invariante que debes proteger, por ejemplo «validar antes de escribir» o «liberar siempre el cerrojo».
 - Las variantes son por naturaleza una familia de tipos que ya comparten una clase base.
 - Quieres ofrecer puntos de extensión opcionales (ganchos) con valores predeterminados razonables para que la mayoría de las subclases no sobrescriba nada.

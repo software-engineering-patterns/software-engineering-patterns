@@ -58,7 +58,7 @@ Pirámide de la perdición, por la forma triangular que hace la sangría (Wikipe
 - **La gestión de errores no es fiable.** Cada nivel debe acordarse de reenviar los errores. Una sola verificación faltante convierte un fallo de la base de datos en un cuelgue silencioso o en una caída sin contexto, lo que a menudo desemboca en el [Ocultamiento de errores](../ocultamiento-de-errores/).
 - **El flujo de control es difícil de razonar.** Los bucles, los reintentos, los tiempos de espera y las salidas tempranas son incómodos de expresar, así que a menudo están mal o no existen.
 - **Refactorizar es arriesgado.** Mover un paso significa mover un closure y todo lo que captura de los ámbitos exteriores.
-- **Las pruebas son de grano grueso.** Los pasos enterrados dentro de los closures no se pueden probar por separado, así que las pruebas manejan toda la cadena.
+- **Las pruebas son de grano grueso.** Los pasos enterrados dentro de los closures no se pueden probar por separado, así que las pruebas gestionan toda la cadena.
 - **Se desperdicia rendimiento.** El trabajo que podría ejecutarse de forma concurrente se ejecuta en secuencia porque el paralelismo con callbacks crudos requiere contadores escritos a mano.
 - **La cancelación es casi imposible.** No hay un descriptor que cancelar, así que una solicitud que el cliente abandonó sigue cobrando tarjetas y enviando correos.
 

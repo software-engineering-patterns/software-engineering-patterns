@@ -227,7 +227,7 @@ La tensión central está entre la claridad declarativa y la transparencia opera
 - **Prefiere de izquierda a derecha.** `pipe` y `flow` se leen en el orden de ejecución, que a la mayoría de los equipos les resulta más fácil que el `compose` matemático.
 - **Mantén unarios los pasos.** La composición funciona sobre funciones de un argumento. Usa la [Aplicación parcial](../aplicación-parcial/) o una fábrica como `enrichWith(catalog)` para fijar la configuración de antemano.
 - **Composición asíncrona.** Para los pasos que devuelven promesas, escribe un pipe asíncrono que espere cada paso, o usa una biblioteca como Effect o fp-ts que modele los efectos de forma explícita. Mezclar pasos síncronos y asíncronos en un `pipe` síncrono pasa promesas en silencio.
-- **Manejo de errores.** O dejas que las excepciones se propaguen (simple, pero cualquier paso puede lanzar) o usas `Result` y auxiliares como `andThen` y `map` para que los fallos sean valores. No mezcles ambos dentro de un pipeline.
+- **Gestión de errores.** O dejas que las excepciones se propaguen (simple, pero cualquier paso puede lanzar) o usas `Result` y auxiliares como `andThen` y `map` para que los fallos sean valores. No mezcles ambos dentro de un pipeline.
 - **Atento al operador pipeline.** La propuesta del operador pipeline de TC39 (`|>`) haría de la composición sintaxis en lugar de código de biblioteca. Todavía no es parte del lenguaje, así que no dependas de ella sin un transpilador.
 - **Depura con `tap`.** `const tap = <T>(fn: (x: T) => void) => (x: T): T => { fn(x); return x; };` te permite registrar entre pasos sin romper la cadena.
 

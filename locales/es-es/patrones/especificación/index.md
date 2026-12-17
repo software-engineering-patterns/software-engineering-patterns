@@ -41,7 +41,7 @@ Separar la declaración de cómo hacer coincidir a un candidato del candidato mi
 
 ## Problema
 
-Imagina un sistema de gestión de almacenes para una tienda en línea. El negocio promete despacho el mismo día para los pedidos que están pagados, se hicieron antes del corte de las 14:00, se envían a Estados Unidos o Canadá y no tienen artículos peligrosos (que necesitan un manejo especial y salen en un camión aparte).
+Imagina un sistema de gestión de almacenes para una tienda en línea. El negocio promete despacho el mismo día para los pedidos que están pagados, se hicieron antes del corte de las 14:00, se envían a Estados Unidos o Canadá y no tienen artículos peligrosos (que necesitan una gestión especial y salen en un camión aparte).
 
 Esa regla aparece en al menos cuatro lugares. La página de pago muestra una insignia de «se envía hoy». Un trabajo programado saca de la base de datos todos los pedidos que cumplen los requisitos a las 14:05 y se los entrega al equipo de preparación de pedidos. El puesto de embalaje vuelve a revisar un pedido antes de imprimir una etiqueta, porque un pedido puede cancelarse o editarse después de prepararse. Y el panel de atención al cliente filtra los pedidos de la misma manera para que los agentes puedan responder «¿por qué el mío no se envió hoy?».
 
@@ -378,7 +378,7 @@ La tensión central está entre la expresividad y lo directo. Una expresión boo
 ## Notas de implementación
 
 - **Mantén puras las especificaciones.** `isSatisfiedBy` debería leer el candidato y sus propios parámetros, nada más. Pasa el reloj, el corte o el inquilino mediante el constructor o una fábrica para que los resultados se puedan repetir y las pruebas no necesiten mocks.
-- **Prueba las traducciones unas contra otras.** Para cada especificación, pasa un conjunto de objetos de prueba por `isSatisfiedBy` y por el SQL contra una base de datos de prueba real, y verifica que ambos devuelvan el mismo conjunto. Esto detecta desalineaciones como diferencias en el manejo de zonas horarias o de `NULL`.
+- **Prueba las traducciones unas contra otras.** Para cada especificación, pasa un conjunto de objetos de prueba por `isSatisfiedBy` y por el SQL contra una base de datos de prueba real, y verifica que ambos devuelvan el mismo conjunto. Esto detecta desalineaciones como diferencias en la gestión de zonas horarias o de `NULL`.
 - **Decide qué hacer con las reglas que no se pueden traducir.** Algunas reglas, como «la dirección pasa la API de validación de la empresa de mensajería», no pueden convertirse en SQL. Divide la especificación en una parte de almacenamiento y una parte en memoria, o haz que `toSql` lance un error para que nadie reciba en silencio resultados equivocados.
 - **Considera un visitante en lugar de `toSql` en cada clase.** Poner el SQL dentro de cada especificación acopla las reglas de dominio a una sola tecnología de almacenamiento. Exponer el árbol a un [Visitante](../visitante/), o a un traductor que lo recorra, te permite añadir traducciones (SQL, un filtro de índice de búsqueda, una cadena de consulta REST) sin editar cada regla. Quienes usan Entity Framework a menudo obtienen esto gratis haciendo que las especificaciones expongan árboles de expresiones de LINQ.
 - **Explica los fallos cuando la gente pregunte «¿por qué no?».** Una variante devuelve una lista de los nombres de las hojas no cumplidas en lugar de un booleano desnudo. Es barata de añadir a `And` e invaluable para los paneles de soporte y los mensajes de validación.

@@ -59,7 +59,7 @@ Los participantes son:
 - **Interfaz raíz**: la operación de consulta (y, en la versión de POSA2, operaciones de ciclo de vida como el recuento de referencias) que soporta cada componente.
 - **Identificadores de interfaz**: claves únicas para cada interfaz de extensión. COM usa [identificadores únicos globales](https://en.wikipedia.org/wiki/Universally_unique_identifier) (GUID); en TypeScript, un token tipado funciona bien.
 - **Fábrica de componentes**: crea los componentes y les devuelve a los clientes una interfaz inicial.
-- **Cliente**: consulta y usa las interfaces de extensión, manejando de forma explícita el caso «no soportado».
+- **Cliente**: consulta y usa las interfaces de extensión, gestionando de forma explícita el caso «no soportado».
 
 En TypeScript, puedes mantener seguro en tipos el descubrimiento dándole a cada identificador un parámetro de tipo fantasma, para que consultar con el token `Refunds` devuelva `Refunds | undefined` sin conversiones en el código cliente.
 
@@ -210,7 +210,7 @@ interface BankGateway {
 }
 ```
 
-Un cliente que necesita una capacidad la pide y maneja la ausencia a propósito. El flujo de reembolsos del back-office prefiere los reembolsos parciales, recurre a los reembolsos totales cuando se devuelve el importe completo y, si no, abre una tarea manual:
+Un cliente que necesita una capacidad la pide y gestiona la ausencia a propósito. El flujo de reembolsos del back-office prefiere los reembolsos parciales, recurre a los reembolsos totales cuando se devuelve el importe completo y, si no, abre una tarea manual:
 
 ```typescript
 async function refundFromBackOffice(
@@ -261,7 +261,7 @@ Cuando más adelante el procesador de tarjetas añada una API de reembolsos con 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las interfaces existentes nunca cambian, así que los clientes antiguos siguen funcionando | Los clientes deben manejar «no soportado» en tiempo de ejecución, cosa que el compilador no puede obligar |
+| Las interfaces existentes nunca cambian, así que los clientes antiguos siguen funcionando | Los clientes deben gestionar «no soportado» en tiempo de ejecución, cosa que el compilador no puede obligar |
 | Las implementaciones ofrecen solo lo que de verdad soportan | Más interfaces e identificadores que nombrar, documentar y versionar |
 | Los clientes dependen solo de las capacidades que usan | Consultar añade indirección y un pequeño coste en tiempo de ejecución |
 | Las capacidades se pueden descubrir, lo que habilita interfaces adaptables y alternativas | Es difícil ver la superficie completa de un componente sin consultar o leer la documentación |

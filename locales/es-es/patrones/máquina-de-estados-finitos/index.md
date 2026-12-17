@@ -51,7 +51,7 @@ if (order.status === "packed" || (order.isPaid && order.packedAt)) { /* allow sh
 
 Con seis booleanos hay 64 combinaciones, y la base de datos contiene varias que deberían ser imposibles: pedidos que están cancelados y enviados a la vez, reembolsos de pedidos que nunca se pagaron, un número de rastreo en un pedido cancelado. Un webhook del almacén que llega tarde envía un pedido que un cliente canceló un minuto antes. Un reintento del webhook de pagos vuelve a marcar como pagado un pedido reembolsado. Nadie puede responder la simple pregunta «¿qué le puede pasar a un pedido que está embalado?» sin leer cinco archivos.
 
-El ciclo de vida real es pequeño y el negocio lo entiende bien: colocado, pagado, embalado, enviado, entregado, más cancelado y reembolsado como finales. El código simplemente nunca lo escribió en un solo lugar.
+El ciclo de vida real es pequeño y el negocio lo entiende bien: realizado, pagado, embalado, enviado, entregado, más cancelado y reembolsado como finales. El código simplemente nunca lo escribió en un solo lugar.
 
 ## Contexto y fuerzas
 
@@ -138,7 +138,7 @@ class InvalidTransition extends Error {
 }
 ```
 
-La función de transición es pura y guarda cada regla. La verificación de `never` al final hace que el compilador se queje si alguien añade un estado y olvida manejarlo:
+La función de transición es pura y guarda cada regla. La verificación de `never` al final hace que el compilador se queje si alguien añade un estado y olvida gestionarlo:
 
 ```typescript
 const REFUND_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
@@ -264,8 +264,8 @@ transition(current, { type: "REFUND", requestedAt: "2026-12-11T09:00:00Z", reaso
 | Todas las transiciones legales en un solo lugar; todo lo demás se rechaza | Esfuerzo de modelado por adelantado; el equipo debe ponerse de acuerdo en los estados y los eventos |
 | Las combinaciones imposibles se vuelven irrepresentables | Las máquinas planas explotan en tamaño cuando las preocupaciones se multiplican |
 | Las funciones de transición puras son triviales de probar y reproducir | Cambiar el modelo requiere migrar los datos de las entidades en estados eliminados |
-| Los diagramas se pueden generar a partir del código, o verificar contra él | Los efectos y la persistencia todavía necesitan un manejo cuidadoso y separado |
-| Los eventos tardíos y duplicados se manejan de forma deliberada | Excesivo para interruptores simples; los frameworks añaden coste de aprendizaje |
+| Los diagramas se pueden generar a partir del código, o verificar contra él | Los efectos y la persistencia todavía necesitan una gestión cuidadosa y separado |
+| Los eventos tardíos y duplicados se gestionan de forma deliberada | Excesivo para interruptores simples; los frameworks añaden coste de aprendizaje |
 
 La tensión central está entre lo explícito y la flexibilidad. Una FSM le dice que no a todo lo que no anticipaste, que es exactamente lo que quieres para los pagos y los pedidos y exactamente lo que resulta restrictivo en una funcionalidad exploratoria. Cuanto más dinero, seguridad o integraciones externas dependan del ciclo de vida, más se paga solo el modelo explícito.
 

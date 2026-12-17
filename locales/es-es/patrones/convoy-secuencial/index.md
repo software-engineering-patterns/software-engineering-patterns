@@ -70,7 +70,7 @@ Los participantes son:
 - **Productor**: fija la clave de categoría en cada mensaje, por ejemplo, el ID del pedido.
 - **Broker o registro particionado**: preserva el orden dentro de cada grupo y concede acceso exclusivo a un consumidor a la vez.
 - **Consumidor**: adquiere un grupo, procesa sus mensajes uno por uno, liquida cada uno (completado o fallido) y renueva o libera el candado.
-- **Manejo de mensajes envenenados**: decide qué pasa con un mensaje que sigue fallando, porque bloquea el resto de su grupo.
+- **Gestión de mensajes envenenados**: decide qué pasa con un mensaje que sigue fallando, porque bloquea el resto de su grupo.
 
 ## Estructura
 

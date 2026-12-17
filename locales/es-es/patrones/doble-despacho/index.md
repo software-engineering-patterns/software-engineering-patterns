@@ -63,7 +63,7 @@ Cada tipo de producto o jurisdicción nuevos significa encontrar cada uno de eso
 - **El comportamiento depende de un par de tipos.** Ninguno de los dos tipos por sí solo determina el resultado.
 - **El despacho simple es lo que te da el lenguaje.** Las llamadas virtuales seleccionan solo según el receptor.
 - **Las verificaciones de tipo son frágiles.** Las cadenas de `instanceof` dispersan el conocimiento de cada combinación y fallan en silencio o en tiempo de ejecución cuando se añade un tipo.
-- **Quieres completitud en tiempo de compilación.** Añadir un tipo debería producir errores en cada lugar que deba manejarlo.
+- **Quieres completitud en tiempo de compilación.** Añadir un tipo debería producir errores en cada lugar que deba gestionarlo.
 - **Las dos jerarquías cambian a ritmos distintos.** Las jurisdicciones se añaden a menudo; los tipos de producto rara vez. Qué lado cambia más decide qué lado es barato de extender.
 - **El conocimiento cíclico tiene un coste.** Hacer que dos jerarquías se conozcan entre sí las acopla.
 
@@ -198,7 +198,7 @@ Añade un tipo de artículo `Subscription` y el compilador te detiene hasta que 
 
 ### La alternativa nativa de TypeScript
 
-En TypeScript a menudo se modelan los conjuntos cerrados de variantes como uniones discriminadas en lugar de jerarquías de clases. Puedes obtener la misma garantía de «cada par manejado» con una tabla cuya clave son ambos discriminantes, usando un tipo de plantilla literal para que el compilador verifique toda la matriz:
+En TypeScript a menudo se modelan los conjuntos cerrados de variantes como uniones discriminadas en lugar de jerarquías de clases. Puedes obtener la misma garantía de «cada par gestionado» con una tabla cuya clave son ambos discriminantes, usando un tipo de plantilla literal para que el compilador verifique toda la matriz:
 
 ```typescript
 type Item =
@@ -231,7 +231,7 @@ Aquí el despacho es una búsqueda en tabla en lugar de dos llamadas virtuales, 
 
 ## Cuándo usarlo
 
-- El resultado de una operación depende de los tipos concretos de dos objetos, como el manejo de colisiones entre entidades de un juego, el impuesto por artículo y jurisdicción o la conversión entre pares de formatos.
+- El resultado de una operación depende de los tipos concretos de dos objetos, como la gestión de colisiones entre entidades de un juego, el impuesto por artículo y jurisdicción o la conversión entre pares de formatos.
 - Estás a punto de escribir bloques anidados de `instanceof` o de `switch` sobre dos códigos de tipo.
 - Quieres que el compilador señale cada combinación faltante cuando se añade un tipo.
 - Estás implementando el [Visitante](../visitante/) y quieres entender por qué existe `accept`.
@@ -260,7 +260,7 @@ La tensión central es qué eje de cambio abaratas. El doble despacho abarata a�
 ## Notas de implementación
 
 - **No dependas de la sobrecarga para el segundo despacho.** En Java y C#, escribir `visit(Physical)` y `visit(Digital)` como sobrecargas funciona solo porque la llamada ocurre dentro de la clase concreta, donde `this` tiene un tipo estático preciso. Llamada desde fuera con una variable del tipo base, la sobrecarga se elige de forma estática y se ejecuta el método equivocado. TypeScript no tiene sobrecargas en tiempo de ejecución, así que usa nombres de métodos distintos.
-- **Maneja de forma explícita los pares simétricos.** Para las colisiones, decide si `asteroid.collideWith(ship)` y `ship.collideWith(asteroid)` comparten una regla, y redirige uno al otro.
+- **Gestiona de forma explícita los pares simétricos.** Para las colisiones, decide si `asteroid.collideWith(ship)` y `ship.collideWith(asteroid)` comparten una regla, y redirige uno al otro.
 - **Ofrece valores predeterminados a propósito.** Un manejador base abstracto con una implementación predeterminada ahorra código repetitivo pero trae de vuelta el problema de la caída silenciosa que el patrón debía eliminar. Prefiere métodos explícitos para todo lo que importe.
 - **La aritmética es el caso clásico.** El artículo de Ingalls usó la coerción numérica: `Integer + Float` debería producir un `Float` sin importar el orden de los operandos. El protocolo `__add__` y `__radd__` de Python es una versión a nivel del lenguaje de la misma idea.
 - **Pruebas.** Escribe una prueba guiada por tablas con una fila por par. Si a la tabla le falta una fila, al código también podría faltarle.
@@ -286,7 +286,7 @@ La tensión central es qué eje de cambio abaratas. El doble despacho abarata a�
 
 - Daniel H. H. Ingalls, «A Simple Technique for Handling Multiple Polymorphism», *Proceedings of OOPSLA '86*, ACM, 1986. <https://doi.org/10.1145/28697.28732>
 - Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Addison-Wesley, 1994. El capítulo de Visitor discute el doble despacho.
-- Scott Meyers, *More Effective C++: 35 New Ways to Improve Your Programs and Designs*, Addison-Wesley, 1996. El ítem 31, «Making functions virtual with respect to more than one object», desarrolla el manejo de colisiones.
+- Scott Meyers, *More Effective C++: 35 New Ways to Improve Your Programs and Designs*, Addison-Wesley, 1996. El ítem 31, «Making functions virtual with respect to more than one object», desarrolla la gestión de colisiones.
 - Philip Wadler, «The Expression Problem», correo a la lista java-genericity, 1998. <https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt>
 - Sonya E. Keene, *Object-Oriented Programming in Common Lisp: A Programmer's Guide to CLOS*, Addison-Wesley, 1989. Multimétodos nativos.
 - Documentación de Julia, «Methods». <https://docs.julialang.org/en/v1/manual/methods/>

@@ -300,7 +300,7 @@ La tensión central está entre guardar estado y guardar operaciones. Un memento
 ## Notas de implementación
 
 - **Haz inmutable el estado si puedes.** Reemplazar un objeto de estado congelado en cada cambio convierte las instantáneas en copias de referencias y descarta la mutación accidental de estados guardados. Bibliotecas como Immer lo hacen práctico para datos anidados.
-- **Si no, copia en profundidad y de forma deliberada.** `structuredClone` maneja datos simples, mapas, conjuntos y fechas, pero no instancias de clases con comportamiento ni funciones. Escribe un método de instantánea explícito cuando el estado incluya esos objetos.
+- **Si no, copia en profundidad y de forma deliberada.** `structuredClone` gestiona datos simples, mapas, conjuntos y fechas, pero no instancias de clases con comportamiento ni funciones. Escribe un método de instantánea explícito cuando el estado incluya esos objetos.
 - **Limita al cuidador.** Pon un tope al historial de deshacer por cantidad o por tamaño estimado. Las pilas ilimitadas son una fuga de memoria común en sesiones largas de edición.
 - **Ata los mementos a su originador.** Restaurar un memento en el objeto equivocado es un error sutil; el ejemplo verifica la pertenencia.
 - **Guarda mementos incrementales cuando las instantáneas son grandes.** El libro del GoF señala que cuando los cambios ocurren en un orden predecible (como en una pila de deshacer), un memento puede registrar solo el cambio desde el anterior.

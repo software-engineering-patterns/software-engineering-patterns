@@ -249,7 +249,7 @@ Cada requisito del problema ahora cae en una sola clase. La lista central de baj
 - Hay un cliente y un proveedor, ambos bajo tu control, y ninguna señal de que alguno vaya a cambiar. Una llamada directa es más simple, y puedes introducir la indirección después, cuando aparezca el cambio.
 - La latencia o las asignaciones de memoria en una ruta crítica importan más que la flexibilidad, y el salto se puede medir. Una llamada virtual es barata, pero un proxy de red o una frontera de serialización no lo son.
 - Estás añadiendo capas «por flexibilidad» sin ningún cambio específico en mente. Eso es [Generalidad especulativa](../generalidad-especulativa/), y hace pagar a cada futuro lector.
-- La indirección ocultaría fallos que el cliente debe manejar. Un intermediario que se traga los errores para mantener limpia su interfaz convierte los problemas visibles en silenciosos.
+- La indirección ocultaría fallos que el cliente debe gestionar. Un intermediario que se traga los errores para mantener limpia su interfaz convierte los problemas visibles en silenciosos.
 
 ## Ventajas y desventajas
 

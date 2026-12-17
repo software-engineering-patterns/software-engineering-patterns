@@ -261,7 +261,7 @@ La tensión central está entre la eficiencia y la simplicidad. Un sistema puram
 - **Dimensiona el pool de workers según el trabajo.** Para trabajo limitado por CPU, más o menos un worker por núcleo, dejando uno para el bucle de eventos. Para E/S bloqueante, más workers, limitados por lo que tolere el sistema posterior.
 - **Mantén delgada la capa asíncrona.** Si un paso de análisis se vuelve pesado (el `JSON.parse` de un cuerpo muy grande, por ejemplo), muévelo también al otro lado de la frontera.
 - **Copiar contra compartir.** `postMessage` usa la clonación estructurada; para cargas útiles binarias grandes, transfiere un `ArrayBuffer` en lugar de copiarlo.
-- **Maneja las caídas de los workers.** Rechaza el trabajo en vuelo, reemplaza el worker y sigue despachando, como hace `spawn` ante `error`.
+- **Gestiona las caídas de los workers.** Rechaza el trabajo en vuelo, reemplaza el worker y sigue despachando, como hace `spawn` ante `error`.
 - **Variaciones.** La capa de encolado puede ser un [Objeto activo](../objeto-activo/) cuando el lado síncrono es un solo servicio serializado, o un [Pool de hilos](../pool-de-hilos/) cuando los trabajos son independientes. El lado asíncrono puede ser un Reactor (eventos de disponibilidad) o un Proactor (operaciones completadas).
 
 ## Usos conocidos

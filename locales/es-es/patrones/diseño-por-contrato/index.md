@@ -51,18 +51,18 @@ La regla de subcontratación anticipa el [Principio de sustitución de Liskov](.
 
 ## Explicación
 
-Sin contratos, cada rutina enfrenta la misma pregunta: ¿y si mi entrada está mal? Los equipos la responden de forma inconsistente. Algunas rutinas verifican todo, otras no verifican nada, y muchas verifican algunas cosas en varias capas. El resultado es validación duplicada, manejo de errores contradictorio y, lo peor de todo, ningún entendimiento compartido de quién debe garantizar qué.
+Sin contratos, cada rutina enfrenta la misma pregunta: ¿y si mi entrada está mal? Los equipos la responden de forma inconsistente. Algunas rutinas verifican todo, otras no verifican nada, y muchas verifican algunas cosas en varias capas. El resultado es validación duplicada, gestión de errores contradictorio y, lo peor de todo, ningún entendimiento compartido de quién debe garantizar qué.
 
 El DbC la responde con una división del trabajo. Toma un libro de existencias con una operación `reserve(sku, quantity)`:
 
 | | Obligaciones | Beneficios |
 | --- | --- | --- |
 | **Quien llama** | Pasar un SKU conocido y una cantidad positiva no mayor que la disponible | Las existencias quedan reservadas y el recuento disponible baja exactamente esa cantidad |
-| **El libro** | Reservar exactamente esa cantidad y mantener consistentes los recuentos | No necesita manejar SKU desconocidos, cero ni cantidades negativas |
+| **El libro** | Reservar exactamente esa cantidad y mantener consistentes los recuentos | No necesita gestionar SKU desconocidos, cero ni cantidades negativas |
 
 La precondición del libro es problema de quien llama. Si quien llama podría pasar una cantidad no disponible, verifica primero (con una consulta como `available(sku)`) o usa otra operación diseñada para ese caso (como `tryReserve`, cuyo contrato permite el fallo y lo comunica como un resultado). De cualquier forma, la decisión vive en un solo lugar.
 
-Esto contrasta de forma tajante con la [programación defensiva](https://en.wikipedia.org/wiki/Defensive_programming), que dice que cada rutina debería protegerse contra cualquier entrada. Meyer sostuvo que las verificaciones defensivas redundantes añaden complejidad sin añadir corrección: si una precondición forma parte del contrato, verificarla dentro de la rutina y «manejar» la violación esconde un error de quien llama en lugar de corregirlo. El DbC todavía verifica la precondición (al menos durante el desarrollo), pero trata una violación como un error que hay que notificar en voz alta, que es el principio [Falla rápido](../falla-rápido/) aplicado a los contratos.
+Esto contrasta de forma tajante con la [programación defensiva](https://en.wikipedia.org/wiki/Defensive_programming), que dice que cada rutina debería protegerse contra cualquier entrada. Meyer sostuvo que las verificaciones defensivas redundantes añaden complejidad sin añadir corrección: si una precondición forma parte del contrato, verificarla dentro de la rutina y «gestionar» la violación esconde un error de quien llama en lugar de corregirlo. El DbC todavía verifica la precondición (al menos durante el desarrollo), pero trata una violación como un error que hay que notificar en voz alta, que es el principio [Falla rápido](../falla-rápido/) aplicado a los contratos.
 
 También difiere del [Principio de robustez](../principio-de-robustez/) («sé liberal en lo que aceptas»). El principio de robustez es una postura para los protocolos en las fronteras de confianza, donde no puedes corregir al otro lado. El DbC es para el código cuyos llamadores forman parte del mismo programa y se pueden corregir. En una frontera de confianza (entrada de personas usuarias, solicitudes de red, archivos), validas y devuelves errores; detrás de ella, enuncias contratos y los afirmas.
 

@@ -251,7 +251,7 @@ El libro ya no importa nada de compras, caché ni auditoría. Sus pruebas verifi
 | Se añaden reacciones nuevas sin editar al sujeto | Las suscripciones olvidadas mantienen vivos a los objetos y siguen ejecutándose (el problema del listener caducado) |
 | Los observadores se pueden añadir y quitar en tiempo de ejecución | El orden de notificación normalmente no está especificado, y el código que depende de él en silencio se rompe después |
 | Cada reacción es pequeña y se puede probar por separado | Un cambio barato puede disparar una cascada costosa de actualizaciones, incluidos bucles de actualización |
-| La difusión es natural: una sola emisión llega a cada interesado | El manejo de errores es incómodo: ¿quién se entera de un fallo en un listener que el sujeto nunca conoció? |
+| La difusión es natural: una sola emisión llega a cada interesado | La gestión de errores es incómodo: ¿quién se entera de un fallo en un listener que el sujeto nunca conoció? |
 
 La tensión central es desacoplamiento contra trazabilidad. El Observador hace que el sujeto ignore a sus dependientes, que es justamente el punto, y esa misma ignorancia hace más difícil ver el comportamiento del sistema. Una llamada directa se puede seguir con «ir a la definición»; una notificación no. Usa el Observador en fronteras reales donde la fuente de verdad no deba conocer las reacciones, mantén los tipos de evento explícitos y pocos, y dale a cada observador un solo trabajo claro para que el grafo oculto siga siendo lo bastante pequeño para tenerlo en la cabeza.
 

@@ -568,7 +568,7 @@ Patrones estratégicos y tácticos para modelar dominios de negocio complejos en
 
 ## Seguridad
 
-Patrones de autenticación, autorización, secretos, manejo de entradas y defensa en profundidad.
+Patrones de autenticación, autorización, secretos, gestión de entradas y defensa en profundidad.
 
 - [Defensa en profundidad](defensa-en-profundidad/): Protege un activo con varias capas independientes de controles para que el fallo de cualquiera de ellas no lo deje expuesto.
 - [Principio de mínimo privilegio](principio-de-mínimo-privilegio/): Dale a cada persona usuaria, proceso y componente solo los permisos que necesita para su trabajo actual, y solo durante el tiempo que los necesite.

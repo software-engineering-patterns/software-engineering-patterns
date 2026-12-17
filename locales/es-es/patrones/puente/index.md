@@ -301,7 +301,7 @@ La tensión central está entre la flexibilidad de dos ejes libres y la dificult
 ## Notas de implementación
 
 - **Diseña el implementador en torno a primitivas, no en torno a la abstracción.** Si a `DocumentFormat` le crece un método `renderInvoice`, el puente se ha colapsado de nuevo en una sola dimensión.
-- **Maneja explícitamente las capacidades opcionales.** Expón un objeto de capacidades o métodos opcionales (`pageBreak?(): string`) y deja que la abstracción se degrade con elegancia, en lugar de lanzar errores desde métodos no soportados.
+- **Gestiona explícitamente las capacidades opcionales.** Expón un objeto de capacidades o métodos opcionales (`pageBreak?(): string`) y deja que la abstracción se degrade con elegancia, en lugar de lanzar errores desde métodos no soportados.
 - **Mantén sin estado a los implementadores cuando puedas.** Los implementadores sin estado se pueden compartir libremente entre abstracciones y solicitudes. Si un implementador debe guardar estado (un búfer, una conexión), crea uno por instancia de la abstracción o pasa una fábrica.
 - **Elige el implementador en un solo lugar.** Una tabla de búsqueda, una fábrica o una [Fábrica abstracta](../fábrica-abstracta/) que produzca un conjunto compatible de implementadores mantiene la elección fuera del código de negocio.
 - **En TypeScript, el implementador puede ser un objeto simple.** Un objeto literal que satisfaga `DocumentFormat` funciona igual que una clase, lo que hace triviales los dobles de prueba: un formato que registra y devuelve cadenas etiquetadas te permite verificar la estructura de un informe sin analizar HTML.

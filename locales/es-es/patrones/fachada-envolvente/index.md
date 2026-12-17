@@ -58,7 +58,7 @@ Los participantes son:
 - **Fachada envolvente**: una o más clases que encapsulan cada una un grupo de funciones relacionadas y el manejador que comparten. Sus métodos reenvían a las funciones, verifican los resultados y gestionan el manejador.
 - **Cliente**: el código de la aplicación que usa la fachada envolvente en lugar de las funciones en bruto.
 
-POSA2 lista varias actividades de implementación que hacen funcionar el patrón: agrupar las funciones en clases cohesivas, elegir un mecanismo de manejo de errores, definir los tipos que la API de bajo nivel deja implícitos y decidir qué salidas de emergencia de bajo nivel conservar. En los lenguajes con limpieza determinista esto también significa aplicar el modismo de [la adquisición de recursos es inicialización](https://en.wikipedia.org/wiki/Resource_acquisition_is_initialization) (RAII); TypeScript se acerca con la gestión explícita de recursos (declaraciones `using` y `Symbol.dispose`), introducida en TypeScript 5.2.
+POSA2 lista varias actividades de implementación que hacen funcionar el patrón: agrupar las funciones en clases cohesivas, elegir un mecanismo de gestión de errores, definir los tipos que la API de bajo nivel deja implícitos y decidir qué salidas de emergencia de bajo nivel conservar. En los lenguajes con limpieza determinista esto también significa aplicar el modismo de [la adquisición de recursos es inicialización](https://en.wikipedia.org/wiki/Resource_acquisition_is_initialization) (RAII); TypeScript se acerca con la gestión explícita de recursos (declaraciones `using` y `Symbol.dispose`), introducida en TypeScript 5.2.
 
 ## Estructura
 
@@ -99,7 +99,7 @@ Los clientes como el registrador de movimientos solo ven `JournalFile`. Cada uno
 
 ## Ejemplo
 
-La fachada envolvente de abajo encapsula cinco funciones basadas en descriptores del módulo `node:fs` de Node.js. Maneja las escrituras parciales, hace explícitas las elecciones de banderas mediante un objeto de opciones tipado, convierte los errores una vez y soporta `using` para que el descriptor siempre se libere.
+La fachada envolvente de abajo encapsula cinco funciones basadas en descriptores del módulo `node:fs` de Node.js. Gestiona las escrituras parciales, hace explícitas las elecciones de banderas mediante un objeto de opciones tipado, convierte los errores una vez y soporta `using` para que el descriptor siempre se libere.
 
 ```typescript
 import { openSync, writeSync, fsyncSync, fstatSync, closeSync, constants } from "node:fs";
@@ -240,7 +240,7 @@ Dos detalles importan. Primero, sigue siendo delgado: `append`, `sync`, `size` y
 | --- | --- |
 | Manejadores seguros en tipos; el mal uso falla en tiempo de compilación o con un error claro | Una capa más que aprender y mantener |
 | Limpieza garantizada mediante la vida del objeto o `using` | Los envoltorios se quedan atrás de la API subyacente cuando esta añade funcionalidades |
-| Un solo lugar para traducir errores y manejar peculiaridades como las escrituras parciales | Los envoltorios delgados tientan a la gente a añadir política, convirtiéndolos en envoltorios gruesos y con opiniones |
+| Un solo lugar para traducir errores y gestionar peculiaridades como las escrituras parciales | Los envoltorios delgados tientan a la gente a añadir política, convirtiéndolos en envoltorios gruesos y con opiniones |
 | Portar es más fácil: solo cambia el envoltorio por plataforma | Ocultar el manejador puede bloquear usos avanzados a menos que ofrezcas una salida de emergencia |
 | Las capas superiores se vuelven más simples y se pueden probar contra una interfaz pequeña | Una pequeña sobrecarga por llamada, normalmente despreciable |
 
@@ -254,7 +254,7 @@ La tensión central está entre la seguridad y la transparencia. Cuanto más imp
 - **Haz idempotente el cierre.** Los errores de doble cierre son comunes; protegerse con una bandera evita cerrar un número de descriptor que el sistema operativo quizá ya reutilizó.
 - **Ofrece una salida de emergencia con cuidado.** Si quienes llaman de verdad necesitan el manejador en bruto (por ejemplo, para pasarlo a otra biblioteca nativa), exponlo mediante un método con un nombre claro y documenta los riesgos.
 - **No ocultes el comportamiento bloqueante.** Si las llamadas envueltas son síncronas, dilo en los nombres o en la documentación; en Node.js, las llamadas síncronas de archivos bloquean el bucle de eventos.
-- **Prueba con inyección de fallos.** Inyecta un módulo de bajo nivel falso que devuelva escrituras cortas, `ENOSPC` y errores al estilo de `EINTR` para demostrar que el envoltorio los maneja.
+- **Prueba con inyección de fallos.** Inyecta un módulo de bajo nivel falso que devuelva escrituras cortas, `ENOSPC` y errores al estilo de `EINTR` para demostrar que el envoltorio los gestiona.
 
 ## Usos conocidos
 

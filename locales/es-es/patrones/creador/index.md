@@ -195,7 +195,7 @@ Si necesitas una protección más fuerte en TypeScript, que no tiene visibilidad
 ## Cuándo usarlo
 
 - Existe una relación todo-parte: un pedido crea sus líneas, una factura sus partidas, una lista de reproducción sus entradas, una agenda sus citas.
-- Una clase lleva un registro o una bitácora de los objetos creados, como un libro mayor que crea asientos o una pista de auditoría que crea eventos de auditoría.
+- Una clase lleva un registro o un registro de los objetos creados, como un libro mayor que crea asientos o una pista de auditoría que crea eventos de auditoría.
 - Una clase ya tiene la mayoría de los datos necesarios para inicializar el objeto nuevo, así que pasar esos datos a otro lado solo añadiría parámetros.
 - El contenedor debe imponer invariantes entre sus partes (sin solapamientos, totales dentro de los límites, nombres únicos), así que debe controlar la inserción.
 - Estás modelando un [Agregado](../agregado/) en el diseño guiado por el dominio: la raíz del agregado debería crear las entidades dentro de su frontera.

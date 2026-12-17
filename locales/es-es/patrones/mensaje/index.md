@@ -104,7 +104,7 @@ classDiagram
     Message <|-- DocumentMessage
 ```
 
-Cada mensaje tiene la misma forma de encabezado, así que el código genérico (deduplicación, registro, rastreo, expiración, enrutamiento) puede trabajar con cualquier mensaje. Solo difieren el cuerpo y el `type`. Las especializaciones de comando, evento y documento se distinguen por convenciones de nombres y de manejo, no por un formato de transmisión distinto.
+Cada mensaje tiene la misma forma de encabezado, así que el código genérico (deduplicación, registro, rastreo, expiración, enrutamiento) puede trabajar con cualquier mensaje. Solo difieren el cuerpo y el `type`. Las especializaciones de comando, evento y documento se distinguen por convenciones de nombres y de gestión, no por un formato de transmisión distinto.
 
 ## Ejemplo
 

@@ -272,7 +272,7 @@ La tensión central está entre la comodidad y el control. Los combinadores hace
 
 - **Entiende tu semántica de elección.** El núcleo de arriba retrocede libremente en `alt`, de forma muy parecida a una [gramática de expresiones de análisis](https://en.wikipedia.org/wiki/Parsing_expression_grammar). Parsec, en cambio, se compromete en cuanto una alternativa consume entrada y requiere un `try` explícito para retroceder, lo que da mejores errores y rendimiento.
 - **Ordena las alternativas con cuidado.** `alt(literal(">"), literal(">="))` nunca reconocerá `>=` completo, porque `>` tiene éxito primero. Pon primero los tokens más largos, o separa la tokenización.
-- **Maneja los espacios en blanco en un solo lugar.** Un envoltorio `token` que se salta los espacios finales mantiene la gramática libre del ruido de `ws`.
+- **Gestiona los espacios en blanco en un solo lugar.** Un envoltorio `token` que se salta los espacios finales mantiene la gramática libre del ruido de `ws`.
 - **Elimina la recursión por la izquierda.** Reescribe `expr = expr "+" term | term` como `term (("+") term)*` y pliega los resultados, o usa el auxiliar de precedencia de operadores de una biblioteca (Megaparsec y Parsec proporcionan uno).
 - **Usa `lazy` para la recursión.** Las reglas recursivas como las expresiones entre paréntesis necesitan una referencia diferida para que la constante del analizador esté definida antes de usarse.
 - **Reporta el fallo más lejana.** Rastrear la posición más profunda alcanzada y el conjunto de tokens esperados ahí da mensajes que apuntan al problema real.

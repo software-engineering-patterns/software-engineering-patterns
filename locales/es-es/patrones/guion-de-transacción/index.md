@@ -220,7 +220,7 @@ Lee `placeOrder` una vez y sabrás todo lo que pasa cuando se hace un pedido, en
 
 ## Cuándo no usarlo
 
-- El dominio tiene muchas reglas que interactúan (niveles de precios, elegibilidad, transiciones de estado, políticas) que varias operaciones deben aplicar de forma consistente. Un [Modelo de dominio](../modelo-de-dominio/) maneja ese crecimiento mucho mejor.
+- El dominio tiene muchas reglas que interactúan (niveles de precios, elegibilidad, transiciones de estado, políticas) que varias operaciones deben aplicar de forma consistente. Un [Modelo de dominio](../modelo-de-dominio/) gestiona ese crecimiento mucho mejor.
 - Notas que la misma lógica condicional aparece en muchos guiones. Ese es el olor [Código duplicado](../código-duplicado/), que indica que el comportamiento quiere un hogar en un objeto.
 - Los guiones se están convirtiendo en procedimientos de cien líneas con ramas anidadas: el olor [Función larga](../función-larga/) a escala arquitectónica.
 - Tu plataforma ofrece herramientas sólidas para conjuntos de registros (por ejemplo, `DataSet` de .NET) y quieres apoyarte en ellas; [Módulo de tabla](../módulo-de-tabla/) encaja mejor en ese entorno.

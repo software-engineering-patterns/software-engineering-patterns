@@ -6,7 +6,7 @@ kind: pattern
 summary: Compone pasos que pueden fallar como un pipeline de dos vías, donde el éxito fluye por una vía y el primer error desvía el resto de la ejecución a una vía de fallo.
 aliases:
   - ROP
-  - Manejo de errores de dos vías
+  - Gestión de errores de dos vías
   - Railway-Oriented Programming
   - Two-track error handling
 tags:
