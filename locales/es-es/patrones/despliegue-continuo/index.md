@@ -44,7 +44,7 @@ Timothy Fitz describió esta dinámica en IMVU en 2009: una vez que tus pruebas 
 - **El tamaño del lote determina el riesgo.** Un cambio por despliegue hace obvias la causa y el efecto; cuarenta no.
 - **La aprobación humana de lotes grandes es superficial.** La gente no puede revisar a fondo lo que no escribió, así que la compuerta a menudo da una sensación de seguridad más que seguridad.
 - **Las pruebas automatizadas nunca detectan todo.** Algunos fallos solo aparecen con tráfico real, datos reales y escala real.
-- **Producción puede verificar.** Las métricas, los logs y el [Monitoreo sintético](../monitoreo-sintético/) pueden detectar regresiones rápido si mides las cosas correctas.
+- **Producción puede verificar.** Las métricas, los logs y el [Monitorización sintética](../monitorización-sintética/) pueden detectar regresiones rápido si mides las cosas correctas.
 - **Algunos cambios necesitan a una persona de todos modos**, como las funcionalidades que marketing debe anunciar, la revisión legal o la comunicación con los clientes.
 - **El coste de un mal despliegue varía.** Un botón roto en una página web no es lo mismo que un libro contable corrupto o un dispositivo médico inseguro.
 - **La reversión debe ser barata** para que el despliegue automático sea seguro.

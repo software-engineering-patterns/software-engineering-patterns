@@ -61,7 +61,7 @@ Fallar rápido tiene varias partes:
 
 Falla rápido trata de los defectos y los estados inválidos, no de cada camino infeliz. Un cliente que introduce una tarjeta caducada es un resultado de negocio esperado; devuelve un resultado y muestra un mensaje útil. Un importe de pago `NaN` que llega al código de cobro es un error; detente.
 
-También vale la pena separar el principio de los patrones de resiliencia en tiempo de ejecución que toman prestada la frase. Un [Interruptor automático](../interruptor-automático/) «falla rápido» al rechazar las llamadas a una dependencia que se sabe caída; eso trata de ahorrar recursos durante una interrupción, no de exponer defectos. [Déjalo fallar](../déjalo-fallar/) es una arquitectura de Erlang donde los supervisores reinician los procesos que fallan; se apoya en fallar rápido dentro de cada proceso y agrega una estructura de recuperación alrededor.
+También vale la pena separar el principio de los patrones de resiliencia en tiempo de ejecución que toman prestada la frase. Un [Interruptor automático](../interruptor-automático/) «falla rápido» al rechazar las llamadas a una dependencia que se sabe caída; eso trata de ahorrar recursos durante una interrupción, no de exponer defectos. [Déjalo fallar](../déjalo-fallar/) es una arquitectura de Erlang donde los supervisores reinician los procesos que fallan; se apoya en fallar rápido dentro de cada proceso y añade una estructura de recuperación alrededor.
 
 ## Ejemplo
 
@@ -216,7 +216,7 @@ La tensión central está entre la disponibilidad a corto plazo y la corrección
 
 - [Ocultamiento de errores](../ocultamiento-de-errores/): el antipatrón de tragarse los errores, que Falla rápido existe para evitar.
 - [Diseño por contrato](../diseño-por-contrato/): las precondiciones y las invariantes son verificaciones de fallo rápido con una base formal.
-- [Déjalo fallar](../déjalo-fallar/): una arquitectura que se apoya en fallar rápido dentro de cada proceso y agrega reinicios supervisados.
+- [Déjalo fallar](../déjalo-fallar/): una arquitectura que se apoya en fallar rápido dentro de cada proceso y añade reinicios supervisados.
 - [Principio de robustez](../principio-de-robustez/): el instinto opuesto, tolerar la entrada imperfecta; reconcilia los dos siendo tolerante solo donde no está en juego el significado.
 - [Analiza, no valides](../analiza-no-valides/): convierte las verificaciones de frontera en tipos para que los datos inválidos no puedan avanzar.
 - [Interruptor automático](../interruptor-automático/): un patrón de resiliencia que falla rápido frente a una dependencia que se sabe caída, un significado distinto de la misma frase.

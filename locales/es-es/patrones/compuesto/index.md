@@ -41,7 +41,7 @@ Componer objetos en estructuras de árbol para representar jerarquías de parte 
 
 Una tienda en línea de equipo para café vende productos individuales (un molinillo, una tetera, una bolsa de café en grano) y kits. Un kit «Básicos para goteo» contiene una tetera, un gotero y dos paquetes de filtros. Luego marketing crea un kit «Barista en casa para principiantes» que contiene un molinillo, dos bolsas de café en grano y todo el kit Básicos para goteo, con un 10 % adicional de descuento.
 
-La primera implementación guardaba los kits como una lista de SKU (unidades de mantenimiento de inventario) y calculaba el precio de un kit en el servicio del carrito con un bucle. Cuando los kits empezaron a contener kits, alguien agregó un segundo bucle para un nivel de anidamiento. Ahora la misma lógica de «si es un kit, recorre sus partes» aparece en el cálculo de precios, en el peso de envío, en la verificación de disponibilidad de inventario, en la lista de embalaje y en el flujo de devoluciones. Cada copia gestiona el anidamiento de forma ligeramente distinta. La verificación de disponibilidad solo baja un nivel, así que el sitio vende alegremente kits para principiantes cuando el almacén se quedó sin filtros. Cada funcionalidad nueva que toca artículos del catálogo tiene que saber de kits, y cada funcionalidad escrita por alguien que lo olvidó tiene un error.
+La primera implementación guardaba los kits como una lista de SKU (unidades de mantenimiento de inventario) y calculaba el precio de un kit en el servicio del carrito con un bucle. Cuando los kits empezaron a contener kits, alguien añadió un segundo bucle para un nivel de anidamiento. Ahora la misma lógica de «si es un kit, recorre sus partes» aparece en el cálculo de precios, en el peso de envío, en la verificación de disponibilidad de inventario, en la lista de embalaje y en el flujo de devoluciones. Cada copia gestiona el anidamiento de forma ligeramente distinta. La verificación de disponibilidad solo baja un nivel, así que el sitio vende alegremente kits para principiantes cuando el almacén se quedó sin filtros. Cada funcionalidad nueva que toca artículos del catálogo tiene que saber de kits, y cada funcionalidad escrita por alguien que lo olvidó tiene un error.
 
 La verificación repetida de tipo «uno o grupo» es el olor. Quieres que un kit responda «¿cuánto cuestas?» y «¿cuántos puedo vender?» de la misma forma que un producto individual.
 
@@ -51,7 +51,7 @@ La verificación repetida de tipo «uno o grupo» es el olor. Quieres que un kit
 - **Los clientes quieren un solo vocabulario.** El carrito, la calculadora de envío y la lista de embalaje no deberían ramificarse según el tipo de artículo.
 - **El comportamiento de un grupo suele ser una agregación del comportamiento de sus hijos.** El precio es una suma con descuento, el peso es una suma, la disponibilidad es un mínimo sobre las partes.
 - **Aparecen nuevos tipos de hoja.** Las tarjetas de regalo, las descargas digitales y los servicios deberían caber en los kits sin tocar el código de los kits.
-- **Algunas operaciones solo tienen sentido para los grupos.** Agregar un hijo a un producto individual no significa nada, lo que va en contra de tener una sola interfaz uniforme.
+- **Algunas operaciones solo tienen sentido para los grupos.** Añadir un hijo a un producto individual no significa nada, lo que va en contra de tener una sola interfaz uniforme.
 - **Las invariantes abarcan el árbol.** Un kit no debe contenerse a sí mismo, ni directa ni indirectamente, y una parte compartida debe contarse correctamente.
 
 ## Solución
@@ -65,7 +65,7 @@ Los participantes son:
 - **Compuesto**: un objeto que guarda hijos e implementa las operaciones recorriéndolos, como `Bundle`. También ofrece la gestión de hijos (`add`, y a menudo `remove`).
 - **Cliente**: trabaja con cualquier `CatalogItem` a través de la interfaz del componente.
 
-En medio del patrón hay una decisión de diseño: dónde declarar la gestión de hijos. El libro Design Patterns discute la *transparencia* (declarar `add` y `remove` en el componente, para que los clientes nunca necesiten conocer el tipo concreto, a costa de hojas que deben rechazarlos) frente a la *seguridad* (declararlos solo en el compuesto, para que el sistema de tipos impida agregar hijos a una hoja, a costa de una verificación de tipo al construir árboles). En TypeScript, la seguridad suele ser la mejor opción predeterminada: los árboles se construyen en pocos lugares y se usan en muchos.
+En medio del patrón hay una decisión de diseño: dónde declarar la gestión de hijos. El libro Design Patterns discute la *transparencia* (declarar `add` y `remove` en el componente, para que los clientes nunca necesiten conocer el tipo concreto, a costa de hojas que deben rechazarlos) frente a la *seguridad* (declararlos solo en el compuesto, para que el sistema de tipos impida añadir hijos a una hoja, a costa de una verificación de tipo al construir árboles). En TypeScript, la seguridad suele ser la mejor opción predeterminada: los árboles se construyen en pocos lugares y se usan en muchos.
 
 ## Estructura
 
@@ -203,7 +203,7 @@ const starter = new Bundle("KIT-START", "Home Barista Starter", 10)
   .add(filters); // the same leaf can appear in several branches
 ```
 
-Ahora cada cliente trata un kit exactamente igual que un producto. El carrito no sabe cuál es cuál, y la verificación de inventario agrega la demanda a lo largo de todo el árbol antes de compararla con lo que hay disponible:
+Ahora cada cliente trata un kit exactamente igual que un producto. El carrito no sabe cuál es cuál, y la verificación de inventario añade la demanda a lo largo de todo el árbol antes de compararla con lo que hay disponible:
 
 ```typescript
 interface CartLine { item: CatalogItem; quantity: number }
@@ -255,7 +255,7 @@ Una tarjeta de regalo, una suscripción o una descarga digital se vuelve otra cl
 - La jerarquía tiene una forma fija y poco profunda (un pedido siempre tiene líneas, y las líneas nunca contienen pedidos). Los tipos simples con campos explícitos son más claros.
 - Las hojas y los grupos necesitan operaciones muy distintas. Forzarlos detrás de una sola interfaz produce métodos que lanzan «no soportado» en la mitad de las clases.
 - La estructura es un grafo con nodos compartidos y ciclos en lugar de un árbol. Las operaciones recursivas del Compuesto suponen un árbol; en un grafo cuentan doble o nunca terminan.
-- Las operaciones cambian mucho más a menudo que los tipos de nodo. Si sigues agregando operaciones nuevas (exportación, auditoría, impuestos), considera un [Visitante](../visitante/) o funciones simples sobre una unión discriminada.
+- Las operaciones cambian mucho más a menudo que los tipos de nodo. Si sigues añadiendo operaciones nuevas (exportación, auditoría, impuestos), considera un [Visitante](../visitante/) o funciones simples sobre una unión discriminada.
 - Necesitas reglas fuertes por tipo sobre lo que un grupo puede contener («un palé puede contener cajas pero no otros palés»). Una interfaz de componente uniforme hace incómodo expresar esas restricciones en los tipos.
 
 ## Ventajas y desventajas
@@ -273,10 +273,10 @@ La tensión central está entre la uniformidad y la especificidad. Cuanto más o
 ## Notas de implementación
 
 - **Protégete contra los ciclos al insertar.** Un paquete que se contiene a sí mismo a través de un hijo anidado convierte cada llamada recursiva en un desbordamiento de pila. Verifícalo en `add`, como hace el ejemplo, o valida al cargar desde los datos.
-- **Ten cuidado con los hijos compartidos.** Si la misma hoja aparece en dos ramas, agrega antes de comparar. El ingenuo «mínimo sobre los hijos de la disponibilidad de cada hijo» sobrestima el inventario cuando las partes se comparten, y por eso el ejemplo aplana primero los requisitos.
+- **Ten cuidado con los hijos compartidos.** Si la misma hoja aparece en dos ramas, añade antes de comparar. El ingenuo «mínimo sobre los hijos de la disponibilidad de cada hijo» sobrestima el inventario cuando las partes se comparten, y por eso el ejemplo aplana primero los requisitos.
 - **Decide si los hijos conocen a su padre.** Una referencia al padre facilita la navegación hacia arriba (migas de pan, estilos en cascada), pero debe mantenerse consistente cuando los nodos se mueven. Muchos árboles, incluido el DOM, la mantienen.
 - **Usa la caché con cuidado.** Los compuestos pueden guardar en caché agregados costosos como el precio, pero cada cambio debajo de ellos debe invalidar la caché hacia arriba en la cadena. Los árboles inmutables evitan el problema: reconstruye en lugar de mutar.
-- **Considera una unión discriminada en TypeScript.** Para árboles con muchos datos, `type Item = { kind: "product"; ... } | { kind: "bundle"; children: Item[] }` más funciones recursivas es una versión funcional de la misma idea. El compilador impone el tratamiento exhaustivo, y agregar una operación no toca los tipos de nodo.
+- **Considera una unión discriminada en TypeScript.** Para árboles con muchos datos, `type Item = { kind: "product"; ... } | { kind: "bundle"; children: Item[] }` más funciones recursivas es una versión funcional de la misma idea. El compilador impone el tratamiento exhaustivo, y añadir una operación no toca los tipos de nodo.
 - **Recorre con un iterador.** Expón un generador (`*walk()`) cuando los clientes necesiten visitar cada nodo; eso es un [Iterador](../iterador/) sobre un compuesto, y mantiene el orden de recorrido en un solo lugar.
 - **Prueba con árboles pequeños.** Una hoja, un compuesto vacío, un compuesto de un nivel, un compuesto anidado y un hijo compartido cubren la mayoría de los errores.
 
@@ -291,9 +291,9 @@ La tensión central está entre la uniformidad y la especificidad. Cuanto más o
 
 ## Patrones relacionados
 
-- [Decorador](../decorador/): también es un envoltorio recursivo con la misma interfaz, pero un decorador tiene exactamente un hijo y agrega comportamiento; un compuesto tiene muchos hijos y los agrega.
+- [Decorador](../decorador/): también es un envoltorio recursivo con la misma interfaz, pero un decorador tiene exactamente un hijo y añade comportamiento; un compuesto tiene muchos hijos y los añade.
 - [Iterador](../iterador/): recorre un compuesto sin exponer su estructura.
-- [Visitante](../visitante/): agrega operaciones nuevas sobre una estructura compuesta sin cambiar las clases de los nodos.
+- [Visitante](../visitante/): añade operaciones nuevas sobre una estructura compuesta sin cambiar las clases de los nodos.
 - [Intérprete](../intérprete/): representa el árbol sintáctico abstracto de una gramática como un compuesto y lo evalúa recursivamente.
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): a menudo usa los enlaces de hijo a padre de un compuesto para pasar una solicitud hacia arriba, como en la propagación de eventos de interfaz.
 - [Peso ligero](../peso-ligero/): comparte objetos hoja en compuestos grandes, como los caracteres de un documento.

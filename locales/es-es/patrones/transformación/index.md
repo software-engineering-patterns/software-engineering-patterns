@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El patrón Transformación separa las entradas crudas que envía un llamador de las características elaboradas que consume un modelo, y recoge el mapeo entre ellas como un artefacto de primera clase. Las estadísticas que necesita el mapeo (medias, vocabularios, fronteras de cubetas) se calculan una sola vez a partir de los datos de entrenamiento, se guardan con el modelo y se reutilizan tal cual al momento de predecir. El modelo y su transformación se despliegan como una unidad, así que el camino de servicio no se puede desviar del camino de entrenamiento.
+El patrón Transformación separa las entradas crudas que envía un llamador de las características elaboradas que consume un modelo, y recoge el mapeo entre ellas como un artefacto de primera clase. Las estadísticas que necesita el mapeo (medias, vocabularios, fronteras de cubetas) se calculan una sola vez a partir de los datos de entrenamiento, se guardan con el modelo y se reutilizan tal cual en el momento de predecir. El modelo y su transformación se despliegan como una unidad, así que el camino de servicio no se puede desviar del camino de entrenamiento.
 
 ## También conocido como
 
@@ -44,7 +44,7 @@ Eliminar el [desfase entre entrenamiento y servicio](https://developers.google.c
 
 Tu equipo de pagos entrena un modelo de fraude en Python. El notebook de entrenamiento le hace una docena de cosas a la transacción cruda antes de que el modelo la vea: aplica un logaritmo al importe, lo estandariza con la media y la desviación estándar del conjunto de entrenamiento, mapea el código de categoría del comercio mediante un vocabulario de los 500 códigos más comunes, agrupa en cubetas la antigüedad de la cuenta del cliente y deriva la «hora del día en la zona horaria local del cliente».
 
-El modelo se entrega a un servicio en TypeScript que califica las transacciones en el checkout. Un ingeniero de backend reimplementa el preprocesamiento leyendo el notebook. Tres meses después, la precisión cayó y nadie sabe por qué. La investigación encuentra que el servicio calcula la hora en UTC en lugar de la hora local, que el vocabulario se regeneró con los datos de la semana pasada y ahora mapea los códigos a índices distintos, y que la estandarización usa una media que alguien escribió a mano a partir de una ejecución de entrenamiento anterior. Cada bug es pequeño. Juntos significan que el modelo ve al momento de servir entradas que no se parecen en nada a aquellas con las que se entrenó.
+El modelo se entrega a un servicio en TypeScript que califica las transacciones en el checkout. Un ingeniero de backend reimplementa el preprocesamiento leyendo el notebook. Tres meses después, la precisión cayó y nadie sabe por qué. La investigación encuentra que el servicio calcula la hora en UTC en lugar de la hora local, que el vocabulario se regeneró con los datos de la semana pasada y ahora mapea los códigos a índices distintos, y que la estandarización usa una media que alguien escribió a mano a partir de una ejecución de entrenamiento anterior. Cada bug es pequeño. Juntos significan que el modelo ve en el momento de servir entradas que no se parecen en nada a aquellas con las que se entrenó.
 
 Este es el primo más silencioso de la [deriva de concepto](https://en.wikipedia.org/wiki/Concept_drift): el mundo no cambió, tu código sí. Sculley y sus colegas lo incluyen entre las deudas técnicas ocultas de los sistemas de aprendizaje automático, y es una de las causas más comunes de un modelo que es excelente fuera de línea y mediocre en producción.
 
@@ -64,7 +64,7 @@ Divide el preprocesamiento en dos fases y empaqueta el resultado.
 1. **Analizar**: una pasada completa sobre los datos de entrenamiento calcula el estado que necesita cada transformación (estadísticas, vocabularios, fronteras). Esto se ejecuta una vez por ejecución de entrenamiento.
 2. **Transformar**: una función pura mapea una entrada cruda más ese estado congelado al vector de características del modelo. El pipeline de entrenamiento la ejecuta sobre cada ejemplo; el camino de servicio la ejecuta sobre cada solicitud.
 
-El estado congelado y la lógica de transformación se guardan como un artefacto, versionado junto con los pesos del modelo, y se cargan juntos al momento de servir. Los llamadores envían entradas crudas; el paquete del modelo hace el resto.
+El estado congelado y la lógica de transformación se guardan como un artefacto, versionado junto con los pesos del modelo, y se cargan juntos en el momento de servir. Los llamadores envían entradas crudas; el paquete del modelo hace el resto.
 
 Participantes:
 
@@ -243,7 +243,7 @@ La tensión central está entre poner la lógica cerca del modelo y compartirla 
 
 - **Haz pura la transformación.** Nada de lecturas del reloj, nada de aleatoriedad, nada de llamadas de red. Pasa la hora actual en la entrada cruda si la necesitas.
 - **Congela el orden y los desempates.** El orden del vocabulario debe ser determinista, como con el desempate por `localeCompare` de arriba, o dos análisis de los mismos datos producen índices distintos.
-- **Reserva una ranura para lo que está fuera del vocabulario.** Las categorías desconocidas al momento de servir son una certeza, no un caso límite.
+- **Reserva una ranura para lo que está fuera del vocabulario.** Las categorías desconocidas en el momento de servir son una certeza, no un caso límite.
 - **Pruebas de referencia.** Ejecuta la transformación del lado del entrenamiento sobre una muestra fija, guarda las salidas y verifica que la transformación del lado del servicio produzca vectores idénticos. Ejecuta esto en CI con cada cambio de cualquiera de los dos lados.
 - **Registra las entradas crudas y las características.** Registrar las características calculadas al servir permite que la [Evaluación continua del modelo](../evaluación-continua-del-modelo/) compare las distribuciones de servicio con las de entrenamiento y detecte el desfase pronto.
 - **Versiona el estado con los pesos.** Guárdalos en el mismo directorio o en la misma entrada del registro; ver [Versionado de modelos](../versionado-de-modelos/).
@@ -252,7 +252,7 @@ La tensión central está entre poner la lógica cerca del modelo y compartirla 
 ## Usos conocidos
 
 - tf.Transform de TensorFlow Extended divide el preprocesamiento en las fases de análisis y transformación y exporta el resultado como parte del grafo de servicio.
-- La cláusula `CREATE MODEL ... TRANSFORM` de BigQuery ML guarda el preprocesamiento con el modelo y lo vuelve a aplicar automáticamente al momento de predecir.
+- La cláusula `CREATE MODEL ... TRANSFORM` de BigQuery ML guarda el preprocesamiento con el modelo y lo vuelve a aplicar automáticamente en el momento de predecir.
 - `Pipeline` y `ColumnTransformer` de scikit-learn empaquetan el preprocesamiento ajustado con un estimador para que un solo objeto serializado gestione ambos.
 - Las capas de preprocesamiento de Keras como `Normalization` y `StringLookup` tienen un método `adapt` que calcula el estado a partir de los datos y lo guarda dentro del modelo.
 

@@ -285,7 +285,7 @@ La tensión central está entre la descentralización y la inmediatez. Los chism
 
 - **Envía resúmenes, no estado.** Intercambiar primero las versiones y las entradas completas solo donde difieren mantiene diminuto el tráfico en estado estable. El protocolo Scuttlebutt de van Renesse y sus colegas formaliza esto.
 - **Usa generaciones.** Un nodo que se reinicia vuelve a poner su versión en cero. Un número de generación (a menudo la hora de arranque) hace que su nuevo estado gane sobre las entradas obsoletas de la encarnación anterior.
-- **Nunca declares la muerte por un latido perdido.** Marca primero los nodos como sospechosos, y déjalos refutar la sospecha. SWIM agrega sondas indirectas a través de otros nodos antes de sospechar de nadie.
+- **Nunca declares la muerte por un latido perdido.** Marca primero los nodos como sospechosos, y déjalos refutar la sospecha. SWIM añade sondas indirectas a través de otros nodos antes de sospechar de nadie.
 - **Quita los nodos muertos con cuidado.** Si borras una entrada de inmediato, un par rezagado la vuelve a difundir. Conserva una lápida durante un rato y luego recolecta la basura.
 - **Sesga la selección de pares cuando la topología importa.** Prefiere la mayor parte del tiempo los pares del mismo rack o zona, con intercambios ocasionales entre zonas, para limitar el tráfico costoso.
 - **Acota el tamaño de los mensajes.** Pon un tope a cuántas entradas lleva un intercambio, para que un nodo que se reincorpora después de una ausencia larga no envíe una carga gigante.

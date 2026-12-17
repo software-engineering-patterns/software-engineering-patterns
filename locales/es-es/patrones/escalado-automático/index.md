@@ -3,7 +3,7 @@ title: Escalado automático
 slug: escalado-automático
 category: cloud
 kind: pattern
-summary: Agrega y quita capacidad de cómputo de forma automática en respuesta a la demanda medida o prevista, dentro de los límites que fijes, para que el sistema siga respondiendo sin pagar por capacidad pico ociosa.
+summary: Añade y quita capacidad de cómputo de forma automática en respuesta a la demanda medida o prevista, dentro de los límites que fijes, para que el sistema siga respondiendo sin pagar por capacidad pico ociosa.
 aliases:
   - Autoescalado
   - Escalamiento elástico
@@ -21,7 +21,7 @@ related:
   - descarte-de-carga
   - estrangulamiento
   - estabilidad-estática
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - consolidación-de-recursos-de-cómputo
   - sellos-de-despliegue
   - aplicación-de-doce-factores
@@ -34,7 +34,7 @@ El [escalado automático](https://en.wikipedia.org/wiki/Autoscaling) es un bucle
 
 ## También conocido como
 
-Auto Scaling, escalamiento elástico (elastic scaling), elasticidad. El escalado automático horizontal (agregar instancias) también se llama escalar hacia afuera y hacia adentro (scaling out and in); el escalado automático vertical (instancias más grandes) es escalar hacia arriba y hacia abajo (scaling up and down).
+Auto Scaling, escalamiento elástico (elastic scaling), elasticidad. El escalado automático horizontal (añadir instancias) también se llama escalar hacia afuera y hacia adentro (scaling out and in); el escalado automático vertical (instancias más grandes) es escalar hacia arriba y hacia abajo (scaling up and down).
 
 ## Intención
 
@@ -54,13 +54,13 @@ Lo que necesitan es una capacidad que siga a la demanda en uno o dos minutos, qu
 - **La capacidad tarda en llegar.** Una máquina virtual nueva puede tardar minutos; un contenedor en un nodo existente, segundos; una función serverless en frío, menos de un segundo más la inicialización. Consulta [arranque en frío](https://en.wikipedia.org/wiki/Cold_start_(computing)).
 - **Las métricas van atrasadas.** La utilización se promedia sobre una ventana, y para cuando está alta, las personas usuarias ya están esperando.
 - **El sobreaprovisionamiento cuesta dinero; el subaprovisionamiento cuesta personas usuarias.** El equilibrio correcto depende de tus objetivos de nivel de servicio.
-- **La oscilación es fácil.** Un bucle que reacciona con demasiada ansia agrega capacidad, ve que la utilización baja, la quita y vuelve a empezar.
+- **La oscilación es fácil.** Un bucle que reacciona con demasiada ansia añade capacidad, ve que la utilización baja, la quita y vuelve a empezar.
 - **Los límites posteriores no escalan.** Una base de datos, un servidor de licencias o la cuota de una API de terceros topan lo que pueden lograr las instancias extra.
 - **Las instancias deben ser desechables.** Escalar hacia adentro mata instancias, así que no deben guardar estado que importe.
 
 ## Solución
 
-Ejecuta la carga de trabajo como un pool de instancias idénticas y sin estado detrás de un balanceador de carga o una cola compartida. Elige una métrica que siga la carga que experimenta cada instancia, fija un valor objetivo para ella y deja que un controlador ajuste el número de instancias para mantener la métrica cerca del objetivo. Acota el número con un mínimo (para la disponibilidad y el tráfico base) y un máximo (para el coste y la protección de lo que está río abajo). Escala hacia afuera rápido y hacia adentro despacio. Agrega escalado programado o predictivo para la demanda que puedes ver venir.
+Ejecuta la carga de trabajo como un pool de instancias idénticas y sin estado detrás de un balanceador de carga o una cola compartida. Elige una métrica que siga la carga que experimenta cada instancia, fija un valor objetivo para ella y deja que un controlador ajuste el número de instancias para mantener la métrica cerca del objetivo. Acota el número con un mínimo (para la disponibilidad y el tráfico base) y un máximo (para el coste y la protección de lo que está río abajo). Escala hacia afuera rápido y hacia adentro despacio. Añade escalado programado o predictivo para la demanda que puedes ver venir.
 
 Participantes:
 
@@ -73,7 +73,7 @@ Participantes:
 Políticas comunes:
 
 - **Seguimiento de objetivo**: mantener una métrica en un objetivo, por ejemplo, 60 por ciento de CPU. El valor por defecto habitual.
-- **Escalamiento por pasos**: agregar o quitar cantidades fijas cuando se cruzan umbrales.
+- **Escalamiento por pasos**: añadir o quitar cantidades fijas cuando se cruzan umbrales.
 - **Escalamiento programado**: subir el piso antes de los eventos conocidos.
 - **Escalamiento predictivo**: pronosticar la demanda a partir del historial y aprovisionar por adelantado.
 
@@ -235,10 +235,10 @@ La tensión central está entre la capacidad de respuesta y la estabilidad. Un b
 - **Elige una métrica adelantada.** El CPU es un buen valor por defecto para los servidores web limitados por cómputo. Para los consumidores de colas, usa el rezago por instancia o el tiempo estimado para vaciarla. Para los servicios limitados por E/S, las solicitudes en vuelo por instancia a menudo le ganan al CPU.
 - **Fija el máximo a partir de los límites posteriores.** Calcula cuántas instancias permiten el pool de conexiones de la base de datos, las cuotas de los socios y las licencias. Luego protege esas dependencias igualmente con el [Estrangulamiento](../estrangulamiento/) de tu lado.
 - **El escalamiento no es protección contra la sobrecarga.** Mientras llega la capacidad, todavía necesitas el [Descarte de carga](../descarte-de-carga/) o la [Limitación de tasa](../limitación-de-tasa/) para mantener sanas las instancias que tienes.
-- **Haz honesta la disponibilidad.** Las instancias deben pasar las revisiones de disponibilidad del [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/) solo una vez que las cachés estén calientes y las conexiones abiertas, o el balanceador de carga enviará tráfico a instancias que no pueden atenderlo.
+- **Haz honesta la disponibilidad.** Las instancias deben pasar las revisiones de disponibilidad del [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) solo una vez que las cachés estén calientes y las conexiones abiertas, o el balanceador de carga enviará tráfico a instancias que no pueden atenderlo.
 - **Drena al escalar hacia adentro.** Maneja `SIGTERM`, date de baja del balanceador de carga, termina el trabajo en vuelo y sal dentro del periodo de gracia.
 - **No dependas del escalamiento durante una caída.** Si el plano de control que lanza instancias está afectado, un diseño que necesita instancias nuevas para sobrevivir fallará. La [Estabilidad estática](../estabilidad-estática/) recomienda mantener suficiente capacidad ya en ejecución.
-- **Escala también la plataforma.** Los escaladores automáticos de contenedores agregan pods; un escalador automático del clúster agrega los nodos donde caen. Afina ambos, porque el escalamiento de pods se atasca cuando los nodos están llenos.
+- **Escala también la plataforma.** Los escaladores automáticos de contenedores añaden pods; un escalador automático del clúster añade los nodos donde caen. Afina ambos, porque el escalamiento de pods se atasca cuando los nodos están llenos.
 - **Cuidado con la amplificación de los despliegues malos.** Una publicación que hace más lenta cada solicitud sube la CPU y dispara el escalamiento hacia afuera de la versión rota. Alerta sobre los eventos de escalamiento junto a los eventos de despliegue.
 - **Prueba con carga.** Reproduce una rampa con la forma de producción en un entorno de staging y observa cuánto tarda el sistema en llegar a un estado estable.
 
@@ -257,9 +257,9 @@ La tensión central está entre la capacidad de respuesta y la estabilidad. Un b
 - [Descarte de carga](../descarte-de-carga/): rechaza el trabajo excedente ahora mismo; el escalado automático arregla la capacidad unos minutos después. Necesitas ambos.
 - [Estrangulamiento](../estrangulamiento/): limita el consumo dentro de la capacidad actual, y protege a los sistemas posteriores de una flota escalada hacia afuera.
 - [Estabilidad estática](../estabilidad-estática/): mantiene suficiente capacidad aprovisionada para que el sistema sobreviva cuando el escalamiento en sí no está disponible.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): las revisiones de disponibilidad y de vida deciden cuándo las instancias nuevas reciben tráfico y cuándo se reemplazan las fallidas.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): las revisiones de disponibilidad y de vida deciden cuándo las instancias nuevas reciben tráfico y cuándo se reemplazan las fallidas.
 - [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/): empaqueta las cargas de trabajo de forma densa, lo que interactúa con cómo y qué escalas.
-- [Sellos de despliegue](../sellos-de-despliegue/): escala agregando copias completas del sistema cuando un solo despliegue llega a sus límites.
+- [Sellos de despliegue](../sellos-de-despliegue/): escala añadiendo copias completas del sistema cuando un solo despliegue llega a sus límites.
 - [Aplicación de doce factores](../aplicación-de-doce-factores/): sus factores de procesos sin estado y de desechabilidad son requisitos previos para escalar hacia afuera y hacia adentro de forma segura.
 
 ## Referencias y lecturas adicionales

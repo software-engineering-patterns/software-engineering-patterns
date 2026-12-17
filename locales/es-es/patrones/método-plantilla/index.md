@@ -33,7 +33,7 @@ Definir el esqueleto de un algoritmo en una operación, delegando algunos pasos 
 
 ## Problema
 
-Una tienda en línea importa cada noche datos de productos desde varias fuentes. Un proveedor deja un archivo CSV en una URL. Un socio del marketplace expone una API JSON. Una tercera fuente, que se agregará el próximo trimestre, enviará XML.
+Una tienda en línea importa cada noche datos de productos desde varias fuentes. Un proveedor deja un archivo CSV en una URL. Un socio del marketplace expone una API JSON. Una tercera fuente, que se añadirá el próximo trimestre, enviará XML.
 
 Cada importación la escribió un desarrollador distinto, y a cada una le creció su propia versión de los mismos pasos: obtener los datos en bruto, analizarlos en registros de productos, validar cada registro, escribir los buenos en el catálogo e informar de lo que pasó. Con el tiempo las copias se desviaron. La importación CSV rechaza precios negativos; la importación JSON lo olvidó. La importación JSON escribe en un solo lote; la importación CSV escribe fila por fila y es diez veces más lenta. Solo una de ellas informa de las filas omitidas, así que el panel de operaciones muestra números que no se pueden comparar. Cuando el equipo del catálogo pidió que cada importación registrara su duración, hubo que cambiar tres archivos, y uno se quedó sin cambiar.
 
@@ -44,7 +44,7 @@ Los pasos que realmente difieren son pocos: cómo traer los datos y cómo analiz
 - **Una secuencia estable con pasos variables.** El orden de las operaciones es el mismo para cada variante; solo difieren algunos pasos.
 - **Las invariantes deben cumplirse para todas las variantes.** Una subclase nueva no debe saltarse la validación, el manejo de errores ni el informe.
 - **La duplicación ya provocó desviaciones.** Copias del mismo flujo discrepan de formas que nadie quiso.
-- **Quienes extienden deberían hacer lo mínimo.** Agregar una fuente debería significar escribir dos métodos, no reimplementar el flujo.
+- **Quienes extienden deberían hacer lo mínimo.** Añadir una fuente debería significar escribir dos métodos, no reimplementar el flujo.
 - **La herencia acopla fuertemente.** Las subclases dependen de los detalles internos y del orden de llamadas de la clase base, y los cambios en la clase base se propagan hacia abajo.
 - **El lenguaje puede no ayudar.** TypeScript no tiene la palabra clave `final`, así que nada impide que una subclase sobrescriba el método plantilla mismo.
 
@@ -296,7 +296,7 @@ Ambas versiones fijan la secuencia en un solo lugar. La versión con clases te d
 - Varían muchos pasos independientes. Cinco ganchos con dos o tres implementaciones cada uno necesitarían una subclase por combinación; pasa los pasos como objetos separados.
 - El lenguaje o la base de código favorecen las funciones. Pasar un callback a una función es el mismo patrón con menos maquinaria; ver [Composición sobre herencia](../composición-sobre-herencia/).
 - Las subclases necesitarían sobrescribir la mayoría de los pasos. Entonces no hay un esqueleto compartido, solo un nombre compartido, y obtienes un [Legado rechazado](../legado-rechazado/).
-- La jerarquía ya es profunda. Cada nivel que agrega o sobrescribe pasos hace más difícil rastrear el flujo, el [Problema del yoyó](../problema-del-yoyó/).
+- La jerarquía ya es profunda. Cada nivel que añade o sobrescribe pasos hace más difícil rastrear el flujo, el [Problema del yoyó](../problema-del-yoyó/).
 
 ## Ventajas y desventajas
 

@@ -47,7 +47,7 @@ Desacoplar el envío de una tarea del hilo que la ejecuta, reutilizar los hilos 
 
 A fin de mes, un servicio de facturación genera facturas en PDF para 20 000 clientes, y los clientes también pueden descargar cualquier factura cuando quieran. Renderizar un PDF (acomodar tablas, incrustar fuentes, comprimir imágenes) toma unos 150 milisegundos de tiempo de CPU puro.
 
-El servicio corre en Node.js. En la primera versión, el renderizado ocurre en el hilo principal. Durante la corrida de fin de mes, cada otra solicitud (inicios de sesión, el extremo de descarga, las revisiones de salud) espera detrás de la factura que se esté renderizando. El [Bucle de eventos](../bucle-de-eventos/) está bloqueado, la latencia salta de 20 milisegundos a varios segundos, y el orquestador reinicia la instancia «no saludable» a la mitad del lote.
+El servicio se ejecuta en Node.js. En la primera versión, el renderizado ocurre en el hilo principal. Durante la corrida de fin de mes, cada otra solicitud (inicios de sesión, el extremo de descarga, las revisiones de salud) espera detrás de la factura que se esté renderizando. El [Bucle de eventos](../bucle-de-eventos/) está bloqueado, la latencia salta de 20 milisegundos a varios segundos, y el orquestador reinicia la instancia «no saludable» a la mitad del lote.
 
 La segunda versión arranca un hilo worker nuevo por cada factura. Cada hilo cuesta una instancia nueva del motor de JavaScript, varios megabytes de memoria y decenas de milisegundos para arrancar. Arrancar 20 000 de ellos a la vez agota la memoria mucho antes de que la CPU esté ocupado. Incluso unos cuantos cientos a la vez dejan a la máquina cambiando de contexto entre hilos en lugar de renderizar.
 
@@ -284,7 +284,7 @@ El hilo principal ahora solo coordina. En una máquina de ocho núcleos, siete w
 | --- | --- |
 | Reutiliza los hilos, lo que elimina el coste de creación por tarea | El tamaño del pool y el de la cola necesitan ajuste, y los valores correctos cambian con la carga de trabajo |
 | Pone un tope a la concurrencia, lo que da un uso de recursos predecible | Las tareas que se bloquean entre sí pueden interbloquear un pool acotado |
-| La cola absorbe las ráfagas; el rechazo hace explícita la sobrecarga | Las tareas encoladas agregan latencia que quienes llaman no ven hasta que es grande |
+| La cola absorbe las ráfagas; el rechazo hace explícita la sobrecarga | Las tareas encoladas añaden latencia que quienes llaman no ven hasta que es grande |
 | Separa el envío de tareas de la política de ejecución | El estado local del hilo se fuga entre las tareas que comparten un worker |
 | Lugar central para métricas, nombres y gestión de errores | Un pool compartido permite que una carga de trabajo ruidosa mate de inanición a otra |
 

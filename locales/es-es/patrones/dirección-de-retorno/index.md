@@ -45,7 +45,7 @@ Tu servicio de verificación de crédito contesta una pregunta: ¿puede este cli
 - La herramienta de gestión de relaciones con clientes (CRM) de los representantes de ventas pregunta cuando un representante redacta una cotización grande. Sus respuestas deberían caer en la propia cola del CRM.
 - Un trabajo nocturno de revisión de cuentas pregunta por cada cuenta activa. Quiere que las respuestas no vayan a él sino a un agregador de resultados que construye un informe.
 
-La primera versión del servicio de crédito envía cada respuesta a `credit.replies`. Ahora las instancias de pedidos reciben las respuestas de las demás y las del CRM, y deben filtrarlas o reenviarlas. Agregar el CRM implicó un cambio de código en el servicio de crédito para enviar sus respuestas a otro sitio, basándose en alguna suposición sobre quién preguntó. El trabajo nocturno es imposible sin otro caso especial más.
+La primera versión del servicio de crédito envía cada respuesta a `credit.replies`. Ahora las instancias de pedidos reciben las respuestas de las demás y las del CRM, y deben filtrarlas o reenviarlas. Añadir el CRM implicó un cambio de código en el servicio de crédito para enviar sus respuestas a otro sitio, basándose en alguna suposición sobre quién preguntó. El trabajo nocturno es imposible sin otro caso especial más.
 
 El servicio de crédito no debería necesitar saber quiénes son sus llamadores ni cómo están desplegados. Su trabajo es contestar la pregunta y poner la respuesta donde quien pregunta la quiera.
 
@@ -236,7 +236,7 @@ El servicio de crédito nunca cambió para admitir al CRM ni al trabajo nocturno
 - La interacción es de un solo sentido. Los comandos y los eventos que no esperan respuesta no deberían llevar dirección de retorno, para que los respondedores no desperdicien trabajo enviando respuestas que nadie lee.
 - El mensaje debe pasar por varios pasos de procesamiento antes de un destino final. Usa una [Hoja de ruta](../hoja-de-ruta/) o un [Gestor de procesos](../gestor-de-procesos/).
 - Los destinos de las respuestas deben decidirse por una política central (cumplimiento, residencia de datos) en lugar de por quienes llaman. Enruta las respuestas mediante un [Enrutador de mensajes](../enrutador-de-mensajes/) que controle el equipo de plataforma.
-- El transporte ya ofrece un camino de vuelta, como con las respuestas de HTTP o gRPC. Agregar ahí un encabezado reply-to duplica lo que hace la conexión.
+- El transporte ya ofrece un camino de vuelta, como con las respuestas de HTTP o gRPC. Añadir ahí un encabezado reply-to duplica lo que hace la conexión.
 
 ## Ventajas y desventajas
 

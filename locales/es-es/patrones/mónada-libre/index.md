@@ -54,7 +54,7 @@ El problema de fondo es que la decisión de negocio y el acto de llevarla a cabo
 - **Las reglas de negocio deberían poder probarse sin infraestructura.** Quieres afirmar que «una línea con faltante produce un pedido pendiente» sin arrancar PostgreSQL.
 - **La misma lógica necesita varias estrategias de ejecución.** Producción, pruebas, vistas previas y repeticiones por lotes quieren los mismos pasos con efectos distintos.
 - **La secuencia importa.** Los pasos posteriores dependen de resultados anteriores (no puedes decidir reservar hasta que conozcas el nivel de inventario), así que una lista plana de comandos no basta.
-- **Los asuntos transversales quieren un solo hogar.** El trazado, los reintentos y las métricas son más fáciles de agregar en un intérprete que en cada punto de llamada.
+- **Los asuntos transversales quieren un solo hogar.** El trazado, los reintentos y las métricas son más fáciles de añadir en un intérprete que en cada punto de llamada.
 - **La indirección cuesta algo.** Cada paso ahora asigna un objeto y una clausura, y las trazas de la pila apuntan al intérprete en lugar del código de negocio.
 - **Tu lenguaje determina el coste.** Haskell y Scala tienen la maquinaria de tipos para hacer genérica la codificación; en TypeScript escribes un poco más a mano.
 
@@ -65,7 +65,7 @@ Define las operaciones que necesita tu dominio como un conjunto cerrado de tipos
 - **Pure**: el programa terminó y guarda su resultado.
 - **Step**: el programa tiene una instrucción por realizar, cuya continuación produce el programa restante.
 
-Encima de eso, escribe `pure` y `flatMap`, que hacen del tipo de programa una [Mónada](../mónada/), para que los pasos puedan encadenarse y los pasos posteriores puedan depender de resultados anteriores. La mónada se llama «libre» porque no agrega significado propio: es la mónada más general que puedes construir a partir del conjunto de instrucciones, en el sentido de un [objeto libre](https://en.wikipedia.org/wiki/Free_object) en álgebra. Todo el significado viene del intérprete.
+Encima de eso, escribe `pure` y `flatMap`, que hacen del tipo de programa una [Mónada](../mónada/), para que los pasos puedan encadenarse y los pasos posteriores puedan depender de resultados anteriores. La mónada se llama «libre» porque no añade significado propio: es la mónada más general que puedes construir a partir del conjunto de instrucciones, en el sentido de un [objeto libre](https://en.wikipedia.org/wiki/Free_object) en álgebra. Todo el significado viene del intérprete.
 
 Los participantes son:
 
@@ -74,7 +74,7 @@ Los participantes son:
 - **Programas de negocio**: funciones ordinarias que devuelven programas, compuestas a partir de los constructores inteligentes.
 - **Intérpretes**: funciones que recorren un programa y realizan o simulan cada instrucción, produciendo una `Promise`, un resultado de prueba, un registro de las acciones planificadas o cualquier otra cosa.
 
-Las mónadas libres son el primo funcional de los patrones [Comando](../comando/) e [Intérprete](../intérprete/): los comandos se vuelven datos, y un intérprete evalúa un lenguaje pequeño. Lo que la mónada libre agrega es la secuencia con dependencia de datos, para que un comando pueda decidir el siguiente comando a partir del resultado del anterior.
+Las mónadas libres son el primo funcional de los patrones [Comando](../comando/) e [Intérprete](../intérprete/): los comandos se vuelven datos, y un intérprete evalúa un lenguaje pequeño. Lo que la mónada libre añade es la secuencia con dependencia de datos, para que un comando pueda decidir el siguiente comando a partir del resultado del anterior.
 
 ## Estructura
 
@@ -260,7 +260,7 @@ El mismo valor `plan` sirvió como vista previa y como la ejecución real. El in
 ## Cuándo no usarlo
 
 - El código tiene una sola estrategia de ejecución y la simple [inyección de dependencias](https://en.wikipedia.org/wiki/Dependency_injection) de una interfaz ya lo hace probable. Pasar un `InventoryClient` falso es más simple.
-- El rendimiento es ajustado. Cada paso asigna objetos y clausuras, y el intérprete agrega un despacho por instrucción.
+- El rendimiento es ajustado. Cada paso asigna objetos y clausuras, y el intérprete añade un despacho por instrucción.
 - El conjunto de instrucciones cambia seguido o debe combinarse con muchos otros. Combinar conjuntos de instrucciones necesita coproductos y maquinaria de inyección («data types à la carte» de Swierstra), lo que es pesado en TypeScript.
 - Tu equipo no está familiarizado con el código monádico y la alternativa, [Tagless final](../tagless-final/) o una simple división de [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/), obtendría la misma capacidad de prueba con menos ceremonia.
 - Necesitas una depuración rica. Las trazas de la pila a través de un bucle de intérprete dicen poco sobre qué línea de negocio produjo un error.

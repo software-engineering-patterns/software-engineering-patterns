@@ -56,15 +56,15 @@ function taxFor(item: LineItem, place: Jurisdiction): number {
 }
 ```
 
-Cada tipo de producto o jurisdicción nuevos significa encontrar cada uno de esos nidos de verificaciones de tipo y agregar ramas. Olvida uno y el error sale a la superficie en tiempo de ejecución, en producción, con la primera factura que caiga en la combinación faltante. El polimorfismo ordinario no ayuda directamente: un método en `LineItem` conoce el tipo del artículo pero ve la jurisdicción solo a través de su interfaz, y viceversa. La sobrecarga parece que podría ayudar, pero en TypeScript no hay sobrecargas en tiempo de ejecución en absoluto, y en Java y C# las sobrecargas se eligen en tiempo de compilación a partir del tipo declarado, no del real.
+Cada tipo de producto o jurisdicción nuevos significa encontrar cada uno de esos nidos de verificaciones de tipo y añadir ramas. Olvida uno y el error sale a la superficie en tiempo de ejecución, en producción, con la primera factura que caiga en la combinación faltante. El polimorfismo ordinario no ayuda directamente: un método en `LineItem` conoce el tipo del artículo pero ve la jurisdicción solo a través de su interfaz, y viceversa. La sobrecarga parece que podría ayudar, pero en TypeScript no hay sobrecargas en tiempo de ejecución en absoluto, y en Java y C# las sobrecargas se eligen en tiempo de compilación a partir del tipo declarado, no del real.
 
 ## Contexto y fuerzas
 
 - **El comportamiento depende de un par de tipos.** Ninguno de los dos tipos por sí solo determina el resultado.
 - **El despacho simple es lo que te da el lenguaje.** Las llamadas virtuales seleccionan solo según el receptor.
-- **Las verificaciones de tipo son frágiles.** Las cadenas de `instanceof` dispersan el conocimiento de cada combinación y fallan en silencio o en tiempo de ejecución cuando se agrega un tipo.
-- **Quieres completitud en tiempo de compilación.** Agregar un tipo debería producir errores en cada lugar que deba manejarlo.
-- **Las dos jerarquías cambian a ritmos distintos.** Las jurisdicciones se agregan a menudo; los tipos de producto rara vez. Qué lado cambia más decide qué lado es barato de extender.
+- **Las verificaciones de tipo son frágiles.** Las cadenas de `instanceof` dispersan el conocimiento de cada combinación y fallan en silencio o en tiempo de ejecución cuando se añade un tipo.
+- **Quieres completitud en tiempo de compilación.** Añadir un tipo debería producir errores en cada lugar que deba manejarlo.
+- **Las dos jerarquías cambian a ritmos distintos.** Las jurisdicciones se añaden a menudo; los tipos de producto rara vez. Qué lado cambia más decide qué lado es barato de extender.
 - **El conocimiento cíclico tiene un coste.** Hacer que dos jerarquías se conozcan entre sí las acopla.
 
 ## Solución
@@ -82,7 +82,7 @@ Participantes:
 - **Manejador secundario** (`Jurisdiction` y sus subclases): declara un método por tipo de elemento primario e implementa la regla de cada par.
 - **Cliente**: llama al primer método y nunca verifica tipos.
 
-El [Visitante](../visitante/) es exactamente esta disposición con el manejador secundario renombrado como «visitante», el primer método renombrado como `accept` y el objetivo de agregar operaciones nuevas sobre una jerarquía de elementos estable. El Doble despacho es el mecanismo; el Visitante es un diseño construido sobre él.
+El [Visitante](../visitante/) es exactamente esta disposición con el manejador secundario renombrado como «visitante», el primer método renombrado como `accept` y el objetivo de añadir operaciones nuevas sobre una jerarquía de elementos estable. El Doble despacho es el mecanismo; el Visitante es un diseño construido sobre él.
 
 ## Estructura
 
@@ -194,7 +194,7 @@ for (const [code, place] of Object.entries(places)) {
 // NL 3243     (216 + 1869 + 108 + 1050)
 ```
 
-Agrega un tipo de artículo `Subscription` y el compilador te detiene hasta que `Jurisdiction` tenga `taxOnSubscription` y ambas jurisdicciones lo implementen. Agrega una `CanadianProvince` y escribes una clase; nada más cambia.
+Añade un tipo de artículo `Subscription` y el compilador te detiene hasta que `Jurisdiction` tenga `taxOnSubscription` y ambas jurisdicciones lo implementen. Añade una `CanadianProvince` y escribes una clase; nada más cambia.
 
 ### La alternativa nativa de TypeScript
 
@@ -233,9 +233,9 @@ Aquí el despacho es una búsqueda en tabla en lugar de dos llamadas virtuales, 
 
 - El resultado de una operación depende de los tipos concretos de dos objetos, como el manejo de colisiones entre entidades de un juego, el impuesto por artículo y jurisdicción o la conversión entre pares de formatos.
 - Estás a punto de escribir bloques anidados de `instanceof` o de `switch` sobre dos códigos de tipo.
-- Quieres que el compilador señale cada combinación faltante cuando se agrega un tipo.
+- Quieres que el compilador señale cada combinación faltante cuando se añade un tipo.
 - Estás implementando el [Visitante](../visitante/) y quieres entender por qué existe `accept`.
-- Una jerarquía es estable y la otra crece: pon los métodos específicos por tipo en la interfaz del lado que crece para que crecer signifique agregar clases.
+- Una jerarquía es estable y la otra crece: pon los métodos específicos por tipo en la interfaz del lado que crece para que crecer signifique añadir clases.
 
 ## Cuándo no usarlo
 
@@ -243,19 +243,19 @@ Aquí el despacho es una búsqueda en tabla en lugar de dos llamadas virtuales, 
 - Ambas jerarquías crecen a menudo. Cada tipo nuevo del lado primario toca cada clase del lado secundario. Este es el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem), y el doble despacho solo mueve el dolor de lugar.
 - Las combinaciones son casi todas iguales, con unas cuantas excepciones. Una regla predeterminada más una pequeña tabla de excepciones es más simple que N por M métodos.
 - Tu lenguaje tiene despacho múltiple o [coincidencia de patrones](https://en.wikipedia.org/wiki/Pattern_matching) exhaustiva sobre tuplas (Julia, CLOS, Rust, Scala, OCaml). Usa la característica nativa.
-- No puedes cambiar las clases primarias (vienen de una biblioteca). No puedes agregar el primer método de despacho, así que usa una tabla de búsqueda indexada por tipo.
+- No puedes cambiar las clases primarias (vienen de una biblioteca). No puedes añadir el primer método de despacho, así que usa una tabla de búsqueda indexada por tipo.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Sin verificaciones de tipo; la regla de cada par tiene su propio método con nombre | Las dos jerarquías se conocen mutuamente, una dependencia cíclica |
-| El compilador señala las combinaciones faltantes cuando se agrega un tipo | Agregar un tipo primario toca cada clase secundaria |
+| El compilador señala las combinaciones faltantes cuando se añade un tipo | Añadir un tipo primario toca cada clase secundaria |
 | Funciona con lenguajes ordinarios de despacho simple | El flujo de control rebota entre objetos y es más difícil de rastrear |
 | Se combina de forma natural con Visitante, Compuesto e Intérprete | N por M métodos crecen rápido; código repetitivo en cada clase primaria |
 | Rápido: dos llamadas virtuales, sin reflexión | Las operaciones simétricas (A con B igual a B con A) requieren cuidado para no duplicar reglas |
 
-La tensión central es qué eje de cambio abaratas. El doble despacho abarata agregar tipos secundarios (jurisdicciones, visitantes, operaciones) y encarece agregar tipos primarios. Si te equivocas sobre qué lado crece, obtienes lo peor de ambos. Revisa tu historial de cambios antes de elegir, y prefiere un diseño guiado por tablas o con coincidencia de patrones cuando ambos lados cambien a menudo.
+La tensión central es qué eje de cambio abaratas. El doble despacho abarata añadir tipos secundarios (jurisdicciones, visitantes, operaciones) y encarece añadir tipos primarios. Si te equivocas sobre qué lado crece, obtienes lo peor de ambos. Revisa tu historial de cambios antes de elegir, y prefiere un diseño guiado por tablas o con coincidencia de patrones cuando ambos lados cambien a menudo.
 
 ## Notas de implementación
 
@@ -275,7 +275,7 @@ La tensión central es qué eje de cambio abaratas. El doble despacho abarata ag
 
 ## Patrones relacionados
 
-- [Visitante](../visitante/): la aplicación más conocida del doble despacho, que agrega operaciones sobre una jerarquía de elementos.
+- [Visitante](../visitante/): la aplicación más conocida del doble despacho, que añade operaciones sobre una jerarquía de elementos.
 - [Polimorfismo](../polimorfismo/): el despacho simple, el bloque de construcción que el doble despacho encadena dos veces.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): la refactorización para un eje de tipos; el doble despacho la extiende a dos.
 - [Tipo de datos algebraico](../tipo-de-datos-algebraico/): la alternativa funcional, donde la coincidencia exhaustiva sobre un par de variantes reemplaza las dos llamadas.

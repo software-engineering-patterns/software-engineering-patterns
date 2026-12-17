@@ -55,7 +55,7 @@ Guardarla es fácil. Elegirla no. Piensa en una tienda que identificaba a sus cl
 
 ## Solución
 
-Agrega a cada clase persistente un campo que contenga la clave primaria de la fila. El mapeador lo lee al cargar, lo escribe al insertar y lo usa en la cláusula `WHERE` al actualizar o eliminar. Luego toma cuatro decisiones de forma deliberada:
+Añade a cada clase persistente un campo que contenga la clave primaria de la fila. El mapeador lo lee al cargar, lo escribe al insertar y lo usa en la cláusula `WHERE` al actualizar o eliminar. Luego toma cuatro decisiones de forma deliberada:
 
 1. **Clave con o sin significado.** Una [clave natural](https://en.wikipedia.org/wiki/Natural_key) lleva significado de negocio (un correo, un ISBN). Una [clave sustituta](https://en.wikipedia.org/wiki/Surrogate_key) no tiene ninguno y existe solo para identificar la fila. Prefiere las claves sustitutas para la identidad y haz cumplir la unicidad natural con restricciones de unicidad separadas, para que los datos de negocio puedan cambiar sin tocar la identidad.
 2. **Clave simple o compuesta.** Una sola columna es lo más fácil para los mapeadores, los mapas de identidad y las claves foráneas. Las claves compuestas convienen a las tablas de unión y a las filas que solo existen dentro de un padre, como la línea 3 del pedido 42; represéntalas con un pequeño objeto clave.

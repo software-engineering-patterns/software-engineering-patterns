@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Backends para frontends (BFF) pone un componente delgado del lado del servidor detrás de cada experiencia de usuario distinta: uno para la app móvil, uno para la app web, tal vez uno para las integraciones con socios. Cada BFF llama a los servicios posteriores compartidos, agrega y recorta sus datos y expone exactamente la API que necesita su cliente. El equipo que construye la interfaz de usuario normalmente también es dueño de su BFF, así que puede cambiar ambos lados de esa API juntos.
+Backends para frontends (BFF) pone un componente delgado del lado del servidor detrás de cada experiencia de usuario distinta: uno para la app móvil, uno para la app web, tal vez uno para las integraciones con socios. Cada BFF llama a los servicios posteriores compartidos, añade y recorta sus datos y expone exactamente la API que necesita su cliente. El equipo que construye la interfaz de usuario normalmente también es dueño de su BFF, así que puede cambiar ambos lados de esa API juntos.
 
 ## También conocido como
 

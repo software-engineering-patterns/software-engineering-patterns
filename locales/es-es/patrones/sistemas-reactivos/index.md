@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un sistema reactivo es una arquitectura cuyos componentes se comunican solo mediante mensajes asíncronos, contienen sus propios fallos y agregan o quitan capacidad a medida que cambia la carga, de modo que el sistema en su conjunto sigue respondiendo a las personas usuarias con prontitud. El Manifiesto reactivo nombra cuatro propiedades: responsivo, resiliente, elástico y dirigido por mensajes. El paso de mensajes es el medio, la elasticidad y la resiliencia son las formas, y la capacidad de respuesta es el valor que ve la persona usuaria.
+Un sistema reactivo es una arquitectura cuyos componentes se comunican solo mediante mensajes asíncronos, contienen sus propios fallos y añaden o quitan capacidad a medida que cambia la carga, de modo que el sistema en su conjunto sigue respondiendo a las personas usuarias con prontitud. El Manifiesto reactivo nombra cuatro propiedades: responsivo, resiliente, elástico y dirigido por mensajes. El paso de mensajes es el medio, la elasticidad y la resiliencia son las formas, y la capacidad de respuesta es el valor que ve la persona usuaria.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Mantener un sistema responsivo, es decir, que responda dentro de un tiempo acota
 
 Una plataforma de pagos autoriza transacciones con tarjeta para tiendas en línea. Se construyó con el estilo síncrono habitual: cada solicitud HTTP entrante ocupa un hilo, llama al servicio de detección de fraude, llama al gateway de la red de tarjetas, escribe en la base de datos y responde. Con carga normal, responde en 150 milisegundos.
 
-En la primera noche de una gran venta, el tráfico se triplica. El gateway de la red de tarjetas, compartido por todos los comercios, pasa de 80 milisegundos a dos segundos por llamada. Cada hilo de solicitud ahora espera dos segundos, el pool de hilos se llena, las solicitudes se encolan frente a él y la cola crece sin límite. La latencia sube más allá de los tiempos de espera de 10 segundos de las tiendas, así que las tiendas reintentan, lo que agrega más carga. El servicio de fraude, que estaba bien, también empieza a agotar su tiempo de espera, porque quienes lo llaman están todos atascados. El autoescalado agrega instancias, pero cada instancia nueva también se bloquea en el mismo gateway lento y se suma al montón. Un proceso trabajador sufre un error de memoria insuficiente por la cola sin límite y se lleva consigo 4000 solicitudes en curso.
+En la primera noche de una gran venta, el tráfico se triplica. El gateway de la red de tarjetas, compartido por todos los comercios, pasa de 80 milisegundos a dos segundos por llamada. Cada hilo de solicitud ahora espera dos segundos, el pool de hilos se llena, las solicitudes se encolan frente a él y la cola crece sin límite. La latencia sube más allá de los tiempos de espera de 10 segundos de las tiendas, así que las tiendas reintentan, lo que añade más carga. El servicio de fraude, que estaba bien, también empieza a agotar su tiempo de espera, porque quienes lo llaman están todos atascados. El autoescalado añade instancias, pero cada instancia nueva también se bloquea en el mismo gateway lento y se suma al montón. Un proceso trabajador sufre un error de memoria insuficiente por la cola sin límite y se lleva consigo 4000 solicitudes en curso.
 
 Nada de esto es un bug exótico. El sistema se diseñó para funcionar cuando todo es rápido y sano, y su estructura síncrona, fuertemente acoplada y sin límites convirtió una sola dependencia lenta en una caída de toda la plataforma.
 
@@ -62,7 +62,7 @@ El Manifiesto reactivo, publicado en 2014 por Jonas Bonér, Dave Farley, Roland 
 
 - **Responsivo.** El sistema responde de manera oportuna siempre que es posible, con límites de latencia consistentes. Esta es la meta.
 - **Resiliente.** El sistema sigue respondiendo ante los fallos. Los fallos se contienen dentro de los componentes, aislados unos de otros, y los recuperan supervisores, no quien hace la llamada.
-- **Elástico.** El sistema sigue respondiendo ante cargas variables agregando y quitando recursos, lo que requiere que los componentes no tengan cuellos de botella centrales y puedan replicarse.
+- **Elástico.** El sistema sigue respondiendo ante cargas variables añadiendo y quitando recursos, lo que requiere que los componentes no tengan cuellos de botella centrales y puedan replicarse.
 - **Dirigido por mensajes.** Los componentes interactúan mediante [paso de mensajes](https://en.wikipedia.org/wiki/Message_passing) asíncrono. Esto da bajo acoplamiento, transparencia de ubicación, aislamiento y la capacidad de aplicar [Contrapresión](../contrapresión/) al observar y limitar las colas de mensajes.
 
 En la práctica, los participantes son:
@@ -73,7 +73,7 @@ En la práctica, los participantes son:
 - **Tiempos de espera y respuestas de fallo rápido**, para que cada solicitud se complete a tiempo o reciba una respuesta explícita.
 - **Pools elásticos** de trabajadores replicados que crecen y se reducen según la profundidad de la cola.
 
-No confundas los sistemas reactivos con la [programación reactiva](https://en.wikipedia.org/wiki/Reactive_programming). La programación reactiva es un estilo de escribir código con flujos de datos asíncronos, como en RxJS o Project Reactor. Es una herramienta útil *dentro* de un componente, pero un solo servicio escrito con observables no es un sistema reactivo si tiene buffers sin límite, no tiene supervisión y comparte una base de datos en la que todo se bloquea. Un sistema reactivo también es más específico que la [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/): los eventos son un tipo de mensaje, pero el diseño reactivo agrega exigencias explícitas sobre recursos acotados, contención de fallos y elasticidad.
+No confundas los sistemas reactivos con la [programación reactiva](https://en.wikipedia.org/wiki/Reactive_programming). La programación reactiva es un estilo de escribir código con flujos de datos asíncronos, como en RxJS o Project Reactor. Es una herramienta útil *dentro* de un componente, pero un solo servicio escrito con observables no es un sistema reactivo si tiene buffers sin límite, no tiene supervisión y comparte una base de datos en la que todo se bloquea. Un sistema reactivo también es más específico que la [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/): los eventos son un tipo de mensaje, pero el diseño reactivo añade exigencias explícitas sobre recursos acotados, contención de fallos y elasticidad.
 
 ## Estructura
 
@@ -91,7 +91,7 @@ flowchart LR
     Edge -->|full: reject fast| Client
 ```
 
-El borde convierte cada solicitud en un mensaje con una fecha límite y lo ofrece a un buzón acotado. Si el buzón está lleno, el borde rechaza de inmediato con una respuesta clara de «ocupado», que es la contrapresión llegando al cliente. Los trabajadores toman mensajes, los procesan y responden de forma asíncrona. Cuando el buzón se llena demasiado, el pool agrega trabajadores hasta un límite; cuando se vacía, los trabajadores extra se retiran. Un supervisor reemplaza a cualquier trabajador que se caiga, de modo que un mensaje malo o una conexión corrupta no envenena al resto. Las llamadas a la dependencia lenta están detrás de un [Interruptor automático](../interruptor-automático/), así que un gateway que falla produce fallos rápidos y explícitos en lugar de esperas acumuladas.
+El borde convierte cada solicitud en un mensaje con una fecha límite y lo ofrece a un buzón acotado. Si el buzón está lleno, el borde rechaza de inmediato con una respuesta clara de «ocupado», que es la contrapresión llegando al cliente. Los trabajadores toman mensajes, los procesan y responden de forma asíncrona. Cuando el buzón se llena demasiado, el pool añade trabajadores hasta un límite; cuando se vacía, los trabajadores extra se retiran. Un supervisor reemplaza a cualquier trabajador que se caiga, de modo que un mensaje malo o una conexión corrupta no envenena al resto. Las llamadas a la dependencia lenta están detrás de un [Interruptor automático](../interruptor-automático/), así que un gateway que falla produce fallos rápidos y explícitos en lugar de esperas acumuladas.
 
 ## Ejemplo
 
@@ -243,7 +243,7 @@ Compara esto con el escenario del problema. El buzón está acotado, así que la
 
 - Herramientas internas pequeñas y de poco tráfico, donde un diseño síncrono simple es más fácil de construir, leer y depurar.
 - Flujos de trabajo que de verdad necesitan consistencia fuerte e inmediata entre muchos componentes en una sola transacción.
-- Equipos sin las herramientas para sistemas asíncronos: rastreo distribuido, ids de correlación y supervisión de colas. Sin ellas, los fallos se vuelven misterios.
+- Equipos sin las herramientas para sistemas asíncronos: trazado distribuido, ids de correlación y supervisión de colas. Sin ellas, los fallos se vuelven misterios.
 - Como etiqueta para adoptar una biblioteca de programación reactiva en un servicio. La biblioteca no te da recursos acotados, supervisión ni elasticidad.
 
 ## Ventajas y desventajas
@@ -253,7 +253,7 @@ Compara esto con el escenario del problema. El buzón está acotado, así que la
 | Latencia predecible bajo carga y ante fallos parciales | El código asíncrono y los flujos de mensajes son más difíciles de seguir y depurar |
 | Los fallos se contienen y los supervisores los reparan | Más piezas móviles: buzones, supervisores, intermediarios, autoescaladores |
 | La contrapresión hace la sobrecarga explícita y sobrevivible | Quienes llaman deben gestionar el rechazo y los tiempos de espera como resultados normales |
-| Escala horizontalmente agregando réplicas, sin cuellos de botella compartidos | La consistencia eventual entre componentes es la norma |
+| Escala horizontalmente añadiendo réplicas, sin cuellos de botella compartidos | La consistencia eventual entre componentes es la norma |
 | El bajo acoplamiento permite despliegues independientes y transparencia de ubicación | El orden, la entrega duplicada y la idempotencia necesitan un diseño deliberado |
 
 La tensión central está entre un comportamiento predecible bajo estrés y la simplicidad en condiciones normales. Un diseño síncrono es más fácil en un día tranquilo y falla gravemente en uno ajetreado; un diseño reactivo te pide tratar la sobrecarga, los fallos y los retrasos como entradas ordinarias en todas partes, lo que cuesta esfuerzo en cada funcionalidad. La inversión vale la pena donde los picos de carga y los fallos de dependencias son reales y frecuentes, y el esfuerzo debe ir primero a lo básico: colas acotadas, tiempos de espera y rechazo explícito.
@@ -266,7 +266,7 @@ La tensión central está entre un comportamiento predecible bajo estrés y la s
 - **Supervisa, no captures todo.** Deja que un componente falle, y que su supervisor lo reinicie en un estado limpio con un presupuesto de reinicios. Escala el problema cuando el presupuesto se acabe.
 - **Aísla los recursos** con [Mamparo](../mamparo/) para que una dependencia lenta no consuma a todos los trabajadores.
 - **Suaviza los picos con colas** donde el trabajo pueda ser asíncrono, como en [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/).
-- **Rastrea a través de los mensajes.** Lleva ids de correlación en cada mensaje y usa rastreo distribuido, o depurar será adivinar.
+- **Rastrea a través de los mensajes.** Lleva ids de correlación en cada mensaje y usa trazado distribuido, o depurar será adivinar.
 - **Prueba ante fallos.** Inyecta latencia y caídas en las pruebas y en staging, y vigila que se mantengan los límites de latencia.
 
 ## Usos conocidos
@@ -284,7 +284,7 @@ La tensión central está entre un comportamiento predecible bajo estrés y la s
 - [Déjalo fallar](../déjalo-fallar/): la filosofía de reiniciar a un estado limpio en lugar de reparar a la defensiva.
 - [Mamparo](../mamparo/): aísla los recursos para que los fallos queden contenidos.
 - [Interruptor automático](../interruptor-automático/): convierte una dependencia que falla en fallos rápidos y explícitos.
-- [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/): un estilo más amplio construido sobre eventos; los sistemas reactivos agregan recursos acotados, supervisión y elasticidad.
+- [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/): un estilo más amplio construido sobre eventos; los sistemas reactivos añaden recursos acotados, supervisión y elasticidad.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): absorbe los picos con una cola entre productores y consumidores.
 
 ## Referencias y lecturas adicionales

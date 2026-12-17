@@ -41,7 +41,7 @@ Aislar un [Contexto delimitado](../contexto-delimitado/) del modelo de un sistem
 
 ## Problema
 
-Estás construyendo un nuevo servicio de preparación de pedidos que sigue los envíos para la clientela. Los pedidos y las operaciones del almacén de la empresa todavía corren en un sistema de [planificación de recursos empresariales](https://en.wikipedia.org/wiki/Enterprise_resource_planning) (ERP) de veinte años, y durante los próximos dos años la preparación de pedidos tiene que leer de él el estado de los envíos.
+Estás construyendo un nuevo servicio de preparación de pedidos que sigue los envíos para la clientela. Los pedidos y las operaciones del almacén de la empresa todavía se ejecutan en un sistema de [planificación de recursos empresariales](https://en.wikipedia.org/wiki/Enterprise_resource_planning) (ERP) de veinte años, y durante los próximos dos años la preparación de pedidos tiene que leer de él el estado de los envíos.
 
 La API de integración del ERP devuelve registros como este:
 
@@ -75,7 +75,7 @@ Evans describe la capa como construida típicamente con tres tipos de pieza, que
 - **Adaptador**: la clase que implementa tu puerto combinando la fachada y el traductor. Consulta [Adaptador](../adaptador/).
 - **Sistema externo**: el sistema heredado o de terceros, sin cambios.
 
-La capa puede ejecutarse dentro de tu servicio, que es el caso común para un solo consumidor, o como un servicio separado cuando varios servicios nuevos necesitan la misma traducción. El Azure Architecture Center de Microsoft describe ambas opciones y señala que un servicio separado agrega un salto de red y otra cosa que escalar y operar.
+La capa puede ejecutarse dentro de tu servicio, que es el caso común para un solo consumidor, o como un servicio separado cuando varios servicios nuevos necesitan la misma traducción. El Azure Architecture Center de Microsoft describe ambas opciones y señala que un servicio separado añade un salto de red y otra cosa que escalar y operar.
 
 La ACL es una de las relaciones de un [Mapa de contextos](../mapa-de-contextos/), y es más fácil de entender por contraste. Un equipo río abajo [Conformista](../conformista/) se rinde y adopta el modelo de río arriba tal como es: barato, y está bien cuando el modelo de río arriba es bueno. Un [Servicio de host abierto](../servicio-de-host-abierto/) con un [Lenguaje publicado](../lenguaje-publicado/) es el lado de río arriba haciéndose fácil de consumir. Una ACL es la elección defensiva del equipo río abajo cuando el modelo de río arriba encaja mal y el de río arriba no va a cambiar. También es más que un [Adaptador](../adaptador/): un adaptador convierte una interfaz en otra, mientras que una ACL convierte un modelo en otro, a menudo a través de muchas interfaces y con decisiones semánticas reales. Y es más que un [Lector tolerante](../lector-tolerante/), que solo hace resistente al cambio el análisis; una ACL cambia lo que significan los datos en tus términos.
 
@@ -281,8 +281,8 @@ Cuando el ERP se reemplace con un nuevo servicio de gestión de pedidos, escribe
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Mantiene limpios el modelo y el lenguaje de tu dominio | Agrega código, pruebas y posiblemente un servicio que mantener |
-| Concentra en un solo lugar el conocimiento del sistema externo | La traducción puede agregar latencia, sobre todo como un servicio separado |
+| Mantiene limpios el modelo y el lenguaje de tu dominio | Añade código, pruebas y posiblemente un servicio que mantener |
+| Concentra en un solo lugar el conocimiento del sistema externo | La traducción puede añadir latencia, sobre todo como un servicio separado |
 | Hace del reemplazo del sistema externo un cambio local | Los traductores pueden volverse grandes si el modelo externo es extenso |
 | Las funciones traductoras puras son fáciles de probar unitariamente | Los desajustes semánticos todavía necesitan decisiones humanas; la capa solo les da un hogar |
 | Limita el radio de impacto de los cambios de río arriba | Algunos conceptos se traducen mal en ambas direcciones, causando viajes redondos con pérdida |

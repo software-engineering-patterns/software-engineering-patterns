@@ -55,7 +55,7 @@ La alternativa, crear un canal por interés (`orders-eu`, `orders-high-value`, `
 ## Contexto y fuerzas
 
 - **Los consumidores quieren subconjuntos.** Los intereses a menudo son más estrechos que cualquier canal que razonablemente crearías.
-- **Los intereses se solapan y cambian.** Un pedido puede importarle a varios equipos, y los equipos agregan criterios sin preguntarle al productor.
+- **Los intereses se solapan y cambian.** Un pedido puede importarle a varios equipos, y los equipos añaden criterios sin preguntarle al productor.
 - **Los productores deberían seguir sin saber.** El servicio de pedidos debería publicar hechos sobre los pedidos, no mantener una lista de quién quiere qué.
 - **El desperdicio es real.** Entregar mensajes solo para descartarlos cuesta ancho de banda, CPU y, en los servicios que cobran por uso, dinero.
 - **La proliferación de canales también tiene costes.** Cada canal extra necesita nombre, permisos, supervisión y alguien que recuerde por qué existe.
@@ -70,7 +70,7 @@ Lo que pasa con los mensajes que no coinciden depende del canal:
 - **En un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/)**, cada suscriptor recibe su propia copia, y una copia que no coincide simplemente no se le entrega a ese suscriptor. Este es el caso común y seguro.
 - **En un [Canal punto a punto](../canal-punto-a-punto/)**, varios consumidores selectivos se vuelven en la práctica [Consumidores en competencia](../consumidores-en-competencia/) que solo compiten por los mensajes que coinciden. Un mensaje que no coincide con ningún consumidor se queda en la cola de forma indefinida, o hasta que la [Expiración de mensajes](../expiración-de-mensajes/) lo quite. Diseña los selectores para que cada valor de selección válido tenga quién lo tome.
 
-Ayuda ser preciso con los vecinos. Un [Filtro de mensajes](../filtro-de-mensajes/) es un componente en un pipeline que descarta los mensajes que no coinciden para todos los que vienen después. Un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) envía cada mensaje a uno de varios canales, de forma central, y debe conocer todos los destinos. Un consumidor selectivo mantiene compartido el canal y pone la selección con cada consumidor, así que agregar un consumidor nuevo con criterios nuevos no toca ningún componente existente.
+Ayuda ser preciso con los vecinos. Un [Filtro de mensajes](../filtro-de-mensajes/) es un componente en un pipeline que descarta los mensajes que no coinciden para todos los que vienen después. Un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) envía cada mensaje a uno de varios canales, de forma central, y debe conocer todos los destinos. Un consumidor selectivo mantiene compartido el canal y pone la selección con cada consumidor, así que añadir un consumidor nuevo con criterios nuevos no toca ningún componente existente.
 
 Los participantes son:
 
@@ -180,7 +180,7 @@ Donde el broker no puede filtrar, como en Apache Kafka, todavía puedes aplicar 
 ## Cuándo usarlo
 
 - Varios consumidores necesitan subconjuntos distintos, posiblemente solapados, de un flujo, y los subconjuntos pueden expresarse sobre unas cuantas propiedades.
-- Los intereses de los consumidores cambian con más frecuencia que el productor, y quieres agregar criterios sin cambiar al productor ni crear canales.
+- Los intereses de los consumidores cambian con más frecuencia que el productor, y quieres añadir criterios sin cambiar al productor ni crear canales.
 - Entregar mensajes no deseados es caro: ancho de banda entre regiones, lecturas con cobro por uso o consumidores lentos.
 - El broker admite selectores del lado del servidor (selectores de Jakarta Messaging, reglas de Service Bus, políticas de filtro de Amazon SNS, filtros de Google Cloud Pub/Sub, vinculaciones de tópicos de RabbitMQ).
 - En una cola, tienes un conjunto pequeño y cerrado de valores de selección y un consumidor para cada uno, por ejemplo, un entorno de pruebas que lee solo los mensajes de prueba.
@@ -198,7 +198,7 @@ Donde el broker no puede filtrar, como en Apache Kafka, todavía puedes aplicar 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los consumidores reciben solo lo que quieren; menos ancho de banda y menos análisis | Los productores deben promover los valores de selección a propiedades y mantenerlos exactos |
-| Agregar un consumidor con criterios nuevos no necesita cambios en el productor ni en el canal | Los selectores son configuración dispersa entre los consumidores, más difícil de auditar |
+| Añadir un consumidor con criterios nuevos no necesita cambios en el productor ni en el canal | Los selectores son configuración dispersa entre los consumidores, más difícil de auditar |
 | Menos canales que uno por interés | El filtrado del lado del broker cuesta CPU del broker; los selectores complejos reducen el rendimiento |
 | Los intereses solapados son naturales en los tópicos | En las colas, los mensajes sin coincidencia pueden apilarse en silencio |
 | Los consumidores quedan aislados de los cambios de esquema del cuerpo en los mensajes que se saltan | Los lenguajes de selectores son específicos de cada proveedor y se limitan a las propiedades |
@@ -208,7 +208,7 @@ La tensión central está entre la selección descentralizada y la visibilidad c
 ## Notas de implementación
 
 - **Promueve un conjunto pequeño y estable de propiedades.** Trátalas como parte del contrato del mensaje, documentadas junto con el esquema. Evita promover campos que puedan renombrarse.
-- **Revisa los mensajes sin coincidencia en las colas.** Si usas selectores en un canal punto a punto, agrega un consumidor que atrape todo, un tiempo de expiración o una revisión periódica de los mensajes antiguos.
+- **Revisa los mensajes sin coincidencia en las colas.** Si usas selectores en un canal punto a punto, añade un consumidor que atrape todo, un tiempo de expiración o una revisión periódica de los mensajes antiguos.
 - **Cuidado con la regla predeterminada.** Algunos brokers crean una suscripción con un filtro que acepta todo; crea el selector de forma atómica o borra de inmediato la regla predeterminada.
 - **Vigila la conversión de tipos.** Los lenguajes de selectores comparan los tipos de forma estricta o flexible según el broker. Un número enviado como cadena puede no coincidir en silencio con `totalCents >= 100000`.
 - **Prueba los selectores con muestras reales.** Conserva un conjunto de mensajes representativos y verifica a qué suscripciones llega cada uno.

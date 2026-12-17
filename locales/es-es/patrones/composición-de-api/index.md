@@ -258,7 +258,7 @@ Vale la pena copiar tres decisiones de este código. Los proveedores obligatorio
 | Esconde de los clientes las fronteras internas de los servicios | La vista combinada no es transaccionalmente consistente |
 | Puede degradarse con elegancia cuando fallan los proveedores opcionales | El compositor puede volverse un cajón de sastre de lógica y acoplamiento |
 
-La tensión central es la frescura y la simplicidad contra la eficiencia y la disponibilidad. La composición lee datos vivos de sus dueños, lo que mantiene honesto el diseño y barato de empezar. Sin embargo, cada proveedor que agregas es otra llamada de red que puede ser lenta o estar caída, y cada filtro entre proveedores es un conjunto de datos que debes arrastrar por la red. Empieza con la composición para búsquedas por clave y aperturas pequeñas; pasa a una vista de CQRS cuando la consulta necesite filtrado entre servicios, alto volumen o una disponibilidad que los proveedores no pueden dar en conjunto.
+La tensión central es la frescura y la simplicidad contra la eficiencia y la disponibilidad. La composición lee datos vivos de sus dueños, lo que mantiene honesto el diseño y barato de empezar. Sin embargo, cada proveedor que añades es otra llamada de red que puede ser lenta o estar caída, y cada filtro entre proveedores es un conjunto de datos que debes arrastrar por la red. Empieza con la composición para búsquedas por clave y aperturas pequeñas; pasa a una vista de CQRS cuando la consulta necesite filtrado entre servicios, alto volumen o una disponibilidad que los proveedores no pueden dar en conjunto.
 
 ## Notas de implementación
 
@@ -267,7 +267,7 @@ La tensión central es la frescura y la simplicidad contra la eficiencia y la di
 - **Clasifica a los proveedores como obligatorios u opcionales** y documéntalo. Las respuestas parciales necesitan un esquema que pueda decir «desconocido», no solo un `null` que la UI confunde con «ninguno».
 - **Pídeles a los proveedores extremos por lotes.** Abrirse por fila es el error de rendimiento más común en los compositores.
 - **Acepta la [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) en la vista.** Un pago podría capturarse entre tu lectura del pedido y tu lectura del pago. Muestra marcas de tiempo donde importe.
-- **Usa la caché con cuidado.** Guardar en caché las respuestas de los proveedores en el compositor ayuda, pero cada caché agrega desactualización encima de la inconsistencia que ya tienes.
+- **Usa la caché con cuidado.** Guardar en caché las respuestas de los proveedores en el compositor ayuda, pero cada caché añade desactualización encima de la inconsistencia que ya tienes.
 - **Traza la apertura.** Propaga un ID de correlación a cada proveedor para que una consulta compuesta lenta pueda desglosarse llamada por llamada.
 - **La ubicación importa.** En una pasarela, la composición la comparten todos los clientes pero acopla la pasarela a cada consulta. En un BFF, se adapta a cada cliente. En un servicio de consultas dedicado, puede crecer hasta tener su propio dominio con sus propias pruebas.
 
@@ -282,7 +282,7 @@ La tensión central es la frescura y la simplicidad contra la eficiencia y la di
 - [Pasarela de API](../pasarela-de-api/): un hogar común para los compositores; la pasarela gestiona el enrutamiento y los asuntos del borde, y la composición es un trabajo que puede asumir.
 - [Agregación en la pasarela](../agregación-en-la-pasarela/): el nombre de Microsoft para la composición colocada específicamente en la pasarela, planteada como una forma de reducir lo conversador de los clientes.
 - [Backends para frontends](../backends-para-frontends/): una pasarela por cliente donde viven los compositores específicos de cada cliente.
-- [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/): la alternativa cuando la composición es demasiado lenta o tiene demasiada poca disponibilidad; mantén una vista precalculada en lugar de unir al momento de leer.
+- [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/): la alternativa cuando la composición es demasiado lenta o tiene demasiada poca disponibilidad; mantén una vista precalculada en lugar de unir en el momento de leer.
 - [Base de datos por servicio](../base-de-datos-por-servicio/): la división de los datos que hace necesaria la composición.
 - [Dispersión-recolección](../dispersión-recolección/): el primo de mensajería. La dispersión-recolección difunde la misma solicitud a muchos destinatarios y agrega sus respuestas; la composición de API envía solicitudes distintas a distintos dueños y une los resultados.
 - [Tiempo de espera](../tiempo-de-espera/) e [Interruptor automático](../interruptor-automático/): evitan que un proveedor lento atasque cada consulta compuesta.

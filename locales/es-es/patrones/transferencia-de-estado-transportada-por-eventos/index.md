@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-En la transferencia de estado transportada por eventos (ECST), un servicio que es dueño de ciertos datos publica un evento cada vez que esos datos cambian, y el evento lleva el nuevo estado en sí en lugar de solo un apuntador a él. Los consumidores guardan las partes que les interesan en una réplica local y leen directamente de ella. Ya no llaman al dueño al momento de la solicitud, así que siguen funcionando cuando el dueño está lento o caído, a cambio de leer datos que pueden estar un poco desactualizados.
+En la transferencia de estado transportada por eventos (ECST), un servicio que es dueño de ciertos datos publica un evento cada vez que esos datos cambian, y el evento lleva el nuevo estado en sí en lugar de solo un apuntador a él. Los consumidores guardan las partes que les interesan en una réplica local y leen directamente de ella. Ya no llaman al dueño en el momento de la solicitud, así que siguen funcionando cuando el dueño está lento o caído, a cambio de leer datos que pueden estar un poco desactualizados.
 
 ## También conocido como
 
@@ -45,14 +45,14 @@ Permitir que los servicios usen datos de los que es dueño otro servicio sin con
 
 Un servicio de pedidos necesita el nombre, la dirección de envío y el nivel de fidelización del cliente cada vez que crea un pedido, imprime una hoja de embalaje o calcula un descuento. El servicio de clientes es dueño de esos datos. El diseño directo es una llamada HTTP síncrona: en cada pedido, pregúntale al servicio de clientes por el cliente `cus-311`.
 
-Esto funciona hasta que deja de funcionar. La disponibilidad del servicio de pedidos ahora está limitada por la disponibilidad del servicio de clientes: si clientes está caído por un despliegue, nadie puede hacer checkout. La latencia se acumula, porque cada pedido paga un viaje de ida y vuelta extra por la red. La carga también se acopla: un pico de ventas en pedidos se vuelve un pico de búsquedas de clientes, y el equipo de clientes tiene que escalar para un tráfico que no genera. Agrega una docena más de consumidores (envíos, facturación, marketing, soporte) y el servicio de clientes se vuelve un punto caliente del que todos los demás equipos dependen en tiempo de ejecución.
+Esto funciona hasta que deja de funcionar. La disponibilidad del servicio de pedidos ahora está limitada por la disponibilidad del servicio de clientes: si clientes está caído por un despliegue, nadie puede hacer checkout. La latencia se acumula, porque cada pedido paga un viaje de ida y vuelta extra por la red. La carga también se acopla: un pico de ventas en pedidos se vuelve un pico de búsquedas de clientes, y el equipo de clientes tiene que escalar para un tráfico que no genera. Añade una docena más de consumidores (envíos, facturación, marketing, soporte) y el servicio de clientes se vuelve un punto caliente del que todos los demás equipos dependen en tiempo de ejecución.
 
 Un primer paso hacia el desacoplamiento es publicar un evento delgado, `CustomerAddressChanged { customerId }`, cada vez que cambian los datos. Esto es Event Notification: el evento dice que algo pasó, y los consumidores interesados llaman de vuelta para obtener los detalles. Elimina el sondeo, pero la llamada de vuelta reintroduce exactamente la dependencia en tiempo de ejecución de la que intentabas escapar, y una ráfaga de eventos produce una ráfaga de llamadas de vuelta.
 
 ## Contexto y fuerzas
 
 - **Cada servicio es dueño de sus datos.** Otros servicios no pueden leer su base de datos directamente (consulta [Base de datos por servicio](../base-de-datos-por-servicio/)).
-- **El acoplamiento en tiempo de ejecución daña la disponibilidad.** Cada dependencia síncrona multiplica las probabilidades de fallo y agrega latencia.
+- **El acoplamiento en tiempo de ejecución daña la disponibilidad.** Cada dependencia síncrona multiplica las probabilidades de fallo y añade latencia.
 - **Muchos consumidores necesitan los mismos datos de referencia.** Los clientes, los productos y los precios se leen mucho con más frecuencia de lo que cambian.
 - **La desactualización a menudo es tolerable.** Una dirección de envío con dos segundos de antigüedad está bien para una hoja de embalaje; un saldo de cuenta con dos segundos de antigüedad quizá no esté bien para un retiro.
 - **Los esquemas de los eventos son contratos.** Poner más datos en un evento lo hace más útil y también más caro de cambiar.
@@ -202,7 +202,7 @@ La protección por versión hace dos trabajos a la vez. Hace idempotente la actu
 
 ## Cuándo no usarlo
 
-- Los consumidores deben leer el valor más reciente al momento de decidir, como revisar un saldo de cuenta antes de un retiro o el inventario antes de sobrevender un artículo escaso. Pregúntale al dueño, o deja que el dueño tome la decisión.
+- Los consumidores deben leer el valor más reciente en el momento de decidir, como revisar un saldo de cuenta antes de un retiro o el inventario antes de sobrevender un artículo escaso. Pregúntale al dueño, o deja que el dueño tome la decisión.
 - Los datos son grandes, cambian constantemente o los consumidores rara vez los leen. Replicarlos en todas partes cuesta más que la llamada ocasional.
 - Los datos son sensibles (datos de pago, expedientes de salud). Copiarlos en muchas bases de datos amplía tu superficie de cumplimiento y de filtraciones; envía solo referencias y obtén los datos bajo demanda con autorización.
 - Solo un consumidor lee los datos, de vez en cuando. Una llamada síncrona con una caché de [Caché lateral](../caché-lateral/) es más simple.
@@ -227,7 +227,7 @@ La tensión central está entre la autonomía y la frescura. Cada réplica permi
 - **Particiona por ID de entidad.** Las particiones indexadas mantienen en orden los eventos de una entidad, lo que reduce las actualizaciones desactualizadas a casos raros.
 - **Planifica el arranque y la reconstrucción.** Un tópico con compactación de registro indexado por ID de entidad retiene el estado más reciente de cada entidad, así que un consumidor nuevo puede leerlo desde el principio. De otro modo, proporciona una exportación masiva.
 - **Publica los borrados.** Envía un evento lápida cuando se borra una entidad, para que las réplicas la olviden. Esto importa para las regulaciones de privacidad que exigen el borrado.
-- **Versiona el esquema.** Agrega campos de forma compatible, nunca les cambies el propósito, y usa un registro de esquemas o pruebas de contrato entre productores y consumidores.
+- **Versiona el esquema.** Añade campos de forma compatible, nunca les cambies el propósito, y usa un registro de esquemas o pruebas de contrato entre productores y consumidores.
 - **Expón la desactualización.** Registra cuándo se actualizó por última vez cada fila de la réplica y alerta cuando un consumidor se quede atrás del tópico.
 - **Distínguela de sus vecinos.** Event Notification lleva solo un ID y espera llamadas de vuelta; ECST lleva el estado y no espera ninguna. La [Fuente de eventos](../fuente-de-eventos/) guarda los eventos como la fuente de verdad del dueño, mientras que los eventos de ECST son un flujo de replicación desde una base de datos convencional. La [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/) separa los modelos de lectura y escritura, a menudo dentro de un servicio; ECST distribuye los modelos de lectura entre servicios. Un [Evento de dominio](../evento-de-dominio/) describe algo que ocurrió en el negocio y puede ser delgado; un evento de ECST está diseñado para replicar estado y es gordo a propósito.
 

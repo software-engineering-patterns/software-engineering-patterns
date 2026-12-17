@@ -43,7 +43,7 @@ Centralizar cada cambio a una pieza de estado en una sola [Función pura](../fun
 
 ## Problema
 
-Imagina la pantalla de pedidos de una herramienta de gestión de almacenes. Un pedido puede tener líneas agregadas y quitadas, un código de descuento aplicado, una dirección de envío asignada, y luego pasa por `draft`, `submitted`, `picking`, `shipped` y `canceled`. La primera versión guardaba el pedido en un objeto mutable, y cada manejador de botones, listener de websocket y callback de reintento lo cambiaba directamente:
+Imagina la pantalla de pedidos de una herramienta de gestión de almacenes. Un pedido puede tener líneas añadidas y quitadas, un código de descuento aplicado, una dirección de envío asignada, y luego pasa por `draft`, `submitted`, `picking`, `shipped` y `canceled`. La primera versión guardaba el pedido en un objeto mutable, y cada manejador de botones, listener de websocket y callback de reintento lo cambiaba directamente:
 
 ```typescript
 order.lines.push(line);
@@ -58,7 +58,7 @@ Lo que quieres es un solo lugar que responda la pregunta «dado este pedido y es
 ## Contexto y fuerzas
 
 - **Los cambios de estado vienen de muchas fuentes.** La entrada de las personas usuarias, los envíos del servidor, los temporizadores y los reintentos quieren todos cambiar los mismos datos.
-- **El orden importa.** Aplicar «quitar línea» antes de «agregar línea» da un resultado distinto que al revés, así que los cambios deben secuenciarse.
+- **El orden importa.** Aplicar «quitar línea» antes de «añadir línea» da un resultado distinto que al revés, así que los cambios deben secuenciarse.
 - **Necesitas explicar el estado actual.** La depuración, la auditoría y el soporte se benefician de saber qué cambios lo produjeron.
 - **Los invariantes abarcan varios campos.** El total debe coincidir con las líneas; un pedido enviado no debe aceptar líneas nuevas. Las mutaciones dispersas rompen las reglas entre campos.
 - **Las pruebas deberían ser baratas.** Las reglas para cambiar el estado son la lógica más valiosa de probar y no deberían necesitar infraestructura.
@@ -183,7 +183,7 @@ export const orderTotalCents = (order: OrderState): number => {
 };
 ```
 
-Algunos detalles importan. El reductor devuelve la misma referencia `state` cuando una acción no aplica, lo que permite que los suscriptores se salten el trabajo con una revisión de identidad barata. La marca de tiempo de `submitted` llega en la acción, así que el reductor nunca llama a `Date.now()`. La rama `default` le pasa la acción a `assertNever`, así que agregar un tipo de acción nuevo sin tratarlo es un error de compilación. El total se deriva, lo que elimina por completo la clase de errores de «el total no coincide con las líneas».
+Algunos detalles importan. El reductor devuelve la misma referencia `state` cuando una acción no aplica, lo que permite que los suscriptores se salten el trabajo con una revisión de identidad barata. La marca de tiempo de `submitted` llega en la acción, así que el reductor nunca llama a `Date.now()`. La rama `default` le pasa la acción a `assertNever`, así que añadir un tipo de acción nuevo sin tratarlo es un error de compilación. El total se deriva, lo que elimina por completo la clase de errores de «el total no coincide con las líneas».
 
 Como el reductor es un paso de plegado, reconstruir un pedido a partir de un historial guardado es una línea:
 
@@ -291,7 +291,7 @@ function warehouseReducer(state: WarehouseState, wa: WarehouseAction): Warehouse
 | Todas las transiciones de estado viven en una función pura, fácil de leer y revisar | Cada cambio necesita un tipo de acción, un caso y a menudo un auxiliar: más ceremonia que la mutación directa |
 | Determinista y trivial de probar unitariamente con valores simples | Las actualizaciones inmutables de estructuras profundas son verbosas sin auxiliares |
 | Los registros de acciones permiten la repetición, la depuración con viaje en el tiempo y la auditoría | Copiar el estado cuesta asignaciones; los estados grandes necesitan compartición estructural |
-| Las transiciones ilegales pueden rechazarse de forma central, y el compilador revisa la exhaustividad | Los efectos secundarios deben diseñarse por separado (middleware, efectos, suscriptores), lo que agrega conceptos |
+| Las transiciones ilegales pueden rechazarse de forma central, y el compilador revisa la exhaustividad | Los efectos secundarios deben diseñarse por separado (middleware, efectos, suscriptores), lo que añade conceptos |
 | Se compone: los reductores de porciones se combinan en otros más grandes | Un solo store global puede volverse un cajón de sastre de estado no relacionado |
 
 La tensión central está entre lo explícito y lo directo. Escribir `order.lines.push(line)` es más corto y más obvio que despachar una acción y tratarla en un switch. El reductor rinde solo cuando las reglas para cambiar el estado son numerosas, se comparten entre fuentes o necesitan explicarse después. Úsalo donde se cumplan esas condiciones, mantén cada reductor pequeño y enfocado en una porción del estado, y deja el estado local simple como estado local simple.

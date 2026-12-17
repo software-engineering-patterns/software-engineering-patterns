@@ -261,7 +261,7 @@ La tensión central está entre la concurrencia de lectura y la latencia de escr
 
 ## Usos conocidos
 
-- `java.util.concurrent.locks.ReentrantReadWriteLock` de Java y `StampedLock`, que agrega lecturas optimistas.
+- `java.util.concurrent.locks.ReentrantReadWriteLock` de Java y `StampedLock`, que añade lecturas optimistas.
 - `System.Threading.ReaderWriterLockSlim` de .NET.
 - `std::sync::RwLock` de Rust y `sync.RWMutex` de Go.
 - `pthread_rwlock_t` de los hilos POSIX.

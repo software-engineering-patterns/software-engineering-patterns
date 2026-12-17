@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Hay código que es difícil de probar por el lugar donde corre: dentro de un framework de interfaz, en un temporizador, en un callback de una cola de mensajes, detrás de una transacción de base de datos. El patrón objeto humilde (humble object) divide ese componente en dos. Todas las decisiones se mueven a un objeto o una función simples que puedes probar de forma rápida y directa. Lo que queda en la frontera, el objeto humilde, solo reúne las entradas, llama a la lógica y aplica el resultado, y se mantiene tan simple que apenas necesita pruebas.
+Hay código que es difícil de probar por el lugar donde se ejecuta: dentro de un framework de interfaz, en un temporizador, en un callback de una cola de mensajes, detrás de una transacción de base de datos. El patrón objeto humilde (humble object) divide ese componente en dos. Todas las decisiones se mueven a un objeto o una función simples que puedes probar de forma rápida y directa. Lo que queda en la frontera, el objeto humilde, solo reúne las entradas, llama a la lógica y aplica el resultado, y se mantiene tan simple que apenas necesita pruebas.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Hacer comprobable la lógica cuando está fuertemente acoplada a un entorno que 
 
 ## Problema
 
-Una clínica médica envía recordatorios por mensaje de texto antes de las citas: uno 24 horas antes y otro 2 horas antes. Un trabajo programado corre cada cinco minutos. La primera versión tiene este aspecto:
+Una clínica médica envía recordatorios por mensaje de texto antes de las citas: uno 24 horas antes y otro 2 horas antes. Un trabajo programado se ejecuta cada cinco minutos. La primera versión tiene este aspecto:
 
 ```typescript
 cron.schedule("*/5 * * * *", async () => {
@@ -65,7 +65,7 @@ La misma forma aparece en todas partes: un componente de React que calcula descu
 
 - **Algunos entornos se resisten a las pruebas.** Los toolkits de interfaz, los programadores de tareas, los servidores, los brokers de mensajes y las transacciones necesitan una preparación pesada, tiempo real o infraestructura real.
 - **La lógica merece pruebas rápidas.** Las decisiones de negocio tienen muchos casos y cambian a menudo; necesitan pruebas baratas y exhaustivas.
-- **Los simulados pueden tapar el problema.** Simular el framework te permite probar, pero las pruebas se acoplan a los detalles del framework y siguen corriendo la lógica en un anfitrión incómodo.
+- **Los simulados pueden tapar el problema.** Simular el framework te permite probar, pero las pruebas se acoplan a los detalles del framework y siguen ejecutando la lógica en un anfitrión incómodo.
 - **El código de frontera tiene que existir de todas formas.** Algo debe leer el reloj, consultar la base de datos y enviar el mensaje.
 - **La integración sigue importando.** Separar la lógica no demuestra que el cableado funcione; todavía necesitas algunas pruebas a través de la frontera real.
 - **Dividir de más cuesta legibilidad.** Separar cada gestor de dos líneas en dos componentes hace más difícil de seguir el código simple.
@@ -249,7 +249,7 @@ describe("planReminders", () => {
 });
 ```
 
-El bug de las reservas tardías del planteamiento del problema ahora es una prueba de una línea que corre en un milisegundo. El humilde `runReminderJob` recibe una o dos pruebas de integración contra una base de datos de prueba real y un cliente de SMS falso, para verificar que el SQL y el cableado estén bien.
+El bug de las reservas tardías del planteamiento del problema ahora es una prueba de una línea que se ejecuta en un milisegundo. El humilde `runReminderJob` recibe una o dos pruebas de integración contra una base de datos de prueba real y un cliente de SMS falso, para verificar que el SQL y el cableado estén bien.
 
 ## Cuándo usarlo
 

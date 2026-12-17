@@ -214,7 +214,7 @@ Ahora, cuando marketing quiere un diseño de correo nuevo, el diff toca solo `In
 
 ## Cuándo no usarlo
 
-- El código es pequeño, estable y tiene una sola fuente realista de cambio. Dividirlo agrega archivos e indirección sin recompensa.
+- El código es pequeño, estable y tiene una sola fuente realista de cambio. Dividirlo añade archivos e indirección sin recompensa.
 - Todavía no puedes nombrar a los actores, por ejemplo en un prototipo temprano o en un [Spike](../spike/). Espera a que las solicitudes de cambio reales revelen las costuras.
 - Las «responsabilidades» que quieres separar siempre cambian juntas. Separarlas produce [Cirugía de escopeta](../cirugía-de-escopeta/), donde cada cambio toca varios archivos.
 - La división dispersaría una sola regla de negocio entre módulos solo para que cada clase sea más corta.

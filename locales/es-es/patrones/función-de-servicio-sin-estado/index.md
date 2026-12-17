@@ -23,7 +23,7 @@ related:
   - almacén-de-características
   - escalado-automático
   - arquitectura-sin-servidor
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
 ---
 # Función de servicio sin estado
 
@@ -253,7 +253,7 @@ El servicio no guarda historial de solicitudes, carga el modelo antes de empezar
 - Las predicciones se necesitan de forma síncrona, dentro de una interacción de la persona usuaria o el camino de una solicitud, típicamente en decenas o cientos de milisegundos.
 - El tráfico varía lo suficiente como para que quieras escalar las réplicas hacia arriba y hacia abajo de forma independiente de los servicios que llaman.
 - Reentrenas y vuelves a desplegar el modelo a menudo y quieres que esos despliegues no afecten a los clientes.
-- Las entradas necesarias para la predicción están disponibles al momento de la solicitud, ya sea en la solicitud o desde un [Almacén de características](../almacén-de-características/) de baja latencia.
+- Las entradas necesarias para la predicción están disponibles en el momento de la solicitud, ya sea en la solicitud o desde un [Almacén de características](../almacén-de-características/) de baja latencia.
 
 ## Cuándo no usarlo
 
@@ -277,7 +277,7 @@ La tensión central está entre la simplicidad y el estado que de verdad necesit
 
 ## Notas de implementación
 
-- **Carga antes de escuchar.** Informa de que está listo solo después de que el modelo se cargó y ejecutó una inferencia de calentamiento, y conecta eso al [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/) para que el balanceador de carga nunca enrute a una réplica fría.
+- **Carga antes de escuchar.** Informa de que está listo solo después de que el modelo se cargó y ejecutó una inferencia de calentamiento, y conecta eso al [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) para que el balanceador de carga nunca enrute a una réplica fría.
 - **Pon el preprocesamiento dentro del artefacto exportado cuando se pueda.** Si no, comparte un solo módulo de preprocesamiento entre el entrenamiento y el servicio, como en el ejemplo, y prueba que ambos produzcan vectores idénticos para la misma entrada.
 - **Acepta lotes y activa el procesamiento por lotes del lado del servidor.** Muchos runtimes pueden agrupar solicitudes concurrentes en un solo lote de tensores para mejorar el rendimiento en los aceleradores, a un pequeño coste de latencia.
 - **Versiona todo.** Devuelve la versión del modelo en cada respuesta, mantén desplegables las versiones antiguas y enruta por versión durante los despliegues graduales; ver [Versionado de modelos](../versionado-de-modelos/).
@@ -300,10 +300,10 @@ La tensión central está entre la simplicidad y el estado que de verdad necesit
 - [Predicciones en dos fases](../predicciones-en-dos-fases/): suele usar una función de servicio sin estado como su fase en la nube.
 - [Versionado de modelos](../versionado-de-modelos/): permite que varias versiones de la función se ejecuten lado a lado para los despliegues graduales y la compatibilidad.
 - [Transformación](../transformación/): mantiene idéntico el preprocesamiento entre el entrenamiento y el servicio empaquetándolo con el modelo.
-- [Almacén de características](../almacén-de-características/): aporta las características basadas en el historial al momento de la solicitud, para que la función misma pueda seguir sin estado.
+- [Almacén de características](../almacén-de-características/): aporta las características basadas en el historial en el momento de la solicitud, para que la función misma pueda seguir sin estado.
 - [Escalado automático](../escalado-automático/): ajusta el número de réplicas, lo que la ausencia de estado hace seguro.
 - [Arquitectura sin servidor](../arquitectura-sin-servidor/): una opción de hospedaje para funciones de servicio ligeras.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): informa de que está listo solo una vez que el modelo se cargó.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): informa de que está listo solo una vez que el modelo se cargó.
 
 ## Referencias y lecturas adicionales
 

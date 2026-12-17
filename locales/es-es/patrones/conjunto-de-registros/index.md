@@ -43,7 +43,7 @@ Darle a la aplicación una estructura tabular que parezca exactamente lo que dev
 
 ## Problema
 
-Operas el back office de pedidos de un mayorista. El personal de ventas abre en una cuadrícula los pedidos abiertos de un cliente, ajusta cantidades y descuentos en varias líneas, borra una, agrega otra y pulsa Guardar. La lógica de negocio que hay en medio recalcula los totales de las líneas y verifica los límites de crédito. Los datos son tabulares por naturaleza: la pantalla muestra filas, la base de datos guarda filas y la mayoría de las reglas («suma los importes con descuento de este cliente») están orientadas a conjuntos.
+Operas el back office de pedidos de un mayorista. El personal de ventas abre en una cuadrícula los pedidos abiertos de un cliente, ajusta cantidades y descuentos en varias líneas, borra una, añade otra y pulsa Guardar. La lógica de negocio que hay en medio recalcula los totales de las líneas y verifica los límites de crédito. Los datos son tabulares por naturaleza: la pantalla muestra filas, la base de datos guarda filas y la mayoría de las reglas («suma los importes con descuento de este cliente») están orientadas a conjuntos.
 
 Si construyes esto con un [Modelo de dominio](../modelo-de-dominio/), escribes clases para los pedidos y las líneas, las mapeas con un [Mapeador de datos](../mapeador-de-datos/) y conviertes de vuelta a filas para la cuadrícula. Es mucha maquinaria para una lógica que es mayormente aritmética sobre columnas.
 
@@ -62,7 +62,7 @@ Quieres algo intermedio: un objeto con forma de tabla que puedas llenar a partir
 
 ## Solución
 
-Construye (o adopta de tu plataforma) una clase que contenga una colección de tablas, cada una con un esquema de columnas y una lista de filas. Llénala a partir de una consulta mediante una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) y luego cierra la conexión. El código que trabaja con los datos lee y escribe los valores de las columnas mediante la interfaz del conjunto de registros. Cada fila conserva sus valores originales y una bandera de estado (sin cambios, agregada, modificada, eliminada), así que el conjunto de registros actúa como su propia pequeña [Unidad de trabajo](../unidad-de-trabajo/): al guardar, la pasarela le pide los cambios y escribe solo esos.
+Construye (o adopta de tu plataforma) una clase que contenga una colección de tablas, cada una con un esquema de columnas y una lista de filas. Llénala a partir de una consulta mediante una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) y luego cierra la conexión. El código que trabaja con los datos lee y escribe los valores de las columnas mediante la interfaz del conjunto de registros. Cada fila conserva sus valores originales y una bandera de estado (sin cambios, añadida, modificada, eliminada), así que el conjunto de registros actúa como su propia pequeña [Unidad de trabajo](../unidad-de-trabajo/): al guardar, la pasarela le pide los cambios y escribe solo esos.
 
 PoEAA de Fowler enfatiza dos propiedades. Primero, el conjunto de registros debería parecer exactamente el resultado de una consulta, para que las herramientas genéricas (cuadrículas, informes, exportación) puedan consumirlo sin conocer tu dominio. Segundo, debería ser fácil desconectarlo de la fuente de datos y manipularlo en memoria. También distingue una interfaz implícita (`row["discount"]`) de una explícita (`row.discount`), y favorece el acceso explícito y tipado donde la plataforma puede generarlo.
 

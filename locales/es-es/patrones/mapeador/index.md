@@ -192,7 +192,7 @@ export async function reconcileAll(productIds: string[]): Promise<void> {
 process.on("SIGTERM", stop);
 ```
 
-El equipo del almacén puede renombrar sitios, agregar un cuarto centro de distribución o cambiar cómo funcionan las reservas, y el equipo del catálogo puede rediseñar las insignias, sin tocar el código del otro. Solo cambian el mapeador y sus pruebas, y esas pruebas son simples: un libro de inventario falso con unos cuantos niveles de inventario, un catálogo falso que registra las llamadas y aserciones sobre la insignia y las regiones.
+El equipo del almacén puede renombrar sitios, añadir un cuarto centro de distribución o cambiar cómo funcionan las reservas, y el equipo del catálogo puede rediseñar las insignias, sin tocar el código del otro. Solo cambian el mapeador y sus pruebas, y esas pruebas son simples: un libro de inventario falso con unos cuantos niveles de inventario, un catálogo falso que registra las llamadas y aserciones sobre la insignia y las regiones.
 
 ## Cuándo usarlo
 
@@ -205,7 +205,7 @@ El equipo del almacén puede renombrar sitios, agregar un cuarto centro de distr
 ## Cuándo no usarlo
 
 - Un subsistema es cliente del otro y puede depender de él razonablemente. Una [Pasarela](../pasarela/) que sea del cliente es más simple.
-- Los dos lados están tan estrechamente relacionados que comparten un modelo. Mapear entre estructuras casi idénticas produce código repetitivo que solo agrega retraso y bugs.
+- Los dos lados están tan estrechamente relacionados que comparten un modelo. Mapear entre estructuras casi idénticas produce código repetitivo que solo añade retraso y bugs.
 - Necesitas coordinar una conversación entre varios objetos que razonablemente pueden conocer a un coordinador; eso es un [Mediador](../mediador/).
 - La integración cruza un sistema de mensajería entre servicios desplegados por separado. Usa las formas de mensajería, el [Traductor de mensajes](../traductor-de-mensajes/) o el [Mapeador de mensajería](../mapeador-de-mensajería/), que además atienden las preocupaciones de entrega y formato.
 - La relación es entre tu dominio y tu base de datos; usa el [Mapeador de datos](../mapeador-de-datos/) especializado o un ORM en lugar de un mapeador general hecho a mano.
@@ -217,7 +217,7 @@ El equipo del almacén puede renombrar sitios, agregar un cuarto centro de distr
 | Ningún subsistema depende del otro ni del mapeador | El mapeador depende de ambos y debe cambiar cuando cualquiera cambia |
 | Las reglas de traducción viven en un solo lugar que se puede probar | La invocación es indirecta, lo que hace más difícil seguir el flujo |
 | Los subsistemas pueden reemplazarse o evolucionar de forma independiente | Los mapeadores dirigidos por eventos introducen retraso y consistencia eventual |
-| Cada subsistema conserva un modelo limpio en su propio vocabulario | Es fácil abusar de él, agregando capas de mapeo que no traducen nada |
+| Cada subsistema conserva un modelo limpio en su propio vocabulario | Es fácil abusar de él, añadiendo capas de mapeo que no traducen nada |
 | Admite varios disparadores: eventos, procesos por lotes, llamadas explícitas | Los fallos en el mapeador pueden pasar desapercibidas si nadie es su dueño |
 
 La tensión central es el aislamiento contra la indirección. Un mapeador le da a cada subsistema la libertad de ignorar por completo al otro, lo cual es valioso cuando los equipos, los ciclos de entrega o los proveedores difieren. El coste es que nada en ninguno de los dos códigos te dice que el mapeador está ahí: quien lea el código del almacén no encontrará ninguna señal de que un cambio de inventario actualiza las páginas de producto. Haz que el mapeador sea fácil de encontrar (un módulo de integración, nombres claros, registro en la raíz de composición) y dale un dueño, métricas y pruebas, o la libertad que compra se convierte en misterio.
@@ -229,7 +229,7 @@ La tensión central es el aislamiento contra la indirección. Un mapeador le da 
 - **Ofrece un camino de conciliación.** Una sincronización completa periódica mediante el mismo mapeador repara cualquier cosa que el camino dirigido por eventos se haya perdido.
 - **Hazlo idempotente.** Ejecutar el mapeador dos veces para el mismo cambio debería dejar el destino en el mismo estado.
 - **Guarda explícitamente los datos de correspondencia.** Los vínculos de identificadores, como el de código de artículo a ID de producto, a menudo merecen su propia tabla y su propia pantalla de administración.
-- **Pruébalo de forma aislada.** Los falsos de ambos lados más aserciones sobre la salida traducida dan pruebas rápidas y enfocadas; agrega una prueba de integración para la conexión.
+- **Pruébalo de forma aislada.** Los falsos de ambos lados más aserciones sobre la salida traducida dan pruebas rápidas y enfocadas; añade una prueba de integración para la conexión.
 - **Cuidado con el mapeo bidireccional.** Los mapeadores de dos vías necesitan prevención de ciclos y una regla sobre qué lado gana ante cambios en conflicto.
 
 ## Usos conocidos

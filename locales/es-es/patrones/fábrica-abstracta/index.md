@@ -52,14 +52,14 @@ const refunds = provider === "contoso" ? new ContosoRefundClient(cfg) : new Nort
 const verifier = process.env.PAYMENTS === "contoso" ? new ContosoVerifier(secret) : new NorthwindVerifier(secret);
 ```
 
-Tres condicionales, tres banderas distintas y nada que les impida contradecirse. Agregar el proveedor falso significa encontrar cada uno de ellos. Agregar un tercer proveedor real significa hacerlo otra vez. Eso es [Cirugía de escopeta](../cirugía-de-escopeta/), y el error que provoca (un par que no coincide) solo aparece en producción.
+Tres condicionales, tres banderas distintas y nada que les impida contradecirse. Añadir el proveedor falso significa encontrar cada uno de ellos. Añadir un tercer proveedor real significa hacerlo otra vez. Eso es [Cirugía de escopeta](../cirugía-de-escopeta/), y el error que provoca (un par que no coincide) solo aparece en producción.
 
 ## Contexto y fuerzas
 
 - **Los productos vienen en familias.** Algunos objetos solo funcionan bien con sus hermanos, y el sistema nunca debe combinar miembros de familias distintas.
 - **La familia se elige una vez.** La configuración, el inquilino, la región o el arnés de pruebas deciden la familia al arrancar o por solicitud; al resto del código no debería importarle.
 - **El código cliente debe depender de abstracciones.** La lógica de negocio debe hablar con «un cliente de reembolsos», no con «el cliente de reembolsos de Contoso», en línea con el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/).
-- **Llegan familias nuevas con más frecuencia que tipos de producto nuevos.** Agregar un proveedor es común. Agregar un cuarto tipo de objeto que todo proveedor deba suministrar es raro.
+- **Llegan familias nuevas con más frecuencia que tipos de producto nuevos.** Añadir un proveedor es común. Añadir un cuarto tipo de objeto que todo proveedor deba suministrar es raro.
 - **Los detalles de construcción son engorrosos.** Cada familia necesita sus propias credenciales, URL y configuración, y quieres ese conocimiento en un solo lugar.
 - **Toda interfaz tiene un precio.** Una interfaz de fábrica más una fábrica concreta por familia es código real que hay que mantener.
 
@@ -117,7 +117,7 @@ classDiagram
     PaymentService --> RefundClient
 ```
 
-`PaymentService` tiene una `PaymentProviderFactory` y depende de las tres interfaces de producto. Cada fábrica concreta crea los productos de su propia familia (los verificadores se omiten del diagrama por espacio). Como una fábrica concreta solo puede crear sus propios productos, no es posible construir un par mezclado a través de la fábrica. Agregar un proveedor significa una fábrica concreta nueva y sus productos; nada cambia del lado del cliente.
+`PaymentService` tiene una `PaymentProviderFactory` y depende de las tres interfaces de producto. Cada fábrica concreta crea los productos de su propia familia (los verificadores se omiten del diagrama por espacio). Como una fábrica concreta solo puede crear sus propios productos, no es posible construir un par mezclado a través de la fábrica. Añadir un proveedor significa una fábrica concreta nueva y sus productos; nada cambia del lado del cliente.
 
 ## Ejemplo
 
@@ -282,13 +282,13 @@ Observa lo que falta en `PaymentService`: ningún nombre de proveedor, ninguna U
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Garantiza que los productos de una familia se usen juntos | Agregar un tipo de producto nuevo toca la interfaz y cada fábrica concreta |
+| Garantiza que los productos de una familia se usen juntos | Añadir un tipo de producto nuevo toca la interfaz y cada fábrica concreta |
 | Los clientes dependen solo de interfaces, no de clases concretas | Más tipos: una fábrica por familia más una clase por producto y por familia |
 | Cambiar toda una familia es un cambio de una línea en la raíz de composición | La indirección oculta qué clase concreta se ejecuta, lo que hace más lenta la depuración |
 | La configuración específica de cada familia vive en un solo lugar | Las fábricas pueden crecer hasta volverse cajones de sastre de métodos de creación sin relación |
 | Las familias de prueba hacen que las pruebas de tipo integración sean rápidas y deterministas | Los productos con funcionalidades propias de su familia todavía deben encajar en una interfaz de mínimo común denominador |
 
-La tensión central está entre agregar familias y agregar tipos de producto. La Fábrica abstracta abarata lo primero y encarece lo segundo, lo cual es el trato correcto cuando los proveedores, plataformas o entornos se multiplican mientras el conjunto de cosas que necesitas de cada uno se mantiene igual. Si te descubres agregando un método a la fábrica cada sprint, el eje de cambio es el otro, y te convendría más inyectar los productos de forma individual.
+La tensión central está entre añadir familias y añadir tipos de producto. La Fábrica abstracta abarata lo primero y encarece lo segundo, lo cual es el trato correcto cuando los proveedores, plataformas o entornos se multiplican mientras el conjunto de cosas que necesitas de cada uno se mantiene igual. Si te descubres añadiendo un método a la fábrica cada sprint, el eje de cambio es el otro, y te convendría más inyectar los productos de forma individual.
 
 ## Notas de implementación
 

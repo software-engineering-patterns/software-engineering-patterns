@@ -42,7 +42,7 @@ Desacoplar a los emisores del conjunto de receptores sacando la decisión de «�
 
 Un minorista en línea recibe pedidos mediante un solo servicio de pago, pero los sirve mediante tres sistemas muy distintos. Los bienes físicos con envío nacional van al sistema principal de gestión de almacenes. Los envíos internacionales van a un socio logístico externo que gestiona las aduanas. Las tarjetas de regalo y las licencias de software van a un servicio de preparación de pedidos digital que nunca toca una caja.
 
-La primera versión del pago simplemente llamaba a los tres sistemas con sentencias `if`: revisa el carrito, luego llama a la API correcta. Luego los materiales peligrosos (baterías de litio) necesitaron una paquetería separada. Luego un programa de marketplace agregó un cuarto sistema para los pedidos servidos por vendedores externos. Cada cambio implicaba editar y volver a desplegar el pago, un servicio cuyo trabajo real es cobrar y confirmar pedidos. El equipo de pago se volvió el cuello de botella de cada decisión de preparación de pedidos, y la lógica de «a dónde va este pedido» estaba esparcida en sentencias `if` en tres lugares.
+La primera versión del pago simplemente llamaba a los tres sistemas con sentencias `if`: revisa el carrito, luego llama a la API correcta. Luego los materiales peligrosos (baterías de litio) necesitaron una paquetería separada. Luego un programa de marketplace añadió un cuarto sistema para los pedidos servidos por vendedores externos. Cada cambio implicaba editar y volver a desplegar el pago, un servicio cuyo trabajo real es cobrar y confirmar pedidos. El equipo de pago se volvió el cuello de botella de cada decisión de preparación de pedidos, y la lógica de «a dónde va este pedido» estaba esparcida en sentencias `if` en tres lugares.
 
 Quieres que el pago publique «se realizó un pedido» una sola vez, y quieres que otra cosa decida a dónde va.
 
@@ -175,7 +175,7 @@ declare function subscribe<T>(name: string, handler: (message: Message<T>) => Pr
 declare const metrics: { increment(name: string, tags: Record<string, string>): void };
 ```
 
-Una tabla como esta facilita las revisiones: agregar una región es una entrada, reordenar se ve en un diff y una prueba puede verificar «este pedido de muestra va a materiales peligrosos» para cada regla. Observa también lo que el enrutador no hace: no divide un pedido con líneas digitales y físicas mezcladas. Si eso se vuelve un requisito, pon un [Divisor](../divisor/) antes del enrutador y enruta cada parte por separado.
+Una tabla como esta facilita las revisiones: añadir una región es una entrada, reordenar se ve en un diff y una prueba puede verificar «este pedido de muestra va a materiales peligrosos» para cada regla. Observa también lo que el enrutador no hace: no divide un pedido con líneas digitales y físicas mezcladas. Si eso se vuelve un requisito, pon un [Divisor](../divisor/) antes del enrutador y enruta cada parte por separado.
 
 ## Cuándo usarlo
 
@@ -198,10 +198,10 @@ Una tabla como esta facilita las revisiones: agregar una región es una entrada,
 | Ventajas | Desventajas |
 | --- | --- |
 | Los emisores están desacoplados de la topología de los receptores | El enrutador debe conocer cada destino y sus reglas |
-| La lógica de enrutamiento vive en un solo lugar fácil de probar | Agregar un receptor implica cambiar el enrutador |
+| La lógica de enrutamiento vive en un solo lugar fácil de probar | Añadir un receptor implica cambiar el enrutador |
 | Cada mensaje va a exactamente un manejador | El enrutador se vuelve un componente compartido que toca cada equipo |
 | Las reglas pueden ordenarse para expresar prioridad | Las reglas que se solapan dependen del orden, que es fácil de hacer mal |
-| Los mensajes no enrutables aparecen en un canal dedicado | Agrega un salto de latencia y otra cosa que desplegar y supervisar |
+| Los mensajes no enrutables aparecen en un canal dedicado | Añade un salto de latencia y otra cosa que desplegar y supervisar |
 
 La tensión central está entre el conocimiento central y la propiedad distribuida. Un enrutador basado en contenido es eficiente y fácil de razonar porque sabe todo sobre quién gestiona qué. Ese mismo conocimiento lo vuelve un punto de coordinación: cada receptor nuevo necesita un cambio en el enrutador. Para un puñado de destinos estables, ese es un buen trato. Cuando los destinos se multiplican o cambian cada semana, empuja la decisión hacia afuera, ya sea a los receptores (consumidor selectivo) o a un enrutador cuyas reglas mantienen los propios receptores (enrutador dinámico).
 

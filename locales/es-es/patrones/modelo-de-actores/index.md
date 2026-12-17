@@ -52,7 +52,7 @@ async function reserve(sku: string, quantity: number): Promise<boolean> {
 
 Dos solicitudes leen «quedan 3» en el mismo momento, ambas deciden que pueden proceder, y ambas escriben «quedan 2». La tienda ahora vendió cuatro teteras que no tiene. Esto es una [actualización perdida](https://en.wikipedia.org/wiki/Lost_update), y pasa incluso en Node.js de un solo hilo, porque cada `await` es un punto donde otra solicitud puede ejecutarse.
 
-Las correcciones habituales tienen costes. Un candado de fila de la base de datos serializa las solicitudes, pero retiene una conexión por cada solicitud en espera y se interbloquea cuando un pedido reserva dos SKUs en orden opuesto a otro. Un candado distribuido agrega un viaje redondo por la red y un modo de fallo nuevo. Los reintentos optimistas se atascan justo bajo la contención que crea una venta relámpago. Y ninguno de ellos ayuda con el siguiente requisito: mantener en memoria las reservas de cada SKU por velocidad, repartidas entre varias máquinas, y sobrevivir a la caída de una de ellas.
+Las correcciones habituales tienen costes. Un candado de fila de la base de datos serializa las solicitudes, pero retiene una conexión por cada solicitud en espera y se interbloquea cuando un pedido reserva dos SKUs en orden opuesto a otro. Un candado distribuido añade un viaje redondo por la red y un modo de fallo nuevo. Los reintentos optimistas se atascan justo bajo la contención que crea una venta relámpago. Y ninguno de ellos ayuda con el siguiente requisito: mantener en memoria las reservas de cada SKU por velocidad, repartidas entre varias máquinas, y sobrevivir a la caída de una de ellas.
 
 ## Contexto y fuerzas
 
@@ -81,7 +81,7 @@ Los participantes son:
 - **Sistema de actores (entorno de ejecución)**: crea actores, los planifica sobre hilos, enruta los mensajes y, en los entornos de ejecución distribuidos, coloca a los actores en los nodos.
 - **Supervisor**: un actor padre o una política del entorno de ejecución que decide qué pasa cuando un actor falla, típicamente reiniciándolo con estado fresco, como en [Déjalo fallar](../déjalo-fallar/) y el [Árbol de supervisores](../árbol-de-supervisores/).
 
-Los entornos de ejecución típicos garantizan que los mensajes de un remitente a un receptor lleguen en el orden en que se enviaron, y nada más fuerte. La entrega entre máquinas es como máximo una vez a menos que tú agregues los acuses de recibo y los reintentos.
+Los entornos de ejecución típicos garantizan que los mensajes de un remitente a un receptor lleguen en el orden en que se enviaron, y nada más fuerte. La entrega entre máquinas es como máximo una vez a menos que tú añadas los acuses de recibo y los reintentos.
 
 ## Estructura
 
@@ -279,7 +279,7 @@ La fábrica que se pasa a `spawn` también es el camino de recuperación: cuando
 
 ## Cuándo no usarlo
 
-- El problema es paralelismo de datos sobre un array o un conjunto de datos grande. Usa la [Bifurcación-unión](../bifurcación-unión/) o una colección paralela; los actores agregan el coste de los mensajes sin ayudar.
+- El problema es paralelismo de datos sobre un array o un conjunto de datos grande. Usa la [Bifurcación-unión](../bifurcación-unión/) o una colección paralela; los actores añaden el coste de los mensajes sin ayudar.
 - Una operación necesita un cambio atómico entre muchas entidades. Los actores solo dan consistencia por actor; los invariantes entre actores necesitan una [Saga](../saga/) o un almacén transaccional.
 - Tu sistema es un servicio CRUD directo de solicitud-respuesta sobre una base de datos que ya gestiona bien la concurrencia.
 - Necesitas solicitud-respuesta estricta en todos lados. Si cada mensaje va seguido de un `ask` que bloquea a quien llama, construiste llamadas a procedimientos remotos lentas con pasos extra.

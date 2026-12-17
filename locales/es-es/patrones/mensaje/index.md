@@ -278,7 +278,7 @@ Los analizadores del ejemplo solo verifican que el cuerpo sea un objeto; un rece
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Autocontenido: el receptor no necesita nada más que el mensaje | Los metadatos agregan bytes y esfuerzo de diseño a cada mensaje |
+| Autocontenido: el receptor no necesita nada más que el mensaje | Los metadatos añaden bytes y esfuerzo de diseño a cada mensaje |
 | La infraestructura genérica funciona solo con los encabezados | Las convenciones de encabezado deben acordarse y hacerse cumplir entre equipos |
 | Los contratos explícitos desacoplan los modelos internos de la transmisión | Código de mapeo en ambos lados de cada canal |
 | Los cuerpos versionados permiten despliegues independientes | Admitir versiones antiguas acumula código de actualización |
@@ -290,7 +290,7 @@ La tensión central está entre la autosuficiencia y el tamaño. Cuanto más lle
 
 - **Genera los identificadores de mensaje en el emisor.** Usa un [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier) u otra clave única, y haz que los receptores dedupliquen con él o con una clave de negocio.
 - **Haz inmutables los mensajes.** Una vez enviado, un mensaje es un hecho sobre el pasado. Nunca lo edites; envía uno nuevo.
-- **Versiona cada cuerpo.** Pon la versión en el encabezado, agrega campos de forma compatible y conserva analizadores para al menos la versión anterior durante los despliegues. El [Indicador de formato](../indicador-de-formato/) es el patrón para esto.
+- **Versiona cada cuerpo.** Pon la versión en el encabezado, añade campos de forma compatible y conserva analizadores para al menos la versión anterior durante los despliegues. El [Indicador de formato](../indicador-de-formato/) es el patrón para esto.
 - **Propaga la correlación y la causalidad.** Copia el identificador de correlación del mensaje entrante en cada mensaje que este cause, y registra el identificador del mensaje entrante como identificador de causalidad.
 - **Nombra los tipos según su intención.** `OrderPlaced` es un evento, `ShipOrder` es un comando. Mezclar la gramática confunde a todos sobre quién es dueño de la decisión.
 - **Fija una expiración para los mensajes sensibles al tiempo.** Una cotización de precio o un comando de envío el mismo día pueden ser dañinos si se procesan tarde. Consulta [Expiración de mensajes](../expiración-de-mensajes/).

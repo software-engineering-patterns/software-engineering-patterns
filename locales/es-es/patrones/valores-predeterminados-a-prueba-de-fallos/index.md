@@ -195,7 +195,7 @@ Unas cuantas decisiones pequeñas llevan el patrón. Los roles llegan como caden
 
 ## Cuándo no usarlo
 
-- Cuando una decisión de fallar cerrado pone en mayor peligro la seguridad física que una de fallar abierto. Una puerta contra incendios que se cierra con clave cuando se va la luz puede matar personas; el acceso médico de emergencia puede necesitar un camino de «romper el cristal». Haz ese camino explícito, auditado y estrecho en lugar de hacer que todo el sistema falle abierto.
+- Cuando una decisión de fallar cerrado pone en mayor peligro la seguridad física que una de fallar abierto. Una puerta contra incendios que se cierra con llave cuando se va la luz puede matar personas; el acceso médico de emergencia puede necesitar un camino de «romper el cristal». Haz ese camino explícito, auditado y estrecho en lugar de hacer que todo el sistema falle abierto.
 - Para funcionalidades que no son de seguridad donde una alternativa sensata sirve mejor a las personas usuarias, como las recomendaciones o la personalización. Ahí, la [Degradación elegante](../degradación-elegante/) y la [Alternativa de respaldo](../alternativa-de-respaldo/) son las herramientas correctas.
 - Como razón para bloquearlo todo durante el diseño y otorgar ampliamente después «para que funcione». Un sistema de denegar por defecto con un permiso comodín es un sistema de exclusiones disfrazado.
 

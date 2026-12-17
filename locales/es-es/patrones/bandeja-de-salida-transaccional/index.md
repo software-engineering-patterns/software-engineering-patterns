@@ -256,12 +256,12 @@ Fíjate en lo que pasa cuando el broker acepta los primeros tres mensajes de un 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los cambios de estado y los mensajes son atómicos con solo una transacción local | La entrega se vuelve al menos una vez, así que cada consumidor debe ser idempotente |
-| El camino de la solicitud no depende de la disponibilidad del broker | Agrega latencia entre la confirmación y la publicación (intervalo de sondeo o rezago del registro) |
+| El camino de la solicitud no depende de la disponibilidad del broker | Añade latencia entre la confirmación y la publicación (intervalo de sondeo o rezago del registro) |
 | Funciona con cualquier broker, incluidos los que no admiten XA | La tabla de bandeja de salida necesita índices, limpieza y supervisión |
 | Preserva el orden por agregado cuando el relé publica en orden | Un solo relé ordenado limita el rendimiento; escalarlo arriesga el reordenamiento |
-| Los mensajes pueden inspeccionarse y reproducirse desde la base de datos | El seguimiento del registro agrega infraestructura de captura de datos de cambios que operar |
+| Los mensajes pueden inspeccionarse y reproducirse desde la base de datos | El seguimiento del registro añade infraestructura de captura de datos de cambios que operar |
 
-La tensión central está entre la fiabilidad y la simplicidad. Una publicación directa es una línea de código y es correcta casi siempre; la bandeja de salida agrega una tabla, un proceso relé y la obligación de gestionar duplicados en cada consumidor, para cubrir la caída poco común en el hueco entre dos escrituras. Para cualquier cosa financiera, relacionada con el inventario o que alimente una saga, esa caída poco común va a ocurrir a escala, así que la maquinaria extra se paga sola. Decide por tipo de mensaje, y sé honesto sobre lo que costaría un mensaje perdido.
+La tensión central está entre la fiabilidad y la simplicidad. Una publicación directa es una línea de código y es correcta casi siempre; la bandeja de salida añade una tabla, un proceso relé y la obligación de gestionar duplicados en cada consumidor, para cubrir la caída poco común en el hueco entre dos escrituras. Para cualquier cosa financiera, relacionada con el inventario o que alimente una saga, esa caída poco común va a ocurrir a escala, así que la maquinaria extra se paga sola. Decide por tipo de mensaje, y sé honesto sobre lo que costaría un mensaje perdido.
 
 ## Notas de implementación
 

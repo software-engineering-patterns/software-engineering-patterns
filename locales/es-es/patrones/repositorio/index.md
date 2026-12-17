@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-Un repositorio se ubica entre el modelo de dominio y la capa de mapeo de datos y presenta los objetos guardados como si fueran una colección en memoria. El código de dominio y de aplicación le pide agregar, encontrar y quitar objetos de dominio completos en el lenguaje del dominio («pedidos en espera de envío»), y el repositorio se encarga de las consultas, el mapeo y el almacenamiento detrás de una interfaz de la que es dueño el dominio. En el [diseño guiado por el dominio](https://en.wikipedia.org/wiki/Domain-driven_design), hay un repositorio por cada raíz de agregado.
+Un repositorio se ubica entre el modelo de dominio y la capa de mapeo de datos y presenta los objetos guardados como si fueran una colección en memoria. El código de dominio y de aplicación le pide añadir, encontrar y quitar objetos de dominio completos en el lenguaje del dominio («pedidos en espera de envío»), y el repositorio se encarga de las consultas, el mapeo y el almacenamiento detrás de una interfaz de la que es dueño el dominio. En el [diseño guiado por el dominio](https://en.wikipedia.org/wiki/Domain-driven_design), hay un repositorio por cada raíz de agregado.
 
 ## Intención
 
@@ -37,7 +37,7 @@ Piensa en un servicio de preparación de pedidos. El caso de uso `ShipOrder` car
 
 En la primera versión, cada caso de uso habla directamente con la base de datos. `ShipOrder` ejecuta `SELECT * FROM orders WHERE id = $1`, luego una segunda consulta para `order_lines`, luego construye un objeto `Order` campo por campo y, al final, ejecuta dos sentencias `UPDATE`. El trabajo de cancelación hace la misma carga con otra cláusula `WHERE` y copia la construcción campo por campo, pero olvida las líneas. La pantalla de historial lo hace de una tercera forma.
 
-Entonces aparecen tres problemas. Las reglas de negocio de `ShipOrder` están enterradas en SQL y en la manipulación de filas, así que quien revisa no puede verlas de un vistazo. Probar la regla «no puedes enviar un pedido sin pagar» requiere una base de datos, lo que hace la prueba lenta y engorrosa. Y cuando el equipo agrega una tabla de descuentos que un pedido necesita para estar completo, hay tres lugares que corregir, y uno se va a quedar sin corregir. Lo que los casos de uso realmente quieren es «dame el pedido 42», «dame los pedidos sin pagar desde el lunes» y «guarda este pedido», en su propio vocabulario, con los detalles del cómo en un solo lugar.
+Entonces aparecen tres problemas. Las reglas de negocio de `ShipOrder` están enterradas en SQL y en la manipulación de filas, así que quien revisa no puede verlas de un vistazo. Probar la regla «no puedes enviar un pedido sin pagar» requiere una base de datos, lo que hace la prueba lenta y engorrosa. Y cuando el equipo añade una tabla de descuentos que un pedido necesita para estar completo, hay tres lugares que corregir, y uno se va a quedar sin corregir. Lo que los casos de uso realmente quieren es «dame el pedido 42», «dame los pedidos sin pagar desde el lunes» y «guarda este pedido», en su propio vocabulario, con los detalles del cómo en un solo lugar.
 
 ## Contexto y fuerzas
 
@@ -50,13 +50,13 @@ Entonces aparecen tres problemas. Las reglas de negocio de `ShipOrder` están en
 
 ## Solución
 
-Define, en la capa de dominio, una interfaz que parezca una colección de un tipo de objeto de dominio: agregar un objeto, obtener uno por identidad, encontrar los que cumplen ciertos criterios y quitar uno. Los métodos hablan en términos del dominio y devuelven objetos de dominio completos, nunca filas. Implementa esa interfaz en la capa de infraestructura usando el mecanismo de persistencia que tengas: un [Mapeador de datos](../mapeador-de-datos/), un ORM, un almacén de documentos o una API remota.
+Define, en la capa de dominio, una interfaz que parezca una colección de un tipo de objeto de dominio: añadir un objeto, obtener uno por identidad, encontrar los que cumplen ciertos criterios y quitar uno. Los métodos hablan en términos del dominio y devuelven objetos de dominio completos, nunca filas. Implementa esa interfaz en la capa de infraestructura usando el mecanismo de persistencia que tengas: un [Mapeador de datos](../mapeador-de-datos/), un ORM, un almacén de documentos o una API remota.
 
 Siguiendo el diseño guiado por el dominio, crea un repositorio solo para cada raíz de agregado (el punto de entrada de un grupo de objetos que cambian juntos, como un pedido y sus líneas). El código llega a los objetos internos a través de la raíz, nunca a través de un repositorio aparte, lo que mantiene consistente cada [Agregado](../agregado/).
 
 Hay dos variantes, y Vaughn Vernon las nombra bien:
 
-- **Orientado a colecciones**: el repositorio imita un conjunto. Agregas (`add`) los objetos nuevos una sola vez; los cambios a los objetos ya recuperados se rastrean y se escriben automáticamente, normalmente mediante una [Unidad de trabajo](../unidad-de-trabajo/).
+- **Orientado a colecciones**: el repositorio imita un conjunto. Añades (`add`) los objetos nuevos una sola vez; los cambios a los objetos ya recuperados se rastrean y se escriben automáticamente, normalmente mediante una [Unidad de trabajo](../unidad-de-trabajo/).
 - **Orientado a la persistencia**: guardas (`save`) explícitamente un objeto después de cambiarlo. Es más simple de implementar sin un ORM que rastree los cambios, y es lo que hace el ejemplo de abajo.
 
 Los participantes son:
@@ -329,12 +329,12 @@ La versión en memoria no verifica versiones; conserva un pequeño conjunto de p
 - Tienes un [Modelo de dominio](../modelo-de-dominio/) rico con agregados cuyas reglas de carga y guardado deberían vivir en un solo lugar.
 - La lógica de negocio debería poder probarse sin una base de datos, mediante una implementación en memoria de la misma interfaz.
 - La lógica de consultas de un agregado se repite entre casos de uso y necesita un hogar único y con nombre.
-- Quieres que el dominio sea dueño de la interfaz de persistencia para que la infraestructura pueda cambiar (actualización del ORM, base de datos nueva, caché agregada) sin tocar el código de negocio.
+- Quieres que el dominio sea dueño de la interfaz de persistencia para que la infraestructura pueda cambiar (actualización del ORM, base de datos nueva, caché añadida) sin tocar el código de negocio.
 - Varios mecanismos de almacenamiento sirven a los mismos objetos, como una base de datos principal con una caché o un servicio remoto, y a quienes llaman no debería importarles cuál responde.
 
 ## Cuándo no usarlo
 
-- La aplicación es sobre todo CRUD (crear, leer, actualizar, eliminar) sobre tablas con poca lógica de dominio. Una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) o un [Registro activo](../registro-activo/) es más simple, y un repositorio agrega una capa sin nada que ocultar.
+- La aplicación es sobre todo CRUD (crear, leer, actualizar, eliminar) sobre tablas con poca lógica de dominio. Una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) o un [Registro activo](../registro-activo/) es más simple, y un repositorio añade una capa sin nada que ocultar.
 - La sesión o el contexto de tu ORM ya es un repositorio y una unidad de trabajo, y envolverlo en un `Repository<T>` genérico y delgado con `getAll` y `update` solo oculta funciones útiles. Envuélvelo solo cuando ganes una interfaz con forma de dominio.
 - Las pantallas con mucha lectura necesitan proyecciones, joins y agregaciones flexibles sobre muchas tablas. Consúltalas mediante un modelo de lectura dedicado o SQL simple, en el espíritu de la [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/), en lugar de cargar agregados completos.
 - Necesitas operaciones masivas («cambiar el precio de 2 millones de productos»). Cargar agregados uno por uno mediante una interfaz de colección es la herramienta equivocada; escribe una sentencia basada en conjuntos.
@@ -349,7 +349,7 @@ La versión en memoria no verifica versiones; conserva un pequeño conjunto de p
 | Las reglas de carga y guardado de los agregados están centralizadas y son consistentes | Una interfaz parecida a una colección oculta el coste e invita a consultas N+1 |
 | La tecnología de persistencia puede cambiar detrás de una interfaz estable | Cargar agregados completos es un desperdicio para pantallas de solo lectura que necesitan unos cuantos campos |
 | La lógica de consultas obtiene métodos con nombre y reutilizables en el lenguaje del dominio | Los métodos buscadores se multiplican a menos que introduzcas objetos de consulta o especificaciones |
-| El dominio es dueño de la interfaz, lo que impone una dirección de dependencias limpia | Los repositorios genéricos sobre ORMs a menudo agregan ceremonia con poca ganancia |
+| El dominio es dueño de la interfaz, lo que impone una dirección de dependencias limpia | Los repositorios genéricos sobre ORMs a menudo añaden ceremonia con poca ganancia |
 
 La tensión central está entre un modelo de dominio limpio y el aprovechamiento completo de la base de datos. Un repositorio permite que el código de negocio finja que los agregados viven en memoria, lo que hace que las reglas sean fáciles de leer y probar. Sin embargo, la base de datos no desaparece, y fingir que sí puede producir código lento, sobre todo en las lecturas. Usa repositorios para el lado de escritura de un dominio rico, donde cargar un agregado completo y consistente es exactamente lo que necesitas, y deja que las pantallas con mucha lectura los eviten con consultas hechas a la medida de la pantalla.
 
@@ -375,7 +375,7 @@ La tensión central está entre un modelo de dominio limpio y el aprovechamiento
 ## Patrones relacionados
 
 - [Mapeador de datos](../mapeador-de-datos/): la capa en la que normalmente delega un repositorio; el mapeador mueve los datos, el repositorio le presenta una colección al dominio.
-- [Objeto de consulta](../objeto-de-consulta/): una forma de pasarle criterios a un repositorio en lugar de agregar un buscador por cada pregunta.
+- [Objeto de consulta](../objeto-de-consulta/): una forma de pasarle criterios a un repositorio en lugar de añadir un buscador por cada pregunta.
 - [Especificación](../especificación/): reglas de negocio como objetos que un repositorio puede aceptar como criterios de selección.
 - [Unidad de trabajo](../unidad-de-trabajo/): rastrea los cambios a los objetos recuperados de los repositorios y los confirma juntos.
 - [Agregado](../agregado/): la frontera de consistencia que decide qué objetos reciben un repositorio.

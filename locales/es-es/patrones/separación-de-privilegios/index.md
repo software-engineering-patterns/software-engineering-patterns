@@ -47,7 +47,7 @@ Imagina la consola de soporte de una tienda en línea. Los agentes de soporte pu
 
 Podrías arreglarlo con el mínimo privilegio (consulta [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/)) quitándoles a los agentes el derecho a reembolsar, pero entonces cada reembolso grande legítimo espera a un gerente, y el gerente pasa a ser un punto de confianza único y sobrecargado. Una cuenta de gerente víctima de phishing vale ahora más que nunca para una persona atacante.
 
-Jerome Saltzer y Michael Schroeder describieron la salida en 1975: «un mecanismo de protección que requiere dos claves para abrirse es más robusto y flexible que uno que permite el acceso a quien presenta una sola clave». Su razonamiento es que, una vez que las dos claves están en manos de partes distintas, «ningún accidente, engaño o abuso de confianza individual basta para comprometer la información protegida». El agente todavía puede iniciar el reembolso. Una segunda persona, que no lo inició, tiene que aceptar exactamente el mismo reembolso antes de que se mueva el dinero.
+Jerome Saltzer y Michael Schroeder describieron la salida en 1975: «un mecanismo de protección que requiere dos llaves para abrirse es más robusto y flexible que uno que permite el acceso a quien presenta una sola llave». Su razonamiento es que, una vez que las dos llaves están en manos de partes distintas, «ningún accidente, engaño o abuso de confianza individual basta para comprometer la información protegida». El agente todavía puede iniciar el reembolso. Una segunda persona, que no lo inició, tiene que aceptar exactamente el mismo reembolso antes de que se mueva el dinero.
 
 ## Contexto y fuerzas
 

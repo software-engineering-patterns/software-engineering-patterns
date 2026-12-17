@@ -45,9 +45,9 @@ Representar una asociación [muchos a muchos](https://en.wikipedia.org/wiki/Many
 
 Una tienda en línea vende productos, y los productos pertenecen a categorías. Una zapatilla para correr por montaña aparece en «Correr», «Calzado» y «Venta de primavera». «Venta de primavera» contiene cientos de productos. En memoria esto es fácil: cada `Product` tiene un array de referencias a `Category`.
 
-El [Mapeo de clave foránea](../mapeo-de-clave-foránea/) no puede guardarlo. Una columna de clave foránea en `products` guarda una categoría, no tres. Poner la clave en `categories` le da a cada categoría un solo producto. Podrías agregar las columnas `category_1`, `category_2` y `category_3`, pero la cuarta categoría rompe el esquema y cada consulta debe revisar las tres columnas. Podrías guardar una lista de IDs separados por comas en una columna de texto, lo que Bill Karwin llama el antipatrón «Jaywalking»: ninguna restricción puede proteger los IDs, ningún índice puede encontrar de forma eficiente «todos los productos de la categoría 12», y una categoría renombrada o eliminada deja basura detrás.
+El [Mapeo de clave foránea](../mapeo-de-clave-foránea/) no puede guardarlo. Una columna de clave foránea en `products` guarda una categoría, no tres. Poner la clave en `categories` le da a cada categoría un solo producto. Podrías añadir las columnas `category_1`, `category_2` y `category_3`, pero la cuarta categoría rompe el esquema y cada consulta debe revisar las tres columnas. Podrías guardar una lista de IDs separados por comas en una columna de texto, lo que Bill Karwin llama el antipatrón «Jaywalking»: ninguna restricción puede proteger los IDs, ningún índice puede encontrar de forma eficiente «todos los productos de la categoría 12», y una categoría renombrada o eliminada deja basura detrás.
 
-La respuesta relacional es una tercera tabla cuyo único trabajo es registrar qué pares existen. El reto para la aplicación es que esta tabla no tiene un objeto natural. El código que agrega una categoría a un producto no debería tener que construir un «ProductCategoryLink»; el mapeador tiene que ocultar la tabla y, al mismo tiempo, mantenerla correcta y mantener rápidas las cargas.
+La respuesta relacional es una tercera tabla cuyo único trabajo es registrar qué pares existen. El reto para la aplicación es que esta tabla no tiene un objeto natural. El código que añade una categoría a un producto no debería tener que construir un «ProductCategoryLink»; el mapeador tiene que ocultar la tabla y, al mismo tiempo, mantenerla correcta y mantener rápidas las cargas.
 
 ## Contexto y fuerzas
 
@@ -55,7 +55,7 @@ La respuesta relacional es una tercera tabla cuyo único trabajo es registrar qu
 - **El modelo en memoria quiere colecciones simples.** Las categorías de un producto son una lista de objetos `Category`, y eso es lo que debería ver el código de dominio.
 - **La integridad importa.** Un vínculo a un producto eliminado o un par duplicado es un bug que la base de datos puede evitar con restricciones y una clave primaria compuesta.
 - **Cargar cuesta un salto extra.** Cada carga de un producto debe tocar la tabla de vínculos, y cargar una página de productos uno por uno multiplica las consultas.
-- **Las colecciones cambian de forma incremental.** El código de dominio agrega y quita categorías; el mapeador debe traducir eso en inserciones y eliminaciones de filas de vínculo.
+- **Las colecciones cambian de forma incremental.** El código de dominio añade y quita categorías; el mapeador debe traducir eso en inserciones y eliminaciones de filas de vínculo.
 - **Los vínculos tienden a acumular datos.** Los equipos de producto pronto piden «posición dentro de la categoría» o «destacado desde», y una tabla de vínculos pura no tiene dónde ponerlo.
 
 ## Solución
@@ -256,18 +256,18 @@ La clave primaria compuesta evita los pares duplicados y sirve para las búsqued
 | Representa vínculos muchos a muchos en forma normal con integridad referencial completa. | Cada carga y cada guardado tocan una tabla extra y un join extra. |
 | Las consultas funcionan en ambas direcciones con joins e índices ordinarios. | Cargar colecciones de un dueño a la vez causa el [Problema de consultas N+1](../problema-de-consultas-n-1/). |
 | El modelo de dominio se mantiene limpio: sin clase de vínculo, solo colecciones. | La tabla de vínculos no tiene identidad en memoria, así que rastrear cambios requiere comparar. |
-| Agregar o quitar un vínculo es una inserción o eliminación pequeña y barata. | Cuando el vínculo gana atributos, el mapeo tiene que rehacerse como una entidad real. |
+| Añadir o quitar un vínculo es una inserción o eliminación pequeña y barata. | Cuando el vínculo gana atributos, el mapeo tiene que rehacerse como una entidad real. |
 | Las eliminaciones en cascada limpian los vínculos automáticamente. | Las colecciones bidireccionales deben mantenerse sincronizadas a mano si se cargan ambos lados. |
 
-La tensión central está entre un modelo de dominio que quiere fingir que los vínculos son gratis y una base de datos que los convierte en una tabla. El mapeo de tabla de asociación mantiene la ficción en memoria y la paga en el mapeador: consultas extra, lógica de comparación y procesamiento por lotes cuidadoso. Eso funciona bien mientras el vínculo sea puramente estructural. En el momento en que el negocio empieza a hacer preguntas sobre el vínculo en sí («¿cuándo se agregó este producto a la venta?»), la ficción se rompe, y te conviene modelar el vínculo de forma explícita.
+La tensión central está entre un modelo de dominio que quiere fingir que los vínculos son gratis y una base de datos que los convierte en una tabla. El mapeo de tabla de asociación mantiene la ficción en memoria y la paga en el mapeador: consultas extra, lógica de comparación y procesamiento por lotes cuidadoso. Eso funciona bien mientras el vínculo sea puramente estructural. En el momento en que el negocio empieza a hacer preguntas sobre el vínculo en sí («¿cuándo se añadió este producto a la venta?»), la ficción se rompe, y te conviene modelar el vínculo de forma explícita.
 
 ## Notas de implementación
 
 - **Elige un lado dueño.** Si tanto `Product` como `Category` exponen colecciones, deja que solo un mapeador escriba la tabla de vínculos. La Java Persistence API lo hace explícito con `mappedBy` en el lado inverso.
 - **Procesa por lotes en ambas direcciones.** Carga las filas de vínculo de un conjunto de dueños con `ANY($1)` o `IN`, y luego agrupa en memoria. Aplica [Carga diferida](../carga-diferida/) solo cuando las colecciones a menudo no se usan.
-- **Indexa la dirección inversa.** La clave primaria compuesta cubre una dirección; agrega un índice que empiece por la otra columna.
+- **Indexa la dirección inversa.** La clave primaria compuesta cubre una dirección; añade un índice que empiece por la otra columna.
 - **Eliminar y volver a insertar es un atajo válido** para colecciones pequeñas cuyas filas de vínculo no llevan datos extra. Es más fácil de hacer bien que la comparación, y una [Unidad de trabajo](../unidad-de-trabajo/) puede aplicarlo al confirmar.
-- **Cuidado con las colecciones ordenadas.** Si el orden importa, agrega una columna `position` a la tabla de vínculos y reescribe las posiciones al guardar. En ese punto el vínculo empieza a llevar datos; vigila si merece su propia clase.
+- **Cuidado con las colecciones ordenadas.** Si el orden importa, añade una columna `position` a la tabla de vínculos y reescribe las posiciones al guardar. En ese punto el vínculo empieza a llevar datos; vigila si merece su propia clase.
 - **No lo confundas con entidad-atributo-valor.** Una tabla de vínculos empareja claves de dos tablas de entidades. El [Modelo entidad-atributo-valor](../modelo-entidad-atributo-valor/) guarda atributos arbitrarios como filas, lo cual es un intercambio distinto con tipado más débil.
 
 ## Usos conocidos

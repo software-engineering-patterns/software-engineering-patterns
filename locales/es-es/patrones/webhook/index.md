@@ -271,7 +271,7 @@ La tensión central está entre la simplicidad del transporte y la fuerza de las
 
 ## Notas de implementación
 
-- **Protégete contra la falsificación de peticiones del lado del servidor.** Una URL que da el consumidor puede apuntar a tu red interna. Exige HTTPS, resuelve el host y rechaza las direcciones privadas, de loopback y link-local al momento de entregar (no solo al registrar), y no sigas redirecciones. Consulta [server-side request forgery](https://en.wikipedia.org/wiki/Server-side_request_forgery).
+- **Protégete contra la falsificación de peticiones del lado del servidor.** Una URL que da el consumidor puede apuntar a tu red interna. Exige HTTPS, resuelve el host y rechaza las direcciones privadas, de loopback y link-local en el momento de entregar (no solo al registrar), y no sigas redirecciones. Consulta [server-side request forgery](https://en.wikipedia.org/wiki/Server-side_request_forgery).
 - **Usa un secreto único por endpoint y admite la rotación.** Firma con el secreto antiguo y con el nuevo durante una ventana de rotación, y por eso el encabezado de firma puede contener varios valores.
 - **Compara las firmas en tiempo constante.** `timingSafeEqual` evita filtrar cuántos bytes coincidieron.
 - **Reintenta y después deshabilita.** Después de agotar el calendario de reintentos, aparta el evento (un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para las entregas), avísale a quien es dueño del endpoint y deshabilita los endpoints que fallan durante días.

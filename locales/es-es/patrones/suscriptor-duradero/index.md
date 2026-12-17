@@ -191,7 +191,7 @@ await durableSubscribe(channel, "search-indexer.price-changed", (event) =>
 // await liveSubscribe(channel, async (event) => ticker.push(event));
 ```
 
-La diferencia entre las dos funciones es un puñado de opciones de cola, y es exactamente la diferencia entre perder 2300 cambios de precio y no perderlos. La cola durable tiene un nombre estable que el indexador reutiliza en cada arranque, sobrevive a los reinicios del broker y no se borra cuando el consumidor se va. Las opciones `expires` y `maxLength` son la política de retención: una suscripción abandonada durante una semana se quita, y un rezago no puede crecer sin límite. Publicar con `persistent: true` agrega [Entrega garantizada](../entrega-garantizada/), así que los mensajes guardados también sobreviven a un reinicio del broker.
+La diferencia entre las dos funciones es un puñado de opciones de cola, y es exactamente la diferencia entre perder 2300 cambios de precio y no perderlos. La cola durable tiene un nombre estable que el indexador reutiliza en cada arranque, sobrevive a los reinicios del broker y no se borra cuando el consumidor se va. Las opciones `expires` y `maxLength` son la política de retención: una suscripción abandonada durante una semana se quita, y un rezago no puede crecer sin límite. Publicar con `persistent: true` añade [Entrega garantizada](../entrega-garantizada/), así que los mensajes guardados también sobreviven a un reinicio del broker.
 
 ## Cuándo usarlo
 

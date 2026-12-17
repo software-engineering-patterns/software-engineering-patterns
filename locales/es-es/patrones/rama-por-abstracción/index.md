@@ -254,7 +254,7 @@ El despliegue avanza inquilino por inquilino. Cuando cada inquilino haya funcion
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Cada paso se fusiona a la línea principal y es publicable | Agrega una interfaz, un interruptor y una segunda implementación mientras dura |
+| Cada paso se fusiona a la línea principal y es publicable | Añade una interfaz, un interruptor y una segunda implementación mientras dura |
 | Sin rama de larga vida, así que sin dolor de fusión | Ambas implementaciones deben mantenerse y probarse durante la migración |
 | Devolver es voltear un interruptor, no una reversión | La abstracción puede filtrar supuestos heredados si se extrae sin cuidado |
 | El trabajo puede pausarse y reanudarse sin pérdida | El código muerto y los interruptores antiguos se acumulan si nadie termina la limpieza |
@@ -270,7 +270,7 @@ La tensión central está entre la seguridad durante la migración y la simplici
 - **Verifica antes de cambiar.** Ejecuta ambas implementaciones y compara los resultados con una [Ejecución en paralelo](../ejecución-en-paralelo/) (Newman llama a esta combinación «verify branch by abstraction»). Los desajustes encontrados en modo sombra no cuestan nada.
 - **Planea para los datos.** Si el componente heredado es dueño de tablas, decide si el servicio nuevo las lee durante la transición, las copia con la [Captura de datos de cambios](../captura-de-datos-de-cambios/) o toma las escrituras en el momento del cambio. La abstracción del código no resuelve por sí sola el problema de los datos.
 - **Cuidado con que la abstracción se vuelva permanente por accidente.** Rastrea el interruptor en un registro con un dueño y una fecha de expiración.
-- **Evita que el estilo antiguo crezca.** Humble cita la regla de un colega: nunca agregues usos nuevos de la implementación heredada, aunque sea más rápido. Una revisión de compilación que falla cuando sube el recuento de sitios de llamada heredados mantiene la migración avanzando en una sola dirección.
+- **Evita que el estilo antiguo crezca.** Humble cita la regla de un colega: nunca añadas usos nuevos de la implementación heredada, aunque sea más rápido. Una revisión de compilación que falla cuando sube el recuento de sitios de llamada heredados mantiene la migración avanzando en una sola dirección.
 - **Prueba ambas implementaciones contra la misma suite.** Una prueba de contrato compartida para la interfaz atrapa las diferencias temprano.
 
 ## Usos conocidos

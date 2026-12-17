@@ -259,7 +259,7 @@ La forma de fábrica es el patrón de módulo revelador con sus dependencias pas
 - El módulo guardaría estado mutable que las pruebas deben reiniciar entre casos. Prefiere una fábrica con dependencias inyectadas, o mantén el módulo sin estado.
 - Estás trazando fronteras en un modelo de dominio. Eso es el [Módulo de dominio](../módulo-de-dominio/) del diseño guiado por el dominio, una agrupación conceptual de conceptos del dominio, que puede abarcar varios módulos de código.
 - El «módulo» sería un cajón de sastre (`utils.ts`) de auxiliares sin relación. Una frontera de módulo alrededor de código sin relación te da un nombre y ninguna cohesión.
-- Estás recurriendo a una IIFE en código que ya se ejecuta como módulos ES o CommonJS. El archivo ya es un módulo; el envoltorio agrega anidamiento y nada más.
+- Estás recurriendo a una IIFE en código que ya se ejecuta como módulos ES o CommonJS. El archivo ya es un módulo; el envoltorio añade anidamiento y nada más.
 
 ## Ventajas y desventajas
 

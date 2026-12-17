@@ -54,7 +54,7 @@ A la capa web se le está pidiendo mantener abierta una conexión para un trabaj
 - **Los clientes pueden no ser alcanzables.** Un navegador o un cliente detrás de un firewall no siempre puede recibir una devolución de llamada, así que el servidor no puede simplemente empujar el resultado después.
 - **Los recursos deberían liberarse pronto.** Retener una conexión por cada trabajo en vuelo limita la concurrencia en el front end.
 - **Los clientes necesitan progreso y un resultado.** «Aceptado» no basta; el cliente debe saber al final si el trabajo tuvo éxito y dónde está el resultado.
-- **Sondear cuesta.** Cada revisión de estado es una solicitud. Sondear con demasiada frecuencia desperdicia capacidad; con muy poca agrega latencia.
+- **Sondear cuesta.** Cada revisión de estado es una solicitud. Sondear con demasiada frecuencia desperdicia capacidad; con muy poca añade latencia.
 - **Los reintentos ocurren.** Los clientes y las redes repiten solicitudes, así que enviar el mismo trabajo dos veces no debe crear dos trabajos.
 
 ## Solución
@@ -250,14 +250,14 @@ Del lado de la infraestructura, la cola es un broker durable, los workers son un
 - El cliente puede recibir devoluciones de llamada de forma fiable. Un [Webhook](../webhook/) evita el tráfico de sondeo.
 - El cliente necesita un flujo continuo de actualizaciones; los server-sent events o los WebSockets encajan mejor.
 - Quien llama no necesita el resultado en absoluto; la mensajería de disparar y olvidar basta.
-- Necesitas una capacidad de respuesta en tiempo real ante la terminación. El sondeo agrega hasta un intervalo de latencia.
+- Necesitas una capacidad de respuesta en tiempo real ante la terminación. El sondeo añade hasta un intervalo de latencia.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | El front end responde en milisegundos sin importar la duración del trabajo | Los clientes deben implementar el sondeo, los plazos y la gestión de redirecciones |
-| No se retienen conexiones abiertas durante el trabajo lento | El sondeo genera tráfico y agrega una latencia de hasta un intervalo |
+| No se retienen conexiones abiertas durante el trabajo lento | El sondeo genera tráfico y añade una latencia de hasta un intervalo |
 | El procesamiento del backend escala y reintenta de forma independiente | Más partes móviles: almacén de trabajos, cola, workers, extremo de estado |
 | Funciona con cualquier cliente HTTP, incluidos los navegadores | El estado de los trabajos debe guardarse de forma durable y limpiarse |
 | Encaja de forma natural con el envío idempotente y la entrega duplicada | Los fallos aparecen después y más lejos de la solicitud que las causó |

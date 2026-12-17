@@ -3,7 +3,7 @@ title: Sidecar
 slug: sidecar
 category: cloud
 kind: pattern
-summary: Despliega un proceso de apoyo junto a cada instancia de una aplicación, compartiendo su ciclo de vida, su host y sus recursos, para que puedan agregarse capacidades transversales sin cambiar la propia aplicación.
+summary: Despliega un proceso de apoyo junto a cada instancia de una aplicación, compartiendo su ciclo de vida, su host y sus recursos, para que puedan añadirse capacidades transversales sin cambiar la propia aplicación.
 aliases:
   - Contenedor sidecar
   - Acompañante
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un sidecar es un proceso auxiliar que se ejecuta junto a tu aplicación, un auxiliar por instancia de la aplicación, en la misma unidad de planificación. Comparte el host, la red y el almacenamiento de la aplicación, arranca y se detiene con ella, y agrega una capacidad de la que la aplicación no quiere hacerse cargo: enviar registros, sincronizar la configuración, terminar TLS, renovar credenciales. La aplicación se mantiene enfocada en su trabajo, y el auxiliar puede escribirse en otro lenguaje, pertenecer a otro equipo y actualizarse en su propio calendario.
+Un sidecar es un proceso auxiliar que se ejecuta junto a tu aplicación, un auxiliar por instancia de la aplicación, en la misma unidad de planificación. Comparte el host, la red y el almacenamiento de la aplicación, arranca y se detiene con ella, y añade una capacidad de la que la aplicación no quiere hacerse cargo: enviar registros, sincronizar la configuración, terminar TLS, renovar credenciales. La aplicación se mantiene enfocada en su trabajo, y el auxiliar puede escribirse en otro lenguaje, pertenecer a otro equipo y actualizarse en su propio calendario.
 
 ## También conocido como
 
@@ -188,20 +188,20 @@ export function priceWithVat(netCents: number, region: string, discountCode?: st
 }
 ```
 
-En el despliegue, el pod lista ambos contenedores y un volumen `emptyDir` montado en `/shared/config` en cada uno. El sidecar recibe la URL y las credenciales del servicio de configuración; el servicio de precios no recibe ninguna de las dos. Declarar el sidecar como un contenedor sidecar nativo (un init container con `restartPolicy: Always`, introducido en Kubernetes 1.28 y habilitado de forma predeterminada desde la 1.29) garantiza que arranque antes que el servicio de precios, para que el primer archivo exista cuando se ejecute `PricingConfigStore.open`. En clústeres más antiguos, agrega una compuerta de preparación o haz que la aplicación espere brevemente el archivo.
+En el despliegue, el pod lista ambos contenedores y un volumen `emptyDir` montado en `/shared/config` en cada uno. El sidecar recibe la URL y las credenciales del servicio de configuración; el servicio de precios no recibe ninguna de las dos. Declarar el sidecar como un contenedor sidecar nativo (un init container con `restartPolicy: Always`, introducido en Kubernetes 1.28 y habilitado de forma predeterminada desde la 1.29) garantiza que arranque antes que el servicio de precios, para que el primer archivo exista cuando se ejecute `PricingConfigStore.open`. En clústeres más antiguos, añade una compuerta de preparación o haz que la aplicación espere brevemente el archivo.
 
 ## Cuándo usarlo
 
 - Varios servicios en distintos lenguajes necesitan la misma capacidad de apoyo, y quieres una sola implementación.
 - La capacidad necesita acceso local a la aplicación: sus archivos, su red de loopback o sus procesos.
 - Otro equipo es dueño de la capacidad y quiere publicarla de forma independiente.
-- Necesitas agregar comportamiento a una aplicación que no puedes modificar, como un binario de terceros o un servicio heredado.
+- Necesitas añadir comportamiento a una aplicación que no puedes modificar, como un binario de terceros o un servicio heredado.
 - Quieres aislar el uso de recursos y los fallos del auxiliar de los de la aplicación.
 
 ## Cuándo no usarlo
 
 - La capacidad está fuertemente ligada a la lógica de la aplicación o necesita datos dentro del proceso; una biblioteca o un módulo del framework es más simple y más rápido.
-- La comunicación entre procesos agregaría una latencia que la aplicación no se puede permitir en un camino crítico.
+- La comunicación entre procesos añadiría una latencia que la aplicación no se puede permitir en un camino crítico.
 - La aplicación es pequeña, de un solo lenguaje y la mantiene un equipo; una biblioteca compartida o un [Chasis de microservicios](../chasis-de-microservicios/) da la misma reutilización con menos maquinaria en movimiento.
 - El auxiliar debe escalar de forma independiente de la aplicación (por ejemplo, un traductor por lotes pesado). Ejecútalo como su propio servicio en su lugar.
 - Estarías ejecutando docenas de sidecars por pod. En ese punto, la carga de memoria y la coordinación del arranque normalmente piden un agente a nivel de nodo (un DaemonSet en Kubernetes) o una [Malla de servicios](../malla-de-servicios/).
@@ -243,7 +243,7 @@ La tensión central está entre el aislamiento y la carga extra. Cada sidecar te
 - [Configuración externalizada](../configuración-externalizada/): mantiene la configuración fuera de la compilación; un sidecar de sincronización de configuración es una forma de entregarla.
 - [Agregación de registros](../agregación-de-registros/): el destino que alimenta un sidecar de envío de registros.
 - [Chasis de microservicios](../chasis-de-microservicios/): la alternativa dentro del proceso, un framework compartido que proporciona las mismas funcionalidades transversales dentro de cada servicio.
-- [Decorador](../decorador/): el análogo a nivel de objetos, que envuelve un componente para agregar comportamiento sin cambiarlo.
+- [Decorador](../decorador/): el análogo a nivel de objetos, que envuelve un componente para añadir comportamiento sin cambiarlo.
 - [Separación de responsabilidades](../separación-de-responsabilidades/): el principio que un sidecar aplica a nivel de procesos.
 
 ## Referencias y lecturas adicionales

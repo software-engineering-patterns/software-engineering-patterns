@@ -237,7 +237,7 @@ Tres detalles importan. El tamaño viaja en cada parte, así que el receptor pue
 | El emisor puede transmitir datos antes de conocer su tamaño completo (con una marca de fin) | Una marca de fin sola hace más difícil la detección de huecos que un recuento total |
 | La semántica de grupos de los brokers puede enrutar todas las partes a un consumidor | La afinidad de grupo reduce el paralelismo de los consumidores en competencia |
 
-La tensión central está entre mantener pequeños los mensajes y mantener completos los datos. Cada fragmento que agregas es otro mensaje que puede retrasarse, duplicarse o perderse, y el receptor lo paga con estado y tiempos de espera. Si la única razón para fragmentar es el tamaño, un comprobante de reclamo normalmente gana. Recurre a una secuencia de mensajes cuando los datos genuinamente se producen por partes, cuando el almacenamiento fuera del sistema de mensajería no es una opción o cuando necesitas que el broker mantenga junto un grupo.
+La tensión central está entre mantener pequeños los mensajes y mantener completos los datos. Cada fragmento que añades es otro mensaje que puede retrasarse, duplicarse o perderse, y el receptor lo paga con estado y tiempos de espera. Si la única razón para fragmentar es el tamaño, un comprobante de reclamo normalmente gana. Recurre a una secuencia de mensajes cuando los datos genuinamente se producen por partes, cuando el almacenamiento fuera del sistema de mensajería no es una opción o cuando necesitas que el broker mantenga junto un grupo.
 
 ## Notas de implementación
 

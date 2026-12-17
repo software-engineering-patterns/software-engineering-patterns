@@ -193,7 +193,7 @@ En Node.js, un `export const db = new PgDb(pool)` a nivel de módulo también es
 ## Cuándo usarlo
 
 - Un recurso debe existir exactamente una vez por proceso por corrección o por capacidad: un pool de conexiones, una caché compartida en memoria, un registro de métricas, un controlador de dispositivo de hardware.
-- La instancia es genuinamente sin estado o de solo lectura después del arranque (un logger configurado una vez, la configuración ya analizada) y pasarla por todas partes agregaría ruido sin aportar claridad.
+- La instancia es genuinamente sin estado o de solo lectura después del arranque (un logger configurado una vez, la configuración ya analizada) y pasarla por todas partes añadiría ruido sin aportar claridad.
 - Estás escribiendo la raíz de composición o el pegamento del framework, y una instancia a nivel de módulo es la forma más sencilla de crear el único objeto que luego vas a inyectar.
 - Una API de la plataforma exige una instancia por proceso y la estás envolviendo.
 - Tu contenedor de inyección de dependencias admite un ciclo de vida singleton: registra el servicio de esa manera y obtén «exactamente uno» sin acceso global.
@@ -227,7 +227,7 @@ La tensión central es que el Singleton empaqueta una restricción razonable (un
 - **Ofrece un reinicio para pruebas si debes conservar un singleton clásico.** Un método `resetForTests()` o un setter para la instancia es feo, pero es mejor que pruebas que dependen del orden de ejecución.
 - **Evita los singletons mutables.** Un singleton que solo guarda configuración o un pool es casi inofensivo. Uno que acumula estado (un «usuario actual», un contexto de solicitud) es una fábrica de errores; usa parámetros explícitos o almacenamiento local asíncrono.
 - **Cuida el apagado.** Un singleton que mantiene conexiones necesita una ruta de cierre, o las pruebas y los apagados ordenados se quedan colgados esperando manejadores abiertos.
-- **Refactoriza para quitarlo de forma gradual.** Agrega un parámetro de constructor con valor predeterminado `Database.getInstance()`, migra a los llamadores para que lo pasen y luego elimina el valor predeterminado. Kerievsky llama al movimiento completo «Inline Singleton».
+- **Refactoriza para quitarlo de forma gradual.** Añade un parámetro de constructor con valor predeterminado `Database.getInstance()`, migra a los llamadores para que lo pasen y luego elimina el valor predeterminado. Kerievsky llama al movimiento completo «Inline Singleton».
 
 ## Usos conocidos
 

@@ -21,7 +21,7 @@ related:
   - modelo-de-actores
   - mamparo
   - supervisor-de-agente-programador
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - falla-rápido
 ---
 # Árbol de supervisores
@@ -42,7 +42,7 @@ Contener los fallos en la parte más pequeña del sistema que pueda reiniciarse 
 
 Imagina un servicio de pedidos que se ejecuta dentro de un proceso de Node.js de larga vida. Mantiene una conexión persistente a una pasarela de pagos, un worker que cobra a las tarjetas usando esa conexión, un worker que sincroniza los recuentos de inventario cada pocos segundos y un worker que imprime guías de envío. Cada uno de estos es un bucle con su propio estado.
 
-Una noche, la pasarela de pagos corta la conexión. El worker de cobros, que guarda una referencia a la conexión antigua, empieza a lanzar excepciones en cada iteración. Alguien agregó un `try/catch` alrededor del cuerpo del bucle hace un año, así que el worker registra un error cada 500 milisegundos y nunca se recupera. Mientras tanto, un error en la impresora de guías causa un rechazo no gestionado que termina su bucle en silencio. El proceso sigue activo, la revisión de salud sigue respondiendo, y dos de los cuatro subsistemas están muertos.
+Una noche, la pasarela de pagos corta la conexión. El worker de cobros, que guarda una referencia a la conexión antigua, empieza a lanzar excepciones en cada iteración. Alguien añadió un `try/catch` alrededor del cuerpo del bucle hace un año, así que el worker registra un error cada 500 milisegundos y nunca se recupera. Mientras tanto, un error en la impresora de guías causa un rechazo no gestionado que termina su bucle en silencio. El proceso sigue activo, la revisión de salud sigue respondiendo, y dos de los cuatro subsistemas están muertos.
 
 Las soluciones habituales lo empeoran. Envolver cada llamada en una gestión de errores defensiva esparce la lógica de recuperación por el código de negocio, y esa lógica rara vez se prueba. Reiniciar todo el proceso ante cualquier error tumba el worker de inventario sano junto con los rotos. Lo que quieres es una estructura que sepa qué partes dependen unas de otras, reinicie la parte rota (y solo las partes que dependen de ella) y deje de intentar cuando reiniciar claramente no está arreglando nada.
 
@@ -373,7 +373,7 @@ Fíjate en lo que falta en los workers: no hay bucles de reintento, no hay lógi
 - Los workers comparten estado mutable en memoria, así que reiniciar uno deja a los demás con una vista corrupta. Arregla primero el acoplamiento, o trata al grupo como uno por todos.
 - Los fallos son deterministas (mala configuración, desajuste de esquema). Reiniciar solo entrará en bucle; falla rápido al arrancar y alerta en su lugar.
 - El entorno de ejecución no puede aislar de verdad una caída. En un solo proceso de JavaScript, un worker que fuga memoria o bloquea el bucle de eventos tumba a todos; la supervisión dentro del proceso no puede ayudar, y necesitas aislamiento a nivel de procesos o un [Temporizador de vigilancia](../temporizador-de-vigilancia/).
-- Un solo gestor de procesos externo (systemd, Kubernetes) ya reinicia la única cosa que hace tu proceso. Una segunda capa agrega poco.
+- Un solo gestor de procesos externo (systemd, Kubernetes) ya reinicia la única cosa que hace tu proceso. Una segunda capa añade poco.
 
 ## Ventajas y desventajas
 
@@ -392,7 +392,7 @@ La tensión central está entre la autorreparación y la visibilidad. Un árbol 
 - **Ordena los hijos a propósito.** Inicia primero las dependencias. El resto por uno solo funciona si el orden de la lista refleja las dependencias reales.
 - **Mantén tontos a los supervisores.** Un supervisor que hace trabajo de negocio puede fallar por razones de negocio, y entonces nada está supervisando a sus hijos.
 - **Ajusta la intensidad por nivel.** Los niveles bajos pueden tolerar más reinicios; la raíz debería tolerar muy pocos. Los valores predeterminados de OTP (un reinicio en cinco segundos) son estrictos a propósito.
-- **Agrega retroceso para las dependencias externas.** Reiniciar al instante un poseedor de conexión contra una base de datos caída solo la martilla. Los supervisores con retroceso de Akka y las bibliotecas de Elixir agregan retrasos; en tu propio código, espera con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) antes de reiniciar a los hijos que hablan con la red.
+- **Añade retroceso para las dependencias externas.** Reiniciar al instante un poseedor de conexión contra una base de datos caída solo la martilla. Los supervisores con retroceso de Akka y las bibliotecas de Elixir añaden retrasos; en tu propio código, espera con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) antes de reiniciar a los hijos que hablan con la red.
 - **Persiste lo que debe sobrevivir.** Cualquier cosa que un worker no deba perder pertenece a una base de datos, una cola durable o los argumentos de la especificación del hijo del supervisor, no a la memoria del worker.
 - **Acota la detención.** OTP permite que cada hijo declare un tiempo de espera de apagado antes de que lo maten. Dales a tus implementaciones de `stop()` un [Tiempo de espera](../tiempo-de-espera/) también, o un hijo atascado bloquea todo el reinicio.
 - **Prueba matando.** Escribe pruebas que tumben a cada hijo y verifiquen qué hermanos se reiniciaron. Inyecta el reloj, como hace el ejemplo, para probar la intensidad sin dormir.
@@ -412,7 +412,7 @@ La tensión central está entre la autorreparación y la visibilidad. Un árbol 
 - [Modelo de actores](../modelo-de-actores/): el modelo de concurrencia donde las jerarquías de supervisión son más naturales.
 - [Mamparo](../mamparo/): aísla recursos para que un fallo no pueda dejar sin recursos a otras partes; los subárboles son una forma estructural de mamparos.
 - [Supervisor de agente programador](../supervisor-de-agente-programador/): un patrón de la nube que supervisa los pasos de un flujo de trabajo distribuido, no procesos de larga vida.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): la vista externa de si la raíz del árbol está viva y es útil.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): la vista externa de si la raíz del árbol está viva y es útil.
 - [Falla rápido](../falla-rápido/): los workers deberían fallar rápido y ruidosamente para que el supervisor pueda actuar.
 
 ## Referencias y lecturas adicionales

@@ -45,13 +45,13 @@ Imagina una aseguradora que enruta los reclamos por una cadena de servicios: rec
 
 Así que empieza a hacer grep. Los logs de recepción muestran que el reclamo llegó. Los logs de puntuación de fraude están en otro clúster y usan otro identificador. Los logs de dictamen rotaron ayer. Dos horas después, alguien descubre que el evaluador de fraude emitió el reclamo con un código de estatus que el dictaminador ignoró en silencio.
 
-El mismo hueco aparece en otras partes. Finanzas quiere el número de reclamos pagados por región por día. Cumplimiento quiere pruebas de exactamente qué datos se enviaron al procesador de pagos, y cuándo. Una persona arquitecta quiere saber la mediana del tiempo que pasa un reclamo entre la recepción y el pago. Ninguna de estas preguntas puede responderse desde un canal, porque los canales guardan los mensajes solo hasta que alguien los lee, y ninguna debería responderse agregando código de informes a cada servicio del camino.
+El mismo hueco aparece en otras partes. Finanzas quiere el número de reclamos pagados por región por día. Cumplimiento quiere pruebas de exactamente qué datos se enviaron al procesador de pagos, y cuándo. Una persona arquitecta quiere saber la mediana del tiempo que pasa un reclamo entre la recepción y el pago. Ninguna de estas preguntas puede responderse desde un canal, porque los canales guardan los mensajes solo hasta que alguien los lee, y ninguna debería responderse añadiendo código de informes a cada servicio del camino.
 
 ## Contexto y fuerzas
 
 - **Los canales son transitorios por diseño.** Un broker que guardara cada mensaje para siempre sería una base de datos, y una lenta. Los mensajes consumidos deberían salir del canal.
 - **El acoplamiento débil oculta el panorama completo.** Cada componente conoce solo sus propias entradas y salidas. Nadie es dueño de la vista de punta a punta.
-- **Los informes no deben hacer más lento el flujo principal.** Escribir de forma síncrona en una tabla de auditoría dentro de cada manejador agrega latencia y una nueva forma de fallar.
+- **Los informes no deben hacer más lento el flujo principal.** Escribir de forma síncrona en una tabla de auditoría dentro de cada manejador añade latencia y una nueva forma de fallar.
 - **Los mensajes pueden ser grandes y sensibles.** Guardar las cargas completas multiplica el coste de almacenamiento y pone los [datos personales](https://en.wikipedia.org/wiki/Personal_data) en un lugar más que debes asegurar y, tarde o temprano, borrar.
 - **Preguntas distintas necesitan formas distintas.** Quien audita quiere los bytes exactos. Quien analiza quiere unos cuantos campos indexados. Quien opera quiere todo lo de un identificador de correlación.
 - **El almacén no debe volverse por accidente un segundo sistema de registro.** En cuanto la gente pueda consultarlo, empezará a construir funcionalidades encima.
@@ -240,7 +240,7 @@ Observa que la copia se envía solo después de que la publicación real tiene �
 
 - Tu plataforma ya retiene los mensajes en un log reproducible (por ejemplo, un tópico de Kafka con retención larga) y su retención y sus herramientas de consulta cubren tus necesidades.
 - Los mensajes son el sistema de registro. Entonces quieres la [Fuente de eventos](../fuente-de-eventos/) con sus propias reglas de diseño, no una copia observacional.
-- El rastreo distribuido y los logs estructurados ya responden tus preguntas sobre la latencia y los caminos, y nadie necesita las cargas.
+- El trazado distribuido y los logs estructurados ya responden tus preguntas sobre la latencia y los caminos, y nadie necesita las cargas.
 - El volumen de mensajes es enorme y las cargas son grandes, mientras que las preguntas que haces son estadísticas. Emite métricas en su lugar.
 - Las cargas contienen datos que no tienes permitido retener, y no puedes ocultarlos de forma fiable.
 

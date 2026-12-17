@@ -35,7 +35,7 @@ Invocar un procedimiento en otra aplicación de forma fiable y asíncrona, convi
 
 Tu servicio de pedidos necesita que el servicio de inventario reserve inventario cuando un cliente paga. El enfoque obvio es una llamada HTTP síncrona: `POST /reservations`. Eso funciona hasta que el servicio de inventario se está desplegando, está sobrecargado o es brevemente inalcanzable. Entonces el pago falla, o se cuelga, o (peor) agota su tiempo de espera después de que el servicio de inventario sí hizo la reserva, y nadie sabe si intentar de nuevo.
 
-Podrías agregar reintentos y tiempos de espera alrededor de la llamada HTTP, y deberías hacerlo si la conservas. Pero el problema de fondo es que el servicio de pedidos solo necesita que la reserva ocurra tarde o temprano y de forma fiable. No necesita que el servicio de inventario esté activo en el mismo momento. Una [llamada a procedimiento remoto](https://en.wikipedia.org/wiki/Remote_procedure_call) acopla los dos servicios en el tiempo: ambos deben estar en ejecución, ser alcanzables y ser rápidos para que la solicitud tenga éxito.
+Podrías añadir reintentos y tiempos de espera alrededor de la llamada HTTP, y deberías hacerlo si la conservas. Pero el problema de fondo es que el servicio de pedidos solo necesita que la reserva ocurra tarde o temprano y de forma fiable. No necesita que el servicio de inventario esté activo en el mismo momento. Una [llamada a procedimiento remoto](https://en.wikipedia.org/wiki/Remote_procedure_call) acopla los dos servicios en el tiempo: ambos deben estar en ejecución, ser alcanzables y ser rápidos para que la solicitud tenga éxito.
 
 La mensajería elimina ese acoplamiento temporal, pero un canal de mensajes en bruto solo mueve bytes. Si pones «algunos datos sobre el pedido 1042» en una cola, el receptor tiene que adivinar qué quieres que haga con ellos. Necesitas una forma de decir «por favor haz esta cosa específica» mediante un canal que no requiera que el receptor esté escuchando en este momento.
 
@@ -276,7 +276,7 @@ Dos detalles importan. La secuencia de `has` y luego `add` no es atómica: en pr
 | --- | --- |
 | Elimina el acoplamiento temporal: el receptor no necesita estar activo cuando se envía el comando | El emisor ya no sabe de inmediato si la acción tuvo éxito |
 | El broker guarda y vuelve a entregar, así que los fallos transitorios no pierden trabajo | La entrega al menos una vez obliga a tener manejadores idempotentes o deduplicación |
-| Las colas absorben las ráfagas y permiten que los receptores escalen como consumidores en competencia | Agrega un broker que operar, supervisar y asegurar |
+| Las colas absorben las ráfagas y permiten que los receptores escalen como consumidores en competencia | Añade un broker que operar, supervisar y asegurar |
 | Las operaciones explícitas y tipadas dejan claro el contrato entre servicios | El emisor y el receptor comparten un vocabulario de comandos, una forma de acoplamiento |
 | Encaja de forma natural con la orquestación y el trabajo de larga duración | Más difícil de depurar que una traza de pila de una llamada directa |
 

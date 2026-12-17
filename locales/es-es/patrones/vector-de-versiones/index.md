@@ -57,7 +57,7 @@ Necesitas una marca de versión que pueda distinguir «esta edición se hizo con
 - **Los conflictos reales no deben perderse.** Las ediciones independientes de dos personas son información, y el negocio necesita ambas.
 - **Sin reloj global ni coordinador.** La comparación debe funcionar solo a partir de las dos versiones.
 - **Los metadatos tienen un coste.** Lo que adjuntes a cada valor se guarda, se transmite y se compara en cada sincronización.
-- **El conjunto de réplicas cambia.** Se agregan y se retiran dispositivos; se reemplazan servidores.
+- **El conjunto de réplicas cambia.** Se añaden y se retiran dispositivos; se reemplazan servidores.
 
 ## Solución
 
@@ -255,7 +255,7 @@ La tensión central está entre la precisión y el coste. Una marca de tiempo de
 ## Patrones relacionados
 
 - [Reloj de Lamport](../reloj-de-lamport/): un contador para todo el sistema; lo ordena todo pero no puede detectar la concurrencia.
-- [Reloj lógico híbrido](../reloj-lógico-híbrido/): agrega tiempo físico a un reloj de Lamport; sigue siendo un orden total, así que sigue sin detectar conflictos.
+- [Reloj lógico híbrido](../reloj-lógico-híbrido/): añade tiempo físico a un reloj de Lamport; sigue siendo un orden total, así que sigue sin detectar conflictos.
 - [Replicación sin líder](../replicación-sin-líder/): un hogar común para los vectores de versiones, donde cualquier réplica puede aceptar una escritura.
 - [Replicación multilíder](../replicación-multilíder/): los líderes en regiones distintas aceptan escrituras de forma independiente y necesitan detectar conflictos.
 - [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/): fusiona automáticamente las actualizaciones concurrentes en lugar de conservar hermanas.

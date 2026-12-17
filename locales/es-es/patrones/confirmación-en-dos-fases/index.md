@@ -42,7 +42,7 @@ Garantizar la [confirmación atómica](https://en.wikipedia.org/wiki/Atomic_comm
 
 Un servicio de pedidos escribe una fila de pedido en su base de datos de pedidos y descuenta existencias en una base de datos de inventario separada. Ambas cosas deben ocurrir, o ninguna. Si el servicio confirma el pedido y luego se cae antes de actualizar el inventario, vendiste existencias que quizá no tienes. Si primero actualiza el inventario y luego falla la inserción del pedido, tienes reservas fantasma que nadie va a enviar nunca.
 
-Cada base de datos ofrece con gusto una transacción local. El problema es el hueco entre las dos confirmaciones. No puedes confirmar ambas exactamente en el mismo instante, y cualquier proceso, enlace de red o disco puede fallar en ese hueco. Esforzarse más (reintentar la segunda confirmación, agregar un trabajo de limpieza) estrecha la ventana pero no la cierra, y cada trabajo de limpieza es un nuevo lugar para errores.
+Cada base de datos ofrece con gusto una transacción local. El problema es el hueco entre las dos confirmaciones. No puedes confirmar ambas exactamente en el mismo instante, y cualquier proceso, enlace de red o disco puede fallar en ese hueco. Esforzarse más (reintentar la segunda confirmación, añadir un trabajo de limpieza) estrecha la ventana pero no la cierra, y cada trabajo de limpieza es un nuevo lugar para errores.
 
 Lo que quieres es una forma de llevar a cada participante a un estado en el que todavía puede ir en cualquier dirección pero ha garantizado que no fallará al confirmar, y luego tomar una sola decisión durable que todos sigan.
 

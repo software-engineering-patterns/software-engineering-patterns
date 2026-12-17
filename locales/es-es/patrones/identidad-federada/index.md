@@ -47,7 +47,7 @@ Una empresa vende una aplicación de compras a fabricantes medianos. En la prime
 
 Los clientes empiezan a quejarse. Sus departamentos de TI quieren que el personal use sus cuentas corporativas existentes con las mismas políticas de autenticación multifactor que imponen en todos lados. Cuando una persona deja de trabajar para un cliente, su cuenta de compras sigue activa hasta que alguien se acuerda de borrarla, lo que en un caso fue cuatro meses después, cuando la expersona empleada ya había hecho un pedido. Las personas usuarias olvidan otra contraseña más, y la mesa de soporte pasa una cuarta parte de su tiempo en restablecimientos. Mientras tanto, el equipo de seguridad del proveedor sabe que la tabla de contraseñas es el objetivo más atractivo de todo el sistema y que mantenerse al día con las defensas contra el relleno de credenciales, la detección de filtraciones y la recuperación de cuentas es un trabajo de tiempo completo que no tiene nada que ver con las compras.
 
-Un cliente grande agrega un requisito en el contrato: «La autenticación debe ocurrir contra nuestro proveedor de identidad». Otro cliente usa un proveedor distinto. Un tercero es una empresa pequeña sin ningún directorio.
+Un cliente grande añade un requisito en el contrato: «La autenticación debe ocurrir contra nuestro proveedor de identidad». Otro cliente usa un proveedor distinto. Un tercero es una empresa pequeña sin ningún directorio.
 
 ## Contexto y fuerzas
 
@@ -330,7 +330,7 @@ La tensión central está entre delegar la confianza y conservar el control. Le 
 - **Limita la vida de las sesiones.** La federación controla los inicios de sesión nuevos; tu propia cookie de sesión controla los existentes. Usa vidas modestas, vuelve a autenticar para las acciones sensibles y considera el cierre de sesión del proveedor o las notificaciones de cierre de sesión por canal trasero.
 - **Mapea los claims a propósito.** Traduce los grupos del proveedor a tus roles mediante un mapeo explícito por tenant. Nunca confíes en un claim `role` de un proveedor arbitrario como una concesión de administrador.
 - **Planea para las caídas del proveedor.** Muestra un mensaje claro cuando el proveedor de un tenant está caído. Evita una alternativa de contraseña local que reintroduzca en silencio todo lo que quitaste.
-- **Aprovisiona y da de baja.** La creación de cuentas justo a tiempo en el primer inicio de sesión es simple. Para la eliminación oportuna de datos y licencias, agrega aprovisionamiento SCIM (System for Cross-domain Identity Management) desde el directorio del cliente.
+- **Aprovisiona y da de baja.** La creación de cuentas justo a tiempo en el primer inicio de sesión es simple. Para la eliminación oportuna de datos y licencias, añade aprovisionamiento SCIM (System for Cross-domain Identity Management) desde el directorio del cliente.
 
 ## Usos conocidos
 

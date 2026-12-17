@@ -59,7 +59,7 @@ class StockLevels extends Map<string, number> {
 }
 ```
 
-Funcionó durante un sprint. Luego salieron los problemas. Un desarrollador llamó a `stock.set("KETTLE-01", -4)` durante una corrección de datos, porque `set` es público y acepta cualquier número. Otro llamó a `stock.clear()` en un auxiliar de pruebas que por accidente se ejecutó contra una instancia compartida. El equipo de auditoría pidió que se registrara cada cambio de existencias, así que alguien sobrescribió `set` para agregar a un log de auditoría, y luego descubrió que el constructor de `Map` llama a `set` para cada entrada inicial, lo que producía registros de auditoría de datos que solo se habían cargado de la base de datos. Por último, el equipo quiso mover los niveles de existencias a Redis, y encontró que cada llamador dependía de la interfaz completa de `Map`, incluidos `forEach`, `entries` y `size`.
+Funcionó durante un sprint. Luego salieron los problemas. Un desarrollador llamó a `stock.set("KETTLE-01", -4)` durante una corrección de datos, porque `set` es público y acepta cualquier número. Otro llamó a `stock.clear()` en un auxiliar de pruebas que por accidente se ejecutó contra una instancia compartida. El equipo de auditoría pidió que se registrara cada cambio de existencias, así que alguien sobrescribió `set` para añadir a un log de auditoría, y luego descubrió que el constructor de `Map` llama a `set` para cada entrada inicial, lo que producía registros de auditoría de datos que solo se habían cargado de la base de datos. Por último, el equipo quiso mover los niveles de existencias a Redis, y encontró que cada llamador dependía de la interfaz completa de `Map`, incluidos `forEach`, `entries` y `size`.
 
 La herencia hizo que `StockLevels` prometiera todo lo que promete un `Map`, ató su comportamiento a las llamadas internas que `Map` se hace a sí mismo y fijó su almacenamiento en tiempo de compilación. Nada de eso era intencional. La clase quería un lugar para guardar números, no ser un mapa.
 
@@ -82,7 +82,7 @@ Los participantes son:
 - **Delegado**: el objeto que hace parte del trabajo. Está tipado por una interfaz para que se pueda reemplazar.
 - **Cliente**: el código que usa al delegador y nunca ve al delegado.
 
-El propio ejemplo de GoF es una `Window` que delega el cálculo del área a un `Rectangle` en lugar de heredar de él. El mismo movimiento aparece cada vez que una clase obtiene un colaborador por su constructor, que es simple [Inyección de dependencias](../inyección-de-dependencias/). Los patrones construidos sobre la delegación difieren en su intención: la Estrategia delega un algoritmo para que pueda variar, el Decorador delega a la misma interfaz mientras agrega comportamiento, el Proxy delega mientras controla el acceso y el [Estado](../estado/) delega a un objeto que cambia a medida que cambia el estado del delegador.
+El propio ejemplo de GoF es una `Window` que delega el cálculo del área a un `Rectangle` en lugar de heredar de él. El mismo movimiento aparece cada vez que una clase obtiene un colaborador por su constructor, que es simple [Inyección de dependencias](../inyección-de-dependencias/). Los patrones construidos sobre la delegación difieren en su intención: la Estrategia delega un algoritmo para que pueda variar, el Decorador delega a la misma interfaz mientras añade comportamiento, el Proxy delega mientras controla el acceso y el [Estado](../estado/) delega a un objeto que cambia a medida que cambia el estado del delegador.
 
 ## Estructura
 
@@ -240,7 +240,7 @@ console.log(berlin.label()); // "BER-1 (orders before 15:00 ship today)"
 - La relación realmente es «es un», la subclase respeta el [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/) y quieres la interfaz completa. Ahí la herencia es más corta y más clara.
 - Reenviarías casi cada método sin cambios. Esa clase es un [Intermediario innecesario](../intermediario-innecesario/); quítala y deja que los clientes usen al delegado, o reconsidera la herencia.
 - La indirección adicional quedaría en un bucle crítico y el perfilado muestra que importa. Es raro, pero real en código numérico.
-- Solo necesitas agregar unos cuantos métodos a un tipo que controlas. Agrégalos, en lugar de construir un envoltorio.
+- Solo necesitas añadir unos cuantos métodos a un tipo que controlas. Agrégalos, en lugar de construir un envoltorio.
 - El delegado necesita gran parte del estado privado del delegador para hacer su trabajo. Eso es [Envidia de funcionalidad](../envidia-de-funcionalidad/) disfrazada, y la lógica probablemente pertenece al delegador.
 
 ## Ventajas y desventajas
@@ -277,7 +277,7 @@ La tensión central está entre el control y la comodidad. La herencia te da cad
 
 - [Composición sobre herencia](../composición-sobre-herencia/): el principio; la delegación es su mecanismo cotidiano.
 - [Estrategia](../estrategia/): delega un algoritmo a un objeto intercambiable.
-- [Decorador](../decorador/): delega a un objeto con la misma interfaz mientras agrega comportamiento a su alrededor.
+- [Decorador](../decorador/): delega a un objeto con la misma interfaz mientras añade comportamiento a su alrededor.
 - [Proxy](../proxy/): delega a un sujeto real mientras controla el acceso a él.
 - [Mixin](../mixin/): una forma alternativa de reutilizar comportamiento que lo mantiene dentro de la cadena de clases propia del objeto.
 - [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/): la refactorización de la versión `extends Map` a la versión que delega.

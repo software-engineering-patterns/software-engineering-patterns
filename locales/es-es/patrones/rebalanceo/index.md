@@ -267,7 +267,7 @@ Los detalles que importan son los que es fácil hacer mal. La división ocurre a
 | El sobremuestreo y SMOTE conservan cada ejemplo de la mayoría | Los ejemplos de la minoría duplicados o sintéticos fomentan el sobreajuste y pueden crear puntos poco realistas |
 | Te obliga a elegir métricas y umbrales que reflejen los costes reales | Añade tasas de muestreo, pesos y calibración como configuración que debe viajar con el modelo |
 
-La tensión central está entre darle una voz más fuerte a la clase rara y mantener precisa la visión del mundo del modelo. Cada técnica de rebalanceo le dice al modelo una pequeña mentira sobre lo común que es la clase rara, y esa mentira mejora lo que aprende sobre la frontera entre clases. Después tienes que retirar la mentira al momento de la inferencia, mediante la corrección de la probabilidad a priori, la calibración o un umbral elegido con datos naturales. Los equipos que se saltan ese segundo paso terminan con modelos que hacen sonar la alarma demasiado a menudo en producción.
+La tensión central está entre darle una voz más fuerte a la clase rara y mantener precisa la visión del mundo del modelo. Cada técnica de rebalanceo le dice al modelo una pequeña mentira sobre lo común que es la clase rara, y esa mentira mejora lo que aprende sobre la frontera entre clases. Después tienes que retirar la mentira en el momento de la inferencia, mediante la corrección de la probabilidad a priori, la calibración o un umbral elegido con datos naturales. Los equipos que se saltan ese segundo paso terminan con modelos que hacen sonar la alarma demasiado a menudo en producción.
 
 ## Notas de implementación
 

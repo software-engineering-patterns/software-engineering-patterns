@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un motor de reglas evalúa una colección de reglas independientes, cada una con una condición y una acción, contra un conjunto de hechos, y aplica las acciones cuyas condiciones se cumplen. Las reglas viven fuera del código que llama al motor, a menudo como datos, así que puedes agregarlas, cambiarlas y auditarlas sin reescribir el flujo de control. Encaja en dominios donde la lógica son muchas decisiones pequeñas que cambian con frecuencia, y no un algoritmo estable.
+Un motor de reglas evalúa una colección de reglas independientes, cada una con una condición y una acción, contra un conjunto de hechos, y aplica las acciones cuyas condiciones se cumplen. Las reglas viven fuera del código que llama al motor, a menudo como datos, así que puedes añadirlas, cambiarlas y auditarlas sin reescribir el flujo de control. Encaja en dominios donde la lógica son muchas decisiones pequeñas que cambian con frecuencia, y no un algoritmo estable.
 
 ## También conocido como
 
@@ -49,7 +49,7 @@ El problema de fondo es que la lógica no es realmente un algoritmo. Es una pila
 
 ## Contexto y fuerzas
 
-- **Las reglas cambian más rápido de lo que se publica el código.** Quienes son dueños de las políticas quieren ajustar umbrales y agregar reglas según su propio calendario.
+- **Las reglas cambian más rápido de lo que se publica el código.** Quienes son dueños de las políticas quieren ajustar umbrales y añadir reglas según su propio calendario.
 - **La explicabilidad importa.** Auditores, personal de soporte y clientes quieren saber qué regla produjo una decisión.
 - **Las reglas interactúan.** La conclusión de una regla a menudo es la premisa de otra, así que el orden de evaluación y el encadenamiento son preocupaciones reales.
 - **La generalidad cuesta claridad.** Un motor genérico es más difícil de leer que una función simple, y depurar cadenas de reglas es de verdad difícil.
@@ -58,7 +58,7 @@ El problema de fondo es que la lógica no es realmente un algoritmo. Es una pila
 
 ## Solución
 
-Modela cada pieza de la política como una *regla*: un conjunto de condiciones sobre hechos con nombre más una acción. Dale a un motor las reglas y un conjunto inicial de hechos. El motor encuentra una y otra vez las reglas cuyas condiciones se cumplen, elige una según una estrategia de resolución de conflictos (normalmente la prioridad, a veces llamada saliencia) y la dispara. Disparar puede agregar o cambiar hechos, lo que puede hacer que más reglas se cumplan. Este bucle se llama [encadenamiento hacia adelante](https://en.wikipedia.org/wiki/Forward_chaining); se detiene cuando ninguna regla sin disparar se cumple. El motor registra cada disparo, lo que te da la explicación gratis.
+Modela cada pieza de la política como una *regla*: un conjunto de condiciones sobre hechos con nombre más una acción. Dale a un motor las reglas y un conjunto inicial de hechos. El motor encuentra una y otra vez las reglas cuyas condiciones se cumplen, elige una según una estrategia de resolución de conflictos (normalmente la prioridad, a veces llamada saliencia) y la dispara. Disparar puede añadir o cambiar hechos, lo que puede hacer que más reglas se cumplan. Este bucle se llama [encadenamiento hacia adelante](https://en.wikipedia.org/wiki/Forward_chaining); se detiene cuando ninguna regla sin disparar se cumple. El motor registra cada disparo, lo que te da la explicación gratis.
 
 Los participantes son:
 

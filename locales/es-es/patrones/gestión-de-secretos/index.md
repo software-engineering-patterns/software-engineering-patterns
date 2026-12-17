@@ -71,7 +71,7 @@ Introduce un almacén de secretos dedicado y haz que sea la única fuente autori
 
 Los participantes son el **almacén de secretos**, el **proveedor de identidad** que responde por las cargas de trabajo, la **política** que asocia identidades con rutas de secretos, el **consumidor** (la aplicación o un agente [Sidecar](../sidecar/) que obtiene los secretos en su nombre) y los **sistemas destino** cuyas credenciales emite o rota el almacén.
 
-Esto es distinto de la [Configuración externalizada](../configuración-externalizada/). La configuración externalizada saca los ajustes del build para que un solo artefacto corra en muchos entornos; está bien que esos ajustes sean visibles para quienes operan. La gestión de secretos añade confidencialidad, acceso de mínimo privilegio, auditoría y rotación. Muchos equipos usan ambas: la configuración dice *qué* ruta de secreto leer, y el almacén de secretos da el valor.
+Esto es distinto de la [Configuración externalizada](../configuración-externalizada/). La configuración externalizada saca los ajustes del build para que un solo artefacto se ejecute en muchos entornos; está bien que esos ajustes sean visibles para quienes operan. La gestión de secretos añade confidencialidad, acceso de mínimo privilegio, auditoría y rotación. Muchos equipos usan ambas: la configuración dice *qué* ruta de secreto leer, y el almacén de secretos da el valor.
 
 ## Estructura
 
@@ -242,7 +242,7 @@ La tensión central está entre el control y la disponibilidad. Cuanto más cent
 - **Ten claro qué son los Secrets de Kubernetes.** Son objetos codificados en base64, no cifrados por defecto. Activa el cifrado en reposo de etcd, restringe el RBAC, o sincronízalos desde un almacén externo con herramientas como el External Secrets Operator.
 - **Asegura el camino de rompe-el-vidrio.** Los tokens raíz y las claves para quitar el sello deben repartirse entre varias personas y usarse solo en emergencias auditadas.
 - **Mantén los secretos fuera de los logs.** Envuelve los valores secretos en un tipo cuyos `toString` y `toJSON` devuelvan un marcador, para que un log accidental no imprima nada útil.
-- **Prepárate para cuando el almacén esté caído.** Decide de forma explícita cuánto tiempo puede correr un servicio con credenciales en caché, y prueba ese camino.
+- **Prepárate para cuando el almacén esté caído.** Decide de forma explícita cuánto tiempo puede funcionar un servicio con credenciales en caché, y prueba ese camino.
 
 ## Usos conocidos
 

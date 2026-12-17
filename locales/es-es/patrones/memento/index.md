@@ -48,7 +48,7 @@ Los representantes de ventas pidieron tres cosas:
 - **Escenarios de qué pasaría si**: «muéstrame el total con un aumento del 5 % en el precio de lista y un descuento del 15 %, y si queda por debajo del mínimo, deja todo como estaba».
 - **Operaciones masivas seguras**: cambiar el precio de cada línea debería tener éxito por completo o dejar la cotización intacta.
 
-La solución rápida fue dejar que el componente de historial copiara los campos de la cotización: `history.push({ lines: quote.lines, discount: quote.discount, ... })`. Eso obligó a la clase `Quote` a exponer cada campo con un getter y un setter públicos para que el historial pudiera leerlos y escribirlos. En pocas semanas, otro código empezó a usar esos setters directamente, saltándose la validación del descuento, y una cotización con 55 % de descuento llegó a un cliente. Cuando el equipo agregó un campo `validUntil`, el historial no lo copiaba, así que deshacer dejaba en silencio la fecha de vencimiento cambiada. Y como `quote.lines` era un array mutable compartido entre la cotización y el historial, editar una cantidad cambiaba también la copia «guardada».
+La solución rápida fue dejar que el componente de historial copiara los campos de la cotización: `history.push({ lines: quote.lines, discount: quote.discount, ... })`. Eso obligó a la clase `Quote` a exponer cada campo con un getter y un setter públicos para que el historial pudiera leerlos y escribirlos. En pocas semanas, otro código empezó a usar esos setters directamente, saltándose la validación del descuento, y una cotización con 55 % de descuento llegó a un cliente. Cuando el equipo añadió un campo `validUntil`, el historial no lo copiaba, así que deshacer dejaba en silencio la fecha de vencimiento cambiada. Y como `quote.lines` era un array mutable compartido entre la cotización y el historial, editar una cantidad cambiaba también la copia «guardada».
 
 El problema de fondo: revertir requiere que alguien fuera del objeto guarde su estado, y la forma obvia de hacerlo rompe la capacidad del objeto de proteger sus propias invariantes.
 
@@ -266,7 +266,7 @@ if (quote.totalCents < 1_450_000) quote.restore(checkpoint);
 quote.totalCents; // 1_408_000: the scenario came to 1_428_000, below the floor, so it was rolled back
 ```
 
-Observa lo que el cuidador no pudo hacer: no pudo fijar un descuento del 55 % escribiendo en un campo, no pudo olvidar el campo `validUntil` y no pudo corromper un estado guardado mutando un array. Agregar un campo nuevo a `QuoteState` no requiere ningún cambio en `QuoteHistory`.
+Observa lo que el cuidador no pudo hacer: no pudo fijar un descuento del 55 % escribiendo en un campo, no pudo olvidar el campo `validUntil` y no pudo corromper un estado guardado mutando un array. Añadir un campo nuevo a `QuoteState` no requiere ningún cambio en `QuoteHistory`.
 
 ## Cuándo usarlo
 
@@ -291,7 +291,7 @@ Observa lo que el cuidador no pudo hacer: no pudo fijar un descuento del 55 % es
 | --- | --- |
 | Preserva el encapsulamiento: solo el originador lee su estado | Las instantáneas de estado mutable requieren copias profundas, que cuestan tiempo y memoria |
 | Simplifica al originador; no administra su propio historial | Los cuidadores no saben lo grandes que son los mementos y pueden acaparar memoria |
-| La reversión es exacta y completa, incluidos los campos agregados después | Los lenguajes sin acceso friend necesitan rodeos para mantener opacos los mementos |
+| La reversión es exacta y completa, incluidos los campos añadidos después | Los lenguajes sin acceso friend necesitan rodeos para mantener opacos los mementos |
 | Funciona con cambios arbitrarios, no solo con los que tienen un inverso conocido | Restaurar el estado se salta la lógica de dominio que normalmente lo produjo, así que los efectos secundarios y los datos derivados pueden desincronizarse |
 | Barato con estado inmutable y estructura compartida | Los mementos persistidos necesitan un formato estable y versionado, lo que reintroduce acoplamiento |
 

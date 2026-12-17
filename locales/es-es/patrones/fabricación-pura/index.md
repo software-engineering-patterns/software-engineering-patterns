@@ -41,7 +41,7 @@ Asignar un conjunto cohesivo de responsabilidades a una clase artificial de conv
 
 Parte del [Experto en información](../experto-en-información/), la primera regla de GRASP: dale una responsabilidad a la clase que tiene la información necesaria para cumplirla. Un `Order` conoce sus líneas, su cliente y su estado, así que según esa regla un `Order` debería saber guardarse a sí mismo. Tiene todos los datos.
 
-Sigue la regla al pie de la letra y la clase `Order` de una tienda en línea pronto tiene un método `save()` que construye SQL, un método estático `load(id)` que analiza filas, una dependencia de un driver de base de datos y conocimiento del esquema de la tabla `order_lines`. Luego alguien agrega `Customer.save()`, `Product.save()` y `Shipment.save()`, cada uno con su propia copia del manejo de conexiones, los reintentos y la lógica de transacciones. Un cambio en el cliente de base de datos toca cada clase de dominio. Una prueba unitaria de las reglas de descuento de `Order` ahora necesita una base de datos, o un mock de una, porque la clase no se puede construir sin su driver. El modelo de dominio se ha vuelto una capa de persistencia con algunas reglas de negocio escondidas dentro.
+Sigue la regla al pie de la letra y la clase `Order` de una tienda en línea pronto tiene un método `save()` que construye SQL, un método estático `load(id)` que analiza filas, una dependencia de un driver de base de datos y conocimiento del esquema de la tabla `order_lines`. Luego alguien añade `Customer.save()`, `Product.save()` y `Shipment.save()`, cada uno con su propia copia del manejo de conexiones, los reintentos y la lógica de transacciones. Un cambio en el cliente de base de datos toca cada clase de dominio. Una prueba unitaria de las reglas de descuento de `Order` ahora necesita una base de datos, o un mock de una, porque la clase no se puede construir sin su driver. El modelo de dominio se ha vuelto una capa de persistencia con algunas reglas de negocio escondidas dentro.
 
 La persistencia es el caso clásico, pero no el único. ¿A dónde va la lógica que asigna el siguiente número de factura sin huecos? Eso necesita una secuencia compartida entre todas las facturas, que ningún `Invoice` por sí solo posee. ¿A dónde va el código que convierte un pedido en un PDF? ¿A dónde va el algoritmo que agrupa las líneas de un pedido en paquetes por almacén y peso? Cada respuesta desde el modelo de dominio es defendible con argumentos del Experto en información y dañina en todo lo demás.
 
@@ -268,7 +268,7 @@ console.log(invoice); // "INV-2026-000001"
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las clases de dominio se mantienen cohesivas y libres de infraestructura | Agrega clases que una persona experta del dominio no reconoce |
+| Las clases de dominio se mantienen cohesivas y libres de infraestructura | Añade clases que una persona experta del dominio no reconoce |
 | El código técnico se escribe una vez y se reutiliza en muchas clases de dominio | Usarla en exceso drena el comportamiento de los objetos de dominio y produce un modelo anémico |
 | Las fabricaciones pueden estar detrás de interfaces, lo que facilita las pruebas y la sustitución | Quienes leen deben buscar en más lugares para seguir un solo caso de uso |
 | Los algoritmos entre objetos reciben un solo hogar con nombre | Las fabricaciones llamadas «Manager» o «Helper» atraen responsabilidades sin relación |

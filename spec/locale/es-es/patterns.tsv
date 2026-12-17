@@ -83,7 +83,7 @@ rule-of-three	regla-de-tres	Regla de tres
 acyclic-dependencies-principle	principio-de-dependencias-acíclicas	Principio de dependencias acíclicas
 stable-dependencies-principle	principio-de-dependencias-estables	Principio de dependencias estables
 stable-abstractions-principle	principio-de-abstracciones-estables	Principio de abstracciones estables
-reuse-release-equivalence-principle	principio-de-equivalencia-entre-reutilización-y-liberación	Principio de equivalencia entre reutilización y liberación
+reuse-release-equivalence-principle	principio-de-equivalencia-entre-reutilización-y-publicación	Principio de equivalencia entre reutilización y publicación
 common-closure-principle	principio-de-cierre-común	Principio de cierre común
 common-reuse-principle	principio-de-reutilización-común	Principio de reutilización común
 design-by-contract	diseño-por-contrato	Diseño por contrato
@@ -281,7 +281,7 @@ load-shedding	descarte-de-carga	Descarte de carga
 backpressure	contrapresión	Contrapresión
 fallback	alternativa-de-respaldo	Alternativa de respaldo
 graceful-degradation	degradación-elegante	Degradación elegante
-health-endpoint-monitoring	monitoreo-de-extremos-de-salud	Monitoreo de extremos de salud
+health-endpoint-monitoring	monitorización-de-extremos-de-salud	Monitorización de extremos de salud
 compensating-transaction	transacción-compensatoria	Transacción compensatoria
 hedged-requests	solicitudes-de-cobertura	Solicitudes de cobertura
 deadline-propagation	propagación-de-plazos	Propagación de plazos
@@ -589,12 +589,12 @@ policy-as-code	políticas-como-código	Políticas como código
 build-once-deploy-many	compila-una-vez-despliega-muchas	Compila una vez, despliega muchas
 semantic-versioning	versionado-semántico	Versionado semántico
 monorepo	monorepositorio	Monorepositorio
-distributed-tracing	rastreo-distribuido	Rastreo distribuido
+distributed-tracing	trazado-distribuido	Trazado distribuido
 log-aggregation	agregación-de-registros	Agregación de registros
 structured-logging	registro-estructurado	Registro estructurado
 application-metrics	métricas-de-aplicación	Métricas de aplicación
 exception-tracking	seguimiento-de-excepciones	Seguimiento de excepciones
-synthetic-monitoring	monitoreo-sintético	Monitoreo sintético
+synthetic-monitoring	monitorización-sintética	Monitorización sintética
 service-level-objective	objetivo-de-nivel-de-servicio	Objetivo de nivel de servicio
 error-budget	presupuesto-de-errores	Presupuesto de errores
 golden-signals	señales-doradas	Señales doradas
@@ -707,7 +707,7 @@ premature-optimization	optimización-prematura	Optimización prematura
 gold-plating	chapado-en-oro	Chapado en oro
 second-system-effect	efecto-del-segundo-sistema	Efecto del segundo sistema
 bikeshedding	discusión-del-cobertizo-para-bicicletas	Discusión del cobertizo para bicicletas
-adding-people-to-a-late-project	agregar-personas-a-un-proyecto-retrasado	Agregar personas a un proyecto retrasado
+adding-people-to-a-late-project	añadir-personas-a-un-proyecto-retrasado	Añadir personas a un proyecto retrasado
 hero-developer	desarrollador-héroe	Desarrollador héroe
 snowflake-server	servidor-copo-de-nieve	Servidor copo de nieve
 leaky-abstraction	abstracción-con-fugas	Abstracción con fugas

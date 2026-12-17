@@ -20,7 +20,7 @@ related:
   - descarte-de-carga
   - estrangulamiento
   - limitación-de-tasa
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - interruptor-automático
   - nivelación-de-carga-basada-en-colas
   - reintento
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La negociación agrega un intercambio corto entre cliente y servidor en el que el servidor señala si está listo para más trabajo. Un servidor ocupado dice «ahora no» de forma barata, antes de que el cliente comprometa recursos en una solicitud que el servidor atendería lento o no atendería en absoluto. Michael Nygard la describe en *Release It!* como un patrón de estabilidad que permite que un servidor se proteja estrangulando su propia carga de trabajo, mediante la cooperación con quienes lo llaman.
+La negociación añade un intercambio corto entre cliente y servidor en el que el servidor señala si está listo para más trabajo. Un servidor ocupado dice «ahora no» de forma barata, antes de que el cliente comprometa recursos en una solicitud que el servidor atendería lento o no atendería en absoluto. Michael Nygard la describe en *Release It!* como un patrón de estabilidad que permite que un servidor se proteja estrangulando su propia carga de trabajo, mediante la cooperación con quienes lo llaman.
 
 ## También conocido como
 
@@ -281,7 +281,7 @@ La reserva cuesta una solicitud pequeña. A cambio, un worker lleno nunca recibe
 | Los servidores rechazan el trabajo de forma barata, antes de que consuma recursos | Un viaje de ida y vuelta extra por unidad de trabajo |
 | Los clientes aprenden rápido a esperar o ir a otro sitio | Las señales pueden estar desactualizadas para cuando llega el trabajo |
 | Protege a los servidores ocupados para que puedan vaciarse y recuperarse | Requiere la cooperación de los clientes; los clientes rebeldes la evitan |
-| Les da a los balanceadores de carga una señal de preparación significativa | Las reservas agregan estado que debe expirar correctamente |
+| Les da a los balanceadores de carga una señal de preparación significativa | Las reservas añaden estado que debe expirar correctamente |
 | Las sugerencias de reintento reparten los reintentos en el tiempo | La oscilación de la preparación puede hacer que el tráfico oscile entre servidores |
 
 La tensión central está entre la cooperación y la aplicación forzosa. La negociación funciona porque ambos lados acuerdan un protocolo, y permite que un servidor diga que no antes de que empiece la parte cara. Pero cualquier señal puede estar desactualizada, y cualquier cliente puede ignorarla. Trata la negociación como la primera línea de defensa amable, y sigue haciendo cumplir los límites en el servidor para cuando la amabilidad falle.
@@ -291,7 +291,7 @@ La tensión central está entre la cooperación y la aplicación forzosa. La neg
 - **Haz que las reservas expiren.** Un espacio otorgado debe agotar su tiempo, o un cliente que se cae entre la negociación y la carga fuga capacidad. Mantén corto el TTL, de unos cuantos segundos a decenas de segundos.
 - **Vuelve a revisar a la llegada.** Incluso con una reserva, el servidor debería verificar la capacidad cuando llega el trabajo y estar listo para rechazar.
 - **Ten cuidado con la preparación.** Las revisiones de preparación deberían indicar la saturación, no los fallos de las dependencias posteriores. De lo contrario, una base de datos lenta saca de rotación a todas las instancias a la vez.
-- **Agrega histéresis.** Indica «no listo» al, digamos, 100 % de la capacidad y «listo» de nuevo solo por debajo del 75 %, para que las instancias no entren y salgan de rotación una y otra vez.
+- **Añade histéresis.** Indica «no listo» al, digamos, 100 % de la capacidad y «listo» de nuevo solo por debajo del 75 %, para que las instancias no entren y salgan de rotación una y otra vez.
 - **Respeta `Retry-After` con fluctuación.** Los clientes que reintentan todos exactamente en el segundo sugerido crean un nuevo pico. Consulta [Reintento](../reintento/) y [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/).
 - **Considera `Expect: 100-continue`.** Para las cargas HTTP, da una negociación más ligera sin un extremo separado, aunque el soporte de los proxies y servidores varía, así que prueba todo el camino.
 - **Distingue a los vecinos.** El [Estrangulamiento](../estrangulamiento/) limita cuánto puede usar un consumidor a lo largo del tiempo; la [Limitación de tasa](../limitación-de-tasa/) hace cumplir una tasa de solicitudes por cliente; la [Contrapresión](../contrapresión/) propaga continuamente las señales de capacidad a través de un flujo; el [Descarte de carga](../descarte-de-carga/) descarta el trabajo después de que llega. La negociación es el «¿puedo?» explícito antes de que se envíe el trabajo.
@@ -311,7 +311,7 @@ La tensión central está entre la cooperación y la aplicación forzosa. La neg
 - [Descarte de carga](../descarte-de-carga/): la aplicación forzosa del lado del servidor que sigue siendo necesaria cuando los clientes ignoran la negociación.
 - [Estrangulamiento](../estrangulamiento/): limita el uso de recursos a lo largo del tiempo; una negociación pregunta por la capacidad en este momento.
 - [Limitación de tasa](../limitación-de-tasa/): hace cumplir una tasa de solicitudes fija por cliente, sin importar la carga actual del servidor.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): el extremo de preparación es una forma en que un servidor publica su señal de negociación.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): el extremo de preparación es una forma en que un servidor publica su señal de negociación.
 - [Interruptor automático](../interruptor-automático/): la reacción del lado del cliente ante el fallo, que complementa la señal de capacidad del servidor.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): una alternativa que absorbe las ráfagas en una cola durable en lugar de negociar.
 - [Reintento](../reintento/): cómo deberían actuar los clientes ante las sugerencias de `Retry-After`.

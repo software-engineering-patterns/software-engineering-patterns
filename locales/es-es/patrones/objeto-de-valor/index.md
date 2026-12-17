@@ -115,7 +115,7 @@ classDiagram
     Booking *-- EmailAddress
 ```
 
-`Booking` es una entidad: tiene un id y su estado cambia con el tiempo. Sus atributos `stay` y `guest` son valores. Cuando se extiende una estancia, la reserva reemplaza su `DateRange` por uno nuevo que devuelve `extendBy`; el rango viejo nunca se modifica, así que cualquier otro código que lo tenga no se ve afectado.
+`Booking` es una entidad: tiene un id y su estado cambia con el tiempo. Sus atributos `stay` y `guest` son valores. Cuando se extiende una estancia, la reserva reemplaza su `DateRange` por uno nuevo que devuelve `extendBy`; el rango antiguo nunca se modifica, así que cualquier otro código que lo tenga no se ve afectado.
 
 ## Ejemplo
 
@@ -303,7 +303,7 @@ La tensión central está entre la expresividad y la ceremonia. Un primitivo no 
 
 - [Dinero](../dinero/): un objeto de valor para importes y monedas, con reglas de aritmética, redondeo y asignación.
 - [Entidad](../entidad/): la contraparte con identidad y ciclo de vida; las entidades contienen objetos de valor como atributos.
-- [Objeto inmutable](../objeto-inmutable/): la técnica general; los objetos de valor agregan encima igualdad por valor y comportamiento de dominio.
+- [Objeto inmutable](../objeto-inmutable/): la técnica general; los objetos de valor añaden encima igualdad por valor y comportamiento de dominio.
 - [Valor incrustado](../valor-incrustado/): cómo guardar los campos de un objeto de valor dentro de la tabla de su dueño.
 - [Obsesión por los primitivos](../obsesión-por-los-primitivos/): el mal olor que curan los objetos de valor.
 - [Reemplazar primitivo con objeto](../reemplazar-primitivo-con-objeto/): la refactorización que introduce un objeto de valor.

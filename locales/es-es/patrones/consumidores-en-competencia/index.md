@@ -32,7 +32,7 @@ related:
 
 ## Resumen
 
-Los consumidores en competencia son varios receptores independientes conectados a un [Canal punto a punto](../canal-punto-a-punto/). El canal le entrega cada mensaje a exactamente uno de ellos, así que agregar consumidores agrega rendimiento, y perder uno solo vuelve más lento el sistema. Es la forma estándar de escalar horizontalmente el procesamiento de mensajes y de mantener el procesamiento en marcha cuando fallan trabajadores individuales.
+Los consumidores en competencia son varios receptores independientes conectados a un [Canal punto a punto](../canal-punto-a-punto/). El canal le entrega cada mensaje a exactamente uno de ellos, así que añadir consumidores añade rendimiento, y perder uno solo vuelve más lento el sistema. Es la forma estándar de escalar horizontalmente el procesamiento de mensajes y de mantener el procesamiento en marcha cuando fallan trabajadores individuales.
 
 ## También conocido como
 
@@ -46,7 +46,7 @@ Procesar los mensajes de un canal de forma concurrente con varios consumidores, 
 
 Una plataforma de contabilidad genera facturas en PDF a fin de mes. El último día hábil, los clientes disparan alrededor de 400 000 generaciones de facturas en unas cuantas horas. Cada generación carga las partidas de la cuenta, diseña el documento y sube el PDF al almacenamiento de objetos, y tarda entre uno y cinco segundos.
 
-Un proceso trabajador en una máquina procesa alrededor de 1500 facturas por hora. A ese ritmo, el fin de mes tomaría más de diez días. Hacer multihilo al trabajador único ayuda hasta que la máquina se queda sin CPU y memoria, y luego el problema vuelve, con el riesgo agregado de que si esa única máquina muere, la facturación se detiene por completo.
+Un proceso trabajador en una máquina procesa alrededor de 1500 facturas por hora. A ese ritmo, el fin de mes tomaría más de diez días. Hacer multihilo al trabajador único ayuda hasta que la máquina se queda sin CPU y memoria, y luego el problema vuelve, con el riesgo añadido de que si esa única máquina muere, la facturación se detiene por completo.
 
 El equipo necesita lanzar más máquinas al trabajo durante el pico y menos durante las semanas tranquilas, sin que los productores sepan ni les importe cuántos trabajadores existen, y sin que ninguna factura se genere dos veces o se salte.
 
@@ -203,7 +203,7 @@ El trabajador no contiene ningún código de coordinación. Nunca pregunta qué 
 ## Cuándo usarlo
 
 - Un consumidor no puede seguir el ritmo de llegada, y el trabajo de cada mensaje es independiente de los demás.
-- La carga llega en ráfagas y quieres agregar y quitar capacidad sin tocar a los productores.
+- La carga llega en ráfagas y quieres añadir y quitar capacidad sin tocar a los productores.
 - Necesitas disponibilidad: si un trabajador muere, los demás deberían seguir y recoger sus mensajes sin terminar.
 - Los mensajes son comandos o trabajos (generar, redimensionar, enviar, importar) que deberían ocurrir una vez, no notificaciones que necesita cada listener.
 - Quieres combinarlo con la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/), dejando que la cola absorba un pico mientras un grupo acotado de consumidores la vacía.
@@ -220,13 +220,13 @@ El trabajador no contiene ningún código de coordinación. Nunca pregunta qué 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El rendimiento escala horizontalmente al agregar consumidores | El orden de los mensajes se pierde entre consumidores |
+| El rendimiento escala horizontalmente al añadir consumidores | El orden de los mensajes se pierde entre consumidores |
 | El fallo de un consumidor no detiene el procesamiento | El procesamiento duplicado es posible; los manejadores deben ser idempotentes |
 | Los productores no saben cuántos consumidores hay | Muchos consumidores pueden abrumar a los sistemas posteriores |
 | Encaja de forma natural con el autoescalado según la profundidad de la cola | Los mensajes envenenados pueden tumbar repetidamente a los trabajadores si no se mandan a mensajes muertos |
 | Sin código de coordinación en los consumidores | Es más difícil razonar sobre qué consumidor hizo qué; la traza y los IDs de correlación se vuelven necesarios |
 
-La tensión central está entre el paralelismo y el orden. Cada consumidor que agregas aumenta el rendimiento y la resiliencia, y también aumenta la probabilidad de que dos mensajes relacionados se procesen a la vez o fuera de secuencia. La mayoría de los sistemas resuelven esto manteniendo el paralelismo entre claves independientes y serializando dentro de una clave: Kafka particiona por la clave del mensaje, Azure Service Bus ofrece sesiones, las colas FIFO de Amazon SQS ofrecen grupos de mensajes. Cambias un poco de paralelismo de pico por orden por clave, que normalmente es el orden que importa.
+La tensión central está entre el paralelismo y el orden. Cada consumidor que añades aumenta el rendimiento y la resiliencia, y también aumenta la probabilidad de que dos mensajes relacionados se procesen a la vez o fuera de secuencia. La mayoría de los sistemas resuelven esto manteniendo el paralelismo entre claves independientes y serializando dentro de una clave: Kafka particiona por la clave del mensaje, Azure Service Bus ofrece sesiones, las colas FIFO de Amazon SQS ofrecen grupos de mensajes. Cambias un poco de paralelismo de pico por orden por clave, que normalmente es el orden que importa.
 
 ## Notas de implementación
 

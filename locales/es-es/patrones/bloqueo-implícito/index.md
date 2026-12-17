@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un bloqueo implícito saca el trabajo de bloquear del código de la aplicación y lo pasa al framework: los mapeadores, la unidad de trabajo o el envoltorio de transacciones. Quienes desarrollan escriben código ordinario de «carga esto, cambia aquello, guarda», y la infraestructura agrega las verificaciones de versión de un [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) o adquiere y libera los bloqueos de un [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/). Un esquema de bloqueo es tan bueno como su camino de código más débil, y el bloqueo implícito se asegura de que no haya ningún camino de código que lo omita.
+Un bloqueo implícito saca el trabajo de bloquear del código de la aplicación y lo pasa al framework: los mapeadores, la unidad de trabajo o el envoltorio de transacciones. Quienes desarrollan escriben código ordinario de «carga esto, cambia aquello, guarda», y la infraestructura añade las verificaciones de versión de un [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) o adquiere y libera los bloqueos de un [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/). Un esquema de bloqueo es tan bueno como su camino de código más débil, y el bloqueo implícito se asegura de que no haya ningún camino de código que lo omita.
 
 ## También conocido como
 
@@ -44,7 +44,7 @@ Hacer fiable el control de concurrencia fuera de línea haciendo que el framewor
 
 Un equipo de preparación de pedidos adoptó el [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/) para los planes de envío, que las personas planificadoras del almacén editan durante largos periodos. El gestor de bloqueos funciona. El problema es el código que lo usa. La pantalla de «editar plan» adquiere el bloqueo. El endpoint de «reasignar transportista», escrito seis meses después por otra persona, carga el plan directamente mediante el mapeador y lo guarda, sin tocar nunca el gestor de bloqueos. Un proceso por lotes que consolida envíos hace lo mismo. El camino de liberación también es frágil: una excepción entre la adquisición y la liberación deja el bloqueo colgando hasta que expira, y las personas planificadoras llaman a soporte para preguntar por qué un plan lleva toda la tarde «bloqueado por Dana».
 
-El lado optimista tiene la misma debilidad. Una sola sentencia `UPDATE` escrita a mano sin la cláusula `AND version = $n`, agregada con prisa para corregir un bug, vuelve a abrir el hueco de las actualizaciones perdidas que el resto del código había cerrado con cuidado.
+El lado optimista tiene la misma debilidad. Una sola sentencia `UPDATE` escrita a mano sin la cláusula `AND version = $n`, añadida con prisa para corregir un bug, vuelve a abrir el hueco de las actualizaciones perdidas que el resto del código había cerrado con cuidado.
 
 El argumento a favor de este patrón en PoEAA es simple: un esquema de bloqueo que depende de que quienes desarrollan se acuerden de bloquear es un esquema con huecos, y esos huecos producen los bugs de corrupción de datos raros y difíciles de reproducir que nadie puede rastrear. El problema no es el diseño del bloqueo; es que aplicar el bloqueo es opcional.
 
@@ -61,7 +61,7 @@ El argumento a favor de este patrón en PoEAA es simple: un esquema de bloqueo q
 
 Pon la lógica de bloqueo donde ya pasa cada operación relevante, y haz que ahí sea inevitable.
 
-Para el bloqueo **optimista**, ese lugar es la capa de mapeadores. Un [Supertipo de capa](../supertipo-de-capa/) para los mapeadores (o los metadatos del ORM) agrega la versión a cada `UPDATE` y `DELETE`, la incrementa y lanza una excepción de concurrencia cuando ninguna fila coincide. La [Unidad de trabajo](../unidad-de-trabajo/) puede además verificar las versiones de los objetos que se leyeron pero no se cambiaron. El código de la aplicación nunca escribe una verificación de versión.
+Para el bloqueo **optimista**, ese lugar es la capa de mapeadores. Un [Supertipo de capa](../supertipo-de-capa/) para los mapeadores (o los metadatos del ORM) añade la versión a cada `UPDATE` y `DELETE`, la incrementa y lanza una excepción de concurrencia cuando ninguna fila coincide. La [Unidad de trabajo](../unidad-de-trabajo/) puede además verificar las versiones de los objetos que se leyeron pero no se cambiaron. El código de la aplicación nunca escribe una verificación de versión.
 
 Para el bloqueo **pesimista**, envuelve los mapeadores para que cargar un objeto para editarlo adquiera primero el bloqueo. El ejemplo de Fowler es un `LockingMapper` que decora un mapeador normal y adquiere un bloqueo exclusivo de lectura en su método `find` antes de delegar. Combínalo con un envoltorio de transacción de negocio que libere todos los bloqueos que tiene la sesión cuando termina la transacción de negocio, sea cual sea el resultado. Así, el caso común no requiere ningún código de bloqueo.
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Mapeador con bloqueo**: un [Decorador](../decorador/) o supertipo alrededor del acceso a datos que adquiere o verifica los bloqueos en cada operación.
 - **Gestor de bloqueos**: el almacén de bloqueos fuera de línea que usa el bloqueo pesimista.
 - **Envoltorio de transacción de negocio**: inicia la transacción de negocio y, al terminar, libera todos los bloqueos de los que es dueña la sesión.
-- **Supertipo con conocimiento de versiones**: agrega las verificaciones de versión a las actualizaciones y eliminaciones para el bloqueo optimista.
+- **Supertipo con conocimiento de versiones**: añade las verificaciones de versión a las actualizaciones y eliminaciones para el bloqueo optimista.
 - **Código de la aplicación**: carga y guarda objetos con normalidad, y gestiona las excepciones de bloqueo.
 
 ## Estructura
@@ -301,9 +301,9 @@ La tensión central es la seguridad por defecto contra la visibilidad. Hacer imp
 
 ## Usos conocidos
 
-- Jakarta Persistence (JPA) e Hibernate: declarar un atributo `@Version` hace que el proveedor agregue verificaciones de versión a cada actualización y eliminación sin código de la aplicación.
+- Jakarta Persistence (JPA) e Hibernate: declarar un atributo `@Version` hace que el proveedor añada verificaciones de versión a cada actualización y eliminación sin código de la aplicación.
 - Entity Framework Core: las propiedades configuradas como tokens de concurrencia se verifican automáticamente en `SaveChanges`.
-- Ruby on Rails: agregar una columna `lock_version` activa el bloqueo optimista en cada guardado de ese modelo.
+- Ruby on Rails: añadir una columna `lock_version` activa el bloqueo optimista en cada guardado de ese modelo.
 - Hibernate y JPA también permiten que una consulta o un `find` pidan un modo de bloqueo pesimista, que el proveedor convierte en `SELECT ... FOR UPDATE` (un bloqueo de transacción del sistema en lugar de uno fuera de línea).
 
 ## Patrones relacionados

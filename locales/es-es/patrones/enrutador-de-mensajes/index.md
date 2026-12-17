@@ -88,7 +88,7 @@ flowchart LR
     EU --> W3[EU warehouse]
 ```
 
-Todos los emisores publican en `orders.accepted` y no saben nada más. El enrutador evalúa sus reglas en orden, así que la regla de los muebles gana sobre las reglas de país. Cada almacén se suscribe a su propio canal. Todo lo que no coincide con ninguna regla cae en `orders.unroutable`, donde se dispara una alerta y una persona lo revisa. Agregar un almacén en el Reino Unido implica agregar una regla y un canal; ningún emisor cambia.
+Todos los emisores publican en `orders.accepted` y no saben nada más. El enrutador evalúa sus reglas en orden, así que la regla de los muebles gana sobre las reglas de país. Cada almacén se suscribe a su propio canal. Todo lo que no coincide con ninguna regla cae en `orders.unroutable`, donde se dispara una alerta y una persona lo revisa. Añadir un almacén en el Reino Unido implica añadir una regla y un canal; ningún emisor cambia.
 
 ## Ejemplo
 
@@ -219,7 +219,7 @@ Como las reglas son datos simples y `route` devuelve el nombre del canal elegido
 ## Cuándo usarlo
 
 - Varios emisores publican mensajes que deben llegar a uno de varios receptores, y la elección depende del mensaje o del entorno.
-- Las reglas de enrutamiento cambian de forma independiente de los emisores, por ejemplo, cuando se agregan almacenes, socios o regiones.
+- Las reglas de enrutamiento cambian de forma independiente de los emisores, por ejemplo, cuando se añaden almacenes, socios o regiones.
 - Quieres evitar que los receptores vean mensajes que no son suyos, por protección de datos o por coste.
 - Necesitas un enrutamiento de conmutación por error o de mantenimiento que el personal de operaciones pueda cambiar sin volver a desplegar a los emisores.
 - Estás construyendo un flujo de [Tuberías y filtros](../tuberías-y-filtros/) y quieres ramificaciones entre los filtros.
@@ -236,13 +236,13 @@ Como las reglas son datos simples y `route` devuelve el nombre del canal elegido
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los emisores publican en un canal estable y nunca cambian cuando cambia la topología | Agrega un salto, un componente desplegable y algo de latencia a cada mensaje |
+| Los emisores publican en un canal estable y nunca cambian cuando cambia la topología | Añade un salto, un componente desplegable y algo de latencia a cada mensaje |
 | Las reglas de enrutamiento viven en un solo lugar, legibles y fáciles de probar | El enrutador debe conocer cada destino, así que se vuelve un punto de acoplamiento y de cambio |
 | Los receptores ven solo los mensajes que son para ellos | Una regla con bugs enruta mal el tráfico de todos los emisores a la vez |
 | Admite el enrutamiento basado en contexto, como la conmutación por error y el mantenimiento | El enrutamiento con estado es más difícil de escalar y de recuperar |
 | Fácil de observar: cada decisión de enrutamiento puede registrarse y contarse | Usado en exceso, una cadena de enrutadores hace difícil seguir el flujo |
 
-La tensión central está entre la centralización y el acoplamiento. Poner todas las reglas en un enrutador hace visible la topología y mantiene ignorantes a los emisores, que es justamente el punto. También significa que el enrutador conoce cada destino y debe cambiar cada vez que aparece o desaparece uno. Cuando eso se vuelve doloroso (por ejemplo, cuando muchos equipos agregan receptores de forma independiente), deja que los receptores declaren lo que quieren, mediante un [Enrutador dinámico](../enrutador-dinámico/) o filtros de suscripción del broker, en lugar de editar una lista central de reglas.
+La tensión central está entre la centralización y el acoplamiento. Poner todas las reglas en un enrutador hace visible la topología y mantiene ignorantes a los emisores, que es justamente el punto. También significa que el enrutador conoce cada destino y debe cambiar cada vez que aparece o desaparece uno. Cuando eso se vuelve doloroso (por ejemplo, cuando muchos equipos añaden receptores de forma independiente), deja que los receptores declaren lo que quieren, mediante un [Enrutador dinámico](../enrutador-dinámico/) o filtros de suscripción del broker, en lugar de editar una lista central de reglas.
 
 ## Notas de implementación
 

@@ -41,7 +41,7 @@ Hunt y Thomas escribieron sobre el principio en su columna «Pragmatic Programme
 
 La idea es más antigua que el nombre. Es la consecuencia práctica del [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming)) y de la pauta del [Experto en información](../experto-en-información/) de Craig Larman (asigna una responsabilidad a la clase que tiene la información necesaria para cumplirla). Steve Freeman y Nat Pryce la convirtieron después en una heurística central de *Growing Object-Oriented Software, Guided by Tests* (2009), donde los objetos que les dicen a sus colaboradores qué hacer son más fáciles de probar con objetos mock porque puedes verificar los mensajes que envían.
 
-La entrada de 2013 del bliki de Martin Fowler agrega una nota útil de cautela. Dice que él mismo no usa mucho la frase, porque empuja a la gente a quitar cada método de consulta, a lo que llama ser un «erradicador de getters». Lo que valora es la meta de fondo: poner juntos los datos y el comportamiento que los usa.
+La entrada de 2013 del bliki de Martin Fowler añade una nota útil de cautela. Dice que él mismo no usa mucho la frase, porque empuja a la gente a quitar cada método de consulta, a lo que llama ser un «erradicador de getters». Lo que valora es la meta de fondo: poner juntos los datos y el comportamiento que los usa.
 
 ## Explicación
 
@@ -203,7 +203,7 @@ Por último, el principio convive bien con la [Separación de comandos y consult
 | Los puntos de llamada se leen como intención del dominio, no como aritmética de campos | Puede ocultar flujos de trabajo detrás de nombres de métodos de apariencia inocente |
 | Las interacciones son fáciles de verificar con mocks | Las pruebas que hacen mock de cada «orden» pueden volverse frágiles |
 
-La tensión central está entre la cohesión y la concentración. Mover las decisiones hacia los datos aumenta la cohesión y protege las invariantes, pero cada movimiento agrega responsabilidad al objeto destino. Usa la pregunta «¿de quién es esta regla?» como criterio de desempate. Si la regla trata del propio estado del objeto, díselo al objeto. Si trata de cómo trabajan juntos varios objetos, o de cómo se le muestra el estado a una persona usuaria, mantenla fuera y pregunta.
+La tensión central está entre la cohesión y la concentración. Mover las decisiones hacia los datos aumenta la cohesión y protege las invariantes, pero cada movimiento añade responsabilidad al objeto destino. Usa la pregunta «¿de quién es esta regla?» como criterio de desempate. Si la regla trata del propio estado del objeto, díselo al objeto. Si trata de cómo trabajan juntos varios objetos, o de cómo se le muestra el estado a una persona usuaria, mantenla fuera y pregunta.
 
 ## Patrones relacionados
 

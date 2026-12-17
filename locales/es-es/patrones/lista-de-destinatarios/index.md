@@ -254,7 +254,7 @@ Vale la pena señalar algunas decisiones. Los duplicados en la lista calculada s
 | Los emisores y los receptores siguen desacoplados entre sí | El enrutador conoce a cada receptor, así que se vuelve un punto de acoplamiento propio |
 | Los receptores solo reciben los mensajes destinados a ellos | El fallo parcial es normal y debe gestionarse con envíos idempotentes y un registro de entregas |
 | Las decisiones de enrutamiento están centralizadas, pueden inspeccionarse y probarse | Un conjunto central de reglas puede volverse una maraña de casos especiales |
-| Los destinatarios pueden calcularse a partir de datos de referencia, no solo del contenido del mensaje | Consultar datos de referencia agrega latencia y una dependencia a cada mensaje |
+| Los destinatarios pueden calcularse a partir de datos de referencia, no solo del contenido del mensaje | Consultar datos de referencia añade latencia y una dependencia a cada mensaje |
 | Cada receptor consume de su propio canal, a su propio ritmo | El reparto en abanico multiplica el volumen de mensajes y el almacenamiento |
 
 La tensión central está entre el control central y la autonomía. Una lista de destinatarios te da un solo lugar donde se decide «quién recibe esto», que es exactamente lo que quieres para la confidencialidad, el control de costes y la auditoría. También es exactamente lo que no quieres cuando diez equipos necesitan ajustar cada uno sus propias suscripciones, porque cada cambio ahora pasa por el dueño del enrutador. Una regla práctica útil: cuando la decisión depende de datos de negocio que los receptores no tienen (listados, contratos, derechos), usa una lista de destinatarios. Cuando los receptores pueden juzgar la relevancia solo a partir del mensaje y a nadie le hace daño una entrega extra, prefiere publicación-suscripción.
@@ -265,7 +265,7 @@ La tensión central está entre el control central y la autonomía. Una lista de
 - **Haz idempotentes a los receptores.** Incluso con un registro de entregas, una caída entre `send` y `markDelivered` reenvía a un destinatario. Dale a cada copia un ID de mensaje estable y usa un [Receptor idempotente](../receptor-idempotente/) del otro lado.
 - **Envía en paralelo, pero con límite.** `Promise.allSettled` sobre cinco destinatarios está bien; sobre cinco mil agotará las conexiones. Usa un límite de concurrencia para las listas grandes.
 - **No dejes que un destinatario lento bloquee a los demás.** Pon un tiempo de espera en cada envío, y recuerda que la propia cola de cada destinatario es el búfer: el enrutador solo tiene que entregar, no esperar el procesamiento.
-- **Registra la decisión.** Registrar la lista de destinatarios calculada por ID de mensaje (o agregarla como encabezado) convierte «¿el marketplace B recibió esto?» en una búsqueda en lugar de una investigación.
+- **Registra la decisión.** Registrar la lista de destinatarios calculada por ID de mensaje (o añadirla como encabezado) convierte «¿el marketplace B recibió esto?» en una búsqueda en lugar de una investigación.
 - **Prueba el resolutor de forma aislada.** Las reglas de enrutamiento son lógica de negocio pura. Pruébalas unitariamente con mensajes simples y datos de referencia falsos; prueba por separado la mecánica del despacho.
 - **Variante: la lista de destinatarios viaja en el mensaje.** Algunos sistemas permiten que el emisor, o un paso anterior, adjunte una lista de destinos como encabezado, y el enrutador solo la lee. Esto es más simple pero vuelve a acercar al emisor el conocimiento de los receptores.
 

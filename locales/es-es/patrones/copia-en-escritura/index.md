@@ -45,7 +45,7 @@ Imagina un servicio de pedidos que mantiene una lista de listeners para los even
 
 Con un array mutable simple, esas dos actividades chocan. El despachador va por la mitad de `for (const listener of listeners)` cuando un `await` cede el control, otra solicitud llama a `unsubscribe` y el array se recorre debajo del bucle. Un listener se salta, u otro se ejecuta dos veces. En un lenguaje multihilo el mismo código puede lanzar una `ConcurrentModificationException` o corromper la memoria. Envolver cada acceso en un candado corrige la corrección, pero ahora cada despacho, que ocurre miles de veces por segundo, paga por una coordinación que solo se necesita cuando la lista cambia, lo que pasa unas cuantas veces al día.
 
-Un segundo problema relacionado aparece en los tipos de valor. Un servicio de carritos de compras clona un carrito para que un cliente pueda probar una vista previa de «qué pasa si agrego este cupón». La mayoría de las vistas previas se descartan sin cambios. Copiar a fondo un carrito de 200 líneas por cada vista previa desperdicia memoria y tiempo en copias en las que nadie escribe.
+Un segundo problema relacionado aparece en los tipos de valor. Un servicio de carritos de compras clona un carrito para que un cliente pueda probar una vista previa de «qué pasa si añado este cupón». La mayoría de las vistas previas se descartan sin cambios. Copiar a fondo un carrito de 200 líneas por cada vista previa desperdicia memoria y tiempo en copias en las que nadie escribe.
 
 Ambos problemas comparten una forma: las lecturas son frecuentes, las escrituras son raras, y el coste que quieres evitar es pagar por las escrituras en cada lectura.
 
@@ -53,7 +53,7 @@ Ambos problemas comparten una forma: las lecturas son frecuentes, las escrituras
 
 - **Las lecturas superan por mucho a las escrituras.** Las listas de listeners, las tablas de enrutamiento, la configuración y las banderas de funcionalidad se leen en cada solicitud y cambian rara vez.
 - **Quienes leen quieren una vista estable.** Un lector que recorre datos, posiblemente a través de puntos `await` o cambios de hilo, debería ver una versión consistente de principio a fin.
-- **Los candados en el camino de lectura son caros.** Agregan latencia, contención y el riesgo de [interbloqueo](https://en.wikipedia.org/wiki/Deadlock).
+- **Los candados en el camino de lectura son caros.** Añaden latencia, contención y el riesgo de [interbloqueo](https://en.wikipedia.org/wiki/Deadlock).
 - **Las copias son caras cuando son grandes o frecuentes.** Copiar en cada clonación desperdicia trabajo si la mayoría de los clones nunca se modifican.
 - **La memoria es finita.** Varias versiones vivas de los mismos datos pueden coexistir mientras terminan los lectores antiguos.
 - **Los escritores no deben perder los cambios de los otros.** Dos escritores que copian el mismo original y publican de forma independiente pueden sobrescribirse.
@@ -270,7 +270,7 @@ La tensión central está entre el coste de lectura y el coste de escritura. La 
 
 ## Patrones relacionados
 
-- [Objeto inmutable](../objeto-inmutable/): el almacenamiento detrás de un descriptor compartido con copia en escritura es en efecto inmutable; la copia en escritura agrega encima una mutación barata y local del dueño.
+- [Objeto inmutable](../objeto-inmutable/): el almacenamiento detrás de un descriptor compartido con copia en escritura es en efecto inmutable; la copia en escritura añade encima una mutación barata y local del dueño.
 - [Candado de lectura-escritura](../candado-de-lectura-escritura/): una alternativa para datos con muchas lecturas que evita las copias pero hace que los lectores esperen a los escritores.
 - [Control de concurrencia optimista](../control-de-concurrencia-optimista/): el acompañante habitual que evita que los escritores concurrentes se sobrescriban entre sí cuando publican versiones nuevas.
 - [Memoria transaccional de software](../memoria-transaccional-de-software/): generaliza «trabaja sobre una versión privada y luego publica» a muchas referencias a la vez.

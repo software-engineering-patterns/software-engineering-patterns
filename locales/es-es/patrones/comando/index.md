@@ -307,10 +307,10 @@ Cuando un comando no necesita deshacer, ni nombre, ni serialización, basta con 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Desacopla el disparador (botón, planificador, consumidor) del trabajo | Una clase (o fábrica) por acción agrega muchos tipos pequeños |
+| Desacopla el disparador (botón, planificador, consumidor) del trabajo | Una clase (o fábrica) por acción añade muchos tipos pequeños |
 | Las solicitudes se vuelven datos: almacenables, registrables, encolables, reproducibles | La lógica de deshacer es fácil de equivocar sutilmente, sobre todo con efectos irreversibles |
 | Deshacer y rehacer salen de una simple pila | Los comandos que guardan referencias vivas no se pueden serializar; necesitas una forma de datos aparte |
-| La interfaz uniforme facilita agregar una sola vez las preocupaciones transversales | La indirección oculta lo que realmente hace un botón detrás de un hidratador o un registro |
+| La interfaz uniforme facilita añadir una sola vez las preocupaciones transversales | La indirección oculta lo que realmente hace un botón detrás de un hidratador o un registro |
 | Los lotes se componen de forma natural como macrocomandos | Las pilas de historial guardan referencias y pueden retener en memoria grafos de objetos grandes |
 
 La tensión central está entre tratar una acción como una llamada y tratarla como una cosa. Una llamada es directa y barata; una cosa se puede guardar, inspeccionar y revertir, pero ahora cada acción necesita una clase, un nombre, a veces un inverso y a menudo una forma serializada. Usa el Comando donde de verdad se necesite al menos una de esas capacidades, y conserva las llamadas simples en todo lo demás.
@@ -320,7 +320,7 @@ La tensión central está entre tratar una acción como una llamada y tratarla c
 - **Decide cómo funciona deshacer.** O el comando calcula su inverso (revertir el delta) o captura el estado previo del receptor antes de ejecutarse y lo restaura. Lo primero es barato y preciso; lo segundo es más simple para cambios complejos y es donde entra el Memento.
 - **Captura en el momento de ejecutar lo que deshacer necesita.** Un comando de «fijar precio» debe recordar el precio anterior cuando se ejecuta, no cuando se crea, porque otros comandos pueden haberse ejecutado entretanto.
 - **Vacía la pila de rehacer ante acciones nuevas.** Olvidarlo permite que rehacer aplique un comando a un estado para el que nunca estuvo pensado.
-- **Limita el historial.** Pon un tope a la pila de deshacer o descarta las entradas viejas; de lo contrario, las sesiones largas crecen sin límite.
+- **Limita el historial.** Pon un tope a la pila de deshacer o descarta las entradas antiguas; de lo contrario, las sesiones largas crecen sin límite.
 - **Separa la forma de datos del comportamiento.** Encola y persiste datos simples, y luego hidrata los comandos del lado que los consume. Versiona el formato de datos, porque los comandos encolados sobreviven a los despliegues.
 - **Haz idempotentes los comandos encolados.** Los trabajadores reintentan. Un comando con un ID, verificado contra un almacén de ID procesados, se puede ejecutar dos veces sin riesgo (ver [Receptor idempotente](../receptor-idempotente/)).
 - **No lo confundas con la Separación de comandos y consultas.** La [Separación de comandos y consultas](../separación-de-comandos-y-consultas/) es un principio sobre métodos que o cambian el estado o devuelven datos. Comparte una palabra con este patrón y poco más. [CQRS](../segregación-de-responsabilidades-de-comandos-y-consultas/) se construye sobre ese principio, y sus «comandos» a menudo se implementan con este patrón.
@@ -349,7 +349,7 @@ La tensión central está entre tratar una acción como una llamada y tratarla c
 
 - Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Addison-Wesley, 1994. La entrada original del catálogo para Command.
 - Eric Freeman y Elisabeth Robson, *Head First Design Patterns*, 2.ª edición, O'Reilly Media, 2020. El capítulo 6 construye un control remoto con deshacer usando comandos.
-- Frank Buschmann, Regine Meunier, Hans Rohnert, Peter Sommerlad y Michael Stal, *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns*, Wiley, 1996. El patrón Command Processor agrega un componente que administra los objetos comando, el historial y el deshacer.
+- Frank Buschmann, Regine Meunier, Hans Rohnert, Peter Sommerlad y Michael Stal, *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns*, Wiley, 1996. El patrón Command Processor añade un componente que administra los objetos comando, el historial y el deshacer.
 - Martin Fowler, *Refactoring: Improving the Design of Existing Code*, 2.ª edición, Addison-Wesley, 2018. Ver «Replace Function with Command» y su inversa. <https://martinfowler.com/books/refactoring.html>
 - Joshua Kerievsky, *Refactoring to Patterns*, Addison-Wesley, 2004. Ver «Replace Conditional Dispatcher with Command».
 - Robert Nystrom, *Game Programming Patterns*, Genever Benning, 2014. El capítulo «Command» trata el mapeo de entradas, deshacer y la reproducción. <https://gameprogrammingpatterns.com/command.html>

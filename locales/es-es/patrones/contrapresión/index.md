@@ -44,13 +44,13 @@ Un servicio de inventario importa el feed nocturno de productos de un proveedor:
 
 En segundos hay millones de promesas pendientes, cada una con un objeto de producto analizado y una solicitud a la base de datos esperando una conexión. La memoria pasa de 6 gigabytes y el sistema operativo mata el proceso. El reintento empieza desde el principio y falla de la misma forma.
 
-La primera solución habitual, «agrega una cola más grande en medio», solo mueve el problema. Una cola sin límite entre un productor rápido y un consumidor lento siempre crece hasta que algo se rompe, porque la brecha entre las dos tasas nunca se cierra. El mismo fallo aparece en servicios que leen de un broker de mensajes más rápido de lo que pueden escribir en una base de datos, en servidores WebSocket que almacenan mensajes en búfer para clientes móviles lentos y en microservicios que reparten solicitudes a un vecino más lento.
+La primera solución habitual, «añade una cola más grande en medio», solo mueve el problema. Una cola sin límite entre un productor rápido y un consumidor lento siempre crece hasta que algo se rompe, porque la brecha entre las dos tasas nunca se cierra. El mismo fallo aparece en servicios que leen de un broker de mensajes más rápido de lo que pueden escribir en una base de datos, en servidores WebSocket que almacenan mensajes en búfer para clientes móviles lentos y en microservicios que reparten solicitudes a un vecino más lento.
 
 ## Contexto y fuerzas
 
 - **Las tasas difieren y fluctúan.** Los productores y los consumidores rara vez corren a la misma velocidad, y la velocidad del consumidor cambia con la carga de sus propias dependencias.
 - **La memoria es finita.** Cada elemento en el búfer cuesta memoria; un búfer sin límite es una fuga de memoria lenta bajo una sobrecarga sostenida.
-- **Los búferes ocultan problemas.** Un búfer grande absorbe bien las ráfagas, y luego agrega una latencia enorme, un problema que el mundo de las redes llama [bufferbloat](https://en.wikipedia.org/wiki/Bufferbloat).
+- **Los búferes ocultan problemas.** Un búfer grande absorbe bien las ráfagas, y luego añade una latencia enorme, un problema que el mundo de las redes llama [bufferbloat](https://en.wikipedia.org/wiki/Bufferbloat).
 - **Algunos productores pueden esperar, otros no.** Un lector de archivos puede pausarse indefinidamente; un sensor que emite telemetría o una persona usuaria que hace clic en un botón no pueden.
 - **Las señales deben cruzar fronteras.** Dentro de un proceso, esperar una promesa basta. A través de una red, la señal de bajar la velocidad tiene que ser parte del protocolo.
 - **El rendimiento sigue importando.** Hacer más lento al productor de forma demasiado agresiva deja inactivo al consumidor.
@@ -67,7 +67,7 @@ Los participantes son:
 - **Productor**: genera trabajo y respeta la señal esperando o enviando solo lo que se pidió.
 - **Búfer acotado**: contiene un número limitado de elementos para suavizar las ráfagas cortas.
 - **Consumidor**: procesa los elementos a su ritmo natural y señala su capacidad, de forma implícita vaciando el búfer o de forma explícita mediante la demanda.
-- **Política de desbordamiento**: lo que pasa cuando un productor no puede bajar la velocidad. Las opciones son descartar (los más nuevos o los más antiguos), muestrear, agregar o fallar. Elegirla de forma explícita es parte del patrón.
+- **Política de desbordamiento**: lo que pasa cuando un productor no puede bajar la velocidad. Las opciones son descartar (los más nuevos o los más antiguos), muestrear, añadir o fallar. Elegirla de forma explícita es parte del patrón.
 
 La contrapresión difiere de sus vecinos en dónde vive la decisión y qué le pasa al trabajo. En el [Descarte de carga](../descarte-de-carga/), un servidor sobrecargado descarta solicitudes; con la contrapresión, el trabajo se conserva y el productor se hace más lento. La [Limitación de tasa](../limitación-de-tasa/) y el [Estrangulamiento](../estrangulamiento/) imponen un presupuesto fijo elegido de antemano; la contrapresión sigue la capacidad real y cambiante del consumidor. La [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) absorbe las ráfagas en una cola durable, y funciona bien solo cuando esa cola la vacían consumidores que extraen a su propio ritmo, que es la contrapresión aplicada del lado del consumidor.
 
@@ -223,7 +223,7 @@ A través de una red, la misma idea necesita soporte del protocolo. En un consum
 
 ## Cuándo no usarlo
 
-- Cuando no se puede hacer más lento al productor, como la telemetría en vivo o los datos de mercado que no valen nada una vez que llegan tarde. Elige una política de desbordamiento explícita (descartar, muestrear o agregar) o el [Descarte de carga](../descarte-de-carga/).
+- Cuando no se puede hacer más lento al productor, como la telemetría en vivo o los datos de mercado que no valen nada una vez que llegan tarde. Elige una política de desbordamiento explícita (descartar, muestrear o añadir) o el [Descarte de carga](../descarte-de-carga/).
 - Cuando la fuente no es de confianza y pausarla mantiene recursos abiertos, como clientes anónimos en un extremo público. Rechaza rápido el trabajo excedente en lugar de dejar que los clientes lentos retengan conexiones.
 - Para cargas de trabajo cortas y acotadas que caben con holgura en memoria. Un `Promise.all` simple sobre 200 elementos no necesita un canal.
 - Cuando el problema real es una falta de capacidad permanente. La contrapresión mantiene estable el sistema mientras se queda atrás, pero el pendiente sigue creciendo en la fuente.
@@ -238,7 +238,7 @@ A través de una red, la misma idea necesita soporte del protocolo. En un consum
 | Hace visible el cuello de botella: quien está esperando apunta hacia él | Más difícil de razonar; los interbloqueos son posibles con ciclos entre etapas |
 | Funciona en todas las escalas, de los flujos dentro del proceso a las ventanas de TCP | Los tamaños de búfer deben ajustarse entre la tolerancia a ráfagas y la latencia |
 
-La tensión central está entre absorber y rechazar. Los búferes grandes absorben las ráfagas y mantienen ocupados a todos, pero retrasan la señal de bajar la velocidad y agregan latencia; los búferes pequeños propagan la señal de inmediato, pero dejan inactivas a las etapas entre ráfagas. Un buen valor predeterminado es un búfer que cubra como mucho unos cuantos segundos de rendimiento normal, con métricas sobre lo lleno que está. Cuando un búfer está constantemente lleno, tienes un problema de capacidad que la contrapresión solo está haciendo visible.
+La tensión central está entre absorber y rechazar. Los búferes grandes absorben las ráfagas y mantienen ocupados a todos, pero retrasan la señal de bajar la velocidad y añaden latencia; los búferes pequeños propagan la señal de inmediato, pero dejan inactivas a las etapas entre ráfagas. Un buen valor predeterminado es un búfer que cubra como mucho unos cuantos segundos de rendimiento normal, con métricas sobre lo lleno que está. Cuando un búfer está constantemente lleno, tienes un problema de capacidad que la contrapresión solo está haciendo visible.
 
 ## Notas de implementación
 

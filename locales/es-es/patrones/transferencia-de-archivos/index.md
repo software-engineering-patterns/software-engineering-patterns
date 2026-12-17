@@ -236,8 +236,8 @@ Tres detalles sostienen la fiabilidad. El renombrado hace atómica la publicaci�
 
 - El negocio necesita los datos en segundos o minutos: niveles de inventario en una página de producto, autorización de pagos, verificaciones de fraude. Usa [Mensajería](../mensajería/) o [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/).
 - Ambas aplicaciones deben estar de acuerdo en los mismos datos en el mismo momento, por ejemplo, dos sistemas que no deben vender ambos el último artículo. Eso requiere una sola fuente de verdad, como una [Base de datos compartida](../base-de-datos-compartida/) o una llamada al servicio dueño.
-- Controlas ambos lados y ya comparten un broker de mensajes. Escribir archivos para evitar usarlo agrega planificación, limpieza y supervisión para nada.
-- Los datos son un flujo de cambios pequeños e independientes. Agruparlos en archivos agrega latencia y convierte un registro malo en un archivo malo.
+- Controlas ambos lados y ya comparten un broker de mensajes. Escribir archivos para evitar usarlo añade planificación, limpieza y supervisión para nada.
+- Los datos son un flujo de cambios pequeños e independientes. Agruparlos en archivos añade latencia y convierte un registro malo en un archivo malo.
 - Las cargas son grandes pero la conversación es de grano fino. Pon la parte grande en almacenamiento y pasa una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/) en su lugar.
 
 ## Ventajas y desventajas

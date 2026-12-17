@@ -103,7 +103,7 @@ async function renew(subscription: Subscription, gateway: PaymentGateway, now: D
 }
 ```
 
-La función de renovación depende de `Subscription`, `Customer`, `Wallet` y `Card`, más la convención de índices para las tarjetas predeterminadas y la regla de vencimiento. Cuando el negocio agrega «usa la siguiente tarjeta válida si la predeterminada venció», el cambio cae en cada función que recorrió esta ruta: las renovaciones, las compras únicas y el correo recordatorio de «actualiza tu tarjeta».
+La función de renovación depende de `Subscription`, `Customer`, `Wallet` y `Card`, más la convención de índices para las tarjetas predeterminadas y la regla de vencimiento. Cuando el negocio añade «usa la siguiente tarjeta válida si la predeterminada venció», el cambio cae en cada función que recorrió esta ruta: las renovaciones, las compras únicas y el correo recordatorio de «actualiza tu tarjeta».
 
 Aquí está el mismo comportamiento con cada objeto hablando solo con sus amigos:
 
@@ -206,7 +206,7 @@ Cada método llama solo a sus propios campos y parámetros. La regla de respaldo
 - **Busca la cadena.** Una llamada sobre el resultado de una llamada sobre el resultado de una llamada, donde los resultados intermedios son objetos de dominio, es la señal.
 - **Pregunta qué quiere quien llama.** Una cadena normalmente calcula una pregunta que el primer objeto podría responder. Dale un método con ese nombre: `subscription.renew()` en lugar de caminar hasta la tarjeta.
 - **Mueve el comportamiento hacia los datos.** Si una función lee varios campos de un objeto lejano, la lógica probablemente le pertenece a ese objeto. Esta también es la cura de la [Envidia de funcionalidad](../envidia-de-funcionalidad/).
-- **Usa Ocultar delegado con moderación.** La refactorización [Ocultar delegado](../ocultar-delegado/) de Fowler agrega un método en el servidor que reenvía a su delegado. Aplícala donde la necesidad del cliente sea real y estable.
+- **Usa Ocultar delegado con moderación.** La refactorización [Ocultar delegado](../ocultar-delegado/) de Fowler añade un método en el servidor que reenvía a su delegado. Aplícala donde la necesidad del cliente sea real y estable.
 - **Pasa lo que se necesita.** En lugar de pasar un `Order` para que una función escarbe `order.customer.address.postalCode`, pasa el código postal. Los parámetros estrechos reducen lo que sabe la función.
 - **Vigila tus dobles de prueba.** Si una prueba unitaria necesita mocks anidados, el código de producción probablemente viola la ley.
 
@@ -224,7 +224,7 @@ Por último, la ley atiende solo el acoplamiento estructural. Puedes obedecerla 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Quienes llaman dependen de menos clases y de menos estructura interna | Agrega métodos que reenvían, lo que puede inflar las interfaces |
+| Quienes llaman dependen de menos clases y de menos estructura interna | Añade métodos que reenvían, lo que puede inflar las interfaces |
 | La reestructuración interna se queda dentro de la clase dueña | Puede empujar responsabilidades sin relación al primer objeto de la cadena |
 | Fomenta que el comportamiento viva con los datos que usa | Las interpretaciones de contar puntos prohíben código inofensivo |
 | Simplifica las pruebas: menos mocks anidados y menos configuración | Es menos natural para las estructuras de datos y los resultados de consultas |
@@ -237,7 +237,7 @@ La tensión central está entre el conocimiento de quien llama y la superficie d
 - [Ordena, no preguntes](../ordena-no-preguntes/): diles a los objetos qué hacer en lugar de interrogar su estado; seguirlo normalmente cumple la ley.
 - [Ocultamiento de información](../ocultamiento-de-información/): el principio más amplio; la LoD oculta cómo está cableado un grafo de objetos.
 - [Cadenas de mensajes](../cadenas-de-mensajes/): el code smell que señala una violación.
-- [Ocultar delegado](../ocultar-delegado/): la refactorización que elimina una cadena agregando un método que reenvía.
+- [Ocultar delegado](../ocultar-delegado/): la refactorización que elimina una cadena añadiendo un método que reenvía.
 - [Intermediario innecesario](../intermediario-innecesario/): el smell opuesto, cuando se exagera el reenvío.
 - [Envidia de funcionalidad](../envidia-de-funcionalidad/): un método más interesado en los datos de otro objeto, que a menudo se encuentra al final de una cadena.
 - [Bajo acoplamiento](../bajo-acoplamiento/): el principio GRASP que la LoD hace concreto para las llamadas a métodos.

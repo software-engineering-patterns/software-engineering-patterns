@@ -52,7 +52,7 @@ Necesitas que la conversión viva en algún lugar que ninguno de los dos lados t
 - **Cada aplicación tiene su propio modelo, por buenas razones.** Los formatos reflejan la historia, los proveedores y el lenguaje del dominio. Obligarlos a coincidir suele ser imposible y a menudo indeseable.
 - **La integración no debería filtrarse al código del dominio.** Los nombres de campo y los formatos de fecha del proveedor no pertenecen a tu agregado de pedido.
 - **Los formatos difieren en varios niveles a la vez.** Hohpe y Woolf describen capas de transformación: el protocolo de transporte, la representación de los datos (JSON contra XML contra texto de ancho fijo, codificaciones de caracteres, compresión), los tipos de datos (céntimos contra decimales, formatos de fecha, listas de códigos) y las estructuras de datos (un pedido anidado contra líneas planas, relaciones de uno a muchos).
-- **Los mapeos cambian.** Los proveedores publican versiones nuevas, se agregan códigos, y un traductor que era correcto el mes pasado puede estar mal hoy.
+- **Los mapeos cambian.** Los proveedores publican versiones nuevas, se añaden códigos, y un traductor que era correcto el mes pasado puede estar mal hoy.
 - **La traducción puede fallar.** Los campos faltantes, los códigos desconocidos y los valores fuera de rango deben hacerse visibles, no adivinarse.
 - **La integración de muchos a muchos explota.** Con n sistemas que traducen directamente entre sí, necesitas hasta n×(n−1) traductores.
 
@@ -68,7 +68,7 @@ Los participantes son:
 - **Datos de referencia** (opcionales): tablas de códigos, como los códigos de país o las referencias cruzadas de SKU, que necesita el mapeo.
 - **Canal de errores**: a donde van los mensajes que no pueden traducirse, normalmente un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/).
 
-Mantén los traductores estrechos y compónlos. Una cadena de traductores pequeños, cada uno a cargo de una capa (decodificar, mapear tipos, reestructurar), es más fácil de probar que uno grande. Varias formas especializadas tienen sus propias entradas en el catálogo: una [Envoltura de sobre](../envoltura-de-sobre/) agrega y quita envolturas de transporte, un [Enriquecedor de contenido](../enriquecedor-de-contenido/) agrega datos que le faltan al origen, un [Filtro de contenido](../filtro-de-contenido/) quita datos que el destino no debería ver, y un [Normalizador](../normalizador/) enruta varios formatos de entrada a los traductores correspondientes para que todos salgan en un solo formato.
+Mantén los traductores estrechos y compónlos. Una cadena de traductores pequeños, cada uno a cargo de una capa (decodificar, mapear tipos, reestructurar), es más fácil de probar que uno grande. Varias formas especializadas tienen sus propias entradas en el catálogo: una [Envoltura de sobre](../envoltura-de-sobre/) añade y quita envolturas de transporte, un [Enriquecedor de contenido](../enriquecedor-de-contenido/) añade datos que le faltan al origen, un [Filtro de contenido](../filtro-de-contenido/) quita datos que el destino no debería ver, y un [Normalizador](../normalizador/) enruta varios formatos de entrada a los traductores correspondientes para que todos salgan en un solo formato.
 
 Para evitar el problema de n×(n−1), combina los traductores con un [Modelo de datos canónico](../modelo-de-datos-canónico/): cada sistema traduce hacia y desde un formato compartido, así que n sistemas necesitan aproximadamente 2n traductores.
 
@@ -229,7 +229,7 @@ Las pruebas son donde esta estructura rinde frutos. `translateOrder` es una func
 | El emisor y el receptor conservan sus propios formatos y evolucionan de forma independiente | Otro componente que desplegar, supervisar y versionar |
 | Los formatos de proveedores y heredados quedan fuera del código del dominio | Los mapeos se desvían en silencio cuando cualquiera de los lados cambia su esquema |
 | Las funciones de traducción puras son fáciles de probar con fixtures | Las traducciones con pérdida pueden descartar datos que alguien necesite después |
-| Componibles: los traductores pequeños se encadenan en conversiones más grandes | Las cadenas largas agregan latencia y hacen más difícil la depuración |
+| Componibles: los traductores pequeños se encadenan en conversiones más grandes | Las cadenas largas añaden latencia y hacen más difícil la depuración |
 | Un punto natural para la minimización de datos y la validación de formato | Los datos de referencia (tablas de códigos) se vuelven una dependencia con sus propios problemas de actualidad |
 
 La tensión central está entre la independencia y la desviación. Un traductor permite que dos sistemas difieran en su formato para siempre, que es exactamente lo que quieres cuando no puedes o no deberías hacer que coincidan. El precio es que el traductor codifica el conocimiento de ambos esquemas, y cuando cualquiera de los dos cambia, el traductor también debe cambiar, a menudo sin que nadie te avise. Mantén los traductores pequeños y puros, versiona los esquemas de los que dependen, ejecuta pruebas de contrato (consulta [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/)) contra ambos lados y envía los fallos a algún lugar ruidoso.
@@ -256,7 +256,7 @@ La tensión central está entre la independencia y la desviación. Un traductor 
 
 - [Normalizador](../normalizador/): enruta muchos formatos de entrada al traductor correcto para que todos salgan en un solo formato.
 - [Modelo de datos canónico](../modelo-de-datos-canónico/): un formato compartido que mantiene el número de traductores lineal respecto al número de sistemas.
-- [Enriquecedor de contenido](../enriquecedor-de-contenido/): un traductor que agrega datos que el origen no incluía.
+- [Enriquecedor de contenido](../enriquecedor-de-contenido/): un traductor que añade datos que el origen no incluía.
 - [Filtro de contenido](../filtro-de-contenido/): un traductor que quita o aplana datos.
 - [Envoltura de sobre](../envoltura-de-sobre/): envuelve y desenvuelve los encabezados y el cifrado a nivel de transporte alrededor de un mensaje.
 - [Mapeador de mensajería](../mapeador-de-mensajería/): mapea entre objetos del dominio y mensajes dentro de un extremo, en lugar de entre dos formatos de mensaje en tránsito.

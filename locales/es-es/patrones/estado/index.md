@@ -38,7 +38,7 @@ Permitir que un objeto altere su comportamiento cuando cambia su estado interno.
 
 ## Problema
 
-Un pedido en una tienda en línea pasa por un ciclo de vida: borrador, esperando pago, pagado, enviado, cancelado. Lo que puedes hacer con él depende de dónde esté. Solo puedes agregar artículos a un borrador. Puedes cancelar un pedido pagado (y debes un reembolso) pero no uno enviado. Solo puedes registrar un pago mientras se espera uno.
+Un pedido en una tienda en línea pasa por un ciclo de vida: borrador, esperando pago, pagado, enviado, cancelado. Lo que puedes hacer con él depende de dónde esté. Solo puedes añadir artículos a un borrador. Puedes cancelar un pedido pagado (y debes un reembolso) pero no uno enviado. Solo puedes registrar un pago mientras se espera uno.
 
 La primera versión guarda una cadena de estado y la verifica en cada método:
 
@@ -52,13 +52,13 @@ cancel(reason: string): void {
 }
 ```
 
-Ahora multiplica eso por seis operaciones. Cada método tiene su propia escalera de sentencias `if` sobre los mismos cinco valores, y cada escalera hace suposiciones ligeramente distintas. Cuando el negocio agrega un estado «enviado parcialmente», debes encontrar y actualizar cada escalera, y el compilador no puede decirte cuáles te faltaron. Leer las reglas de «pagado» significa leer cada método y filtrar mentalmente. Los errores aparecen como transiciones imposibles (un pedido cancelado que se envía) porque ningún lugar es dueño de la pregunta «¿qué es legal desde aquí?». Este es el olor [Switches repetidos](../switches-repetidos/), organizado en torno al tiempo.
+Ahora multiplica eso por seis operaciones. Cada método tiene su propia escalera de sentencias `if` sobre los mismos cinco valores, y cada escalera hace suposiciones ligeramente distintas. Cuando el negocio añade un estado «enviado parcialmente», debes encontrar y actualizar cada escalera, y el compilador no puede decirte cuáles te faltaron. Leer las reglas de «pagado» significa leer cada método y filtrar mentalmente. Los errores aparecen como transiciones imposibles (un pedido cancelado que se envía) porque ningún lugar es dueño de la pregunta «¿qué es legal desde aquí?». Este es el olor [Switches repetidos](../switches-repetidos/), organizado en torno al tiempo.
 
 ## Contexto y fuerzas
 
 - **El comportamiento depende del modo.** La misma solicitud significa cosas distintas, o es ilegal, según el estado actual del objeto.
 - **Las reglas por estado son sustanciales.** Cada estado tiene su propia validación, sus efectos secundarios y sus transiciones permitidas, no solo una etiqueta distinta.
-- **El conjunto de estados cambia.** Aparecen estados nuevos a medida que el negocio evoluciona, y cada uno debe agregarse sin romper los demás.
+- **El conjunto de estados cambia.** Aparecen estados nuevos a medida que el negocio evoluciona, y cada uno debe añadirse sin romper los demás.
 - **Las transiciones deben controlarse.** Las transiciones ilegales deberían ser imposibles o al menos ruidosas, y las legales deberían ocurrir en un solo lugar.
 - **Quienes leen piensan por estado.** Los dueños de producto describen el sistema como «cuando un pedido está pagado, puedes...» y el código debería reflejarlo.
 - **Demasiadas clases pequeñas también duelen.** Para un puñado de estados triviales, una clase por estado es ceremonia.
@@ -73,7 +73,7 @@ Los participantes son:
 - **Estado**: la interfaz del comportamiento que depende del estado, como `OrderState`. Una clase base puede aportar el comportamiento predeterminado de «aquí no se permite».
 - **Estados concretos**: `Draft`, `AwaitingPayment`, `Paid`, `Shipped`, `Canceled`. Cada uno implementa solo lo que es legal en ese estado y dispara las transiciones.
 
-Quién decide el siguiente estado es una decisión de diseño. Dejar que cada estado elija a su sucesor (como abajo) mantiene locales las reglas y facilita agregar estados, a costa de que los estados se conozcan entre sí. Dejar que el contexto sea dueño de una tabla de transiciones centraliza el grafo y mantiene a los estados sin conocerse, lo que se acerca más a una [Máquina de estados finitos](../máquina-de-estados-finitos/) guiada por tablas.
+Quién decide el siguiente estado es una decisión de diseño. Dejar que cada estado elija a su sucesor (como abajo) mantiene locales las reglas y facilita añadir estados, a costa de que los estados se conozcan entre sí. Dejar que el contexto sea dueño de una tabla de transiciones centraliza el grafo y mantiene a los estados sin conocerse, lo que se acerca más a una [Máquina de estados finitos](../máquina-de-estados-finitos/) guiada por tablas.
 
 El Estado es idéntico a la [Estrategia](../estrategia/) en un diagrama de clases. La diferencia está en la intención y en quién impulsa el cambio. Un cliente elige una estrategia, y rara vez cambia durante la vida del objeto. Los objetos de estado son un detalle interno que el contexto intercambia por sí mismo, a menudo muchas veces, en respuesta a sus propios eventos.
 
@@ -245,7 +245,7 @@ console.log(order.status);  // "shipped"
 console.log(order.history); // ["draft -> awaiting-payment", "awaiting-payment -> paid", "paid -> shipped"]
 ```
 
-Para leer cada regla de un pedido pagado, abres una clase. Para agregar un estado de «enviado parcialmente», escribes una clase nueva y cambias el estado o los dos estados que llevan a él. Nada más se mueve.
+Para leer cada regla de un pedido pagado, abres una clase. Para añadir un estado de «enviado parcialmente», escribes una clase nueva y cambias el estado o los dos estados que llevan a él. Nada más se mueve.
 
 Cuando los estados no tienen más comportamiento que «qué transiciones son legales», una tabla guiada por datos es la herramienta más ligera, y vale la pena saber dónde está la línea:
 
@@ -273,7 +273,7 @@ La tabla muestra todo el grafo en una pantalla. El patrón Estado se gana su lug
 
 - El comportamiento de un objeto depende de su modo, y encuentras el mismo condicional sobre un campo de estado en muchos métodos.
 - Cada estado tiene un comportamiento significativo y distinto: validación distinta, efectos secundarios distintos, operaciones legales distintas.
-- Es probable que al ciclo de vida le crezcan estados nuevos, y quieres agregarlos sin editar cada método.
+- Es probable que al ciclo de vida le crezcan estados nuevos, y quieres añadirlos sin editar cada método.
 - Necesitas una respuesta clara y revisable a «¿qué puede pasar desde aquí?» para cada estado, por ejemplo en pedidos, pagos, aprobación de documentos o manejo de conexiones.
 - Manejadores de protocolos y analizadores, donde el significado de la siguiente entrada depende de lo que vino antes.
 - Personajes de juegos y herramientas de interfaz cuyos controles se comportan distinto mientras saltan, arrastran o editan.
@@ -291,19 +291,19 @@ La tabla muestra todo el grafo en una pantalla. El patrón Estado se gana su lug
 | Ventajas | Desventajas |
 | --- | --- |
 | Todas las reglas de un estado viven en una clase | El comportamiento de una operación se reparte entre muchas clases |
-| Agregar un estado rara vez toca los estados existentes | El número de clases crece con el número de estados |
+| Añadir un estado rara vez toca los estados existentes | El número de clases crece con el número de estados |
 | Las operaciones ilegales fallan de forma ruidosa y consistente | Los estados concretos a menudo necesitan acceso a los detalles internos del contexto, lo que amplía la interfaz del contexto |
 | Las transiciones son explícitas y fáciles de registrar o auditar | Cuando los estados eligen a sus sucesores, el grafo completo no es visible en ningún lugar |
 | Elimina grandes condicionales sobre un campo de estado | Persistir y restaurar el objeto de estado necesita un mapeo hacia y desde un valor de estado |
 
-La tensión central está entre organizar el código por estado y organizarlo por operación. Los condicionales agrupan todo lo relativo a `cancel` en un método; el patrón Estado agrupa todo lo relativo a `Paid` en una clase. Ninguna de las dos opciones es gratis. Elige el eje por el que llegan tus cambios: si el negocio sigue agregando estados, organiza por estado; si sigue agregando operaciones que cada estado debe responder, el condicional o una tabla pueden doler menos.
+La tensión central está entre organizar el código por estado y organizarlo por operación. Los condicionales agrupan todo lo relativo a `cancel` en un método; el patrón Estado agrupa todo lo relativo a `Paid` en una clase. Ninguna de las dos opciones es gratis. Elige el eje por el que llegan tus cambios: si el negocio sigue añadiendo estados, organiza por estado; si sigue añadiendo operaciones que cada estado debe responder, el condicional o una tabla pueden doler menos.
 
 ## Notas de implementación
 
 - **Comparte los objetos de estado sin estado.** Si los estados no guardan datos por pedido, una instancia de cada uno sirve a todos los contextos, que es la idea del [Peso ligero](../peso-ligero/). Si un estado necesita sus propios datos (un recuento de reintentos, un temporizador), crea una instancia nueva en cada transición.
 - **Mantén estrecho `transitionTo`.** TypeScript no tiene clases friend, así que un método público es común. Documéntalo como interno, o pasa a los estados un pequeño callback en lugar de todo el contexto.
 - **Persiste el estado como valor, no el objeto.** Guarda `order.status` en la base de datos y mapéalo de vuelta a una instancia de estado al cargar con una tabla de búsqueda. Haz exhaustivo el mapeo con un `Record<OrderStatus, OrderState>` para que no se pueda olvidar un estado nuevo.
-- **Pon las acciones de entrada y salida en un solo lugar.** Si cada llegada a `Paid` debe enviar un recibo, agrega ganchos `onEnter` y `onExit` llamados por `transitionTo` en lugar de repetir la llamada en cada predecesor.
+- **Pon las acciones de entrada y salida en un solo lugar.** Si cada llegada a `Paid` debe enviar un recibo, añade ganchos `onEnter` y `onExit` llamados por `transitionTo` en lugar de repetir la llamada en cada predecesor.
 - **Registra las transiciones.** Un historial de transiciones, como `history` arriba, es barato e invaluable en los tickets de soporte.
 - **Cuidado con la explosión de estados.** Si varían dos aspectos independientes (pago y preparación de pedidos), una sola clase de estado por combinación se multiplica rápido. Divide en dos máquinas de estados o usa statecharts jerárquicos.
 - **Prueba por estado.** Pon el contexto en un estado dado, intenta cada operación y verifica el resultado o el rechazo. Una prueba guiada por tablas sobre el grafo de transiciones detecta regresiones a bajo coste.

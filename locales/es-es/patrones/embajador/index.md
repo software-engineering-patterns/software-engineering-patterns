@@ -53,8 +53,8 @@ La lógica de conectividad es trabajo real, y pertenece a la relación con el se
 - **Los servicios son políglotas.** Una biblioteca compartida solo ayuda a quienes llaman escritos en el lenguaje al que apunta.
 - **Algún código no puede cambiar.** Las aplicaciones heredadas o de terceros pueden ser imposibles de modificar y, aun así, necesitan el nuevo comportamiento.
 - **La propiedad está dividida.** El equipo dueño de una dependencia a menudo sabe mejor cómo llamarla, pero no es dueño del código de quienes la llaman.
-- **Cada salto cuesta.** Un proceso extra agrega latencia, memoria y otra cosa que desplegar y supervisar.
-- **La localidad importa.** Un auxiliar que se ejecuta en el mismo host que quien llama agrega microsegundos por la interfaz de [loopback](https://en.wikipedia.org/wiki/Loopback); un proxy remoto y compartido agrega un viaje de ida y vuelta por la red y un punto de fallo compartido.
+- **Cada salto cuesta.** Un proceso extra añade latencia, memoria y otra cosa que desplegar y supervisar.
+- **La localidad importa.** Un auxiliar que se ejecuta en el mismo host que quien llama añade microsegundos por la interfaz de [loopback](https://en.wikipedia.org/wiki/Loopback); un proxy remoto y compartido añade un viaje de ida y vuelta por la red y un punto de fallo compartido.
 
 ## Solución
 
@@ -85,7 +85,7 @@ El servicio de pedidos envía una solicitud HTTP simple al puerto local del emba
 
 ## Ejemplo
 
-El embajador de abajo es un pequeño proxy de Node.js para el servicio de inventario. Lee un token rotado del disco en cada solicitud, reintenta solo los métodos idempotentes, usa un tiempo de espera por intento, reparte los reintentos entre las réplicas con un retroceso con fluctuación y agrega un encabezado `traceparent` si quien llama no envió uno.
+El embajador de abajo es un pequeño proxy de Node.js para el servicio de inventario. Lee un token rotado del disco en cada solicitud, reintenta solo los métodos idempotentes, usa un tiempo de espera por intento, reparte los reintentos entre las réplicas con un retroceso con fluctuación y añade un encabezado `traceparent` si quien llama no envió uno.
 
 ```typescript
 // inventory-ambassador.ts: runs as a second container in the order service's pod.
@@ -204,7 +204,7 @@ Del lado de la infraestructura, la especificación del pod lista dos contenedore
 ## Cuándo usarlo
 
 - Varios servicios, posiblemente en distintos lenguajes, necesitan el mismo comportamiento de cliente no trivial hacia una dependencia.
-- Debes agregar reintentos, tiempos de espera, TLS o autenticación a una aplicación heredada o de terceros que no puedes modificar.
+- Debes añadir reintentos, tiempos de espera, TLS o autenticación a una aplicación heredada o de terceros que no puedes modificar.
 - El equipo dueño de una dependencia quiere publicar y actualizar la lógica del lado del cliente para ella de forma independiente de quienes la llaman.
 - Los detalles de conexión (mapas de fragmentos, extremos regionales, orden de conmutación por error) cambian con más frecuencia que la aplicación.
 - Quieres una telemetría uniforme para un tipo de tráfico saliente sin importar qué servicio lo generó.
@@ -227,7 +227,7 @@ Del lado de la infraestructura, la especificación del pod lista dos contenedore
 | El código de la aplicación se mantiene enfocado en los resultados de negocio | Los reintentos en el embajador pueden apilarse con los reintentos en la app o en el servicio de arriba |
 | Registros, métricas y trazado uniformes para las llamadas salientes | Es fácil perder el detalle de los errores en la frontera del proxy |
 
-La tensión central está entre la separación y la transparencia. Sacar la conectividad a un proceso separado la hace reutilizable y desplegable de forma independiente, y también la oculta: la aplicación ya no ve qué réplica respondió, cuántos intentos se hicieron ni por qué falló una llamada. Mantén esa tensión bajo control haciendo que el embajador emita una telemetría precisa, devuelva códigos de estado y encabezados significativos, y documente su política de reintentos para que quienes desarrollan la aplicación no agreguen la suya encima.
+La tensión central está entre la separación y la transparencia. Sacar la conectividad a un proceso separado la hace reutilizable y desplegable de forma independiente, y también la oculta: la aplicación ya no ve qué réplica respondió, cuántos intentos se hicieron ni por qué falló una llamada. Mantén esa tensión bajo control haciendo que el embajador emita una telemetría precisa, devuelva códigos de estado y encabezados significativos, y documente su política de reintentos para que quienes desarrollan la aplicación no añadan la suya encima.
 
 ## Notas de implementación
 
@@ -240,7 +240,7 @@ La tensión central está entre la separación y la transparencia. Sacar la cone
 
 ## Usos conocidos
 
-- Burns y Oppenheimer describen un embajador twemproxy: la aplicación le habla a lo que cree que es un solo memcache en `localhost`, mientras twemproxy fragmenta las solicitudes entre muchas instancias de memcache. El libro de Burns agrega embajadores para la intermediación de servicios y para dividir las solicitudes entre las versiones de producción y experimentales de un servicio.
+- Burns y Oppenheimer describen un embajador twemproxy: la aplicación le habla a lo que cree que es un solo memcache en `localhost`, mientras twemproxy fragmenta las solicitudes entre muchas instancias de memcache. El libro de Burns añade embajadores para la intermediación de servicios y para dividir las solicitudes entre las versiones de producción y experimentales de un servicio.
 - Envoy se despliega con frecuencia como un proxy de salida por pod; las mallas de servicios como Istio automatizan ese despliegue para cada pod, generalizando el embajador en infraestructura de toda la malla.
 - Dapr ejecuta un sidecar al que las aplicaciones llaman en `localhost` para llegar a almacenes de estado, brokers de publicación/suscripción y otros servicios mediante una API uniforme.
 - Cloud SQL Auth Proxy se ejecuta junto a una aplicación y gestiona la autenticación y las conexiones cifradas a las bases de datos gestionadas en Google Cloud.

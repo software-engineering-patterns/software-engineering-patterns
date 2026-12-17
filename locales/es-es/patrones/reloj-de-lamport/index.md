@@ -236,7 +236,7 @@ La tensión central está entre el coste y la información. Un solo entero es lo
 
 ## Notas de implementación
 
-- **Persiste el contador** o reinícialo por encima de cualquier valor que el nodo pudiera haber emitido, por ejemplo, guardando periódicamente una marca alta y agregando un margen al arrancar. Un reloj que retrocede después de un reinicio rompe la garantía.
+- **Persiste el contador** o reinícialo por encima de cualquier valor que el nodo pudiera haber emitido, por ejemplo, guardando periódicamente una marca alta y añadiendo un margen al arrancar. Un reloj que retrocede después de un reinicio rompe la garantía.
 - **Marca antes de enviar.** El envío es un evento; avanza antes de adjuntar la marca de tiempo.
 - **Haz que los clientes lleven la marca.** Devuelve la marca de tiempo en las respuestas y haz que los clientes envíen la más alta que hayan visto. Sin esto, la causalidad de la sesión entre servidores es invisible.
 - **Usa un desempate determinista.** Los IDs de nodo deben ser únicos y compararse de la misma forma en todas partes.
@@ -248,7 +248,7 @@ La tensión central está entre el coste y la información. Un solo entero es lo
 - El artículo de Leslie Lamport de 1978 usó estos relojes para construir un algoritmo distribuido de exclusión mutua, y la idea está en la base de la difusión con orden total.
 - El catálogo de Joshi describe el versionado con relojes de Lamport para un almacén de clave-valor en el que los clientes pasan la marca de tiempo más alta que han visto, la misma estructura que el ejemplo de arriba.
 - Muchas implementaciones de CRDT y de edición colaborativa usan marcas de tiempo de Lamport (con IDs de réplica) para ordenar las operaciones, por ejemplo, en los CRDT de secuencia donde las inserciones concurrentes necesitan un orden determinista.
-- Los relojes lógicos híbridos de CockroachDB, MongoDB y YugabyteDB son relojes de Lamport con un componente de tiempo físico agregado.
+- Los relojes lógicos híbridos de CockroachDB, MongoDB y YugabyteDB son relojes de Lamport con un componente de tiempo físico añadido.
 
 ## Patrones relacionados
 

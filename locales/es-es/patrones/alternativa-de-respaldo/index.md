@@ -245,11 +245,11 @@ Fíjate cómo la página cambia su propia redacción cuando atiende la lista pre
 | --- | --- |
 | Mantiene funcionando la experiencia principal cuando falla una dependencia no crítica | Los datos desactualizados o predeterminados pueden engañar a las personas usuarias o a los sistemas posteriores |
 | Contiene la falla de forma local en lugar de propagarla en cascada | Los caminos de código alternativos rara vez se ejercitan y pueden echarse a perder |
-| Se combina de forma natural con los interruptores automáticos y los tiempos de espera | Agrega un modo que debe diseñarse, probarse y supervisarse |
+| Se combina de forma natural con los interruptores automáticos y los tiempos de espera | Añade un modo que debe diseñarse, probarse y supervisarse |
 | Hace explícitas las prioridades del negocio en el código | Puede enmascarar interrupciones si no se registra el uso de la alternativa y no se alerta sobre él |
-| A menudo es barata cuando la alternativa es una caché o una constante | Las alternativas que llaman a otros servicios agregan nuevos modos de fallo y carga |
+| A menudo es barata cuando la alternativa es una caché o una constante | Las alternativas que llaman a otros servicios añaden nuevos modos de fallo y carga |
 
-La tensión central está entre la disponibilidad y la corrección. Cada alternativa de respaldo cambia la respuesta correcta por una disponible, y ese intercambio está bien para un carrusel y es peligroso para un saldo. La Amazon Builders' Library va más allá y argumenta que muchas estrategias de alternativa de respaldo son arriesgadas en sí mismas, porque rara vez se prueban y cambian el comportamiento del sistema justo en el peor momento. Su consejo es preferir diseños donde el camino «alternativo» sea el que se ejercita todo el tiempo, por ejemplo, atendiendo siempre desde una copia que se actualiza de forma local. Mantén las alternativas simples, locales y visibles, y niégate a agregarlas para los datos que deben ser correctos.
+La tensión central está entre la disponibilidad y la corrección. Cada alternativa de respaldo cambia la respuesta correcta por una disponible, y ese intercambio está bien para un carrusel y es peligroso para un saldo. La Amazon Builders' Library va más allá y argumenta que muchas estrategias de alternativa de respaldo son arriesgadas en sí mismas, porque rara vez se prueban y cambian el comportamiento del sistema justo en el peor momento. Su consejo es preferir diseños donde el camino «alternativo» sea el que se ejercita todo el tiempo, por ejemplo, atendiendo siempre desde una copia que se actualiza de forma local. Mantén las alternativas simples, locales y visibles, y niégate a añadirlas para los datos que deben ser correctos.
 
 ## Notas de implementación
 

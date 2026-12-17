@@ -41,7 +41,7 @@ Permitir que las personas desarrolladoras escriban un analizador para un lenguaj
 
 ## Problema
 
-El panel de pedidos de una tienda en línea tiene un cuadro de búsqueda. El personal de soporte quiere escribir consultas como `status:paid amount>=100 -customer:"ACME Ltd"`. La primera implementación divide por espacios y luego por dos puntos. Falla con los nombres entre comillas que tienen espacios, no puede expresar `>=`, ignora en silencio los errores tipográficos como `amout>100` e informa de cada problema como «consulta inválida». Un segundo intento usa una sola expresión regular grande. Gestiona las comillas pero es ilegible, y nadie se atreve a agregar la sintaxis de rango `created:2026-03-01..2026-03-31` que pidió el equipo de finanzas.
+El panel de pedidos de una tienda en línea tiene un cuadro de búsqueda. El personal de soporte quiere escribir consultas como `status:paid amount>=100 -customer:"ACME Ltd"`. La primera implementación divide por espacios y luego por dos puntos. Falla con los nombres entre comillas que tienen espacios, no puede expresar `>=`, ignora en silencio los errores tipográficos como `amout>100` e informa de cada problema como «consulta inválida». Un segundo intento usa una sola expresión regular grande. Gestiona las comillas pero es ilegible, y nadie se atreve a añadir la sintaxis de rango `created:2026-03-01..2026-03-31` que pidió el equipo de finanzas.
 
 Un generador de analizadores como ANTLR o yacc resolvería la gramática, pero trae un paso de compilación, código generado que mantener sincronizado, un lenguaje de gramáticas separado que aprender y una biblioteca de tiempo de ejecución, todo para una gramática de diez reglas dentro de una aplicación web. Un [analizador de descenso recursivo](https://en.wikipedia.org/wiki/Recursive_descent_parser) escrito a mano es una opción razonable, pero cada regla reimplementa las mismas tareas: seguir la posición, probar alternativas, retroceder, recolectar errores, saltarse los espacios en blanco.
 
@@ -53,7 +53,7 @@ Lo que quieres es la claridad de una gramática, la comodidad del código simple
 - **Las gramáticas crecen.** Los operadores nuevos y la sintaxis nueva llegan con el tiempo; el analizador debe seguir siendo fácil de cambiar.
 - **Los mensajes de error importan.** Las personas usuarias necesitan saber dónde se equivocó la entrada y qué se esperaba.
 - **Los tipos deberían fluir.** La salida del analizador debería ser un [árbol de sintaxis abstracta](https://en.wikipedia.org/wiki/Abstract_syntax_tree) con tipos o un objeto del dominio, no cadenas sueltas.
-- **Coste de las herramientas.** Un archivo de gramática separado y un generador de código agregan complejidad de compilación que puede no pagarse sola.
+- **Coste de las herramientas.** Un archivo de gramática separado y un generador de código añaden complejidad de compilación que puede no pagarse sola.
 - **El rendimiento suele ser secundario,** pero no siempre: las entradas muy grandes o los caminos calientes favorecen a los analizadores generados o ajustados a mano.
 
 ## Solución
@@ -238,7 +238,7 @@ if (!bad.ok) console.log(bad.message);
 //                   ^ expected ">=", "<=", ">", "<", ":" at column 19
 ```
 
-Agregar la sintaxis de rango de fechas después es un analizador nuevo (`seq(date, literal(".."), date)`) agregado a `value`. Cada pieza puede probarse unitariamente: `quoted('"a \\"b\\""', 0)` devuelve la cadena sin escapes y la posición después de la comilla de cierre.
+Añadir la sintaxis de rango de fechas después es un analizador nuevo (`seq(date, literal(".."), date)`) añadido a `value`. Cada pieza puede probarse unitariamente: `quoted('"a \\"b\\""', 0)` devuelve la cadena sin escapes y la posición después de la comilla de cierre.
 
 ## Cuándo usarlo
 

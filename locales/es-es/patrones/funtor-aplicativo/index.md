@@ -77,7 +77,7 @@ Extiende un funtor con dos operaciones:
 
 A partir de estas derivas las formas ergonómicas. `map2(fa, fb, f)` combina dos valores; un auxiliar para «combinar registros» (a menudo llamado `sequenceS`, `zipOrAccumulate` o `mapN`) convierte un objeto de campos envueltos en un objeto envuelto. `Promise.all` es este auxiliar para las promesas.
 
-Las leyes (identidad, composición, homomorfismo, intercambio) se reducen a una promesa práctica: `of` no agrega efectos, y combinar es asociativo, así que la forma en que agrupas tus campos no cambia el resultado.
+Las leyes (identidad, composición, homomorfismo, intercambio) se reducen a una promesa práctica: `of` no añade efectos, y combinar es asociativo, así que la forma en que agrupas tus campos no cambia el resultado.
 
 Los participantes son:
 
@@ -251,7 +251,7 @@ async function loadCheckout(cartId: string, customerId: string, country: string)
 | --- | --- |
 | Recolecta todos los errores en una sola pasada en lugar de detenerse en el primero | No puede expresar pasos que dependen de resultados anteriores |
 | Los efectos independientes pueden ejecutarse de forma concurrente | El estilo `ap` currificado es poco familiar y difícil de leer en TypeScript |
-| La forma del cómputo es estática, así que las herramientas pueden inspeccionarlo, agruparlo en lotes o documentarlo | Requiere una forma de combinar errores, lo que agrega trabajo de diseño |
+| La forma del cómputo es estática, así que las herramientas pueden inspeccionarlo, agruparlo en lotes o documentarlo | Requiere una forma de combinar errores, lo que añade trabajo de diseño |
 | Los analizadores se mantienen pequeños, independientes y reutilizables | Mezclar código que acumula y código que hace cortocircuito requiere cuidado en las fronteras |
 | Los constructores simples combinan las partes envueltas sin código de pegamento nuevo | Los tipos de validación normalmente carecen de un `flatMap` que cumpla las leyes y concuerde con su `ap` |
 

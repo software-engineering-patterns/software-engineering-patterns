@@ -44,7 +44,7 @@ Quitar del trabajo del equipo de la aplicación la gestión de servidores y la p
 
 Un equipo pequeño opera una funcionalidad de procesamiento de documentos para un producto de contabilidad. Los clientes suben recibos; el sistema extrae los importes con un servicio de reconocimiento óptico de caracteres (OCR), los clasifica y guarda los resultados. El uso es irregular: tranquilo por la noche y los fines de semana, y luego miles de cargas en los últimos tres días de cada mes, cuando los clientes corren a cerrar sus libros.
 
-Hoy la funcionalidad se ejecuta en una flota de máquinas virtuales dimensionada para el pico de fin de mes. Durante 27 días al mes están casi ociosas, y aun así alguien parchea sus sistemas operativos, rota sus certificados y recibe alertas cuando se llena un disco. A fin de mes, a veces la flota sigue siendo demasiado pequeña, y el equipo corre a agregar capacidad a mano. El equipo tiene cuatro ingenieros. Prefieren dedicar su tiempo a la precisión de la clasificación que a la planificación de capacidad y la higiene de los servidores.
+Hoy la funcionalidad se ejecuta en una flota de máquinas virtuales dimensionada para el pico de fin de mes. Durante 27 días al mes están casi ociosas, y aun así alguien parchea sus sistemas operativos, rota sus certificados y recibe alertas cuando se llena un disco. A fin de mes, a veces la flota sigue siendo demasiado pequeña, y el equipo corre a añadir capacidad a mano. El equipo tiene cuatro ingenieros. Prefieren dedicar su tiempo a la precisión de la clasificación que a la planificación de capacidad y la higiene de los servidores.
 
 ## Contexto y fuerzas
 
@@ -53,7 +53,7 @@ Hoy la funcionalidad se ejecuta en una flota de máquinas virtuales dimensionada
 - **Trabajo con forma de evento.** Buena parte del trabajo lo dispara de forma natural algo: una carga, un mensaje, una solicitud HTTP, un horario.
 - **Modelo de costes.** El pago por uso es barato con volumen bajo o en ráfagas, y puede volverse caro con volumen alto y constante.
 - **Restricciones de la plataforma.** Las funciones tienen límites de tiempo de ejecución, topes de memoria, disco local limitado y ningún estado garantizado entre invocaciones.
-- **Latencia.** Una función que no se ha ejecutado recientemente puede necesitar un [arranque en frío](https://en.wikipedia.org/wiki/Cold_start_(computing)), lo que agrega latencia a la primera solicitud.
+- **Latencia.** Una función que no se ha ejecutado recientemente puede necesitar un [arranque en frío](https://en.wikipedia.org/wiki/Cold_start_(computing)), lo que añade latencia a la primera solicitud.
 - **Dependencia del proveedor.** Los disparadores, los permisos y los servicios gestionados son específicos de cada proveedor.
 
 ## Solución
@@ -221,7 +221,7 @@ La infraestructura se describe en prosa porque vive fuera del código de la apli
 
 | Ventajas | Desventajas |
 | --- | --- |
-| No hay servidores que aprovisionar, parchear ni dimensionar | Los arranques en frío agregan latencia a las funciones que se usan poco |
+| No hay servidores que aprovisionar, parchear ni dimensionar | Los arranques en frío añaden latencia a las funciones que se usan poco |
 | Escala automáticamente, incluso hasta cero | Los límites de tiempo de ejecución, memoria y tamaño de carga útil restringen el diseño |
 | Pago por uso; muy barato con volumen bajo o en ráfagas | Caro con carga alta y sostenida en comparación con la capacidad reservada |
 | Unidades desplegables pequeñas y enfocadas, con ciclos de publicación rápidos | Fuerte acoplamiento a los disparadores, servicios y permisos del proveedor |
@@ -237,7 +237,7 @@ La tensión central está entre el apalancamiento operativo y el control. Sin se
 - **Protege los sistemas posteriores.** Una función puede escalar a cientos de instancias concurrentes en segundos, lo que puede agotar las conexiones de una base de datos relacional. Limita la concurrencia, usa un proxy de conexiones o pon una cola enfrente ([Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/)).
 - **Inicializa fuera del manejador.** Crea los clientes y carga la configuración en el ámbito del módulo para que las invocaciones en caliente los reutilicen, y mantén pequeños los paquetes de despliegue para acortar los arranques en frío.
 - **Evita las cadenas de funciones.** Que una función invoque a otra de forma síncrona duplica el coste y la latencia. Usa colas, enrutadores de eventos o un servicio de flujos de trabajo gestionado para la orquestación, o el patrón [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/) para el trabajo largo detrás de HTTP.
-- **Observa todo.** Usa [Registro estructurado](../registro-estructurado/), identificadores de correlación y [Rastreo distribuido](../rastreo-distribuido/). Supervisa las limitaciones de tasa, los errores, la duración y la antigüedad de las colas, no solo las invocaciones.
+- **Observa todo.** Usa [Registro estructurado](../registro-estructurado/), identificadores de correlación y [Trazado distribuido](../trazado-distribuido/). Supervisa las limitaciones de tasa, los errores, la duración y la antigüedad de las colas, no solo las invocaciones.
 - **Gestiona la configuración como código.** Define las funciones, los disparadores y los permisos con herramientas de infraestructura como código, y guarda los secretos en un almacén de secretos gestionado en lugar de en variables de entorno en texto plano ([Gestión de secretos](../gestión-de-secretos/)).
 
 ## Usos conocidos

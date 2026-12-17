@@ -38,11 +38,11 @@ Dejar de obligar a un solo modelo de datos a servir dos trabajos muy distintos. 
 
 ## Problema
 
-Un sistema de pedidos de venta al por mayor tiene un esquema relacional normalizado: `orders`, `order_lines`, `customers`, `products`, `shipments`. La clase `Order` de la capa de dominio protege las reglas: no puedes enviar un pedido que fue cancelado, y no puedes agregar líneas después de que se envió.
+Un sistema de pedidos de venta al por mayor tiene un esquema relacional normalizado: `orders`, `order_lines`, `customers`, `products`, `shipments`. La clase `Order` de la capa de dominio protege las reglas: no puedes enviar un pedido que fue cancelado, y no puedes añadir líneas después de que se envió.
 
 El problema empieza del lado de lectura. La página «Mis pedidos» del portal de clientes necesita el número de pedido, el nombre para mostrar del cliente, el número de artículos, el total, el estado del envío y el enlace de rastreo, para 50 pedidos a la vez, ordenados y filtrados. Construir eso desde el modelo de dominio significa cargar agregados `Order` completos con todas sus líneas, y luego hacer joins con clientes y envíos. La consulta lleva siete joins, el mapeador objeto-relacional lanza decenas de consultas extra y la página es lenta. Mientras tanto, el panel de ventas quiere totales por región y día, y el almacén quiere una lista de preparación de pedidos agrupada por ubicación.
 
-El equipo intenta servir todo esto desde un solo modelo. Agregan columnas desnormalizadas a `orders` para el portal, que ahora el código de escritura debe acordarse de actualizar. Agregan a `Order` propiedades de carga perezosa que solo usa el panel. Las lecturas son 50 veces más frecuentes que las escrituras, pero ambas comparten una base de datos, así que un informe pesado ralentiza la creación de pedidos. Cada cambio a una pantalla arriesga romper una regla de negocio, y cada cambio a una regla de negocio arriesga romper una pantalla.
+El equipo intenta servir todo esto desde un solo modelo. Añaden columnas desnormalizadas a `orders` para el portal, que ahora el código de escritura debe acordarse de actualizar. Añaden a `Order` propiedades de carga perezosa que solo usa el panel. Las lecturas son 50 veces más frecuentes que las escrituras, pero ambas comparten una base de datos, así que un informe pesado ralentiza la creación de pedidos. Cada cambio a una pantalla arriesga romper una regla de negocio, y cada cambio a una regla de negocio arriesga romper una pantalla.
 
 ## Contexto y fuerzas
 
@@ -71,7 +71,7 @@ Los participantes son:
 
 El nombre viene de Greg Young, que generalizó el principio de [Separación de comandos y consultas](../separación-de-comandos-y-consultas/) de Bertrand Meyer de los métodos individuales a la arquitectura de un sistema. La separación de comandos y consultas dice que un solo método debería cambiar el estado o devolver un valor, no ambas cosas. CQRS dice que los *modelos* que cambian el estado y los que responden preguntas deberían estar separados. CQRS también se combina a menudo con la [Fuente de eventos](../fuente-de-eventos/), donde el modelo de escritura se guarda como una secuencia de eventos, pero ambos son independientes: el ejemplo de abajo guarda el estado actual de forma ordinaria y usa los eventos solo para actualizar el lado de lectura.
 
-La descripción de 2011 de Martin Fowler viene con una advertencia que se aplica aquí también: para la mayoría de los sistemas, CQRS agrega una complejidad arriesgada. Aplícalo a [Contextos delimitados](../contexto-delimitado/) específicos donde las necesidades de lectura y escritura de verdad divergen, nunca como opción por defecto para todo un sistema.
+La descripción de 2011 de Martin Fowler viene con una advertencia que se aplica aquí también: para la mayoría de los sistemas, CQRS añade una complejidad arriesgada. Aplícalo a [Contextos delimitados](../contexto-delimitado/) específicos donde las necesidades de lectura y escritura de verdad divergen, nunca como opción por defecto para todo un sistema.
 
 ## Estructura
 
@@ -231,7 +231,7 @@ await commands.placeOrder({
 const page = await queries.listForCustomer("cust-77");
 ```
 
-Fíjate en lo que te compra la división. La clase `Order` no tiene campos de visualización, ni carga perezosa, ni métodos de informes. Las filas de lectura llevan un nombre de cliente desnormalizado, así que el portal nunca hace joins. Podrías agregar una segunda proyección que alimente un índice de búsqueda o una tabla de ventas diarias sin tocar para nada el lado de escritura. Fíjate también en lo que cuesta: la proyección debe ser [idempotente](https://en.wikipedia.org/wiki/Idempotence) porque los mensajes se pueden entregar dos veces, debe lidiar con eventos que llegan fuera de orden, y `page` puede todavía no incluir `ord-1042`.
+Fíjate en lo que te compra la división. La clase `Order` no tiene campos de visualización, ni carga perezosa, ni métodos de informes. Las filas de lectura llevan un nombre de cliente desnormalizado, así que el portal nunca hace joins. Podrías añadir una segunda proyección que alimente un índice de búsqueda o una tabla de ventas diarias sin tocar para nada el lado de escritura. Fíjate también en lo que cuesta: la proyección debe ser [idempotente](https://en.wikipedia.org/wiki/Idempotence) porque los mensajes se pueden entregar dos veces, debe lidiar con eventos que llegan fuera de orden, y `page` puede todavía no incluir `ord-1042`.
 
 ## Cuándo usarlo
 
@@ -256,7 +256,7 @@ Fíjate en lo que te compra la división. La clase `Order` no tiene campos de vi
 | Cada modelo es más simple y está enfocado en un trabajo | Dos modelos, más el código de sincronización, que construir y mantener |
 | Los modelos de lectura tienen la forma de cada pantalla, así que las consultas son rápidas y triviales | La consistencia eventual aparece como «lo guardé pero no lo veo» |
 | Las lecturas y las escrituras escalan de forma independiente, incluso en almacenes distintos | Las proyecciones deben gestionar duplicados, reordenamientos y reconstrucciones |
-| Se pueden agregar vistas nuevas sin tocar la lógica de negocio | Más infraestructura: colas, retransmisores, supervisión del retraso de las proyecciones |
+| Se pueden añadir vistas nuevas sin tocar la lógica de negocio | Más infraestructura: colas, retransmisores, supervisión del retraso de las proyecciones |
 | El modelo de escritura queda libre de preocupaciones de informes y visualización | Es fácil aplicarlo de más, convirtiendo funcionalidades simples en sistemas distribuidos |
 
 La tensión central está entre la claridad del modelo y la simplicidad del sistema. La división hace que cada mitad sea muchísimo más fácil de razonar, pero el conjunto se vuelve un pequeño sistema distribuido, con retraso, garantías de entrega y procedimientos de reconstrucción. Ese intercambio vale la pena cuando las necesidades de lectura y escritura de verdad divergen, y es malo cuando no. Un paso intermedio útil es mantener primero rutas de código separadas para comandos y consultas sobre una sola base de datos; obtienes la mayor parte de la claridad del código y puedes pasar a almacenes separados después si la carga lo exige.

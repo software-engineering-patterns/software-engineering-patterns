@@ -182,7 +182,7 @@ La duplicación deliberada a veces es la mejor elección:
 - [Regla de tres](../regla-de-tres/): una protección contra la consolidación prematura, que decide cuándo la duplicación se ha ganado una abstracción.
 - [Extraer función](../extraer-función/) y [Parametrizar función](../parametrizar-función/): las refactorizaciones principales para fusionar copias.
 - [Subir método](../subir-método/): consolida los duplicados que viven en subclases hermanas.
-- [Cirugía de escopeta](../cirugía-de-escopeta/): el síntoma, al momento del cambio, de las copias dispersas.
+- [Cirugía de escopeta](../cirugía-de-escopeta/): el síntoma, en el momento del cambio, de las copias dispersas.
 - [Programación de culto al cargo](../programación-de-culto-al-cargo/): copiar sin entender; a menudo viaja junto con el copiar y pegar.
 
 ## Referencias y lecturas adicionales

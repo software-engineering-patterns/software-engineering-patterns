@@ -108,7 +108,7 @@ classDiagram
     JsonLinesInventoryImport ..> JsonLinesRecordReader : creates
 ```
 
-`InventoryImport.run()` llama a `createReader()` y luego habla solo con `RecordReader`. Cada creador concreto sobrescribe ese único método. Las dos jerarquías corren en paralelo: una subclase de creador por cada clase de producto. Esa estructura paralela es a la vez la fortaleza del patrón (cada emparejamiento es explícito) y su principal coste.
+`InventoryImport.run()` llama a `createReader()` y luego habla solo con `RecordReader`. Cada creador concreto sobrescribe ese único método. Las dos jerarquías se ejecutan en paralelo: una subclase de creador por cada clase de producto. Esa estructura paralela es a la vez la fortaleza del patrón (cada emparejamiento es explícito) y su principal coste.
 
 ## Ejemplo
 
@@ -248,7 +248,7 @@ Si prefieres no usar subclases, haz la clase concreta y pásale la fábrica por 
 | Ventajas | Desventajas |
 | --- | --- |
 | El flujo del creador depende solo de la interfaz del producto | Requiere una subclase por producto, aunque la subclase sea de una línea |
-| Se agregan productos nuevos sin editar el creador, según el [Principio abierto-cerrado](../principio-abierto-cerrado/) | Las jerarquías paralelas de creadores y productos tienden a crecer juntas |
+| Se añaden productos nuevos sin editar el creador, según el [Principio abierto-cerrado](../principio-abierto-cerrado/) | Las jerarquías paralelas de creadores y productos tienden a crecer juntas |
 | Una costura natural para pruebas: sobrescribe el método para devolver un falso | La herencia acopla las subclases a los detalles internos de la clase base |
 | Una implementación predeterminada se puede sobrescribir de forma selectiva | La clase concreta se elige lejos de donde se usa, lo que es más difícil de rastrear |
 | Encaja con frameworks construidos en torno a la extensión por subclases | Llamar un método sobrescribible desde un constructor base lo ejecuta antes de que la subclase esté inicializada |

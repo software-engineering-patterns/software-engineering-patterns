@@ -45,7 +45,7 @@ Bloquear un conjunto de objetos relacionados como una sola unidad, para que una 
 
 Un sistema de pedidos B2B guarda una orden de compra como una fila `orders` con muchas `order_lines` y una fila `shipping_addresses`. La regla de negocio es que el total de un pedido no puede superar el crédito aprobado del cliente para ese pedido. Cada fila tiene su propia columna de versión, como sugiere el [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/).
 
-Dos compradores de la empresa del cliente editan el mismo pedido en borrador. Lin sube la cantidad de la línea 3. Sam agrega una nueva línea 12. Cada cambio, verificado contra el total del pedido en el momento en que se cargó, cabe dentro del límite de crédito. Cada cambio toca filas distintas, así que ambas verificaciones de versión tienen éxito. Juntos llevan el pedido por encima del límite, y nada lo detectó.
+Dos compradores de la empresa del cliente editan el mismo pedido en borrador. Lin sube la cantidad de la línea 3. Sam añade una nueva línea 12. Cada cambio, verificado contra el total del pedido en el momento en que se cargó, cabe dentro del límite de crédito. Cada cambio toca filas distintas, así que ambas verificaciones de versión tienen éxito. Juntos llevan el pedido por encima del límite, y nada lo detectó.
 
 También hay problemas más pequeños. Para cargar el pedido para edición con bloqueo pesimista, necesitas un bloqueo en el encabezado, en la dirección y en cada línea, lo que implica muchas filas de bloqueo y un riesgo de interbloqueo si dos sesiones los bloquean en distinto orden. Con el bloqueo optimista, debes acordarte de verificar la versión de cada línea que leíste, incluso las que no cambiaste, o tendrás lecturas inconsistentes. Y cuando se inserta una línea nueva, no hay ninguna fila existente que bloquear.
 
@@ -292,7 +292,7 @@ async function lockOrderForLine(db: Tx, locks: { acquire(type: string, id: strin
 | Ventajas | Desventajas |
 | --- | --- |
 | Un bloqueo o una versión por transacción de negocio en lugar de muchos. | Menos concurrencia: las ediciones no relacionadas dentro de un grupo ahora entran en conflicto. |
-| Las invariantes de todo el grupo quedan protegidas. | Cada escritura a un miembro debe tocar la raíz, lo que agrega una escritura. |
+| Las invariantes de todo el grupo quedan protegidas. | Cada escritura a un miembro debe tocar la raíz, lo que añade una escritura. |
 | Sin interbloqueos por el orden de los bloqueos dentro del grupo. | Los miembros necesitan una forma barata de encontrar su raíz. |
 | Las inserciones y eliminaciones de hijos quedan cubiertas. | Elegir las fronteras del grupo es una decisión de diseño fácil de equivocar. |
 | Coincide con las fronteras de los agregados de DDD. | Un grupo grande se vuelve un punto caliente de contención. |

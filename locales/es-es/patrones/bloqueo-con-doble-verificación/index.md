@@ -43,7 +43,7 @@ Tu servicio de facturación llama a un proveedor de pagos que usa credenciales d
 
 La primera versión revisa «¿tengo un token fresco?» y obtiene uno si no. Con poco tráfico funciona. Luego un despliegue reinicia el servicio en horas pico, y llegan 200 solicitudes en el primer segundo. Cada una ve «no hay token», cada una llama al extremo de tokens, y el proveedor rechaza la mayoría por exceder su límite de tasa. Esas solicitudes fallan, y la expiración de la siguiente hora dispara la misma estampida a menor escala. Esa es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) con una [manada atronadora](https://en.wikipedia.org/wiki/Thundering_herd_problem) incluida.
 
-La corrección obvia es poner toda la secuencia de «revisar y quizá obtener» bajo un candado. Es correcta, pero ahora cada solicitud, durante toda la hora en que el token es válido, se forma en un candado solo para leer una cadena que casi nunca cambia. En un entorno de ejecución multihilo esa serialización aparece como contención en cada solicitud; en un entorno de ejecución asíncrono agrega un salto de cola y convierte solicitudes concurrentes en una fila india cuando cualquiera de ellas tarda en liberar.
+La corrección obvia es poner toda la secuencia de «revisar y quizá obtener» bajo un candado. Es correcta, pero ahora cada solicitud, durante toda la hora en que el token es válido, se forma en un candado solo para leer una cadena que casi nunca cambia. En un entorno de ejecución multihilo esa serialización aparece como contención en cada solicitud; en un entorno de ejecución asíncrono añade un salto de cola y convierte solicitudes concurrentes en una fila india cuando cualquiera de ellas tarda en liberar.
 
 Quieres el candado solo cuando puede importar: cuando el token falta o está vencido.
 
@@ -219,7 +219,7 @@ Para la inicialización pura de una sola vez en JavaScript, existe un modismo a�
 | Garantiza que el trabajo caro se ejecute una vez por cada transición necesaria | La corrección depende del modelo de memoria del lenguaje, no solo del código |
 | Evita los refrescos en manada atronadora de credenciales y cachés compartidas | Dos revisiones y un candado son más difíciles de leer que una primitiva perezosa |
 | Funciona para valores que expiran, a diferencia de las primitivas de inicialización de una sola vez | Quienes llegan durante un refresco lento todavía esperan en el candado |
-| Es fácil agregar observabilidad alrededor del camino lento | La gestión de fallos (¿qué pasa si la inicialización lanza un error?) necesita un diseño explícito |
+| Es fácil añadir observabilidad alrededor del camino lento | La gestión de fallos (¿qué pasa si la inicialización lanza un error?) necesita un diseño explícito |
 
 La tensión central está entre la velocidad en el camino común y la confianza en la corrección. El patrón existe puramente como una optimización, y su lectura sin candado es exactamente el tipo de carrera de datos que los modelos de memoria están diseñados para hacer indefinida o sorprendente. Paga por el ingenio solo cuando puedas mostrar que el candado importa, y prefiere una primitiva de biblioteca que otra persona ya demostró correcta. Cuando sí lo escribas a mano, mantenlo pequeño, comenta la razón de ambas revisiones y mantén el paso de publicación como una sola asignación de un valor completamente construido.
 
@@ -230,7 +230,7 @@ La tensión central está entre la velocidad en el camino común y la confianza 
 - **Copia a una local antes de revisar.** Lee el campo compartido una vez en una variable local y prueba la local, como hace el ejemplo. Leer el campo dos veces puede devolver dos valores distintos.
 - **Decide qué significa un fallo.** Si la inicialización lanza un error, deja el campo sin asignar para que la siguiente persona que llama pueda intentarlo de nuevo. Guardar en caché para siempre una promesa rechazada es un error común en el modismo de «guardar la promesa en caché».
 - **Refresca antes de la expiración.** Un margen (el ejemplo usa 60 segundos) significa que quienes llaman refrescan mientras el token antiguo todavía funciona, así que las solicitudes en curso no fallan en el límite.
-- **Prueba con concurrencia.** Lanza muchas llamadas concurrentes contra un inicializador falso que cuente las llamadas y se resuelva lento, y luego verifica que el recuento sea uno. En lenguajes con hilos, agrega pruebas de estrés en hardware con orden débil como ARM, y usa herramientas como ThreadSanitizer o jcstress.
+- **Prueba con concurrencia.** Lanza muchas llamadas concurrentes contra un inicializador falso que cuente las llamadas y se resuelva lento, y luego verifica que el recuento sea uno. En lenguajes con hilos, añade pruebas de estrés en hardware con orden débil como ARM, y usa herramientas como ThreadSanitizer o jcstress.
 - **Memoria compartida en JavaScript.** Si alguna vez compartes estado entre worker threads con `SharedArrayBuffer`, las mismas preocupaciones del modelo de memoria vuelven; usa operaciones de `Atomics` tanto para la primera revisión como para la publicación.
 
 ## Usos conocidos

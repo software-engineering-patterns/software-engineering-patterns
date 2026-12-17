@@ -42,7 +42,7 @@ Mantenerse disponible para lecturas y escrituras cuando nodos individuales está
 
 ## Problema
 
-Una tienda en línea guarda el carrito de compras de cada cliente en un almacén replicado. Los carritos se escriben constantemente, y un carrito que no puede aceptar «agregar al carrito» durante una venta pierde dinero real. Con la [Replicación primario-réplica](../replicación-primario-réplica/), cada escritura de carrito pasa por un primario por partición. Cuando muere el host de ese primario, las escrituras a sus carritos fallan hasta que la detección de fallos lo nota (varios segundos) y se promueve una réplica. Durante un pico, unos cuantos segundos de escrituras fallidas en miles de carritos son muchos checkouts abandonados. Y un primario que solo está lento, por una pausa larga de recolección de basura o un vecino ruidoso, es peor que uno muerto: no es lo bastante lento para disparar la conmutación por error, pero sí lo bastante lento para dañar cada solicitud.
+Una tienda en línea guarda el carrito de compras de cada cliente en un almacén replicado. Los carritos se escriben constantemente, y un carrito que no puede aceptar «añadir al carrito» durante una venta pierde dinero real. Con la [Replicación primario-réplica](../replicación-primario-réplica/), cada escritura de carrito pasa por un primario por partición. Cuando muere el host de ese primario, las escrituras a sus carritos fallan hasta que la detección de fallos lo nota (varios segundos) y se promueve una réplica. Durante un pico, unos cuantos segundos de escrituras fallidas en miles de carritos son muchos checkouts abandonados. Y un primario que solo está lento, por una pausa larga de recolección de basura o un vecino ruidoso, es peor que uno muerto: no es lo bastante lento para disparar la conmutación por error, pero sí lo bastante lento para dañar cada solicitud.
 
 Lo que quiere la tienda es un almacén donde ningún nodo individual importe, donde una escritura tenga éxito mientras haya suficientes réplicas alcanzables, y donde una réplica lenta simplemente pierda la votación.
 
@@ -227,7 +227,7 @@ async function addToCart(customerId: string, sku: string, qty: number, writer: s
 }
 ```
 
-La fusión por unión tiene un defecto conocido que los autores de Dynamo aceptaron: un artículo quitado de un lado y conservado en el otro puede reaparecer. Para un carrito, ese es un fallo mejor que perder un artículo agregado. Si los quitados importan, usa un conjunto observed-remove de la familia del [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/).
+La fusión por unión tiene un defecto conocido que los autores de Dynamo aceptaron: un artículo quitado de un lado y conservado en el otro puede reaparecer. Para un carrito, ese es un fallo mejor que perder un artículo añadido. Si los quitados importan, usa un conjunto observed-remove de la familia del [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/).
 
 ## Cuándo usarlo
 
@@ -251,7 +251,7 @@ La fusión por unión tiene un defecto conocido que los autores de Dynamo acepta
 | Sin líder, sin conmutación por error, sin elección | Consistencia más débil; las lecturas desactualizadas son posibles incluso con quórums en casos límite |
 | Las escrituras siguen disponibles mientras hasta N - W réplicas están caídas | Las escrituras concurrentes producen conflictos que la aplicación debe resolver |
 | Las réplicas lentas pierden la votación, lo que mejora la latencia de cola | Cada solicitud se reparte a N nodos, lo que multiplica el tráfico de red |
-| Consistencia ajustable por solicitud mediante W y R | Los procesos de reparación (reparación en lectura, antientropía, pistas) agregan carga operativa |
+| Consistencia ajustable por solicitud mediante W y R | Los procesos de reparación (reparación en lectura, antientropía, pistas) añaden carga operativa |
 | Escala de forma horizontal con hashing consistente | Razonar sobre la corrección es más difícil que con un solo registro ordenado |
 
 La tensión central es que la misma libertad que quita al líder también quita el orden único de las escrituras. Un líder te da una sola historia gratis; sin él obtienes varias historias parciales que deben fusionarse. El solape de los quórums reduce la brecha, así que la mayoría de las lecturas ven la última escritura, pero no te da transacciones ni linealizabilidad. La replicación sin líder vale la pena cuando tus datos pueden fusionarse de forma sensata y tu negocio valora «siempre se puede escribir» por encima de «siempre al día».

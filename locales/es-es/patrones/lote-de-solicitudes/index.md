@@ -42,14 +42,14 @@ Aumentar el rendimiento y reducir el coste por solicitud enviando muchas solicit
 
 Un servicio de inventario recibe reservas de existencias desde el checkout. Cada reserva es diminuta: un SKU, una cantidad y un ID de pedido, unos 80 bytes de carga. El servicio de inventario es un clúster replicado, y cada escritura pasa por su líder, que la anexa a un [Registro de escritura anticipada](../registro-de-escritura-anticipada/), obliga al registro a escribirse en disco y la replica.
 
-Durante una venta relámpago, el checkout envía 20 000 reservas por segundo. Cada una se vuelve su propio mensaje de red con sus propios encabezados, su propia llamada al sistema en ambos extremos, su propia pasada de serialización y, en el líder, su propio vaciado a disco. Un vaciado cuesta alrededor de un milisegundo incluso en almacenamiento rápido, así que un líder que vacía por solicitud se topa con un techo cercano a 1000 escrituras por segundo, por pequeña que sea cada escritura. La red también es ineficiente: la sobrecarga de TCP y del enmarcado puede ser mayor que los 80 bytes de carga. El clúster se satura en una fracción de lo que sus discos y enlaces podrían mover, y agregar más instancias de checkout solo alarga la cola.
+Durante una venta relámpago, el checkout envía 20 000 reservas por segundo. Cada una se vuelve su propio mensaje de red con sus propios encabezados, su propia llamada al sistema en ambos extremos, su propia pasada de serialización y, en el líder, su propio vaciado a disco. Un vaciado cuesta alrededor de un milisegundo incluso en almacenamiento rápido, así que un líder que vacía por solicitud se topa con un techo cercano a 1000 escrituras por segundo, por pequeña que sea cada escritura. La red también es ineficiente: la sobrecarga de TCP y del enmarcado puede ser mayor que los 80 bytes de carga. El clúster se satura en una fracción de lo que sus discos y enlaces podrían mover, y añadir más instancias de checkout solo alarga la cola.
 
 Ninguno de los costes individuales depende mucho de cuántos datos lleva el mensaje. Un vaciado de 64 KB cuesta más o menos lo mismo que uno de 80 bytes. El desperdicio está en pagar esos costes fijos miles de veces.
 
 ## Contexto y fuerzas
 
 - **Los costes fijos por mensaje dominan.** Los encabezados, las llamadas al sistema, los cambios de contexto, las confirmaciones y los vaciados a disco cuestan más o menos lo mismo si el mensaje lleva una solicitud o cien.
-- **Los presupuestos de latencia son reales.** Esperar a llenar un lote agrega retraso a cada solicitud que contiene. Quienes llaman no aceptarán esperas sin límite.
+- **Los presupuestos de latencia son reales.** Esperar a llenar un lote añade retraso a cada solicitud que contiene. Quienes llaman no aceptarán esperas sin límite.
 - **La carga es dispareja.** Bajo carga pesada, los lotes se llenan al instante. Bajo carga ligera, un lote podría nunca llenarse, así que el tiempo también debe disparar un envío.
 - **Fallo parcial.** Una solicitud de un lote puede fallar la validación mientras las demás tienen éxito. Quienes llaman necesitan resultados individuales.
 - **Límites de tamaño de los mensajes.** Los servidores, los brokers y los proxies limitan el tamaño de los mensajes. Un lote que crece sin límite se rechaza.
@@ -225,8 +225,8 @@ En el servidor, el manejador correspondiente valida cada reserva, anexa cada una
 ## Cuándo no usarlo
 
 - La latencia importa más que el rendimiento y el tráfico es ligero, así que los lotes rara vez se llenan y cada solicitud paga el tiempo de espera completo.
-- Las solicitudes ya son grandes. Agrupar cargas grandes sobre todo agrega presión de memoria y hace que un fallo afecte más trabajo.
-- El servidor procesa cada solicitud de forma independiente sin un coste compartido que amortizar; agrupar entonces solo agrega una espera.
+- Las solicitudes ya son grandes. Agrupar cargas grandes sobre todo añade presión de memoria y hace que un fallo afecte más trabajo.
+- El servidor procesa cada solicitud de forma independiente sin un coste compartido que amortizar; agrupar entonces solo añade una espera.
 - Quienes llaman necesitan que las solicitudes de un lote tengan éxito o fallen juntas. Eso es una transacción; usa un protocolo que ofrezca una en lugar de suponer que un lote es atómico.
 - El objetivo es eliminar las solicitudes idénticas duplicadas. Eso es la [Fusión de solicitudes](../fusión-de-solicitudes/).
 - El objetivo es dejar de esperar las respuestas entre solicitudes. Eso es una [Canalización de solicitudes](../canalización-de-solicitudes/), que puedes combinar con el agrupamiento.
@@ -235,7 +235,7 @@ En el servidor, el manejador correspondiente valida cada reserva, anexa cada una
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Rendimiento mucho mayor para las solicitudes pequeñas | Agrega hasta un tiempo de espera del lote de latencia por solicitud |
+| Rendimiento mucho mayor para las solicitudes pequeñas | Añade hasta un tiempo de espera del lote de latencia por solicitud |
 | Menos mensajes, llamadas al sistema y vaciados a disco | Cliente más complejo: búfer, temporizadores, enrutamiento de resultados |
 | Mejor eficiencia de compresión y serialización con cargas más grandes | Un fallo de transporte hace fallar cada solicitud del lote |
 | El servidor puede optimizar el trabajo masivo (un solo vaciado, una consulta masiva) | Notificar errores por solicitud necesita un formato de cable más rico |

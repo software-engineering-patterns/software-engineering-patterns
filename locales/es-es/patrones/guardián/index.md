@@ -52,7 +52,7 @@ Podrías seguir parchando cada extremo, pero el problema estructural se mantiene
 - **Los extremos públicos se atacan constantemente.** Cualquier proceso expuesto a internet verá entradas mal formadas, escaneos e intentos de exploits todos los días.
 - **Los secretos quieren vivir lejos del borde.** Las credenciales de las bases de datos, las claves de firma y las claves de almacenamiento deberían estar en un proceso al que la entrada no fiable nunca llegue sin filtrar.
 - **La validación es repetitiva y fácil de olvidar.** Los límites de tamaño, las revisiones del tipo de contenido, las revisiones del esquema y la higiene de los encabezados son iguales para muchos extremos y se omiten cuando cada equipo los escribe a mano.
-- **Cada salto cuesta latencia y dinero.** Un host separado agrega un viaje de ida y vuelta por la red, otro despliegue y otra cosa que escalar.
+- **Cada salto cuesta latencia y dinero.** Un host separado añade un viaje de ida y vuelta por la red, otro despliegue y otra cosa que escalar.
 - **El guardián ahora es un punto de estrangulamiento.** Si falla o no se da abasto, toda la aplicación deja de estar disponible.
 - **La validación en dos lugares se desvía.** El guardián y el host de confianza deben coincidir en cómo es una solicitud válida, o uno rechazará lo que el otro acepta.
 
@@ -209,7 +209,7 @@ Algunas decisiones son deliberadas. La tabla de rutas es una lista de permitidos
 
 - Herramientas internas en una red privada con una base de personas usuarias pequeña y de confianza, donde el salto extra compra poco.
 - Caminos críticos en latencia donde un viaje de ida y vuelta adicional por la red es inaceptable y el host de confianza ya valida a fondo.
-- Cuando una [Pasarela de API](../pasarela-de-api/) o un firewall de aplicaciones web existente ya impone las mismas reglas y se ejecuta aislado de tus secretos. Agregar un segundo guardián detrás solo duplica el trabajo.
+- Cuando una [Pasarela de API](../pasarela-de-api/) o un firewall de aplicaciones web existente ya impone las mismas reglas y se ejecuta aislado de tus secretos. Añadir un segundo guardián detrás solo duplica el trabajo.
 - Cuando los clientes necesitan acceso directo a objetos binarios grandes. Dales un token acotado y con tiempo limitado con la [Clave de valet](../clave-de-valet/) en lugar de transmitir gigabytes a través de un validador.
 - Como sustituto de la validación dentro del host de confianza. Si te tienta quitar revisiones del host de confianza porque «el guardián lo hace», perdiste la defensa en profundidad que justificaba el patrón.
 
@@ -217,13 +217,13 @@ Algunas decisiones son deliberadas. La tabla de rutas es una lista de permitidos
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los secretos y el almacenamiento son inalcanzables desde el borde público | El salto extra de red agrega latencia a cada solicitud |
+| Los secretos y el almacenamiento son inalcanzables desde el borde público | El salto extra de red añade latencia a cada solicitud |
 | Comprometer al guardián rinde poco | Otro servicio que desplegar, parchar, supervisar y escalar |
 | Validación y saneamiento de solicitudes centrales y consistentes | Punto único de fallo a menos que se ejecute de forma redundante |
 | Las solicitudes mal formadas y demasiado grandes nunca consumen recursos del host de confianza | Las reglas de validación pueden desviarse de lo que espera el host de confianza |
 | Un punto de auditoría claro para cada solicitud externa | Los equipos pueden tratar por error al guardián como la única línea de defensa |
 
-La tensión central es el aislamiento contra el coste. Cada separación que agregas (proceso separado, host separado, red separada, identidad separada) hace más difícil escalar una intrusión, y cada una también agrega latencia, carga operativa y un componente que puede fallar. Decide según lo que expondría un compromiso del borde. Si la respuesta es «la base de datos de pagos», paga por el aislamiento. Si es «un catálogo de productos de solo lectura», una pasarela bien configurada probablemente basta.
+La tensión central es el aislamiento contra el coste. Cada separación que añades (proceso separado, host separado, red separada, identidad separada) hace más difícil escalar una intrusión, y cada una también añade latencia, carga operativa y un componente que puede fallar. Decide según lo que expondría un compromiso del borde. Si la respuesta es «la base de datos de pagos», paga por el aislamiento. Si es «un catálogo de productos de solo lectura», una pasarela bien configurada probablemente basta.
 
 ## Notas de implementación
 
@@ -247,7 +247,7 @@ La tensión central es el aislamiento contra el coste. Cada separación que agre
 - [Clave de valet](../clave-de-valet/): les da a los clientes un token estrecho y con tiempo limitado para el acceso directo al almacenamiento; el guardián los mantiene completamente lejos del almacenamiento. A menudo aparecen juntos.
 - [Pasarela de API](../pasarela-de-api/): un punto de entrada único general para el enrutamiento, la composición y los asuntos transversales; un guardián es más estrecho y se define por su aislamiento de los secretos.
 - [Descarga en la pasarela](../descarga-en-la-pasarela/): mueve asuntos compartidos como TLS y la autenticación a una pasarela por conveniencia; el guardián mueve la validación a un host separado por seguridad.
-- [Defensa en profundidad](../defensa-en-profundidad/): el principio al que sirve el guardián; agrega una capa y no debe reemplazar a las demás.
+- [Defensa en profundidad](../defensa-en-profundidad/): el principio al que sirve el guardián; añade una capa y no debe reemplazar a las demás.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): el guardián guarda solo los permisos que necesita para reenviar solicitudes.
 - [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): trata cada salto como no fiable, lo que te empuja a autenticar también el canal entre el guardián y el host.
 - [Validación de entradas](../validación-de-entradas/): la actividad central que realiza el guardián en nombre del host de confianza.

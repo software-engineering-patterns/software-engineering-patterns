@@ -49,7 +49,7 @@ Los receptores podrían olfatear la forma («si `total` es un objeto, debe ser e
 
 ## Contexto y fuerzas
 
-- **Los formatos evolucionan.** Los requisitos de negocio cambian el significado de los campos, agregan estructuras y retiran campos. La [evolución de esquemas](https://en.wikipedia.org/wiki/Schema_evolution) es un hecho de la vida.
+- **Los formatos evolucionan.** Los requisitos de negocio cambian el significado de los campos, añaden estructuras y retiran campos. La [evolución de esquemas](https://en.wikipedia.org/wiki/Schema_evolution) es un hecho de la vida.
 - **Los emisores y los receptores despliegan de forma independiente.** En cualquier integración con más de un equipo, habrá una ventana en la que coexistan versiones antiguas y nuevas.
 - **Los mensajes sobreviven al código.** Los mensajes esperan en colas, se quedan en logs y tópicos, y se reproducen meses después.
 - **La forma no es el significado.** Dos formatos pueden ser estructuralmente idénticos y semánticamente distintos, así que los receptores no pueden inferir el formato de forma fiable.
@@ -58,7 +58,7 @@ Los receptores podrían olfatear la forma («si `total` es un objeto, debe ser e
 
 ## Solución
 
-Agrega un indicador de formato a cada mensaje, en el encabezado o en una posición fija del cuerpo, y haz que los receptores lo lean antes de interpretar cualquier otra cosa. El libro Enterprise Integration Patterns describe tres formas:
+Añade un indicador de formato a cada mensaje, en el encabezado o en una posición fija del cuerpo, y haz que los receptores lo lean antes de interpretar cualquier otra cosa. El libro Enterprise Integration Patterns describe tres formas:
 
 - **Número de versión**: un identificador simple como `2` u `orders.order-placed.v2`. Los emisores y los receptores comparten la definición de cada versión mediante documentación, código o contratos.
 - **Clave foránea**: un identificador que apunta a un documento de formato guardado en otro sitio, como un ID de esquema en un registro de esquemas o una URL a un JSON Schema. Pequeño en la transmisión, pero el receptor necesita acceso al registro.
@@ -210,10 +210,10 @@ La subida desde la versión 1 codifica conocimiento real («la versión 1 signif
 
 ## Cuándo no usarlo
 
-- El productor y el consumidor se despliegan juntos como una unidad y ningún mensaje persiste entre versiones; un campo de formato agrega ceremonia sin beneficio.
-- Tu formato de serialización ya gestiona la evolución compatible y solo haces cambios compatibles. Agregar campos opcionales para un [Lector tolerante](../lector-tolerante/) no necesita subir la versión.
+- El productor y el consumidor se despliegan juntos como una unidad y ningún mensaje persiste entre versiones; un campo de formato añade ceremonia sin beneficio.
+- Tu formato de serialización ya gestiona la evolución compatible y solo haces cambios compatibles. Añadir campos opcionales para un [Lector tolerante](../lector-tolerante/) no necesita subir la versión.
 - Cada formato tiene su propio canal natural, y un [Canal por tipo de datos](../canal-por-tipo-de-datos/) por tipo es más simple para tu topología.
-- Te tienta versionar cada cambio pequeño. Una versión por cada campo agregado crea docenas de decodificadores; reserva las versiones nuevas para los cambios incompatibles.
+- Te tienta versionar cada cambio pequeño. Una versión por cada campo añadido crea docenas de decodificadores; reserva las versiones nuevas para los cambios incompatibles.
 
 ## Ventajas y desventajas
 

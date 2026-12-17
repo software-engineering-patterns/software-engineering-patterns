@@ -51,7 +51,7 @@ La lógica de conteo son veinte líneas. La lógica de distribución, recuperaci
 - **Los datos exceden una máquina.** Tanto el tiempo de lectura como la memoria te obligan a repartir el trabajo.
 - **Las máquinas fallan.** Con cientos de nodos, un fallo durante un proceso de varias horas es lo esperado, no lo excepcional.
 - **Mover datos es caro.** El ancho de banda de red es más escaso que el ancho de banda del disco local, así que el cómputo debería ir hacia los datos.
-- **La mayoría de los análisis comparten una forma.** Extraer algo por registro, agrupar por una clave, agregar por grupo.
+- **La mayoría de los análisis comparten una forma.** Extraer algo por registro, agrupar por una clave, añadir por grupo.
 - **Las personas desarrolladoras no son expertas en sistemas distribuidos.** El modelo debe ser lo bastante simple para que quienes desarrollan aplicaciones escriban procesos correctos.
 - **El rendimiento le gana a la latencia.** Los resultados en minutos u horas son aceptables para las preguntas por lotes.
 
@@ -199,7 +199,7 @@ Fíjate en lo que escribe quien crea el proceso: tres funciones pequeñas sin co
 ## Cuándo usarlo
 
 - Necesitas procesar conjuntos de datos demasiado grandes para una sola máquina, por lotes, con resultados en minutos u horas.
-- El cómputo encaja con la forma «transformar cada registro, agrupar por clave, agregar cada grupo», como contar, indexar, unir o construir índices invertidos.
+- El cómputo encaja con la forma «transformar cada registro, agrupar por clave, añadir cada grupo», como contar, indexar, unir o construir índices invertidos.
 - El trabajo es [vergonzosamente paralelo](https://en.wikipedia.org/wiki/Embarrassingly_parallel) por registro, y la agregación por clave puede avanzar de forma independiente.
 - Ejecutas sobre máquinas comunes donde los fallos son rutina y deben gestionarse automáticamente.
 - Quieres un modelo simple y restringido que muchas personas desarrolladoras puedan usar correctamente.

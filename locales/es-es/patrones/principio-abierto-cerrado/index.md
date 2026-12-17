@@ -3,7 +3,7 @@ title: Principio abierto-cerrado
 slug: principio-abierto-cerrado
 category: principles
 kind: principle
-summary: Diseña los módulos para que puedas agregar comportamiento nuevo escribiendo código nuevo, en lugar de editar código que ya funciona y del que depende otro código.
+summary: Diseña los módulos para que puedas añadir comportamiento nuevo escribiendo código nuevo, en lugar de editar código que ya funciona y del que depende otro código.
 aliases:
   - OCP
   - Principio abierto/cerrado
@@ -28,11 +28,11 @@ related:
 
 ## Resumen
 
-El Principio abierto-cerrado (OCP, por sus siglas en inglés) dice que un módulo de software debería estar abierto a la extensión y cerrado a la modificación. Cuando los requisitos crecen en una dirección predecible, como un método de pago nuevo, un tipo de descuento nuevo o un formato de exportación nuevo, deberías poder soportarlos agregando una pieza de código nueva, sin volver a abrir y volver a probar el módulo que ya funciona. La herramienta que lo hace posible es una abstracción colocada exactamente donde se espera la variación.
+El Principio abierto-cerrado (OCP, por sus siglas en inglés) dice que un módulo de software debería estar abierto a la extensión y cerrado a la modificación. Cuando los requisitos crecen en una dirección predecible, como un método de pago nuevo, un tipo de descuento nuevo o un formato de exportación nuevo, deberías poder soportarlos añadiendo una pieza de código nueva, sin volver a abrir y volver a probar el módulo que ya funciona. La herramienta que lo hace posible es una abstracción colocada exactamente donde se espera la variación.
 
 ## Enunciado
 
-Bertrand Meyer introdujo el principio en *Object-Oriented Software Construction* (1988): los módulos deberían estar a la vez abiertos y cerrados. Un módulo está abierto si todavía puedes extenderlo, por ejemplo agregando campos u operaciones. Está cerrado si está disponible para que otros módulos lo usen, con una descripción estable y bien definida.
+Bertrand Meyer introdujo el principio en *Object-Oriented Software Construction* (1988): los módulos deberían estar a la vez abiertos y cerrados. Un módulo está abierto si todavía puedes extenderlo, por ejemplo añadiendo campos u operaciones. Está cerrado si está disponible para que otros módulos lo usen, con una descripción estable y bien definida.
 
 La redacción de Robert C. Martin, que es la que la mayoría cita hoy, es:
 
@@ -42,7 +42,7 @@ Es la «O» de SOLID.
 
 ## Origen
 
-El problema de Meyer era la tensión entre la reutilización y la evolución. Una vez que un módulo de biblioteca se publica y otros equipos compilan contra él, cambiarlo es caro y arriesgado: puede que cada cliente necesite recompilarse, volver a probarse o corregirse. Sin embargo, los requisitos siguen creciendo. La respuesta de Meyer fue la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) de implementación: deja intacta la clase publicada y crea una subclase que agregue lo que necesitas. El original se queda cerrado; la jerarquía se queda abierta.
+El problema de Meyer era la tensión entre la reutilización y la evolución. Una vez que un módulo de biblioteca se publica y otros equipos compilan contra él, cambiarlo es caro y arriesgado: puede que cada cliente necesite recompilarse, volver a probarse o corregirse. Sin embargo, los requisitos siguen creciendo. La respuesta de Meyer fue la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) de implementación: deja intacta la clase publicada y crea una subclase que añada lo que necesitas. El original se queda cerrado; la jerarquía se queda abierta.
 
 Martin volvió sobre el principio en un artículo de 1996 en *C++ Report*, «The Open-Closed Principle», y más tarde en *Agile Software Development* (2002) y *Clean Architecture* (2017). Su versión mueve el mecanismo de heredar la implementación a depender de interfaces abstractas. El código cliente depende de una abstracción; el comportamiento nuevo llega como implementaciones nuevas de esa abstracción. Este «OCP polimórfico» es la forma que usa hoy la mayoría de quienes programan, y funciona igual de bien con interfaces y tipos de función de TypeScript que con clases base abstractas.
 
@@ -50,17 +50,17 @@ Craig Larman enmarcó después una idea muy relacionada como las [Variaciones pr
 
 ## Explicación
 
-El OCP es un enunciado sobre el coste del cambio. Editar un módulo que funciona tiene costes más allá de la edición misma: tienes que entender el código existente, evitar romper a sus otros llamadores, volver a ejecutar y quizá reescribir sus pruebas, y volver a desplegar todo lo que lo incluye. Si agregas un caso nuevo a una sentencia `switch` en una función central de precios, cada llamador de esa función ahora ejecuta código cambiado. Si agregas una clase nueva que implementa una interfaz existente, nada de lo que ya funciona cambió en absoluto.
+El OCP es un enunciado sobre el coste del cambio. Editar un módulo que funciona tiene costes más allá de la edición misma: tienes que entender el código existente, evitar romper a sus otros llamadores, volver a ejecutar y quizá reescribir sus pruebas, y volver a desplegar todo lo que lo incluye. Si añades un caso nuevo a una sentencia `switch` en una función central de precios, cada llamador de esa función ahora ejecuta código cambiado. Si añades una clase nueva que implementa una interfaz existente, nada de lo que ya funciona cambió en absoluto.
 
 El principio trata de la dirección. Ningún módulo puede estar cerrado contra todos los cambios posibles, y Martin es explícito al respecto: el cierre debe ser estratégico. Eliges los tipos de cambio que quieres absorber a bajo coste, pones una abstracción en ese punto y aceptas que otros tipos de cambio seguirán requiriendo modificación. Un motor de impuestos podría estar abierto a jurisdicciones nuevas y cerrado contra ellas, y a la vez estar completamente abierto a la modificación cuando cambia todo el concepto de factura.
 
 Tres ideas hacen funcionar el OCP en la práctica:
 
 - **Una abstracción en el punto de variación.** Una interfaz, un tipo de función, una [unión discriminada](https://en.wikipedia.org/wiki/Tagged_union) con un registro o una tabla de configuración. El cliente depende de ella, no de las variantes concretas.
-- **Un punto de composición.** En algún lugar, a menudo al arrancar la aplicación, las variantes concretas se registran o se inyectan. Este es el único lugar que sí cambia cuando agregas una variante, y debería ser pequeño y aburrido.
+- **Un punto de composición.** En algún lugar, a menudo al arrancar la aplicación, las variantes concretas se registran o se inyectan. Este es el único lugar que sí cambia cuando añades una variante, y debería ser pequeño y aburrido.
 - **Sustituibilidad.** Las implementaciones nuevas deben respetar el contrato de la abstracción, o el cliente tiene que empezar a verificar qué variante recibió, lo que lo vuelve a abrir a la modificación. Por eso el OCP depende del [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/).
 
-Hay un límite conocido, el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem). Los diseños orientados a objetos hacen fácil agregar tipos nuevos (clases nuevas) y difícil agregar operaciones nuevas (cada clase debe cambiar). Los diseños funcionales con uniones etiquetadas hacen fácil agregar operaciones nuevas (funciones nuevas) y difícil agregar tipos nuevos (cada función debe cambiar). El OCP en cualquiera de los dos estilos trata de elegir el eje a lo largo del cual esperas el cambio.
+Hay un límite conocido, el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem). Los diseños orientados a objetos hacen fácil añadir tipos nuevos (clases nuevas) y difícil añadir operaciones nuevas (cada clase debe cambiar). Los diseños funcionales con uniones etiquetadas hacen fácil añadir operaciones nuevas (funciones nuevas) y difícil añadir tipos nuevos (cada función debe cambiar). El OCP en cualquiera de los dos estilos trata de elegir el eje a lo largo del cual esperas el cambio.
 
 ## Ejemplo
 
@@ -169,7 +169,7 @@ export class PromotionEngine {
 }
 ```
 
-Ahora marketing quiere una promoción de fidelización: los clientes recurrentes con un cupón obtienen un importe fijo de descuento en pedidos por encima de un umbral. Agregas una clase y la registras. `PromotionEngine` y las reglas existentes quedan intactos.
+Ahora marketing quiere una promoción de fidelización: los clientes recurrentes con un cupón obtienen un importe fijo de descuento en pedidos por encima de un umbral. Añades una clase y la registras. `PromotionEngine` y las reglas existentes quedan intactos.
 
 ```typescript
 interface LoyaltyDirectory {
@@ -214,14 +214,14 @@ const result = engine.apply({
 console.log(result.applied, result.totalDiscountCents);
 ```
 
-Dos cosas siguen abiertas a la modificación a propósito. La raíz de composición cambia cada vez que se agrega una regla, lo cual está bien porque no contiene lógica. Y la política de acumulación del motor (aquí, un tope en el subtotal) sigue siendo una sola decisión dentro del motor: si marketing después quiere «gana la mejor promoción individual», modificarás el motor. Eso es el cierre estratégico: cerraste el diseño contra los tipos de regla nuevos, el cambio que esperas cada semana, y no contra una política de acumulación nueva, que esperas rara vez.
+Dos cosas siguen abiertas a la modificación a propósito. La raíz de composición cambia cada vez que se añade una regla, lo cual está bien porque no contiene lógica. Y la política de acumulación del motor (aquí, un tope en el subtotal) sigue siendo una sola decisión dentro del motor: si marketing después quiere «gana la mejor promoción individual», modificarás el motor. Eso es el cierre estratégico: cerraste el diseño contra los tipos de regla nuevos, el cambio que esperas cada semana, y no contra una política de acumulación nueva, que esperas rara vez.
 
 ## Cuándo usarlo
 
 - Llegan con regularidad variantes nuevas del mismo concepto: proveedores de pagos, paqueterías, formatos de archivo, canales de notificación, reglas de precios.
 - El mismo `switch` o la misma cadena de `if` sobre un código de tipo aparece en varios lugares y debe mantenerse sincronizada.
 - El módulo lo usan otros equipos o se publica como biblioteca, así que modificarlo los obliga a volver a probar o a volver a desplegar.
-- Quieres que terceros u otros equipos agreguen comportamiento sin acceso a tu código fuente, como en un sistema de [Plugin](../plugin/).
+- Quieres que terceros u otros equipos añadan comportamiento sin acceso a tu código fuente, como en un sistema de [Plugin](../plugin/).
 - Un módulo central es crítico y está bien probado, y quieres que las funcionalidades nuevas lleguen sin ningún riesgo para las rutas existentes.
 
 ## Cuándo no usarlo
@@ -256,16 +256,16 @@ Dos cosas siguen abiertas a la modificación a propósito. La raíz de composici
 | Las variantes nuevas se publican sin tocar código probado | Capas de abstracción e indirección extra |
 | Menor riesgo de regresiones en los módulos centrales | Requiere predecir el eje de cambio, y las predicciones pueden estar equivocadas |
 | Habilita los plugins y las contribuciones de otros equipos | El comportamiento queda repartido entre muchas clases pequeñas |
-| Elimina los switches de tipo duplicados | Agregar una operación nueva ahora puede tocar cada implementación |
-| Las variantes son fáciles de probar de forma aislada | La lógica de composición y registro agrega su propia complejidad |
+| Elimina los switches de tipo duplicados | Añadir una operación nueva ahora puede tocar cada implementación |
+| Las variantes son fáciles de probar de forma aislada | La lógica de composición y registro añade su propia complejidad |
 
-La tensión central está entre la flexibilidad y la simplicidad. Cada punto de extensión es una apuesta a que llegará un tipo de cambio en particular. Cuando la apuesta sale bien, agregar funcionalidades es barato y seguro. Cuando no, pagaste por una indirección que nadie usa. Haz la apuesta con evidencia: deja que el primer cambio concreto de un tipo te muestre dónde va la costura, y luego cierra el diseño solo contra ese tipo de cambio.
+La tensión central está entre la flexibilidad y la simplicidad. Cada punto de extensión es una apuesta a que llegará un tipo de cambio en particular. Cuando la apuesta sale bien, añadir funcionalidades es barato y seguro. Cuando no, pagaste por una indirección que nadie usa. Haz la apuesta con evidencia: deja que el primer cambio concreto de un tipo te muestre dónde va la costura, y luego cierra el diseño solo contra ese tipo de cambio.
 
 ## Patrones relacionados
 
 - [Variaciones protegidas](../variaciones-protegidas/): la generalización de Larman de la misma idea, más allá de las clases.
 - [Estrategia](../estrategia/): el patrón estructural más directo para mantener cerrado a un cliente mientras varían los algoritmos.
-- [Plugin](../plugin/): el OCP a nivel de despliegue, agregando comportamiento mediante módulos entregados por separado.
+- [Plugin](../plugin/): el OCP a nivel de despliegue, añadiendo comportamiento mediante módulos entregados por separado.
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): las implementaciones nuevas deben poder sustituirse, o el cierre se rompe.
 - [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/): hace que el módulo de alto nivel sea dueño de la abstracción que implementan las variantes.
 - [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/): la refactorización que normalmente introduce el OCP en el código existente.

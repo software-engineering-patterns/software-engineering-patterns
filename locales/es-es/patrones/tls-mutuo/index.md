@@ -44,7 +44,7 @@ Autenticar a ambas partes de una conexión con claves que nunca salen de manos d
 
 ## Problema
 
-Tu servicio de pagos corre en un clúster junto a otros cuarenta servicios. Hoy confía en cualquier solicitud que llega por la red interna, porque «solo nuestros servicios pueden llegar a él». Después, una vulnerabilidad en un contenedor de analítica de marketing le da a un atacante una shell dentro del clúster. Desde ahí llama directamente al endpoint interno de reembolsos del servicio de pagos. Nada lo detiene, porque la red era la única verificación.
+Tu servicio de pagos se ejecuta en un clúster junto a otros cuarenta servicios. Hoy confía en cualquier solicitud que llega por la red interna, porque «solo nuestros servicios pueden llegar a él». Después, una vulnerabilidad en un contenedor de analítica de marketing le da a un atacante una shell dentro del clúster. Desde ahí llama directamente al endpoint interno de reembolsos del servicio de pagos. Nada lo detiene, porque la red era la única verificación.
 
 Intentas añadir claves de API compartidas entre servicios. Ahora hay cientos de secretos de larga duración en variables de entorno, cada servicio que tiene una clave puede hacerse pasar por su dueño, las claves casi nunca se rotan porque rotarlas significa despliegues coordinados, y una clave capturada de un log funciona desde cualquier parte. Sigues sin tener una respuesta fuerte a «¿qué carga de trabajo es esta, de verdad?».
 

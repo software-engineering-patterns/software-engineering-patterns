@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-El Polimorfismo, como principio GRASP (General Responsibility Assignment Software Patterns), te dice dónde debería vivir el comportamiento cuando difiere según el tipo: en los tipos mismos, detrás de una operación que todos implementan. En lugar de código que pregunta «¿qué clase de cosa es esta?» y se ramifica, cada clase de cosa responde por sí misma. Agregar una clase nueva significa entonces agregar un tipo nuevo, no buscar cada `switch` que conoce la lista vieja.
+El Polimorfismo, como principio GRASP (General Responsibility Assignment Software Patterns), te dice dónde debería vivir el comportamiento cuando difiere según el tipo: en los tipos mismos, detrás de una operación que todos implementan. En lugar de código que pregunta «¿qué clase de cosa es esta?» y se ramifica, cada clase de cosa responde por sí misma. Añadir una clase nueva significa entonces añadir un tipo nuevo, no buscar cada `switch` que conoce la lista antigua.
 
 ## Intención
 
@@ -35,7 +35,7 @@ Larman tomó prestado el nombre de la característica del lenguaje, lo que puede
 
 ## Problema
 
-Una tienda en línea vende tres tipos de productos: bienes físicos enviados desde un almacén, descargas digitales y tarjetas de regalo entregadas por correo. El código de cumplimiento empezó solo con bienes físicos, y cada tipo nuevo se agregó con una verificación de tipo:
+Una tienda en línea vende tres tipos de productos: bienes físicos enviados desde un almacén, descargas digitales y tarjetas de regalo entregadas por correo. El código de cumplimiento empezó solo con bienes físicos, y cada tipo nuevo se añadió con una verificación de tipo:
 
 ```typescript
 function fulfill(line: OrderLine) {
@@ -55,7 +55,7 @@ function shippingWeightGrams(line: OrderLine) {
 }
 ```
 
-La misma prueba de tipo aparece en el cumplimiento, las devoluciones, el envío, los impuestos y el correo de confirmación: el smell de los [Switches repetidos](../switches-repetidos/). `OrderLine` tiene campos opcionales que solo tienen sentido para un tipo (`weightGrams`, `recipientEmail`), protegidos por aserciones de no nulo que le mienten al compilador. Cuando el negocio agrega suscripciones, alguien actualiza cuatro de los cinco switches. El quinto devuelve en silencio `undefined` desde `isReturnable`, que es falsy, y nadie se da cuenta hasta que un cliente se queja.
+La misma prueba de tipo aparece en el cumplimiento, las devoluciones, el envío, los impuestos y el correo de confirmación: el smell de los [Switches repetidos](../switches-repetidos/). `OrderLine` tiene campos opcionales que solo tienen sentido para un tipo (`weightGrams`, `recipientEmail`), protegidos por aserciones de no nulo que le mienten al compilador. Cuando el negocio añade suscripciones, alguien actualiza cuatro de los cinco switches. El quinto devuelve en silencio `undefined` desde `isReturnable`, que es falsy, y nadie se da cuenta hasta que un cliente se queja.
 
 ## Contexto y fuerzas
 
@@ -103,7 +103,7 @@ classDiagram
     Order o--> OrderLine
 ```
 
-`Order` guarda una lista de valores `OrderLine` y le pide a cada uno que haga su parte. Nunca nombra un tipo de línea concreto. Agregar `SubscriptionLine` significa escribir una clase que implementa la interfaz; `Order` y todos los demás clientes se quedan como están.
+`Order` guarda una lista de valores `OrderLine` y le pide a cada uno que haga su parte. Nunca nombra un tipo de línea concreto. Añadir `SubscriptionLine` significa escribir una clase que implementa la interfaz; `Order` y todos los demás clientes se quedan como están.
 
 ## Ejemplo
 
@@ -182,7 +182,7 @@ console.log(order.needsShipping());       // true
 console.log(order.returnableLines(12).map((l) => l.sku)); // ["TENT-2P"]
 ```
 
-Ahora el compilador te protege. Agrega `SubscriptionLine implements OrderLine` y olvida `isReturnable`, y la compilación falla. Compáralo con la cadena de `if` original, donde una rama faltante compilaba y devolvía `undefined`.
+Ahora el compilador te protege. Añade `SubscriptionLine implements OrderLine` y olvida `isReturnable`, y la compilación falla. Compáralo con la cadena de `if` original, donde una rama faltante compilaba y devolvía `undefined`.
 
 ### La alternativa funcional
 
@@ -204,19 +204,19 @@ function weightGrams(line: Line): number {
 }
 ```
 
-Con la verificación `never`, agregar una variante hace que cada `switch` incompleto deje de compilar, así que el problema de la desalineación desaparece. Los dos estilos se intercambian a lo largo del [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem): las clases hacen baratos los tipos nuevos y caras las operaciones nuevas; las uniones hacen baratas las operaciones nuevas y caros los tipos nuevos.
+Con la verificación `never`, añadir una variante hace que cada `switch` incompleto deje de compilar, así que el problema de la desalineación desaparece. Los dos estilos se intercambian a lo largo del [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem): las clases hacen baratos los tipos nuevos y caras las operaciones nuevas; las uniones hacen baratas las operaciones nuevas y caros los tipos nuevos.
 
 ## Cuándo usarlo
 
 - La misma prueba de tipo (`kind`, `type`, `instanceof`) aparece en varias funciones: la señal clásica.
-- Se agregan variantes nuevas más a menudo que operaciones nuevas.
+- Se añaden variantes nuevas más a menudo que operaciones nuevas.
 - Cada variante tiene sus propios datos que no tienen sentido para las demás.
-- Quieres un punto de conexión donde otros equipos o terceros agreguen variantes sin editar tu código.
+- Quieres un punto de conexión donde otros equipos o terceros añadan variantes sin editar tu código.
 - Estás envolviendo varios sistemas externos (motores de impuestos, proveedores de pagos, paqueterías) detrás de una interfaz, como hace Larman con los adaptadores para distintas calculadoras de impuestos.
 
 ## Cuándo no usarlo
 
-- Se agregan operaciones nuevas más a menudo que variantes nuevas, y las variantes son un conjunto cerrado que te pertenece. Una unión discriminada con switches exhaustivos, un [Tipo de datos algebraico](../tipo-de-datos-algebraico/) o un [Visitante](../visitante/) a menudo es más simple.
+- Se añaden operaciones nuevas más a menudo que variantes nuevas, y las variantes son un conjunto cerrado que te pertenece. Una unión discriminada con switches exhaustivos, un [Tipo de datos algebraico](../tipo-de-datos-algebraico/) o un [Visitante](../visitante/) a menudo es más simple.
 - Hay dos variantes y un solo lugar que las distingue. Un solo condicional es más claro que una jerarquía de interfaces.
 - La variación está en un algoritmo elegido en tiempo de ejecución y no en el tipo de objeto. Eso es la [Estrategia](../estrategia/).
 - La variación depende del estado interno cambiante de un objeto y no de su tipo. Eso es el [Estado](../estado/).
@@ -227,13 +227,13 @@ Con la verificación `never`, agregar una variante hace que cada `switch` incomp
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina las pruebas de tipo repetidas; el comportamiento de cada variante vive en una clase | Agregar una operación nueva significa editar cada variante |
-| Se agregan variantes nuevas sin cambiar a los clientes | La lógica de una operación queda repartida entre varios archivos |
+| Elimina las pruebas de tipo repetidas; el comportamiento de cada variante vive en una clase | Añadir una operación nueva significa editar cada variante |
+| Se añaden variantes nuevas sin cambiar a los clientes | La lógica de una operación queda repartida entre varios archivos |
 | Los datos específicos de una variante viven solo en esa variante | Las jerarquías de herencia profundas se vuelven rígidas; prefiere interfaces y composición |
 | El compilador obliga a que cada variante implemente cada operación | El comportamiento puede ser más difícil de encontrar: «ir a la definición» cae en la interfaz |
 | Encaja de forma natural con los plugins y los adaptadores a sistemas externos | Las variantes pueden absorber dependencias (servicios, clientes) que no deberían conocer |
 
-La tensión central es el problema de la expresión. El Polimorfismo organiza el código por variante: todo lo de las tarjetas de regalo está en `GiftCardLine`. Los condicionales y las uniones organizan el código por operación: todo lo del peso está en `weightGrams`. Ninguno es universalmente mejor. Elige el polimorfismo cuando el conjunto de tipos está abierto o creciendo y cada tipo es rico; elige las uniones cuando el conjunto está cerrado y se siguen agregando operaciones.
+La tensión central es el problema de la expresión. El Polimorfismo organiza el código por variante: todo lo de las tarjetas de regalo está en `GiftCardLine`. Los condicionales y las uniones organizan el código por operación: todo lo del peso está en `weightGrams`. Ninguno es universalmente mejor. Elige el polimorfismo cuando el conjunto de tipos está abierto o creciendo y cada tipo es rico; elige las uniones cuando el conjunto está cerrado y se siguen añadiendo operaciones.
 
 ## Notas de implementación
 

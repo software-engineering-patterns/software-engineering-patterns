@@ -46,7 +46,7 @@ Cuatro llamadores conocen ahora la coreografía interna de cinco subsistemas. Cu
 - **La coreografía es conocimiento.** El orden de las llamadas y las compensaciones ante fallos son reglas de negocio y pertenecen a un solo lugar.
 - **El acoplamiento se extiende.** Cada cliente que llama directamente a clases del subsistema es un lugar más que se rompe cuando esas clases cambian.
 - **Algunos clientes necesitan los detalles.** La herramienta del almacén realmente necesita la API de reservas de grano fino de inventario, así que ocultar el subsistema por completo sería un error.
-- **Una capa más es una cosa más que mantener.** Una fachada que solo renombra métodos agrega indirección sin beneficio.
+- **Una capa más es una cosa más que mantener.** Una fachada que solo renombra métodos añade indirección sin beneficio.
 
 ## Solución
 
@@ -218,7 +218,7 @@ La herramienta del almacén, que necesita reservar y liberar existencias a mano,
 
 ## Cuándo no usarlo
 
-- La fachada solo reenviaría cada método uno a uno. Eso es un [Intermediario innecesario](../intermediario-innecesario/), y agrega una capa sin simplificar nada.
+- La fachada solo reenviaría cada método uno a uno. Eso es un [Intermediario innecesario](../intermediario-innecesario/), y añade una capa sin simplificar nada.
 - Los clientes necesitan la mayor parte de la flexibilidad del subsistema. Obligarlos a pasar por una fachada estrecha lleva a una fachada que crece sin fin y que refleja el subsistema.
 - La interfaz ya existe y necesitas que coincida con otra interfaz esperada. Eso es un [Adaptador](../adaptador/).
 - El subsistema vive del otro lado de una red y el objetivo es hacer menos viajes de ida y vuelta. Quieres una [Fachada remota](../fachada-remota/) o una [Pasarela de API](../pasarela-de-api/), que traen preocupaciones de serialización, versionado y latencia que una fachada en proceso no tiene.
@@ -229,9 +229,9 @@ La herramienta del almacén, que necesita reservar y liberar existencias a mano,
 | Ventajas | Desventajas |
 | --- | --- |
 | Los clientes dependen de una interfaz pequeña en lugar de muchas clases | Otra capa que mantener y sincronizar con los cambios del subsistema |
-| La coreografía y las compensaciones viven en un solo lugar | Puede crecer hasta volverse un objeto dios si cada necesidad nueva se le agrega |
+| La coreografía y las compensaciones viven en un solo lugar | Puede crecer hasta volverse un objeto dios si cada necesidad nueva se le añade |
 | Los detalles internos del subsistema pueden cambiar sin romper a los clientes | Una fachada estrecha puede ocultar capacidades que algunos clientes necesitan, tentándolos a saltársela de forma inconsistente |
-| Es fácil probar el flujo con falsos para cada subsistema | Las fachadas delgadas que solo renombran métodos agregan indirección y ningún valor |
+| Es fácil probar el flujo con falsos para cada subsistema | Las fachadas delgadas que solo renombran métodos añaden indirección y ningún valor |
 | El subsistema sigue disponible para clientes avanzados | La propiedad no es clara cuando la fachada abarca subsistemas de varios equipos |
 
 La tensión central está entre la simplicidad para la mayoría de los llamadores y el poder para unos pocos. Una fachada se gana su lugar cuando captura conocimiento (secuencia, compensación, valores predeterminados) que de otro modo los llamadores duplicarían. Pierde su valor cuando reenvía llamadas una a una o intenta exponer todo lo que el subsistema puede hacer. Diséñala en torno a tareas, mantenla ligera en lógica pero robusta en coordinación, y deja que los clientes avanzados la rodeen a propósito.

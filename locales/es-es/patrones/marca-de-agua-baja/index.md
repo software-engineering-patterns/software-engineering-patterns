@@ -40,7 +40,7 @@ Permitir que un [Registro de escritura anticipada](../registro-de-escritura-anti
 
 ## Problema
 
-Imagina un servicio de emparejamiento de órdenes de tres nodos que replica su registro desde un líder hacia dos seguidores. Cada 10 minutos, cada nodo toma una instantánea de su libro de órdenes. El registro en disco sigue creciendo, así que una persona ingeniera agrega un cron job que borra los segmentos del registro más antiguos que la última instantánea.
+Imagina un servicio de emparejamiento de órdenes de tres nodos que replica su registro desde un líder hacia dos seguidores. Cada 10 minutos, cada nodo toma una instantánea de su libro de órdenes. El registro en disco sigue creciendo, así que una persona ingeniera añade un cron job que borra los segmentos del registro más antiguos que la última instantánea.
 
 Funciona durante semanas. Luego un seguidor se pausa para una actualización del kernel que toma 25 minutos. Mientras está caído, el líder toma dos instantáneas y borra el registro detrás de ellas. Cuando el seguidor vuelve y pide las entradas desde el índice 1 804 220 en adelante, ya no existen. El líder no puede ayudar, el seguidor no puede ponerse al día, y alguien de operaciones tiene que reconstruirlo a mano a las 3 de la mañana.
 

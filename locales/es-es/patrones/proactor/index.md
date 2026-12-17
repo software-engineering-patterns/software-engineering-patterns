@@ -91,7 +91,7 @@ El iniciador arranca una operación y retorna de inmediato. El procesador hace e
 
 ## Ejemplo
 
-Node.js ya se comporta como un Proactor para las llamadas al sistema de archivos: `fs.read` le entrega el trabajo al pool de hilos de [libuv](https://en.wikipedia.org/wiki/Libuv) y llama a tu callback cuando la lectura termina. El ejemplo de abajo hace explícitos los roles, con su propia cola de finalización y su propio despachador, para que puedas ver a cada participante y agregar instrumentación o reglas de orden en un solo punto. El dominio es el importador de facturas del problema.
+Node.js ya se comporta como un Proactor para las llamadas al sistema de archivos: `fs.read` le entrega el trabajo al pool de hilos de [libuv](https://en.wikipedia.org/wiki/Libuv) y llama a tu callback cuando la lectura termina. El ejemplo de abajo hace explícitos los roles, con su propia cola de finalización y su propio despachador, para que puedas ver a cada participante y añadir instrumentación o reglas de orden en un solo punto. El dominio es el importador de facturas del problema.
 
 ```typescript
 import { open, read, close } from "node:fs";
@@ -270,7 +270,7 @@ Tres archivos regionales se leen de forma concurrente, el disco y la red hacen s
 
 - La carga de trabajo está limitada por CPU. La E/S asíncrona no hace más rápido el cálculo; usa un [Pool de hilos](../pool-de-hilos/) o la [Bifurcación-unión](../bifurcación-unión/) en su lugar.
 - Un puñado de conexiones o archivos, atendidos por código bloqueante directo con unos cuantos hilos, es lo bastante rápido. La versión bloqueante es mucho más fácil de leer y depurar.
-- La plataforma solo ofrece notificación de disponibilidad para los descriptores que te importan y emular la finalización agregaría una capa sin beneficio. Un [Reactor](../reactor/) es más simple ahí.
+- La plataforma solo ofrece notificación de disponibilidad para los descriptores que te importan y emular la finalización añadiría una capa sin beneficio. Un [Reactor](../reactor/) es más simple ahí.
 - Tu lenguaje ya te da `async`/`await` sobre un entorno de ejecución basado en finalización. Construye sobre el entorno de ejecución en lugar de escribir tu propio despachador; el patrón sigue siendo útil como modelo mental.
 - Las operaciones deben estar estrictamente ordenadas y fuertemente acopladas. Encadenarlas mediante manejadores de finalización gana poco frente al código secuencial.
 

@@ -38,7 +38,7 @@ Nano-servicios, una función por servicio, o simplemente «microservicios llevad
 ## Síntomas
 
 - **Servicios con nombres de funciones, no de capacidades.** `tax-rate-service`, `currency-format-service`, `validate-email-service`, `calculate-discount-service`. Cada uno podría ser una sola función exportada, y en algunos casos literalmente lo es, envuelta en un servidor HTTP.
-- **Una solicitud, muchos saltos.** Una sola acción de una persona usuaria atraviesa cinco, diez o veinte servicios en secuencia. Las vistas de [Rastreo distribuido](../rastreo-distribuido/) parecen escaleras.
+- **Una solicitud, muchos saltos.** Una sola acción de una persona usuaria atraviesa cinco, diez o veinte servicios en secuencia. Las vistas de [Trazado distribuido](../trazado-distribuido/) parecen escaleras.
 - **Servicios que siempre cambian juntos.** Una regla de descuento nueva necesita publicaciones coordinadas de los servicios de descuentos, precios y carrito. Nadie despliega uno de ellos solo.
 - **La infraestructura empequeñece a la lógica.** El Dockerfile, el chart de Helm, el pipeline de CI, los paneles y las reglas de alerta de un servicio son más largos que su código de negocio.
 - **API conversadoras y de grano fino.** Los llamadores recorren los artículos y hacen una llamada remota por artículo, el antipatrón de [E/S conversadora](../e-s-conversadora/) a nivel de arquitectura.

@@ -61,11 +61,11 @@ El problema de fondo es que la operación del sistema «procesar una devolución
 
 ## Contexto y fuerzas
 
-- **Las operaciones del sistema son la interfaz real de una aplicación.** Los casos de uso y sus pasos (iniciar una devolución, agregar un artículo, completar la devolución) son estables; las pantallas que los disparan cambian a menudo.
+- **Las operaciones del sistema son la interfaz real de una aplicación.** Los casos de uso y sus pasos (iniciar una devolución, añadir un artículo, completar la devolución) son estables; las pantallas que los disparan cambian a menudo.
 - **Varios mecanismos de entrega disparan las mismas operaciones.** La web, el móvil, los quioscos, los trabajos por lotes y los consumidores de mensajes necesitan todos un comportamiento idéntico.
 - **El código de la interfaz de usuario es difícil de probar y dura poco.** La lógica enterrada en manejadores de eventos o en rutas es costosa de verificar y se reescribe con cada rediseño.
 - **Alguien tiene que coordinar.** Una devolución toca pedidos, inventario, pagos y notificaciones. Los objetos de dominio no deberían conocer la infraestructura de los demás, así que se necesita un coordinador.
-- **Los coordinadores atraen lógica.** El objeto que ve cada solicitud es el lugar más fácil para agregar «solo una regla más», y puede inflarse hasta volverse un [Objeto dios](../objeto-dios/).
+- **Los coordinadores atraen lógica.** El objeto que ve cada solicitud es el lugar más fácil para añadir «solo una regla más», y puede inflarse hasta volverse un [Objeto dios](../objeto-dios/).
 
 ## Solución
 
@@ -207,13 +207,13 @@ Un sistema real haría que los pasos de reabastecimiento y reembolso fueran fiab
 
 - La misma operación del sistema la dispara más de un mecanismo de entrega, o la disparará.
 - La lógica de negocio se está colando en los manejadores de rutas, en los manejadores de clics de botones o en los listeners de mensajes.
-- Un caso de uso abarca varios pasos o sesiones (iniciar, agregar artículos, completar) y necesita algún lugar donde guardar ese estado conversacional.
+- Un caso de uso abarca varios pasos o sesiones (iniciar, añadir artículos, completar) y necesita algún lugar donde guardar ese estado conversacional.
 - Quieres probar los casos de uso sin una interfaz de usuario, un framework web ni un broker de mensajes.
 - Estás trazando la frontera de una capa de aplicación, como en una [Capa de servicio](../capa-de-servicio/) o una [Arquitectura hexagonal](../arquitectura-hexagonal/).
 
 ## Cuándo no usarlo
 
-- La aplicación es una capa delgada de crear, leer, actualizar y borrar sobre una base de datos, casi sin reglas. Una ruta que valida y guarda basta; un controlador extra agrega ceremonia.
+- La aplicación es una capa delgada de crear, leer, actualizar y borrar sobre una base de datos, casi sin reglas. Una ruta que valida y guarda basta; un controlador extra añade ceremonia.
 - Estarías creando un solo controlador fachada para un sistema grande. Con docenas de operaciones se vuelve inflado e incoherente. Divide por caso de uso.
 - El controlador solo reenviaría cada llamada sin cambios a un objeto de dominio. Si no hay nada que coordinar, deja que el adaptador llame directamente al dominio o a un servicio existente.
 - Te tienta poner reglas de negocio en el controlador porque ya tiene a mano todos los objetos. Eso lleva a un [Modelo de dominio anémico](../modelo-de-dominio-anémico/); empuja las reglas hacia los expertos.
@@ -225,7 +225,7 @@ Un sistema real haría que los pasos de reabastecimiento y reembolso fueran fiab
 | Las interfaces de usuario se vuelven adaptadores delgados y reemplazables | Una capa más y una clase por caso de uso que nombrar y mantener |
 | Cada operación del sistema tiene un punto de entrada obvio | Los controladores pueden inflarse hasta volverse objetos dios que contienen toda la lógica |
 | Los casos de uso se pueden probar sin una interfaz de usuario ni un framework | El nombre «controlador» confunde a quienes conocen MVC o los frameworks web |
-| Un lugar natural para las transacciones, la autorización y el estado conversacional | Agrega indirección cuando la operación es trivial |
+| Un lugar natural para las transacciones, la autorización y el estado conversacional | Añade indirección cuando la operación es trivial |
 | Soporta varios canales de entrega con un comportamiento consistente | Los controladores demasiado granulares dispersan un flujo de trabajo entre muchas clases pequeñas |
 
 La tensión central está entre una frontera limpia y un intermedio anémico e inflado. El controlador debe estar lo bastante cerca del caso de uso para coordinarlo, pero lo bastante lejos de las reglas para no volverse el lugar donde viven. Un buen controlador se lee como una receta corta: cargar, preguntarle al dominio, guardar, notificar. Si contiene condicionales sobre la política del negocio, esos pertenecen a los objetos de dominio.

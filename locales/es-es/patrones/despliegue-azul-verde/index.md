@@ -21,7 +21,7 @@ related:
   - interruptor-de-funcionalidades
   - entrega-continua
   - infraestructura-inmutable
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - lanzamiento-oscuro
   - pipeline-de-despliegue
 ---
@@ -265,7 +265,7 @@ La tensión central está entre la velocidad de la reversión y el alcance de la
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): separa el lanzamiento de una funcionalidad del despliegue del código; el azul-verde separa el despliegue del código de su exposición.
 - [Lanzamiento oscuro](../lanzamiento-oscuro/): ejercita caminos de código nuevos en producción sin que las personas usuarias vean los resultados.
 - [Infraestructura inmutable](../infraestructura-inmutable/): hace de cada entorno un build nuevo y reproducible, lo que mantiene de verdad idénticos al azul y al verde.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): da la señal de disponibilidad de la que depende el cambio.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): da la señal de disponibilidad de la que depende el cambio.
 - [Entrega continua](../entrega-continua/): la práctica en la que el azul-verde se describió como una técnica central de lanzamiento.
 - [Pipeline de despliegue](../pipeline-de-despliegue/): aloja la automatización del cambio y de la reversión.
 

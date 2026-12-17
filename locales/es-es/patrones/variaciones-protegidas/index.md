@@ -41,16 +41,16 @@ Diseñar objetos, subsistemas y sistemas de modo que las variaciones o la inesta
 
 Una empresa de cajas por suscripción les cobra a sus clientes cada mes. Empezó con un solo proveedor de pagos, y la biblioteca cliente del proveedor se usa directamente en el trabajo de facturación, en la página de pago, en la herramienta de reembolsos de la consola de soporte y en el gestor de webhooks que marca las facturas como pagadas. Los tipos del proveedor (`ChargeObject`, `PaymentIntentStatus`) se guardan en las columnas de tu base de datos y aparecen en tus eventos de analítica.
 
-La empresa ahora se expande a dos países europeos donde un proveedor distinto tiene mejores métodos de pago locales y comisiones más bajas. El equipo de finanzas también quiere un proveedor de respaldo para cuando el principal tenga una caída. Cada uno de los cuatro módulos tiene que aprender sobre el segundo proveedor. Cada comparación de estado (`if (charge.status === "succeeded")`) tiene que entender un segundo conjunto de nombres de estado. Peor aún, el proveedor original agrega un campo a la carga útil de su webhook y renombra un valor de enum en una nueva versión de su API, y el manejador de webhooks, que analizaba la carga útil de forma estricta, empieza a rechazar eventos válidos en producción.
+La empresa ahora se expande a dos países europeos donde un proveedor distinto tiene mejores métodos de pago locales y comisiones más bajas. El equipo de finanzas también quiere un proveedor de respaldo para cuando el principal tenga una caída. Cada uno de los cuatro módulos tiene que aprender sobre el segundo proveedor. Cada comparación de estado (`if (charge.status === "succeeded")`) tiene que entender un segundo conjunto de nombres de estado. Peor aún, el proveedor original añade un campo a la carga útil de su webhook y renombra un valor de enum en una nueva versión de su API, y el manejador de webhooks, que analizaba la carga útil de forma estricta, empieza a rechazar eventos válidos en producción.
 
 Dos tipos distintos de variación golpean el mismo código: una conocida e impulsada por el negocio (qué proveedor atiende a qué cliente) y una externa e impredecible (la carga útil de un proveedor que evoluciona). Ninguna estaba aislada, así que ambas se propagaron.
 
 ## Contexto y fuerzas
 
-- **Parte del cambio es predecible.** El negocio ya habla de agregar proveedores y países. Esos son puntos de variación que puedes ver hoy.
+- **Parte del cambio es predecible.** El negocio ya habla de añadir proveedores y países. Esos son puntos de variación que puedes ver hoy.
 - **Parte de la inestabilidad es externa.** Las API de terceros, las regulaciones, el hardware y los formatos de archivo de los socios cambian con el calendario de otra persona.
 - **El cambio se propaga por las dependencias.** Cada módulo que conoce un detalle volátil es un módulo que debes editar, probar y desplegar cuando ese detalle cambia.
-- **La protección no es gratis.** Las interfaces, los adaptadores y la configuración agregan código y hacen que el sistema sea más difícil de leer de principio a fin.
+- **La protección no es gratis.** Las interfaces, los adaptadores y la configuración añaden código y hacen que el sistema sea más difícil de leer de principio a fin.
 - **La especulación también es cara.** Envolver cada clase «por si cambia» produce capas que nunca se pagan solas, que es contra lo que advierte [No vas a necesitarlo](../no-vas-a-necesitarlo/).
 - **Las interfaces estables deben elegirse bien.** Una interfaz que refleja las peculiaridades de un proveedor no protege nada; el segundo proveedor la romperá.
 
@@ -61,7 +61,7 @@ Encuentra los puntos de variación y envuelve cada uno en una interfaz estable q
 - **Puntos de variación**: variación que existe en el sistema actual o en sus requisitos, como varios proveedores de pagos o reglas de impuestos por país.
 - **Puntos de evolución**: puntos de variación especulativos que pueden surgir en el futuro pero no están en los requisitos de hoy.
 
-Protege de forma rutinaria los puntos de variación. Protege los puntos de evolución solo cuando el coste de agregar protección después sería alto y la probabilidad del cambio es real. Ese juicio es el corazón del patrón.
+Protege de forma rutinaria los puntos de variación. Protege los puntos de evolución solo cuando el coste de añadir protección después sería alto y la probabilidad del cambio es real. Ese juicio es el corazón del patrón.
 
 Las Variaciones protegidas son una meta, y muchos mecanismos la alcanzan. Larman lista varios, y corresponden a herramientas conocidas:
 
@@ -102,7 +102,7 @@ classDiagram
     PaymentGateway <|.. ProviderBGateway
 ```
 
-El punto de variación es «qué proveedor de pagos, con qué API». La interfaz estable es `PaymentGateway`, expresada en los términos propios de la empresa (`ChargeResult` con los estados `succeeded`, `declined`, `pending`). Los adaptadores de proveedor traducen hacia y desde la API de cada proveedor. `PaymentRouter` elige una pasarela a partir de datos (`RoutingRules`), así que agregar un país es un cambio de configuración. El trabajo de facturación y la herramienta de reembolsos dependen solo del enrutador y de la interfaz.
+El punto de variación es «qué proveedor de pagos, con qué API». La interfaz estable es `PaymentGateway`, expresada en los términos propios de la empresa (`ChargeResult` con los estados `succeeded`, `declined`, `pending`). Los adaptadores de proveedor traducen hacia y desde la API de cada proveedor. `PaymentRouter` elige una pasarela a partir de datos (`RoutingRules`), así que añadir un país es un cambio de configuración. El trabajo de facturación y la herramienta de reembolsos dependen solo del enrutador y de la interfaz.
 
 ## Ejemplo
 
@@ -247,7 +247,7 @@ Con `rules` cargado desde la configuración y las dos pasarelas registradas, asi
 ## Cuándo no usarlo
 
 - La «variación» es imaginaria. Envolver una dependencia que nunca ha cambiado y que nadie planea reemplazar es [Generalidad especulativa](../generalidad-especulativa/). Espera a tener evidencia, como sugiere [No vas a necesitarlo](../no-vas-a-necesitarlo/).
-- Agregar protección después sería barato. Si la dependencia se usa en un módulo que te pertenece, puedes introducir una interfaz el día que llegue una segunda variante.
+- Añadir protección después sería barato. Si la dependencia se usa en un módulo que te pertenece, puedes introducir una interfaz el día que llegue una segunda variante.
 - La interfaz que escribirías es solo una copia de la API de una implementación. Eso no protege nada; diseña la interfaz a partir de las necesidades de quienes la llaman o sáltatela.
 - La variación es el núcleo del dominio y debería ser visible. Ocultar las variantes de una regla de negocio detrás de la configuración puede hacer imposible revisar o probar las reglas como código.
 - El rendimiento o la simplicidad importan más que la flexibilidad en un programa pequeño y de vida corta.
@@ -257,22 +257,22 @@ Con `rules` cargado desde la configuración y las dos pasarelas registradas, asi
 | Ventajas | Desventajas |
 | --- | --- |
 | Los cambios en un punto de variación se quedan en su lugar; menos módulos que editar y volver a desplegar | Interfaces, adaptadores y configuración extra que escribir y mantener |
-| Se pueden agregar variantes nuevas (proveedores, países, formatos) con poco o ningún cambio en los clientes | Las suposiciones equivocadas sobre lo que variará producen abstracciones que no encajan con el cambio real |
+| Se pueden añadir variantes nuevas (proveedores, países, formatos) con poco o ningún cambio en los clientes | Las suposiciones equivocadas sobre lo que variará producen abstracciones que no encajan con el cambio real |
 | La inestabilidad externa (versiones de API, cambios en las cargas útiles) se absorbe en un solo lugar | Las interfaces de mínimo común denominador pueden ocultar funcionalidades útiles de implementaciones individuales |
 | Costuras claras para las pruebas y la sustitución | La variación guiada por datos mueve lógica a la configuración, que es más difícil de probar y revisar |
 | Fomenta diseñar las interfaces desde el punto de vista de quien llama | Quienes leen deben seguir las interfaces y el cableado para encontrar el código que se ejecuta |
 
-La tensión central está entre la previsión y la especulación. La protección es barata y valiosa en los puntos de variación que puedes nombrar, y cara y a menudo desperdiciada en los puntos de evolución que solo estás adivinando. El consejo de Larman es un juicio de coste-beneficio, no un reflejo: protege lo que sabes que variará y, para lo demás, mantén el código lo bastante limpio para que agregar protección después sea una refactorización y no una reescritura. Los diseñadores novatos tienden a no proteger nada; los experimentados a veces lo protegen todo. La habilidad está en elegir.
+La tensión central está entre la previsión y la especulación. La protección es barata y valiosa en los puntos de variación que puedes nombrar, y cara y a menudo desperdiciada en los puntos de evolución que solo estás adivinando. El consejo de Larman es un juicio de coste-beneficio, no un reflejo: protege lo que sabes que variará y, para lo demás, mantén el código lo bastante limpio para que añadir protección después sea una refactorización y no una reescritura. Los diseñadores novatos tienden a no proteger nada; los experimentados a veces lo protegen todo. La habilidad está en elegir.
 
 ## Notas de implementación
 
 - **Escribe la interfaz desde el lado de quien llama.** Lista lo que necesita la facturación (cobrar, reembolsar, un estado que entienda) y luego haz que los proveedores encajen. Las interfaces derivadas del SDK de un proveedor filtran a ese proveedor por todas partes.
-- **Mapea los enums externos a los tuyos.** Que un proveedor agregue un valor de estado nunca debería tumbar tu código. Asigna a los valores desconocidos un estado seguro por defecto, regístralos en el log y genera una alerta.
+- **Mapea los enums externos a los tuyos.** Que un proveedor añada un valor de estado nunca debería tumbar tu código. Asigna a los valores desconocidos un estado seguro por defecto, regístralos en el log y genera una alerta.
 - **Lee los datos externos de forma tolerante.** Toma los campos que necesitas, ignora el resto y evita la validación estricta de esquemas en cargas útiles que no controlas. Esto es el [Lector tolerante](../lector-tolerante/), y son las Variaciones protegidas a nivel de datos.
 - **Mantén los identificadores de los proveedores fuera del almacenamiento compartido.** Guarda tus propios valores de estado y una referencia al proveedor, no los objetos en bruto del proveedor, o una migración tendrá que reescribir la historia.
 - **Prefiere los datos para la variación que es del negocio.** Las tablas de enrutamiento, los interruptores de funcionalidades y las tablas de tarifas permiten que operaciones cambie el comportamiento sin un despliegue. Valida esos datos al cargarlos.
 - **Prueba cada implementación contra el mismo contrato.** Una suite de pruebas compartida que se ejecuta contra cada pasarela detecta los adaptadores que satisfacen al verificador de tipos pero no el comportamiento.
-- **Vuelve a revisar los puntos de evolución.** La protección agregada para un cambio que nunca llegó es candidata a [Integrar clase](../integrar-clase/) o a eliminarse.
+- **Vuelve a revisar los puntos de evolución.** La protección añadida para un cambio que nunca llegó es candidata a [Integrar clase](../integrar-clase/) o a eliminarse.
 
 ## Usos conocidos
 

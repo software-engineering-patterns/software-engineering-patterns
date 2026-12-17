@@ -3,7 +3,7 @@ title: Fuente de eventos
 slug: fuente-de-eventos
 category: architecture
 kind: pattern
-summary: Guarda cada cambio de una entidad como un evento inmutable en un log de solo agregado, y deriva el estado actual reproduciendo esos eventos.
+summary: Guarda cada cambio de una entidad como un evento inmutable en un log de solo adición, y deriva el estado actual reproduciendo esos eventos.
 aliases:
   - Abastecimiento de eventos
   - Event Sourcing
@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-La fuente de eventos guarda la historia de una entidad en lugar de su estado más reciente. Cada cambio se registra como un evento inmutable, como `StockReceived` o `StockReserved`, que se agrega a un flujo por entidad, y el estado actual se calcula reproduciendo el flujo. Ganas una historia completa y fiable, la posibilidad de preguntar cuál era el estado en cualquier momento pasado y una fuente natural de eventos para otras partes del sistema. Lo pagas con un modelo de persistencia muy distinto que es más difícil de consultar, de evolucionar y de explicar.
+La fuente de eventos guarda la historia de una entidad en lugar de su estado más reciente. Cada cambio se registra como un evento inmutable, como `StockReceived` o `StockReserved`, que se añade a un flujo por entidad, y el estado actual se calcula reproduciendo el flujo. Ganas una historia completa y fiable, la posibilidad de preguntar cuál era el estado en cualquier momento pasado y una fuente natural de eventos para otras partes del sistema. Lo pagas con un modelo de persistencia muy distinto que es más difícil de consultar, de evolucionar y de explicar.
 
 ## Intención
 
@@ -36,7 +36,7 @@ Hacer de la secuencia de hechos de negocio el sistema de registro, para que el e
 
 Una empresa de distribución lleva los niveles de existencias por producto y por almacén en una tabla `stock` con una fila por artículo y una columna `on_hand`. Los pedidos reservan existencias, las recepciones las aumentan y los recuentos cíclicos las corrigen. Cada operación lee la fila, calcula un número nuevo y lo vuelve a escribir.
 
-Un lunes, el almacén informa de que hay físicamente un palé de 240 taladros en el estante mientras el sistema dice 12. Finanzas quiere saber cuándo se estropeó el número y qué operación lo hizo. La tabla no lo puede decir: solo contiene el valor más reciente. El equipo agrega una tabla `audit` escrita por un trigger, y luego descubre que algunas rutas de código se saltan el trigger, que las filas de auditoría registran cambios de columnas en lugar de la intención de negocio («on_hand cambió de 252 a 12» en lugar de «se confirmó la reserva del pedido 5531»), y que nadie confía en la tabla de auditoría tanto como en la principal, porque es un efecto secundario.
+Un lunes, el almacén informa de que hay físicamente un palé de 240 taladros en el estante mientras el sistema dice 12. Finanzas quiere saber cuándo se estropeó el número y qué operación lo hizo. La tabla no lo puede decir: solo contiene el valor más reciente. El equipo añade una tabla `audit` escrita por un trigger, y luego descubre que algunas rutas de código se saltan el trigger, que las filas de auditoría registran cambios de columnas en lugar de la intención de negocio («on_hand cambió de 252 a 12» en lugar de «se confirmó la reserva del pedido 5531»), y que nadie confía en la tabla de auditoría tanto como en la principal, porque es un efecto secundario.
 
 Se acumulan otras solicitudes. Quienes analizan datos quieren saber cuánto tiempo suelen pasar reservadas las existencias antes de enviarse. Un servicio de informes nuevo necesita un feed de cada cambio de existencias. Un error en el código de reservas sobrerreservó existencias durante tres días, y el equipo necesita recalcular cuáles habrían sido los niveles correctos. Todas son preguntas sobre la historia, y un modelo que sobrescribe el estado ya tiró esa historia a la basura.
 
@@ -51,13 +51,13 @@ Se acumulan otras solicitudes. Quienes analizan datos quieren saber cuánto tiem
 
 ## Solución
 
-Trata los eventos como la fuente de verdad. Para cada entidad (normalmente un [Agregado](../agregado/)) mantén un flujo de eventos de solo agregado. Para gestionar un comando, carga el flujo, pliega los eventos en el estado actual, decide qué eventos nuevos produce el comando y agrégalos. Nunca actualices ni borres un evento; las correcciones son eventos nuevos, como el asiento de ajuste de un contador y no una goma de borrar.
+Trata los eventos como la fuente de verdad. Para cada entidad (normalmente un [Agregado](../agregado/)) mantén un flujo de eventos de solo adición. Para gestionar un comando, carga el flujo, pliega los eventos en el estado actual, decide qué eventos nuevos produce el comando y agrégalos. Nunca actualices ni borres un evento; las correcciones son eventos nuevos, como el asiento de ajuste de un contador y no una goma de borrar.
 
 Los participantes son:
 
 - **Eventos**: registros inmutables de hechos de negocio, nombrados en pasado, que llevan los datos necesarios para aplicarlos.
 - **Flujo de eventos**: los eventos ordenados de una entidad, identificados por un id de flujo como `stock-WH1-DRILL-18V`.
-- **Almacén de eventos**: una base de datos de [solo agregado](https://en.wikipedia.org/wiki/Append-only) de flujos que permite leer un flujo y agregar con una versión esperada, lo que te da [control de concurrencia optimista](https://en.wikipedia.org/wiki/Optimistic_concurrency_control).
+- **Almacén de eventos**: una base de datos de [solo adición](https://en.wikipedia.org/wiki/Append-only) de flujos que permite leer un flujo y añadir con una versión esperada, lo que te da [control de concurrencia optimista](https://en.wikipedia.org/wiki/Optimistic_concurrency_control).
 - **Agregado**: una función pura de los eventos pasados al estado actual (a menudo llamada `evolve` o `apply`), más lógica de decisión que convierte un comando y el estado actual en eventos nuevos.
 - **Proyecciones**: suscriptores que leen los eventos y construyen modelos de lectura fáciles de consultar, y por eso la fuente de eventos viaja tan a menudo con [CQRS](../segregación-de-responsabilidades-de-comandos-y-consultas/).
 - **Instantáneas** (opcionales): estados guardados de forma periódica que permiten cargar rápido los flujos largos; ver [Instantánea](../instantánea/).
@@ -82,7 +82,7 @@ sequenceDiagram
     P->>P: update read model
 ```
 
-El manejador de comandos lee el flujo y anota su versión. Reconstruye el estado plegando los eventos, le pide al agregado que decida y agrega los eventos resultantes solo si el flujo sigue en la versión que leyó. Si otro escritor agregó primero, el almacén rechaza la adición y el manejador vuelve a cargar y lo intenta de nuevo. Las proyecciones se suscriben al almacén y construyen las vistas del estado actual que usan las consultas.
+El manejador de comandos lee el flujo y anota su versión. Reconstruye el estado plegando los eventos, le pide al agregado que decida y añade los eventos resultantes solo si el flujo sigue en la versión que leyó. Si otro escritor añadió primero, el almacén rechaza la adición y el manejador vuelve a cargar y lo intenta de nuevo. Las proyecciones se suscriben al almacén y construyen las vistas del estado actual que usan las consultas.
 
 ## Ejemplo
 
@@ -228,7 +228,7 @@ Cada pregunta de la sección del problema tiene ahora una respuesta directa. El 
 
 - Datos CRUD simples donde solo importa el valor actual, como las preferencias de las personas usuarias o los datos de referencia.
 - El equipo necesita consultas ad hoc entre entidades y no tiene ganas de construir ni operar proyecciones.
-- Los datos deben borrarse de verdad a petición (por ejemplo bajo leyes de privacidad) y no tienes un plan para ello. Los logs de solo agregado y el borrado chocan; existen técnicas como el crypto-shredding, pero agregan trabajo.
+- Los datos deben borrarse de verdad a petición (por ejemplo bajo leyes de privacidad) y no tienes un plan para ello. Los logs de solo adición y el borrado chocan; existen técnicas como el crypto-shredding, pero añaden trabajo.
 - Entidades con flujos extremadamente largos y activos y sin un punto natural para cerrarlos o tomarles una instantánea.
 - Como opción por defecto para todo el sistema. Como [CQRS](../segregación-de-responsabilidades-de-comandos-y-consultas/), rinde en contextos delimitados específicos y cuesta en todos los demás.
 
@@ -248,7 +248,7 @@ La tensión central está entre el valor de la historia y el coste de vivir con 
 
 - **Nombra los eventos en lenguaje de negocio y en pasado.** `ReservationReleased` cuenta una historia; `StockRowUpdated` no.
 - **Mantén `evolve` pura y total.** Nunca debe lanzar un error con un evento que ya se aceptó, o ya no podrás cargar el flujo.
-- **Versiona los esquemas de los eventos.** Agrega campos de forma compatible, y usa upcasters que transformen las formas viejas de los eventos en las nuevas al leerlos, en lugar de reescribir la historia.
+- **Versiona los esquemas de los eventos.** Añade campos de forma compatible, y usa upcasters que transformen las formas antiguas de los eventos en las nuevas al leerlos, en lugar de reescribir la historia.
 - **Usa instantáneas solo cuando lo hayas medido.** La mayoría de los flujos son cortos. Cuando no lo son, guarda una instantánea cada N eventos; ver [Instantánea](../instantánea/).
 - **Publica desde el almacén, no junto a él.** Las proyecciones y las integraciones deberían leer la suscripción o el log global del almacén de eventos, lo que evita las escrituras dobles. Si tienes que publicar a un intermediario separado, usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/).
 - **Separa los eventos internos de los de integración.** Los eventos de dominio de un flujo son privados del agregado; publica para otros servicios un contrato estable y diseñado a propósito.

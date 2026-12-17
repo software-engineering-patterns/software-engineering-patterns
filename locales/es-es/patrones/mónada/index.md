@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una mónada es un tipo `M<A>` con dos operaciones: `of` mete un valor simple en el contexto, y `flatMap` (también llamada `bind`, `chain`, `andThen`, `then` o `>>=`) ejecuta un paso que recibe el valor actual y devuelve un `M<B>` nuevo. `flatMap` se encarga de lo que sea que signifique el contexto, como detenerse ante un fallo, saltarse ante una ausencia, agregar a un registro, esperar un resultado asíncrono o probar cada combinación, así que cada paso puede escribirse como si el contexto no estuviera ahí. Las promesas con `await`, `Array.prototype.flatMap` y el encadenamiento opcional son parientes cercanos que ya usas.
+Una mónada es un tipo `M<A>` con dos operaciones: `of` mete un valor simple en el contexto, y `flatMap` (también llamada `bind`, `chain`, `andThen`, `then` o `>>=`) ejecuta un paso que recibe el valor actual y devuelve un `M<B>` nuevo. `flatMap` se encarga de lo que sea que signifique el contexto, como detenerse ante un fallo, saltarse ante una ausencia, añadir a un registro, esperar un resultado asíncrono o probar cada combinación, así que cada paso puede escribirse como si el contexto no estuviera ahí. Las promesas con `await`, `Array.prototype.flatMap` y el encadenamiento opcional son parientes cercanos que ya usas.
 
 ## También conocido como
 
@@ -60,9 +60,9 @@ function price(cart: Cart, trail: string[]): number {
 }
 ```
 
-Cada paso devuelve dos cosas, un importe y quizá una nota, y el código de pegamento entre los pasos desempaqueta ambos, reenvía el importe y agrega la nota. El pegamento es idéntico cada vez y fácil de hacer mal: olvida un `push` y la factura ya no explica el total. Los pasos también mutan un array compartido, así que no puedes probar la explicación de un paso de forma aislada ni reutilizar un paso en otro orden.
+Cada paso devuelve dos cosas, un importe y quizá una nota, y el código de pegamento entre los pasos desempaqueta ambos, reenvía el importe y añade la nota. El pegamento es idéntico cada vez y fácil de hacer mal: olvida un `push` y la factura ya no explica el total. Los pasos también mutan un array compartido, así que no puedes probar la explicación de un paso de forma aislada ni reutilizar un paso en otro orden.
 
-Fíjate en que cada paso necesita el resultado del paso anterior. El umbral del cupón se aplica al importe después del descuento de membresía, y el impuesto se aplica después del cupón. Esa dependencia es lo que descarta un `map` simple del [Funtor](../funtor/) (que no puede agregar notas) o un [Funtor aplicativo](../funtor-aplicativo/) (que combina valores independientes), y es exactamente el trabajo que hace una mónada.
+Fíjate en que cada paso necesita el resultado del paso anterior. El umbral del cupón se aplica al importe después del descuento de membresía, y el impuesto se aplica después del cupón. Esa dependencia es lo que descarta un `map` simple del [Funtor](../funtor/) (que no puede añadir notas) o un [Funtor aplicativo](../funtor-aplicativo/) (que combina valores independientes), y es exactamente el trabajo que hace una mónada.
 
 ## Contexto y fuerzas
 
@@ -84,7 +84,7 @@ El nombre `flatMap` se explica solo. Mapear un paso que devuelve `M<B>` sobre un
 
 Tres leyes hacen predecibles las cadenas:
 
-1. **Identidad por la izquierda.** `flatMap(of(a), f)` es igual a `f(a)`. Envolver y luego encadenar no agrega nada.
+1. **Identidad por la izquierda.** `flatMap(of(a), f)` es igual a `f(a)`. Envolver y luego encadenar no añade nada.
 2. **Identidad por la derecha.** `flatMap(ma, of)` es igual a `ma`. Encadenar un simple envoltorio no cambia nada.
 3. **Asociatividad.** `flatMap(flatMap(ma, f), g)` es igual a `flatMap(ma, a => flatMap(f(a), g))`. Puedes agrupar los pasos en funciones auxiliares como quieras.
 
@@ -110,7 +110,7 @@ flowchart LR
     T --> R["M of total, with merged context"]
 ```
 
-La cadena es una línea: cada `flatMap` le entrega el valor actual al siguiente paso y fusiona el contexto que ese paso devuelve. Los pasos nunca ven el contexto, solo el valor. Lo que signifique «fusionar» es decisión de la mónada: agregar notas (una mónada escritora), detenerse en el primer error ([Tipo resultado](../tipo-resultado/)), detenerse ante la ausencia ([Tipo opción](../tipo-opción/)), esperar a que termine ([Futuro y promesa](../futuro-y-promesa/)) o probar cada alternativa (arrays).
+La cadena es una línea: cada `flatMap` le entrega el valor actual al siguiente paso y fusiona el contexto que ese paso devuelve. Los pasos nunca ven el contexto, solo el valor. Lo que signifique «fusionar» es decisión de la mónada: añadir notas (una mónada escritora), detenerse en el primer error ([Tipo resultado](../tipo-resultado/)), detenerse ante la ausencia ([Tipo opción](../tipo-opción/)), esperar a que termine ([Futuro y promesa](../futuro-y-promesa/)) o probar cada alternativa (arrays).
 
 ## Ejemplo
 
@@ -169,7 +169,7 @@ const salesTax = (state: string): Step => (cents) => {
 };
 ```
 
-La calculadora ahora es una lista de pasos plegados juntos con `flatMap`. Agregar el envío o las tarjetas de regalo significa agregar una función a la lista:
+La calculadora ahora es una lista de pasos plegados juntos con `flatMap`. Añadir el envío o las tarjetas de regalo significa añadir una función a la lista:
 
 ```typescript
 function price(cart: Cart): Explained<number> {
@@ -275,7 +275,7 @@ La tensión central es poder contra previsibilidad. `flatMap` permite que cada p
 
 ## Patrones relacionados
 
-- [Funtor](../funtor/): `map` sin la capacidad de agregar contexto; cada mónada es un funtor.
+- [Funtor](../funtor/): `map` sin la capacidad de añadir contexto; cada mónada es un funtor.
 - [Funtor aplicativo](../funtor-aplicativo/): combina valores independientes; es más débil que una mónada y, por lo tanto, capaz de acumular errores y ejecutarse en paralelo.
 - [Monoide](../monoide/): la mónada escritora necesita un monoide para fusionar sus registros.
 - [Tipo opción](../tipo-opción/) y [Tipo resultado](../tipo-resultado/): las dos mónadas más comunes en el código de todos los días.

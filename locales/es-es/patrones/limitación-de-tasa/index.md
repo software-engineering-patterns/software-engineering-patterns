@@ -45,7 +45,7 @@ Operas una API pública para una plataforma de envíos. La mayoría de los clien
 
 Tu API no está caída, pero su base de datos está al 95 por ciento de CPU, la latencia se triplica para todos, y la impresión de guías de tu cliente minorista más grande se detiene en la planta de un almacén ocupado. Mientras tanto, un ataque de relleno de credenciales prueba miles de contraseñas por minuto contra el extremo de inicio de sesión, y una persona usuaria del plan gratuito está haciendo scraping del extremo de seguimiento para revender los datos.
 
-Agregar servidores trataría el síntoma y te cobraría por el privilegio. El problema real es que nada dice cuánto puede usar cada cliente, así que el cliente más pesado gana y todos los demás pierden.
+Añadir servidores trataría el síntoma y te cobraría por el privilegio. El problema real es que nada dice cuánto puede usar cada cliente, así que el cliente más pesado gana y todos los demás pierden.
 
 ## Contexto y fuerzas
 
@@ -54,7 +54,7 @@ Agregar servidores trataría el síntoma y te cobraría por el privilegio. El pr
 - **Las ráfagas son normales.** Un cliente legítimo puede enviar 50 solicitudes en un segundo y luego nada durante un minuto. Castigar todas las ráfagas molesta a los buenos clientes.
 - **Los límites son parte del producto.** Los niveles, los precios y los acuerdos de nivel de servicio a menudo se expresan como tasas.
 - **Hacerlos cumplir debe ser barato.** El limitador se ejecuta en cada solicitud, así que no puede costar más que el trabajo que protege.
-- **Hacerlos cumplir de forma distribuida es aproximado.** Con muchos servidores de API, un recuento global preciso necesita estado compartido, lo que agrega latencia y una nueva dependencia.
+- **Hacerlos cumplir de forma distribuida es aproximado.** Con muchos servidores de API, un recuento global preciso necesita estado compartido, lo que añade latencia y una nueva dependencia.
 - **Los clientes necesitan adaptarse.** Un rechazo escueto sin información lleva a reintentos a ciegas.
 
 ## Solución
@@ -240,7 +240,7 @@ El mapa en memoria funciona para una sola instancia. Con varios servidores de AP
 | Ventajas | Desventajas |
 | --- | --- |
 | Evita que cualquier cliente individual monopolice la capacidad | Rechaza tráfico legítimo durante ráfagas genuinas si los límites son estrechos |
-| Hace el uso justo y predecible entre inquilinos | Los límites globales precisos necesitan estado compartido y agregan latencia |
+| Hace el uso justo y predecible entre inquilinos | Los límites globales precisos necesitan estado compartido y añaden latencia |
 | Los rechazos baratos protegen a los backends caros | Los clientes deben gestionar `429` correctamente, y muchos no lo hacen |
 | Admite niveles de producto y prevención de abuso | Elegir la clave de identidad es difícil (IP, persona usuaria, inquilino, extremo) |
 | Les da a los clientes un contrato documentado y que se puede probar | Los límites estáticos no se adaptan cuando el sistema está sano o en problemas |

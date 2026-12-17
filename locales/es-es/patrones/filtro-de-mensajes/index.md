@@ -197,7 +197,7 @@ Si tu broker admite filtros de suscripción (por ejemplo, filtros parecidos a SQ
 - El broker puede filtrar por ti. Los filtros de suscripción del lado del broker o un [Consumidor selectivo](../consumidor-selectivo/) ahorran tráfico de red y un componente extra.
 - Quieres quitar campos sensibles o voluminosos, no mensajes completos. Eso es un [Filtro de contenido](../filtro-de-contenido/).
 - El predicado necesita búsquedas costosas por mensaje. Enriquece primero el flujo, o reconsidera si un filtro es el lugar correcto para esa decisión.
-- La fracción que conservas es grande y el coste de procesar mensajes extra en el receptor es trivial. Un filtro agrega un salto y un componente que operar.
+- La fracción que conservas es grande y el coste de procesar mensajes extra en el receptor es trivial. Un filtro añade un salto y un componente que operar.
 
 ## Ventajas y desventajas
 

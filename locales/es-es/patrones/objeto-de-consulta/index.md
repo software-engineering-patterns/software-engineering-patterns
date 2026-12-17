@@ -60,7 +60,7 @@ Luego el equipo de informes quiere los mismos filtros para una exportación CSV,
 
 Modela una consulta como un árbol de objetos. Los criterios hoja comparan un campo del dominio con un valor (`total >= 10000`, `status in (pending, paid)`). Los criterios compuestos combinan otros con `and` y `or`. El objeto de consulta contiene los criterios más el orden y la paginación, y expone un método que convierte todo el árbol en una cadena de consulta con parámetros enlazados. Los nombres de los campos son nombres del dominio; el objeto de consulta usa información de mapeo, a menudo de un [Mapeo de metadatos](../mapeo-de-metadatos/), para traducirlos a columnas.
 
-Es el patrón [Intérprete](../intérprete/) aplicado a las consultas: el árbol de criterios es la sintaxis abstracta, y convertirlo a SQL es una interpretación. Como el árbol son solo datos, puedes agregar otras interpretaciones, como evaluarlo contra objetos en memoria para pruebas o caché.
+Es el patrón [Intérprete](../intérprete/) aplicado a las consultas: el árbol de criterios es la sintaxis abstracta, y convertirlo a SQL es una interpretación. Como el árbol son solo datos, puedes añadir otras interpretaciones, como evaluarlo contra objetos en memoria para pruebas o caché.
 
 Los participantes son:
 
@@ -108,7 +108,7 @@ classDiagram
     OrderRepository --> Query : renders and runs
 ```
 
-Quien llama construye una `Query` agregando criterios en términos del dominio. Una `Junction` contiene otros criterios, así que las condiciones `and` y `or` anidadas arbitrariamente forman un árbol. El repositorio le pide a la consulta que se genere contra una tabla y un mapa de campos a columnas, ejecuta el texto resultante con sus parámetros y mapea las filas de vuelta a pedidos. El mismo árbol puede evaluarse directamente contra objetos con `matches`.
+Quien llama construye una `Query` añadiendo criterios en términos del dominio. Una `Junction` contiene otros criterios, así que las condiciones `and` y `or` anidadas arbitrariamente forman un árbol. El repositorio le pide a la consulta que se genere contra una tabla y un mapa de campos a columnas, ejecuta el texto resultante con sus parámetros y mapea las filas de vuelta a pedidos. El mismo árbol puede evaluarse directamente contra objetos con `matches`.
 
 ## Ejemplo
 

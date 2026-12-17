@@ -109,7 +109,7 @@ Pedirle a un `Order` su total inicia una cadena de delegación. El pedido suma l
 
 ## Ejemplo
 
-El ejemplo reconstruye el total del pedido y agrega una segunda responsabilidad, una regla de cancelación, para mostrar que el Experto se aplica tanto a las decisiones como a la aritmética.
+El ejemplo reconstruye el total del pedido y añade una segunda responsabilidad, una regla de cancelación, para mostrar que el Experto se aplica tanto a las decisiones como a la aritmética.
 
 ```typescript
 type OrderStatus = "placed" | "paid" | "shipped" | "delivered" | "canceled";

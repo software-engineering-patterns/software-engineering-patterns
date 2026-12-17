@@ -36,7 +36,7 @@ Desacoplar el procesamiento asíncrono y el síncrono de los servicios en un sis
 
 Una plataforma de pagos recibe archivos de liquidación de las redes de tarjetas como webhooks. Cada webhook entrega un lote de unos cuantos miles de transacciones. El servicio debe acusar recibo del webhook rápido (la red reintenta después de unos segundos), luego analizar el lote, emparejar cada transacción con un pedido, calcular comisiones y conversiones de moneda y producir un informe de conciliación.
 
-El equipo lo construyó sobre Node.js porque el lado HTTP necesita malabarear cientos de conexiones lentas de forma barata, lo que un [bucle de eventos](https://en.wikipedia.org/wiki/Event_loop) hace bien. Luego el código de conciliación cayó en el mismo hilo. El emparejamiento y el cálculo de comisiones para un lote grande toman unos cientos de milisegundos de CPU pura. Mientras corre un lote, el bucle de eventos no puede aceptar conexiones, responder revisiones de salud ni acusar recibo de otros webhooks, así que las redes agotan su tiempo de espera y reenvían, lo que empeora el trabajo acumulado.
+El equipo lo construyó sobre Node.js porque el lado HTTP necesita malabarear cientos de conexiones lentas de forma barata, lo que un [bucle de eventos](https://en.wikipedia.org/wiki/Event_loop) hace bien. Luego el código de conciliación cayó en el mismo hilo. El emparejamiento y el cálculo de comisiones para un lote grande toman unos cientos de milisegundos de CPU pura. Mientras se ejecuta un lote, el bucle de eventos no puede aceptar conexiones, responder revisiones de salud ni acusar recibo de otros webhooks, así que las redes agotan su tiempo de espera y reenvían, lo que empeora el trabajo acumulado.
 
 Reescribir la conciliación como una cadena de pasos asíncronos diminutos que ceden el control al bucle de eventos arreglaría la latencia pero convertiría lógica de negocio legible en un laberinto de callbacks y troceado. Mover todo a hilos bloqueantes haría fácil la conciliación pero desperdiciaría un hilo en cada conexión ociosa. Ningún estilo le queda al sistema completo. Quieres cada mitad del problema en el estilo que le corresponde.
 
@@ -239,7 +239,7 @@ El manejador acusa recibo con `202 Accepted` en cuanto el lote se encola. Si la 
 ## Cuándo no usarlo
 
 - Cada solicitud necesita solo un poco de CPU y las bibliotecas de E/S ya son no bloqueantes. Un [Bucle de eventos](../bucle-de-eventos/) simple es más sencillo y más rápido.
-- El trabajo por mensaje es diminuto comparado con el coste del salto por la cola y de copiar datos entre hilos. El patrón entonces agrega latencia a cambio de nada.
+- El trabajo por mensaje es diminuto comparado con el coste del salto por la cola y de copiar datos entre hilos. El patrón entonces añade latencia a cambio de nada.
 - La latencia es crítica y el traspaso extra, los fallos de caché y el cambio de contexto importan. El patrón [Líder/seguidores](../líder-seguidores/) evita la cola dejando que el hilo que detecta un evento también lo procese.
 - El trabajo debe sobrevivir a un reinicio del proceso. Una cola en memoria lo pierde todo ante una caída; usa un intermediario durable con la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) en su lugar.
 
@@ -247,7 +247,7 @@ El manejador acusa recibo con `202 Accepted` en cuanto el lote se encola. Si la 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Cada capa usa el modelo de programación que le corresponde | Un salto por la cola en cada solicitud agrega latencia y copias |
+| Cada capa usa el modelo de programación que le corresponde | Un salto por la cola en cada solicitud añade latencia y copias |
 | El trabajo largo o bloqueante ya no detiene la E/S | Los datos que cruzan la frontera deben serializarse o compartirse con cuidado |
 | La lógica de negocio secuencial es fácil de escribir y probar | Más piezas móviles: tamaño del pool, límites de la cola, gestión de caídas de workers |
 | La cola da un punto natural de contrapresión y de observabilidad | Cambios de contexto y pérdida de localidad de la caché de la CPU entre capas |

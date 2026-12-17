@@ -56,7 +56,7 @@ while (true) {
 }
 ```
 
-Cada copia es ligeramente distinta. Uno reintenta para siempre, otro nunca reintenta, otro olvida confirmar después del éxito y vuelve a procesar cada mensaje. Ninguno se apaga limpiamente con `SIGTERM`, así que los despliegues pierden el trabajo en curso. Agregar métricas significa editar doce bucles. La parte interesante de cada worker (qué hacer con un mensaje de factura) son cinco líneas, enterradas en cincuenta líneas de fontanería que todos reescriben y nadie hace del todo bien.
+Cada copia es ligeramente distinta. Uno reintenta para siempre, otro nunca reintenta, otro olvida confirmar después del éxito y vuelve a procesar cada mensaje. Ninguno se apaga limpiamente con `SIGTERM`, así que los despliegues pierden el trabajo en curso. Añadir métricas significa editar doce bucles. La parte interesante de cada worker (qué hacer con un mensaje de factura) son cinco líneas, enterradas en cincuenta líneas de fontanería que todos reescriben y nadie hace del todo bien.
 
 La fontanería debería escribirse una vez. La pregunta es cómo llegan a ejecutarse dentro de ella esas cinco líneas interesantes.
 
@@ -261,7 +261,7 @@ La tensión central está entre reutilizar el control y ver el control. Un frame
 
 - **Mantén estrechos los puntos de extensión.** Un solo método `handle(payload, ctx)` es más fácil de mantener estable que una clase base con diez ganchos sobrescribibles.
 - **Prefiere la composición sobre la herencia para los ganchos.** Las interfaces de callback y los manejadores inyectados son más fáciles de probar y combinar que una jerarquía profunda de [Método plantilla](../método-plantilla/). Usa ganchos por subclases cuando el framework realmente necesite un esqueleto de algoritmo fijo.
-- **Pasa un objeto de contexto.** Da a los manejadores lo que necesitan del framework (número de intento, señal de cancelación, logger) mediante un parámetro explícito en lugar de globales. Agrega campos al contexto sin romper las firmas de los manejadores.
+- **Pasa un objeto de contexto.** Da a los manejadores lo que necesitan del framework (número de intento, señal de cancelación, logger) mediante un parámetro explícito en lugar de globales. Añade campos al contexto sin romper las firmas de los manejadores.
 - **Define el contrato para los errores y la cancelación.** Di qué pasa cuando un manejador lanza un error, se cuelga o ignora un `AbortSignal`. La mayoría de los errores de los frameworks son errores del ciclo de vida.
 - **Documenta el ciclo de vida como una secuencia.** Un diagrama de qué se llama, en qué orden y en qué ruta de fallo hace más por quienes lo usan que las páginas de referencia de la API.
 - **No equipares IoC con los contenedores de DI.** Fowler escribió el artículo de 2004 que nombró la Inyección de dependencias precisamente porque «contenedor IoC» era demasiado vago: todo framework invierte el control de alguna forma. Usa IoC para la idea general y DI para el caso del cableado de dependencias.

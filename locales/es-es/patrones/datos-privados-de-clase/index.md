@@ -36,7 +36,7 @@ Toma un cliente de pasarela de pagos en un servicio de pedidos. Se construye una
 
 Al principio cada valor es un campo simple de la clase. Luego la base de código crece:
 
-- Alguien agrega un método `useSandbox()` para una prueba de integración. Reasigna `this.baseUrl`. La prueba pasa. Un mes después un script de soporte lo llama en producción sobre la instancia compartida, y cada solicitud de ese proceso empieza a llamar al sandbox.
+- Alguien añade un método `useSandbox()` para una prueba de integración. Reasigna `this.baseUrl`. La prueba pasa. Un mes después un script de soporte lo llama en producción sobre la instancia compartida, y cada solicitud de ese proceso empieza a llamar al sandbox.
 - Un cambio de logging hace `logger.info(JSON.stringify(this))` para describir el cliente. La clave de API es un campo, así que se va al agregador de logs.
 - Una refactorización fusiona dos métodos y se cuela una asignación a `this.maxAmountCents` donde se quería una variable local. El límite cambia en silencio para cada cargo posterior.
 
@@ -52,7 +52,7 @@ Marcar los campos como `private` no ayudó con ninguno de estos, porque las tres
 
 ## Solución
 
-Crea una clase de datos separada que guarde los atributos que no deben cambiar después de la construcción. Su constructor recibe cada valor, lo valida y lo guarda en campos que no se pueden escribir desde fuera. Expón getters para los valores que quienes llaman pueden leer y métodos que revelen la intención (como «construye el encabezado de autorización») para los valores que solo deberían usar. No agregues setters.
+Crea una clase de datos separada que guarde los atributos que no deben cambiar después de la construcción. Su constructor recibe cada valor, lo valida y lo guarda en campos que no se pueden escribir desde fuera. Expón getters para los valores que quienes llaman pueden leer y métodos que revelen la intención (como «construye el encabezado de autorización») para los valores que solo deberían usar. No añadas setters.
 
 La clase principal crea o recibe una instancia de la clase de datos y la guarda en un solo campo de solo lectura. Sus métodos leen a través de esa instancia. El estado operativo mutable se queda como campos ordinarios de la clase principal, donde ahora su mutabilidad es obvia porque es lo único que puede cambiar.
 
@@ -233,7 +233,7 @@ La clave de API nunca aparece en la salida serializada, el límite no puede desv
 
 - Todo el objeto puede ser inmutable. Conviértelo en un [Objeto inmutable](../objeto-inmutable/) o en un [Objeto de valor](../objeto-de-valor/) en lugar de dividirlo.
 - La clase es pequeña y le pertenece a una sola persona. `readonly #field` en la clase misma da la misma protección en tiempo de compilación y de ejecución sin un segundo tipo.
-- Los valores están hechos para cambiar. Ocultarlos detrás de getters solo para agregar setters después es ceremonia sin beneficio.
+- Los valores están hechos para cambiar. Ocultarlos detrás de getters solo para añadir setters después es ceremonia sin beneficio.
 - Solo necesitas impedir que llamadores externos cambien un registro. [Encapsular registro](../encapsular-registro/) y [Eliminar método de asignación](../eliminar-método-de-asignación/) lo atacan de forma más directa.
 - Bucles internos críticos para el rendimiento donde la indirección adicional y los objetos congelados importan de forma medible (raro, pero perfila antes de suponer cualquiera de las dos cosas).
 
@@ -242,7 +242,7 @@ La clave de API nunca aparece en la salida serializada, el límite no puede desv
 | Ventajas | Desventajas |
 | --- | --- |
 | Los atributos que se asignan una vez no se pueden sobrescribir, ni siquiera desde los métodos propios de la clase | Una clase más que nombrar, leer y mantener sincronizada con la clase principal |
-| El estado mutable está visiblemente separado de la configuración | Los getters agregan código repetitivo, sobre todo con muchos campos |
+| El estado mutable está visiblemente separado de la configuración | Los getters añaden código repetitivo, sobre todo con muchos campos |
 | La validación se ejecuta una vez, en un constructor | La clase principal lee a través de un salto adicional, que a algunos les parece ruidoso |
 | Los secretos se pueden usar sin exponerse ni serializarse | La protección es superficial: un objeto mutable guardado (array, Date, URL) todavía se puede mutar a menos que se copie |
 | Funciona como garantía en tiempo de ejecución, no solo como pista para el verificador de tipos | En gran medida redundante en lenguajes con modificadores final o readonly fuertes por campo |
@@ -252,7 +252,7 @@ La tensión central está entre una garantía estructural y la simplicidad. El `
 ## Notas de implementación
 
 - **Copia las entradas y salidas mutables.** Guardar el array o el `Date` de quien llama significa que quien llama todavía puede cambiarlo. Copia al entrar y devuelve copias (o vistas de solo lectura) al salir. Bloch las llama copias defensivas.
-- **Congela el objeto de datos.** `Object.freeze(this)` al final del constructor impide agregar y reasignar propiedades en tiempo de ejecución. Es superficial, así que los objetos anidados necesitan su propio congelamiento o copia.
+- **Congela el objeto de datos.** `Object.freeze(this)` al final del constructor impide añadir y reasignar propiedades en tiempo de ejecución. Es superficial, así que los objetos anidados necesitan su propio congelamiento o copia.
 - **Prefiere métodos que revelen la intención sobre getters para los valores sensibles.** `authorizationHeader()` es más seguro que `get apiKey()`, porque limita lo que quienes llaman pueden hacer con el secreto.
 - **Controla la serialización.** Implementa `toJSON` en el objeto de datos, y no confíes solo en que `JSON.stringify` omita los campos privados, porque una refactorización posterior podría convertirlos en públicos.
 - **Conoce las herramientas de tu lenguaje.** En TypeScript, `private` y `readonly` desaparecen en tiempo de ejecución; los `#fields` no. En Java, los campos `final` dan gran parte de la garantía sin una clase separada. En C#, los campos `readonly` y las propiedades solo `init` hacen lo mismo.

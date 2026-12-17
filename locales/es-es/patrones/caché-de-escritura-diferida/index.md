@@ -279,7 +279,7 @@ Con un intervalo de vaciado de 2 segundos y latidos cada 10 segundos, la base de
 - Cada valor intermedio importa (rastros de auditoría, historiales de eventos, pedidos). La fusión los descartaría; usa una cola durable o un registro de solo anexión.
 - Varios procesos independientes escriben las mismas claves sin coordinación. Cada uno tendría su propia copia sucia, y el último vaciado ganaría de forma arbitraria.
 - Otros sistemas leen la base de datos directamente y necesitan datos actuales. Verán valores con un retraso de un intervalo de vaciado o más.
-- El volumen de escrituras es modesto. Agregarías riesgo de pérdida de datos y complejidad operativa por poca ganancia.
+- El volumen de escrituras es modesto. Añadirías riesgo de pérdida de datos y complejidad operativa por poca ganancia.
 
 ## Ventajas y desventajas
 

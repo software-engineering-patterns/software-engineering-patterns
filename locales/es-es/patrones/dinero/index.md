@@ -324,7 +324,7 @@ console.log(yen.toString()); // "3784 JPY" (25 * 151.37 = 3784.25, rounded)
 | La asignación conserva exactamente los totales | Los metadatos de las monedas (dígitos menores) deben mantenerse y actualizarse de vez en cuando |
 | Un solo lugar para implementar el formato y el análisis | Los valores `bigint` y decimales no se mezclan libremente con el código y las bibliotecas numéricas existentes |
 
-La tensión central está entre la corrección y la comodidad. Los números simples fluyen por todas partes sin fricción y fallan en silencio, un céntimo a la vez. Un tipo dinero agrega fricción en cada frontera (JSON, columnas de base de datos, bibliotecas de gráficos) y a cambio hace imposibles las clases de bugs más caras. La fricción es mínima cuando conviertes en los bordes, al analizar una solicitud y al escribir una respuesta, y usas dinero exclusivamente en todo lo que hay en medio.
+La tensión central está entre la corrección y la comodidad. Los números simples fluyen por todas partes sin fricción y fallan en silencio, un céntimo a la vez. Un tipo dinero añade fricción en cada frontera (JSON, columnas de base de datos, bibliotecas de gráficos) y a cambio hace imposibles las clases de bugs más caras. La fricción es mínima cuando conviertes en los bordes, al analizar una solicitud y al escribir una respuesta, y usas dinero exclusivamente en todo lo que hay en medio.
 
 ## Notas de implementación
 

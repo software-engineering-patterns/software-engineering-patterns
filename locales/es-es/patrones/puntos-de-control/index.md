@@ -67,7 +67,7 @@ El estado de entrenamiento incluye:
 - Los contadores: paso global, época y posición dentro de la época.
 - El estado del calendario de la tasa de aprendizaje.
 - El estado del generador de números aleatorios para el barajado, el dropout y el aumento de datos.
-- Las métricas al momento de guardar, sobre todo la pérdida de validación, para que puedas elegir entre los puntos de control después.
+- Las métricas en el momento de guardar, sobre todo la pérdida de validación, para que puedas elegir entre los puntos de control después.
 
 Guarda con un calendario (cada N pasos o minutos) y también bajo demanda, por ejemplo cuando la plataforma envía una señal de desalojo. Escribe en una ubicación temporal y renombra de forma atómica, para que una escritura parcial nunca pase a ser la «más reciente». Conserva un número acotado de puntos de control recientes más el mejor según la métrica de validación, y borra el resto.
 

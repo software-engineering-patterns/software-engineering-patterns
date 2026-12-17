@@ -204,7 +204,7 @@ Estos parecen duplicación y no lo son. Fusionarlos en `hasMinimumLength10` har�
 | Elimina las inconsistencias entre copias | Las abstracciones equivocadas son caras de deshacer |
 | Una base de código más pequeña con una intención más clara | La indirección puede hacer más difícil de seguir el código simple |
 | Las reglas se vuelven fáciles de encontrar y de probar en un solo lugar | Compartir entre servicios obliga a publicaciones coordinadas |
-| Los artefactos generados se mantienen sincronizados automáticamente | La generación de código agrega pasos de compilación y herramientas |
+| Los artefactos generados se mantienen sincronizados automáticamente | La generación de código añade pasos de compilación y herramientas |
 
 La tensión central está entre la consistencia y la independencia. Eliminar el conocimiento duplicado garantiza que todos estén de acuerdo, y hace que todos dependan de la misma fuente. Eso es exactamente lo correcto para una regla de negocio usada en cuatro lugares, y exactamente lo incorrecto para dos reglas distintas que hoy se parecen. Pregunta si las copias cambiarían juntas, por la misma razón, decididas por las mismas personas. Si es así, dale al conocimiento un solo hogar. Si no, la duplicación te está protegiendo.
 

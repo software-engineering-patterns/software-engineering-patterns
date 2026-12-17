@@ -63,7 +63,7 @@ Elige una clave de fragmentación que incluyan la mayoría de las solicitudes, d
 
 - **Búsqueda.** Un mapa de fragmentos guarda qué fragmento tiene cada clave o grupo de claves. Ofrece el mayor control: puedes colocar un tenant grande en su propio fragmento o mover un tenant sin volver a aplicar el hash a nadie más. El coste es una búsqueda extra, que guardas en caché de forma agresiva, y un mapa que debe ser de alta disponibilidad por sí mismo.
 - **Rango.** Las claves se mantienen en rangos ordenados, y cada rango vive en un fragmento, como en las [Particiones por rango de claves](../particiones-por-rango-de-claves/). Los escaneos por rango sobre claves adyacentes se quedan en un fragmento, lo que conviene a las series de tiempo y a los identificadores ordenados. El peligro son los puntos calientes: si las claves nuevas siempre van en aumento, cada escritura nueva le pega al último fragmento.
-- **Hash.** Un hash de la clave decide el fragmento, lo que reparte las claves de forma pareja. El ingenuo «hash módulo número de fragmentos» obliga a mover casi todas las claves cuando agregas un fragmento, así que los sistemas prácticos aplican el hash hacia un número grande y fijo de cubetas virtuales y mapean las cubetas a los fragmentos ([Particiones fijas](../particiones-fijas/)), o usan el [Hashing consistente](../hashing-consistente/).
+- **Hash.** Un hash de la clave decide el fragmento, lo que reparte las claves de forma pareja. El ingenuo «hash módulo número de fragmentos» obliga a mover casi todas las claves cuando añades un fragmento, así que los sistemas prácticos aplican el hash hacia un número grande y fijo de cubetas virtuales y mapean las cubetas a los fragmentos ([Particiones fijas](../particiones-fijas/)), o usan el [Hashing consistente](../hashing-consistente/).
 
 Los sistemas reales a menudo combinan estrategias: aplicar el hash a las claves hacia unos cuantos miles de cubetas, luego usar un mapa de búsqueda para asignar las cubetas a los fragmentos físicos, lo que da un reparto parejo más la libertad de mover las cubetas una a la vez.
 
@@ -204,7 +204,7 @@ const overdue = await invoices.listOverdue("tenant-8812", "2026-12-11");
 console.log(`${overdue.length} overdue invoices`);
 ```
 
-Dos decisiones de este diseño rinden frutos después. El número de cubetas es fijo y grande, así que agregar un fragmento significa reasignar algunas cubetas, no volver a aplicar el hash a cada tenant. Y las mudanzas ocurren por cubeta: el rebalanceador marca una cubeta como en mudanza, copia sus filas, cambia la entrada del mapa y quita la bandera, así que solo los tenants de esa cubeta ven una breve pausa de escritura.
+Dos decisiones de este diseño rinden frutos después. El número de cubetas es fijo y grande, así que añadir un fragmento significa reasignar algunas cubetas, no volver a aplicar el hash a cada tenant. Y las mudanzas ocurren por cubeta: el rebalanceador marca una cubeta como en mudanza, copia sus filas, cambia la entrada del mapa y quita la bandera, así que solo los tenants de esa cubeta ven una breve pausa de escritura.
 
 ## Cuándo usarlo
 
@@ -217,7 +217,7 @@ Dos decisiones de este diseño rinden frutos después. El número de cubetas es 
 ## Cuándo no usarlo
 
 - Una sola base de datos bien afinada con réplicas de lectura, mejores índices o archivado de datos antiguos todavía cubriría tus necesidades. La fragmentación es difícil de deshacer; pospónla hasta que los números te obliguen.
-- La mayoría de las consultas importantes unen o agregan sobre todas las claves. Pasarás la vida escribiendo consultas distribuidas y peleando con la consistencia entre fragmentos.
+- La mayoría de las consultas importantes unen o añaden sobre todas las claves. Pasarás la vida escribiendo consultas distribuidas y peleando con la consistencia entre fragmentos.
 - No hay una buena clave de fragmentación: ningún atributo aparece en la mayoría de las consultas y reparte la carga de forma pareja.
 - Necesitas transacciones de varias entidades sobre claves arbitrarias con consistencia fuerte. Las transacciones distribuidas entre fragmentos son lentas y complejas.
 - Tienes disponible una base de datos distribuida gestionada que particiona de forma automática. Deja que ella gestione la colocación y el rebalanceo.
@@ -258,7 +258,7 @@ La tensión central está entre la independencia y la cohesión. Entre más pued
 
 - [Particiones fijas](../particiones-fijas/): un número fijo de particiones lógicas mapeadas a nodos, la técnica detrás de las cubetas del ejemplo.
 - [Particiones por rango de claves](../particiones-por-rango-de-claves/): la estrategia por rango, con sus fortalezas para los escaneos y sus riesgos de puntos calientes.
-- [Hashing consistente](../hashing-consistente/): una estrategia de hash que mueve pocas claves cuando se agregan o quitan nodos.
+- [Hashing consistente](../hashing-consistente/): una estrategia de hash que mueve pocas claves cuando se añaden o quitan nodos.
 - [Tabla de índices](../tabla-de-índices/): proporciona búsquedas por atributos distintos de la clave de fragmentación, sin distribuir a cada fragmento.
 - [Sellos de despliegue](../sellos-de-despliegue/): replica toda la pila de la aplicación por grupo de tenants; la fragmentación divide solo la capa de datos.
 - [Fragmentación aleatoria](../fragmentación-aleatoria/): le asigna a cada cliente una combinación aleatoria de recursos para contener los fallos; a pesar del nombre, trata del aislamiento, no de la colocación de datos.

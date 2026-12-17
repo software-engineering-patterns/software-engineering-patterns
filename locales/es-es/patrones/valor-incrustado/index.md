@@ -53,10 +53,10 @@ Lo que quieres es el tipo rico en memoria y columnas simples en disco.
 
 - **Los valores no tienen identidad.** Dos instancias de `Money(180, "USD")` son intercambiables. Darles una clave primaria inventa una identidad que el dominio no tiene.
 - **Los valores pertenecen a un dueño.** La tarifa de una reserva nunca se comparte con otra reserva, así que una clave foránea no aporta nada.
-- **Los joins y las tablas extra cuestan.** Cada tabla aparte agrega un join a las lecturas y una sentencia a las escrituras.
+- **Los joins y las tablas extra cuestan.** Cada tabla aparte añade un join a las lecturas y una sentencia a las escrituras.
 - **Las columnas deben seguir siendo consultables.** Los informes necesitan «ingresos por moneda» y «reservas que se solapan con la próxima semana», lo que requiere columnas reales, tipadas e indexables.
 - **Los valores opcionales complican el aplanado.** Un descuento ausente debe poder distinguirse de un descuento cuyos campos resultan ser nulos o cero.
-- **El esquema se vuelve más ancho.** Cada valor incrustado agrega columnas a la tabla del dueño, y los nombres no deben chocar cuando una clase incrusta dos veces el mismo tipo de valor.
+- **El esquema se vuelve más ancho.** Cada valor incrustado añade columnas a la tabla del dueño, y los nombres no deben chocar cuando una clase incrusta dos veces el mismo tipo de valor.
 
 ## Solución
 
@@ -267,12 +267,12 @@ La consulta de solape muestra la principal ventaja frente a guardar el valor com
 | Refleja el dominio con honestidad: el valor tampoco tiene identidad en el esquema. | Cambiar los campos del tipo de valor implica migrar cada tabla que lo incrusta. |
 | Las columnas desnormalizadas existentes pueden envolverse en objetos de valor sin cambios de esquema. | Los prefijos y los nombres de columnas deben gestionarse a mano o mediante la configuración del ORM. |
 
-La tensión central está entre los tipos expresivos en el código y una fila relacional plana y fija. El valor incrustado la resuelve manteniendo plana la base de datos y moviendo la estructura al mapeador, que casi siempre es la decisión correcta para valores pequeños. Deja de funcionar cuando el «valor» deja de ser pequeño y fijo: en cuanto necesitas una lista, identidad o una estructura profunda, recurre a otro mapeo en lugar de agregar más columnas.
+La tensión central está entre los tipos expresivos en el código y una fila relacional plana y fija. El valor incrustado la resuelve manteniendo plana la base de datos y moviendo la estructura al mapeador, que casi siempre es la decisión correcta para valores pequeños. Deja de funcionar cuando el «valor» deja de ser pequeño y fijo: en cuanto necesitas una lista, identidad o una estructura profunda, recurre a otro mapeo en lugar de añadir más columnas.
 
 ## Notas de implementación
 
 - **Escribe la regla de nulos.** «Todas las columnas nulas significa ausente» es la convención común. Hazla cumplir con una restricción check, y haz que el mapeador falle de forma ruidosa ante filas a medio llenar en lugar de adivinar.
-- **Cuidado con la trampa del «valor vacío».** Algunos ORMs no pueden distinguir un valor incrustado ausente de uno cuyos campos son todos nulos, y devuelven `null` en ambos casos. Si en tu dominio un valor con todo nulo tiene significado, agrega una columna explícita de presencia.
+- **Cuidado con la trampa del «valor vacío».** Algunos ORMs no pueden distinguir un valor incrustado ausente de uno cuyos campos son todos nulos, y devuelven `null` en ambos casos. Si en tu dominio un valor con todo nulo tiene significado, añade una columna explícita de presencia.
 - **Usa prefijos de forma consistente.** Elige `<role>_<field>` (`rate_amount`, `discount_amount`) para que dos incrustaciones del mismo tipo no puedan chocar.
 - **Guarda el dinero en unidades menores**, como enteros o decimales de punto fijo, nunca en coma flotante.
 - **Anida con moderación.** Una dirección que incrusta una coordenada geográfica funciona, pero el anidamiento profundo produce nombres de columna largos y mapeadores complejos.
@@ -281,9 +281,9 @@ La tensión central está entre los tipos expresivos en el código y una fila re
 ## Usos conocidos
 
 - Las clases `@Embeddable` de la Java Persistence API, implementadas por Hibernate (que las llama componentes) y EclipseLink, mapean tipos de valor a la tabla de la entidad dueña, con `@AttributeOverride` para los nombres de columna.
-- Entity Framework Core mapea por defecto los tipos de entidad propios con `OwnsOne` a columnas de la tabla del dueño, y EF Core 8 agregó los tipos complejos para objetos parecidos a valores.
+- Entity Framework Core mapea por defecto los tipos de entidad propios con `OwnsOne` a columnas de la tabla del dueño, y EF Core 8 añadió los tipos complejos para objetos parecidos a valores.
 - `composed_of` de Active Record de Ruby on Rails construye objetos de valor a partir de varias columnas de un modelo.
-- TypeORM admite entidades incrustadas que agregan las columnas de la clase incrustada, con un prefijo, a la tabla padre.
+- TypeORM admite entidades incrustadas que añaden las columnas de la clase incrustada, con un prefijo, a la tabla padre.
 
 ## Patrones relacionados
 

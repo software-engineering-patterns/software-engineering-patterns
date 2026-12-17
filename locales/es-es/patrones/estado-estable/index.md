@@ -16,7 +16,7 @@ tags:
 related:
   - estabilidad-estática
   - mamparo
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - caché-lateral
   - descarte-de-carga
   - temporizador-de-vigilancia
@@ -42,7 +42,7 @@ Un servicio de pedidos lleva ocho meses funcionando sin problemas. A las 03:12 d
 
 El análisis posterior encuentra tres fugas lentas que nadie planificó. La tabla `idempotency_keys`, que registra la clave de cada solicitud para que los reintentos de los clientes sean seguros, tiene 410 millones de filas, todas inútiles salvo las del último día. La aplicación escribe una línea de registro de depuración por solicitud en el disco local y nada borra nunca los archivos. Y un mapa dentro del proceso guarda en caché los perfiles de clientes «por velocidad» sin límite de tamaño, así que la memoria del proceso crece un poco cada día hasta que el contenedor se mata y se reinicia, lo que todos habían supuesto que era un misterioso problema de la plataforma.
 
-Ninguno de estos era un error en el sentido habitual. Cada funcionalidad funcionaba según su diseño. Lo que faltaba era la segunda mitad de cada diseño: la parte que quita lo que agrega la primera mitad. Hasta ahora, las personas cubrían ese hueco. Alguien solía entrar por SSH y borrar los registros antiguos cada pocas semanas, hasta que se cambió de equipo.
+Ninguno de estos era un error en el sentido habitual. Cada funcionalidad funcionaba según su diseño. Lo que faltaba era la segunda mitad de cada diseño: la parte que quita lo que añade la primera mitad. Hasta ahora, las personas cubrían ese hueco. Alguien solía entrar por SSH y borrar los registros antiguos cada pocas semanas, hasta que se cambió de equipo.
 
 Nygard señala algo más aquí: cada intervención manual en un servidor de producción es un riesgo. Una persona operadora cansada que ejecuta `rm` en el directorio equivocado a las 3 a. m. también causa interrupciones. Un sistema que necesita limpieza humana regular es frágil por partida doble.
 
@@ -95,7 +95,7 @@ flowchart LR
     C -->|size, evictions| M
 ```
 
-Los manejadores de solicitudes agregan filas, líneas de registro y entradas de caché. Cada uno de esos flujos tiene una contraparte: un proceso conserje que borra las filas expiradas en lotes pequeños, una caché que desaloja por tamaño y edad, y un pipeline de registros que rota los archivos locales y los envía a un almacén con su propia retención. Cada reciclador informa a las métricas, así que un reciclador que deja de funcionar en silencio aparece como un número creciente en un panel antes de volverse una interrupción.
+Los manejadores de solicitudes añaden filas, líneas de registro y entradas de caché. Cada uno de esos flujos tiene una contraparte: un proceso conserje que borra las filas expiradas en lotes pequeños, una caché que desaloja por tamaño y edad, y un pipeline de registros que rota los archivos locales y los envía a un almacén con su propia retención. Cada reciclador informa a las métricas, así que un reciclador que deja de funcionar en silencio aparece como un número creciente en un panel antes de volverse una interrupción.
 
 ## Ejemplo
 
@@ -261,7 +261,7 @@ Los registros se gestionan fuera del código. El servicio escribe en la salida e
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El sistema puede ejecutarse indefinidamente sin limpieza manual | Los procesos de purga agregan carga y necesitan ajuste para evitar la contención de candados |
+| El sistema puede ejecutarse indefinidamente sin limpieza manual | Los procesos de purga añaden carga y necesitan ajuste para evitar la contención de candados |
 | Elimina una clase de interrupciones de combustión lenta (discos llenos, crecimiento de memoria) | Borrar datos es irreversible; una regla equivocada pierde información |
 | Mantiene rápidas las consultas al mantener pequeñas las tablas | Las reglas de retención necesitan el acuerdo de las personas dueñas del negocio y de lo legal |
 | Reduce el acceso humano arriesgado a producción | Más procesos en segundo plano que supervisar, probar y mantener en ejecución |
@@ -292,7 +292,7 @@ La tensión central está entre conservar los datos y mantener sano el sistema. 
 
 - [Estabilidad estática](../estabilidad-estática/): estabilidad ante el fallo de dependencias, mientras que el estado estable es estabilidad a lo largo del tiempo.
 - [Mamparo](../mamparo/): acota el uso concurrente de recursos, complementando los límites del estado estable sobre los recursos acumulados.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): puede mostrar la salud del reciclador, como el retraso de la purga o el uso del disco.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): puede mostrar la salud del reciclador, como el retraso de la purga o el uso del disco.
 - [Caché lateral](../caché-lateral/): las cachés que introduce necesitan límites de tamaño y TTL para mantenerse estables.
 - [Clave de idempotencia](../clave-de-idempotencia/): guarda claves que deben expirar, una fuente común de crecimiento sin límite.
 - [Temporizador de vigilancia](../temporizador-de-vigilancia/): detecta los procesos que dejan de avanzar, un fallo lenta distinta.

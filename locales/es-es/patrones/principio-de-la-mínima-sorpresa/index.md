@@ -54,7 +54,7 @@ La sorpresa es un desajuste entre el [modelo mental](https://en.wikipedia.org/wi
 - **Las convenciones de la plataforma.** En JavaScript, los métodos de array como `map` y `filter` devuelven arrays nuevos. Una colección propia cuyo `filter` muta en su lugar sorprenderá a todo el mundo.
 - **La consistencia dentro de tu propia API.** Si `findOrder` devuelve `undefined` cuando nada coincide, `findCustomer` no debería lanzar un error.
 - **Las analogías físicas o del dominio.** Un botón de «cancelar» que mantiene activa la suscripción hasta el final del periodo pagado coincide con las expectativas de los clientes; uno que reembolsa y termina de inmediato quizá no, o quizá sí, según tu mercado. Pregúntales.
-- **Las versiones anteriores.** Cambiar lo que hace una función, sin cambiar su nombre ni su firma, sorprende a todos los que aprendieron el comportamiento viejo.
+- **Las versiones anteriores.** Cambiar lo que hace una función, sin cambiar su nombre ni su firma, sorprende a todos los que aprendieron el comportamiento antiguo.
 
 JavaScript mismo ofrece ejemplos bien conocidos de sorpresa. `[10, 9, 1].sort()` devuelve `[1, 10, 9]` porque la comparación por defecto convierte los elementos en cadenas. `new Date(2026, 1, 1)` es el primero de febrero, porque los meses se cuentan desde cero mientras que los días se cuentan desde uno. `Array.prototype.sort` y `reverse` mutan el array en su lugar mientras que la mayoría de los otros métodos de array no lo hacen. Ninguno de estos es un error de la especificación; son sorpresas, y causan errores en los programas.
 
@@ -157,7 +157,7 @@ La unidad está en el nombre (`durationMinutes`, `afterBusinessDays`). La funci�
 - Al elegir los valores por defecto, ya que la mayoría de las personas nunca los cambia y supone que son seguros.
 - Al nombrar funciones, parámetros y campos, sobre todo donde hay unidades, zonas horarias o monedas de por medio.
 - Al diseñar el comportamiento visible para las personas usuarias en acciones destructivas o irreversibles como borrar, cancelar o sobrescribir.
-- Al evolucionar una interfaz existente: conserva el comportamiento viejo bajo el nombre viejo y agrega el comportamiento nuevo bajo un nombre nuevo.
+- Al evolucionar una interfaz existente: conserva el comportamiento antiguo bajo el nombre antiguo y añade el comportamiento nuevo bajo un nombre nuevo.
 
 ## Cuándo no usarlo
 
@@ -181,7 +181,7 @@ La unidad está en el nombre (`durationMinutes`, `afterBusinessDays`). La funci�
 
 Las expectativas no son universales. Lo que sorprende a quien programa en JavaScript puede ser obvio para quien programa en Python, y la idea de «dos semanas» de un médico puede diferir de la de un sistema de agenda. Citar el POLA sin nombrar de quién es la sorpresa lo convierte en un arma retórica en los debates de diseño.
 
-La mínima sorpresa también puede congelar diseños malos. Si una API vieja tenía un comportamiento sorprendente que las personas aprendieron a rodear, «corregirlo» las vuelve a sorprender. A veces lo correcto es conservar el comportamiento viejo, declararlo obsoleto y ofrecer un reemplazo con un nombre claro.
+La mínima sorpresa también puede congelar diseños malos. Si una API antigua tenía un comportamiento sorprendente que las personas aprendieron a rodear, «corregirlo» las vuelve a sorprender. A veces lo correcto es conservar el comportamiento antiguo, declararlo obsoleto y ofrecer un reemplazo con un nombre claro.
 
 El principio tampoco significa «nunca sorprendas a nadie en tiempo de ejecución». [Falla rápido](../falla-rápido/) sorprende deliberadamente a quien desarrolla con una excepción durante las pruebas para que las personas usuarias no se sorprendan después con datos corruptos. Una sorpresa ruidosa, temprana y bien explicada a menudo es la más amable.
 
@@ -192,7 +192,7 @@ El principio tampoco significa «nunca sorprendas a nadie en tiempo de ejecució
 | Menos errores de uso, porque quienes llaman adivinan bien | Requiere saber quiénes son tus usuarios y qué esperan |
 | Se necesita menos documentación para los casos comunes | Puede afianzar convenciones mediocres por familiaridad |
 | Incorporación más rápida y revisiones de código más fáciles | Públicos distintos esperan cosas distintas |
-| Genera confianza en una API o un producto | Los nombres y los tipos más largos y explícitos agregan verbosidad |
+| Genera confianza en una API o un producto | Los nombres y los tipos más largos y explícitos añaden verbosidad |
 | Fomenta la consistencia en una base de código | Es difícil de medir; las discusiones pueden volverse subjetivas |
 
 La tensión central está entre la familiaridad y la mejora. Coincidir con las expectativas hace que un componente sea fácil de usar hoy, mientras que algunos de los mejores diseños cambian las expectativas con el tiempo. Resuélvela siendo poco sorprendente en lo pequeño (nombres, valores por defecto, manejo de errores, efectos secundarios) y deliberado en lo grande: cuando rompas con una convención, hazlo de forma explícita, nómbralo con claridad y explica por qué.

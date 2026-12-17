@@ -18,7 +18,7 @@ tags:
 related:
   - escucha-de-línea
   - almacén-de-mensajes
-  - rastreo-distribuido
+  - trazado-distribuido
   - identificador-de-correlación
   - hoja-de-ruta
   - agregador
@@ -29,11 +29,11 @@ related:
 
 ## Resumen
 
-El historial de mensajes agrega un registro pequeño y creciente al encabezado de cada mensaje: cada componente que procesa el mensaje, empezando por el que lo creó, agrega una entrada con su nombre. Cuando algo sale mal, el propio mensaje te dice por dónde ha pasado. El patrón recupera parte de la visibilidad que quita el acoplamiento débil, sin hacer que los emisores y los receptores sepan unos de otros.
+El historial de mensajes añade un registro pequeño y creciente al encabezado de cada mensaje: cada componente que procesa el mensaje, empezando por el que lo creó, añade una entrada con su nombre. Cuando algo sale mal, el propio mensaje te dice por dónde ha pasado. El patrón recupera parte de la visibilidad que quita el acoplamiento débil, sin hacer que los emisores y los receptores sepan unos de otros.
 
 ## También conocido como
 
-Rastro de mensajes (message trail) o lista de saltos (hop list). La idea es anterior a la mensajería empresarial: el correo electrónico lleva desde hace mucho un encabezado `Received:` por cada retransmisor por el que pasa, y los proxies HTTP se agregan a sí mismos al encabezado `Via`.
+Rastro de mensajes (message trail) o lista de saltos (hop list). La idea es anterior a la mensajería empresarial: el correo electrónico lleva desde hace mucho un encabezado `Received:` por cada retransmisor por el que pasa, y los proxies HTTP se añaden a sí mismos al encabezado `Via`.
 
 ## Intención
 
@@ -58,7 +58,7 @@ La misma ceguera duele de otras formas. Antes de cambiar el formato de `OrderPla
 
 ## Solución
 
-Adjunta al mensaje un historial de mensajes: una lista de todos los componentes por los que pasó el mensaje desde su origen. Cada componente que procesa el mensaje, incluido el que lo origina, agrega una entrada. Guarda el historial en el encabezado del mensaje, porque es información de control a nivel de sistema, separada de los datos de la aplicación en el cuerpo.
+Adjunta al mensaje un historial de mensajes: una lista de todos los componentes por los que pasó el mensaje desde su origen. Cada componente que procesa el mensaje, incluido el que lo origina, añade una entrada. Guarda el historial en el encabezado del mensaje, porque es información de control a nivel de sistema, separada de los datos de la aplicación en el cuerpo.
 
 Cada entrada normalmente registra:
 
@@ -72,7 +72,7 @@ Cuando un [Agregador](../agregador/) combina varios mensajes, cada uno con su pr
 Los participantes son:
 
 - **Originador**: crea el mensaje y la primera entrada del historial.
-- **Componentes intermedios**: enrutadores, traductores, enriquecedores y agregadores que agregan cada uno una entrada antes de publicar.
+- **Componentes intermedios**: enrutadores, traductores, enriquecedores y agregadores que añaden cada uno una entrada antes de publicar.
 - **Encabezado de historial**: la lista (o el árbol) serializada que viaja con el mensaje.
 - **Consumidores del historial**: el receptor final, los manejadores de errores, un [Almacén de mensajes](../almacén-de-mensajes/) o una herramienta de depuración.
 
@@ -91,7 +91,7 @@ Cada flecha es un canal, y cada etiqueta muestra el encabezado de historial tal 
 
 ## Ejemplo
 
-Una pequeña biblioteca en TypeScript para leer y agregar al historial. Hace cumplir un tope de tamaño, admite historiales anidados para la agregación y detecta ciclos.
+Una pequeña biblioteca en TypeScript para leer y añadir al historial. Hace cumplir un tope de tamaño, admite historiales anidados para la agregación y detecta ciclos.
 
 ```typescript
 export interface HistoryEntry {
@@ -153,7 +153,7 @@ export function mergeHistories(inputs: Message<unknown>[]): HistoryEntry[][] {
 }
 ```
 
-Cada componente se agrega a sí mismo antes de publicar. Aquí está el enriquecedor de impuestos, y el agregador que combina envíos parciales en una solicitud de factura conservando el camino de cada entrada como un historial hijo.
+Cada componente se añade a sí mismo antes de publicar. Aquí está el enriquecedor de impuestos, y el agregador que combina envíos parciales en una solicitud de factura conservando el camino de cada entrada como un historial hijo.
 
 ```typescript
 interface ShipmentLine { sku: string; quantity: number; netCents: number; taxCents?: number }
@@ -208,7 +208,7 @@ La protección contra ciclos convierte un ciclo infinito silencioso en un error 
 
 ## Cuándo no usarlo
 
-- Ya ejecutas [Rastreo distribuido](../rastreo-distribuido/) con el contexto de rastreo propagado mediante los encabezados de los mensajes. Un rastro te da el camino más los tiempos, enviados a un recolector central, y un encabezado de historial separado lo duplica.
+- Ya ejecutas [Trazado distribuido](../trazado-distribuido/) con el contexto de rastreo propagado mediante los encabezados de los mensajes. Un rastro te da el camino más los tiempos, enviados a un recolector central, y un encabezado de historial separado lo duplica.
 - El flujo es corto y estático, como un productor y un consumidor. El camino se conoce; un [Identificador de correlación](../identificador-de-correlación/) en los logs basta.
 - El volumen de mensajes es alto y los mensajes son pequeños, así que el encabezado de historial dominaría su tamaño y su coste.
 - Necesitas el historial completo de cada mensaje para cumplimiento, independientemente de que el mensaje sobreviva. Guárdalo en un [Almacén de mensajes](../almacén-de-mensajes/) alimentado por una [Escucha de línea](../escucha-de-línea/), porque un encabezado desaparece cuando se consume el mensaje.
@@ -218,17 +218,17 @@ La protección contra ciclos convierte un ciclo infinito silencioso en un error 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El camino viaja con el mensaje, así que cualquier receptor o manejador de errores puede verlo | Agrega bytes a cada mensaje, que crecen con cada salto |
-| Funciona sin un recolector central ni logging compartido | Cada componente debe cooperar; uno que no agrega su entrada deja un hueco |
+| El camino viaja con el mensaje, así que cualquier receptor o manejador de errores puede verlo | Añade bytes a cada mensaje, que crecen con cada salto |
+| Funciona sin un recolector central ni logging compartido | Cada componente debe cooperar; uno que no añade su entrada deja un hueco |
 | Permite la detección de ciclos y el análisis de impacto | Los límites de tamaño de los encabezados obligan a truncar los caminos largos |
 | Sobrevive en las colas de mensajes muertos junto al mensaje fallido | Las fusiones y las divisiones necesitan un árbol o una simplificación con pérdida |
-| Sencillo y agnóstico del broker | Se solapa con el rastreo distribuido, que la mayoría de los equipos ya ejecutan de todos modos |
+| Sencillo y agnóstico del broker | Se solapa con el trazado distribuido, que la mayoría de los equipos ya ejecutan de todos modos |
 
-La tensión central está entre el contexto autocontenido y la observación centralizada. Un historial dentro del mensaje siempre está ahí cuando miras el mensaje, y no necesita infraestructura extra. Pero solo describe ese mensaje, crece con cada salto y solo es tan completo como el componente menos cooperativo. El rastreo distribuido saca el registro del mensaje hacia un almacén central, conservando solo un pequeño ID de rastreo en el encabezado, lo que escala mejor y agrega los tiempos. Muchos sistemas terminan con un híbrido: propagar el contexto de rastreo en todas partes, y conservar en el encabezado una lista compacta de nombres de componentes para la detección de ciclos y para diagnosticar los mensajes muertos sin ir al backend de rastreo.
+La tensión central está entre el contexto autocontenido y la observación centralizada. Un historial dentro del mensaje siempre está ahí cuando miras el mensaje, y no necesita infraestructura extra. Pero solo describe ese mensaje, crece con cada salto y solo es tan completo como el componente menos cooperativo. El trazado distribuido saca el registro del mensaje hacia un almacén central, conservando solo un pequeño ID de rastreo en el encabezado, lo que escala mejor y añade los tiempos. Muchos sistemas terminan con un híbrido: propagar el contexto de rastreo en todas partes, y conservar en el encabezado una lista compacta de nombres de componentes para la detección de ciclos y para diagnosticar los mensajes muertos sin ir al backend de rastreo.
 
 ## Notas de implementación
 
-- **Agrega las entradas en código compartido.** Pon la gestión del historial en una biblioteca de mensajería o en un interceptor del framework, no en la lógica de negocio de cada componente, para que nadie lo olvide.
+- **Añade las entradas en código compartido.** Pon la gestión del historial en una biblioteca de mensajería o en un interceptor del framework, no en la lógica de negocio de cada componente, para que nadie lo olvide.
 - **Pon un tope al tamaño.** Decide un límite en bytes por debajo del límite de encabezados de tu broker, y trunca de forma predecible, conservando al originador y las entradas más recientes.
 - **Nunca hagas fallar la entrega por un historial malo.** Un encabezado corrupto o faltante debería registrarse y reemplazarse, no causar un rechazo. La protección contra ciclos es la única excepción deliberada.
 - **Usa nombres estables.** Los nombres de los componentes deberían ser nombres lógicos de servicios, no IDs de contenedores que cambian en cada despliegue; pon la instancia en un campo separado.
@@ -237,14 +237,14 @@ La tensión central está entre el contexto autocontenido y la observación cent
 
 ## Usos conocidos
 
-- Spring Integration mantiene un encabezado de mensaje `history` cuando el historial de mensajes está habilitado, agregando una entrada por cada componente rastreado por el que pasa el mensaje.
+- Spring Integration mantiene un encabezado de mensaje `history` cuando el historial de mensajes está habilitado, añadiendo una entrada por cada componente rastreado por el que pasa el mensaje.
 - Apache Camel registra el historial de mensajes de los nodos que visita un intercambio dentro de un contexto de Camel y lo imprime como un «route stack trace» cuando un manejador de errores registra una excepción agotada.
-- Los retransmisores de correo agregan un encabezado de rastreo `Received:` por cada salto, como especifica el RFC 5321, y los intermediarios HTTP se agregan a sí mismos al encabezado `Via` definido en el RFC 9110.
-- La especificación Trace Context del W3C estandariza los encabezados para propagar los identificadores de rastreo, la base de la alternativa del rastreo distribuido.
+- Los retransmisores de correo añaden un encabezado de rastreo `Received:` por cada salto, como especifica el RFC 5321, y los intermediarios HTTP se añaden a sí mismos al encabezado `Via` definido en el RFC 9110.
+- La especificación Trace Context del W3C estandariza los encabezados para propagar los identificadores de rastreo, la base de la alternativa del trazado distribuido.
 
 ## Patrones relacionados
 
-- [Rastreo distribuido](../rastreo-distribuido/): registra el camino y los tiempos de forma central, llevando solo un ID de rastreo con el mensaje; el pariente moderno y más pesado.
+- [Trazado distribuido](../trazado-distribuido/): registra el camino y los tiempos de forma central, llevando solo un ID de rastreo con el mensaje; el pariente moderno y más pesado.
 - [Identificador de correlación](../identificador-de-correlación/): liga mensajes relacionados; el historial registra por qué componentes pasó un solo mensaje.
 - [Hoja de ruta](../hoja-de-ruta/): lleva los pasos que dará un mensaje; el historial de mensajes lleva los pasos que ya dio.
 - [Escucha de línea](../escucha-de-línea/): muestra todo el tráfico en un punto del flujo, mientras que el historial muestra un mensaje a lo largo de todos los puntos.

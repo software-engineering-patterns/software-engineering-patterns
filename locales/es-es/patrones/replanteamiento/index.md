@@ -88,7 +88,7 @@ flowchart LR
     Decoder --> Risk[Probability of exceeding promise]
 ```
 
-El lado izquierdo se ejecuta al momento del entrenamiento y convierte cada resultado histórico en una etiqueta de cubeta. El lado derecho se ejecuta al momento de servir: el modelo produce probabilidades sobre las mismas cubetas, y el decodificador calcula lo que pida el consumidor. Como el decodificador trabaja sobre una distribución completa, las nuevas preguntas de producto («¿cuál es la probabilidad de que este pedido tarde más de una hora?») rara vez necesitan un modelo nuevo.
+El lado izquierdo se ejecuta en el momento del entrenamiento y convierte cada resultado histórico en una etiqueta de cubeta. El lado derecho se ejecuta en el momento de servir: el modelo produce probabilidades sobre las mismas cubetas, y el decodificador calcula lo que pida el consumidor. Como el decodificador trabaja sobre una distribución completa, las nuevas preguntas de producto («¿cuál es la probabilidad de que este pedido tarde más de una hora?») rara vez necesitan un modelo nuevo.
 
 ## Ejemplo
 

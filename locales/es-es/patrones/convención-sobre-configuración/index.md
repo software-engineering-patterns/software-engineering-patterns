@@ -171,7 +171,7 @@ Mantén estables las convenciones. Cambiar un valor por defecto es un cambio inc
 
 El fallo más común es la «magia»: un comportamiento que ocurre por un nombre o una ubicación, sin un vínculo visible entre la causa y el efecto. Alguien renombra un archivo y una ruta desaparece. Un método llamado `before_save` se ejecuta en un momento que nadie del equipo sabe explicar. La cura no es abandonar las convenciones sino hacerlas observables y hacer ruidosas las violaciones. Las convenciones que sorprenden a la gente rompen el [Principio de la mínima sorpresa](../principio-de-la-mínima-sorpresa/); las buenas lo siguen, porque coinciden con lo que esperaría una persona razonable.
 
-Un segundo fallo es una convención que codifica el gusto de un equipo en lugar de un consenso real. No ahorra tiempo, porque todo el mundo la sobrescribe, y agrega una capa más que depurar.
+Un segundo fallo es una convención que codifica el gusto de un equipo en lugar de un consenso real. No ahorra tiempo, porque todo el mundo la sobrescribe, y añade una capa más que depurar.
 
 Una tercera es la incapacidad de desviarse. El mismo Hansson señala en la Rails Doctrine que la mayoría de las aplicaciones que vale la pena construir tienen alguna parte única, y que «lo difícil es saber cuándo apartarse de la convención». Un framework que hace dolorosa la desviación empuja a los equipos a hacer contorsiones, o a reimplementar el framework a un lado de sí mismo.
 

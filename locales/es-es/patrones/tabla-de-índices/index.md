@@ -45,13 +45,13 @@ Una tienda de abarrotes en línea guarda su historial de pedidos en un [almacén
 
 Luego producto pide tres pantallas nuevas. Los clientes quieren «mis pedidos», que necesita cada pedido de un ID de cliente. Los agentes de soporte quieren encontrar un pedido por el código de seguimiento del repartidor. Operaciones quiere cada pedido en estado `picking` en una tienda dada, para equilibrar al personal. Ninguna de estas consultas usa el ID del pedido. La única respuesta del almacén es un escaneo completo de todas las particiones, que tarda minutos y cuesta dinero en cada llamada. Ejecutarlo desde una página de cara a los clientes está fuera de discusión.
 
-Una base de datos relacional agregaría un índice y seguiría adelante. Este almacén no puede, o solo puede indexar dentro de una partición, lo que no ayuda cuando los pedidos de un cliente están repartidos en miles de particiones.
+Una base de datos relacional añadiría un índice y seguiría adelante. Este almacén no puede, o solo puede indexar dentro de una partición, lo que no ayuda cuando los pedidos de un cliente están repartidos en miles de particiones.
 
 ## Contexto y fuerzas
 
 - **El acceso por clave primaria es rápido y escalable; todo lo demás es un escaneo.** Ese es el trato que hiciste cuando elegiste un almacén clave-valor particionado.
 - **Los patrones de lectura son conocidos y repetidos.** «Pedidos por cliente» se ejecuta millones de veces al día con la misma forma.
-- **Las escrituras se multiplican.** Cada índice que agregas convierte una escritura en varias.
+- **Las escrituras se multiplican.** Cada índice que añades convierte una escritura en varias.
 - **La consistencia entre tablas no es gratis.** La mayoría de los almacenes particionados no pueden actualizar dos claves de forma atómica, o pueden hacerlo solo dentro de una partición.
 - **El almacenamiento es barato; los escaneos no.** Duplicar algunos datos para evitar escaneos normalmente es un buen trato, hasta que los duplicados se desincronizan.
 - **Las necesidades de consulta cambian.** Cada nueva forma de consulta puede necesitar un índice nuevo, que debe rellenarse a partir de los datos existentes.
@@ -73,7 +73,7 @@ Los participantes son:
 - **Mantenedor del índice**: código de aplicación, un trigger de la base de datos o un consumidor de [Captura de datos de cambios](../captura-de-datos-de-cambios/) que actualiza las tablas de índices cuando cambia la tabla principal.
 - **Código de consulta**: lee el índice y luego, de forma opcional, resuelve los registros desde la tabla principal.
 
-La tabla de índices es una herramienta más estrecha que la [Vista materializada](../vista-materializada/). Una vista materializada precalcula el *resultado* de una consulta, a menudo agregando o uniendo datos. Una tabla de índices solo mapea un valor de campo a los registros que lo tienen. Las tablas de índices también son una forma común de localizar datos en un esquema de [Fragmentación](../fragmentación/), donde una tabla de búsqueda mapea una clave a su fragmento.
+La tabla de índices es una herramienta más estrecha que la [Vista materializada](../vista-materializada/). Una vista materializada precalcula el *resultado* de una consulta, a menudo añadiendo o uniendo datos. Una tabla de índices solo mapea un valor de campo a los registros que lo tienen. Las tablas de índices también son una forma común de localizar datos en un esquema de [Fragmentación](../fragmentación/), donde una tabla de búsqueda mapea una clave a su fragmento.
 
 ## Estructura
 
@@ -196,7 +196,7 @@ Vale la pena notar dos cosas. La clave del índice de clientes incluye `placedAt
 
 - Tu base de datos ya proporciona índices secundarios que cubren tus necesidades. Úsalos; la base de datos los mantiene consistentes por ti, a menudo de forma atómica.
 - Los datos cambian muy a menudo, sobre todo los campos indexados. Cada cambio se vuelve un borrado y una inserción en cada índice, y la sobrecarga puede superar el ahorro en las lecturas.
-- El campo indexado tiene una cardinalidad muy baja, como un booleano o un estado de cinco valores sobre miles de millones de filas. Cada clave del índice se vuelve una partición caliente que guarda una lista enorme; agrega un segundo componente (ID de tienda, cubeta de fecha) o usa otro enfoque.
+- El campo indexado tiene una cardinalidad muy baja, como un booleano o un estado de cinco valores sobre miles de millones de filas. Cada clave del índice se vuelve una partición caliente que guarda una lista enorme; añade un segundo componente (ID de tienda, cubeta de fecha) o usa otro enfoque.
 - Las consultas son improvisadas e impredecibles, como la exploración de analistas o la búsqueda de texto completo. Usa un almacén analítico o un motor de búsqueda alimentado por la [Captura de datos de cambios](../captura-de-datos-de-cambios/).
 - Necesitas una consistencia estricta y atómica entre el registro y su índice y tu almacén no puede proporcionar transacciones de varias claves. Estarás peleando contra el almacén.
 
@@ -219,7 +219,7 @@ La tensión central es la velocidad de lectura contra el coste y la corrección 
 - **Haz idempotentes las actualizaciones del índice.** Usa claves deterministas para que una actualización reintentada sobrescriba en lugar de duplicar.
 - **Reconcilia en segundo plano.** Un proceso periódico que compara las entradas del índice con la tabla principal encuentra los huérfanos y las copias desactualizadas antes que las personas usuarias.
 - **Rellena los índices nuevos de forma segura.** Empieza primero con la escritura dual, luego escanea los datos existentes para poblar el índice, luego cambia a los lectores.
-- **Evita las claves calientes.** Reparte los valores de baja cardinalidad agregando un sufijo de cubeta y consultando todas las cubetas.
+- **Evita las claves calientes.** Reparte los valores de baja cardinalidad añadiendo un sufijo de cubeta y consultando todas las cubetas.
 - **Considera las alternativas gestionadas.** Los índices secundarios globales de DynamoDB y los storage-attached indexes de Cassandra mantienen tablas de índices por ti, normalmente con consistencia eventual.
 
 ## Usos conocidos

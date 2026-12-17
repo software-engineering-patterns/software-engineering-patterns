@@ -36,7 +36,7 @@ Controlar el acoplamiento en las aplicaciones de negocio de larga vida haciendo 
 
 Imagina un sistema de agenda para una clínica construido con las tres capas clásicas: interfaz de usuario arriba, lógica de negocio en medio, acceso a datos abajo. La capa de negocio hace referencia directa a la capa de acceso a datos, porque necesita cargar y guardar citas. Con el tiempo, la clase `Appointment` de la capa de negocio se convirtió en la entidad generada por el ORM, con colecciones de carga perezosa y anotaciones de base de datos. La regla «un profesional no puede tener citas que se solapen» se impone en parte en un procedimiento almacenado y en parte en un método de servicio, y ese método abre una transacción de base de datos para hacerlo.
 
-Ahora la clínica quiere reservas en línea a través de la API de un socio, cambiar a otra base de datos y una suite de pruebas fiable para las reglas de agenda. Nada de eso es fácil. La lógica de negocio no se puede compilar sin el proyecto de acceso a datos. Las pruebas necesitan una base de datos. Pasar a la base de datos nueva significa reescribir la capa de negocio, ya que está moldeada alrededor del ORM viejo.
+Ahora la clínica quiere reservas en línea a través de la API de un socio, cambiar a otra base de datos y una suite de pruebas fiable para las reglas de agenda. Nada de eso es fácil. La lógica de negocio no se puede compilar sin el proyecto de acceso a datos. Las pruebas necesitan una base de datos. Pasar a la base de datos nueva significa reescribir la capa de negocio, ya que está moldeada alrededor del ORM antiguo.
 
 El diagnóstico de Palermo fue que las capas tradicionales tienen al revés la dirección de una dependencia. La capa de negocio no debería depender del acceso a datos; el acceso a datos debería depender de la capa de negocio.
 
@@ -262,11 +262,11 @@ La tensión central es la pureza frente al pragmatismo. Mantener el modelo de do
 
 ## Notas de implementación
 
-- **Impón la regla de forma mecánica.** Pon cada anillo en su propio paquete o proyecto, o agrega una regla de lint de fronteras de importación. La revisión de código por sí sola no la sostendrá.
+- **Impón la regla de forma mecánica.** Pon cada anillo en su propio paquete o proyecto, o añade una regla de lint de fronteras de importación. La revisión de código por sí sola no la sostendrá.
 - **Las interfaces de repositorio pertenecen al dominio.** Dales forma alrededor de los agregados y de las preguntas del dominio (`findForPractitioner`), no de las tablas.
 - **Mantén los tipos del ORM en el anillo exterior.** Mapea las filas a objetos de dominio en la implementación del repositorio, usando una fábrica de restauración como en el ejemplo.
 - **Las pruebas están en el anillo exterior**, pero deberían ejercitar sobre todo los anillos interiores a través de sus interfaces públicas.
-- **Distingue a los tres primos.** La de cebolla prescribe los anillos interiores (modelo de dominio, servicios de dominio, servicios de aplicación). La [hexagonal](../arquitectura-hexagonal/) prescribe solo un interior y un exterior, con puertos. La [Arquitectura limpia](../arquitectura-limpia/) nombra entidades, casos de uso, adaptadores de interfaz y frameworks, y agrega fronteras explícitas de entrada y salida. Las tres comparten la regla de dependencias hacia dentro.
+- **Distingue a los tres primos.** La de cebolla prescribe los anillos interiores (modelo de dominio, servicios de dominio, servicios de aplicación). La [hexagonal](../arquitectura-hexagonal/) prescribe solo un interior y un exterior, con puertos. La [Arquitectura limpia](../arquitectura-limpia/) nombra entidades, casos de uso, adaptadores de interfaz y frameworks, y añade fronteras explícitas de entrada y salida. Las tres comparten la regla de dependencias hacia dentro.
 
 ## Usos conocidos
 
@@ -276,7 +276,7 @@ La tensión central es la pureza frente al pragmatismo. Mantener el modelo de do
 
 ## Patrones relacionados
 
-- [Arquitectura hexagonal](../arquitectura-hexagonal/): la división entre interior y exterior con puertos y adaptadores; la de cebolla agrega anillos con nombre dentro.
+- [Arquitectura hexagonal](../arquitectura-hexagonal/): la división entre interior y exterior con puertos y adaptadores; la de cebolla añade anillos con nombre dentro.
 - [Arquitectura limpia](../arquitectura-limpia/): una síntesis posterior que generaliza los anillos y la regla de dependencias de la de cebolla.
 - [Arquitectura en capas](../arquitectura-en-capas/): el estilo tradicional cuya dependencia del acceso a datos invierte la de cebolla.
 - [Modelo de dominio](../modelo-de-dominio/): el centro de la cebolla.

@@ -35,7 +35,7 @@ Darle a la aplicación un único punto de contacto, hecho a la medida, con un re
 
 Una tienda de muebles en línea hace sus envíos con una transportista de carga. La API de tarifas de la transportista es típica de los servicios externos. Espera los pesos en libras con un decimal, las dimensiones en pulgadas y los códigos postales divididos en un `zip5` y un `zip4`. Devuelve los precios como cadenas decimales en dólares estadounidenses, las estimaciones de entrega como «días hábiles» relativos a una hora de corte no documentada y los errores como respuestas HTTP 200 con un campo `errorCode`. Sus niveles de servicio tienen códigos como `LTL-STD` y `WG-2MAN` (entrega premium, con dos personas).
 
-La primera persona que la integra llama a la API directamente desde el código del pago. La segunda copia ese código en la pantalla de administración de pedidos. Una tercera agrega una llamada en el flujo de devoluciones. Cada una convierte gramos a libras de forma un poco distinta; una redondea, otra trunca. Cada una analiza la cadena del precio como un número de coma flotante. Cuando la transportista publica la versión 3 de su API, con unidades métricas y un esquema de autenticación nuevo, el cambio toca once archivos en cuatro módulos de tres equipos.
+La primera persona que la integra llama a la API directamente desde el código del pago. La segunda copia ese código en la pantalla de administración de pedidos. Una tercera añade una llamada en el flujo de devoluciones. Cada una convierte gramos a libras de forma un poco distinta; una redondea, otra trunca. Cada una analiza la cadena del precio como un número de coma flotante. Cuando la transportista publica la versión 3 de su API, con unidades métricas y un esquema de autenticación nuevo, el cambio toca once archivos en cuatro módulos de tres equipos.
 
 Las pruebas están peor. Cada prueba que ejercita el pago llama al sandbox real de la transportista, que es lento y a veces está caído, o simula `fetch` con JSON montado a mano que se aleja de lo que la transportista realmente envía.
 
@@ -219,7 +219,7 @@ console.assert(quote.price.amountCents === 18_940);
 console.assert(quote.estimatedDelivery.toISOString().startsWith("2026-03-11")); // skips the weekend
 ```
 
-Cuando la transportista publica la versión 3 con unidades métricas, solo cambian `FreightCarrierGateway` y sus pruebas. Si la tienda agrega una segunda transportista, escribe una segunda pasarela que implementa la misma interfaz `ShippingRates`, y el pago no se entera.
+Cuando la transportista publica la versión 3 con unidades métricas, solo cambian `FreightCarrierGateway` y sus pruebas. Si la tienda añade una segunda transportista, escribe una segunda pasarela que implementa la misma interfaz `ShippingRates`, y el pago no se entera.
 
 ## Cuándo usarlo
 
@@ -227,11 +227,11 @@ Cuando la transportista publica la versión 3 con unidades métricas, solo cambi
 - La API externa usa tipos, unidades, nombres o convenciones de errores distintos de los tuyos.
 - Varias partes de tu código necesitan la misma capacidad externa.
 - Quieres pruebas rápidas y fiables que no dependan de que el sistema externo esté disponible.
-- Esperas actualizar, reemplazar o agregar proveedores para la capacidad externa.
+- Esperas actualizar, reemplazar o añadir proveedores para la capacidad externa.
 
 ## Cuándo no usarlo
 
-- La biblioteca externa ya tiene la forma de tu dominio y es estable, como una biblioteca de fechas bien diseñada o la biblioteca estándar del lenguaje. Un envoltorio agrega indirección sin traducción.
+- La biblioteca externa ya tiene la forma de tu dominio y es estable, como una biblioteca de fechas bien diseñada o la biblioteca estándar del lenguaje. Un envoltorio añade indirección sin traducción.
 - Te tienta construir una pasarela genérica, neutral respecto al proveedor, que cubra todas las funcionalidades de varios proveedores. Diseña para lo que necesita tu aplicación, no para todos los proveedores posibles.
 - El «sistema externo» es tu propia base de datos, a la que accedes mediante un ORM que ya mapea a objetos de dominio. Un [Repositorio](../repositorio/) o un [Mapeador de datos](../mapeador-de-datos/) es el patrón más específico.
 - Necesitas enrutar, autenticar y limitar la tasa del tráfico de muchos clientes hacia muchos servicios en el borde de la red. Eso es una [Pasarela de API](../pasarela-de-api/), un componente de infraestructura con un nombre parecido y un trabajo distinto.

@@ -42,7 +42,7 @@ Eliminar el código repetitivo y propenso a errores que copia cada campo entre u
 
 Estás construyendo un sistema de citas para una clínica con una capa de [Mapeador de datos](../mapeador-de-datos/) escrita a mano. El `AppointmentMapper` tiene un `SELECT` que lista once columnas, un `INSERT` que lista las mismas once, un `UPDATE` que lista diez de ellas y un método `load` que copia once campos de la fila, convirtiendo `starts_at` de cadena a `Date` y `status` de un código de texto a un tipo unión. `PatientMapper`, `ClinicianMapper`, `RoomMapper` e `InvoiceMapper` tienen la misma forma con otros nombres.
 
-Luego alguien agrega `telehealth_url` a las citas. Lo agrega al `SELECT` y a `load`, olvida el `UPDATE`, y durante dos semanas cada cita reprogramada pierde en silencio su enlace de vídeo. Para detectarlo, una revisión de código habría tenido que comparar a ojo cinco listas de nombres de columnas.
+Luego alguien añade `telehealth_url` a las citas. Lo añade al `SELECT` y a `load`, olvida el `UPDATE`, y durante dos semanas cada cita reprogramada pierde en silencio su enlace de vídeo. Para detectarlo, una revisión de código habría tenido que comparar a ojo cinco listas de nombres de columnas.
 
 Este código no es difícil, solo es tedioso, y el tedio produce justo este tipo de bug. Cada mapeador repite el mismo algoritmo. Solo difieren los nombres y las conversiones, y esos son datos, no lógica.
 
@@ -157,7 +157,7 @@ export function oneOf<V extends string>(allowed: readonly V[]): Converter<V> {
 }
 ```
 
-Los metadatos son datos simples y tipados. El tipo mapeado `FieldMap<T>` exige una entrada por cada propiedad de `T`, así que agregar `telehealthUrl` a `Appointment` sin mapearlo es un error de compilación en lugar de una pérdida silenciosa de datos.
+Los metadatos son datos simples y tipados. El tipo mapeado `FieldMap<T>` exige una entrada por cada propiedad de `T`, así que añadir `telehealthUrl` a `Appointment` sin mapearlo es un error de compilación en lugar de una pérdida silenciosa de datos.
 
 ```typescript
 export interface FieldSpec<V> {
@@ -288,7 +288,7 @@ export class MetadataMapper<T> {
 }
 ```
 
-El uso es el mismo para todos los tipos mapeados, y agregar una sexta entidad significa escribir metadatos, no un mapeador:
+El uso es el mismo para todos los tipos mapeados, y añadir una sexta entidad significa escribir metadatos, no un mapeador:
 
 ```typescript
 const appointments = new MetadataMapper(db, appointmentMap);
@@ -332,7 +332,7 @@ Los nombres de tablas y columnas vienen solo de los metadatos, nunca de quienes 
 | Elimina el código de mapeo repetitivo; un motor atiende a todas las clases | El motor genérico es más difícil de leer, depurar y recorrer paso a paso que el código simple |
 | Las listas de columnas se derivan de una sola fuente, así que no pueden desincronizarse | Los mapeos irregulares necesitan salidas de emergencia que complican los metadatos |
 | Los metadatos pueden alimentar otras herramientas: migraciones, validación, traducción de consultas | Los errores en los metadatos aparecen en tiempo de ejecución (a menos que estén tipados o generados) |
-| Agregar una entidad es una declaración, no una clase | La interpretación reflexiva agrega una sobrecarga por fila en las rutas críticas |
+| Añadir una entidad es una declaración, no una clase | La interpretación reflexiva añade una sobrecarga por fila en las rutas críticas |
 | El código de consultas puede usar nombres de campos del dominio y traducirlos a columnas | Las anotaciones en las clases de dominio acoplan el dominio al framework de persistencia |
 | Los mapeos son compactos y fáciles de revisar | El motor en sí es un framework que ahora mantienes tú |
 

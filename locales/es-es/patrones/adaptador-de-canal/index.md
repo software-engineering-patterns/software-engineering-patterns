@@ -53,7 +53,7 @@ Las soluciones alternativas obvias son malas. Enseñarle al servicio de pedidos 
 - **La aplicación tiene alguna interfaz.** Una base de datos, una API, archivos, una herramienta de línea de comandos, incluso una pantalla para extraer datos. Algo puede observarse o invocarse.
 - **Los consumidores quieren mensajes, no esa interfaz.** Quieren eventos y comandos bien definidos en canales, independientes de los detalles internos de la aplicación.
 - **El modelo de datos de la aplicación se filtra.** Sin una frontera, los nombres propietarios de tablas y campos se esparcen en cada consumidor.
-- **La observación es imperfecta.** La consulta periódica se pierde estados intermedios y agrega retraso; los triggers y los logs de cambios requieren privilegios en la base de datos; las APIs pueden no exponer lo que necesitas.
+- **La observación es imperfecta.** La consulta periódica se pierde estados intermedios y añade retraso; los triggers y los logs de cambios requieren privilegios en la base de datos; las APIs pueden no exponer lo que necesitas.
 - **Fallos en ambos lados.** El adaptador debe lidiar con que la aplicación esté caída, con que el sistema de mensajería esté caído y con las caídas entre leer y publicar.
 
 ## Solución
@@ -259,7 +259,7 @@ Los nombres heredados (`SHIP_ID`, `ORD_REF`, `RSV_REF`) nunca salen del adaptado
 | --- | --- |
 | Integra aplicaciones sin cambiarlas | Otro componente que desplegar, supervisar y mantener en ejecución |
 | Mantiene los modelos propietarios fuera de los consumidores | Los adaptadores a nivel de datos se rompen cuando el proveedor cambia el esquema |
-| Un adaptador sirve a muchos consumidores | La consulta periódica agrega latencia y carga; la captura de datos de cambios necesita privilegios |
+| Un adaptador sirve a muchos consumidores | La consulta periódica añade latencia y carga; la captura de datos de cambios necesita privilegios |
 | Existen conectores listos para usar para los sistemas comunes | El adaptador solo puede publicar lo que puede observar; la intención a menudo se pierde |
 | Aísla del bus los fallos del sistema heredado | Son posibles los duplicados y los huecos alrededor de las caídas, y deben tenerse en cuenta en el diseño |
 

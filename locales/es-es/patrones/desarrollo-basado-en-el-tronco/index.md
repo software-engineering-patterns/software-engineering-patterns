@@ -222,12 +222,12 @@ Ambos caminos se compilan, se verifican con el sistema de tipos y se prueban en 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los conflictos de fusión se mantienen pequeños y los resuelve quien los causó | Requiere un build de CI rápido y fiable; un tronco roto bloquea a todos |
-| Los conflictos semánticos salen a la luz en un día, no al momento de entregar | El trabajo sin terminar debe esconderse con interruptores o abstracciones, lo que añade código y disciplina |
+| Los conflictos semánticos salen a la luz en un día, no en el momento de entregar | El trabajo sin terminar debe esconderse con interruptores o abstracciones, lo que añade código y disciplina |
 | Refactorizar en toda la base de código sigue siendo barato | Necesita revisión de código rápida, o programación en pareja, para mantener cortas las ramas |
 | Habilita la entrega continua y las entregas frecuentes | Quienes están acostumbrados a las ramas aisladas pueden sentirse incómodos al principio |
 | Una sola fuente clara de verdad sobre cómo es el código ahora | Los interruptores que se dejan demasiado tiempo se convierten en su propia deuda técnica |
 
-La tensión central está entre el aislamiento individual y la integración del equipo. Las ramas se sienten seguras para quien trabaja en ellas, pero esa seguridad es prestada: alguien la paga con intereses al momento de fusionar. El desarrollo basado en el tronco se niega a pedir prestado. Le pide a cada persona desarrolladora que integre cambios pequeños de forma constante y que gestione el trabajo sin terminar en el código, lo que cuesta un poco cada día y evita los costes grandes e impredecibles de las fusiones tardías. Además, según la investigación de DORA, es una de las capacidades que predicen un mayor rendimiento en la entrega de software.
+La tensión central está entre el aislamiento individual y la integración del equipo. Las ramas se sienten seguras para quien trabaja en ellas, pero esa seguridad es prestada: alguien la paga con intereses en el momento de fusionar. El desarrollo basado en el tronco se niega a pedir prestado. Le pide a cada persona desarrolladora que integre cambios pequeños de forma constante y que gestione el trabajo sin terminar en el código, lo que cuesta un poco cada día y evita los costes grandes e impredecibles de las fusiones tardías. Además, según la investigación de DORA, es una de las capacidades que predicen un mayor rendimiento en la entrega de software.
 
 ## Notas de implementación
 

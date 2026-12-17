@@ -19,11 +19,11 @@ related:
   - señales-doradas
   - objetivo-de-nivel-de-servicio
   - presupuesto-de-errores
-  - rastreo-distribuido
+  - trazado-distribuido
   - agregación-de-registros
   - registro-estructurado
-  - monitoreo-de-extremos-de-salud
-  - monitoreo-sintético
+  - monitorización-de-extremos-de-salud
+  - monitorización-sintética
 ---
 # Métricas de aplicación
 
@@ -54,7 +54,7 @@ Lo que le faltaba al equipo era un conjunto de números mantenidos de forma cont
 - **Las alertas necesitan consultas rápidas y fiables.** Una regla de alerta evaluada cada 30 segundos no puede recorrer logs en bruto.
 - **Los promedios mienten.** La latencia media esconde la cola lenta que las personas usuarias de verdad sienten; necesitas distribuciones.
 - **Las dimensiones ayudan hasta que explotan.** Desglosar las métricas por ruta, estado y región es valioso; desglosarlas por ID de usuario crea millones de series y puede tumbar el sistema de monitorización.
-- **Las instancias van y vienen.** Las métricas deben agregarse entre instancias y sobrevivir de forma ordenada a los reinicios.
+- **Las instancias van y vienen.** Las métricas deben añadirse entre instancias y sobrevivir de forma ordenada a los reinicios.
 
 ## Solución
 
@@ -64,7 +64,7 @@ Usa los tipos de métricas estándar:
 
 - **Counter** (contador): un valor que solo aumenta, como las peticiones gestionadas o los pagos rechazados. El backend deriva tasas a partir de él. Los contadores se reinician al reiniciar el proceso, y las funciones de tasa lo toman en cuenta.
 - **Gauge** (medidor): un valor que sube y baja, como las peticiones en curso, la profundidad de una cola o las conexiones del pool en uso.
-- **Histogram** (histograma): recuentos de observaciones en cubos configurables, más su suma y su recuento, como las duraciones de las peticiones. Los histogramas se pueden agregar entre instancias y usar para estimar [percentiles](https://en.wikipedia.org/wiki/Percentile).
+- **Histogram** (histograma): recuentos de observaciones en cubos configurables, más su suma y su recuento, como las duraciones de las peticiones. Los histogramas se pueden añadir entre instancias y usar para estimar [percentiles](https://en.wikipedia.org/wiki/Percentile).
 - **Summary** (resumen): cuantiles calculados en el cliente. Más baratos de consultar, pero los cuantiles de distintas instancias no se pueden combinar con sentido, así que prefiere los histogramas para los servicios que escalan horizontalmente.
 
 Cada métrica tiene un nombre y un conjunto de **etiquetas** (también llamadas atributos o dimensiones) con conjuntos de valores acotados, como `route`, `method`, `status_code` u `outcome`. Cada combinación única de valores de etiquetas es una serie temporal aparte, así que el número de combinaciones posibles, la cardinalidad, es el principal factor de coste.
@@ -96,7 +96,7 @@ flowchart LR
     ALERT --> PAGE[On-call notification]
 ```
 
-El código de la aplicación actualiza objetos de métricas en un registro local, lo que cuesta unos cuantos nanosegundos por actualización y nunca se bloquea en la red. En el modelo de pull que se muestra aquí, el backend descubre las instancias y raspa el endpoint de cada una en un intervalo fijo, guardando una muestra por serie en cada raspado. Las consultas agregan entre instancias, y las reglas de alerta evalúan esas consultas de forma continua. En el modelo de push, la aplicación o un colector local envía en su lugar los mismos datos al backend; OpenTelemetry admite ambos.
+El código de la aplicación actualiza objetos de métricas en un registro local, lo que cuesta unos cuantos nanosegundos por actualización y nunca se bloquea en la red. En el modelo de pull que se muestra aquí, el backend descubre las instancias y raspa el endpoint de cada una en un intervalo fijo, guardando una muestra por serie en cada raspado. Las consultas añaden entre instancias, y las reglas de alerta evalúan esas consultas de forma continua. En el modelo de push, la aplicación o un colector local envía en su lugar los mismos datos al backend; OpenTelemetry admite ambos.
 
 ## Ejemplo
 
@@ -226,14 +226,14 @@ Una alerta cuando la proporción de rechazos supere, digamos, el doble de su niv
 - Quieres alertas sobre tasas, proporciones y percentiles de latencia, incluidas alertas atadas a un [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/).
 - Necesitas datos de planificación de capacidad y de tendencias a lo largo de semanas y meses, de forma barata.
 - Quieres vigilar los resultados del negocio (pagos capturados, registros, rechazos) junto a la salud técnica.
-- Operas muchas instancias y necesitas una vista de toda la flota que las agregue correctamente.
+- Operas muchas instancias y necesitas una vista de toda la flota que las añada correctamente.
 
 ## Cuándo no usarlo
 
-- Para investigar peticiones o personas usuarias individuales. Las métricas son agregados por diseño; usa el [Rastreo distribuido](../rastreo-distribuido/) y el [Registro estructurado](../registro-estructurado/) para el detalle por petición.
+- Para investigar peticiones o personas usuarias individuales. Las métricas son agregados por diseño; usa el [Trazado distribuido](../trazado-distribuido/) y el [Registro estructurado](../registro-estructurado/) para el detalle por petición.
 - Para dimensiones con valores no acotados como IDs de usuario, IDs de pedido, direcciones de correo o URLs en bruto. Pon eso en los spans y en los eventos de log.
 - Para la contabilidad exacta. Los contadores se reinician al reiniciar, los raspados se pueden perder y las tasas son estimaciones; la facturación y la conciliación financiera necesitan un registro transaccional.
-- Como sustituto de revisar el servicio desde fuera. Las métricas internas pueden verse perfectas mientras el DNS o un balanceador de carga están rotos; compleméntalas con el [Monitoreo sintético](../monitoreo-sintético/) y el [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- Como sustituto de revisar el servicio desde fuera. Las métricas internas pueden verse perfectas mientras el DNS o un balanceador de carga están rotos; compleméntalas con el [Monitorización sintética](../monitorización-sintética/) y el [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 
 ## Ventajas y desventajas
 
@@ -242,7 +242,7 @@ Una alerta cuando la proporción de rechazos supere, digamos, el doble de su niv
 | Muy baratas por evento; el coste es por serie, no por petición | La agregación descarta el detalle de los eventos individuales |
 | Las consultas rápidas hacen posibles alertas fiables y de baja latencia | Hay que gestionar la cardinalidad o el backend sufre |
 | Retención larga para tendencias y planificación de capacidad | Los percentiles de los histogramas son estimaciones limitadas por la elección de cubos |
-| Se agregan correctamente entre muchas instancias (contadores, histogramas) | Los modelos de pull necesitan descubrimiento de servicios; los de push necesitan colectores |
+| Se añaden correctamente entre muchas instancias (contadores, histogramas) | Los modelos de pull necesitan descubrimiento de servicios; los de push necesitan colectores |
 | La salud del negocio y la técnica en un solo panel | La instrumentación debe diseñarse por adelantado para responder preguntas futuras |
 
 La tensión central está entre la dimensionalidad y el coste. Cada etiqueta que añades hace las métricas más útiles para rebanar y diagnosticar, y multiplica el número de series que el backend guarda y consulta. Una métrica con etiquetas para 20 rutas, 5 métodos y 40 códigos de estado en 50 instancias ya puede significar decenas de miles de series. Mantén acotados y significativos los valores de las etiquetas, lleva el contexto de alta cardinalidad a los traces y los logs, y usa exemplars (trace IDs adjuntos a las muestras de los histogramas) para tender un puente entre un pico agregado y una petición de ejemplo.
@@ -271,11 +271,11 @@ La tensión central está entre la dimensionalidad y el coste. Cada etiqueta que
 - [Señales doradas](../señales-doradas/): decide qué métricas importan más; este patrón es cómo las produces.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): convierte las métricas en objetivos de fiabilidad explícitos.
 - [Presupuesto de errores](../presupuesto-de-errores/): usa las métricas de los SLO para decidir entre entregar funcionalidades e invertir en fiabilidad.
-- [Rastreo distribuido](../rastreo-distribuido/): explica los valores atípicos individuales que revelan las métricas; los exemplars enlazan ambos.
+- [Trazado distribuido](../trazado-distribuido/): explica los valores atípicos individuales que revelan las métricas; los exemplars enlazan ambos.
 - [Agregación de registros](../agregación-de-registros/): guarda los eventos detallados que las métricas resumen.
 - [Registro estructurado](../registro-estructurado/): el lugar correcto para los campos de alta cardinalidad que no deben convertirse en etiquetas de métricas.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): una verificación binaria de vitalidad o disponibilidad, complementaria a las mediciones continuas.
-- [Monitoreo sintético](../monitoreo-sintético/): mide el servicio desde fuera, detectando fallos que las métricas internas no pueden ver.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): una verificación binaria de vitalidad o disponibilidad, complementaria a las mediciones continuas.
+- [Monitorización sintética](../monitorización-sintética/): mide el servicio desde fuera, detectando fallos que las métricas internas no pueden ver.
 
 ## Referencias y lecturas adicionales
 

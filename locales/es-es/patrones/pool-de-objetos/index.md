@@ -286,8 +286,8 @@ Las cuatro páginas pagan su coste de arranque una sola vez, la cola de espera a
 
 ## Cuándo no usarlo
 
-- Los objetos son baratos. Los asignadores modernos y los recolectores de basura generacionales hacen casi gratuitos los objetos pequeños de vida corta; meterlos en un pool agrega contabilidad, errores y a menudo vuelve las cosas más lentas. Es la clásica [Optimización prematura](../optimización-prematura/).
-- Los objetos no se pueden reiniciar de forma fiable. Reutilizar un objeto que carga estado viejo es un error de corrección y de seguridad a punto de ocurrir.
+- Los objetos son baratos. Los asignadores modernos y los recolectores de basura generacionales hacen casi gratuitos los objetos pequeños de vida corta; meterlos en un pool añade contabilidad, errores y a menudo vuelve las cosas más lentas. Es la clásica [Optimización prematura](../optimización-prematura/).
+- Los objetos no se pueden reiniciar de forma fiable. Reutilizar un objeto que carga estado obsoleto es un error de corrección y de seguridad a punto de ocurrir.
 - Una biblioteca madura ya gestiona un pool del recurso por ti. Usa el [Pool de conexiones](../pool-de-conexiones/) de tu driver de base de datos o el [Pool de hilos](../pool-de-hilos/) de tu plataforma en lugar de escribir el tuyo.
 - Quieres compartir un objeto inmutable entre muchos clientes a la vez. Eso es el [Peso ligero](../peso-ligero/); un pool da uso exclusivo de objetos mutables.
 - Necesitas valores buscados por clave. Eso es una caché, no un pool.
@@ -297,10 +297,10 @@ Las cuatro páginas pagan su coste de arranque una sola vez, la cola de espera a
 | Ventajas | Desventajas |
 | --- | --- |
 | El coste de creación se paga una vez y se amortiza en muchos usos | Los clientes deben liberar de forma fiable; una fuga termina por agotar el pool |
-| Un tope firme protege la memoria y los sistemas de destino | Esperar un objeto libre agrega latencia bajo carga |
+| Un tope firme protege la memoria y los sistemas de destino | Esperar un objeto libre añade latencia bajo carga |
 | Una cola absorbe las ráfagas en lugar de tumbar el proceso | Los objetos sucios pueden filtrar datos entre clientes si el reinicio es incompleto |
 | Menos asignaciones reducen la presión sobre la recolección de basura | Los objetos libres retienen memoria y recursos remotos aunque no se usen |
-| Un solo lugar para agregar verificaciones de salud, métricas y límites | Dimensionarlo es difícil: muy pequeño estrangula el rendimiento, muy grande anula el tope |
+| Un solo lugar para añadir verificaciones de salud, métricas y límites | Dimensionarlo es difícil: muy pequeño estrangula el rendimiento, muy grande anula el tope |
 
 La tensión central es reutilización contra aislamiento. Cada beneficio de un pool viene de entregar el mismo objeto a distintos clientes a lo largo del tiempo, y cada error de un pool viene del mismo hecho: estado filtrado, objetos filtrados o un objeto roto que se pasa a otro. Usa un pool solo cuando la creación sea demostrablemente costosa o el recurso esté limitado desde fuera, conserva la lógica de reinicio en la fábrica donde no se la puedan saltar y haz automática la liberación con un auxiliar `use` para que ningún cliente tenga que acordarse.
 
@@ -326,7 +326,7 @@ La tensión central es reutilización contra aislamiento. Cada beneficio de un p
 ## Patrones relacionados
 
 - [Pool de conexiones](../pool-de-conexiones/): la especialización más común, para conexiones a bases de datos y de red.
-- [Pool de hilos](../pool-de-hilos/): agrupa trabajadores y agrega una cola de tareas; envías trabajo en lugar de pedir prestado un objeto.
+- [Pool de hilos](../pool-de-hilos/): agrupa trabajadores y añade una cola de tareas; envías trabajo en lugar de pedir prestado un objeto.
 - [Peso ligero](../peso-ligero/): comparte objetos inmutables entre muchos clientes a la vez; un pool presta objetos mutables a un cliente a la vez.
 - [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/): ata la liberación al ámbito para que quienes piden prestado no puedan olvidarla.
 - [Mamparo](../mamparo/): usa pools separados y acotados para aislar los fallos entre dependencias.

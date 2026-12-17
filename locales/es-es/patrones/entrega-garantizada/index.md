@@ -55,7 +55,7 @@ La misma pérdida puede pasar en otros saltos. El servicio de pedidos puede caer
 
 - **La mensajería es asíncrona.** El emisor sigue adelante antes de que el receptor actúe, así que el emisor no puede notar una pérdida y reenviar después a menos que algo lleve el registro.
 - **Los procesos y las máquinas fallan.** Las caídas, los reinicios, los despliegues y los cortes de energía son rutina a escala, no excepciones.
-- **La durabilidad cuesta tiempo.** Escribir en disco y esperar un fsync, o a que las réplicas confirmen, agrega milisegundos a cada mensaje.
+- **La durabilidad cuesta tiempo.** Escribir en disco y esperar un fsync, o a que las réplicas confirmen, añade milisegundos a cada mensaje.
 - **La durabilidad cuesta espacio.** Si un receptor está caído durante horas, sus mensajes se acumulan en disco y debes planificar la capacidad para el atraso.
 - **La entrega exactamente una vez no es alcanzable a través de una red en general.** Como muestra el [problema de los dos generales](https://en.wikipedia.org/wiki/Two_Generals%27_Problem), un emisor que no recibe respuesta no puede saber si el mensaje llegó. Evitar la pérdida implica, por lo tanto, aceptar duplicados.
 - **Algunos mensajes son baratos de perder.** Una actualización de un indicador bursátil reemplazada por la siguiente un segundo después no merece el coste.
@@ -257,7 +257,7 @@ Del lado de la infraestructura, la cola debe declararse durable, los mensajes de
 | Desacopla la disponibilidad del emisor de la disponibilidad del receptor | Más piezas móviles: relevos de bandeja de salida, confirmaciones, almacenes durables que operar |
 | Se combina con los mensajes muertos para dar cuenta de cada mensaje | Los mensajes venenosos también se conservan y necesitan una política de mensajes muertos |
 
-La tensión central está entre la completitud y el coste. Cada garantía que agregas (fsync por mensaje, replicación síncrona, tablas de bandeja de salida, confirmaciones) compra resistencia ante otro modo de fallo y te cobra en latencia y en operación. Decide por canal. Los eventos de negocio que representan dinero o compromisos merecen la cadena completa. La charla operativa no. Una vez que eliges la entrega garantizada, acepta con honestidad su consecuencia: diseña cada receptor para los duplicados en lugar de perseguir la entrega exactamente una vez mediante cada vez más coordinación.
+La tensión central está entre la completitud y el coste. Cada garantía que añades (fsync por mensaje, replicación síncrona, tablas de bandeja de salida, confirmaciones) compra resistencia ante otro modo de fallo y te cobra en latencia y en operación. Decide por canal. Los eventos de negocio que representan dinero o compromisos merecen la cadena completa. La charla operativa no. Una vez que eliges la entrega garantizada, acepta con honestidad su consecuencia: diseña cada receptor para los duplicados en lugar de perseguir la entrega exactamente una vez mediante cada vez más coordinación.
 
 ## Notas de implementación
 

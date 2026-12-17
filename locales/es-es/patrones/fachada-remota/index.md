@@ -58,7 +58,7 @@ El modelo de dominio no hizo nada mal. El problema es la frontera. Una llamada a
 
 ## Solución
 
-Conserva los objetos de dominio de grano fino y no los expongas de forma remota. Agrega una fachada cuyos métodos tengan la forma de lo que los clientes remotos necesitan lograr: «obtener todo para la pantalla del pedido», «cambiar la dirección de envío», «preparar estas líneas». Cada método de la fachada:
+Conserva los objetos de dominio de grano fino y no los expongas de forma remota. Añade una fachada cuyos métodos tengan la forma de lo que los clientes remotos necesitan lograr: «obtener todo para la pantalla del pedido», «cambiar la dirección de envío», «preparar estas líneas». Cada método de la fachada:
 
 1. Acepta su entrada como un objeto de transferencia de datos o unos cuantos valores simples.
 2. Localiza los objetos de dominio relevantes y llama a sus métodos de grano fino.
@@ -254,7 +254,7 @@ El portal de socios ahora dibuja la pantalla del pedido con una solicitud y camb
 
 ## Cuándo no usarlo
 
-- Todos los que llaman se ejecutan en el mismo proceso. Una interfaz local de grano fino es mejor diseño, y una fachada no agrega más que traducción.
+- Todos los que llaman se ejecutan en el mismo proceso. Una interfaz local de grano fino es mejor diseño, y una fachada no añade más que traducción.
 - Como lugar para la lógica de negocio. Si los métodos de la fachada empiezan a tomar decisiones, extrae una [Capa de servicio](../capa-de-servicio/) o mueve las reglas al dominio.
 - Cuando a la fachada le crece un método por cada pantalla de cada cliente. Si los clientes divergen mucho, dale a cada uno su propia fachada o una capa de [Backends para frontends](../backends-para-frontends/).
 - Cuando quienes llaman necesitan componer datos de muchos servicios separados. Esa agregación pertenece a una [Pasarela de API](../pasarela-de-api/) o a una [Agregación en la pasarela](../agregación-en-la-pasarela/), no dentro de un servicio.
@@ -278,7 +278,7 @@ La tensión central es la granularidad. Las llamadas gruesas son eficientes en l
 - **Mantén la fachada sin estado.** Las fachadas sin estado escalan horizontalmente y sobreviven a los reinicios; Fowler lo recomienda, y las sesiones con estado deberían ser una decisión deliberada.
 - **Pon aquí la seguridad y las transacciones.** La fachada es el lugar natural para verificar quién llama y para abrir y confirmar una transacción por llamada.
 - **Devuelve errores explícitos.** Un resultado tipado, como en el ejemplo, se corresponde limpiamente con los códigos de estado HTTP o los códigos de error de RPC y evita que se filtren las excepciones del dominio.
-- **Versiona el contrato.** Los DTO son una API pública. Agrega campos de forma compatible y evita renombrar; el dominio puede cambiar libremente detrás de ellos.
+- **Versiona el contrato.** Los DTO son una API pública. Añade campos de forma compatible y evita renombrar; el dominio puede cambiar libremente detrás de ellos.
 - **Prueba en dos niveles.** Haz pruebas unitarias de los ensambladores contra los objetos de dominio, y prueba la fachada con un repositorio en memoria para verificar la autorización y las transacciones.
 
 ## Usos conocidos

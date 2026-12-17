@@ -21,7 +21,7 @@ related:
   - latido
   - arrendamiento
   - chasis-de-microservicios
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
 ---
 # Autorregistro
 
@@ -220,7 +220,7 @@ La tensión central es el conocimiento contra el acoplamiento. La instancia cono
 ## Notas de implementación
 
 - **Registra al estar lista, no al arrancar el proceso.** Engancha el registro al punto en que el servicio de verdad puede atender.
-- **Envía los latidos desde un camino que refleje la salud.** Un temporizador que se dispara mientras el pool de la base de datos está agotado informa de una instancia sana que está fallando cada solicitud; basa el latido en una revisión real de disponibilidad, o deja que el registro sondee un extremo de salud en su lugar (consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/)).
+- **Envía los latidos desde un camino que refleje la salud.** Un temporizador que se dispara mientras el pool de la base de datos está agotado informa de una instancia sana que está fallando cada solicitud; basa el latido en una revisión real de disponibilidad, o deja que el registro sondee un extremo de salud en su lugar (consulta [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/)).
 - **Usa un ID de instancia estable y único** para que un nuevo registro después de un reinicio del registro reemplace la entrada antigua en lugar de duplicarla.
 - **Vuelve a registrarte cuando se rechacen las renovaciones.** Los registros pierden estado después de los reinicios o las conmutaciones; trata «instancia desconocida» como una señal para registrarte otra vez.
 - **Maneja las señales de terminación.** Date de baja, espera más o menos un intervalo de refresco de la caché de los consumidores, drena y luego sal. Las plataformas de contenedores envían `SIGTERM` y esperan un periodo de gracia antes de `SIGKILL`.
@@ -237,7 +237,7 @@ Los clientes de Netflix Eureka se registran a sí mismos al arrancar y renuevan 
 - [Registro por terceros](../registro-por-terceros/): la alternativa, donde un registrador separado vigila la plataforma y registra las instancias.
 - [Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/) y [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/): el lado de lectura del descubrimiento; cualquiera funciona con el autorregistro.
 - [Latido](../latido/) y [Arrendamiento](../arrendamiento/): el mecanismo de vida que quita las instancias caídas.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): una alternativa o complemento de los latidos, donde el registro sondea la instancia.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): una alternativa o complemento de los latidos, donde el registro sondea la instancia.
 - [Chasis de microservicios](../chasis-de-microservicios/): el hogar natural del código de registro compartido entre servicios.
 
 ## Referencias y lecturas adicionales

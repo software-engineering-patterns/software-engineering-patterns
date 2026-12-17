@@ -37,7 +37,7 @@ Arquitectura móvil, arquitectura de celdas. AWS usa «cell-based architecture»
 
 ## Intención
 
-Contener el impacto de cualquier fallo individual en una fracción acotada y predecible de la carga de trabajo, y escalar agregando celdas de un tamaño conocido y probado en lugar de hacer crecer un solo despliegue cada vez más grande.
+Contener el impacto de cualquier fallo individual en una fracción acotada y predecible de la carga de trabajo, y escalar añadiendo celdas de un tamaño conocido y probado en lugar de hacer crecer un solo despliegue cada vez más grande.
 
 ## Problema
 
@@ -66,7 +66,7 @@ Los participantes son:
 - **Plano de control**: decide la ubicación de las claves nuevas en las celdas, crea y retira celdas, migra claves entre celdas y publica el mapeo que lee el enrutador. Está fuera de la ruta de las solicitudes.
 - **Mapeo de celdas**: la tabla de clave de partición a celda, que el enrutador guarda en caché para que las solicitudes sigan fluyendo aunque el plano de control esté caído.
 
-Despliega los cambios celda por celda, empezando con una celda canario de poco tráfico, y espera entre oleadas. Así, un cambio defectuoso daña una celda y se revierte antes de llegar a las demás. Crece agregando celdas, nunca haciendo una celda más grande que el tamaño que has probado.
+Despliega los cambios celda por celda, empezando con una celda canario de poco tráfico, y espera entre oleadas. Así, un cambio defectuoso daña una celda y se revierte antes de llegar a las demás. Crece añadiendo celdas, nunca haciendo una celda más grande que el tamaño que has probado.
 
 ## Estructura
 
@@ -206,7 +206,7 @@ Dos decisiones importan más que el código. El mapeo son datos estáticos que e
 
 - Operas un servicio multiinquilino donde una caída que afecte a todos los clientes a la vez es inaceptable, y las caídas parciales son sobrevivibles.
 - Las solicitudes se particionan limpiamente por cliente, inquilino, cuenta o una clave similar, y las operaciones entre claves son raras.
-- Superaste la escala que puedes probar con confianza, y quieres crecer agregando unidades de un tamaño conocido.
+- Superaste la escala que puedes probar con confianza, y quieres crecer añadiendo unidades de un tamaño conocido.
 - Los despliegues defectuosos y las solicitudes venenosas han causado incidentes en toda la flota en el pasado.
 - Unos cuantos inquilinos grandes amenazan la experiencia de todos los demás, y quieres aislarlos en sus propias celdas.
 
@@ -223,12 +223,12 @@ Dos decisiones importan más que el código. El mapeo son datos estáticos que e
 | Ventajas | Desventajas |
 | --- | --- |
 | Los fallos y los despliegues defectuosos afectan una celda, una fracción conocida de los clientes | Muchas copias de cada componente aumentan el coste y la carga operativa |
-| Escala agregando celdas probadas en lugar de hacer crecer un sistema de tamaño desconocido | Las funcionalidades entre celdas (búsqueda global, informes, movimientos de cuentas) son difíciles |
+| Escala añadiendo celdas probadas en lugar de hacer crecer un sistema de tamaño desconocido | Las funcionalidades entre celdas (búsqueda global, informes, movimientos de cuentas) son difíciles |
 | Unidades canario naturales para despliegues seguros por oleadas | El enrutador de celdas y el mapeo son componentes compartidos críticos que hay que mantener diminutos |
 | Los inquilinos pesados se pueden aislar en celdas dedicadas | La migración entre celdas es compleja y hay que practicarla |
 | Cada celda es lo bastante pequeña para razonar sobre ella y probarla a tamaño completo | La capacidad queda fragmentada; el espacio libre en una celda no puede ayudar a otra |
 
-La tensión central está entre el aislamiento y la eficiencia. Las celdas más pequeñas significan un radio de impacto menor y pruebas más fáciles, pero más copias, más fragmentación y más coste. Las celdas más grandes usan mejor la capacidad, pero traen de vuelta los riesgos de los que intentabas escapar. Elige un tamaño máximo de celda a partir de pruebas de carga, elige el número de celdas para que el fallo de una sea un incidente tolerable, y resiste la tentación de agregar servicios compartidos «solo por comodidad», porque cada uno vuelve a conectar silenciosamente las celdas.
+La tensión central está entre el aislamiento y la eficiencia. Las celdas más pequeñas significan un radio de impacto menor y pruebas más fáciles, pero más copias, más fragmentación y más coste. Las celdas más grandes usan mejor la capacidad, pero traen de vuelta los riesgos de los que intentabas escapar. Elige un tamaño máximo de celda a partir de pruebas de carga, elige el número de celdas para que el fallo de una sea un incidente tolerable, y resiste la tentación de añadir servicios compartidos «solo por comodidad», porque cada uno vuelve a conectar silenciosamente las celdas.
 
 ## Notas de implementación
 

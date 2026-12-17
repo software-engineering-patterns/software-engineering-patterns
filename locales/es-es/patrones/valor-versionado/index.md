@@ -41,7 +41,7 @@ Permitir que un nodo de almacenamiento responda lecturas en un punto consistente
 
 ## Problema
 
-Un servicio de inventario guarda los niveles de existencias en un almacén de clave-valor replicado, una clave por almacén y SKU. Un informe nocturno suma las existencias de 40 000 claves, lo que tarda varios minutos. Mientras corre, los pedidos siguen reservando existencias y los envíos siguen moviendo artículos entre almacenes.
+Un servicio de inventario guarda los niveles de existencias en un almacén de clave-valor replicado, una clave por almacén y SKU. Un informe nocturno suma las existencias de 40 000 claves, lo que tarda varios minutos. Mientras se ejecuta, los pedidos siguen reservando existencias y los envíos siguen moviendo artículos entre almacenes.
 
 Con un almacenamiento que sobrescribe en su lugar, el informe lee el almacén A antes de una transferencia y el almacén B después de ella, así que diez unidades del SKU-42 se cuentan dos veces. La noche siguiente, ocurre lo contrario y diez unidades desaparecen. Finanzas no puede conciliar los números porque el informe nunca vio el almacén en ningún estado que haya existido de verdad.
 
@@ -89,7 +89,7 @@ flowchart LR
     C[Compactor] -.->|drop below low-water mark| V1
 ```
 
-Cada escritura a `stock:A:SKU-42` agrega una entrada. Un informe que empezó en la instantánea 300 ve la versión 205 en cada lectura, incluso después de que se escribe la versión 318. Una lectura actual ve la 318. El compactador quita la versión 101 una vez que ninguna instantánea activa es más antigua que la 205, porque entonces la versión 205 responde cada lectura que antes respondía la 101.
+Cada escritura a `stock:A:SKU-42` añade una entrada. Un informe que empezó en la instantánea 300 ve la versión 205 en cada lectura, incluso después de que se escribe la versión 318. Una lectura actual ve la 318. El compactador quita la versión 101 una vez que ninguna instantánea activa es más antigua que la 205, porque entonces la versión 205 responde cada lectura que antes respondía la 101.
 
 ## Ejemplo
 

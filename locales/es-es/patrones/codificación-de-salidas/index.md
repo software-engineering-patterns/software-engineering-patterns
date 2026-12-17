@@ -195,7 +195,7 @@ En el cliente, lee el JSON con `JSON.parse(document.getElementById("review-data"
 
 - Para SQL. Usa la [Consulta parametrizada](../consulta-parametrizada/); escapar cadenas SQL a mano es frágil y depende del conjunto de caracteres y la configuración de la base de datos.
 - Para comandos de shell donde puedes evitar la shell. Pasa un array de argumentos a la API de procesos en lugar de escapar una cadena de comando.
-- Al momento de la entrada. Codificar a la entrada corrompe los datos guardados, codifica para un contexto mientras los datos van a muchos, y lleva a la doble codificación (`&amp;amp;`).
+- En el momento de la entrada. Codificar a la entrada corrompe los datos guardados, codifica para un contexto mientras los datos van a muchos, y lleva a la doble codificación (`&amp;amp;`).
 - Para HTML enriquecido proporcionado por personas usuarias que quieres renderizar como HTML. Usa un sanitizador de HTML que analice el marcado y conserve solo los elementos y atributos permitidos, o renderízalo en una [Caja de arena](../caja-de-arena/), como un iframe con sandbox.
 - En lugares donde el DOM o un framework ya trata los valores como texto (`textContent`, los hijos de texto en JSX de React). Codificar otra vez produce códigos de entidad visibles.
 

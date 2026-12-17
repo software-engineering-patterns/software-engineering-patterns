@@ -90,7 +90,7 @@ flowchart LR
     Semantic -- yes --> Domain[Business logic with typed value]
 ```
 
-Las verificaciones baratas corren primero: el tamaño de la solicitud y el tipo de contenido, antes de siquiera analizar el cuerpo. Después, el esquema verifica la estructura y descarta o rechaza los campos desconocidos. Las verificaciones semánticas que necesitan una consulta a la base de datos corren al final, sobre datos que ya se sabe que están bien formados. La lógica de negocio recibe un objeto tipado y nunca el cuerpo crudo.
+Las verificaciones baratas se ejecutan primero: el tamaño de la solicitud y el tipo de contenido, antes de siquiera analizar el cuerpo. Después, el esquema verifica la estructura y descarta o rechaza los campos desconocidos. Las verificaciones semánticas que necesitan una consulta a la base de datos se ejecutan al final, sobre datos que ya se sabe que están bien formados. La lógica de negocio recibe un objeto tipado y nunca el cuerpo crudo.
 
 ## Ejemplo
 
@@ -163,7 +163,7 @@ export function validateOrderRequest(input: unknown): Result<OrderRequest> {
 }
 ```
 
-Las verificaciones semánticas necesitan el catálogo y la tabla de cupones, así que corren después de la pasada sintáctica, sobre un valor que ya se sabe que está bien formado:
+Las verificaciones semánticas necesitan el catálogo y la tabla de cupones, así que se ejecutan después de la pasada sintáctica, sobre un valor que ya se sabe que está bien formado:
 
 ```typescript
 interface Catalog { find(sku: string): Promise<{ sku: string; maxPerOrder: number; shipsTo: string[] } | undefined> }

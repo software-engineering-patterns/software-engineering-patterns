@@ -233,7 +233,7 @@ Los dos cargos compiten exactamente como en el problema, pero ahora no pueden in
 
 - Las actualizaciones son independientes y tocan datos separados, así que el procesamiento en paralelo sería seguro y más rápido. Particiona el estado y dale a cada partición su propia cola en lugar de una cola para todo.
 - Las actualizaciones individuales son lentas y no pueden agruparse, así que un worker se vuelve un cuello de botella y la latencia de la cola se dispara.
-- El trabajo es mayormente de lectura. Canalizar las lecturas por el escritor agrega latencia sin ganancia de seguridad; deja que los lectores vean una instantánea inmutable que publica el worker.
+- El trabajo es mayormente de lectura. Canalizar las lecturas por el escritor añade latencia sin ganancia de seguridad; deja que los lectores vean una instantánea inmutable que publica el worker.
 - Una transacción de base de datos ya da el aislamiento que necesitas, y el estado vive en esa base de datos, no en tu proceso.
 - Necesitas prioridad o equidad entre quienes llaman. Una cola simple de primero en entrar, primero en salir no ofrece ninguna de las dos.
 
@@ -243,7 +243,7 @@ Los dos cargos compiten exactamente como en el problema, pero ahora no pueden in
 | --- | --- |
 | Sin candados, sin interbloqueos, sin actualizaciones perdidas en el estado protegido | El rendimiento está limitado por un worker |
 | Un solo orden determinista de las actualizaciones | Una actualización lenta retrasa cada actualización detrás de ella |
-| Quienes llaman no se bloquean y reciben un futuro | La profundidad de la cola agrega latencia bajo carga; necesita límites y supervisión |
+| Quienes llaman no se bloquean y reciben un futuro | La profundidad de la cola añade latencia bajo carga; necesita límites y supervisión |
 | Punto natural para la confirmación en grupo y el agrupamiento en lotes | Un error en el worker afecta todo lo encolado detrás si no se gestiona por elemento |
 | Fácil de razonar y de probar de forma determinista | Las lecturas que necesitan el estado más reciente deben encolarse o aceptar una instantánea un poco desactualizada |
 

@@ -278,9 +278,9 @@ Unos cuantos detalles importan. La operación es una lectura, así que ejecutarl
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Corta de forma dramática la latencia de cola por una cantidad pequeña y acotada de carga extra | Agrega carga, lo que puede amplificar una sobrecarga si no tiene presupuesto |
+| Corta de forma dramática la latencia de cola por una cantidad pequeña y acotada de carga extra | Añade carga, lo que puede amplificar una sobrecarga si no tiene presupuesto |
 | Esquiva la lentitud transitoria y local sin necesidad de diagnosticarla | Solo es segura para operaciones idempotentes |
-| Funciona desde el lado del cliente, sin cambiar los servidores | El seguimiento de latencias, los presupuestos y la cancelación agregan una complejidad real |
+| Funciona desde el lado del cliente, sin cambiar los servidores | El seguimiento de latencias, los presupuestos y la cancelación añaden una complejidad real |
 | Se combina bien con la replicación que ya tienes por durabilidad | Las copias perdedoras pueden terminar igualmente si no se respeta la cancelación |
 | Da una perilla directa y ajustable para la latencia p99 | Oculta las réplicas lentas, lo que puede retrasar la corrección de la causa raíz |
 
@@ -310,7 +310,7 @@ La tensión central está entre la latencia y la carga. Un retraso de cobertura 
 - [Reintento](../reintento/): repite después de un fallo; una cobertura duplica antes de cualquier fallo, disparada por el retraso.
 - [Tiempo de espera](../tiempo-de-espera/): acota cada intento, incluidas las copias de cobertura.
 - [Propagación de plazos](../propagación-de-plazos/): asegura que las coberturas canceladas y las solicitudes expiradas dejen de hacer trabajo río abajo.
-- [Fusión de solicitudes](../fusión-de-solicitudes/): el movimiento opuesto, que une solicitudes duplicadas para reducir la carga en lugar de agregar una copia para reducir la latencia.
+- [Fusión de solicitudes](../fusión-de-solicitudes/): el movimiento opuesto, que une solicitudes duplicadas para reducir la carga en lugar de añadir una copia para reducir la latencia.
 - [Descarte de carga](../descarte-de-carga/): protege a los servidores cuando las coberturas y los reintentos empujan demasiado la carga total.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace tolerable enviar más de una vez operaciones que de otro modo serían inseguras.
 - [Mamparo](../mamparo/): limita cuántas coberturas concurrentes puede absorber cualquier dependencia.

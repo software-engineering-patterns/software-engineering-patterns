@@ -296,7 +296,7 @@ La tensión central está entre la simplicidad de lectura y el coste de mantener
 ## Usos conocidos
 
 - La gema `closure_tree` para Ruby on Rails mantiene una tabla de clausura (la llama tabla de jerarquía) junto con una referencia al padre.
-- Los almacenes de datos al estilo Kimball usan tablas puente de jerarquía, la misma estructura, para agregar hechos sobre jerarquías organizacionales irregulares.
+- Los almacenes de datos al estilo Kimball usan tablas puente de jerarquía, la misma estructura, para añadir hechos sobre jerarquías organizacionales irregulares.
 - *SQL Antipatterns* de Bill Karwin usa un hilo de comentarios con una tabla de clausura como su solución recomendada para los árboles.
 - Doctrine Extensions para PHP proporciona una estrategia de tabla de clausura para las entidades de árbol.
 

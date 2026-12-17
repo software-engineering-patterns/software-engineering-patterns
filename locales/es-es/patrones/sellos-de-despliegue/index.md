@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un sello de despliegue es una copia completa y autocontenida de tu aplicación: cómputo, almacenes de datos, colas y cachés, desplegada desde la misma plantilla. En lugar de hacer crecer un despliegue enorme, agregas más sellos, asignas cada tenant (o cada porción del tráfico) a uno de ellos y pones al frente una capa de enrutamiento delgada que envía cada solicitud al sello correcto. Los sellos son la unidad de escala, la unidad de despliegue y la frontera de la mayoría de los fallos.
+Un sello de despliegue es una copia completa y autocontenida de tu aplicación: cómputo, almacenes de datos, colas y cachés, desplegada desde la misma plantilla. En lugar de hacer crecer un despliegue enorme, añades más sellos, asignas cada tenant (o cada porción del tráfico) a uno de ellos y pones al frente una capa de enrutamiento delgada que envía cada solicitud al sello correcto. Los sellos son la unidad de escala, la unidad de despliegue y la frontera de la mayoría de los fallos.
 
 ## También conocido como
 
@@ -253,7 +253,7 @@ Una migración mala como la del planteamiento del problema ahora se detiene en e
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Escala casi lineal agregando sellos | Coste fijo por sello; los sellos pequeños son ineficientes |
+| Escala casi lineal añadiendo sellos | Coste fijo por sello; los sellos pequeños son ineficientes |
 | Los fallos y las publicaciones malas quedan contenidas en un sello | Las consultas, los informes y la búsqueda entre tenants necesitan pipelines separados |
 | Encaje natural para la residencia de datos y los tenants dedicados | El catálogo de tenants y el enrutador son componentes globales críticos |
 | Despliegues seguros y progresivos por sello | Mover un tenant entre sellos es un problema difícil de migración de datos |

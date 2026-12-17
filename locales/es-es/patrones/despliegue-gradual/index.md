@@ -18,7 +18,7 @@ tags:
 related:
   - despliegue-azul-verde
   - lanzamiento-canario
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - infraestructura-inmutable
   - escalado-automático
   - pipeline-de-despliegue
@@ -68,7 +68,7 @@ Los participantes son:
 - **Flota**: instancias idénticas del servicio.
 - **Balanceador de carga**: dirige el tráfico solo a las instancias que están registradas y disponibles.
 - **Orquestador**: un controlador de Deployment de Kubernetes, un actualizador de grupos de instancias en la nube o un script de pipeline que recorre los lotes.
-- **Verificación de disponibilidad**: le dice al balanceador de carga y al orquestador cuándo una instancia puede recibir tráfico (consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/)).
+- **Verificación de disponibilidad**: le dice al balanceador de carga y al orquestador cuándo una instancia puede recibir tráfico (consulta [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/)).
 - **Apagado ordenado**: permite que una instancia que se va termine el trabajo en curso antes de salir.
 
 Comparado con sus vecinos: el [Despliegue azul-verde](../despliegue-azul-verde/) construye un segundo entorno completo y cambia todo de una vez, así que necesita más capacidad pero revierte al instante. Un [Lanzamiento canario](../lanzamiento-canario/) mantiene una parte pequeña del tráfico en la versión nueva mientras se juzga frente a la antigua, así que el ritmo lo fija la evidencia. El ritmo de un despliegue gradual lo fija solo la salud de las instancias; demuestra que la versión nueva arranca y responde a las sondas de disponibilidad, no que se comporte correctamente bajo carga. Muchos equipos añaden una pausa después del primer lote para convertir una actualización gradual en un canario rudimentario.
@@ -278,7 +278,7 @@ La tensión central está entre la economía y el control. Un despliegue gradual
 
 - [Despliegue azul-verde](../despliegue-azul-verde/): un segundo entorno completo y un cambio instantáneo, que intercambia capacidad por una reversión rápida.
 - [Lanzamiento canario](../lanzamiento-canario/): expone una parte medida del tráfico y promueve según la comparación de métricas.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): da la señal de disponibilidad que marca el ritmo del despliegue.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): da la señal de disponibilidad que marca el ritmo del despliegue.
 - [Infraestructura inmutable](../infraestructura-inmutable/): reemplaza las instancias en lugar de actualizarlas en su lugar.
 - [Servidor fénix](../servidor-fénix/): reconstruir los servidores desde cero con regularidad, algo que el reemplazo gradual hace rutinario.
 - [Escalado automático](../escalado-automático/): comparte la misma maquinaria de grupos de instancias e interactúa con los despliegues.

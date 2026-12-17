@@ -241,7 +241,7 @@ Compáralo con la versión con [Inyección de dependencias](../inyección-de-dep
 | Elimina los parámetros que existen solo para pasarse | Las dependencias se vuelven ocultas; la firma de una clase ya no te dice lo que necesita |
 | Funciona para objetos creados por frameworks, mapeadores o deserializadores | El código falla en tiempo de ejecución, no de compilación, cuando el registro no está inicializado |
 | Un solo lugar para intercambiar implementaciones para pruebas o inquilinos | Es fácil abusar de él como cajón de sastre de estado global |
-| El alcance (proceso, solicitud, inquilino) se decide en un solo lugar | Los mecanismos de alcance como el contexto asíncrono agregan sobrecarga y pueden perderse en algunos callbacks |
+| El alcance (proceso, solicitud, inquilino) se decide en un solo lugar | Los mecanismos de alcance como el contexto asíncrono añaden sobrecarga y pueden perderse en algunos callbacks |
 | Un paso práctico para alejarse de las globales en bruto en código heredado | Reutilizar una clase en otro sitio implica llevarse el registro |
 
 La tensión central está entre la comodidad y lo explícito. Los parámetros hacen visible cada dependencia, pero pueden convertir las firmas en ruido; un registro elimina ese ruido y oculta la dependencia junto con él. Usa el registro para un número pequeño de colaboradores ubicuos y mayormente de solo lectura, dale accesores explícitos y tipados, y mantén clara su historia de alcance y sustitución. Si la lista de cosas en tu registro sigue creciendo, es una señal para moverte hacia la inyección de dependencias.
@@ -268,7 +268,7 @@ La tensión central está entre la comodidad y lo explícito. Los parámetros ha
 ## Patrones relacionados
 
 - [Localizador de servicios](../localizador-de-servicios/): un registro especializado en buscar implementaciones de servicios, normalmente por interfaz; las mismas ventajas y desventajas, a menudo más pronunciadas.
-- [Singleton](../singleton/): a menudo se usa para implementar el punto de acceso del registro; un registro agrega contenido reemplazable y alcance encima.
+- [Singleton](../singleton/): a menudo se usa para implementar el punto de acceso del registro; un registro añade contenido reemplazable y alcance encima.
 - [Inyección de dependencias](../inyección-de-dependencias/): la alternativa explícita; prefiérela donde controles la creación de objetos.
 - [Almacenamiento local de hilo](../almacenamiento-local-de-hilo/): el mecanismo habitual para los registros con alcance de hilo o de solicitud.
 - [Datos globales](../datos-globales/): el mal olor en que se convierte un registro cuando su contenido es mutable y no tiene alcance.

@@ -42,9 +42,9 @@ Proporcionar un canal acotado de primero en entrar, primero en salir (FIFO) con 
 
 ## Problema
 
-Una pasarela de trading recibe actualizaciones de precios de mercado del feed de una bolsa, hasta varios cientos de miles por segundo, y se las entrega a un motor de riesgo que corre en otro hilo. La primera implementación usa una cola de lista enlazada protegida por un mutex. Bajo carga, tres cosas salen mal.
+Una pasarela de trading recibe actualizaciones de precios de mercado del feed de una bolsa, hasta varios cientos de miles por segundo, y se las entrega a un motor de riesgo que se ejecuta en otro hilo. La primera implementación usa una cola de lista enlazada protegida por un mutex. Bajo carga, tres cosas salen mal.
 
-Cada actualización asigna un nodo de lista, así que el recolector de basura corre constantemente y causa pausas de decenas de milisegundos, una eternidad en el trading. El mutex se disputa en cada actualización, así que el productor y el consumidor pasan más tiempo pasándose el candado que trabajando. Y la cola no tiene límite: cuando el motor de riesgo se queda atrás durante una ráfaga, la cola crece hasta que al proceso se le acaba la memoria, mucho después de que los datos en ella dejaron de ser útiles.
+Cada actualización asigna un nodo de lista, así que el recolector de basura se ejecuta constantemente y causa pausas de decenas de milisegundos, una eternidad en el trading. El mutex se disputa en cada actualización, así que el productor y el consumidor pasan más tiempo pasándose el candado que trabajando. Y la cola no tiene límite: cuando el motor de riesgo se queda atrás durante una ráfaga, la cola crece hasta que al proceso se le acaba la memoria, mucho después de que los datos en ella dejaron de ser útiles.
 
 La misma forma aparece en escenarios más pequeños. Un componente de métricas quiere «las últimas 1000 latencias de solicitudes» para un cálculo de percentiles. Un array que crece con `push` y se recorta con `shift` copia elementos en cada recorte, y una lista sin límite tiene fugas.
 
@@ -277,7 +277,7 @@ La política para el búfer lleno es una decisión de negocio. Para los datos de
 | Acceso secuencial amigable con la caché | Los errores de orden de memoria son sutiles y dependen de la plataforma |
 | Estructura de datos simple y bien entendida | Sobredimensionar desperdicia memoria y esconde a los consumidores lentos; subdimensionar descarta datos |
 
-La tensión central está entre la capacidad y la honestidad. Un anillo más grande absorbe ráfagas más largas pero retrasa el momento en que un consumidor lento se vuelve visible, y agrega latencia a cada elemento que espera en él. Un anillo más pequeño mantiene baja la latencia y expone rápido la sobrecarga, a costa de decisiones de desbordamiento más frecuentes. Dimensiona el anillo para la ráfaga que esperas, no para la peor que puedas imaginar, y trata un búfer lleno como una señal para aplicar [Descarte de carga](../descarte-de-carga/) o contrapresión en lugar de como un error que esconder.
+La tensión central está entre la capacidad y la honestidad. Un anillo más grande absorbe ráfagas más largas pero retrasa el momento en que un consumidor lento se vuelve visible, y añade latencia a cada elemento que espera en él. Un anillo más pequeño mantiene baja la latencia y expone rápido la sobrecarga, a costa de decisiones de desbordamiento más frecuentes. Dimensiona el anillo para la ráfaga que esperas, no para la peor que puedas imaginar, y trata un búfer lleno como una señal para aplicar [Descarte de carga](../descarte-de-carga/) o contrapresión en lugar de como un error que esconder.
 
 ## Notas de implementación
 
@@ -286,7 +286,7 @@ La tensión central está entre la capacidad y la honestidad. Un anillo más gra
 - **Evita la compartición falsa.** Pon `head` y `tail` en líneas de caché separadas en los lenguajes que controlan la disposición de la memoria, para que el productor y el consumidor no se invaliden la caché entre sí. El Disruptor rellena sus contadores de secuencia por esta razón; consulta la [compartición falsa](https://en.wikipedia.org/wiki/False_sharing).
 - **Guarda en caché el contador del otro lado.** Un productor puede recordar el último `tail` que vio y solo recargarlo cuando el anillo parezca lleno, ahorrando tráfico entre núcleos.
 - **Prefiere registros reutilizables.** Guardar registros preasignados en las casillas, como hace el Disruptor, evita crear un objeto nuevo por elemento.
-- **Elige una estrategia de espera.** Girar en ocupado da la latencia más baja y quema un núcleo; dormir o bloquear ahorra energía y agrega retraso al despertar.
+- **Elige una estrategia de espera.** Girar en ocupado da la latencia más baja y quema un núcleo; dormir o bloquear ahorra energía y añade retraso al despertar.
 - **Prueba la vuelta.** Empieza los contadores cerca de su máximo en las pruebas para ejercitar la vuelta, y ejecuta pruebas de estrés largas de productor-consumidor que revisen los números de secuencia.
 
 ## Usos conocidos
@@ -304,7 +304,7 @@ La tensión central está entre la capacidad y la honestidad. Un anillo más gra
 - [Descarte de carga](../descarte-de-carga/): la política de desbordamiento alternativa cuando los datos antiguos no valen nada.
 - [Pool de objetos](../pool-de-objetos/): comparte la idea de preasignar y reutilizar memoria en lugar de asignar por elemento.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): la misma idea de almacenamiento en búfer entre servicios, usando colas durables.
-- [Registro segmentado](../registro-segmentado/): una alternativa durable de solo agregar cuando los elementos deben conservarse y volver a reproducirse.
+- [Registro segmentado](../registro-segmentado/): una alternativa durable de solo añadir cuando los elementos deben conservarse y volver a reproducirse.
 - [Bucle de eventos](../bucle-de-eventos/): a menudo es el lado consumidor de un anillo, vaciándolo por lotes entre otros trabajos.
 
 ## Referencias y lecturas adicionales

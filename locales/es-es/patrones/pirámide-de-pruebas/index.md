@@ -61,10 +61,10 @@ Clasifica las pruebas en capas según su alcance, y mantén el número de cada c
 
 Los participantes son:
 
-- **Pruebas unitarias** (la base): prueban una función, una clase o un pequeño grupo de clases, en memoria, sin E/S. Los colaboradores lentos o no deterministas se reemplazan con un [Doble de prueba](../doble-de-prueba/). Miles de ellas corren en segundos.
-- **Pruebas de integración** (el medio): prueban tu código contra una cosa externa real a la vez, como la base de datos a través de tu repositorio, tu cliente HTTP contra una API con stub o con contrato verificado, o tu consumidor de mensajes contra un broker real en un contenedor. Cientos de ellas corren en minutos.
+- **Pruebas unitarias** (la base): prueban una función, una clase o un pequeño grupo de clases, en memoria, sin E/S. Los colaboradores lentos o no deterministas se reemplazan con un [Doble de prueba](../doble-de-prueba/). Miles de ellas se ejecutan en segundos.
+- **Pruebas de integración** (el medio): prueban tu código contra una cosa externa real a la vez, como la base de datos a través de tu repositorio, tu cliente HTTP contra una API con stub o con contrato verificado, o tu consumidor de mensajes contra un broker real en un contenedor. Cientos de ellas se ejecutan en minutos.
 - **Pruebas de extremo a extremo** (la punta): controlan el sistema desplegado a través de su punto de entrada real, normalmente un navegador o una API pública, a través de varios servicios. Unas cuantas docenas como mucho, que cubren los recorridos que generan dinero o que serían noticia si se rompieran.
-- **El pipeline**: corre las capas en orden de velocidad para que las baratas fallen primero. Ver [Pipeline de despliegue](../pipeline-de-despliegue/).
+- **El pipeline**: ejecuta las capas en orden de velocidad para que las baratas fallen primero. Ver [Pipeline de despliegue](../pipeline-de-despliegue/).
 
 Dos reglas hacen que la forma se mantenga con el tiempo. Primero, empuja las pruebas hacia abajo: si un bug se puede detectar con una prueba unitaria, escribe la prueba unitaria, aunque hayas encontrado el bug a través de la interfaz. Segundo, no dupliques: una prueba de extremo a extremo debería verificar que las piezas están conectadas, no volver a verificar cada regla de negocio que ya cubren las pruebas unitarias.
 
@@ -202,11 +202,11 @@ test("a customer can apply a coupon and place an order", async ({ page }) => {
 });
 ```
 
-Para esta sola función, los números podrían ser quince pruebas unitarias, tres pruebas de integración y la única prueba de extremo a extremo de arriba. En el pipeline, la capa unitaria corre en cada commit en segundos, la capa de integración corre después en unos minutos, y la capa de extremo a extremo corre contra un entorno de pruebas desplegado antes de la publicación, seguida de una [Prueba de humo](../prueba-de-humo/) en producción.
+Para esta sola función, los números podrían ser quince pruebas unitarias, tres pruebas de integración y la única prueba de extremo a extremo de arriba. En el pipeline, la capa unitaria se ejecuta en cada commit en segundos, la capa de integración se ejecuta después en unos minutos, y la capa de extremo a extremo se ejecuta contra un entorno de pruebas desplegado antes de la publicación, seguida de una [Prueba de humo](../prueba-de-humo/) en producción.
 
 ## Cuándo usarlo
 
-- Cualquier código con una suite automatizada que corre en integración continua (CI) y que se espera que crezca.
+- Cualquier código con una suite automatizada que se ejecuta en integración continua (CI) y que se espera que crezca.
 - Cuando los builds son lentos o intermitentes y la mayoría de las pruebas controlan la interfaz: usa la pirámide como la forma objetivo de un reequilibrio gradual.
 - Al planificar la estrategia de pruebas de un servicio nuevo, para acordar de qué se encarga cada capa.
 - Al revisar un pull request que añade una prueba de navegador, para preguntar si la verificación pertenece más abajo.

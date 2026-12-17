@@ -61,7 +61,7 @@ Aquí se ven dos debilidades separadas. La tarea tiene aspectos distintos que co
 
 ## Solución
 
-Reparte en abanico y después agrega en código. El abanico es el [modelo de bifurcación-unión](https://en.wikipedia.org/wiki/Fork%E2%80%93join_model) paralelo aplicado a las llamadas al modelo; la agregación es lógica ordinaria y determinista.
+Reparte en abanico y después añade en código. El abanico es el [modelo de bifurcación-unión](https://en.wikipedia.org/wiki/Fork%E2%80%93join_model) paralelo aplicado a las llamadas al modelo; la agregación es lógica ordinaria y determinista.
 
 El **seccionamiento** divide la tarea en subtareas independientes, cada una con su propio prompt y a menudo su propio contexto. Usos típicos:
 

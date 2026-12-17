@@ -222,7 +222,7 @@ El límite de cada compartimento debería estar respaldado por capacidad real: e
 ## Cuándo no usarlo
 
 - Un servicio con una dependencia y una carga de trabajo; no hay nada que aislar de ninguna otra cosa.
-- Cuando la capacidad total es tan justa que particionarla deja cada compartimento demasiado pequeño para los picos normales. Agrega capacidad primero.
+- Cuando la capacidad total es tan justa que particionarla deja cada compartimento demasiado pequeño para los picos normales. Añade capacidad primero.
 - Como reemplazo de los tiempos de espera. Un mamparo sin tiempos de espera con el tiempo se llena de llamadas colgadas y se queda lleno.
 - Cuando el objetivo real es limitar la tasa de solicitudes de un cliente a lo largo del tiempo. Eso es [Limitación de tasa](../limitación-de-tasa/); un mamparo limita la concurrencia, no la tasa.
 - Para un aislamiento de grano fino que no puedes observar. Diez compartimentos sin métricas son diez lugares donde el tráfico se rechaza sin que nadie lo sepa.
@@ -235,7 +235,7 @@ El límite de cada compartimento debería estar respaldado por capacidad real: e
 | Protege los caminos críticos de los no críticos | Cada compartimento necesita dimensionarse, supervisarse y revisarse |
 | Hace explícito y medible el uso de recursos por dependencia | Rechazos durante los picos normales si se dimensiona demasiado justo |
 | Funciona en todas las escalas, de los semáforos a las celdas | Los pools o los clústeres separados cuestan memoria y dinero |
-| Se combina de forma natural con las alternativas para una degradación elegante | Agrega otra capa de colas que puede ocultar latencia |
+| Se combina de forma natural con las alternativas para una degradación elegante | Añade otra capa de colas que puede ocultar latencia |
 
 La tensión central está entre el aislamiento y la utilización. Un solo pool compartido usa cada recurso con eficiencia, justo hasta que una dependencia se lo come todo. Los compartimentos estrictos le garantizan a cada parte su porción, a costa de capacidad que se queda sin usar cuando su dueño está tranquilo. La mayoría de los sistemas quedan en medio: compartimentos estrechos para las dependencias arriesgadas o no críticas, compartimentos generosos para los caminos críticos, y tamaños derivados de la concurrencia pico medida (tasa pico por latencia típica) más un margen.
 

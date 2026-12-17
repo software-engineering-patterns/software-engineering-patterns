@@ -43,7 +43,7 @@ Permitir que varios hilos usen un punto de acceso lógicamente global para obten
 
 Un servicio de agendas multiinquilino gestiona solicitudes de citas para cientos de clínicas. Cada línea de registro debe llevar el ID de correlación y el ID del inquilino de la solicitud para que soporte pueda seguir una queja. Cada consulta a la base de datos debe ir al esquema del inquilino. Cada llamada saliente al proveedor de SMS debe reenviar el ID de correlación en un encabezado.
 
-La primera versión pasaba un parámetro `ctx` por cada función. Funcionaba, pero `ctx` ahora aparece en cuatrocientas firmas, incluidas funciones auxiliares puras que solo lo pasan para que algo tres capas más abajo pueda registrar. Agregar un campo al contexto no toca nada, pero agregar registro a una función auxiliar que no recibía `ctx` significa cambiar a cada quien la llama hacia arriba en la pila.
+La primera versión pasaba un parámetro `ctx` por cada función. Funcionaba, pero `ctx` ahora aparece en cuatrocientas firmas, incluidas funciones auxiliares puras que solo lo pasan para que algo tres capas más abajo pueda registrar. Añadir un campo al contexto no toca nada, pero añadir registro a una función auxiliar que no recibía `ctx` significa cambiar a cada quien la llama hacia arriba en la pila.
 
 Alguien propuso un `let currentTenant` a nivel de módulo. Eso funciona en una prueba y falla en producción: el servicio atiende muchas solicitudes de forma concurrente, y mientras la solicitud A espera a la base de datos, la solicitud B sobrescribe `currentTenant`. Cuando A se reanuda, escribe la cita de A en la clínica de B. Una variable global compartida entre trabajo concurrente es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) con una ergonomía excelente.
 
@@ -142,7 +142,7 @@ export const log = {
 };
 ```
 
-El contexto es inmutable. Si una pieza de código necesita agregar algo (una persona usuaria autenticada, por ejemplo), empieza un `run` anidado con un objeto nuevo en lugar de mutar el compartido. Ahora el código de negocio, que no recibe ningún parámetro de contexto:
+El contexto es inmutable. Si una pieza de código necesita añadir algo (una persona usuaria autenticada, por ejemplo), empieza un `run` anidado con un objeto nuevo en lugar de mutar el compartido. Ahora el código de negocio, que no recibe ningún parámetro de contexto:
 
 ```typescript
 interface Db {

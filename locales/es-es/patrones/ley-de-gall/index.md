@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La Ley de Gall observa que los sistemas complejos que funcionan se cultivan, no se diseñan completos. No puedes especificar un sistema grande en papel, construirlo todo de una vez y esperar que funcione; y cuando un sistema así falla, normalmente tampoco puedes parchearlo hasta que funcione. Lo que sí puedes hacer es construir un sistema pequeño que funcione de punta a punta, y luego agregarle cosas un paso funcional a la vez.
+La Ley de Gall observa que los sistemas complejos que funcionan se cultivan, no se diseñan completos. No puedes especificar un sistema grande en papel, construirlo todo de una vez y esperar que funcione; y cuando un sistema así falla, normalmente tampoco puedes parchearlo hasta que funcione. Lo que sí puedes hacer es construir un sistema pequeño que funcione de punta a punta, y luego añadirle cosas un paso funcional a la vez.
 
 ## Enunciado
 
@@ -49,7 +49,7 @@ Gall escribía sobre gobiernos, ferrocarriles y burocracias tanto como sobre ord
 
 Un sistema simple que funciona te da tres cosas que un gran diseño no puede darte:
 
-- **Una base.** Cuando agregas una cosa y el sistema se rompe, sabes qué lo rompió.
+- **Una base.** Cuando añades una cosa y el sistema se rompe, sabes qué lo rompió.
 - **Retroalimentación de la realidad.** Las personas usuarias, la carga, los datos y la operación te enseñan cuáles de tus suposiciones estaban mal mientras todavía es barato cambiarlas.
 - **Algo a lo que volver.** Si una extensión falla, la quitas y todavía tienes un sistema que funciona.
 
@@ -65,9 +65,9 @@ La Ley de Gall se relaciona con varias otras entradas de este catálogo, y ayuda
 
 ## Ejemplo
 
-Un minorista quiere una plataforma nueva de preparación de pedidos. El primer diseño en la pizarra tiene un bus de eventos, un servicio de pedidos, un servicio de inventario, un servicio de pagos, un orquestador de sagas, un servicio de notificaciones y un data lake, todo para lanzarse junto en nueve meses. La Ley de Gall sugiere una primera publicación distinta: un solo desplegable que toma un pedido, lo cobra y lo registra, funcionando en producción con pedidos reales de una sola tienda. Todo lo demás se agrega un paso funcional a la vez.
+Un minorista quiere una plataforma nueva de preparación de pedidos. El primer diseño en la pizarra tiene un bus de eventos, un servicio de pedidos, un servicio de inventario, un servicio de pagos, un orquestador de sagas, un servicio de notificaciones y un data lake, todo para lanzarse junto en nueve meses. La Ley de Gall sugiere una primera publicación distinta: un solo desplegable que toma un pedido, lo cobra y lo registra, funcionando en producción con pedidos reales de una sola tienda. Todo lo demás se añade un paso funcional a la vez.
 
-La primera versión es una canalización corta de pasos. Es deliberadamente simple, pero tiene una costura: cada paso es una función con nombre y una compensación, para que los pasos posteriores se puedan agregar y quitar de forma independiente.
+La primera versión es una canalización corta de pasos. Es deliberadamente simple, pero tiene una costura: cada paso es una función con nombre y una compensación, para que los pasos posteriores se puedan añadir y quitar de forma independiente.
 
 ```typescript
 interface Order { id: string; customerId: string; lines: { sku: string; quantity: number; unitPriceMinor: number }[] }
@@ -134,7 +134,7 @@ const confirm: Step = {
 export const fulfillmentV1 = new FulfillmentPipeline([charge, record, confirm]);
 ```
 
-La versión 1 sale a producción para una tienda. En dos semanas revela algo que el diseño de la pizarra tenía mal: hay sobreventa porque los recuentos de existencias de las tiendas van horas atrasados, así que una reserva debe ocurrir *antes* del cobro, no después como suponía el diseño original. El equipo agrega exactamente un paso, detrás de un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/), y lo observa en producción.
+La versión 1 sale a producción para una tienda. En dos semanas revela algo que el diseño de la pizarra tenía mal: hay sobreventa porque los recuentos de existencias de las tiendas van horas atrasados, así que una reserva debe ocurrir *antes* del cobro, no después como suponía el diseño original. El equipo añade exactamente un paso, detrás de un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/), y lo observa en producción.
 
 ```typescript
 declare const inventory: {
@@ -157,7 +157,7 @@ export function pipelineFor(storeId: string): FulfillmentPipeline {
 }
 ```
 
-Cada cambio posterior sigue el mismo ritmo. Cuando crece el tráfico de reservas, `inventory` se muda a su propio servicio detrás de la misma interfaz. Cuando los correos de confirmación empiezan a ralentizar el pago, el paso `confirm` publica un mensaje en lugar de enviar el correo en línea, y aparece una cola. Un año después el sistema tiene varios servicios y un bus de eventos, muy parecido a la pizarra original, salvo que cada pieza se agregó a un sistema que ya funcionaba, el orden de los pasos refleja lo que enseñó la producción y dos de los servicios planeados resultaron innecesarios.
+Cada cambio posterior sigue el mismo ritmo. Cuando crece el tráfico de reservas, `inventory` se muda a su propio servicio detrás de la misma interfaz. Cuando los correos de confirmación empiezan a ralentizar el pago, el paso `confirm` publica un mensaje en lugar de enviar el correo en línea, y aparece una cola. Un año después el sistema tiene varios servicios y un bus de eventos, muy parecido a la pizarra original, salvo que cada pieza se añadió a un sistema que ya funcionaba, el orden de los pasos refleja lo que enseñó la producción y dos de los servicios planeados resultaron innecesarios.
 
 ## Cuándo usarlo
 
@@ -178,9 +178,9 @@ Cada cambio posterior sigue el mismo ritmo. Cuando crece el tráfico de reservas
 
 1. **Encuentra la rebanada de punta a punta más pequeña que entregue valor real.** Una tienda, un tipo de producto, un método de pago. Debe ejecutarse en un entorno parecido a producción, no solo en un portátil.
 2. **Ponla pronto frente a la realidad.** Personas usuarias reales, datos reales, operación real. La retroalimentación de producción es justamente el punto.
-3. **Agrega una cosa a la vez y mantén el sistema funcionando después de cada una.** Usa interruptores de funcionalidades, despliegues pequeños y reversiones rápidas para que cada incremento se pueda juzgar por sí solo.
+3. **Añade una cosa a la vez y mantén el sistema funcionando después de cada una.** Usa interruptores de funcionalidades, despliegues pequeños y reversiones rápidas para que cada incremento se pueda juzgar por sí solo.
 4. **Deja costuras, no frameworks.** Una interfaz clara entre pasos o módulos abarata la extracción posterior. Un framework especulativo para una extensibilidad que todavía no has necesitado es la complejidad contra la que advierte Gall.
-5. **Al reemplazar un sistema, haz crecer el nuevo alrededor del viejo.** La [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/) te permite mover el comportamiento pieza por pieza mientras el conjunto sigue funcionando.
+5. **Al reemplazar un sistema, haz crecer el nuevo alrededor del antiguo.** La [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/) te permite mover el comportamiento pieza por pieza mientras el conjunto sigue funcionando.
 6. **Cuando un incremento falla gravemente, retíralo.** Vuelve al último estado funcional en lugar de apilar correcciones sobre uno roto.
 
 ## Mal uso y límites

@@ -198,7 +198,7 @@ console.log(cart.totalCents(), cart.pointsEarned); // 6000 70
 
 `LoyaltyCart` depende solo de la interfaz `ShoppingCart`. Cuando llama a `inner.addItems`, lo que sea que haga internamente el carrito interior no puede volver a alcanzar a `LoyaltyCart`, así que el recuento doble no puede ocurrir y el carrito base es libre de cambiar su implementación. La regla de puntos es una [Estrategia](../estrategia/) que puede cambiar a mitad de la sesión por una promoción. Y como `LoyaltyCart` es en sí un `ShoppingCart`, se apila con otros envoltorios, como un `TaxedCart` o un `AuditedCart`, en cualquier orden, que es el patrón [Decorador](../decorador/). Con la herencia, cada combinación habría necesitado su propia subclase.
 
-El coste también es visible: `totalCents` es un método que reenvía, y cada método que se agregue a `ShoppingCart` necesita uno en cada envoltorio.
+El coste también es visible: `totalCents` es un método que reenvía, y cada método que se añada a `ShoppingCart` necesita uno en cada envoltorio.
 
 ## Cuándo usarlo
 
@@ -251,7 +251,7 @@ La tensión central está entre la comodidad y el acoplamiento. La herencia te d
 ## Patrones relacionados
 
 - [Estrategia](../estrategia/): compone un algoritmo que varía dentro de un objeto en lugar de heredar.
-- [Decorador](../decorador/): agrega comportamiento envolviendo un objeto con la misma interfaz, la estructura del carrito compuesto.
+- [Decorador](../decorador/): añade comportamiento envolviendo un objeto con la misma interfaz, la estructura del carrito compuesto.
 - [Reemplazar subclase con delegado](../reemplazar-subclase-con-delegado/): la refactorización que convierte una subclase en un delegado compuesto.
 - [Reemplazar superclase con delegado](../reemplazar-superclase-con-delegado/): la refactorización para una subclase que heredó por comodidad y no por sustituibilidad.
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): la prueba de cuándo la herencia es sólida.

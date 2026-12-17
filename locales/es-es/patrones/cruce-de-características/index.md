@@ -85,7 +85,7 @@ flowchart LR
   M --> P[predicted orders]
 ```
 
-Las características crudas fluyen al modelo directamente y también a través de los cruzadores. Las entradas continuas se agrupan en cubetas antes de cruzarse. Cada clave cruzada se codifica, aquí aplicándole hash a un espacio de índices de tamaño fijo, y el modelo aprende un peso por índice. Al momento de predecir el mismo código calcula las mismas claves.
+Las características crudas fluyen al modelo directamente y también a través de los cruzadores. Las entradas continuas se agrupan en cubetas antes de cruzarse. Cada clave cruzada se codifica, aquí aplicándole hash a un espacio de índices de tamaño fijo, y el modelo aprende un peso por índice. En el momento de predecir el mismo código calcula las mismas claves.
 
 ## Ejemplo
 
@@ -213,7 +213,7 @@ Vale la pena resaltar algunos detalles. El hash es una función fija y documenta
 - Ya usas árboles con gradient boosting o una red profunda que aprende la interacción por su cuenta y no tienes evidencia de que un cruce manual ayude; mide antes de añadir uno.
 - El espacio cruzado es enorme y los datos son escasos, así que la mayoría de las cubetas tendrían solo un puñado de ejemplos. Considera los [Embeddings](../embeddings/) o los métodos de factorización que comparten fuerza estadística entre combinaciones.
 - Las características son continuas y su interacción es suave (por ejemplo, distancia por velocidad). Un término de producto, un spline o un modelo no lineal encaja mejor que cubetas burdas.
-- No puedes garantizar una codificación idéntica al momento de entrenar y de servir; un cruce desalineado degrada en silencio cada predicción.
+- No puedes garantizar una codificación idéntica en el momento de entrenar y de servir; un cruce desalineado degrada en silencio cada predicción.
 - Estás cruzando tres o más características de alta cardinalidad «por si acaso». La explosión combinatoria compra memorización, no generalización.
 
 ## Ventajas y desventajas

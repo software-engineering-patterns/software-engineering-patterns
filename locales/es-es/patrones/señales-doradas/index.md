@@ -17,11 +17,11 @@ related:
   - métricas-de-aplicación
   - objetivo-de-nivel-de-servicio
   - presupuesto-de-errores
-  - monitoreo-sintético
-  - rastreo-distribuido
+  - monitorización-sintética
+  - trazado-distribuido
   - descarte-de-carga
   - manual-de-operaciones
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
 ---
 # Señales doradas
 
@@ -188,10 +188,10 @@ En el panel, los cuatro gráficos se leen de forma natural. El tráfico es la ta
 ## Cuándo no usarlo
 
 - Como la imagen completa para los trabajos por lotes y los pipelines de datos. Ahí, la frescura, el throughput, la completitud y la corrección importan más que la latencia por petición; adapta las señales en lugar de forzarlas.
-- Como razón para dejar de recopilar diagnósticos más profundos. Las señales doradas te dicen *que* algo está mal y más o menos *dónde*; el [Rastreo distribuido](../rastreo-distribuido/), los logs y el profiling te dicen *por qué*.
+- Como razón para dejar de recopilar diagnósticos más profundos. Las señales doradas te dicen *que* algo está mal y más o menos *dónde*; el [Trazado distribuido](../trazado-distribuido/), los logs y el profiling te dicen *por qué*.
 - Para llamar a alguien solo por la saturación. Una utilización alta sin impacto en las personas usuarias es un ticket de capacidad, no un despertar a las 3:00.
 - Para los recursos de infraestructura puros (un disco, una interfaz de red), donde encaja mejor el método USE.
-- Como sustituto de comprobar el recorrido desde fuera. Las señales internas se pierden los fallos del DNS, la CDN y los certificados; añade el [Monitoreo sintético](../monitoreo-sintético/).
+- Como sustituto de comprobar el recorrido desde fuera. Las señales internas se pierden los fallos del DNS, la CDN y los certificados; añade el [Monitorización sintética](../monitorización-sintética/).
 
 ## Ventajas y desventajas
 
@@ -228,10 +228,10 @@ La tensión central está entre la simplicidad y la cobertura. Cuatro señales s
 - [Métricas de aplicación](../métricas-de-aplicación/): el mecanismo para recopilar las mediciones; las señales doradas dicen qué mediciones recopilar primero.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): los errores y la latencia pasan a ser SLI, y el SLO los convierte en alertas.
 - [Presupuesto de errores](../presupuesto-de-errores/): las alertas por tasa de consumo por lo general se calculan a partir de las señales de errores y de latencia.
-- [Monitoreo sintético](../monitoreo-sintético/): la vista externa que complementa estas mediciones internas.
-- [Rastreo distribuido](../rastreo-distribuido/): explica un pico de latencia o de errores mostrando en qué se fue el tiempo.
+- [Monitorización sintética](../monitorización-sintética/): la vista externa que complementa estas mediciones internas.
+- [Trazado distribuido](../trazado-distribuido/): explica un pico de latencia o de errores mostrando en qué se fue el tiempo.
 - [Descarte de carga](../descarte-de-carga/): una respuesta a la saturación; las peticiones descartadas aparecen como errores, así que clasifícalas de forma deliberada.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): una verificación binaria a nivel de instancia, más burda que las señales doradas.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): una verificación binaria a nivel de instancia, más burda que las señales doradas.
 - [Manual de operaciones](../manual-de-operaciones/): lo que lee quien responde cuando se dispara una alerta de señales doradas.
 
 ## Referencias y lecturas adicionales

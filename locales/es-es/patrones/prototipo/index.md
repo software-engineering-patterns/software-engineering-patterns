@@ -220,7 +220,7 @@ console.log(registry.create("wellness-senior").intakeChecklist.length); // 3
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los nuevos tipos de objetos son datos, no clases | Cada clase debe implementar `clone()` correctamente, y hay que actualizarlo cada vez que se agrega un campo |
+| Los nuevos tipos de objetos son datos, no clases | Cada clase debe implementar `clone()` correctamente, y hay que actualizarlo cada vez que se añade un campo |
 | La configuración costosa ocurre una vez | La copia profunda frente a la superficial es fácil de equivocar, y los errores aparecen lejos de la causa |
 | Los clientes copian objetos sin conocer sus clases concretas | Los ciclos y las referencias compartidas complican la copia |
 | Elimina la necesidad de jerarquías paralelas de fábricas | Los campos de identidad (ID, marcas de tiempo, números de versión) deben reiniciarse a mano |

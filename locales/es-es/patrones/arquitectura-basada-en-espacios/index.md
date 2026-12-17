@@ -41,7 +41,7 @@ Soportar cargas concurrentes extremas e impredecibles, con una [escalabilidad](h
 
 ## Problema
 
-Imagina un sitio de venta de entradas para conciertos. Durante 364 días al año atiende unos cuantos cientos de solicitudes por segundo. Luego sale a la venta una gira popular a las 10:00, y 400 000 personas pulsan «Comprar» en el mismo minuto. Puedes agregar servidores web en segundos, y sí escalan. Pero cada uno le pregunta a la misma base de datos relacional «¿el asiento 14C sigue libre?» y luego intenta bloquear y actualizar esa fila. La base de datos se queda sin conexiones, las esperas por bloqueos suben y los tiempos de respuesta pasan de 50 ms a 30 segundos. Agregar más servidores web lo empeora, porque cada uno trae más conexiones a la base de datos.
+Imagina un sitio de venta de entradas para conciertos. Durante 364 días al año atiende unos cuantos cientos de solicitudes por segundo. Luego sale a la venta una gira popular a las 10:00, y 400 000 personas pulsan «Comprar» en el mismo minuto. Puedes añadir servidores web en segundos, y sí escalan. Pero cada uno le pregunta a la misma base de datos relacional «¿el asiento 14C sigue libre?» y luego intenta bloquear y actualizar esa fila. La base de datos se queda sin conexiones, las esperas por bloqueos suben y los tiempos de respuesta pasan de 50 ms a 30 segundos. Añadir más servidores web lo empeora, porque cada uno trae más conexiones a la base de datos.
 
 Guardar en caché el mapa de asientos ayuda con las lecturas, pero la operación caliente es una escritura: reservar un asiento. Una caché convencional frente a una base de datos sigue obligando a que cada escritura pase por la base de datos para mantener honesta la caché. El cuello de botella es el único almacén compartido en la ruta de la solicitud, y los trucos habituales (réplicas de lectura, hardware más grande, pools de conexiones) solo suben un poco el techo.
 
@@ -91,7 +91,7 @@ flowchart LR
     DM[Deployment manager] -. scales .-> PU3
 ```
 
-Una solicitud entra por la malla de mensajería, que elige una unidad de procesamiento. La unidad responde por completo desde la memoria. Cuando cambia datos, la malla replica el cambio a las otras unidades (o al respaldo de esa partición), y la unidad publica el cambio en una bomba de datos. Los escritores de datos vacían la bomba hacia la base de datos. Cuando el gestor de despliegue agrega una unidad, la unidad nueva se une a la malla y recibe sus datos de sus pares; solo después de una caída total un lector de datos reconstruye la malla desde la base de datos.
+Una solicitud entra por la malla de mensajería, que elige una unidad de procesamiento. La unidad responde por completo desde la memoria. Cuando cambia datos, la malla replica el cambio a las otras unidades (o al respaldo de esa partición), y la unidad publica el cambio en una bomba de datos. Los escritores de datos vacían la bomba hacia la base de datos. Cuando el gestor de despliegue añade una unidad, la unidad nueva se une a la malla y recibe sus datos de sus pares; solo después de una caída total un lector de datos reconstruye la malla desde la base de datos.
 
 ## Ejemplo
 
@@ -205,7 +205,7 @@ async function handleReserve(body: { concertId: string; seatId: string; customer
 }
 ```
 
-Tres detalles sostienen el diseño. El número de versión de cada mapa de asientos le da a la malla una operación de comparar e intercambiar y le da al escritor de datos una forma de descartar los cambios viejos que llegan fuera de orden. La bomba es durable, así que una caída después de que la malla aceptó el cambio no lo pierde. Y la escritura en la base de datos se hace por lotes y sin duplicados, que es como una base de datos modesta se mantiene al día con una avalancha de actualizaciones en memoria.
+Tres detalles sostienen el diseño. El número de versión de cada mapa de asientos le da a la malla una operación de comparar e intercambiar y le da al escritor de datos una forma de descartar los cambios antiguos que llegan fuera de orden. La bomba es durable, así que una caída después de que la malla aceptó el cambio no lo pierde. Y la escritura en la base de datos se hace por lotes y sin duplicados, que es como una base de datos modesta se mantiene al día con una avalancha de actualizaciones en memoria.
 
 ## Cuándo usarlo
 
@@ -229,7 +229,7 @@ Tres detalles sostienen el diseño. El número de versión de cada mapa de asien
 | --- | --- |
 | Saca la base de datos de la ruta de las solicitudes, así que el rendimiento escala con el número de unidades de procesamiento | Alta complejidad: configuración de la malla, particionamiento, replicación y fontanería de las bombas de datos |
 | Latencia muy baja, porque las lecturas y escrituras van a la memoria local | Los datos en memoria corren riesgo hasta que se replican y se bombean; ajustar esa ventana es sutil |
-| Elástica: las unidades se pueden agregar y quitar rápido a medida que cambia la carga | La base de datos es eventualmente consistente con la malla, así que los informes y otros sistemas ven datos viejos |
+| Elástica: las unidades se pueden añadir y quitar rápido a medida que cambia la carga | La base de datos es eventualmente consistente con la malla, así que los informes y otros sistemas ven datos desactualizados |
 | Sobrevive caídas cortas de la base de datos, porque la bomba acumula los cambios | Las cachés replicadas sufren choques de datos con escrituras concurrentes al mismo elemento |
 | Probada en dominios exigentes como el trading y la venta de entradas | Cara en memoria, y difícil de probar de forma realista a escala de producción |
 

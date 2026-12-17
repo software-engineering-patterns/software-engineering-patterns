@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-Un lector tolerante es un consumidor de un servicio o de un mensaje que extrae solo los campos que necesita, ignora los campos que no reconoce, tolera los datos opcionales faltantes y evita depender de estructura incidental como el orden de los campos o la profundidad del anidamiento. Los proveedores pueden entonces agregar campos, agregar valores de enums y reorganizar partes no relacionadas de una carga útil sin coordinar una publicación con cada consumidor. Toda la tolerancia vive en una pieza pequeña de código, así que el resto del consumidor trabaja con objetos limpios y tipados.
+Un lector tolerante es un consumidor de un servicio o de un mensaje que extrae solo los campos que necesita, ignora los campos que no reconoce, tolera los datos opcionales faltantes y evita depender de estructura incidental como el orden de los campos o la profundidad del anidamiento. Los proveedores pueden entonces añadir campos, añadir valores de enums y reorganizar partes no relacionadas de una carga útil sin coordinar una publicación con cada consumidor. Toda la tolerancia vive en una pieza pequeña de código, así que el resto del consumidor trabaja con objetos limpios y tipados.
 
 ## Intención
 
@@ -36,7 +36,7 @@ Desacoplar a un consumidor de las partes de la interfaz de un proveedor que no u
 
 Tu servicio de almacén se suscribe a los eventos `ProductUpdated` del servicio de catálogo. Al almacén le importan cuatro cosas: el SKU, el peso, las dimensiones y si el artículo es peligroso. El evento del catálogo tiene cuarenta campos, porque marketing, búsqueda y precios también lo consumen.
 
-El equipo del almacén generó tipos de TypeScript a partir del JSON Schema del catálogo y validó cada evento entrante contra ese esquema, rechazando todo lo que no coincidiera exactamente. Se sentía riguroso. Luego el equipo del catálogo agregó un campo `sustainabilityRating` para el sitio de marketing. El validador de esquemas en el almacén, configurado para rechazar propiedades desconocidas, empezó a fallar con cada evento. Los productos dejaron de actualizarse en el almacén, y las listas de preparación de pedidos salieron con pesos desactualizados durante seis horas. Una semana después el equipo del catálogo agregó un nuevo valor de `category`, `"refurbished"`, y el `switch` exhaustivo sobre la categoría en el almacén lanzaba un error con cada producto reacondicionado, aunque el almacén nunca usaba la categoría para nada importante.
+El equipo del almacén generó tipos de TypeScript a partir del JSON Schema del catálogo y validó cada evento entrante contra ese esquema, rechazando todo lo que no coincidiera exactamente. Se sentía riguroso. Luego el equipo del catálogo añadió un campo `sustainabilityRating` para el sitio de marketing. El validador de esquemas en el almacén, configurado para rechazar propiedades desconocidas, empezó a fallar con cada evento. Los productos dejaron de actualizarse en el almacén, y las listas de preparación de pedidos salieron con pesos desactualizados durante seis horas. Una semana después el equipo del catálogo añadió un nuevo valor de `category`, `"refurbished"`, y el `switch` exhaustivo sobre la categoría en el almacén lanzaba un error con cada producto reacondicionado, aunque el almacén nunca usaba la categoría para nada importante.
 
 Ninguno de los dos cambios rompía la compatibilidad en ningún sentido razonable. El almacén se rompió porque leía mucho más de la carga útil de lo que necesitaba, y la leía mucho más estrictamente de lo que requería su propia lógica. Esa rigidez acopló al almacén con cada decisión que tomaba el equipo del catálogo, incluidas las que tomaba para otros consumidores.
 
@@ -82,7 +82,7 @@ flowchart LR
     R -.->|ignores| X[marketing, search, pricing fields]
 ```
 
-El proveedor publica una carga útil grande. El lector tolerante del almacén es el único código que la toca. Escoge cuatro campos, aplica valores por defecto, mapea los valores desconocidos, rechaza el mensaje solo si uno de esos cuatro es inutilizable y le entrega un objeto pequeño y tipado a la lógica del dominio. Los campos agregados para otros consumidores pasan de largo sin tocarse.
+El proveedor publica una carga útil grande. El lector tolerante del almacén es el único código que la toca. Escoge cuatro campos, aplica valores por defecto, mapea los valores desconocidos, rechaza el mensaje solo si uno de esos cuatro es inutilizable y le entrega un objeto pequeño y tipado a la lógica del dominio. Los campos añadidos para otros consumidores pasan de largo sin tocarse.
 
 ## Ejemplo
 
@@ -232,7 +232,7 @@ La segunda carga útil contiene una categoría nueva, un campo nuevo de marketin
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los proveedores pueden agregar campos y valores sin romper a los consumidores | Los datos desconocidos se ignoran en silencio, lo que puede esconder cambios significativos |
+| Los proveedores pueden añadir campos y valores sin romper a los consumidores | Los datos desconocidos se ignoran en silencio, lo que puede esconder cambios significativos |
 | Los consumidores despliegan de forma independiente de las publicaciones del proveedor | Los lectores escritos a mano cuestan más esfuerzo que los enlaces generados |
 | Todo el procesamiento de la carga útil vive en un lugar pequeño y fácil de probar | Los valores por defecto pueden enmascarar errores del proveedor si se eligen sin cuidado |
 | Los valores de enum desconocidos se gestionan a propósito, no cayéndose | Aceptar varias formas prolonga las migraciones si nadie quita la antigua |

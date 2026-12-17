@@ -52,7 +52,7 @@ Ningún algoritmo por sí solo sabe leer todas las facturas. Hay, sin embargo, m
 - **No existe una estrategia de solución determinista.** El orden de los pasos depende de lo que los datos revelan en el camino.
 - **La experiencia es diversa y parcial.** Cada especialista sabe un poco; ninguno sabe lo suficiente por sí solo.
 - **Los resultados intermedios son inciertos.** Las hipótesis tienen niveles de confianza y pueden revisarse o contradecirse.
-- **Los especialistas deberían ser independientes.** Quieres agregar un extractor nuevo el próximo mes sin editar los demás.
+- **Los especialistas deberían ser independientes.** Quieres añadir un extractor nuevo el próximo mes sin editar los demás.
 - **El cómputo es limitado.** No puedes ejecutar cada especialista sobre cada hipótesis para siempre; necesitas enfocar el esfuerzo donde rinde.
 - **«Suficientemente bueno» es aceptable.** Quieres la mejor respuesta disponible dentro de un presupuesto, más una señal de cuándo debe revisar una persona.
 
@@ -258,7 +258,7 @@ if (resolved) console.log("auto-posted:", Object.fromEntries(board.fields));
 else console.log("sent to review queue with partial fields:", Object.fromEntries(board.fields));
 ```
 
-El orden de ejecución no está escrito en ningún sitio. En una factura, el buscador de cuentas bancarias se ejecuta primero, lo que habilita el localizador de plantillas; en otra, las partidas llegan primero y el conciliador recupera el total y además encuentra la orden de compra. Agregar un especialista nuevo, digamos un buscador de números de IVA, significa escribir un objeto y agregarlo a la lista.
+El orden de ejecución no está escrito en ningún sitio. En una factura, el buscador de cuentas bancarias se ejecuta primero, lo que habilita el localizador de plantillas; en otra, las partidas llegan primero y el conciliador recupera el total y además encuentra la orden de compra. Añadir un especialista nuevo, digamos un buscador de números de IVA, significa escribir un objeto y añadirlo a la lista.
 
 ## Cuándo usarlo
 
@@ -266,7 +266,7 @@ El orden de ejecución no está escrito en ningún sitio. En una factura, el bus
 - Varios componentes especializados y desarrollados de forma independiente (heurísticas, modelos, búsquedas) aportan cada uno conocimiento parcial.
 - Los resultados intermedios son inciertos y pueden refinarse, combinarse o revertirse.
 - Una respuesta aproximada con un nivel de confianza es aceptable, y necesitas decidir cuándo pasarle el caso a una persona.
-- Esperas seguir agregando o reemplazando especialistas, posiblemente construidos por equipos distintos o con tecnologías distintas.
+- Esperas seguir añadiendo o reemplazando especialistas, posiblemente construidos por equipos distintos o con tecnologías distintas.
 - Ejemplos: interpretación de señales, fusión de sensores, comprensión de documentos, diagnóstico, planificación y sistemas de IA multiagente que comparten una memoria de trabajo.
 
 ## Cuándo no usarlo
@@ -282,7 +282,7 @@ El orden de ejecución no está escrito en ningún sitio. En una factura, el bus
 | Ventajas | Desventajas |
 | --- | --- |
 | Maneja problemas sin una estrategia de solución fija | Es difícil de probar: el orden de ejecución varía con los datos |
-| Las fuentes de conocimiento son independientes y fáciles de agregar | La estrategia de control es difícil de diseñar y ajustar |
+| Las fuentes de conocimiento son independientes y fáciles de añadir | La estrategia de control es difícil de diseñar y ajustar |
 | Admite hipótesis parciales, inciertas y en competencia | Garantías débiles: puede detenerse sin una buena solución |
 | Distintos especialistas pueden usar técnicas distintas | El almacén de datos central se vuelve un punto de contención con concurrencia |
 | Produce una traza de cómo se llegó a un resultado | El esquema de la pizarra acopla a cada fuente de conocimiento con ella |

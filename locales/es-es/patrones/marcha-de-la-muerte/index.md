@@ -17,7 +17,7 @@ tags:
   - scheduling
 related:
   - ritmo-sostenible
-  - agregar-personas-a-un-proyecto-retrasado
+  - añadir-personas-a-un-proyecto-retrasado
   - desarrollador-héroe
   - tiempo-acotado
   - producto-mínimo-viable
@@ -55,7 +55,7 @@ Las marchas de la muerte rara vez se anuncian. Estas señales, combinadas, son l
 - **El coste hundido.** Después de un año de inversión, detenerse parece admitir el fracaso, así que la organización sigue pagando. Esta es la trampa del [coste hundido](https://en.wikipedia.org/wiki/Sunk_cost) a escala de proyecto.
 - **Ningún mecanismo para las malas noticias.** Si informar de un retraso se castiga, los retrasos se esconden hasta que ya no se puede. El proyecto acumula deuda de calendario en secreto.
 - **Alcance de golpe.** Una [Reescritura total](../reescritura-total/) o un programa de «reemplazarlo todo para el cuarto trimestre» no tiene publicaciones intermedias, así que no hay retroalimentación inicial de que el plan está mal.
-- **Tratar al personal como intercambiable.** Los líderes que suponen que contratar más gente tarde va a recuperar el tiempo chocan de frente con la [ley de Brooks](https://en.wikipedia.org/wiki/Brooks%27s_law), descrita en [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/).
+- **Tratar al personal como intercambiable.** Los líderes que suponen que contratar más gente tarde va a recuperar el tiempo chocan de frente con la [ley de Brooks](https://en.wikipedia.org/wiki/Brooks%27s_law), descrita en [Añadir personas a un proyecto retrasado](../añadir-personas-a-un-proyecto-retrasado/).
 
 ## Consecuencias
 
@@ -189,13 +189,13 @@ No hay ninguna buena razón para planificar una marcha de la muerte, pero un emp
 - **Cuando el empujón duraría más de unas cuantas semanas.** Los resultados de las horas extra sostenidas caen por debajo de los resultados normales, así que los crunch largos son más lentos además de más crueles.
 - **Cuando la calidad importa después del lanzamiento.** Los sistemas construidos en una marcha de la muerte cargan sus defectos y atajos durante años. Si debes mantenerlo, vas a pagar el crunch con intereses.
 - **Cuando el equipo no tiene voz.** Las horas extra que se dan por sentadas en lugar de acordarse son la forma en que las organizaciones pierden a su mejor gente.
-- **Cuando la corrección propuesta es añadir personas.** Añadir personal tarde por lo general retrasa más las cosas; ver [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/).
+- **Cuando la corrección propuesta es añadir personas.** Añadir personal tarde por lo general retrasa más las cosas; ver [Añadir personas a un proyecto retrasado](../añadir-personas-a-un-proyecto-retrasado/).
 - **Cuando la organización hace esto cada año.** Una marcha de la muerte recurrente es un problema de planificación y de cultura, y la corrección pertenece a cómo se hacen los compromisos, no a lo duro que trabaja la gente.
 
 ## Patrones relacionados
 
 - [Ritmo sostenible](../ritmo-sostenible/): la práctica que abandona una marcha de la muerte, y la línea base que supone cualquier pronóstico honesto.
-- [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/): el remedio equivocado más común una vez que una marcha de la muerte va visiblemente retrasada.
+- [Añadir personas a un proyecto retrasado](../añadir-personas-a-un-proyecto-retrasado/): el remedio equivocado más común una vez que una marcha de la muerte va visiblemente retrasada.
 - [Desarrollador héroe](../desarrollador-héroe/): las marchas de la muerte crean héroes y dependen de ellos, y después los agotan.
 - [Gestión de hongos](../gestión-de-hongos/): la brecha de información que permite que un plan condenado siga en «verde» durante meses.
 - [Reescritura total](../reescritura-total/): una fuente frecuente de marchas de la muerte, porque no hay ningún resultado entregable hasta que todo está terminado.

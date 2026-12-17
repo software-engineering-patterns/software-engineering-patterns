@@ -102,7 +102,7 @@ flowchart LR
     Retry -- "returns" --> Wrapped["retryingFetchQuote (new function)"]
 ```
 
-La mitad de arriba muestra una función de orden superior que recibe una función: `filter` ejecuta el bucle y llama al predicado por cada elemento. La mitad de abajo muestra una que devuelve una función: `withRetry` recibe `fetchQuote` y devuelve una función nueva con la misma firma que agrega el comportamiento de reintentos. En ambos casos quien llama nunca reescribe la estructura.
+La mitad de arriba muestra una función de orden superior que recibe una función: `filter` ejecuta el bucle y llama al predicado por cada elemento. La mitad de abajo muestra una que devuelve una función: `withRetry` recibe `fetchQuote` y devuelve una función nueva con la misma firma que añade el comportamiento de reintentos. En ambos casos quien llama nunca reescribe la estructura.
 
 ## Ejemplo
 
@@ -253,10 +253,10 @@ Las firmas genéricas importan. `Args extends unknown[]` con un parámetro rest 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina las estructuras de control duplicadas; las correcciones caen en un solo lugar | Agrega indirección: el código que se ejecuta se pasa como argumento, no se escribe en línea |
+| Elimina las estructuras de control duplicadas; las correcciones caen en un solo lugar | Añade indirección: el código que se ejecuta se pasa como argumento, no se escribe en línea |
 | El comportamiento puede configurarse y combinarse en tiempo de ejecución | Las trazas de la pila muestran funciones flecha anónimas y marcos de envoltorios |
 | Los predicados y las transformaciones pequeñas son fáciles de nombrar y de probar | El uso excesivo produce cadenas densas e ingeniosas que pocas personas del equipo pueden leer |
-| Los envoltorios agregan asuntos transversales sin tocar los puntos de llamada | La tipificación genérica de los envoltorios es engañosa y fácil de hacer mal de forma sutil |
+| Los envoltorios añaden asuntos transversales sin tocar los puntos de llamada | La tipificación genérica de los envoltorios es engañosa y fácil de hacer mal de forma sutil |
 | Coincide con el vocabulario integrado de los arrays y las promesas de JavaScript | Los métodos de array encadenados asignan arrays intermedios |
 
 La tensión central está entre la abstracción y la localidad. Una función de orden superior te permite nombrar un patrón y reutilizarlo, lo que es una gran ganancia cuando el patrón se repite y tiene casos límite sutiles, como los reintentos. También saca de la vista parte de la lógica, lo que es una pérdida cuando quien lee tiene que saltar entre cinco funciones diminutas para entender una línea. Nombra tus argumentos de función cuando codifiquen reglas de negocio, mantén cortas las lambdas anónimas y deja de extraer cuando el nombre de la abstracción sea menos claro que el código que reemplaza.

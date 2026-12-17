@@ -36,7 +36,7 @@ Ron Jeffries, uno de los fundadores de [Extreme Programming](https://en.wikipedi
 
 > Implementa siempre las cosas cuando de verdad las necesites, nunca cuando solo prevés que las necesitarás.
 
-El principio apunta a las capacidades: funcionalidades, opciones, puntos de extensión y generalidad construidos para un futuro que no ha llegado. No te dice que te saltes el trabajo que hace el código más fácil de cambiar. Fowler traza esta línea de forma explícita en su ensayo de 2015: YAGNI argumenta contra construir funcionalidades presuntas, y a favor de mantener el código lo bastante limpio para que agregarlas después sea barato.
+El principio apunta a las capacidades: funcionalidades, opciones, puntos de extensión y generalidad construidos para un futuro que no ha llegado. No te dice que te saltes el trabajo que hace el código más fácil de cambiar. Fowler traza esta línea de forma explícita en su ensayo de 2015: YAGNI argumenta contra construir funcionalidades presuntas, y a favor de mantener el código lo bastante limpio para que añadirlas después sea barato.
 
 ## Origen
 
@@ -55,9 +55,9 @@ El ensayo de Fowler divide el coste de una funcionalidad presunta en cuatro part
 - **Coste de cargarla.** El código presunto hace más difícil cada otro cambio mientras tanto. Hay que leerlo, compilarlo, probarlo y rodearlo.
 - **Coste de reparación.** Cuando por fin llega la necesidad, normalmente la entiendes mejor que cuando adivinaste, y el diseño temprano tiene que rehacerse para que coincida.
 
-En conjunto, construir pronto solo gana cuando estás seguro de que la funcionalidad se necesita, seguro de que la entiendes y seguro de que será mucho más caro agregarla después. Con buenas pruebas y el hábito de refactorizar, esa última condición es más rara de lo que parece.
+En conjunto, construir pronto solo gana cuando estás seguro de que la funcionalidad se necesita, seguro de que la entiendes y seguro de que será mucho más caro añadirla después. Con buenas pruebas y el hábito de refactorizar, esa última condición es más rara de lo que parece.
 
-YAGNI es una regla de decisión, no un estado de ánimo. Cuando te descubras diciendo «vamos a necesitar...», detente y hazte tres preguntas. ¿Hay un requisito actual y concreto? Si no, ¿cuánto costaría agregar esto después? ¿Y cuánto cuesta cargarlo hasta entonces? Normalmente la respuesta honesta es que el coste posterior es modesto y el coste de cargarlo es real.
+YAGNI es una regla de decisión, no un estado de ánimo. Cuando te descubras diciendo «vamos a necesitar...», detente y hazte tres preguntas. ¿Hay un requisito actual y concreto? Si no, ¿cuánto costaría añadir esto después? ¿Y cuánto cuesta cargarlo hasta entonces? Normalmente la respuesta honesta es que el coste posterior es modesto y el coste de cargarlo es real.
 
 ## Ejemplo
 
@@ -181,9 +181,9 @@ El requisito real de SMS no se parece en nada al `NotificationChannel` presunto:
 ## Cuándo usarlo
 
 - Cuando escuchas «probablemente vamos a necesitar...» o «ya que estamos aquí...» durante la planificación o la programación.
-- Al agregar opciones de configuración, puntos de plugin o parámetros de tipo genéricos que ningún llamador actual usa.
+- Al añadir opciones de configuración, puntos de plugin o parámetros de tipo genéricos que ningún llamador actual usa.
 - Cuando los requisitos de una funcionalidad son inciertos, están en disputa o dependen de la respuesta del mercado.
-- En bases de código con buenas pruebas automatizadas y el hábito de refactorizar, donde agregar cosas después es barato.
+- En bases de código con buenas pruebas automatizadas y el hábito de refactorizar, donde añadir cosas después es barato.
 - Cuando el equipo va atrasado en la entrega de funcionalidades que las personas usuarias han pedido.
 - En código interno que te pertenece de punta a punta, donde cada llamador se puede actualizar en el mismo cambio.
 
@@ -198,7 +198,7 @@ El requisito real de SMS no se parece en nada al `NotificationChannel` presunto:
 ## Cómo aplicar el principio
 
 - **Ata cada capacidad a una historia.** Si no puedes nombrar el requisito actual al que sirve una pieza de código, es candidata a borrarse.
-- **Haz el experimento mental de la refactorización.** Imagina el cambio que harías después para agregar la funcionalidad. Fowler señala que esto normalmente muestra que agregarla después no es mucho más difícil.
+- **Haz el experimento mental de la refactorización.** Imagina el cambio que harías después para añadir la funcionalidad. Fowler señala que esto normalmente muestra que añadirla después no es mucho más difícil.
 - **Mantén baratas las costuras.** Las interfaces pequeñas en las fronteras reales (E/S, servicios de terceros) hacen fácil el cambio futuro sin especular sobre cuál será.
 - **Espera al tercer caso.** La [Regla de tres](../regla-de-tres/) es YAGNI aplicado a la abstracción: un caso es concreto, dos son una coincidencia, tres muestran el patrón real.
 - **Borra el código presunto que encuentres.** Los parámetros sin usar, los métodos que nunca se llaman y la configuración que siempre tiene su valor por defecto son coste de cargar sin retorno.
@@ -210,7 +210,7 @@ YAGNI es fácil de malinterpretar como «nunca diseñes». Los equipos que aband
 
 También se aplica mal a los atributos de calidad. Saltarse la validación de entradas, el manejo de errores o las verificaciones de seguridad porque «no lo vamos a necesitar» confunde las funcionalidades con la corrección.
 
-YAGNI tiene menos fuerza donde el cambio es costoso. Una vez que una app móvil publica un cliente de API, no puedes actualizar cada copia instalada. Una vez que una base de datos tiene mil millones de filas, un cambio de esquema es un proyecto. En esos lugares, una cantidad modesta de previsión (versionado, formatos extensibles, campos opcionales) es un seguro barato, y pensar en el [Principio abierto-cerrado](../principio-abierto-cerrado/) vale la pena. Aun así, YAGNI te empuja a agregar el gancho más pequeño que mantenga abiertas las opciones, no la funcionalidad especulativa completa.
+YAGNI tiene menos fuerza donde el cambio es costoso. Una vez que una app móvil publica un cliente de API, no puedes actualizar cada copia instalada. Una vez que una base de datos tiene mil millones de filas, un cambio de esquema es un proyecto. En esos lugares, una cantidad modesta de previsión (versionado, formatos extensibles, campos opcionales) es un seguro barato, y pensar en el [Principio abierto-cerrado](../principio-abierto-cerrado/) vale la pena. Aun así, YAGNI te empuja a añadir el gancho más pequeño que mantenga abiertas las opciones, no la funcionalidad especulativa completa.
 
 Por último, YAGNI no significa ignorar lo que sabes. Si un contrato está firmado y el segundo cliente entra en producción el siguiente sprint, ese requisito es real.
 
@@ -231,7 +231,7 @@ La tensión central está entre el coste del cambio después y el coste de la es
 - [Mantenlo simple](../mantenlo-simple/): la preferencia más amplia por tener menos piezas móviles; YAGNI es su aplicación específica a las funcionalidades que nadie te ha pedido.
 - [Regla de tres](../regla-de-tres/): espera evidencia repetida antes de abstraer.
 - [Generalidad especulativa](../generalidad-especulativa/): el code smell que produce ignorar YAGNI.
-- [Chapado en oro](../chapado-en-oro/): el antipatrón a nivel de proyecto de agregar funcionalidades y pulido que nadie pidió.
+- [Chapado en oro](../chapado-en-oro/): el antipatrón a nivel de proyecto de añadir funcionalidades y pulido que nadie pidió.
 - [Ley de Gall](../ley-de-gall/): los sistemas complejos que funcionan evolucionan a partir de sistemas simples que funcionan.
 - [Principio abierto-cerrado](../principio-abierto-cerrado/): la presión opuesta de diseñar para la extensión; úsalo en puntos de variación estables y comprobados.
 - [Esqueleto ambulante](../esqueleto-ambulante/): una rebanada delgada de punta a punta que deja que surjan los requisitos reales.

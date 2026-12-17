@@ -17,7 +17,7 @@ tags:
   - operations
 related:
   - agregación-de-registros
-  - rastreo-distribuido
+  - trazado-distribuido
   - identificador-de-correlación
   - métricas-de-aplicación
   - seguimiento-de-excepciones
@@ -67,7 +67,7 @@ Trata un evento de log como datos, no como prosa. Cada evento tiene:
 - **Un mensaje constante** (el «cuerpo») que nombra lo que pasó, sin valores interpolados.
 - **Una marca de tiempo** en UTC con precisión de fracciones de segundo, y **una severidad** con un nombre y un número.
 - **Atributos**: campos con nombre y con tipo para todo lo variable del evento.
-- **Contexto**: campos heredados del ámbito que lo rodea, como los IDs de trace y de span del [Rastreo distribuido](../rastreo-distribuido/), el ID de la petición, el tenant y la operación.
+- **Contexto**: campos heredados del ámbito que lo rodea, como los IDs de trace y de span del [Trazado distribuido](../trazado-distribuido/), el ID de la petición, el tenant y la operación.
 - **Recurso**: campos que describen al emisor, como el nombre del servicio, la versión, el entorno y el host.
 
 El Logs Data Model de OpenTelemetry formaliza esta forma con campos llamados Timestamp, SeverityText, SeverityNumber, Body, Attributes, Resource, TraceId y SpanId. Adoptarlo, o un esquema como el Elastic Common Schema, te da un vocabulario compartido entre lenguajes y equipos.
@@ -239,7 +239,7 @@ La pregunta de la responsable de producto pasa a ser una consulta: `message = "o
 
 ## Cuándo usarlo
 
-- Los logs se envían a un almacén central y las herramientas los buscan, filtran o agregan, en lugar de solo leerse en una terminal.
+- Los logs se envían a un almacén central y las herramientas los buscan, filtran o añaden, en lugar de solo leerse en una terminal.
 - Registra más de un servicio o equipo, y quieres que funcionen las consultas entre servicios.
 - Quieres pasar de un trace, una alerta o un informe de error a los eventos de log exactos de esa petición.
 - Derivas recuentos, paneles o alertas de los eventos de log y necesitas que sobrevivan a los cambios de redacción de los mensajes.
@@ -287,7 +287,7 @@ La tensión central está entre la riqueza y la disciplina. El registro estructu
 ## Patrones relacionados
 
 - [Agregación de registros](../agregación-de-registros/): reúne de forma central los eventos estructurados; el registro estructurado decide qué aspecto tiene cada evento.
-- [Rastreo distribuido](../rastreo-distribuido/): da los IDs de trace y de span que los eventos estructurados llevan para la correlación.
+- [Trazado distribuido](../trazado-distribuido/): da los IDs de trace y de span que los eventos estructurados llevan para la correlación.
 - [Identificador de correlación](../identificador-de-correlación/): uno de los campos más importantes que ligar al contexto de registro.
 - [Métricas de aplicación](../métricas-de-aplicación/): la mejor herramienta cuando solo necesitas recuentos y tasas.
 - [Seguimiento de excepciones](../seguimiento-de-excepciones/): depende de campos de error serializados de forma consistente.

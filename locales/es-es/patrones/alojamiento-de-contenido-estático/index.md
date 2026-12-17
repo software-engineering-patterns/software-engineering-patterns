@@ -43,7 +43,7 @@ Entregar los recursos que no cambian desde una infraestructura construida para e
 
 Imagina una tienda en línea cuyos servidores Node.js generan las páginas de productos y también sirven `/assets/*`: un bundle de JavaScript de 900 KB, unos cientos de fotos de productos por categoría, fuentes web y una guía de tallas en PDF. Cada vista de página dispara entre 40 y 60 solicitudes de recursos. En un día normal los servidores aguantan, pero cada solicitud de un recurso todavía retiene una conexión, lee un archivo del disco o de la memoria y empuja bytes por la misma interfaz de red que lleva el tráfico de la API.
 
-Luego sale una campaña por correo a las 9:00 a.m. El tráfico se multiplica por diez en minutos. El [Escalado automático](../escalado-automático/) agrega instancias, pero la mayor parte de la carga nueva son imágenes y scripts, así que estás pagando cómputo de propósito general para copiar archivos. Las personas usuarias en Singapur esperan a que cada recurso cruce el Pacífico desde tu única región. Un despliegue que reemplaza `app.js` en la mitad de los servidores mientras la otra mitad todavía tiene el antiguo produce unos minutos de páginas rotas, porque el HTML de un servidor hace referencia a un bundle que el siguiente servidor no tiene.
+Luego sale una campaña por correo a las 9:00 a.m. El tráfico se multiplica por diez en minutos. El [Escalado automático](../escalado-automático/) añade instancias, pero la mayor parte de la carga nueva son imágenes y scripts, así que estás pagando cómputo de propósito general para copiar archivos. Las personas usuarias en Singapur esperan a que cada recurso cruce el Pacífico desde tu única región. Un despliegue que reemplaza `app.js` en la mitad de los servidores mientras la otra mitad todavía tiene el antiguo produce unos minutos de páginas rotas, porque el HTML de un servidor hace referencia a un bundle que el siguiente servidor no tiene.
 
 Nada de este trabajo necesita tu código. Necesita almacenamiento, ancho de banda y cachés colocadas cerca de las personas usuarias.
 
@@ -199,10 +199,10 @@ export function renderProductPage(product: { name: string; imagePath: string }):
 ## Cuándo no usarlo
 
 - El contenido está personalizado por persona usuaria o por solicitud y no puede guardarse en caché de forma significativa; eso es contenido dinámico, sin importar la extensión del archivo.
-- La aplicación es una herramienta interna con un puñado de personas usuarias en una sola red, donde un segundo origen agrega trabajo de configuración y de CORS sin una ganancia medible.
+- La aplicación es una herramienta interna con un puñado de personas usuarias en una sola red, donde un segundo origen añade trabajo de configuración y de CORS sin una ganancia medible.
 - La regulación o los contratos prohíben poner los archivos en infraestructura del borde de terceros, o exigen que se queden en una jurisdicción que la CDN no puede garantizar.
 - Los archivos necesitan una lógica de autorización por solicitud que una URL firmada o un token no puede expresar; sírvelos a través de la aplicación o de un [Guardián](../guardián/).
-- El contenido cambia muchas veces por segundo (marcadores en vivo, cotizaciones de bolsa); guardarlo en caché de forma estática agrega desactualización sin ahorrar trabajo.
+- El contenido cambia muchas veces por segundo (marcadores en vivo, cotizaciones de bolsa); guardarlo en caché de forma estática añade desactualización sin ahorrar trabajo.
 
 ## Ventajas y desventajas
 

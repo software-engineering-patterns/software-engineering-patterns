@@ -266,7 +266,7 @@ Del lado de la infraestructura, la misma idea aparece como solicitudes y límite
 - Un componente es sensible a la latencia o está de cara a los clientes y sus vecinos tienen ráfagas. Mantenlos separados, con un [Mamparo](../mamparo/).
 - Los componentes procesan datos de distintas clasificaciones o necesitan una exposición de red distinta. Las fronteras de cumplimiento normalmente pesan más que el coste.
 - Equipos separados publican los componentes en calendarios distintos. Las unidades de despliegue compartidas crean coordinación de publicaciones.
-- Ya estás en una plataforma por ejecución, como funciones cobradas por invocación. El proveedor está consolidando por ti; agregar tu propia capa rara vez ayuda.
+- Ya estás en una plataforma por ejecución, como funciones cobradas por invocación. El proveedor está consolidando por ti; añadir tu propia capa rara vez ayuda.
 - Un componente es inestable (fugas de memoria, caídas nativas). Aíslalo hasta que se arregle en lugar de compartir sus fallos.
 
 ## Ventajas y desventajas
@@ -280,7 +280,7 @@ Del lado de la infraestructura, la misma idea aparece como solicitudes y límite
 | Los picos complementarios suavizan la carga general | Es más difícil atribuir el coste y el uso de recursos por componente |
 | Se puede deshacer si los componentes se mantienen separados en el código | Acoplamiento de publicaciones entre los equipos que comparten una unidad |
 
-La tensión central es la eficiencia contra el aislamiento. Cada componente que agregas a una unidad eleva la utilización y baja la carga operativa, y cada uno también amplía el conjunto de cosas que pueden fallar juntas. Consolida siguiendo líneas de similitud real (perfil, tiempo de vida, dueño, confianza), conserva un margen generoso para los picos, haz cumplir límites por componente y mantén los componentes compilables por separado para que volver a dividirlos sea un cambio de configuración y no una reescritura.
+La tensión central es la eficiencia contra el aislamiento. Cada componente que añades a una unidad eleva la utilización y baja la carga operativa, y cada uno también amplía el conjunto de cosas que pueden fallar juntas. Consolida siguiendo líneas de similitud real (perfil, tiempo de vida, dueño, confianza), conserva un margen generoso para los picos, haz cumplir límites por componente y mantén los componentes compilables por separado para que volver a dividirlos sea un cambio de configuración y no una reescritura.
 
 ## Notas de implementación
 

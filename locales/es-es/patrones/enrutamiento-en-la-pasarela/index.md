@@ -54,7 +54,7 @@ El mismo problema aparece con las versiones. Para desplegar un nuevo motor de pr
 - **Los despliegues quieren control del tráfico.** Los lanzamientos canarios, los cambios azul-verde y las pruebas A/B necesitan que alguien decida, por solicitud, qué versión responde.
 - **Un punto de entrada único es un punto único de fallo.** La pasarela debe ser de alta disponibilidad y rápida.
 - **Las reglas de enrutamiento se acumulan.** Sin un dueño y sin pruebas, la tabla de enrutamiento de una pasarela crece hasta ser una lista ilegible de expresiones regulares que se solapan.
-- **Cada salto cuesta latencia.** El enrutamiento agrega una sobrecarga pequeña pero real a cada solicitud.
+- **Cada salto cuesta latencia.** El enrutamiento añade una sobrecarga pequeña pero real a cada solicitud.
 
 ## Solución
 
@@ -62,7 +62,7 @@ Despliega una pasarela, normalmente un proxy inverso, en el extremo público ún
 
 - **Una coincidencia**: prefijo de ruta, ruta exacta, nombre de host, método, valor de encabezado, parámetro de consulta o una elección aleatoria ponderada.
 - **Un destino**: un servicio del backend, normalmente por un nombre lógico resuelto mediante el [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/) o un balanceador de carga.
-- **Reescrituras opcionales**: quitar un prefijo de ruta, agregar un encabezado, cambiar el host.
+- **Reescrituras opcionales**: quitar un prefijo de ruta, añadir un encabezado, cambiar el host.
 
 La pasarela evalúa cada solicitud contra las reglas y la reenvía a la primera coincidencia (o a la coincidencia más específica, según el producto). No cambia el significado de la solicitud ni combina respuestas.
 
@@ -210,7 +210,7 @@ La regla beta gana para esa solicitud porque tiene el prefijo más largo y su en
 ## Cuándo no usarlo
 
 - Un solo servicio con una sola versión: un balanceador de carga basta.
-- Llamadas internas entre servicios en un clúster que ya tiene descubrimiento de servicios y una [Malla de servicios](../malla-de-servicios/), hacerlas pasar por una pasarela en el borde agrega latencia y un cuello de botella.
+- Llamadas internas entre servicios en un clúster que ya tiene descubrimiento de servicios y una [Malla de servicios](../malla-de-servicios/), hacerlas pasar por una pasarela en el borde añade latencia y un cuello de botella.
 - Cuando los clientes necesitan datos de varios servicios en una respuesta. El enrutamiento no puede combinar respuestas; eso es la [Agregación en la pasarela](../agregación-en-la-pasarela/).
 - Cuando las decisiones de enrutamiento requieren datos de negocio, como «envía a los clientes premium al clúster rápido» según una consulta a la base de datos. Mantén la pasarela sin estado y pon esa decisión en un servicio, o codifica el atributo en un claim de un token firmado que la pasarela pueda leer.
 - Cuando el tráfico de muy alto volumen o de muy baja latencia, como el streaming de medios, pagaría la sobrecarga de la pasarela en cada byte. Enruta a nivel de DNS o del balanceador de carga en su lugar.
@@ -220,7 +220,7 @@ La regla beta gana para esa solicitud porque tiene el prefijo más largo y su en
 | Ventajas | Desventajas |
 | --- | --- |
 | Los clientes ven un extremo estable | La pasarela es un punto único de fallo a menos que se replique |
-| Los servicios pueden dividirse, fusionarse o moverse sin cambios en los clientes | Agrega un salto de red y algo de latencia a cada solicitud |
+| Los servicios pueden dividirse, fusionarse o moverse sin cambios en los clientes | Añade un salto de red y algo de latencia a cada solicitud |
 | La división del tráfico habilita canarios, azul-verde y pruebas A/B | Las tablas de rutas se vuelven complejas y se solapan sin disciplina |
 | Simplifica la configuración de TLS, DNS y firewall | Una ruta mal configurada puede romper muchos servicios a la vez |
 | Permite la migración incremental desde monolitos | Puede esconder qué servicio atendió realmente una solicitud a menos que lo registres |
@@ -235,7 +235,7 @@ La tensión central es la indirección contra la transparencia. El valor de la p
 - **Haz pegajosos los canarios.** Aplica un hash a una clave estable (ID de persona usuaria, ID de sesión) para que una persona usuaria no salte entre versiones en cada solicitud.
 - **Registra la decisión.** Guarda la regla coincidente y el destino en cada solicitud, y agrégalos como un encabezado de respuesta en los entornos que no son de producción.
 - **Distribuye la propiedad.** Deja que los equipos de servicio sean dueños de sus rutas en un repositorio de configuración compartido con revisión, o usa un modelo como la Kubernetes Gateway API, donde los equipos de aplicación adjuntan rutas a una pasarela que opera el equipo de plataforma.
-- **Mantén las revisiones de salud en el bucle.** Enruta solo a backends sanos; combínalo con el [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- **Mantén las revisiones de salud en el bucle.** Enruta solo a backends sanos; combínalo con el [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - **Versiona a propósito.** El versionado basado en la ruta (`/v2/`) y el basado en encabezados funcionan ambos mediante el enrutamiento; elige uno y aplícalo de forma consistente.
 
 ## Usos conocidos

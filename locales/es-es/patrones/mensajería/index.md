@@ -41,7 +41,7 @@ Permitir que las aplicaciones se transfieran datos y solicitudes de forma frecue
 
 ## Problema
 
-Una tienda en línea confirma los pedidos en su servicio de pedidos, y el sistema del almacén convierte los pedidos confirmados en listas de preparación de pedidos. La primera versión hacía que el pago llamara directamente a la API del almacén. Funcionó hasta que el sistema del almacén se cayó por una actualización de la base de datos a las 2 a. m. durante una venta relámpago: cada pago que intentaba avisarle al almacén fallaba, y los clientes veían errores por una caída en un sistema del que nunca habían oído hablar. La corrección agregó reintentos, lo que hizo el pago más lento durante la caída y no ayudó cuando el almacén estuvo caído una hora.
+Una tienda en línea confirma los pedidos en su servicio de pedidos, y el sistema del almacén convierte los pedidos confirmados en listas de preparación de pedidos. La primera versión hacía que el pago llamara directamente a la API del almacén. Funcionó hasta que el sistema del almacén se cayó por una actualización de la base de datos a las 2 a. m. durante una venta relámpago: cada pago que intentaba avisarle al almacén fallaba, y los clientes veían errores por una caída en un sistema del que nunca habían oído hablar. La corrección añadió reintentos, lo que hizo el pago más lento durante la caída y no ayudó cuando el almacén estuvo caído una hora.
 
 El equipo consideró volver a los archivos nocturnos, que era como funcionaba la integración antigua del almacén. Pero el envío el mismo día necesita los pedidos en la nave del almacén en minutos, no mañana.
 
@@ -219,14 +219,14 @@ La prueba que importa son las últimas líneas: el emisor tiene éxito mientras 
 - Los datos deben moverse en segundos, con más frecuencia de lo que permite un calendario de archivos, y de forma tan fiable que perderlos sea inaceptable.
 - La carga llega en ráfagas y el receptor debería procesar a su propio ritmo, la idea detrás de la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/).
 - Un cambio debe llegar a varias aplicaciones, y el emisor no debería necesitar saber cuáles son.
-- Necesitas agregar, quitar o escalar receptores sin cambiar a los emisores.
+- Necesitas añadir, quitar o escalar receptores sin cambiar a los emisores.
 
 ## Cuándo no usarlo
 
 - Quien llama realmente necesita una respuesta antes de poder continuar, y la interacción es corta. Una [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/) síncrona es más simple.
 - Estás moviendo extracciones grandes en bloque según un calendario. La [Transferencia de archivos](../transferencia-de-archivos/) es más barata y más fácil de auditar.
 - Varias aplicaciones deben ver un solo valor fuertemente consistente en todo momento. La mensajería te da [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency).
-- Todo el sistema es una aplicación pequeña en un solo proceso. Basta con una llamada a función o un evento dentro del proceso; un broker agrega coste operativo para nada.
+- Todo el sistema es una aplicación pequeña en un solo proceso. Basta con una llamada a función o un evento dentro del proceso; un broker añade coste operativo para nada.
 - El equipo no tiene capacidad para operar o pagar un sistema de mensajería ni para construir la idempotencia, la supervisión y la gestión de mensajes muertos que requieren los flujos asíncronos.
 
 ## Ventajas y desventajas

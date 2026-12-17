@@ -279,7 +279,7 @@ Cuando el grafo crece a cientos de clases, un contenedor puede automatizar el ca
 
 ## Cuándo no usarlo
 
-- El colaborador es un auxiliar estable, puro y en proceso, como un formateador de fechas, un tipo de valor `Money` o una función de análisis. Impórtalo y llámalo; inyectarlo agrega parámetros sin agregar una costura que alguien vaya a usar.
+- El colaborador es un auxiliar estable, puro y en proceso, como un formateador de fechas, un tipo de valor `Money` o una función de análisis. Impórtalo y llámalo; inyectarlo añade parámetros sin añadir una costura que alguien vaya a usar.
 - El objeto es un valor o una entidad en lugar de un servicio. Las entidades deberían crearse con sus datos, no con repositorios inyectados.
 - Un script o una pequeña herramienta de línea de comandos tiene una sola implementación de todo y ninguna prueba que necesite falsos. El código cableado de forma fija es más corto y más claro.
 - Te tienta introducir un contenedor para gestionar una docena de clases. La DI pura en una raíz de composición es más simple hasta que el cableado mismo se vuelve una carga.
@@ -291,7 +291,7 @@ Cuando el grafo crece a cientos de clases, un contenedor puede automatizar el ca
 | --- | --- |
 | Las dependencias son explícitas en la firma del constructor | Los constructores pueden crecer mucho, y la raíz de composición se vuelve un archivo grande |
 | Las pruebas unitarias pasan falsos simples, sin necesidad de simular módulos | Más interfaces e indirección; «ir a la definición» aterriza en una abstracción |
-| Las implementaciones pueden cambiar por entorno sin tocar a quienes las consumen | Los contenedores agregan magia: los errores de cableado pueden aparecer en tiempo de ejecución en lugar de en tiempo de compilación |
+| Las implementaciones pueden cambiar por entorno sin tocar a quienes las consumen | Los contenedores añaden magia: los errores de cableado pueden aparecer en tiempo de ejecución en lugar de en tiempo de compilación |
 | Los recursos compartidos y las vidas útiles se gestionan en un solo lugar | Los errores de vida útil (un objeto con alcance de solicitud capturado por un singleton) son errores sutiles |
 | Fomenta clases pequeñas que dependen de abstracciones estrechas | El abuso produce interfaces con exactamente una implementación y ninguna prueba que necesite otra |
 
@@ -305,7 +305,7 @@ La tensión central está entre lo explícito y la comodidad. La inyección por 
 - **Inyecta fábricas para valores de tiempo de ejecución.** Cuando una dependencia necesita datos que solo se conocen en el momento de la llamada (un ID de inquilino), inyecta una función fábrica o una [Fábrica abstracta](../fábrica-abstracta/) en lugar del contenedor.
 - **Evita inyectar bolsas de configuración.** Pasa los valores específicos que una clase necesita, o un pequeño objeto de ajustes tipado, no todo `process.env`.
 - **Trata un constructor largo como un olor.** Muchos parámetros normalmente significan demasiadas responsabilidades. Divide la clase, o agrupa las dependencias cohesivas detrás de una fachada.
-- **Envuelve el tiempo y la aleatoriedad.** Una dependencia `Clock` o `IdGenerator` es barata y hace que la lógica dependiente del tiempo se pueda probar; a menudo es la primera [costura](../costura/) que vale la pena agregar al código heredado.
+- **Envuelve el tiempo y la aleatoriedad.** Una dependencia `Clock` o `IdGenerator` es barata y hace que la lógica dependiente del tiempo se pueda probar; a menudo es la primera [costura](../costura/) que vale la pena añadir al código heredado.
 - **En TypeScript, las interfaces desaparecen en tiempo de ejecución.** Los contenedores no pueden resolver un tipo de interfaz por sí mismo, así que necesitan tokens (símbolos o clases) y normalmente la opción del compilador `emitDecoratorMetadata`. La DI pura esquiva esto.
 
 ## Usos conocidos

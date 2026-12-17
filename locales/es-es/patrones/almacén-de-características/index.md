@@ -44,7 +44,7 @@ Una empresa de pagos opera un modelo de fraude que califica cada transacción co
 La científica de datos que construyó el modelo las calculó en un notebook con SQL contra el almacén de datos. Para entregar el modelo, un ingeniero de backend las reimplementó en el servicio de autorización en TypeScript, leyendo de la base de datos de transacciones. Seis meses después, la precisión fuera de línea es excelente y la precisión en producción es mediocre. La investigación encuentra tres problemas:
 
 - El SQL contaba las transacciones rechazadas; el servicio no. Esto es un desfase entre entrenamiento y servicio: el mismo nombre de característica, dos cálculos distintos.
-- La consulta de entrenamiento calculaba «media de los últimos 30 días» usando el almacén de datos tal como estaba el día en que se ejecutó la consulta, no tal como estaba en el momento de cada transacción. Para las transacciones más antiguas, la característica incluía compras que ocurrieron *después* de ellas. El modelo aprendió de información que nunca podría tener al momento de predecir, una forma de [filtración](https://en.wikipedia.org/wiki/Leakage_(machine_learning)).
+- La consulta de entrenamiento calculaba «media de los últimos 30 días» usando el almacén de datos tal como estaba el día en que se ejecutó la consulta, no tal como estaba en el momento de cada transacción. Para las transacciones más antiguas, la característica incluía compras que ocurrieron *después* de ellas. El modelo aprendió de información que nunca podría tener en el momento de predecir, una forma de [filtración](https://en.wikipedia.org/wiki/Leakage_(machine_learning)).
 - Mientras tanto el equipo de contracargos construyó su propio «transacciones en la última hora» con una tercera definición, y el equipo de marketing tiene una cuarta.
 
 Cada problema es un fallo de disciplina, pero se repiten porque la arquitectura los facilita. Las características son código sin dueño, calculado dos veces en dos lenguajes, contra dos fuentes de datos, sin una noción compartida del tiempo.
@@ -262,7 +262,7 @@ La tensión central es la consistencia compartida contra la autonomía y la velo
 - **Rellena con cuidado.** Cuando añades una característica, calcula el historial para la ventana de entrenamiento. Ten presente que los valores rellenados no deben usar datos que llegaron después del momento del evento que dicen representar.
 - **Monitoriza la frescura y el desfase.** Alerta cuando la materialización se retrase, y compara las distribuciones de las características en línea con las distribuciones de entrenamiento para detectar la deriva.
 - **Registra las características servidas.** Registrar las características exactas usadas en cada predicción te da datos de entrenamiento libres de desfase para el siguiente modelo.
-- **Mantén separadas las características bajo demanda.** Los valores que dependen de la propia solicitud (el importe de la transacción) se calculan al momento de la solicitud; solo los agregados precalculados pertenecen al almacén.
+- **Mantén separadas las características bajo demanda.** Los valores que dependen de la propia solicitud (el importe de la transacción) se calculan en el momento de la solicitud; solo los agregados precalculados pertenecen al almacén.
 - **Los embeddings también encajan.** Los [Embeddings](../embeddings/) precalculados de personas usuarias y de elementos son un tipo común de característica.
 
 ## Usos conocidos

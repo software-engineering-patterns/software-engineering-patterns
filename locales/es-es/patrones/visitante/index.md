@@ -3,7 +3,7 @@ title: Visitante
 slug: visitante
 category: object-oriented-design
 kind: pattern
-summary: Representa una operación sobre los elementos de una estructura de objetos como un objeto separado, para que puedas agregar operaciones nuevas sin cambiar las clases de los elementos.
+summary: Representa una operación sobre los elementos de una estructura de objetos como un objeto separado, para que puedas añadir operaciones nuevas sin cambiar las clases de los elementos.
 aliases:
   - Visitor
 tags:
@@ -24,7 +24,7 @@ related:
 
 ## Resumen
 
-El Visitante toma una operación que de otro modo estaría repartida como un método en cada clase de una estructura (evaluar, imprimir, validar) y la reúne en un solo objeto visitante con un método por tipo de elemento. Cada elemento tiene un único método `accept(visitor)` que llama de vuelta al método correcto del visitante, una técnica llamada [doble despacho](https://en.wikipedia.org/wiki/Double_dispatch). Así puedes agregar operaciones nuevas escribiendo visitantes nuevos, sin tocar las clases de los elementos.
+El Visitante toma una operación que de otro modo estaría repartida como un método en cada clase de una estructura (evaluar, imprimir, validar) y la reúne en un solo objeto visitante con un método por tipo de elemento. Cada elemento tiene un único método `accept(visitor)` que llama de vuelta al método correcto del visitante, una técnica llamada [doble despacho](https://en.wikipedia.org/wiki/Double_dispatch). Así puedes añadir operaciones nuevas escribiendo visitantes nuevos, sin tocar las clases de los elementos.
 
 ## Intención
 
@@ -42,7 +42,7 @@ Los tipos de nodo casi no cambian. Las operaciones siguen llegando. Quieres cada
 
 ## Contexto y fuerzas
 
-- **La estructura es estable.** El conjunto de tipos de elemento (aquí, tipos de nodo de reglas) cambia rara vez, y agregar uno es un evento deliberado y revisado.
+- **La estructura es estable.** El conjunto de tipos de elemento (aquí, tipos de nodo de reglas) cambia rara vez, y añadir uno es un evento deliberado y revisado.
 - **Las operaciones se multiplican.** Llegan con regularidad análisis, transformaciones y representaciones nuevas de la estructura, a menudo de equipos distintos.
 - **Cada operación necesita lógica específica por tipo.** Describir un nodo todos-de es distinto de describir una verificación de SKU, así que no puedes escribir un solo método genérico.
 - **Las operaciones deberían ser cohesivas.** Toda la lógica de «describir» pertenece junta, junto con cualquier estado que acumule.
@@ -98,7 +98,7 @@ classDiagram
     Rule ..> RuleVisitor : accept calls
 ```
 
-El diagrama omite `CustomerTierIs`, `AnyOf` y `Not` por espacio; siguen la misma forma. Los elementos dependen solo de la interfaz del visitante. Cada visitante concreto implementa cada método `visit`. Agregar una operación nueva significa agregar una caja a la derecha; agregar un tipo de elemento nuevo significa agregar un método a `RuleVisitor` y, por lo tanto, a cada visitante de la derecha.
+El diagrama omite `CustomerTierIs`, `AnyOf` y `Not` por espacio; siguen la misma forma. Los elementos dependen solo de la interfaz del visitante. Cada visitante concreto implementa cada método `visit`. Añadir una operación nueva significa añadir una caja a la derecha; añadir un tipo de elemento nuevo significa añadir un método a `RuleVisitor` y, por lo tanto, a cada visitante de la derecha.
 
 ## Ejemplo
 
@@ -212,7 +212,7 @@ console.log(goldKettlePromo.accept(new Describe()));
 console.log(goldKettlePromo.accept(new ReferencedSkus())); // ["KETTLE-01", "GIFT-CARD"]
 ```
 
-Cuando cumplimiento pida su verificación el próximo trimestre, escribirá una clase nueva que implemente `RuleVisitor<string[]>` y devuelva las violaciones. Ninguna clase de nodo cambia. Y cuando alguien agregue un séptimo tipo de nodo, el compilador listará cada visitante al que le falte el método nuevo, que es exactamente la lista de operaciones que necesitan una decisión.
+Cuando cumplimiento pida su verificación el próximo trimestre, escribirá una clase nueva que implemente `RuleVisitor<string[]>` y devuelva las violaciones. Ninguna clase de nodo cambia. Y cuando alguien añada un séptimo tipo de nodo, el compilador listará cada visitante al que le falte el método nuevo, que es exactamente la lista de operaciones que necesitan una decisión.
 
 En TypeScript a menudo obtienes los mismos beneficios con menos código mediante una [unión etiquetada](https://en.wikipedia.org/wiki/Tagged_union) y un `switch` exhaustivo, porque el lenguaje puede despachar directamente sobre el campo `kind`:
 
@@ -241,7 +241,7 @@ Esta es la respuesta funcional al mismo problema, un [Tipo de datos algebraico](
 
 ## Cuándo usarlo
 
-- Los tipos de elemento de una estructura son estables, pero sigues agregando operaciones sobre ellos.
+- Los tipos de elemento de una estructura son estables, pero sigues añadiendo operaciones sobre ellos.
 - Muchas operaciones distintas y sin relación necesitan lógica específica por tipo para cada elemento, y no quieres atiborrar con ellas las clases de los elementos.
 - Trabajas con [árboles sintácticos abstractos](https://en.wikipedia.org/wiki/Abstract_syntax_tree): compiladores, linters, formateadores de código, constructores de consultas y motores de reglas.
 - Las operaciones necesitan acumular estado a lo largo de un recorrido (una tabla de símbolos, un coste acumulado, una lista de violaciones), lo que encaja de forma natural en los campos de un visitante.
@@ -260,13 +260,13 @@ Esta es la respuesta funcional al mismo problema, un [Tipo de datos algebraico](
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Se agregan operaciones nuevas sin tocar las clases de los elementos | Los tipos de elemento nuevos requieren cambiar cada visitante |
+| Se añaden operaciones nuevas sin tocar las clases de los elementos | Los tipos de elemento nuevos requieren cambiar cada visitante |
 | La lógica y el estado de cada operación viven juntos en una clase | Las clases de elemento deben exponer suficiente estado público para que los visitantes funcionen |
 | Las clases de elemento se mantienen pequeñas y enfocadas en el dominio | El despacho en dos pasos a través de `accept` es indirecto y confunde a quienes llegan nuevos |
 | El compilador señala los visitantes a los que les falta un tipo de elemento | Código repetitivo: un `accept` por elemento y un método por elemento en cada visitante |
 | Funciona entre jerarquías de clases que no comparten una clase base útil | Es fácil que el orden de recorrido se vuelva inconsistente cuando cada visitante desciende por su cuenta |
 
-La tensión central es el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem): puedes hacer fácil agregar tipos nuevos o fácil agregar operaciones nuevas, pero los diseños ordinarios no hacen fáciles ambas cosas. El código orientado a objetos clásico (un método por operación en cada clase) abarata los tipos nuevos y encarece las operaciones nuevas. El Visitante lo invierte. Elígelo cuando tu estructura sea estable y tus operaciones no, y sé honesto sobre cuál de las dos está cambiando realmente.
+La tensión central es el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem): puedes hacer fácil añadir tipos nuevos o fácil añadir operaciones nuevas, pero los diseños ordinarios no hacen fáciles ambas cosas. El código orientado a objetos clásico (un método por operación en cada clase) abarata los tipos nuevos y encarece las operaciones nuevas. El Visitante lo invierte. Elígelo cuando tu estructura sea estable y tus operaciones no, y sé honesto sobre cuál de las dos está cambiando realmente.
 
 ## Notas de implementación
 
@@ -290,8 +290,8 @@ La tensión central es el [problema de la expresión](https://en.wikipedia.org/w
 
 - [Doble despacho](../doble-despacho/): el mecanismo que usa el Visitante para elegir el comportamiento según el tipo del elemento y el de la operación.
 - [Compuesto](../compuesto/): la estructura habitual que recorre un visitante; los nodos compuestos pasan el visitante a sus hijos.
-- [Intérprete](../intérprete/): define una gramática como una jerarquía de clases; el Visitante es la forma común de agregarle evaluación, impresión y análisis.
-- [Iterador](../iterador/): recorre una estructura sin comportamiento específico por tipo; el Visitante agrega comportamiento por tipo de elemento.
+- [Intérprete](../intérprete/): define una gramática como una jerarquía de clases; el Visitante es la forma común de añadirle evaluación, impresión y análisis.
+- [Iterador](../iterador/): recorre una estructura sin comportamiento específico por tipo; el Visitante añade comportamiento por tipo de elemento.
 - [Tipo de datos algebraico](../tipo-de-datos-algebraico/): la alternativa funcional, donde la coincidencia de patrones reemplaza a `accept` y `visit`.
 - [Principio abierto-cerrado](../principio-abierto-cerrado/): el Visitante mantiene las clases de elemento cerradas a la modificación y abiertas a operaciones nuevas, y renuncia a esa misma propiedad para los tipos de elemento nuevos.
 - [Estrategia](../estrategia/): también empaqueta comportamiento en un objeto, pero una estrategia es un algoritmo con una interfaz, no un método por tipo de elemento.

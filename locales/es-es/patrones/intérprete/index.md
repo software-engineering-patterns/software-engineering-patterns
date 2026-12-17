@@ -201,7 +201,7 @@ const freeShipping = new And(
 freeShipping.interpret({ "cart.subtotalCents": 6_400, "shipping.region": "CONTIGUOUS" }); // true
 ```
 
-Para guardar las reglas como texto, agrega un analizador. No es parte del patrón, pero un pequeño analizador de descenso recursivo refleja la gramática línea por línea:
+Para guardar las reglas como texto, añade un analizador. No es parte del patrón, pero un pequeño analizador de descenso recursivo refleja la gramática línea por línea:
 
 ```typescript
 type Token =
@@ -338,12 +338,12 @@ El árbol se imprime de vuelta en una forma normalizada, lo que le da al persona
 | Ventajas | Desventajas |
 | --- | --- |
 | Cada regla gramatical es una clase pequeña, fácil de leer y de probar | Las gramáticas grandes producen explosiones de clases difíciles de mantener |
-| Los tipos de expresión nuevos se agregan escribiendo una clase nueva | Las operaciones nuevas requieren tocar cada clase (el problema de la expresión) |
+| Los tipos de expresión nuevos se añaden escribiendo una clase nueva | Las operaciones nuevas requieren tocar cada clase (el problema de la expresión) |
 | Las reglas viven en los datos, cambian sin despliegues y pueden escribirse fuera de ingeniería | La evaluación por recorrido de árbol es lenta comparada con el código compilado |
 | Los árboles se pueden imprimir, inspeccionar, explicar y transformar | Ahora eres dueño de un lenguaje: mensajes de error, versionado, documentación y herramientas |
 | Se combina de forma natural con Compuesto, Visitante y Peso ligero | Los usuarios pedirán más poder, y cada adición hace más difícil razonar sobre el lenguaje |
 
-La tensión central está entre el poder expresivo y el coste de ser dueño del lenguaje. Un lenguaje diminuto con tres combinadores es un regalo: las reglas se vuelven datos, los datos se vuelven explicables y el evaluador cabe en una pantalla. Cada funcionalidad agregada después (variables, aritmética, funciones, bucles) hace el lenguaje más capaz y te acerca a mantener un lenguaje de programación sin ninguna de las herramientas que tienen los reales. Mantén la gramática deliberadamente pequeña, y cuando deje de serlo, cambia a un analizador y un evaluador de verdad, o a un lenguaje de expresiones establecido.
+La tensión central está entre el poder expresivo y el coste de ser dueño del lenguaje. Un lenguaje diminuto con tres combinadores es un regalo: las reglas se vuelven datos, los datos se vuelven explicables y el evaluador cabe en una pantalla. Cada funcionalidad añadida después (variables, aritmética, funciones, bucles) hace el lenguaje más capaz y te acerca a mantener un lenguaje de programación sin ninguna de las herramientas que tienen los reales. Mantén la gramática deliberadamente pequeña, y cuando deje de serlo, cambia a un analizador y un evaluador de verdad, o a un lenguaje de expresiones establecido.
 
 ## Notas de implementación
 
@@ -351,7 +351,7 @@ La tensión central está entre el poder expresivo y el coste de ser dueño del 
 - **Analiza una vez, evalúa muchas.** Analiza y valida las reglas cuando se guardan o se cargan, y guarda el árbol en caché. Rechazar reglas malas al guardarlas te ahorra sorpresas en el checkout.
 - **Haz el contexto explícito y tipado donde puedas.** Los campos faltantes deberían fallar ruidosamente, como hace `Comparison`, en lugar de compararse en silencio contra `undefined`. Valida al guardar los nombres de campo referenciados contra un esquema conocido.
 - **Cortocircuita.** `And` y `Or` de arriba usan `&&` y `||` de JavaScript, así que el lado derecho solo se ejecuta cuando hace falta. Eso importa cuando las hojas son costosas.
-- **Prevé más operaciones.** El [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) muerde rápido: agregar `fields()`, `toSql()` o `explain()` implica editar cada clase. Si esperas varias operaciones, modela los nodos como una unión discriminada y escribe cada operación como una función con un `switch` exhaustivo, o usa un Visitante.
+- **Prevé más operaciones.** El [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) muerde rápido: añadir `fields()`, `toSql()` o `explain()` implica editar cada clase. Si esperas varias operaciones, modela los nodos como una unión discriminada y escribe cada operación como una función con un `switch` exhaustivo, o usa un Visitante.
 - **Comparte los nodos terminales.** Las hojas idénticas se pueden compartir entre árboles usando un [Peso ligero](../peso-ligero/), como sugiere el libro del GoF para los símbolos terminales.
 - **Compila cuando el recorrido del árbol se vuelva lento.** Un paso siguiente común es convertir el árbol una vez en un árbol de clausuras y luego llamar a la clausura en cada solicitud. La estructura se mantiene; el despacho en cada llamada desaparece.
 - **Protégete contra el abuso.** Si usuarios no confiables escriben reglas, limita la profundidad y el tamaño para evitar denegación de servicio por expresiones profundamente anidadas.
@@ -366,12 +366,12 @@ La tensión central está entre el poder expresivo y el coste de ser dueño del 
 
 ## Patrones relacionados
 
-- [Compuesto](../compuesto/): el árbol de expresiones es un compuesto; el Intérprete le agrega una gramática y una operación de evaluación.
-- [Visitante](../visitante/): saca las operaciones de las clases de nodo, para que puedas agregar evaluación, impresión y verificación sin editar cada nodo.
-- [Especificación](../especificación/): compone predicados de negocio con y, o y no en el código; el Intérprete agrega un lenguaje que puedes guardar y analizar.
+- [Compuesto](../compuesto/): el árbol de expresiones es un compuesto; el Intérprete le añade una gramática y una operación de evaluación.
+- [Visitante](../visitante/): saca las operaciones de las clases de nodo, para que puedas añadir evaluación, impresión y verificación sin editar cada nodo.
+- [Especificación](../especificación/): compone predicados de negocio con y, o y no en el código; el Intérprete añade un lenguaje que puedes guardar y analizar.
 - [Motor de reglas](../motor-de-reglas/): un sistema completo para administrar y ejecutar muchas reglas; el Intérprete suele ser su núcleo de evaluación.
 - [Combinador de analizadores](../combinador-de-analizadores/): una forma de construir el analizador que produce el árbol que evalúa el Intérprete.
-- [Tipo de datos algebraico](../tipo-de-datos-algebraico/): la representación funcional del mismo árbol, que facilita agregar operaciones y dificulta agregar tipos de nodo.
+- [Tipo de datos algebraico](../tipo-de-datos-algebraico/): la representación funcional del mismo árbol, que facilita añadir operaciones y dificulta añadir tipos de nodo.
 - [Peso ligero](../peso-ligero/): comparte nodos terminales idénticos entre árboles para ahorrar memoria.
 - [Objeto de consulta](../objeto-de-consulta/): un árbol de objetos de criterios que se interpreta como SQL en lugar de evaluarse en memoria.
 

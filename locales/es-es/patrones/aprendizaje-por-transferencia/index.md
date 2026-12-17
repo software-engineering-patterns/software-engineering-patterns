@@ -208,7 +208,7 @@ Las decisiones de diseño sostienen el patrón. La identidad del codificador via
 - La licencia, la procedencia o los sesgos conocidos del modelo preentrenado lo hacen inaceptable para tu uso.
 - La inferencia debe ejecutarse en hardware diminuto y el modelo preentrenado adecuado más pequeño sigue siendo demasiado grande; considera la destilación o un modelo pequeño hecho a la medida.
 - Un modelo de lenguaje grande con [Prompting con pocos ejemplos](../prompting-con-pocos-ejemplos/) ya alcanza tu objetivo de precisión; no entrenar nada puede ser más barato de construir y mantener.
-- El conocimiento que necesitas es factual y cambia a menudo (catálogos de productos, políticas); la [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/) aporta los hechos al momento de la consulta en lugar de grabarlos en los pesos.
+- El conocimiento que necesitas es factual y cambia a menudo (catálogos de productos, políticas); la [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/) aporta los hechos en el momento de la consulta en lugar de grabarlos en los pesos.
 
 ## Ventajas y desventajas
 
@@ -245,7 +245,7 @@ La tensión central está entre cuánto conservas y cuánto adaptas. Congelar to
 - [Embeddings](../embeddings/): las representaciones que produce un modelo preentrenado congelado; el aprendizaje por transferencia a menudo es «entrenar una cabeza sobre embeddings».
 - [Puntos de control](../puntos-de-control/): los estados guardados que hacen portables a los modelos preentrenados.
 - [Prompting con pocos ejemplos](../prompting-con-pocos-ejemplos/): adapta un modelo grande mediante ejemplos en el prompt, sin ninguna actualización de pesos.
-- [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/): añade conocimiento al momento de la consulta en lugar de entrenarlo.
+- [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/): añade conocimiento en el momento de la consulta en lugar de entrenarlo.
 - [Versionado de modelos](../versionado-de-modelos/): da seguimiento a las versiones del modelo base y de la cabeza como una unidad.
 - [Ensambles](../ensambles/): combinar varios modelos con ajuste fino es una forma común de exprimir más precisión.
 - [Replanteamiento](../replanteamiento/): a veces replantear la tarea destino para que se parezca a la tarea fuente hace que la transferencia funcione mejor.

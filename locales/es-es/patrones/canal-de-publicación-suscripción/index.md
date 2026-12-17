@@ -32,7 +32,7 @@ related:
 
 ## Resumen
 
-Un canal de publicación-suscripción toma cada mensaje que publica un emisor y entrega una copia separada a cada receptor que se ha suscrito. El publicador no sabe quiénes son los suscriptores ni cuántos hay, y los suscriptores pueden agregarse o quitarse sin tocar al publicador. Es el canal natural para los eventos: «se realizó un pedido» es una noticia que muchas partes de un sistema pueden querer escuchar.
+Un canal de publicación-suscripción toma cada mensaje que publica un emisor y entrega una copia separada a cada receptor que se ha suscrito. El publicador no sabe quiénes son los suscriptores ni cuántos hay, y los suscriptores pueden añadirse o quitarse sin tocar al publicador. Es el canal natural para los eventos: «se realizó un pedido» es una noticia que muchas partes de un sistema pueden querer escuchar.
 
 ## También conocido como
 
@@ -92,7 +92,7 @@ flowchart LR
     S4 --> F[Fraud service]
 ```
 
-El servicio de pedidos publica cada `OrderPlaced` una vez. El tópico lo copia en cuatro suscripciones. Cada servicio lee de su propia suscripción a su propio ritmo, así que un atraso en analítica no retrasa al correo. El servicio de fidelización ejecuta dos instancias sobre una suscripción; compiten por las copias de fidelización, y juntas, como grupo, siguen viendo cada pedido exactamente una vez. Agregar un servicio de recomendaciones implica crear una quinta suscripción; el servicio de pedidos no cambia.
+El servicio de pedidos publica cada `OrderPlaced` una vez. El tópico lo copia en cuatro suscripciones. Cada servicio lee de su propia suscripción a su propio ritmo, así que un atraso en analítica no retrasa al correo. El servicio de fidelización ejecuta dos instancias sobre una suscripción; compiten por las copias de fidelización, y juntas, como grupo, siguen viendo cada pedido exactamente una vez. Añadir un servicio de recomendaciones implica crear una quinta suscripción; el servicio de pedidos no cambia.
 
 ## Ejemplo
 
@@ -212,12 +212,12 @@ Un broker real va más allá de este bosquejo: guarda de forma durable las copia
 | Ventajas | Desventajas |
 | --- | --- |
 | El publicador está desacoplado del número y la identidad de los suscriptores | Es difícil saber quién depende de un evento antes de cambiarlo |
-| Se agregan consumidores nuevos sin cambiar al publicador | Cada suscriptor agrega coste de almacenamiento, red y procesamiento |
+| Se añaden consumidores nuevos sin cambiar al publicador | Cada suscriptor añade coste de almacenamiento, red y procesamiento |
 | Los suscriptores fallan y escalan de forma independiente | No hay confirmación de extremo a extremo de que alguien actuó sobre el evento |
 | Un evento alimenta por igual los usos operativos, analíticos y de auditoría | Los consumidores ven un estado eventualmente consistente, lo que complica los flujos de cara a las personas usuarias |
 | Fomenta modelar el negocio como hechos que ocurrieron | Las cadenas de eventos entre muchos suscriptores pueden ser difíciles de rastrear y depurar |
 
-La tensión central está entre el desacoplamiento y la visibilidad. Pub/sub le da al publicador la libertad de ignorar a su audiencia, que es lo que hace tan fácil agregar consumidores. La misma libertad significa que nadie tiene una vista única de quién reacciona a qué, y un cambio de esquema en un evento popular puede romper consumidores de los que el publicador nunca ha oído hablar. Conserva el desacoplamiento y recupera la visibilidad: registra las suscripciones en código de infraestructura, documenta los eventos en un catálogo (AsyncAPI es un formato para esto), versiona los esquemas de eventos y rastrea los mensajes de extremo a extremo con IDs de correlación.
+La tensión central está entre el desacoplamiento y la visibilidad. Pub/sub le da al publicador la libertad de ignorar a su audiencia, que es lo que hace tan fácil añadir consumidores. La misma libertad significa que nadie tiene una vista única de quién reacciona a qué, y un cambio de esquema en un evento popular puede romper consumidores de los que el publicador nunca ha oído hablar. Conserva el desacoplamiento y recupera la visibilidad: registra las suscripciones en código de infraestructura, documenta los eventos en un catálogo (AsyncAPI es un formato para esto), versiona los esquemas de eventos y rastrea los mensajes de extremo a extremo con IDs de correlación.
 
 ## Notas de implementación
 

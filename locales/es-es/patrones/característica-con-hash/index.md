@@ -43,7 +43,7 @@ Estás construyendo un modelo que predice el tiempo de entrega para un marketpla
 
 El enfoque estándar es un vocabulario: lista cada id de restaurante de los datos de entrenamiento, asígnale a cada uno un índice y codifícalo con [one-hot](https://en.wikipedia.org/wiki/One-hot). Eso se topa con tres problemas.
 
-El vocabulario está incompleto al momento de servir. Un modelo entrenado con la fotografía del lunes va a ver el martes restaurantes que no existían el lunes. Un vocabulario no tiene dónde ponerlos excepto en una sola ranura de «desconocido», que mete a todos los restaurantes nuevos en el mismo saco.
+El vocabulario está incompleto en el momento de servir. Un modelo entrenado con la fotografía del lunes va a ver el martes restaurantes que no existían el lunes. Un vocabulario no tiene dónde ponerlos excepto en una sola ranura de «desconocido», que mete a todos los restaurantes nuevos en el mismo saco.
 
 El vocabulario es grande y cambia constantemente. Cada reentrenamiento produce un nuevo mapeo de 180 000 entradas, que hay que entregar con el modelo y mantener sincronizado con el código de servicio. Si el lado del servicio usa el vocabulario de la semana pasada con el modelo de esta semana, el índice 4182 significa otro restaurante, y nada falla de forma ruidosa.
 
@@ -51,7 +51,7 @@ La entrada del modelo es enorme. Una entrada one-hot de 180 000 posiciones signi
 
 ## Contexto y fuerzas
 
-- **La cardinalidad es alta y abierta.** Los valores nuevos llegan continuamente, y no los puedes enumerar al momento del entrenamiento.
+- **La cardinalidad es alta y abierta.** Los valores nuevos llegan continuamente, y no los puedes enumerar en el momento del entrenamiento.
 - **El entrenamiento y el servicio deben coincidir.** Cualquier codificación tiene que producir resultados idénticos en el pipeline de entrenamiento y en el código de servicio, posiblemente en lenguajes distintos.
 - **El tamaño del modelo importa.** El ancho de la entrada determina el número de parámetros, la memoria y la cantidad de datos necesaria por parámetro.
 - **Las colisiones pierden información.** Menos cubetas significa que más valores sin relación comparten una, lo que difumina su señal.
@@ -59,7 +59,7 @@ La entrada del modelo es enorme. Una entrada one-hot de 180 000 posiciones signi
 
 ## Solución
 
-Elige un número de cubetas N. Al momento de entrenar y de servir, calcula un hash determinista del valor crudo (idealmente una función de huella digital estable entre plataformas y versiones, no el hash predeterminado del runtime de un lenguaje), toma el módulo N y usa el resultado como el índice de la categoría. Dale ese índice al modelo como un vector one-hot, una entrada dispersa o una consulta de embedding.
+Elige un número de cubetas N. En el momento de entrenar y de servir, calcula un hash determinista del valor crudo (idealmente una función de huella digital estable entre plataformas y versiones, no el hash predeterminado del runtime de un lenguaje), toma el módulo N y usa el resultado como el índice de la categoría. Dale ese índice al modelo como un vector one-hot, una entrada dispersa o una consulta de embedding.
 
 Los participantes son:
 
@@ -203,7 +203,7 @@ La última línea es una verificación aleccionadora útil. Con 180 000 restaura
 | Ventajas | Desventajas |
 | --- | --- |
 | Tamaño de entrada acotado sin importar la cardinalidad | Las colisiones fusionan valores sin relación y pierden información |
-| Los valores no vistos caen en una cubeta real al momento de servir | Las cubetas no son interpretables; no puedes revertir un hash |
+| Los valores no vistos caen en una cubeta real en el momento de servir | Las cubetas no son interpretables; no puedes revertir un hash |
 | Ningún vocabulario que construir, entregar o mantener sincronizado | Los valores populares dominan sus cubetas y sesgan a los raros |
 | La misma función en el entrenamiento y en el servicio, fácil de portar | El número de cubetas es otro hiperparámetro que ajustar |
 | Funciona de forma natural con los cruces de características y el texto | Cambiar el hash, la sal o N invalida el modelo entrenado |
@@ -234,7 +234,7 @@ La tensión central es la compacidad contra la fidelidad. Menos cubetas encogen 
 - [Cruce de características](../cruce-de-características/): crea combinaciones de alta cardinalidad a las que por lo general se les aplica hash.
 - [Transformación](../transformación/): pone el hashing dentro del modelo para que el entrenamiento y el servicio no puedan divergir.
 - [Almacén de características](../almacén-de-características/): aporta agregados por entidad que compensan las colisiones.
-- [Función de servicio sin estado](../función-de-servicio-sin-estado/): donde se ejecuta el hashing al momento de predecir cuando no está en el grafo del modelo.
+- [Función de servicio sin estado](../función-de-servicio-sin-estado/): donde se ejecuta el hashing en el momento de predecir cuando no está en el grafo del modelo.
 - [Versionado de modelos](../versionado-de-modelos/): ata el número de cubetas, la sal y el algoritmo de hash a un modelo específico.
 
 ## Referencias y lecturas adicionales

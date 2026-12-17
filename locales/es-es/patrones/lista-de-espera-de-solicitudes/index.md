@@ -58,7 +58,7 @@ Hay un segundo problema. Los seguidores confirman posiciones del registro, no so
 
 ## Solución
 
-Divide la gestión de las solicitudes en dos fases. En la primera fase, el servidor hace su trabajo local (anexar al registro, enviar a los seguidores) y luego, en lugar de esperar, agrega una entrada a la lista de espera y devuelve. En la segunda fase, que se ejecuta cada vez que llega un evento relevante, el servidor le pide a la lista de espera que complete cada entrada cuya condición ya se cumple.
+Divide la gestión de las solicitudes en dos fases. En la primera fase, el servidor hace su trabajo local (anexar al registro, enviar a los seguidores) y luego, en lugar de esperar, añade una entrada a la lista de espera y devuelve. En la segunda fase, que se ejecuta cada vez que llega un evento relevante, el servidor le pide a la lista de espera que complete cada entrada cuya condición ya se cumple.
 
 Los participantes son:
 
@@ -231,7 +231,7 @@ Con tres nodos, la lista ordenada tiene tres índices y el del medio es el índi
 
 ## Cuándo no usarlo
 
-- El servidor puede responder de inmediato a partir del estado local. Una lista de espera solo agrega contabilidad.
+- El servidor puede responder de inmediato a partir del estado local. Una lista de espera solo añade contabilidad.
 - Las respuestas vienen de una sola llamada posterior que tu entorno de ejecución ya puede esperar sin bloquear nada, y no hay finalización acumulativa. Una promesa simple con un [Tiempo de espera](../tiempo-de-espera/) basta.
 - Quien debería esperar es el cliente, no el servidor, por ejemplo, para trabajos que tardan minutos. Devuelve en su lugar una URL de estado, como en la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/).
 - Necesitas combinar el contenido de varias respuestas en un mensaje en un sistema de mensajería. Eso es un [Agregador](../agregador/) o una [Dispersión-recolección](../dispersión-recolección/), que trabajan a nivel de mensajes y no dentro de un servidor.

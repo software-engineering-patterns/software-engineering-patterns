@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Productor-consumidor pone un búfer entre las actividades que crean elementos de trabajo y las actividades que los procesan. Los productores agregan elementos al búfer; los consumidores los sacan. Un búfer *acotado* hace que los productores esperen cuando está lleno y que los consumidores esperen cuando está vacío, así que los dos lados se ejecutan de forma concurrente, a velocidades distintas, sin que ninguno abrume al otro ni gire en vacío. Es uno de los patrones más antiguos de la programación concurrente y todavía es la columna vertebral de los pools de hilos, los pipelines de registros y las importaciones de datos.
+Productor-consumidor pone un búfer entre las actividades que crean elementos de trabajo y las actividades que los procesan. Los productores añaden elementos al búfer; los consumidores los sacan. Un búfer *acotado* hace que los productores esperen cuando está lleno y que los consumidores esperen cuando está vacío, así que los dos lados se ejecutan de forma concurrente, a velocidades distintas, sin que ninguno abrume al otro ni gire en vacío. Es uno de los patrones más antiguos de la programación concurrente y todavía es la columna vertebral de los pools de hilos, los pipelines de registros y las importaciones de datos.
 
 ## También conocido como
 
@@ -62,10 +62,10 @@ Necesitas que la obtención y la escritura se solapen, que varias escrituras se 
 
 Introduce un búfer compartido con una capacidad fija y dos operaciones bloqueantes:
 
-- **put(item)**: si el búfer tiene espacio, agrega el elemento; si está lleno, suspende al productor hasta que un consumidor saque algo.
-- **take()**: si el búfer tiene elementos, saca uno; si está vacío, suspende al consumidor hasta que un productor agregue algo, o hasta que el búfer se cierre y se vacíe.
+- **put(item)**: si el búfer tiene espacio, añade el elemento; si está lleno, suspende al productor hasta que un consumidor saque algo.
+- **take()**: si el búfer tiene elementos, saca uno; si está vacío, suspende al consumidor hasta que un productor añada algo, o hasta que el búfer se cierre y se vacíe.
 
-Ambas operaciones son instancias de la [Suspensión con guarda](../suspensión-con-guarda/): «no lleno» protege a `put`, «no vacío» protege a `take`. Agrega una operación de **cierre** para que los productores puedan señalar el fin del flujo; los consumidores terminan lo que está en el búfer y luego se detienen.
+Ambas operaciones son instancias de la [Suspensión con guarda](../suspensión-con-guarda/): «no lleno» protege a `put`, «no vacío» protege a `take`. Añade una operación de **cierre** para que los productores puedan señalar el fin del flujo; los consumidores terminan lo que está en el búfer y luego se detienen.
 
 Los participantes son:
 
@@ -240,7 +240,7 @@ Con cuatro consumidores el trabajo de la base de datos corre a cuatro de ancho, 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Traslapa la producción y el consumo, lo que sube el rendimiento | Agrega un componente, una capacidad que ajustar y lógica de apagado |
+| Traslapa la producción y el consumo, lo que sube el rendimiento | Añade un componente, una capacidad que ajustar y lógica de apagado |
 | La capacidad acotada limita la memoria y aplica contrapresión | Un búfer lleno bloquea a los productores, lo que puede sorprender a quienes llaman río arriba |
 | Los productores y los consumidores escalan y evolucionan de forma independiente | Varios consumidores pierden el orden entre los elementos |
 | Absorbe las ráfagas cortas sin descartar trabajo | Los elementos en el búfer se pierden en una caída |

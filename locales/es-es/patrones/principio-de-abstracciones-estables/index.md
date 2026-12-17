@@ -38,9 +38,9 @@ El principio tiene dos mitades:
 
 ## Origen
 
-Martin introdujo los principios de paquetes en una serie de columnas para *C++ Report* a mediados de los noventa, incluidas «Granularity» (1996) y «Stability» (1997), y los reunió en *Agile Software Development: Principles, Patterns, and Practices* (2002). Ahí aparecen como seis principios: tres sobre la [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) de los paquetes (el [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/), el [Principio de cierre común](../principio-de-cierre-común/) y el [Principio de reutilización común](../principio-de-reutilización-común/)) y tres sobre el [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) de los paquetes (el [Principio de dependencias acíclicas](../principio-de-dependencias-acíclicas/), el [Principio de dependencias estables](../principio-de-dependencias-estables/) y este). *Clean Architecture* (2017) reformula los seis en términos de componentes.
+Martin introdujo los principios de paquetes en una serie de columnas para *C++ Report* a mediados de los noventa, incluidas «Granularity» (1996) y «Stability» (1997), y los reunió en *Agile Software Development: Principles, Patterns, and Practices* (2002). Ahí aparecen como seis principios: tres sobre la [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) de los paquetes (el [Principio de equivalencia entre reutilización y publicación](../principio-de-equivalencia-entre-reutilización-y-publicación/), el [Principio de cierre común](../principio-de-cierre-común/) y el [Principio de reutilización común](../principio-de-reutilización-común/)) y tres sobre el [acoplamiento](https://en.wikipedia.org/wiki/Coupling_(computer_programming)) de los paquetes (el [Principio de dependencias acíclicas](../principio-de-dependencias-acíclicas/), el [Principio de dependencias estables](../principio-de-dependencias-estables/) y este). *Clean Architecture* (2017) reformula los seis en términos de componentes.
 
-El SAP es el último de los principios de acoplamiento, y solo tiene sentido junto al Principio de dependencias estables (SDP). El SDP dice que las dependencias deberían apuntar hacia la estabilidad. El SAP agrega que la estabilidad debería coincidir con la abstracción. Junta los dos y obtienes la versión a nivel de componentes del [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/): las dependencias apuntan hacia las abstracciones.
+El SAP es el último de los principios de acoplamiento, y solo tiene sentido junto al Principio de dependencias estables (SDP). El SDP dice que las dependencias deberían apuntar hacia la estabilidad. El SAP añade que la estabilidad debería coincidir con la abstracción. Junta los dos y obtienes la versión a nivel de componentes del [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/): las dependencias apuntan hacia las abstracciones.
 
 ## Explicación
 
@@ -180,7 +180,7 @@ export class StripeGateway implements PaymentGateway {
 }
 ```
 
-Agregar un segundo proveedor significa agregar un paquete inestable nuevo. `@shop/payments-api` y todo lo que depende de él quedan intactos. La corrección para `@shop/db-schema` sigue la misma forma: mueve las consultas que necesita el dominio detrás de interfaces de repositorio de las que es dueño `@shop/orders-domain`, y deja que un paquete concreto `@shop/orders-postgres` las implemente, para que el esquema concreto se vuelva una hoja de la que solo dependen los adaptadores.
+Añadir un segundo proveedor significa añadir un paquete inestable nuevo. `@shop/payments-api` y todo lo que depende de él quedan intactos. La corrección para `@shop/db-schema` sigue la misma forma: mueve las consultas que necesita el dominio detrás de interfaces de repositorio de las que es dueño `@shop/orders-domain`, y deja que un paquete concreto `@shop/orders-postgres` las implemente, para que el esquema concreto se vuelva una hoja de la que solo dependen los adaptadores.
 
 ## Cuándo usarlo
 
@@ -194,7 +194,7 @@ Agregar un segundo proveedor significa agregar un paquete inestable nuevo. `@sho
 
 - Dentro de un solo módulo pequeño o un script de vida corta, donde no hay fronteras entre componentes que equilibrar.
 - En los cimientos concretos no volátiles, como el runtime de un lenguaje, una biblioteca de fechas o un tipo de dinero que no ha cambiado en años. Ser concreto y estable es inofensivo cuando el código no cambia.
-- Como un objetivo a optimizar. Llevar cada paquete a D = 0 agregando interfaces que nadie necesita crea la zona de inutilidad a propósito.
+- Como un objetivo a optimizar. Llevar cada paquete a D = 0 añadiendo interfaces que nadie necesita crea la zona de inutilidad a propósito.
 - Cuando el equipo todavía está descubriendo el dominio y las fronteras de los componentes se mueven cada semana. Mide después, cuando la forma se haya asentado.
 
 ## Cómo aplicar el principio
@@ -229,7 +229,7 @@ La tensión central está entre la flexibilidad y lo directo. Las abstracciones 
 
 ## Patrones relacionados
 
-- [Principio de dependencias estables](../principio-de-dependencias-estables/): define la estabilidad y exige que las dependencias apunten hacia ella; el SAP agrega que los componentes estables deberían ser abstractos.
+- [Principio de dependencias estables](../principio-de-dependencias-estables/): define la estabilidad y exige que las dependencias apunten hacia ella; el SAP añade que los componentes estables deberían ser abstractos.
 - [Principio de dependencias acíclicas](../principio-de-dependencias-acíclicas/): el primer principio de acoplamiento; las métricas de estabilidad solo tienen sentido en un grafo sin ciclos.
 - [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/): el SDP más el SAP juntos son el DIP aplicado a los componentes.
 - [Principio abierto-cerrado](../principio-abierto-cerrado/): la razón por la que los componentes abstractos se pueden extender sin modificarse.

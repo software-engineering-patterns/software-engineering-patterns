@@ -235,7 +235,7 @@ Si más adelante la empresa mueve a los clientes del CRM a una plataforma nueva,
 - Estás construyendo un solo producto con un puñado de equipos que quieren desplegar de forma independiente. La [Arquitectura de microservicios](../arquitectura-de-microservicios/) o un [Monolito modular](../monolito-modular/) encajan mejor, sin infraestructura de integración central.
 - La capa de integración se volvería el lugar donde vive la lógica de negocio. Un bus lleno de scripts de orquestación y transformaciones se convierte en un cuello de botella del que es dueño un solo equipo y en un punto único de fallo.
 - Un modelo canónico para toda la empresa tendría que satisfacer a todos los departamentos a la vez. Ponerse de acuerdo en un solo «cliente» para ventas, siniestros y facturación puede atascar un programa durante años; los mapeos de [Contexto delimitado](../contexto-delimitado/) suelen ser más baratos.
-- La reutilización es especulativa. Diseñar servicios de entidad genéricos para consumidores que todavía no existen agrega contratos y gobernanza para nada.
+- La reutilización es especulativa. Diseñar servicios de entidad genéricos para consumidores que todavía no existen añade contratos y gobernanza para nada.
 - La baja latencia importa y los servicios se llamarían en cadenas síncronas largas a través de un concentrador central.
 
 ## Ventajas y desventajas
@@ -245,7 +245,7 @@ Si más adelante la empresa mueve a los clientes del CRM a una plataforma nueva,
 | Integra sistemas heredados y empaquetados sin reescribirlos | El bus central y la gobernanza pueden volverse un cuello de botella para la entrega |
 | Una sola implementación de cada capacidad de negocio, ampliamente reutilizada | Los servicios compartidos acoplan los calendarios de publicación y la disponibilidad de sus consumidores |
 | Los consumidores quedan aislados de la tecnología y la ubicación del proveedor | Ponerse de acuerdo en los modelos canónicos es lento y acaban en el mínimo común denominador |
-| Seguridad, auditoría y supervisión uniformes en la capa de integración | Los estándares y las herramientas pesados (históricamente SOAP y WS-*) agregan coste y latencia |
+| Seguridad, auditoría y supervisión uniformes en la capa de integración | Los estándares y las herramientas pesados (históricamente SOAP y WS-*) añaden coste y latencia |
 | Los contratos hacen que las capacidades sean descubribles para el resto de la organización | La lógica en el bus es difícil de probar, versionar y asignar a un dueño |
 
 La tensión central está entre la reutilización y la autonomía. SOA apuesta a que compartir capacidades y modelos en toda la empresa reduce la duplicación y la inconsistencia, y lo logra. El coste es que cada servicio compartido y cada esquema compartido se vuelve un punto de coordinación: cambiarlo significa negociar con todos sus consumidores. A muchas iniciativas de SOA les costó menos la tecnología que este coste de coordinación, y los microservicios fueron en parte una reacción a él. Elige SOA donde el problema real sea la integración a través de fronteras organizacionales, mantén delgado el bus (enrutamiento, transformación y seguridad, no reglas de negocio) y deja que los contratos, y no las bases de datos compartidas, carguen con el acoplamiento.
@@ -253,7 +253,7 @@ La tensión central está entre la reutilización y la autonomía. SOA apuesta a
 ## Notas de implementación
 
 - **Diseña primero los contratos.** Ponte de acuerdo en el contrato, sus fallos y su versionado antes de implementar el proveedor. Diseñar primero el contrato evita que se filtren los detalles internos del proveedor.
-- **Versiona de forma explícita.** Pon la versión en el nombre o el espacio de nombres del servicio, ejecuta las versiones vieja y nueva en paralelo, y retira las viejas según un calendario publicado (ver [Versionado de API](../versionado-de-api/) y [Deprecación de API](../deprecación-de-api/)).
+- **Versiona de forma explícita.** Pon la versión en el nombre o el espacio de nombres del servicio, ejecuta las versiones antigua y nueva en paralelo, y retira las antiguas según un calendario publicado (ver [Versionado de API](../versionado-de-api/) y [Deprecación de API](../deprecación-de-api/)).
 - **Mantén el bus «tonto» donde puedas.** El enrutamiento, el puente entre protocolos y la traducción de formatos pertenecen a la capa de integración; las reglas de precios y los flujos de aprobación no. Cuando un proceso necesite coordinación, hazlo un servicio de tarea explícito o una [Orquestación](../orquestación/) con su propio dueño y sus propias pruebas.
 - **Cuida la granularidad.** Los servicios de grano fino llamados en cadenas síncronas largas multiplican la latencia y los fallos. Las operaciones gruesas, de estilo documento («obtener resumen del cliente»), viajan mejor que las conversacionales.
 - **No compartas bases de datos detrás de los servicios.** Si dos servicios leen las mismas tablas, el contrato es decorativo y tienes un [Monolito distribuido](../monolito-distribuido/) con pasos extra.

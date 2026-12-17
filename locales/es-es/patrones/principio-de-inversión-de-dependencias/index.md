@@ -223,7 +223,7 @@ Fíjate en lo que el puerto no contiene: ni constantes de cadena `PARCEL` del pr
 ## Cuándo no usarlo
 
 - Aplicaciones CRUD (crear, leer, actualizar, borrar) simples donde hay poca política que proteger, y la «lógica de negocio» es el esquema de la base de datos.
-- Dependencias estables y universales, como la biblioteca estándar del lenguaje, `Date` o `Math`. Envolverlas agrega ruido sin protección.
+- Dependencias estables y universales, como la biblioteca estándar del lenguaje, `Date` o `Math`. Envolverlas añade ruido sin protección.
 - Scripts de vida corta, prototipos y spikes donde la velocidad para escribir importa más que la capacidad de reemplazo.
 - Cuando la única implementación siempre será la actual y probar contra ella es barato, por ejemplo una base de datos embebida que se usa en las pruebas.
 - Cuando la abstracción solo reflejaría la API de un proveedor. Eso mueve el acoplamiento sin reducirlo.
@@ -239,7 +239,7 @@ Fíjate en lo que el puerto no contiene: ni constantes de cadena `PARCEL` del pr
 
 ## Mal uso y límites
 
-- **Interfaces para todo.** Un `IUserService` con exactamente una implementación `UserService`, creado solo por costumbre, agrega un archivo y un salto en el editor, y no invierte nada si ambos viven en el mismo módulo.
+- **Interfaces para todo.** Un `IUserService` con exactamente una implementación `UserService`, creado solo por costumbre, añade un archivo y un salto en el editor, y no invierte nada si ambos viven en el mismo módulo.
 - **Abstracciones con la forma del detalle.** Un `DatabasePort` con `query(sql: string)` filtra el detalle a través de la abstracción y viola la parte B.
 - **Propiedad equivocada.** Poner las interfaces en un paquete compartido de «contratos» o de infraestructura puede recrear la dependencia original, ahora con un salto extra.
 - **Culto al contenedor.** Depender mucho de contenedores de inyección basados en reflexión puede ocultar el grafo de dependencias. El DIP trata de la estructura; los constructores simples normalmente bastan.

@@ -47,7 +47,7 @@ El sistema de citas de una clínica representa los espacios de citas como objeto
 interface TimeSlot { start: Date; end: Date }
 ```
 
-Las reglas son simples: un espacio debe empezar antes de terminar, empezar y terminar en un límite de 15 minutos, durar no más de cuatro horas y caer dentro del horario de atención. Las reglas se revisan en el manejador del formulario de reservas. Luego se agrega la API móvil y alguien copia la mitad de las revisiones. Luego un proceso de importación masiva crea espacios a partir de una hoja de cálculo y no revisa nada. Luego la funcionalidad de reprogramación construye espacios nuevos sumando minutos a los antiguos, y nadie vuelve a revisar la alineación de 15 minutos.
+Las reglas son simples: un espacio debe empezar antes de terminar, empezar y terminar en un límite de 15 minutos, durar no más de cuatro horas y caer dentro del horario de atención. Las reglas se revisan en el manejador del formulario de reservas. Luego se añade la API móvil y alguien copia la mitad de las revisiones. Luego un proceso de importación masiva crea espacios a partir de una hoja de cálculo y no revisa nada. Luego la funcionalidad de reprogramación construye espacios nuevos sumando minutos a los antiguos, y nadie vuelve a revisar la alineación de 15 minutos.
 
 Seis meses después, el renderizador del calendario falla con un espacio cuyo fin es anterior a su inicio, el proceso de facturación cobra por una cita de 26 horas, y cada función que toca un `TimeSlot` desarrolló su propio `if (slot.end <= slot.start)` defensivo porque nadie confía en los datos. Las revisiones no faltan; están dispersas, duplicadas e inconsistentes. Cada camino nuevo que crea un espacio es una oportunidad nueva de saltárselas.
 
@@ -205,7 +205,7 @@ export async function handleBookingForm(form: { patientId: string; start: string
 const forged = new TimeSlot(new Date(), new Date(0));
 ```
 
-La tabla `Record<BookingError["kind"], string>` es un pequeño extra de modelar los errores como una unión: agrega un tipo de fallo nuevo y el compilador señala cada lugar que debe describirlo.
+La tabla `Record<BookingError["kind"], string>` es un pequeño extra de modelar los errores como una unión: añade un tipo de fallo nuevo y el compilador señala cada lugar que debe describirlo.
 
 ## Cuándo usarlo
 
@@ -233,7 +233,7 @@ La tabla `Record<BookingError["kind"], string>` es un pequeño extra de modelar 
 | Los tipos de error documentan las reglas e impulsan los mensajes para las personas usuarias | Las reglas que necesitan contexto externo no caben en un constructor sin contexto |
 | Los valores derivados siguen siendo válidos cuando las operaciones pasan por la puerta | Es fácil saltárselo con una conversión forzada o reflexión si el equipo es descuidado |
 
-La tensión central está entre la rigidez en los bordes y la comodidad en todos los demás lugares. Un constructor inteligente mueve el coste de la validación al momento de la creación, donde se paga una vez y lo pagan todos. A cambio, el resto del código se vuelve más simple y más fiable. El coste aparece en los lugares que crean valores en masa o desde fuentes fiables (filas de la base de datos, datos de prueba), y la respuesta habitual es mantener esos caminos pasando por la misma puerta igualmente, para que la garantía no tenga excepciones.
+La tensión central está entre la rigidez en los bordes y la comodidad en todos los demás lugares. Un constructor inteligente mueve el coste de la validación en el momento de la creación, donde se paga una vez y lo pagan todos. A cambio, el resto del código se vuelve más simple y más fiable. El coste aparece en los lugares que crean valores en masa o desde fuentes fiables (filas de la base de datos, datos de prueba), y la respuesta habitual es mantener esos caminos pasando por la misma puerta igualmente, para que la garantía no tenga excepciones.
 
 ## Notas de implementación
 

@@ -226,7 +226,7 @@ Vale la pena señalar tres decisiones. La clave incluye una versión (`price:v2`
 
 - Escrituras u otras operaciones con efectos secundarios. Dos llamadas de «crear pedido» con el mismo cuerpo son dos pedidos, no uno.
 - Cuando las solicitudes que se parecen en realidad no son intercambiables, por ejemplo, las respuestas que dependen de los permisos, el idioma o la sesión de quien llama. Si a la clave le falta una dimensión, las personas usuarias ven los datos de otras.
-- Cuando la concurrencia por clave es baja. Si las solicitudes idénticas casi nunca se solapan, la tabla en vuelo agrega complejidad sin ahorros.
+- Cuando la concurrencia por clave es baja. Si las solicitudes idénticas casi nunca se solapan, la tabla en vuelo añade complejidad sin ahorros.
 - Cuando los solicitantes necesitan resultados garantizados como frescos que empiecen después de su propia solicitud. Un solicitante en espera podría recibir un resultado que empezó a cargarse justo antes de una escritura que hizo.
 - Como la única protección contra la sobrecarga. La fusión ayuda con las claves duplicadas, no con muchas claves distintas; para eso, usa el [Descarte de carga](../descarte-de-carga/) o el [Mamparo](../mamparo/).
 
@@ -265,11 +265,11 @@ La tensión central está entre compartir y aislar. Compartir un resultado en vu
 
 ## Patrones relacionados
 
-- [Caché lateral](../caché-lateral/): el lugar más común para agregar la fusión, en el camino del fallo de caché.
+- [Caché lateral](../caché-lateral/): el lugar más común para añadir la fusión, en el camino del fallo de caché.
 - [Caché de lectura directa](../caché-de-lectura-directa/): una caché que carga ante un fallo es el hogar natural de un fusionador integrado.
 - [Memoización](../memoización/): guarda en caché los resultados completados; la fusión comparte los resultados que todavía se están calculando.
 - [Lote de solicitudes](../lote-de-solicitudes/): agrupa solicitudes distintas en un mensaje; la fusión une las idénticas.
-- [Solicitudes de cobertura](../solicitudes-de-cobertura/): agrega duplicados a propósito para reducir la latencia, el intercambio inverso.
+- [Solicitudes de cobertura](../solicitudes-de-cobertura/): añade duplicados a propósito para reducir la latencia, el intercambio inverso.
 - [Descarte de carga](../descarte-de-carga/): protege el backend cuando la sobrecarga la causan claves distintas, no duplicados.
 - [Tormenta de reintentos](../tormenta-de-reintentos/): otra fuente de carga duplicada sincronizada que la fusión puede suavizar.
 

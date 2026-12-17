@@ -205,7 +205,7 @@ Vale la pena copiar dos decisiones. El mensaje expirado se confirma, no se recha
 | Los atrasos después de una caída se reducen solos | Depende de relojes razonablemente sincronizados |
 | El emisor, que conoce la fecha límite de negocio, la fija | Los brokers difieren en cuándo y con qué fiabilidad expiran los mensajes |
 | Los mensajes expirados pueden alimentar un canal de mensajes muertos para tener visibilidad | La expiración silenciosa sin métricas oculta el retraso de los consumidores |
-| Los solicitantes y los respondedores pueden acordar la misma fecha límite | Agrega un encabezado que cada productor y consumidor debe respetar de forma consistente |
+| Los solicitantes y los respondedores pueden acordar la misma fecha límite | Añade un encabezado que cada productor y consumidor debe respetar de forma consistente |
 
 La tensión central está entre la frescura y la completitud. La mensajería normalmente se elige porque no pierde cosas; la expiración pierde cosas intencionalmente. Eso es correcto solo cuando un mensaje tardío vale menos que ningún mensaje. Fija los TTL a partir de la fecha límite de negocio, no de una suposición sobre lo rápidos que son los consumidores, y cuenta siempre las expiraciones. Si el recuento alguna vez es más que ocasional, el TTL no es tu problema: tus consumidores son demasiado lentos.
 
@@ -214,7 +214,7 @@ La tensión central está entre la frescura y la completitud. La mensajería nor
 - **Prefiere la expiración absoluta en la transmisión.** Un TTL relativo es ambiguo una vez que un mensaje se copió, pasó por un puente o se reintentó, porque nadie sabe cuándo empezó a correr el reloj. Conviértelo en una marca de tiempo absoluta en el emisor.
 - **Conoce la semántica de tu broker.** Algunos brokers expiran los mensajes solo cuando llegan a la cabeza de la cola, así que los mensajes expirados pueden ocupar espacio detrás de un consumidor lento. Algunos mueven los mensajes expirados a un destino de mensajes muertos solo si lo habilitas. Lee la documentación de tu broker en lugar de suponer.
 - **Revisa otra vez en el consumidor.** La expiración del broker es una optimización de mejor esfuerzo. La verificación del consumidor es la garantía.
-- **Ten en cuenta la [desviación de reloj](https://en.wikipedia.org/wiki/Clock_skew).** Mantén los servidores sincronizados con NTP y agrega a la comparación una pequeña tolerancia, medida en cientos de milisegundos.
+- **Ten en cuenta la [desviación de reloj](https://en.wikipedia.org/wiki/Clock_skew).** Mantén los servidores sincronizados con NTP y añade a la comparación una pequeña tolerancia, medida en cientos de milisegundos.
 - **No reintentes los mensajes expirados.** Confírmalos y regístralos. Un mensaje expirado que rebota entre las colas de reintento y de mensajes muertos es puro desperdicio.
 - **Propaga las fechas límite.** Si procesar un mensaje llama a servicios posteriores, pasa el tiempo restante, como en la [Propagación de plazos](../propagación-de-plazos/), para que toda la cadena se detenga cuando el mensaje deje de importar.
 - **Prueba con un reloj inyectable.** La opción `now` del ejemplo hace que «este mensaje tiene 25 segundos de antigüedad» sea una preparación de prueba de una sola línea.

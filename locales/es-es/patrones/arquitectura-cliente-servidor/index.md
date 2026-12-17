@@ -51,7 +51,7 @@ Las tiendas necesitan una vista compartida y actual del inventario y los precios
 - **El estado compartido necesita un solo dueño.** Los niveles de existencias, los saldos de cuentas y las reservas deben ser consistentes; muchas copias se desalinean.
 - **Los consumidores son muchos y variados.** Las cajas, un sitio web, una app móvil y una herramienta de informes necesitan los mismos datos en formas distintas.
 - **Los clientes son menos fiables y menos estables.** Se ejecutan en dispositivos que no controlas, se desconectan y pueden ser manipulados. Las reglas de negocio impuestas solo en el cliente son sugerencias.
-- **La red no es gratis.** Cada solicitud agrega latencia y puede fallar, agotar su tiempo de espera o llegar dos veces.
+- **La red no es gratis.** Cada solicitud añade latencia y puede fallar, agotar su tiempo de espera o llegar dos veces.
 - **Lo central se vuelve un cuello de botella.** Un solo servidor es un límite de capacidad y un punto único de fallo.
 - **Evolución independiente.** Quieres actualizar el servidor sin obligar a cada cliente a actualizarse el mismo día, y al revés.
 
@@ -226,8 +226,8 @@ La regla «nunca vendas existencias que no tienes» vive solo en el servidor; un
 - Los participantes tienen roles y recursos más o menos iguales, y un servidor central sería el único cuello de botella; considera la [Arquitectura entre pares](../arquitectura-entre-pares/).
 - La aplicación debe funcionar por completo sin conexión durante periodos largos, y no hay una autoridad central disponible; usa diseños local-first con replicación, por ejemplo un [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/).
 - El servidor debe empujar eventos a muchos consumidores a medida que ocurren y los clientes sobre todo escuchan; una [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/) con un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) encaja mejor que el sondeo repetido.
-- Los clientes y los servidores necesitan transparencia de ubicación, descubrimiento dinámico y muchos servicios heterogéneos; agrega un [Intermediario](../intermediario/) entre ellos.
-- Todo se ejecuta en un solo proceso en una sola máquina. Una frontera de red agrega modos de fallo sin ningún beneficio.
+- Los clientes y los servidores necesitan transparencia de ubicación, descubrimiento dinámico y muchos servicios heterogéneos; añade un [Intermediario](../intermediario/) entre ellos.
+- Todo se ejecuta en un solo proceso en una sola máquina. Una frontera de red añade modos de fallo sin ningún beneficio.
 
 ## Ventajas y desventajas
 
@@ -247,7 +247,7 @@ La tensión central es la centralización. Poner el recurso y sus reglas en un s
 - **Nunca confíes en el cliente.** Valida cada entrada en el servidor, aunque el cliente ya la haya validado.
 - **Prefiere el manejo de solicitudes sin estado.** Mantén el estado de la sesión en la solicitud (un token) o en un almacén compartido, para que cualquier réplica pueda atender cualquier solicitud y puedas escalar horizontalmente.
 - **Diseña para los fallos parciales.** Los clientes necesitan un [Tiempo de espera](../tiempo-de-espera/) en cada llamada, un comportamiento cuidadoso de [Reintento](../reintento/) y operaciones idempotentes en el servidor.
-- **Versiona el protocolo.** Agrega campos en lugar de cambiarlos; da soporte a los clientes viejos durante un periodo definido. Las cajas de las tiendas pueden actualizarse semanas después que el servidor.
+- **Versiona el protocolo.** Añade campos en lugar de cambiarlos; da soporte a los clientes antiguos durante un periodo definido. Las cajas de las tiendas pueden actualizarse semanas después que el servidor.
 - **Elige el estilo de interacción de forma deliberada.** [Solicitud-respuesta](../solicitud-respuesta/) sobre HTTP es lo predeterminado; los frameworks de [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/) como gRPC hacen que las llamadas parezcan locales, lo cual es cómodo y puede esconder los costes de red.
 - **Dale a la API la forma de cada tipo de cliente cuando divergen.** Una [Pasarela de API](../pasarela-de-api/) o los [Backends para frontends](../backends-para-frontends/) se ubican del lado del servidor y adaptan las respuestas para los clientes web, móviles y de socios.
 - **Prueba el contrato.** Comparte tipos o un esquema (OpenAPI, Protocol Buffers) entre el cliente y el servidor, y ejecuta pruebas de contrato en ambas compilaciones.
@@ -264,7 +264,7 @@ La tensión central es la centralización. Poner el recurso y sus reglas en un s
 
 - [Arquitectura entre pares](../arquitectura-entre-pares/): la alternativa simétrica, donde cada nodo es cliente y servidor a la vez.
 - [Arquitectura en capas](../arquitectura-en-capas/): la estructura interna habitual de un servidor, y la base de los despliegues de n niveles.
-- [Intermediario](../intermediario/): agrega un intermediario que localiza servidores y reenvía solicitudes, desacoplando a los clientes de la ubicación de los servidores.
+- [Intermediario](../intermediario/): añade un intermediario que localiza servidores y reenvía solicitudes, desacoplando a los clientes de la ubicación de los servidores.
 - [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/): una forma en que los clientes llaman a los servidores, haciendo que las llamadas remotas parezcan locales.
 - [Solicitud-respuesta](../solicitud-respuesta/): el intercambio básico de mensajes en el que se apoya cliente-servidor.
 - [Pasarela de API](../pasarela-de-api/): un solo punto de entrada del lado del servidor frente a muchos servidores.

@@ -57,7 +57,7 @@ Cada fallo es raro, pero con miles de pedidos por hora en muchas instancias, «r
 - **Las operaciones de negocio abarcan varios pasos.** Recibir una solicitud, cambiar el estado y responder forman una unidad lógica.
 - **Las caídas ocurren entre pasos.** Los procesos se matan, los contenedores se reprograman, las redes se particionan.
 - **La base de datos y el broker son gestores de recursos separados.** Hacer que confirmen juntos requiere un protocolo de transacciones distribuidas o un diseño que evite necesitarlo.
-- **Las transacciones distribuidas son caras.** La [confirmación en dos fases](https://en.wikipedia.org/wiki/Two-phase_commit_protocol) agrega latencia, necesita soporte de coordinador en cada participante y se bloquea cuando el coordinador falla. Muchos brokers modernos no la admiten en absoluto.
+- **Las transacciones distribuidas son caras.** La [confirmación en dos fases](https://en.wikipedia.org/wiki/Two-phase_commit_protocol) añade latencia, necesita soporte de coordinador en cada participante y se bloquea cuando el coordinador falla. Muchos brokers modernos no la admiten en absoluto.
 - **La reentrega es el mecanismo habitual de recuperación.** Si el trabajo se revierte, el mensaje vuelve, así que el procesamiento debe tolerar ver el mismo mensaje otra vez.
 
 ## Solución

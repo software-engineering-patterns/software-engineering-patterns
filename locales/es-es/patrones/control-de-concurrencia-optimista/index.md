@@ -38,7 +38,7 @@ OCC, bloqueo optimista (optimistic locking, aunque no se retiene ningún candado
 
 ## Intención
 
-Evitar las actualizaciones perdidas y las escrituras inconsistentes sin hacer que los lectores y los escritores se esperen entre sí, detectando los conflictos al momento de confirmar en lugar de prevenirlos de antemano.
+Evitar las actualizaciones perdidas y las escrituras inconsistentes sin hacer que los lectores y los escritores se esperen entre sí, detectando los conflictos en el momento de confirmar en lugar de prevenirlos de antemano.
 
 ## Problema
 
@@ -51,7 +51,7 @@ El mismo problema aparece con las personas. Una persona de soporte abre el formu
 ## Contexto y fuerzas
 
 - **Los conflictos son poco comunes.** La mayoría de las transacciones concurrentes tocan registros distintos.
-- **Esperar es costoso.** Los candados agregan latencia, reducen el rendimiento y arriesgan el [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) y los candados atascados.
+- **Esperar es costoso.** Los candados añaden latencia, reducen el rendimiento y arriesgan el [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) y los candados atascados.
 - **Las actualizaciones perdidas son inaceptables.** Las sobrescrituras silenciosas corrompen inventarios, saldos y documentos.
 - **Cierto trabajo abarca periodos largos.** Las ediciones de las personas usuarias y los flujos de varias solicitudes no pueden retener candados.
 - **El retrabajo debe ser costeable.** Una transacción abortada rehace sus lecturas y su cómputo, lo que está bien si eso es barato y no tiene efectos secundarios.
@@ -229,9 +229,9 @@ La tensión central está entre esperar y rehacer. El bloqueo pesimista hace que
 ## Notas de implementación
 
 - **Versión, no marca de tiempo, cuando puedas.** Un entero que crece de forma monótona no tiene ambigüedad. Las marcas de tiempo pueden coincidir dentro de la resolución del reloj y desviarse entre servidores.
-- **Cada camino de escritura debe revisar.** Un script de administración que actualiza filas sin el predicado de versión reintroduce las actualizaciones perdidas. Muchos mapeadores objeto-relacionales (`@Version` de Hibernate, los tokens de concurrencia de Entity Framework) agregan la revisión automáticamente.
+- **Cada camino de escritura debe revisar.** Un script de administración que actualiza filas sin el predicado de versión reintroduce las actualizaciones perdidas. Muchos mapeadores objeto-relacionales (`@Version` de Hibernate, los tokens de concurrencia de Entity Framework) añaden la revisión automáticamente.
 - **Vuelve a leer y a decidir al reintentar.** La regla de negocio debe evaluarse de nuevo contra el estado fresco, como hace `reserveStock`.
-- **Acota los reintentos y agrega fluctuación.** Combina el bucle de reintentos con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) y ríndete después de unos cuantos intentos con un error claro.
+- **Acota los reintentos y añade fluctuación.** Combina el bucle de reintentos con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) y ríndete después de unos cuantos intentos con un error claro.
 - **Valida todo el conjunto de lectura cuando importe.** Una revisión de versión sobre la fila que escribes no protege las decisiones basadas en otras filas que leíste. Incluye esas versiones en la revisión, o usa el aislamiento serializable de la base de datos.
 - **Conoce tu nivel de aislamiento.** Muchas bases de datos implementan el [control de concurrencia multiversión](https://en.wikipedia.org/wiki/Multiversion_concurrency_control) y el [aislamiento de instantánea](https://en.wikipedia.org/wiki/Snapshot_isolation), que son optimistas en sí mismos. El nivel serializable de PostgreSQL aborta las transacciones en conflicto con un fallo de serialización que debes reintentar.
 - **Haz observables los conflictos.** Cuenta los errores de conflicto por entidad; una tasa en aumento es tu señal de que un registro se ha vuelto caliente.

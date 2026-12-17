@@ -34,7 +34,7 @@ La [Twelve-Factor App](https://en.wikipedia.org/wiki/Twelve-Factor_App_methodolo
 
 ## También conocido como
 
-Aplicación 12 factores (12-Factor App), los doce factores (the twelve factors). *Beyond the Twelve-Factor App* de Kevin Hoffman extiende la lista a quince, agregando API primero, telemetría y autenticación y autorización.
+Aplicación 12 factores (12-Factor App), los doce factores (the twelve factors). *Beyond the Twelve-Factor App* de Kevin Hoffman extiende la lista a quince, añadiendo API primero, telemetría y autenticación y autorización.
 
 ## Intención
 
@@ -244,7 +244,7 @@ La tensión central está entre la portabilidad y la riqueza. Los factores hacen
 - [Configuración externalizada](../configuración-externalizada/): el patrón general detrás del factor III, incluidos los servidores de configuración que van más allá de las variables de entorno.
 - [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/): la práctica de entrega que el factor V hace posible.
 - [Infraestructura inmutable](../infraestructura-inmutable/): aplica la idea de la publicación inmutable a los servidores además del código.
-- [Escalado automático](../escalado-automático/): depende de los factores VI, VIII y IX para agregar y quitar procesos de forma segura.
+- [Escalado automático](../escalado-automático/): depende de los factores VI, VIII y IX para añadir y quitar procesos de forma segura.
 - [Agregación de registros](../agregación-de-registros/): el lado de la plataforma del factor XI.
 - [Registro estructurado](../registro-estructurado/): hace que el flujo de registros del factor XI se pueda buscar.
 - [Chasis de microservicios](../chasis-de-microservicios/): empaqueta el comportamiento de doce factores en una base reutilizable para los servicios nuevos.

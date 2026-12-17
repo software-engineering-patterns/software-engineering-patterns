@@ -39,7 +39,7 @@ Definir una familia de algoritmos, encapsular cada uno y hacerlos intercambiable
 
 ## Problema
 
-Imagina el servicio de checkout de una tienda en línea. Necesita una cotización de envío para cada carrito. En la primera versión había una regla: una tarifa fija de 5,99 $. Luego el negocio agregó envío gratis por encima de 75 $. Después los artículos pesados necesitaron precios por peso. Luego una empresa de mensajería premium necesitó una cotización en tiempo real desde su API, y el equipo del marketplace quiso que los vendedores eligieran su propia regla.
+Imagina el servicio de checkout de una tienda en línea. Necesita una cotización de envío para cada carrito. En la primera versión había una regla: una tarifa fija de 5,99 $. Luego el negocio añadió envío gratis por encima de 75 $. Después los artículos pesados necesitaron precios por peso. Luego una empresa de mensajería premium necesitó una cotización en tiempo real desde su API, y el equipo del marketplace quiso que los vendedores eligieran su propia regla.
 
 La función ahora tiene este aspecto:
 
@@ -107,7 +107,7 @@ classDiagram
     ShippingStrategy <|.. CarrierApiShipping
 ```
 
-El contexto `Checkout` guarda una `ShippingStrategy`. Cuando calcula un total, le pide una cotización a esa estrategia y sigue con su propio flujo (impuestos, redondeo, totales). Cada estrategia concreta implementa la interfaz a su manera y trae sus propias dependencias. La flecha desde `Checkout` apunta solo a la interfaz, así que agregar una cuarta estrategia no cambia nada en `Checkout`, que es el [Principio abierto-cerrado](../principio-abierto-cerrado/) en acción.
+El contexto `Checkout` guarda una `ShippingStrategy`. Cuando calcula un total, le pide una cotización a esa estrategia y sigue con su propio flujo (impuestos, redondeo, totales). Cada estrategia concreta implementa la interfaz a su manera y trae sus propias dependencias. La flecha desde `Checkout` apunta solo a la interfaz, así que añadir una cuarta estrategia no cambia nada en `Checkout`, que es el [Principio abierto-cerrado](../principio-abierto-cerrado/) en acción.
 
 ## Ejemplo
 
@@ -245,7 +245,7 @@ const result = await new Checkout(fixed, 0.1).total(cart);
 - Un condicional sobre un código de tipo o una cadena de modo decide el algoritmo, y el mismo condicional aparece en varios lugares.
 - Las variantes tienen dependencias distintas, y quieres que cada una se pueda construir y probar por su cuenta.
 - El algoritmo debe elegirse o intercambiarse en tiempo de ejecución, a partir de la configuración, la entrada del usuario, un ajuste del inquilino o un experimento.
-- Quieres que terceros u otros equipos agreguen variantes sin editar tu código central (un punto de extensión para plugins).
+- Quieres que terceros u otros equipos añadan variantes sin editar tu código central (un punto de extensión para plugins).
 - Una familia de clases relacionadas difiere solo en un comportamiento; colápsalas en una clase más estrategias.
 
 ## Cuándo no usarlo
@@ -261,9 +261,9 @@ const result = await new Checkout(fixed, 0.1).total(cart);
 | Ventajas | Desventajas |
 | --- | --- |
 | Elimina los condicionales repetidos; cada variante vive en un solo lugar | Más tipos y archivos; el flujo es más difícil de seguir leyendo de arriba abajo |
-| Se agregan variantes nuevas sin editar el contexto | Los clientes deben saber lo suficiente de las variantes para elegir una |
+| Se añaden variantes nuevas sin editar el contexto | Los clientes deben saber lo suficiente de las variantes para elegir una |
 | Cada variante es pequeña, enfocada y fácil de probar de forma unitaria por separado | La interfaz debe servir a cada variante, así que puede volverse demasiado amplia o demasiado vaga |
-| El comportamiento se puede intercambiar en tiempo de ejecución y componer con otros objetos | Pasar datos a estrategias que no los necesitan, o que las estrategias accedan de vuelta al contexto, agrega acoplamiento |
+| El comportamiento se puede intercambiar en tiempo de ejecución y componer con otros objetos | Pasar datos a estrategias que no los necesitan, o que las estrategias accedan de vuelta al contexto, añade acoplamiento |
 | Las pruebas del contexto usan falsos triviales en lugar de dependencias reales | La indirección hace que «ir a la definición» aterrice en una interfaz en lugar del código que se ejecuta |
 
 La tensión central está entre la flexibilidad y lo directo. Una sentencia `switch` muestra cada regla en una pantalla, lo cual es agradable cuando hay tres reglas estables y doloroso cuando hay doce que pertenecen a cuatro equipos. La Estrategia cambia ese único lugar legible por muchos lugares pequeños y aislados con una costura limpia entre ellos. Haz el cambio cuando la variación sea real y recurrente, mantén la interfaz tan estrecha como lo permita la variante más difícil y pon la lógica de selección en un lugar evidente para que quienes leen todavía puedan encontrar qué estrategia se ejecuta.
@@ -274,7 +274,7 @@ La tensión central está entre la flexibilidad y lo directo. Una sentencia `swi
 - **Prefiere funciones para estrategias sin estado y de un solo método.** Un `type Comparator = (a, b) => number` es una estrategia sin ceremonia. Cambia a clases u objetos cuando una estrategia necesite configuración, varios métodos o una identidad (como el `id` de arriba).
 - **Haz opcional la estrategia cuando haya un valor predeterminado razonable.** Un contexto con una estrategia predeterminada es fácil de usar y sigue abierto al reemplazo. Una estrategia de [Objeto nulo](../objeto-nulo/) (por ejemplo, «sin descuento») a menudo elimina una verificación de nulos.
 - **Mantén la selección en un solo lugar.** Un registro `Map`, una fábrica o tu contenedor de inyección de dependencias debería ser dueño del mapeo de la configuración a la estrategia. Si encuentras `instanceof FlatRateShipping` en el contexto, la abstracción tiene una fuga.
-- **Usa el sistema de tipos para mantener el conjunto cerrado o abierto a propósito.** Si las variantes son un conjunto cerrado que te pertenece, una unión de literales de cadena más un `Record<ShippingMethodId, ShippingStrategy>` hace que el compilador señale una estrategia faltante. Si código externo debe agregar variantes, expón la interfaz y una función de registro.
+- **Usa el sistema de tipos para mantener el conjunto cerrado o abierto a propósito.** Si las variantes son un conjunto cerrado que te pertenece, una unión de literales de cadena más un `Record<ShippingMethodId, ShippingStrategy>` hace que el compilador señale una estrategia faltante. Si código externo debe añadir variantes, expón la interfaz y una función de registro.
 - **Las estrategias sin estado se pueden compartir.** Una sola instancia puede servir a cada contexto y a cada solicitud. Las estrategias con estado mutable no deben compartirse entre solicitudes concurrentes.
 - **Prueba ambos lados.** Prueba cada estrategia concreta como una unidad pura, prueba el contexto con una estrategia falsa y conserva una prueba de integración que ejecute el cableado real.
 - **Llega por refactorización.** Rara vez necesitas empezar con la Estrategia. [Reemplazar lógica condicional con estrategia](../reemplazar-lógica-condicional-con-estrategia/) y [Reemplazar condicional con polimorfismo](../reemplazar-condicional-con-polimorfismo/) describen la ruta segura y paso a paso del `switch` al patrón.

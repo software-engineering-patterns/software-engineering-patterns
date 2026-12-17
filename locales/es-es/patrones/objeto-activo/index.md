@@ -319,7 +319,7 @@ El sirviente espera una escritura de 20 ms a la mitad de `reserve`, que es justo
 ## Cuándo no usarlo
 
 - Las operaciones son cortas y la contención es baja. Un [Objeto monitor](../objeto-monitor/) o un candado simple cuestan mucho menos que una cola y un cambio de contexto por llamada.
-- Quienes llaman necesitan el resultado de inmediato y igualmente esperarían el futuro en la siguiente línea; agregaste latencia y no ganaste nada.
+- Quienes llaman necesitan el resultado de inmediato y igualmente esperarían el futuro en la siguiente línea; añadiste latencia y no ganaste nada.
 - El trabajo está limitado por CPU y es paralelizable. Un objeto activo ejecuta una solicitud a la vez; usa un [Pool de hilos](../pool-de-hilos/) o la [Bifurcación-unión](../bifurcación-unión/) en su lugar.
 - Necesitas muchos componentes independientes que serialicen cada uno su propio estado y se envíen mensajes entre sí. Eso es el [Modelo de actores](../modelo-de-actores/), con su supervisión y su direccionamiento, en lugar de un objeto activo construido a mano.
 - El estado vive en una base de datos que ya proporciona transacciones o el [Control de concurrencia optimista](../control-de-concurrencia-optimista/); serializar en memoria duplica ese trabajo y se rompe en cuanto ejecutas dos instancias.
@@ -330,7 +330,7 @@ El sirviente espera una escritura de 20 ms a la mitad de `reserve`, que es justo
 | --- | --- |
 | El código del sirviente no necesita candados y es fácil de razonar | Cada llamada paga la asignación, el encolado y un salto de hilo o de tarea |
 | Quienes llaman nunca se bloquean en el sirviente | Los resultados llegan después; quienes llaman deben gestionar futuros y errores de forma asíncrona |
-| Las guardas permiten que las llamadas esperen precondiciones sin bloquear a otras | Una guarda que nunca se vuelve verdadera deja una solicitud encolada para siempre a menos que agregues plazos |
+| Las guardas permiten que las llamadas esperen precondiciones sin bloquear a otras | Una guarda que nunca se vuelve verdadera deja una solicitud encolada para siempre a menos que añadas plazos |
 | El planificador puede aplicar políticas de orden | Un solo planificador es un techo de rendimiento y un punto único de contención |
 | Es fácil probar el sirviente por sí solo, de forma síncrona | Depurar es más difícil: las trazas de pila se detienen en la cola |
 
@@ -341,7 +341,7 @@ La tensión central está entre la simplicidad dentro del objeto y el coste en s
 - **Acota la lista de activación.** Una cola sin límite esconde la sobrecarga hasta que se acaba la memoria. Rechaza con un error claro, como hace `QueueFullError`, y deja que quienes llaman apliquen el [Descarte de carga](../descarte-de-carga/) o retrocedan.
 - **Dales plazos a las guardas.** Una solicitud con guarda sin tiempo de espera es una fuga esperando a pasar. El ejemplo despierta al planificador cuando pasa un plazo para que la solicitud pueda ejecutarse y fallar de forma limpia.
 - **Buscar solicitudes ejecutables es O(n).** Eso está bien para cientos de solicitudes encoladas. Para más, mantén colas separadas por condición de guarda y vuelve a revisar solo aquellas que un cambio de estado podría afectar.
-- **Hilos reales.** En Java o C++, el planificador se ejecuta en un hilo dedicado y la lista de activación es una cola segura para hilos. En JavaScript puedes poner el sirviente en un worker (`worker_threads` o un Web Worker) y usar `postMessage` como la lista de activación, lo que agrega paralelismo real con quien llama al coste de copiar los argumentos.
+- **Hilos reales.** En Java o C++, el planificador se ejecuta en un hilo dedicado y la lista de activación es una cola segura para hilos. En JavaScript puedes poner el sirviente en un worker (`worker_threads` o un Web Worker) y usar `postMessage` como la lista de activación, lo que añade paralelismo real con quien llama al coste de copiar los argumentos.
 - **No vuelvas a llamar al proxy desde el sirviente para esperarlo.** El planificador está ocupado ejecutando la solicitud actual, así que la solicitud anidada nunca puede empezar: un interbloqueo consigo mismo.
 - **Prueba el sirviente directamente.** Es una clase simple; prueba unitariamente sus reglas de forma síncrona y conserva unas cuantas pruebas de integración para el orden y el comportamiento de las guardas.
 

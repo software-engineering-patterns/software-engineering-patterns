@@ -73,7 +73,7 @@ La parte difícil es elegir las propiedades. Algunas familias fiables:
 - **Oráculos.** Compara contra una implementación más simple, más lenta o más antigua que se sabe correcta. Durante una reescritura, el código heredado es un buen oráculo.
 - **Relaciones metamórficas.** Cómo cambia la salida cuando cambia la entrada: añadir un artículo nunca baja el total del carrito.
 - **Idempotencia.** Hacer algo dos veces es igual a hacerlo una vez: normalizar una dirección dos veces da el mismo resultado que una.
-- **Modelos con estado.** Corre secuencias aleatorias de comandos contra el sistema y un modelo simple (por ejemplo, un mapa en memoria que sustituye a una caché), y verifica que coincidan después de cada paso.
+- **Modelos con estado.** Ejecuta secuencias aleatorias de comandos contra el sistema y un modelo simple (por ejemplo, un mapa en memoria que sustituye a una caché), y verifica que coincidan después de cada paso.
 
 Las pruebas basadas en propiedades no reemplazan a los ejemplos. Unos cuantos ejemplos documentan el comportamiento típico y fijan los casos conocidos; las propiedades exploran el espacio a su alrededor.
 
@@ -197,7 +197,7 @@ Intenta cambiar `padStart(2, "0")` por nada: la propiedad falla, y la reducción
 
 - El comportamiento es una lista de decisiones de negocio específicas sin regla general («los miembros Gold en Ohio tienen envío gratis los martes»). Los ejemplos, quizá como una [Prueba parametrizada](../prueba-parametrizada/), lo expresan con más claridad.
 - La única propiedad que se te ocurre repite la implementación. Una prueba que calcula el valor esperado con el mismo algoritmo no demuestra nada.
-- El código es lento o tiene efectos secundarios caros (llamadas de red reales, bases de datos reales), lo que hace poco práctico correr cientos de veces cada prueba. Prueba en su lugar un núcleo de [Función pura](../función-pura/).
+- El código es lento o tiene efectos secundarios caros (llamadas de red reales, bases de datos reales), lo que hace poco práctico ejecutar cientos de veces cada prueba. Prueba en su lugar un núcleo de [Función pura](../función-pura/).
 - Quieres encontrar caídas y agujeros de seguridad en un analizador o un formato binario desde fuera, con guía de cobertura durante horas de ejecución. Eso son las [Pruebas de fuzzing](../pruebas-de-fuzzing/), que complementan las pruebas basadas en propiedades.
 - El equipo necesita primero una red de seguridad contra regresiones para la salida heredada. La [Prueba de caracterización](../prueba-de-caracterización/) o las [Pruebas de aprobación](../pruebas-de-aprobación/) te llevan ahí más rápido.
 
@@ -235,7 +235,7 @@ La tensión central está entre la amplitud y la precisión. Una propiedad cubre
 ## Patrones relacionados
 
 - [Pruebas de fuzzing](../pruebas-de-fuzzing/): también generan entradas, pero sobre todo malformadas, normalmente guiadas por cobertura, buscando caídas en lugar de verificar reglas enunciadas.
-- [Prueba parametrizada](../prueba-parametrizada/): corre una prueba sobre una tabla fija de ejemplos escritos a mano; las propiedades generan la tabla.
+- [Prueba parametrizada](../prueba-parametrizada/): ejecuta una prueba sobre una tabla fija de ejemplos escritos a mano; las propiedades generan la tabla.
 - [Pruebas de mutación](../pruebas-de-mutación/): evalúan si las pruebas, incluidas las propiedades, detectan fallos inyectados.
 - [Prueba de caracterización](../prueba-de-caracterización/): registra salidas actuales específicas; una implementación antigua usada como oráculo convierte la caracterización en una propiedad.
 - [Pruebas de aprobación](../pruebas-de-aprobación/): verifican salidas completas contra archivos aprobados, el extremo opuesto de la escala de precisión.

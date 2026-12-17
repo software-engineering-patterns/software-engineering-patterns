@@ -22,7 +22,7 @@ related:
   - traductor-de-mensajes
   - métricas-de-aplicación
   - agregación-de-registros
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - capa-anticorrupción
 ---
 # Contenedor adaptador
@@ -172,7 +172,7 @@ createServer(async (req, res) => {
 }).listen(Number(process.env.METRICS_PORT ?? 9102));
 ```
 
-Usarlo no requiere nada del servicio de guías. El equipo de operaciones agrega el pod a la configuración de recolección (o lo anota, según cómo funcione el descubrimiento en tu clúster) y escribe la alerta que quería en el lenguaje habitual de la plataforma. Esta es la misma salida revisada en una prueba unitaria, que es donde se detectan la mayoría de los errores de los adaptadores:
+Usarlo no requiere nada del servicio de guías. El equipo de operaciones añade el pod a la configuración de recolección (o lo anota, según cómo funcione el descubrimiento en tu clúster) y escribe la alerta que quería en el lenguaje habitual de la plataforma. Esta es la misma salida revisada en una prueba unitaria, que es donde se detectan la mayoría de los errores de los adaptadores:
 
 ```typescript
 import assert from "node:assert/strict";
@@ -200,7 +200,7 @@ Fíjate en las decisiones semánticas que toma el adaptador. Los recuentos de to
 
 ## Cuándo no usarlo
 
-- Eres dueño de la aplicación y puedes agregar la interfaz estándar directamente, por ejemplo, con una biblioteca de métricas. La instrumentación nativa es más barata y más fiel.
+- Eres dueño de la aplicación y puedes añadir la interfaz estándar directamente, por ejemplo, con una biblioteca de métricas. La instrumentación nativa es más barata y más fiel.
 - La plataforma ya admite bien el formato nativo de la aplicación (muchos colectores leen directamente los formatos comunes).
 - La traducción pierde tanto que el resultado engaña más de lo que informa; arregla la fuente en su lugar.
 - Un traductor central puede hacer el trabajo sin acceso local, y la carga extra por pod de un adaptador no se justifica.
@@ -242,7 +242,7 @@ La tensión central está entre la uniformidad y la fidelidad. El adaptador hace
 - [Traductor de mensajes](../traductor-de-mensajes/): convierte los formatos de datos entre aplicaciones en un sistema de mensajería.
 - [Métricas de aplicación](../métricas-de-aplicación/): la telemetría estandarizada que produce un adaptador de métricas.
 - [Agregación de registros](../agregación-de-registros/): el almacén central que alimentan los adaptadores de registros.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): un adaptador puede sintetizar un extremo de salud estándar para una aplicación que no tiene ninguno.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): un adaptador puede sintetizar un extremo de salud estándar para una aplicación que no tiene ninguno.
 - [Capa anticorrupción](../capa-anticorrupción/): traducción a nivel del modelo de dominio en lugar del nivel operativo.
 
 ## Referencias y lecturas adicionales

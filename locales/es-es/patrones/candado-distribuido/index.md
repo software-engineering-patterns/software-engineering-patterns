@@ -95,7 +95,7 @@ El worker 1 adquiere el candado de forma atómica; el intento del worker 2 falla
 
 ## Ejemplo
 
-Este candado en TypeScript usa comandos de Redis mediante una pequeña interfaz cliente: `SET key value NX PX ttl` para adquirir, y scripts de Lua para extender y liberar solo cuando quien llama todavía es el dueño. Es adecuado para los candados de eficiencia. La sección de uso muestra dónde un candado de corrección agregaría el cercado.
+Este candado en TypeScript usa comandos de Redis mediante una pequeña interfaz cliente: `SET key value NX PX ttl` para adquirir, y scripts de Lua para extender y liberar solo cuando quien llama todavía es el dueño. Es adecuado para los candados de eficiencia. La sección de uso muestra dónde un candado de corrección añadiría el cercado.
 
 ```typescript
 export interface RedisLike {
@@ -195,7 +195,7 @@ Fíjate en el comentario sobre `generateInvoice`. La revisión de aborto reduce 
 - El recurso es una base de datos que admite transacciones o escrituras condicionales. Usa en su lugar el [Control de concurrencia optimista](../control-de-concurrencia-optimista/), una restricción única o un candado de fila en una transacción corta.
 - Necesitas una sola instancia activa de larga duración, como un planificador o un primario. La [Elección de líder](../elección-de-líder/) es el patrón hecho a propósito, aunque normalmente descansa sobre el mismo mecanismo de arrendamiento.
 - Estás bloqueando un registro de negocio mientras una persona usuaria lo edita durante minutos u horas; eso es un [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/), una preocupación distinta, a nivel de aplicación.
-- Necesitas corrección, pero tu servicio de candados es un solo nodo o un almacén replicado sin consenso, y no puedes agregar cercado.
+- Necesitas corrección, pero tu servicio de candados es un solo nodo o un almacén replicado sin consenso, y no puedes añadir cercado.
 - Trabajo de alto rendimiento que podría particionarse en su lugar: dale a cada worker su propio fragmento de claves y evita el candado por completo.
 
 ## Ventajas y desventajas
@@ -203,10 +203,10 @@ Fíjate en el comentario sobre `generateInvoice`. La revisión de aborto reduce 
 | Ventajas | Desventajas |
 | --- | --- |
 | Modelo mental simple: adquirir, trabajar, liberar | No puede garantizar la exclusión por sí solo; las pausas y los problemas de reloj lo rompen |
-| Funciona entre lenguajes, hosts y servicios | Agrega una dependencia de la disponibilidad del servicio de candados |
+| Funciona entre lenguajes, hosts y servicios | Añade una dependencia de la disponibilidad del servicio de candados |
 | La expiración evita que los titulares caídos bloqueen para siempre | Ajustar el TTL es un equilibrio entre el tiempo de recuperación y la expiración falsa |
-| Los servicios basados en consenso dan garantías fuertes | Los servicios basados en consenso agregan latencia y coste operativo |
-| Barato de agregar para los casos de uso de eficiencia | Es fácil confundir un candado de eficiencia con un candado de corrección |
+| Los servicios basados en consenso dan garantías fuertes | Los servicios basados en consenso añaden latencia y coste operativo |
+| Barato de añadir para los casos de uso de eficiencia | Es fácil confundir un candado de eficiencia con un candado de corrección |
 
 La tensión central está entre la vivacidad y la seguridad. Un candado que nunca expira es seguro mientras su titular vive y bloquea el sistema para siempre cuando muere. Un candado que expira mantiene el sistema en movimiento, pero permite, con una sincronización poco común, dos titulares. Ningún valor de TTL elimina esa ventana, porque un proceso no puede detectar su propia pausa. La resolución honesta es decidir qué tipo de candado necesitas: acepta un solape poco común y haz idempotente el trabajo, o haz que el recurso protegido haga cumplir la exclusión con tokens de cercado.
 

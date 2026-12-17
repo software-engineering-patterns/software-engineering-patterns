@@ -86,7 +86,7 @@ export class AvailabilityBadge {
 
 Mira lo que sale mal en la práctica:
 
-- Para probar unitariamente `AvailabilityBadge`, debes escribir un falso con siete métodos, seis de los cuales lanzan «not implemented». Cada vez que alguien agrega un método a `InventoryService`, cada falso de la base de código se rompe.
+- Para probar unitariamente `AvailabilityBadge`, debes escribir un falso con siete métodos, seis de los cuales lanzan «not implemented». Cada vez que alguien añade un método a `InventoryService`, cada falso de la base de código se rompe.
 - Cuando el equipo de auditoría cambia `exportAuditCsv` para que transmita las filas en flujo, la compilación del paquete de la tienda se rompe, y hay que volver a desplegarlo por un cambio que no le importa.
 - Quien revisa el código no puede saber por el constructor que el indicador solo lee. En principio podría ajustar recuentos o reconstruir índices.
 - Quien escribe una caché de solo lectura delante del inventario debe implementar `reserve` y `adjustCount` de algún modo, normalmente lanzando un error, lo que viola el [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/).
@@ -208,7 +208,7 @@ Una caché de lectura directa ahora puede implementar solo `StockReader`, con ho
 
 - La interfaz ya es pequeña y cohesiva, y cada cliente usa la mayor parte de ella.
 - Hay un solo cliente. Divide después si aparece un segundo cliente con necesidades distintas.
-- Dividir produciría un montón de interfaces de un solo método cuyos nombres no agregan nada sobre el nombre del método mismo. En TypeScript, un tipo de función a menudo encaja mejor para una sola operación.
+- Dividir produciría un montón de interfaces de un solo método cuyos nombres no añaden nada sobre el nombre del método mismo. En TypeScript, un tipo de función a menudo encaja mejor para una sola operación.
 - Las operaciones deben usarse juntas para ser correctas (por ejemplo `begin`, `commit` y `rollback`), y separarlas permitiría que los clientes las usaran mal.
 - Las API remotas donde cada interfaz extra significa otro endpoint, otro esquema y otra versión que mantener. Ahí, las operaciones de grano grueso a menudo son la decisión correcta; ver [Fachada remota](../fachada-remota/).
 

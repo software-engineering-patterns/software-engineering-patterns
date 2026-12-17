@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-En una arquitectura sin nada compartido cada nodo es autosuficiente: tiene su propia CPU, su memoria y su disco, y es dueño absoluto de una partición de los datos. No hay dos nodos que compartan memoria ni almacenamiento, así que no hay un recurso central por el cual competir. Los nodos cooperan solo enviando mensajes por la red, lo que permite que el sistema escale agregando nodos y limita el daño cuando uno de ellos falla.
+En una arquitectura sin nada compartido cada nodo es autosuficiente: tiene su propia CPU, su memoria y su disco, y es dueño absoluto de una partición de los datos. No hay dos nodos que compartan memoria ni almacenamiento, así que no hay un recurso central por el cual competir. Los nodos cooperan solo enviando mensajes por la red, lo que permite que el sistema escale añadiendo nodos y limita el daño cuando uno de ellos falla.
 
 ## También conocido como
 
@@ -37,18 +37,18 @@ Nada compartido (shared nothing), o SN. Michael Stonebraker nombró y defendió 
 
 ## Intención
 
-Lograr una escalabilidad casi lineal y fallos independientes eliminando cada recurso compartido por el que los nodos competirían de otro modo, para que agregar un nodo agregue capacidad sin agregar coordinación.
+Lograr una escalabilidad casi lineal y fallos independientes eliminando cada recurso compartido por el que los nodos competirían de otro modo, para que añadir un nodo añada capacidad sin añadir coordinación.
 
 ## Problema
 
-Supón que operas un servicio de pedidos en un servidor de base de datos grande. A medida que crece el negocio compras una máquina más grande, y luego otra más grande, hasta que ya no hay una más grande que comprar. Pruebas a poner varios servidores de aplicaciones frente a una cabina de almacenamiento compartida, pero ahora cada servidor compite por los mismos discos, el mismo gestor de bloqueos y el mismo tráfico de coherencia del búfer de caché. Agregar el quinto servidor te da una fracción del rendimiento que te dio el segundo. Y cuando la cabina de almacenamiento tiene una mala tarde, todos los servidores se caen con él.
+Supón que operas un servicio de pedidos en un servidor de base de datos grande. A medida que crece el negocio compras una máquina más grande, y luego otra más grande, hasta que ya no hay una más grande que comprar. Pruebas a poner varios servidores de aplicaciones frente a una cabina de almacenamiento compartida, pero ahora cada servidor compite por los mismos discos, el mismo gestor de bloqueos y el mismo tráfico de coherencia del búfer de caché. Añadir el quinto servidor te da una fracción del rendimiento que te dio el segundo. Y cuando la cabina de almacenamiento tiene una mala tarde, todos los servidores se caen con él.
 
 El problema de fondo es la competencia por los recursos compartidos. Cualquier recurso que todos los nodos tocan en cada solicitud, sea la memoria, una cabina de discos, una tabla de bloqueos o una sola base de datos, se vuelve a la vez el techo de rendimiento y el [punto único de fallo](https://en.wikipedia.org/wiki/Single_point_of_failure).
 
 ## Contexto y fuerzas
 
 - **El escalado vertical se acaba.** Las máquinas más grandes cuestan desproporcionadamente más y al final no existen.
-- **Los recursos compartidos necesitan coordinación.** La memoria compartida necesita coherencia de caché; los discos compartidos necesitan gestores de bloqueos distribuidos. Ambos escalan mal a medida que se agregan nodos.
+- **Los recursos compartidos necesitan coordinación.** La memoria compartida necesita coherencia de caché; los discos compartidos necesitan gestores de bloqueos distribuidos. Ambos escalan mal a medida que se añaden nodos.
 - **La mayor parte del trabajo toca una porción pequeña de los datos.** Los pedidos de un solo cliente, una sola cuenta, la telemetría de un solo dispositivo.
 - **Algo de trabajo abarca muchas porciones.** Los informes, la unicidad global, las transferencias entre cuentas.
 - **Los fallos deberían ser locales.** Perder una máquina debería afectar solo los datos de los que esa máquina es dueña.
@@ -185,7 +185,7 @@ Fíjate en lo que te compra la clave de partición. Hacer un pedido y listar los
 - La carga de trabajo tiene una clave de partición natural (cliente, inquilino, cuenta, dispositivo, región) y la mayoría de las operaciones tocan una sola clave.
 - Quieres que los fallos afecten solo una parte de los datos y no todos.
 - Estás construyendo o eligiendo una plataforma de datos para analítica a gran escala, donde los recorridos masivamente paralelos sobre datos particionados son la carga de trabajo central.
-- Quieres escalar agregando máquinas de uso general en lugar de comprar máquinas cada vez más grandes.
+- Quieres escalar añadiendo máquinas de uso general en lugar de comprar máquinas cada vez más grandes.
 
 ## Cuándo no usarlo
 
@@ -201,7 +201,7 @@ Fíjate en lo que te compra la clave de partición. Hacer un pedido y listar los
 | --- | --- |
 | Escalamiento casi lineal para el trabajo de una sola partición, porque los nodos no compiten | Las consultas y transacciones entre particiones son lentas, complejas o ambas cosas |
 | No hay un recurso compartido que se vuelva cuello de botella o punto único de fallo | Elegir la clave de partición es difícil de deshacer, y una mala elección crea puntos calientes |
-| Los fallos quedan contenidos en las particiones de las que es dueño un nodo | Rebalancear los datos al agregar o quitar nodos es caro y arriesgado |
+| Los fallos quedan contenidos en las particiones de las que es dueño un nodo | Rebalancear los datos al añadir o quitar nodos es caro y arriesgado |
 | Funciona en hardware de uso general | Complejidad operativa: muchas máquinas, replicación, supervisión, fallos parciales |
 | Cada nodo es simple: almacenamiento local, bloqueos locales, caché local | Las restricciones globales (correo único entre todos los clientes) necesitan maquinaria extra |
 
@@ -212,7 +212,7 @@ La tensión central está entre la independencia y la cooperación. Los sistemas
 - **Usa muchas más particiones que nodos.** Las particiones fijas (como en el ejemplo) te permiten rebalancear moviendo particiones completas en lugar de volver a calcular el hash de cada clave. Ver [Particiones fijas](../particiones-fijas/) y [Particiones por rango de claves](../particiones-por-rango-de-claves/).
 - **Replica por disponibilidad, no para compartir.** Cada réplica vive en el propio disco de otro nodo y se actualiza mediante mensajes, normalmente con [Líder y seguidores](../líder-y-seguidores/).
 - **Cuídate de las claves calientes.** Supervisa la carga por partición, y prepárate para dividir una partición caliente o darle a un inquilino desproporcionado su propio nodo.
-- **Haz explícito el trabajo entre particiones.** Exponlo como una ruta de código distinta y más lenta (dispersión-recolección, saga) para que nadie agregue una por accidente.
+- **Haz explícito el trabajo entre particiones.** Exponlo como una ruta de código distinta y más lenta (dispersión-recolección, saga) para que nadie añada una por accidente.
 - **No confundas sin nada compartido con sin estado.** Los servidores de aplicaciones sin estado frente a una sola base de datos compartida son lo opuesto de sin nada compartido en la capa de datos, sin importar cuántos servidores ejecutes.
 
 ## Usos conocidos

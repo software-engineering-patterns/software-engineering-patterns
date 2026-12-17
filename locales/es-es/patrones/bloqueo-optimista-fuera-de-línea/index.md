@@ -258,8 +258,8 @@ En la historia de los agentes de soporte, el guardado de Bob falla con 412, su c
 
 - Los conflictos son frecuentes y el trabajo perdido en una confirmación fallida es caro (un formulario largo de suscripción de seguros, un calendario complejo). Usa un [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/) para que las personas usuarias se enteren antes de empezar.
 - Todo el cambio ocurre dentro de una sola transacción corta de base de datos. El aislamiento de la base de datos y los bloqueos de fila ya lo gestionan.
-- La operación es una actualización conmutativa, como incrementar un contador o agregar a un log. Un `UPDATE ... SET stock = stock - 1` atómico evita los conflictos por completo.
-- Varios registros deben verificarse juntos como una unidad; las versiones por registro se vuelven engorrosas. Agrega un [Bloqueo de grano grueso](../bloqueo-de-grano-grueso/) sobre el grupo.
+- La operación es una actualización conmutativa, como incrementar un contador o añadir a un log. Un `UPDATE ... SET stock = stock - 1` atómico evita los conflictos por completo.
+- Varios registros deben verificarse juntos como una unidad; las versiones por registro se vuelven engorrosas. Añade un [Bloqueo de grano grueso](../bloqueo-de-grano-grueso/) sobre el grupo.
 - No puedes cambiar el esquema o la API para que lleven una versión, y ningún campo cambia de forma fiable con cada actualización.
 
 ## Ventajas y desventajas

@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Las pruebas de mutación miden lo buenas que son tus pruebas para detectar bugs. Una herramienta hace muchos cambios pequeños al código de producción, uno a la vez (cambia un `>=` por `>`, reemplaza una condición con `true`, borra una sentencia), y corre las pruebas contra cada copia cambiada. Un cambio con el que fallan las pruebas queda «muerto»; un cambio que pasa todas las pruebas «sobrevive» y señala un comportamiento que tu suite en realidad no verifica.
+Las pruebas de mutación miden lo buenas que son tus pruebas para detectar bugs. Una herramienta hace muchos cambios pequeños al código de producción, uno a la vez (cambia un `>=` por `>`, reemplaza una condición con `true`, borra una sentencia), y ejecuta las pruebas contra cada copia cambiada. Un cambio con el que fallan las pruebas queda «muerto»; un cambio que pasa todas las pruebas «sobrevive» y señala un comportamiento que tu suite en realidad no verifica.
 
 ## También conocido como
 
@@ -42,7 +42,7 @@ Darte una respuesta honesta y mecánica a «¿mis pruebas detectarían un bug aq
 
 Tu equipo tiene una regla: ningún pull request se integra por debajo del 90 % de [cobertura de código](https://en.wikipedia.org/wiki/Code_coverage). El módulo de costes de envío está en el 100 % de cobertura de líneas, así que todos confían en él. Después, un cambio de precios mueve el umbral de envío gratis, un desarrollador cambia `>=` por `>` al refactorizar, y durante una semana a los clientes cuyo carrito suma exactamente 50,00 $ se les cobra el envío. Los tickets de soporte se acumulan. Todas las pruebas siguieron en verde.
 
-No había nada incorrecto en el informe de cobertura. La cobertura te dice qué líneas corrieron durante las pruebas. No dice nada sobre si alguna aserción habría cambiado si esas líneas se hubieran comportado distinto. Una prueba que llama a `shippingFeeCents(cart)` y solo afirma que el resultado es un número ejecuta cada línea y no protege nada. Las suites reales rara vez son tan descaradas, pero están llenas de vacíos más discretos: límites que nadie probó exactamente, indicadores que siempre son falsas en los fixtures, ramas cuyos dos resultados dan por casualidad el mismo valor para las entradas elegidas.
+No había nada incorrecto en el informe de cobertura. La cobertura te dice qué líneas se ejecutaron durante las pruebas. No dice nada sobre si alguna aserción habría cambiado si esas líneas se hubieran comportado distinto. Una prueba que llama a `shippingFeeCents(cart)` y solo afirma que el resultado es un número ejecuta cada línea y no protege nada. Las suites reales rara vez son tan descaradas, pero están llenas de vacíos más discretos: límites que nadie probó exactamente, indicadores que siempre son falsas en los fixtures, ramas cuyos dos resultados dan por casualidad el mismo valor para las entradas elegidas.
 
 Necesitas una medida que premie verificar, no solo ejecutar.
 
@@ -64,7 +64,7 @@ Los participantes son:
 - **Programa que se prueba**: el código de producción, normalmente limitado a los archivos o funciones que te importan en este momento.
 - **Operadores de mutación**: reglas que producen mutantes. Los comunes reemplazan operadores relacionales (`<` por `<=`), operadores aritméticos (`+` por `-`), literales y condiciones booleanas (`a && b` por `a || b`, `cond` por `true`), quitan sentencias o llamadas a métodos, y reemplazan valores de retorno o literales de cadena con vacíos.
 - **Mutantes**: copias del programa, cada una distinta del original por la aplicación de un operador.
-- **Ejecutor de pruebas**: corre las pruebas relevantes contra cada mutante. Las buenas herramientas corren solo las pruebas que cubren la línea mutada, y se detienen en el primer fallo.
+- **Ejecutor de pruebas**: ejecuta las pruebas relevantes contra cada mutante. Las buenas herramientas ejecutan solo las pruebas que cubren la línea mutada, y se detienen en el primer fallo.
 - **Informe**: lista los mutantes muertos, sobrevivientes, con timeout y sin cobertura, y calcula la puntuación.
 
 La idea data del artículo de 1978 de Richard DeMillo, Richard Lipton y Frederick Sayward, que planteó la selección de datos de prueba alrededor de detectar fallos pequeños como estos. Las herramientas solo se pusieron al día décadas después, cuando las máquinas fueron lo bastante rápidas y las herramientas aprendieron a saltarse el trabajo redundante.
@@ -86,7 +86,7 @@ flowchart LR
     Survived -->|behavior identical| Equivalent[Mark equivalent]
 ```
 
-La herramienta analiza el código fuente, normalmente a un [árbol de sintaxis abstracta](https://en.wikipedia.org/wiki/Abstract_syntax_tree), y aplica cada operador en cada ubicación elegible para producir mutantes. Por cada mutante corre las pruebas que cubren esa ubicación. Una prueba que falla mata al mutante. Los sobrevivientes van a un informe, donde una persona decide si el mutante revela una prueba faltante o si es equivalente al original. Los mutantes sin ninguna prueba que los cubra se notifican por separado, ya que son vacíos de cobertura ordinarios.
+La herramienta analiza el código fuente, normalmente a un [árbol de sintaxis abstracta](https://en.wikipedia.org/wiki/Abstract_syntax_tree), y aplica cada operador en cada ubicación elegible para producir mutantes. Por cada mutante ejecuta las pruebas que cubren esa ubicación. Una prueba que falla mata al mutante. Los sobrevivientes van a un informe, donde una persona decide si el mutante revela una prueba faltante o si es equivalente al original. Los mutantes sin ninguna prueba que los cubra se notifican por separado, ya que son vacíos de cobertura ordinarios.
 
 ## Ejemplo
 
@@ -198,7 +198,7 @@ test("plus members still pay for international shipping", () => {
 
 Vuelve a ejecutar la herramienta y la puntuación llega al 100 % de los mutantes que se pueden matar. Más útil que el número: la suite ahora fija las dos reglas de negocio que el informe de cobertura decía que ya estaban probadas.
 
-Una configuración mínima de StrykerJS para este proyecto vive en `stryker.config.json`. Fija `testRunner` al ejecutor que usas (con el plugin correspondiente instalado), `mutate` a los globs del código fuente, `checkers` a `["typescript"]` para que los mutantes que no pasan la verificación de tipos se descarten antes de correr cualquier prueba, y `thresholds.break` para hacer fallar el build por debajo de una puntuación elegida.
+Una configuración mínima de StrykerJS para este proyecto vive en `stryker.config.json`. Fija `testRunner` al ejecutor que usas (con el plugin correspondiente instalado), `mutate` a los globs del código fuente, `checkers` a `["typescript"]` para que los mutantes que no pasan la verificación de tipos se descarten antes de ejecutar cualquier prueba, y `thresholds.break` para hacer fallar el build por debajo de una puntuación elegida.
 
 ## Cuándo usarlo
 
@@ -220,7 +220,7 @@ Una configuración mínima de StrykerJS para este proyecto vive en `stryker.conf
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Mide si las pruebas verifican el comportamiento, no solo si corren el código | Caro: muchas ejecuciones de pruebas por archivo fuente |
+| Mide si las pruebas verifican el comportamiento, no solo si ejecutan el código | Caro: muchas ejecuciones de pruebas por archivo fuente |
 | Produce hallazgos específicos y accionables en líneas exactas | Los mutantes equivalentes necesitan juicio humano y supresión |
 | Expone las pruebas faltantes de límites y ramas que la cobertura esconde | Los informes pueden ser largos y ruidosos sin filtrado |
 | Difícil de manipular sin escribir aserciones reales | Fomenta pruebas sobreespecificadas si la puntuación se convierte en un objetivo |
@@ -230,8 +230,8 @@ La tensión central está entre la exhaustividad y el coste, en tiempo de máqui
 
 ## Notas de implementación
 
-- **Corre de forma incremental.** StrykerJS tiene un modo incremental que reutiliza los resultados del código y las pruebas sin cambios; PIT para Java ofrece un soporte de historial parecido. Las ejecuciones basadas en diferencias en los pull requests mantienen la retroalimentación en minutos.
-- **Usa cobertura por prueba.** Las herramientas que saben qué pruebas ejecutan qué líneas corren solo esas pruebas por mutante, que es la mayor aceleración individual.
+- **Ejecuta de forma incremental.** StrykerJS tiene un modo incremental que reutiliza los resultados del código y las pruebas sin cambios; PIT para Java ofrece un soporte de historial parecido. Las ejecuciones basadas en diferencias en los pull requests mantienen la retroalimentación en minutos.
+- **Usa cobertura por prueba.** Las herramientas que saben qué pruebas ejecutan qué líneas ejecutan solo esas pruebas por mutante, que es la mayor aceleración individual.
 - **Fija un timeout.** Algunos mutantes crean bucles infinitos (`i++` pasa a ser `i--`). Las herramientas tratan un timeout como una muerte, así que asegúrate de que el timeout sea generoso en relación con el tiempo normal de las pruebas.
 - **Descarta los mutantes con tipos inválidos.** En TypeScript, un plugin verificador de tipos quita los mutantes que no compilarían, lo que ahorra tiempo y evita sobrevivientes falsos.
 - **Lee los sobrevivientes, no solo los cuentes.** Un sobreviviente puede significar una prueba faltante, una aserción faltante, un mutante equivalente o código muerto. Quitar el código muerto es una forma perfectamente válida de matar un mutante.
@@ -243,7 +243,7 @@ La tensión central está entre la exhaustividad y el coste, en tiempo de máqui
 - StrykerJS (JavaScript y TypeScript), Stryker.NET y Stryker4s (Scala), del proyecto Stryker Mutator.
 - PIT (PITest), la opción común para Java y otros lenguajes de la JVM, con plugins para Maven y Gradle.
 - mutmut y Cosmic Ray para Python; cargo-mutants para Rust; Infection para PHP.
-- Google corre pruebas de mutación basadas en diferencias durante la revisión de código en varios lenguajes, como describen Petrović e Ivanković en «State of Mutation Testing at Google».
+- Google ejecuta pruebas de mutación basadas en diferencias durante la revisión de código en varios lenguajes, como describen Petrović e Ivanković en «State of Mutation Testing at Google».
 
 ## Patrones relacionados
 

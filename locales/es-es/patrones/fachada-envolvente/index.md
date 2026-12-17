@@ -45,12 +45,12 @@ Nada en ninguna llamada individual estaba mal. El problema es que la API te entr
 - **Los errores llegan de formas inconsistentes.** Códigos de retorno, valores de `errno`, resultados centinela o excepciones con códigos específicos de cada plataforma.
 - **La limpieza debe estar garantizada.** Los manejadores fugados son invisibles hasta que se llega a un límite, y entonces son catastróficos.
 - **Portabilidad.** El mismo concepto (un archivo, un mutex, un socket) tiene llamadas distintas en plataformas distintas.
-- **Eficiencia.** Envolver no debe agregar una sobrecarga significativa; estas llamadas a menudo están en rutas críticas.
+- **Eficiencia.** Envolver no debe añadir una sobrecarga significativa; estas llamadas a menudo están en rutas críticas.
 - **Todavía necesitas el poder.** Ocultar por completo la API de bajo nivel hace imposibles los usos avanzados.
 
 ## Solución
 
-Para cada grupo cohesivo de funciones de bajo nivel que operan sobre el mismo tipo de manejador, escribe una clase. La clase guarda el manejador como estado privado, expone un método por cada operación con significado, traduce los errores a excepciones (o a tipos de resultado) en un solo lugar y ata la liberación del manejador a la vida del objeto. Mantén delgado el envoltorio: los cuerpos de los métodos son cortos, en su mayoría llamadas de reenvío, para que el envoltorio agregue seguridad y no política.
+Para cada grupo cohesivo de funciones de bajo nivel que operan sobre el mismo tipo de manejador, escribe una clase. La clase guarda el manejador como estado privado, expone un método por cada operación con significado, traduce los errores a excepciones (o a tipos de resultado) en un solo lugar y ata la liberación del manejador a la vida del objeto. Mantén delgado el envoltorio: los cuerpos de los métodos son cortos, en su mayoría llamadas de reenvío, para que el envoltorio añada seguridad y no política.
 
 Los participantes son:
 
@@ -228,7 +228,7 @@ Dos detalles importan. Primero, sigue siendo delgado: `append`, `sync`, `size` y
 
 ## Cuándo no usarlo
 
-- La API ya es orientada a objetos y segura. Envolver el `FileHandle` basado en promesas de Node.js en otra clase con los mismos métodos agrega una capa y nada más.
+- La API ya es orientada a objetos y segura. Envolver el `FileHandle` basado en promesas de Node.js en otra clase con los mismos métodos añade una capa y nada más.
 - Quieres simplificar todo un subsistema en unas cuantas operaciones de alto nivel. Eso es una [Fachada](../fachada/), a la que se le permite ocultar y combinar muchas llamadas.
 - Necesitas que una interfaz existente se ajuste a otra distinta que tu código espera. Eso es un [Adaptador](../adaptador/).
 - Quieres traducir el modelo de un sistema externo al lenguaje de tu dominio. Eso es una [Pasarela](../pasarela/) o una [Capa anticorrupción](../capa-anticorrupción/), que llevan un significado de dominio que una fachada envolvente evita a propósito.
@@ -239,8 +239,8 @@ Dos detalles importan. Primero, sigue siendo delgado: `append`, `sync`, `size` y
 | Ventajas | Desventajas |
 | --- | --- |
 | Manejadores seguros en tipos; el mal uso falla en tiempo de compilación o con un error claro | Una capa más que aprender y mantener |
-| Limpieza garantizada mediante la vida del objeto o `using` | Los envoltorios se quedan atrás de la API subyacente cuando esta agrega funcionalidades |
-| Un solo lugar para traducir errores y manejar peculiaridades como las escrituras parciales | Los envoltorios delgados tientan a la gente a agregar política, convirtiéndolos en envoltorios gruesos y con opiniones |
+| Limpieza garantizada mediante la vida del objeto o `using` | Los envoltorios se quedan atrás de la API subyacente cuando esta añade funcionalidades |
+| Un solo lugar para traducir errores y manejar peculiaridades como las escrituras parciales | Los envoltorios delgados tientan a la gente a añadir política, convirtiéndolos en envoltorios gruesos y con opiniones |
 | Portar es más fácil: solo cambia el envoltorio por plataforma | Ocultar el manejador puede bloquear usos avanzados a menos que ofrezcas una salida de emergencia |
 | Las capas superiores se vuelven más simples y se pueden probar contra una interfaz pequeña | Una pequeña sobrecarga por llamada, normalmente despreciable |
 
@@ -266,7 +266,7 @@ La tensión central está entre la seguridad y la transparencia. Cuanto más imp
 
 ## Patrones relacionados
 
-- [Fachada](../fachada/): simplifica todo un subsistema; una fachada envolvente envuelve un grupo de funciones más o menos con un método por función y agrega seguridad más que simplificación.
+- [Fachada](../fachada/): simplifica todo un subsistema; una fachada envolvente envuelve un grupo de funciones más o menos con un método por función y añade seguridad más que simplificación.
 - [Adaptador](../adaptador/): convierte una interfaz en otra que espera un cliente; una fachada envolvente crea una interfaz de objetos donde no existía ninguna.
 - [Pasarela](../pasarela/): envuelve un recurso externo con una interfaz en los términos de la aplicación; a menudo se ubica encima de fachadas envolventes.
 - [Capa anticorrupción](../capa-anticorrupción/): traduce entre modelos de dominio; una capa mucho más gruesa que una fachada envolvente.

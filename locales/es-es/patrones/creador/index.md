@@ -3,7 +3,7 @@ title: Creador
 slug: creador
 category: grasp
 kind: pattern
-summary: Haz que una clase sea responsable de crear instancias de otra clase cuando las contiene, las agrega, las registra, las usa de cerca o tiene los datos para inicializarlas.
+summary: Haz que una clase sea responsable de crear instancias de otra clase cuando las contiene, las añade, las registra, las usa de cerca o tiene los datos para inicializarlas.
 aliases:
   - Creator
 tags:
@@ -25,11 +25,11 @@ related:
 
 ## Resumen
 
-El Creador es el principio GRASP (General Responsibility Assignment Software Patterns) para decidir quién debería construir un objeto nuevo. Dale ese trabajo a una clase que contiene o agrega el objeto nuevo, lo registra, trabaja de cerca con él o ya tiene los datos necesarios para inicializarlo. El creador normalmente ya está acoplado al objeto creado, así que dejar que llame a `new` no agrega ninguna dependencia extra.
+El Creador es el principio GRASP (General Responsibility Assignment Software Patterns) para decidir quién debería construir un objeto nuevo. Dale ese trabajo a una clase que contiene o añade el objeto nuevo, lo registra, trabaja de cerca con él o ya tiene los datos necesarios para inicializarlo. El creador normalmente ya está acoplado al objeto creado, así que dejar que llame a `new` no añade ninguna dependencia extra.
 
 ## Intención
 
-Asignar la responsabilidad de crear un objeto a una clase que ya está conectada con él, para que la creación agregue el menor acoplamiento posible y las reglas para construir el objeto vivan junto a las reglas para usarlo.
+Asignar la responsabilidad de crear un objeto a una clase que ya está conectada con él, para que la creación añada el menor acoplamiento posible y las reglas para construir el objeto vivan junto a las reglas para usarlo.
 
 ## Problema
 
@@ -44,7 +44,7 @@ async function bookAppointment(req: BookingRequest) {
 }
 ```
 
-Luego el backend móvil obtuvo su propio endpoint de reservas, luego la aplicación de escritorio de recepción, luego un trabajo de importación masiva. Cada uno llama a `new Appointment(...)` y lo mete en el array. Uno de ellos olvida verificar los solapamientos. Otro calcula la hora de fin con un redondeo distinto. Cuando el negocio agrega un margen entre citas, buscas en cuatro llamadores. Los manejadores dependen de `Schedule`, de `Appointment` y del array interno que los conecta, así que cada llamador está acoplado a cada detalle de la construcción.
+Luego el backend móvil obtuvo su propio endpoint de reservas, luego la aplicación de escritorio de recepción, luego un trabajo de importación masiva. Cada uno llama a `new Appointment(...)` y lo mete en el array. Uno de ellos olvida verificar los solapamientos. Otro calcula la hora de fin con un redondeo distinto. Cuando el negocio añade un margen entre citas, buscas en cuatro llamadores. Los manejadores dependen de `Schedule`, de `Appointment` y del array interno que los conecta, así que cada llamador está acoplado a cada detalle de la construcción.
 
 La pregunta que nadie hizo fue: ¿quién debería crear un `Appointment`?
 
@@ -52,7 +52,7 @@ La pregunta que nadie hizo fue: ¿quién debería crear un `Appointment`?
 
 - **La creación es una de las actividades más comunes en un sistema orientado a objetos.** Cada `new` es una dependencia, así que dónde viven esas llamadas tiene un gran efecto en el acoplamiento.
 - **Los contenedores imponen reglas sobre su contenido.** Una agenda debe rechazar las citas que se solapan. Si los de fuera crean e insertan citas, la agenda no puede garantizarlo.
-- **La inicialización necesita datos.** El creador debe conocer los valores que necesita el objeto nuevo. Pasarlos a través de capas solo para llegar a un constructor lejano agrega ruido.
+- **La inicialización necesita datos.** El creador debe conocer los valores que necesita el objeto nuevo. Pasarlos a través de capas solo para llegar a un constructor lejano añade ruido.
 - **Algunas creaciones son complejas.** Elegir una subclase, reutilizar instancias de un pool o construir a partir de la configuración es una preocupación aparte que quizá no pertenezca a ninguna clase de dominio.
 - **La facilidad de prueba importa.** Construir de forma fija colaboradores que llegan a la red hace que una clase sea difícil de probar.
 
@@ -60,12 +60,12 @@ La pregunta que nadie hizo fue: ¿quién debería crear un `Appointment`?
 
 La regla de Larman: asigna a la clase B la responsabilidad de crear instancias de la clase A si se cumple una o más de las siguientes condiciones, y prefiere las primeras:
 
-1. B contiene o agrega por composición a A.
+1. B contiene o añade por composición a A.
 2. B registra a A.
 3. B usa de cerca a A.
 4. B tiene los datos de inicialización de A (en cuyo caso B también es un [Experto en información](../experto-en-información/) para crear A).
 
-Cuando varias clases cumplen los requisitos, elige la que contiene o agrega a A. Los participantes son simplemente:
+Cuando varias clases cumplen los requisitos, elige la que contiene o añade a A. Los participantes son simplemente:
 
 - **Creador**: la clase que llama al constructor (aquí `Schedule`), normalmente exponiendo un método que revela la intención, como `book()`, en lugar de un `add()` público.
 - **Creado**: la clase que se instancia (aquí `Appointment`), cuyo constructor puede estar oculto para todos excepto su creador.
@@ -95,11 +95,11 @@ classDiagram
     Schedule "1" *-- "0..*" Appointment : creates and contains
 ```
 
-El servicio de reservas carga una agenda y le pide que reserve. La agenda es la única clase que llama a `new Appointment`. Contiene las citas, así que puede verificar los solapamientos y los márgenes antes de agregar la nueva. El servicio depende solo de `Schedule`, no de cómo se construyen las citas.
+El servicio de reservas carga una agenda y le pide que reserve. La agenda es la única clase que llama a `new Appointment`. Contiene las citas, así que puede verificar los solapamientos y los márgenes antes de añadir la nueva. El servicio depende solo de `Schedule`, no de cómo se construyen las citas.
 
 ## Ejemplo
 
-`Schedule` es el creador porque agrega las citas y tiene la mayoría de los datos de inicialización (el profesional, la fecha, la regla del margen). Quien llama aporta solo lo que únicamente él sabe.
+`Schedule` es el creador porque añade las citas y tiene la mayoría de los datos de inicialización (el profesional, la fecha, la regla del margen). Quien llama aporta solo lo que únicamente él sabe.
 
 ```typescript
 type IdGenerator = () => string;
@@ -196,7 +196,7 @@ Si necesitas una protección más fuerte en TypeScript, que no tiene visibilidad
 
 - Existe una relación todo-parte: un pedido crea sus líneas, una factura sus partidas, una lista de reproducción sus entradas, una agenda sus citas.
 - Una clase lleva un registro o una bitácora de los objetos creados, como un libro mayor que crea asientos o una pista de auditoría que crea eventos de auditoría.
-- Una clase ya tiene la mayoría de los datos necesarios para inicializar el objeto nuevo, así que pasar esos datos a otro lado solo agregaría parámetros.
+- Una clase ya tiene la mayoría de los datos necesarios para inicializar el objeto nuevo, así que pasar esos datos a otro lado solo añadiría parámetros.
 - El contenedor debe imponer invariantes entre sus partes (sin solapamientos, totales dentro de los límites, nombres únicos), así que debe controlar la inserción.
 - Estás modelando un [Agregado](../agregado/) en el diseño guiado por el dominio: la raíz del agregado debería crear las entidades dentro de su frontera.
 
@@ -204,7 +204,7 @@ Si necesitas una protección más fuerte en TypeScript, que no tiene visibilidad
 
 - La creación es compleja o condicional: elegir una subclase a partir de la configuración, construir un grafo de objetos profundo o reciclar instancias. Usa el [Método de fábrica](../método-de-fábrica/), la Fábrica abstracta, el Constructor o un [Pool de objetos](../pool-de-objetos/).
 - El objeto creado es un colaborador de servicio (una pasarela de pagos, un servicio de correo, un reloj). Las clases deberían recibir a sus colaboradores, no construirlos; deja que una raíz de composición o un contenedor los cree.
-- Seguir al Creador haría que una clase creara objetos con los que no tiene ninguna otra relación, solo porque resulta que tiene algunos datos. Eso agrega acoplamiento en lugar de reutilizarlo.
+- Seguir al Creador haría que una clase creara objetos con los que no tiene ninguna otra relación, solo porque resulta que tiene algunos datos. Eso añade acoplamiento en lugar de reutilizarlo.
 - Los objetos creados son [Entidades](../entidad/) independientes con su propio ciclo de vida, no partes del creador. Un cliente no «contiene» los pedidos que una tienda registra sobre él; un servicio de aplicación o una fábrica separados son más claros.
 - Estás reconstituyendo objetos desde el almacenamiento. Cargar es una preocupación de persistencia, así que un repositorio o un [Mapeador de datos](../mapeador-de-datos/) debería reconstruir el objeto, no el contenedor de dominio.
 
@@ -237,7 +237,7 @@ La tensión central está entre reutilizar el acoplamiento existente y controlar
 ## Patrones relacionados
 
 - [Experto en información](../experto-en-información/): cuando el creador tiene los datos de inicialización, el Creador es un caso especial del Experto.
-- [Bajo acoplamiento](../bajo-acoplamiento/): el objetivo de fondo; el Creador elige la clase para la que la creación agrega el menor acoplamiento.
+- [Bajo acoplamiento](../bajo-acoplamiento/): el objetivo de fondo; el Creador elige la clase para la que la creación añade el menor acoplamiento.
 - [Fábrica](../fábrica/): la alternativa cuando la creación es demasiado compleja o variable para una clase de dominio.
 - [Método de fábrica](../método-de-fábrica/): deja que las subclases decidan qué clase concreta instancia un creador.
 - [Fábrica abstracta](../fábrica-abstracta/): crea familias de objetos relacionados sin nombrar clases concretas.

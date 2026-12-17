@@ -66,7 +66,7 @@ El código de la aplicación tiene historial, revisión y despliegue automatizad
 
 Mantén un directorio de scripts de migración en el repositorio de la aplicación. Cada script tiene una versión (un número de secuencia o una marca de tiempo), una descripción corta y el cambio mismo: DDL, correcciones de datos o ambos. Dentro de cada base de datos, mantén una tabla de historial que registra qué versiones se han aplicado, cuándo y con qué checksum.
 
-Un ejecutor de migraciones, invocado al momento del despliegue, hace lo siguiente:
+Un ejecutor de migraciones, invocado en el momento del despliegue, hace lo siguiente:
 
 1. Adquiere un bloqueo para que solo un ejecutor trabaje sobre la base de datos a la vez.
 2. Crea la tabla de historial si no existe.

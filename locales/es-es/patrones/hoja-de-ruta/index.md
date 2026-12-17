@@ -46,7 +46,7 @@ Imagina el pipeline de recepción de pedidos de una empresa que vende recambios 
 - Los clientes empresariales con condiciones de crédito necesitan una revisión del límite de crédito; los clientes que pagan con tarjeta no.
 - Algunas cuentas grandes quieren que se genere una lista de embalaje personalizada antes de que el almacén vea el pedido.
 
-Podrías construir esto como una cadena fija donde cada paso inspecciona el pedido y decide si le aplica. Eso funciona hasta que notas que cada paso ahora contiene lógica de enrutamiento que no tiene nada que ver con su propio trabajo, y que el equipo de cumplimiento no puede agregar una revisión nueva sin tocar el servicio de fraude. Podrías encadenar pasos con componentes de [Enrutador basado en contenido](../enrutador-basado-en-contenido/) entre ellos, pero entonces el conocimiento del enrutamiento queda disperso en una docena de enrutadores, y nadie puede responder «¿por qué pasos va a pasar este pedido?» sin rastrearlos todos.
+Podrías construir esto como una cadena fija donde cada paso inspecciona el pedido y decide si le aplica. Eso funciona hasta que notas que cada paso ahora contiene lógica de enrutamiento que no tiene nada que ver con su propio trabajo, y que el equipo de cumplimiento no puede añadir una revisión nueva sin tocar el servicio de fraude. Podrías encadenar pasos con componentes de [Enrutador basado en contenido](../enrutador-basado-en-contenido/) entre ellos, pero entonces el conocimiento del enrutamiento queda disperso en una docena de enrutadores, y nadie puede responder «¿por qué pasos va a pasar este pedido?» sin rastrearlos todos.
 
 Lo que quieres es decidir la ruta una vez, en un solo lugar, a partir de los datos que tienes al recibirlo, y luego dejar que los pasos sigan siendo simples: hacer el trabajo, pasarlo al siguiente.
 
@@ -55,7 +55,7 @@ Lo que quieres es decidir la ruta una vez, en un solo lugar, a partir de los dat
 - **La secuencia varía por mensaje.** El conjunto de pasos que aplican depende del contenido del mensaje, y las combinaciones se multiplican rápido.
 - **Los pasos no deberían conocerse entre sí.** Una revisión de fraude que sabe que el siguiente paso es la revisión de cumplimiento no puede reutilizarse en otro flujo.
 - **La ruta debería ser visible.** Quienes operan y quienes auditan quieren ver, para cualquier mensaje, qué pasos se planificaron y cuáles se ejecutaron.
-- **La coordinación central cuesta algo.** Un coordinador al que cada mensaje vuelve después de cada paso agrega un salto, un cuello de botella y un componente con estado que operar.
+- **La coordinación central cuesta algo.** Un coordinador al que cada mensaje vuelve después de cada paso añade un salto, un cuello de botella y un componente con estado que operar.
 - **La mayoría de las rutas son lineales.** En muchos flujos de recepción y enriquecimiento, los pasos se ejecutan uno tras otro, y la decisión de qué pasos aplican puede tomarse de antemano.
 - **Las cosas fallan a la mitad.** Un mensaje puede atascarse en el paso tres de cinco, y alguien tiene que notarlo y decidir qué sigue.
 
@@ -130,7 +130,7 @@ interface Order {
 }
 ```
 
-El constructor de la hoja es el único lugar que conoce las reglas. Agregar un paso para un mercado nuevo implica editar esta única función:
+El constructor de la hoja es el único lugar que conoce las reglas. Añadir un paso para un mercado nuevo implica editar esta única función:
 
 ```typescript
 const HOME_COUNTRY = "US";
@@ -228,7 +228,7 @@ Tres detalles importan. Los errores transitorios se vuelven a lanzar para que el
 - Quieres que los pasos de procesamiento sean bloques de construcción reutilizables que no saben nada de los flujos en los que participan.
 - Quieres evitar un coordinador central con estado para flujos que no lo necesitan.
 - Quienes auditan u operan necesitan ver la ruta planificada y el avance de cada mensaje a partir del propio mensaje.
-- Se agregan pasos nuevos con frecuencia, y quieres que el cambio toque una función de enrutamiento más el paso nuevo.
+- Se añaden pasos nuevos con frecuencia, y quieres que el cambio toque una función de enrutamiento más el paso nuevo.
 
 ## Cuándo no usarlo
 
@@ -246,16 +246,16 @@ Tres detalles importan. Los errores transitorios se vuelven a lanzar para que el
 | Los pasos siguen siendo simples, reutilizables e ignorantes unos de otros | Cada paso debe ejecutar la misma envoltura que gestiona la hoja |
 | No hay un coordinador central que escalar, operar o mantener disponible | Ningún lugar sabe dónde están todos los mensajes en tránsito |
 | El mensaje lleva su propio plan y su historial | Los mensajes crecen, y el encabezado de la hoja se vuelve parte de tu contrato |
-| Es fácil agregar pasos para casos nuevos | La gestión de fallos y la compensación quedan repartidos entre los pasos |
+| Es fácil añadir pasos para casos nuevos | La gestión de fallos y la compensación quedan repartidos entre los pasos |
 
 La tensión central está entre la descentralización y el control. Una hoja de ruta quita el coordinador y mantiene a los pasos ignorantes del flujo, lo cual es excelente para el rendimiento y la reutilización. El precio es que, una vez que un mensaje sale del constructor, nadie lo va conduciendo. Si un flujo necesita decisiones en el camino, esperas o un dueño claro que note los mensajes atascados, estás describiendo un gestor de procesos, y estirar la hoja para hacer ese trabajo va a doler.
 
 ## Notas de implementación
 
 - **Pon la hoja en los encabezados cuando puedas.** Mantiene los metadatos de enrutamiento separados de los datos de negocio. Una [Envoltura de sobre](../envoltura-de-sobre/) es un hogar natural para ella.
-- **Versiona el formato de la hoja.** Cada paso depende de él. Agrega un campo de versión desde el primer día.
+- **Versiona el formato de la hoja.** Cada paso depende de él. Añade un campo de versión desde el primer día.
 - **Vigila los mensajes atascados.** Como ningún coordinador sigue el avance, emite una métrica o un evento en cada paso con el ID de correlación, y alerta sobre los pedidos que no hayan llegado al destino final antes de una fecha límite.
-- **Permite ramificaciones ligeras con cuidado.** Algunas implementaciones dejan que un paso inserte pasos extra en la hoja restante (por ejemplo, una revisión de fraude que agrega una revisión manual). Es útil, pero cada regla así devuelve lógica de enrutamiento a los pasos.
+- **Permite ramificaciones ligeras con cuidado.** Algunas implementaciones dejan que un paso inserte pasos extra en la hoja restante (por ejemplo, una revisión de fraude que añade una revisión manual). Es útil, pero cada regla así devuelve lógica de enrutamiento a los pasos.
 - **La compensación es posible.** Las hojas de ruta de MassTransit (su funcionalidad «Courier») registran datos de compensación por cada actividad terminada y ejecutan las compensaciones en orden inverso cuando una actividad posterior falla, lo que convierte la hoja en una [Saga](../saga/) descentralizada.
 - **Prueba el constructor como una función pura.** `planItinerary` recibe un pedido y devuelve una lista; las pruebas dirigidas por tablas cubren cada combinación a bajo coste.
 

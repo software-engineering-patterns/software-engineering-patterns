@@ -41,7 +41,7 @@ Separar el aspecto de una página del código que calcula sus datos, expresando 
 
 ## Problema
 
-Una aplicación de facturación les envía por correo a los clientes una factura en HTML y muestra la misma factura en pantalla. La primera versión construye el HTML en el código: una función concatena cadenas, recorre las líneas de la factura, da formato a la moneda y agrega las etiquetas de cierre. Funciona hasta que el equipo de diseño pide un layout nuevo. Cada cambio, incluso mover la línea de impuestos, implica editar TypeScript, encontrar el `+` correcto en una función de 200 líneas y esperar que las etiquetas sigan balanceadas.
+Una aplicación de facturación les envía por correo a los clientes una factura en HTML y muestra la misma factura en pantalla. La primera versión construye el HTML en el código: una función concatena cadenas, recorre las líneas de la factura, da formato a la moneda y añade las etiquetas de cierre. Funciona hasta que el equipo de diseño pide un layout nuevo. Cada cambio, incluso mover la línea de impuestos, implica editar TypeScript, encontrar el `+` correcto en una función de 200 líneas y esperar que las etiquetas sigan balanceadas.
 
 Luego llega un informe de bug. Un cliente nombró a su empresa `<script>alert(1)</script> Ltd`, y la página de la factura ejecutó el script. Alguien olvidó escapar un campo entre docenas. Es un hueco de [cross-site scripting](https://en.wikipedia.org/wiki/Cross-site_scripting) (XSS), y el código que monta cadenas facilita crearlo y dificulta detectarlo.
 
@@ -70,7 +70,7 @@ Los participantes son:
 - **Auxiliar**: un objeto que envuelve el modelo y expone valores listos para la presentación y predicados simples.
 - **Controlador**: elige la plantilla y construye el modelo; consulta [Controlador frontal](../controlador-frontal/) y [Controlador de página](../controlador-de-página/).
 
-La decisión que lo define es la dirección de la generación. En la vista de plantilla, la **salida guía** el proceso: recorres la plantilla y extraes datos donde los marcadores los piden. Su hermana, la [Vista de transformación](../vista-de-transformación/), hace lo contrario: recorres los **datos de entrada** y emites salida por cada elemento que encuentras. Cuando necesitas un aspecto común para todo el sitio encima de cualquiera de las dos, agrega una [Vista en dos pasos](../vista-en-dos-pasos/).
+La decisión que lo define es la dirección de la generación. En la vista de plantilla, la **salida guía** el proceso: recorres la plantilla y extraes datos donde los marcadores los piden. Su hermana, la [Vista de transformación](../vista-de-transformación/), hace lo contrario: recorres los **datos de entrada** y emites salida por cada elemento que encuentras. Cuando necesitas un aspecto común para todo el sitio encima de cualquiera de las dos, añade una [Vista en dos pasos](../vista-en-dos-pasos/).
 
 ## Estructura
 
@@ -234,7 +234,7 @@ La misma estructura se aplica sin cambios con un lenguaje de plantillas dedicado
 - La estructura de la salida la determina la estructura de la entrada, por ejemplo al generar un árbol de documento arbitrario o un modelo de contenido cuyos tipos de elementos varían. La [Vista de transformación](../vista-de-transformación/) lo gestiona de forma más natural.
 - Debes aplicar un aspecto global a muchas páginas y cambiarlo por inquilino o por dispositivo. Usa una [Vista en dos pasos](../vista-en-dos-pasos/), posiblemente con plantillas para cada paso.
 - Interfaces muy interactivas del lado del cliente, donde un framework de componentes que vuelve a generar la salida ante cambios de estado encaja mejor que las plantillas de una sola pasada.
-- Cuando las plantillas ya se convirtieron en programas, con llamadas a la base de datos, reglas de negocio y condicionales anidados. Agregar más plantillas no ayudará; mueve primero la lógica a los auxiliares y al dominio.
+- Cuando las plantillas ya se convirtieron en programas, con llamadas a la base de datos, reglas de negocio y condicionales anidados. Añadir más plantillas no ayudará; mueve primero la lógica a los auxiliares y al dominio.
 - Salidas legibles por máquinas, como el JSON de una API. Serializa directamente las estructuras de datos en lugar de generar texto con plantillas.
 
 ## Ventajas y desventajas
@@ -244,7 +244,7 @@ La misma estructura se aplica sin cambios con un lenguaje de plantillas dedicado
 | La plantilla se parece a la salida, así que es fácil de leer y editar | Los lenguajes de plantillas facilitan meter lógica, y la lógica se acumula |
 | Quienes diseñan y quienes desarrollan pueden trabajar en archivos separados | Las plantillas son difíciles de probar unitariamente; los bugs aparecen al generar la salida |
 | Los motores maduros ofrecen por defecto un escape sensible al contexto | Cada motor tiene su propia sintaxis, sus peculiaridades y su curva de aprendizaje |
-| Rápido de construir en el caso común de páginas mayormente estáticas | Los fragmentos de layout repetidos tienden a copiarse entre plantillas a menos que agregues un paso de layout |
+| Rápido de construir en el caso común de páginas mayormente estáticas | Los fragmentos de layout repetidos tienden a copiarse entre plantillas a menos que añadas un paso de layout |
 | Funciona con cualquier estilo de controlador | Los errores en las plantillas suelen detectarse tarde, a menos que el motor verifique tipos |
 
 La tensión central está entre la expresividad y la disciplina. Un lenguaje de plantillas lo bastante poderoso para gestionar páginas reales es lo bastante poderoso para contener lógica de negocio, y la comodidad de escribir «solo una condición más» en la plantilla es constante. El patrón funciona cuando tratas la plantilla como la generación tonta de un auxiliar inteligente: el auxiliar es código ordinario y probado, y la plantilla se mantiene cerca del marcado simple.
@@ -268,7 +268,7 @@ La tensión central está entre la expresividad y la disciplina. Un lenguaje de 
 ## Patrones relacionados
 
 - [Vista de transformación](../vista-de-transformación/): la alternativa que recorre los datos de entrada en lugar de la plantilla de salida.
-- [Vista en dos pasos](../vista-en-dos-pasos/): agrega un segundo paso de generación para el layout de todo el sitio; cada paso puede ser una vista de plantilla.
+- [Vista en dos pasos](../vista-en-dos-pasos/): añade un segundo paso de generación para el layout de todo el sitio; cada paso puede ser una vista de plantilla.
 - [Controlador frontal](../controlador-frontal/): una fuente común del modelo y de la elección de plantilla.
 - [Controlador de página](../controlador-de-página/): a menudo se empareja con una plantilla por página.
 - [Modelo-vista-controlador](../modelo-vista-controlador/): la vista de plantilla es una implementación común de la «vista» en el MVC del lado del servidor.

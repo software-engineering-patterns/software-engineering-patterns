@@ -259,7 +259,7 @@ Hay un hueco sutil: `reserve` valida antes de que el anexado termine, así que d
 
 ## Cuándo no usarlo
 
-- Tu estado ya vive en una base de datos que ofrece transacciones. La base de datos tiene un WAL; agregar el tuyo encima solo duplica las escrituras.
+- Tu estado ya vive en una base de datos que ofrece transacciones. La base de datos tiene un WAL; añadir el tuyo encima solo duplica las escrituras.
 - Los datos son una caché desechable que puedes reconstruir a partir de una fuente de verdad. La durabilidad que no necesitas es latencia que pagas a cambio de nada.
 - Los cambios son raros y el estado es diminuto. Escribir un archivo nuevo y renombrarlo de forma atómica sobre el antiguo es más simple.
 - En realidad quieres una historia a nivel de negocio de hechos del dominio que consultas y proyectas. Eso es la [Fuente de eventos](../fuente-de-eventos/): el WAL es un mecanismo privado y de bajo nivel que se trunca después de los puntos de control, mientras que un almacén de eventos es un registro permanente y público.
@@ -268,7 +268,7 @@ Hay un hueco sutil: `reserve` valida antes de que el anexado termine, así que d
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los cambios confirmados sobreviven a las caídas | Cada escritura espera un vaciado, lo que agrega latencia |
+| Los cambios confirmados sobreviven a las caídas | Cada escritura espera un vaciado, lo que añade latencia |
 | Los anexados secuenciales son la escritura durable más rápida disponible | El registro crece sin límite a menos que hagas puntos de control y limpies |
 | Las escrituras rotas se pueden detectar y son inofensivas | El tiempo de recuperación crece con la cantidad de registro desde el último punto de control |
 | Las estructuras de datos principales pueden actualizarse de forma perezosa y en bloque | Cada cambio se escribe al menos dos veces (registro y datos) |

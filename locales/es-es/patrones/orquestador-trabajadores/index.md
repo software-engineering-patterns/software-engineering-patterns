@@ -282,7 +282,7 @@ La tensión central está entre la flexibilidad y el control. Dejar que un model
 - [Agente autónomo](../agente-autónomo/): el bucle abierto; orquestador-trabajadores es su primo acotado, en forma de flujo de trabajo.
 - [LLM aumentado](../llm-aumentado/): el bloque de construcción de cada trabajador.
 - [Evaluador-optimizador](../evaluador-optimizador/): a menudo envuelve el paso de síntesis para verificar la cobertura y la precisión.
-- [Dispersión-recolección](../dispersión-recolección/): el patrón de mensajería para repartir en abanico y agregar, con destinatarios fijos en lugar de planificados.
+- [Dispersión-recolección](../dispersión-recolección/): el patrón de mensajería para repartir en abanico y añadir, con destinatarios fijos en lugar de planificados.
 - [Orquestación](../orquestación/): coordinación central de servicios mediante un flujo de trabajo predefinido.
 - [Gestor de procesos](../gestor-de-procesos/): enruta mensajes por pasos que un componente central decide en tiempo de ejecución, el análogo clásico más cercano.
 

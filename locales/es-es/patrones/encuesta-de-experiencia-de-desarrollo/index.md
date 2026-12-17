@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Una encuesta de experiencia de desarrollo pregunta a los ingenieros, con un calendario regular y un conjunto estable de preguntas, cómo se siente su trabajo: lo rápidos que son sus bucles de retroalimentación, cuánta fricción añaden sus herramientas, con qué frecuencia tienen tiempo sin interrupciones y lo satisfechos que están. Los resultados se agregan por equipo y por área, se comparan con el tiempo y se leen junto con datos de los sistemas, como los tiempos de construcción. El punto es decidir qué arreglar después y comprobar si la última corrección funcionó.
+Una encuesta de experiencia de desarrollo pregunta a los ingenieros, con un calendario regular y un conjunto estable de preguntas, cómo se siente su trabajo: lo rápidos que son sus bucles de retroalimentación, cuánta fricción añaden sus herramientas, con qué frecuencia tienen tiempo sin interrupciones y lo satisfechos que están. Los resultados se añaden por equipo y por área, se comparan con el tiempo y se leen junto con datos de los sistemas, como los tiempos de construcción. El punto es decidir qué arreglar después y comprobar si la última corrección funcionó.
 
 ## También conocido como
 
@@ -71,7 +71,7 @@ Los participantes son:
 - **Responsable de la encuesta**: por lo general un equipo de plataforma, de productividad de desarrollo o un [Equipo habilitador](../equipo-habilitador/), con un patrocinador en la dirección de ingeniería.
 - **Instrumento**: de 15 a 30 preguntas, la mayoría en una [escala de Likert](https://en.wikipedia.org/wiki/Likert_scale), cada una asociada a una dimensión y a un área del flujo de trabajo (construcción, pruebas, revisión, despliegue, documentación, guardia), más una o dos preguntas de texto abierto. Las preguntas del núcleo se quedan fijas para que las tendencias tengan sentido.
 - **Personas que responden**: todos los ingenieros, invitados con una cadencia predecible, por lo general trimestral o dos veces al año.
-- **Capa de confidencialidad**: recopila la pertenencia a un equipo para agregar, pero nunca informa de grupos por debajo de un tamaño mínimo, una idea relacionada con el [k-anonimato](https://en.wikipedia.org/wiki/K-anonymity).
+- **Capa de confidencialidad**: recopila la pertenencia a un equipo para añadir, pero nunca informa de grupos por debajo de un tamaño mínimo, una idea relacionada con el [k-anonimato](https://en.wikipedia.org/wiki/K-anonymity).
 - **Análisis**: puntajes de favorabilidad por pregunta, por equipo y por área, comparados con la ronda anterior y unidos con métricas de los sistemas (duración de la CI, tasa de pruebas inestables, latencia de revisión).
 - **Bucle de acción**: resultados publicados, un número pequeño de mejoras comprometidas y un seguimiento en la siguiente ronda para comprobar si los puntajes se movieron.
 
@@ -90,7 +90,7 @@ flowchart LR
     Share --> Run
 ```
 
-El bucle empieza con un instrumento estable para que cada ronda sea comparable con la anterior. Las respuestas se agregan a un nivel donde nadie puede ser identificado, y después se unen con la telemetría de las mismas áreas. El responsable elige un número pequeño de puntos de fricción para trabajar, lo dice públicamente y comprueba en la siguiente ronda si esos puntajes mejoraron. El bucle es el patrón; una encuesta de una sola vez es solo un sondeo.
+El bucle empieza con un instrumento estable para que cada ronda sea comparable con la anterior. Las respuestas se añaden a un nivel donde nadie puede ser identificado, y después se unen con la telemetría de las mismas áreas. El responsable elige un número pequeño de puntos de fricción para trabajar, lo dice públicamente y comprueba en la siguiente ronda si esos puntajes mejoraron. El bucle es el patrón; una encuesta de una sola vez es solo un sondeo.
 
 ## Ejemplo
 

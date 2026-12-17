@@ -42,7 +42,7 @@ Dividir un sistema interactivo grande en agentes semiindependientes que gestiona
 
 Imagina la consola de operaciones de una empresa que opera cuatro almacenes de preparación de pedidos. La consola muestra un panel de existencias bajas por almacén, una cola de pedidos pendientes por almacén, un resumen de toda la empresa arriba y un botón de reabastecimiento que llama al sistema de compras. Los niveles de existencias llegan como un flujo de eventos desde el backend.
 
-La primera versión se escribió como una sola gran tríada de [Modelo-vista-controlador](../modelo-vista-controlador/): un modelo con los datos de todos los almacenes, un controlador, muchas vistas. Funcionó para un almacén. Con cuatro, el modelo se volvió un cajón de sastre de mapas indexados por ID de almacén, cada vista se suscribía a cada cambio y filtraba lo que no necesitaba, y al controlador le creció un `switch` sobre cada tipo de evento. Cuando el equipo quiso agregar un panel de devoluciones solo para un almacén, tuvo que tocar el modelo compartido, el controlador compartido y tres vistas. Nadie podía decir qué parte del código era dueña del «almacén B».
+La primera versión se escribió como una sola gran tríada de [Modelo-vista-controlador](../modelo-vista-controlador/): un modelo con los datos de todos los almacenes, un controlador, muchas vistas. Funcionó para un almacén. Con cuatro, el modelo se volvió un cajón de sastre de mapas indexados por ID de almacén, cada vista se suscribía a cada cambio y filtraba lo que no necesitaba, y al controlador le creció un `switch` sobre cada tipo de evento. Cuando el equipo quiso añadir un panel de devoluciones solo para un almacén, tuvo que tocar el modelo compartido, el controlador compartido y tres vistas. Nadie podía decir qué parte del código era dueña del «almacén B».
 
 El problema es que la interfaz no es una sola cosa. Es un conjunto de partes que cooperan en distintos niveles: empresa, almacén, panel. Cada nivel tiene sus propios datos, su propia visualización y sus propias reglas para pasar información hacia arriba y hacia abajo. Una sola tríada plana no puede expresar eso.
 
@@ -258,14 +258,14 @@ consoleAgent.receiveBackendEvent({ type: "order-queued", warehouseId: "B", order
 lowStockA.reorderClicked("MUG-RED");
 ```
 
-Agregar un panel de devoluciones al almacén A ahora es un agente de nivel inferior nuevo y una llamada a `addChild`. La consola, el otro almacén y los otros paneles no cambian.
+Añadir un panel de devoluciones al almacén A ahora es un agente de nivel inferior nuevo y una llamada a `addChild`. La consola, el otro almacén y los otros paneles no cambian.
 
 ## Cuándo usarlo
 
 - La interfaz se descompone de forma natural en una jerarquía: espacio de trabajo, documento, panel; o empresa, región, sitio.
 - Distintas partes de la interfaz las construyen distintas personas o equipos y necesitan costuras claras.
 - Varias partes comparten datos, y necesitas un lugar explícito donde ocurran ese compartir y esa coordinación.
-- Esperas agregar, quitar o reemplazar a menudo funcionalidades completas de la interfaz.
+- Esperas añadir, quitar o reemplazar a menudo funcionalidades completas de la interfaz.
 - Partes del sistema pueden ejecutarse en procesos distintos o en máquinas distintas, y quieres que la frontera de mensajes ya exista.
 
 ## Cuándo no usarlo
@@ -279,13 +279,13 @@ Agregar un panel de devoluciones al almacén A ahora es un agente de nivel infer
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Propiedad clara: cada agente es dueño de su porción de datos y de visualización | Muchos objetos pequeños y un protocolo de mensajes agregan ceremonia |
-| Los agentes se pueden agregar o reemplazar sin editar a sus hermanos | Los mensajes que cruzan varios niveles son más difíciles de rastrear y depurar |
+| Propiedad clara: cada agente es dueño de su porción de datos y de visualización | Muchos objetos pequeños y un protocolo de mensajes añaden ceremonia |
+| Los agentes se pueden añadir o reemplazar sin editar a sus hermanos | Los mensajes que cruzan varios niveles son más difíciles de rastrear y depurar |
 | La lógica de coordinación tiene un hogar explícito en los controles | Los controles intermedios pueden volverse conmutadores de enrutamiento |
 | La presentación y la abstracción son independientes, así que los toolkits pueden cambiar | El rendimiento puede sufrir cuando muchos mensajes suben y bajan |
 | Encaja bien con interfaces distribuidas o de varios equipos | Elegir la granularidad correcta de los agentes es difícil de acertar a la primera |
 
-La tensión central está entre la independencia y la indirección. Cada agente que separas es más fácil de cambiar por su cuenta, y cada agente que separas agrega un salto más para que viaje la información. Resuélvela haciendo que los agentes correspondan a conceptos que las personas usuarias reconocen (un almacén, un panel) y no a widgets individuales, y manteniendo poco profundo el árbol.
+La tensión central está entre la independencia y la indirección. Cada agente que separas es más fácil de cambiar por su cuenta, y cada agente que separas añade un salto más para que viaje la información. Resuélvela haciendo que los agentes correspondan a conceptos que las personas usuarias reconocen (un almacén, un panel) y no a widgets individuales, y manteniendo poco profundo el árbol.
 
 ## Notas de implementación
 
@@ -304,7 +304,7 @@ La tensión central está entre la independencia y la indirección. Cada agente 
 
 ## Patrones relacionados
 
-- [Modelo-vista-controlador](../modelo-vista-controlador/): el ancestro plano de tres partes; PAC reemplaza la observación directa entre vista y modelo por un control mediador y agrega jerarquía.
+- [Modelo-vista-controlador](../modelo-vista-controlador/): el ancestro plano de tres partes; PAC reemplaza la observación directa entre vista y modelo por un control mediador y añade jerarquía.
 - [Modelo-vista-presentador](../modelo-vista-presentador/): un agente PAC se parece mucho a una tríada MVP, con el presentador en el rol de control.
 - [Modelo de presentación](../modelo-de-presentación/): una forma de construir la abstracción del estado de visualización de un solo agente.
 - [Mediador](../mediador/): cada control media entre su presentación, su abstracción y los agentes vecinos.

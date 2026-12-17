@@ -47,7 +47,7 @@ Esperar no ayudaría: quien llama y se forma detrás de una sincronización en c
 
 ## Contexto y fuerzas
 
-- **Algunas solicitudes solo tienen sentido en ciertos estados.** Guardar un documento sin cambios, arrancar un trabajo que ya corre o cerrar una conexión cerrada no tienen nada que hacer.
+- **Algunas solicitudes solo tienen sentido en ciertos estados.** Guardar un documento sin cambios, arrancar un trabajo que ya se ejecuta o cerrar una conexión cerrada no tienen nada que hacer.
 - **El trabajo duplicado es dañino.** Cuesta dinero, choca con los límites de tasa o compite consigo mismo.
 - **Esperar no tiene sentido** cuando el trabajo en curso satisfará la necesidad de quien llama, o cuando el estado podría nunca cambiar (un servicio detenido).
 - **Quienes llaman no deberían tener que conocer el estado de antemano.** Un temporizador o un webhook debería poder dispararse a ciegas.
@@ -211,7 +211,7 @@ Cuarenta webhooks en un minuto ahora producen un puñado de sincronizaciones, nu
 | --- | --- |
 | Quienes llaman nunca se bloquean en una operación que ya está en curso | Las solicitudes se descartan, lo que está mal si traen datos únicos |
 | Evita el trabajo duplicado y solapado sin una cola | Los desistimientos silenciosos pueden esconder un estado atascado; necesita métricas |
-| Muy barato: una revisión de estado | Un disparador que llega a mitad de una ejecución puede perderse a menos que agregues una bandera de reejecución |
+| Muy barato: una revisión de estado | Un disparador que llega a mitad de una ejecución puede perderse a menos que añadas una bandera de reejecución |
 | Hace explícito y fácil de probar el comportamiento que depende del estado | Quienes llaman deben gestionar un tercer resultado además del éxito y el fallo |
 | Les da a los disparadores un comportamiento [idempotente](https://en.wikipedia.org/wiki/Idempotence) a nivel de método | Revisar y reclamar debe ser atómico, un requisito sutil en código con hilos |
 

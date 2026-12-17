@@ -43,7 +43,7 @@ Desacoplar el destino de un mensaje de su emisor y mantener un control central s
 
 Un distribuidor de suministros médicos opera seis sistemas centrales: un sistema de gestión de relaciones con clientes (CRM), un sistema de gestión de pedidos, un sistema de gestión de almacenes, un sistema de facturación, un portal de proveedores y un almacén de datos para informes. Con los años, cada par que necesitaba comunicarse obtuvo su propia conexión. El sistema de pedidos envía los pedidos al almacén en texto de ancho fijo y a facturación como XML. El CRM empuja los cambios de clientes a pedidos, facturación y informes en tres formas distintas. Cuando facturación cambió del producto de un proveedor a otro, otros cuatro sistemas tuvieron que cambiar su código de salida.
 
-Con n sistemas, la integración punto a punto puede necesitar hasta n(n-1)/2 conexiones, cada una con sus propias decisiones de enrutamiento y conversiones de formato. Seis sistemas implican hasta 15 integraciones; doce implican hasta 66. Nadie puede responder «¿quién recibe las actualizaciones de clientes?» sin leer el código de cada emisor. Agregar un séptimo sistema, la nueva tienda de comercio electrónico, implica tocar la mayoría de los existentes.
+Con n sistemas, la integración punto a punto puede necesitar hasta n(n-1)/2 conexiones, cada una con sus propias decisiones de enrutamiento y conversiones de formato. Seis sistemas implican hasta 15 integraciones; doce implican hasta 66. Nadie puede responder «¿quién recibe las actualizaciones de clientes?» sin leer el código de cada emisor. Añadir un séptimo sistema, la nueva tienda de comercio electrónico, implica tocar la mayoría de los existentes.
 
 El conocimiento del enrutamiento es el problema. Está repartido en cada emisor, y cada emisor paga por cada cambio en cada receptor.
 
@@ -98,7 +98,7 @@ flowchart LR
     end
 ```
 
-Los mensajes entran por la izquierda en el formato nativo de cada emisor. Los traductores de entrada los convierten a la forma canónica, las reglas de enrutamiento eligen los destinos y los traductores de salida producen el formato de cada receptor. Agregar la tienda implica un traductor de entrada, quizá un traductor de salida y unas cuantas reglas de enrutamiento. Ninguna aplicación existente cambia.
+Los mensajes entran por la izquierda en el formato nativo de cada emisor. Los traductores de entrada los convierten a la forma canónica, las reglas de enrutamiento eligen los destinos y los traductores de salida producen el formato de cada receptor. Añadir la tienda implica un traductor de entrada, quizá un traductor de salida y unas cuantas reglas de enrutamiento. Ninguna aplicación existente cambia.
 
 ## Ejemplo
 
@@ -230,7 +230,7 @@ Observa lo que no está: el CRM no sabe que facturación existe, y el almacén n
 - Integras muchas aplicaciones, sobre todo sistemas empaquetados o heredados que no puedes cambiar, y las conexiones punto a punto se están multiplicando.
 - Las aplicaciones usan formatos y protocolos distintos, y quieres un solo lugar que sea dueño de las conversiones.
 - Un equipo central es responsable de la integración, la supervisión y el cumplimiento, y necesita un solo lugar para ver y controlar los flujos.
-- Las reglas de enrutamiento cambian con más frecuencia que las aplicaciones, por ejemplo, a medida que se agregan regiones, socios o subsidiarias.
+- Las reglas de enrutamiento cambian con más frecuencia que las aplicaciones, por ejemplo, a medida que se añaden regiones, socios o subsidiarias.
 - Necesitas un tratamiento transversal consistente de cada mensaje: auditoría, gestión de mensajes inválidos y reproducción.
 
 ## Cuándo no usarlo
@@ -259,7 +259,7 @@ La tensión central está entre el control central y la autonomía de los equipo
 - **Considera una jerarquía de intermediarios.** El libro de EIP lo recomienda para panoramas grandes: un intermediario local por unidad de negocio o región enruta el tráfico local, y un intermediario de nivel superior gestiona el tráfico entre ellos, de forma muy parecida a las subredes en una red.
 - **Usa un canal de mensajes inválidos.** Los mensajes que fallan en la traducción deben ir a algún lugar visible, nunca descartarse en silencio (consulta [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/)).
 - **Trata la tabla de reglas como código.** Versiónala, revísala y pruébala con mensajes de muestra para cada regla.
-- **Versiona el modelo canónico.** Agregar campos es fácil; cambiar el significado no. Los traductores hacen sobrevivibles los cambios incompatibles, pero solo si versionas de forma deliberada.
+- **Versiona el modelo canónico.** Añadir campos es fácil; cambiar el significado no. Los traductores hacen sobrevivibles los cambios incompatibles, pero solo si versionas de forma deliberada.
 - **No dejes que el centro orqueste.** Enrutar y traducir es su trabajo. Los procesos de negocio de varios pasos pertenecen a un gestor de procesos, que bien puede ejecutarse junto al intermediario.
 
 ## Usos conocidos

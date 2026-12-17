@@ -261,7 +261,7 @@ La tensión central está entre un modelo de recursos limpio y la visibilidad pr
 
 - [Versionado de API](../versionado-de-api/): el versionado por tipo de medio es una estrategia de versionado construida sobre la negociación de contenido.
 - [Indicador de formato](../indicador-de-formato/): la contraparte en la mensajería, un campo que le dice al receptor qué formato usa un mensaje.
-- [Traductor de mensajes](../traductor-de-mensajes/): convierte entre formatos dentro de un pipeline de integración en lugar de al momento de la petición.
+- [Traductor de mensajes](../traductor-de-mensajes/): convierte entre formatos dentro de un pipeline de integración en lugar de en el momento de la petición.
 - [Detalles del problema](../detalles-del-problema/): el formato a usar para las respuestas `406` y `415`.
 - [Lector tolerante](../lector-tolerante/): mantiene robustos a los clientes conforme evolucionan las representaciones negociadas.
 - [Respuesta parcial](../respuesta-parcial/): elige campos en lugar de formatos; ambos crean variantes en la caché.

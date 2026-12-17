@@ -51,7 +51,7 @@ async function reserveStock(order: Order): Promise<void> {
 }
 ```
 
-Bajo carga, cada solicitud abría un pool nuevo, las bases de datos llegaban a sus límites de conexiones y los temporizadores de verificación de salud se fugaban. Alguien convirtió el cliente en un Singleton, lo que arregló la fuga para una región y rompió las otras dos. Otra persona agregó un `Map<Region, InventoryDb>` a nivel de módulo, y luego un segundo módulo agregó su propio mapa, así que el proceso volvió a tener dos pools por región. Un tercer desarrollador notó que dos primeras solicitudes concurrentes para `"ap-south"` fallaban ambas en el mapa y ambas se conectaban.
+Bajo carga, cada solicitud abría un pool nuevo, las bases de datos llegaban a sus límites de conexiones y los temporizadores de verificación de salud se fugaban. Alguien convirtió el cliente en un Singleton, lo que arregló la fuga para una región y rompió las otras dos. Otra persona añadió un `Map<Region, InventoryDb>` a nivel de módulo, y luego un segundo módulo añadió su propio mapa, así que el proceso volvió a tener dos pools por región. Un tercer desarrollador notó que dos primeras solicitudes concurrentes para `"ap-south"` fallaban ambas en el mapa y ambas se conectaban.
 
 Lo que quieres es fácil de decir: un cliente por región, creado la primera vez que alguien lo necesita, compartido por todos después y imposible de construir de cualquier otra forma.
 

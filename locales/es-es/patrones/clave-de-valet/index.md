@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Una clave de valet es un token que permite que un cliente acceda a un recurso específico, con permisos específicos, durante poco tiempo, directamente en el servicio de almacenamiento o de mensajería que lo guarda. Tu aplicación revisa quién es la persona usuaria y qué puede hacer, luego firma una clave y se hace a un lado; los bytes pesados fluyen entre el cliente y el servicio de almacenamiento. El nombre viene de la clave del coche que le das al valet del aparcamiento: arranca el coche pero no abre la maletero.
+Una clave de valet es un token que permite que un cliente acceda a un recurso específico, con permisos específicos, durante poco tiempo, directamente en el servicio de almacenamiento o de mensajería que lo guarda. Tu aplicación revisa quién es la persona usuaria y qué puede hacer, luego firma una clave y se hace a un lado; los bytes pesados fluyen entre el cliente y el servicio de almacenamiento. El nombre viene de la llave del coche que le das al aparcacoches: arranca el coche pero no abre el maletero.
 
 ## También conocido como
 
@@ -52,7 +52,7 @@ La alternativa obvia, darle al navegador la clave de acceso de la cuenta de alma
 ## Contexto y fuerzas
 
 - **El ancho de banda le pertenece al almacenamiento.** Los almacenes de objetos están diseñados para transferencias masivas en paralelo a bajo coste; las instancias de aplicación no.
-- **La autorización le pertenece a la aplicación.** Solo tu código sabe que el cliente 4411 puede agregar archivos a la reclamación C-982 pero no a la reclamación de nadie más.
+- **La autorización le pertenece a la aplicación.** Solo tu código sabe que el cliente 4411 puede añadir archivos a la reclamación C-982 pero no a la reclamación de nadie más.
 - **Las credenciales deben seguir siendo secretas.** Las claves de las cuentas y las credenciales de servicio no pueden salir del servidor.
 - **Mínimo privilegio.** Un token debería permitir una operación sobre un recurso, durante el menor tiempo práctico.
 - **La revocación es difícil.** Los tokens firmados autocontenidos son válidos hasta que expiran a menos que se cambie la clave de firma o una política guardada.

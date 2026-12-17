@@ -245,7 +245,7 @@ const [seen1, seen2] = await Promise.all([
 console.log(seen1.workerId === seen2.workerId); // always true
 ```
 
-En un despliegue real, indexarías el estado de los aceptadores por la fecha de la ejecución (una instancia de Paxos por decisión), agregarías un [Tiempo de espera](../tiempo-de-espera/) a cada llamada remota, y harías que el ganador usara la boleta como un [Token de cercado](../token-de-cercado/) cuando toque el sistema de facturación.
+En un despliegue real, indexarías el estado de los aceptadores por la fecha de la ejecución (una instancia de Paxos por decisión), añadirías un [Tiempo de espera](../tiempo-de-espera/) a cada llamada remota, y harías que el ganador usara la boleta como un [Token de cercado](../token-de-cercado/) cuando toque el sistema de facturación.
 
 ## Cuándo usarlo
 
@@ -270,7 +270,7 @@ En un despliegue real, indexarías el estado de los aceptadores por la fecha de 
 | Tolera el fallo de cualquier minoría de aceptadores | Dos viajes de ida y vuelta por decisión en su forma básica |
 | No requiere un líder fijo para la seguridad | Los proponentes en duelo pueden retrasar el avance de forma indefinida sin retroceso ni un líder |
 | Se generaliza a registros (Multi-Paxos), quórums flexibles y caminos rápidos | El artículo le deja a quien implementa la gestión del registro, el cambio de membresía y las instantáneas |
-| Sostiene sistemas de producción ampliamente desplegados | Cada escritura de un aceptador debe ser durable, lo que agrega latencia de disco |
+| Sostiene sistemas de producción ampliamente desplegados | Cada escritura de un aceptador debe ser durable, lo que añade latencia de disco |
 
 La tensión central está entre la seguridad y la vida. Paxos nunca compromete la seguridad: sin importar cómo se retrasen los mensajes, nunca se eligen dos valores. El precio es que no puede prometer terminar mientras los proponentes sigan adelantándose unos a otros. Los sistemas prácticos resuelven esto eligiendo un proponente distinguido (un líder que tiene un [Arrendamiento](../arrendamiento/)), lo que convierte a Paxos en un protocolo rápido de un viaje de ida y vuelta en el caso común, y recurren a las rondas completas de dos fases solo cuando cambia el liderazgo.
 
@@ -281,7 +281,7 @@ La tensión central está entre la seguridad y la vida. Paxos nunca compromete l
 - **Retrocede de forma aleatoria.** Dos proponentes que se adelantan sin parar uno al otro es el livelock clásico; los retrasos aleatorios o un líder lo arreglan.
 - **Usa Multi-Paxos para los registros.** Un líder estable ejecuta la fase 1 una vez para todas las posiciones futuras y luego emite solo mensajes de la fase 2, un viaje de ida y vuelta por entrada.
 - **Aprende de forma eficiente.** Los aceptadores pueden avisarles directamente a los aprendices, o el proponente puede difundir el valor elegido después de la fase 2.
-- **Lee los relatos de ingeniería.** «Paxos Made Live» describe lo que Google tuvo que agregar para construir Chubby: gestión de la corrupción de disco, arrendamientos del maestro, membresía del grupo y pruebas extensas.
+- **Lee los relatos de ingeniería.** «Paxos Made Live» describe lo que Google tuvo que añadir para construir Chubby: gestión de la corrupción de disco, arrendamientos del maestro, membresía del grupo y pruebas extensas.
 - **Prefiere una biblioteca o un servicio.** A menos que el consenso sea tu producto, usa etcd, ZooKeeper o una biblioteca bien probada y dedica tu esfuerzo a la aplicación.
 
 ## Usos conocidos

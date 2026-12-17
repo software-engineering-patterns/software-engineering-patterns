@@ -51,7 +51,7 @@ La causa raíz no es el cambio de red. Es que nada en la cadena estaba dispuesto
 - **Las llamadas remotas pueden colgarse.** Los paquetes perdidos, los hosts muertos que no envían reinicios, la recolección de basura atascada, los servidores interbloqueados y las colas llenas parecen silencio para quien llama.
 - **Esperar retiene recursos.** Cada llamada pendiente retiene un socket, un espacio del pool, memoria y a menudo a una persona usuaria del otro lado.
 - **Los valores predeterminados son peligrosos.** Muchos clientes vienen sin tiempo de espera o con tiempos muy largos, y las distintas capas (conexión, lectura, solicitud total) tienen valores predeterminados distintos.
-- **Demasiado corto también es un fallo.** Un tiempo de espera por debajo de la latencia de cola normal de la dependencia convierte las respuestas sanas pero lentas en errores, e invita a reintentos que agregan carga.
+- **Demasiado corto también es un fallo.** Un tiempo de espera por debajo de la latencia de cola normal de la dependencia convierte las respuestas sanas pero lentas en errores, e invita a reintentos que añaden carga.
 - **Agotar el tiempo de espera no deshace el trabajo.** El servidor puede terminar la operación después de que quien llama se rindió, así que una escritura que agotó su tiempo de espera tiene un resultado desconocido.
 - **Las llamadas anidadas comparten un reloj.** Una solicitud de una persona usuaria con un presupuesto de 2 segundos que se reparte a tres servicios no puede darle 2 segundos a cada uno.
 
@@ -226,7 +226,7 @@ Tres detalles importan. Los límites por llamada (300 ms y 600 ms) vienen del pe
 | Alimenta a los interruptores y a los reintentos con una señal con la que pueden actuar | El trabajo abandonado puede seguir ejecutándose en el servidor y desperdiciar capacidad |
 | Barato de implementar con las primitivas de cancelación modernas | Los tiempos de espera anidados sin coordinación se contradicen entre sí |
 
-La tensión central está entre darle suficiente tiempo a una dependencia lenta pero sana y protegerte de una que nunca va a responder. Fija el límite demasiado alto y un cuelgue todavía drena tus recursos, solo que más despacio. Fíjalo demasiado bajo y conviertes la latencia de cola ordinaria en errores, que luego disparan reintentos que agregan carga. La salida es medir: conoce los percentiles de latencia de cada dependencia, fija el límite justo por encima de la cola que estás dispuesto a esperar y asegúrate de que la suma de los límites anidados quepa dentro del presupuesto más externo.
+La tensión central está entre darle suficiente tiempo a una dependencia lenta pero sana y protegerte de una que nunca va a responder. Fija el límite demasiado alto y un cuelgue todavía drena tus recursos, solo que más despacio. Fíjalo demasiado bajo y conviertes la latencia de cola ordinaria en errores, que luego disparan reintentos que añaden carga. La salida es medir: conoce los percentiles de latencia de cada dependencia, fija el límite justo por encima de la cola que estás dispuesto a esperar y asegúrate de que la suma de los límites anidados quepa dentro del presupuesto más externo.
 
 ## Notas de implementación
 
@@ -237,7 +237,7 @@ La tensión central está entre darle suficiente tiempo a una dependencia lenta 
 - **Combínalo con un mamparo.** Los tiempos de espera limitan cuánto tiempo retiene un recurso cada llamada; un [Mamparo](../mamparo/) limita cuántas llamadas retienen uno a la vez. Necesitas ambos, porque una tasa de solicitudes alta por un tiempo de espera modesto todavía puede llenar un pool (esta es la [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law): la concurrencia es igual a la tasa de llegada por el tiempo en el sistema).
 - **Fija también los límites del lado del servidor.** Los tiempos de espera de sentencias de la base de datos y los tiempos de espera de solicitud del servidor evitan que el trabajo abandonado siga ejecutándose después de que el cliente se rindió.
 - **Considera la cobertura para la latencia de cola.** Si una fracción pequeña de las solicitudes es muy lenta, las [Solicitudes de cobertura](../solicitudes-de-cobertura/) pueden ganarle a un tiempo de espera seguido de un reintento.
-- **Prueba con inyección de latencia.** Agrega retrasos artificiales y conexiones convertidas en agujeros negros en staging, y comprueba que quien llama falle dentro de su presupuesto.
+- **Prueba con inyección de latencia.** Añade retrasos artificiales y conexiones convertidas en agujeros negros en staging, y comprueba que quien llama falle dentro de su presupuesto.
 
 ## Usos conocidos
 

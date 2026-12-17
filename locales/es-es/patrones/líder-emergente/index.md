@@ -43,7 +43,7 @@ Darle a un clúster entre pares un solo coordinador para las decisiones de todo 
 
 Operas un clúster de caché en memoria de doce nodos. Los nodos son pares: cualquiera de ellos atiende lecturas y escrituras para las particiones que posee. Sin embargo, algunas decisiones debe tomarlas exactamente un nodo. Cuando un nodo se une, alguien debe asignarle un lugar en la lista de membresía y entregarle particiones. Cuando un nodo muere, alguien debe reasignar sus particiones a los sobrevivientes. Si cada nodo hiciera eso de forma independiente, dos nodos podrían mover la misma partición a lugares distintos.
 
-La respuesta de libro de texto es la [Elección de líder](../elección-de-líder/) con un algoritmo de consenso, que necesita un [Quórum](../quórum/) mayoritario para cada periodo y agrega un protocolo que tu equipo debe entender y operar. Para una caché, eso es mucha maquinaria. El clúster ya registra quiénes son sus miembros, quién se unió cuándo y quién dejó de enviar latidos. ¿No puede simplemente ponerse de acuerdo en dejar que uno de ellos lidere, por regla y no por votación?
+La respuesta de libro de texto es la [Elección de líder](../elección-de-líder/) con un algoritmo de consenso, que necesita un [Quórum](../quórum/) mayoritario para cada periodo y añade un protocolo que tu equipo debe entender y operar. Para una caché, eso es mucha maquinaria. El clúster ya registra quiénes son sus miembros, quién se unió cuándo y quién dejó de enviar latidos. ¿No puede simplemente ponerse de acuerdo en dejar que uno de ellos lidere, por regla y no por votación?
 
 ## Contexto y fuerzas
 
@@ -222,7 +222,7 @@ b.detectFailures(later); // cache-b is now the oldest and publishes version 4
 console.log(c.leader()?.id, b.isLeader(), c.partitionOwners.slice(0, 4)); // cache-b true [b, c, b, c]
 ```
 
-Una implementación de producción agrega red real, envío periódico de latidos y sospecha antes de declarar muerto a un miembro, pero el núcleo sigue siendo el mismo: el liderazgo es una función pura de la lista de membresía compartida y versionada.
+Una implementación de producción añade red real, envío periódico de latidos y sospecha antes de declarar muerto a un miembro, pero el núcleo sigue siendo el mismo: el liderazgo es una función pura de la lista de membresía compartida y versionada.
 
 ## Cuándo usarlo
 
@@ -250,7 +250,7 @@ Una implementación de producción agrega red real, envío periódico de latidos
 | Simple de explicar, probar y depurar | El trabajo del líder (ingresos, rebalanceo) se concentra en un nodo |
 | Funciona bien en clústeres sin un servicio de coordinación aparte | Una detección de fallos falsa quita a un líder sano y causa una rotación innecesaria |
 
-La tensión central es la simplicidad contra la seguridad ante las particiones. Una elección basada en consenso garantiza como mucho un líder por periodo a costa de un quórum en cada cambio; el líder emergente quita el quórum y gana simplicidad, pero una partición de [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)) puede producir dos líderes que creen estar a cargo. Haces eso aceptable restringiendo al líder a tareas que lo toleren, agregando una revisión de quórum antes de actuar (un líder que no puede ver a una mayoría de los últimos miembros conocidos se hace a un lado), o usando funciones de protección contra el cerebro dividido donde tu plataforma las ofrezca.
+La tensión central es la simplicidad contra la seguridad ante las particiones. Una elección basada en consenso garantiza como mucho un líder por periodo a costa de un quórum en cada cambio; el líder emergente quita el quórum y gana simplicidad, pero una partición de [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)) puede producir dos líderes que creen estar a cargo. Haces eso aceptable restringiendo al líder a tareas que lo toleren, añadiendo una revisión de quórum antes de actuar (un líder que no puede ver a una mayoría de los últimos miembros conocidos se hace a un lado), o usando funciones de protección contra el cerebro dividido donde tu plataforma las ofrezca.
 
 ## Notas de implementación
 
@@ -275,7 +275,7 @@ La tensión central es la simplicidad contra la seguridad ante las particiones. 
 - [Diseminación por chismes](../diseminación-por-chismes/): una forma de difundir la lista de membresía para que cada nodo calcule el mismo líder.
 - [Particiones fijas](../particiones-fijas/): el líder emergente comúnmente calcula y publica las asignaciones de particiones.
 - [Reloj de generación](../reloj-de-generación/): versionar la lista de membresía evita que las actualizaciones desactualizadas hagan retroceder a los miembros.
-- [Quórum](../quórum/): agregar una revisión de mayoría es la defensa habitual contra el cerebro dividido.
+- [Quórum](../quórum/): añadir una revisión de mayoría es la defensa habitual contra el cerebro dividido.
 - [Líder y seguidores](../líder-y-seguidores/): replicación con un solo líder; el liderazgo emergente es una forma de elegir quién coordina, aunque la replicación de datos normalmente necesita una elección basada en quórum.
 - [Arrendamiento](../arrendamiento/): una alternativa cuando hay disponible un servicio de coordinación consistente.
 

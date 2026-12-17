@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La arquitectura de cortes verticales estructura una aplicación por funcionalidad en lugar de por capa técnica. Cada solicitud que gestiona el sistema, como «hacer pedido» u «obtener resumen del pedido», es un corte que contiene su propio modelo de entrada, su validación, su lógica, su acceso a datos y su respuesta, normalmente en una carpeta o incluso en un archivo. Los cortes comparten entre sí lo menos posible, así que agregar o cambiar una funcionalidad significa tocar un corte en lugar de editar cada capa.
+La arquitectura de cortes verticales estructura una aplicación por funcionalidad en lugar de por capa técnica. Cada solicitud que gestiona el sistema, como «hacer pedido» u «obtener resumen del pedido», es un corte que contiene su propio modelo de entrada, su validación, su lógica, su acceso a datos y su respuesta, normalmente en una carpeta o incluso en un archivo. Los cortes comparten entre sí lo menos posible, así que añadir o cambiar una funcionalidad significa tocar un corte en lugar de editar cada capa.
 
 ## También conocido como
 
@@ -41,13 +41,13 @@ Maximizar la [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_scienc
 
 ## Problema
 
-Piensa en un sistema de pedidos típico en capas: controladores, servicios, repositorios y entidades, cada uno en su propia carpeta o proyecto. Te piden agregar «permitir que los clientes apliquen una tarjeta de regalo al pagar». Agregas un endpoint a `OrdersController`, un método a `OrderService`, un método a `IOrderRepository` y a su implementación, una propiedad a la entidad `Order` y un campo a `OrderDto`. Cinco archivos en cinco carpetas, la mayoría de los cuales ya miden cientos de líneas porque cada funcionalidad del área de pedidos les ha estado agregando cosas durante años.
+Piensa en un sistema de pedidos típico en capas: controladores, servicios, repositorios y entidades, cada uno en su propia carpeta o proyecto. Te piden añadir «permitir que los clientes apliquen una tarjeta de regalo al pagar». Añades un endpoint a `OrdersController`, un método a `OrderService`, un método a `IOrderRepository` y a su implementación, una propiedad a la entidad `Order` y un campo a `OrderDto`. Cinco archivos en cinco carpetas, la mayoría de los cuales ya miden cientos de líneas porque cada funcionalidad del área de pedidos les ha estado añadiendo cosas durante años.
 
-Las capas hicieron fácil encontrar cada tipo de código, pero repartieron cada funcionalidad por toda la base de código. Los servicios compartidos crecen hasta volverse cajones de sastre de métodos poco relacionados. Un cambio a `OrderService` para soportar tarjetas de regalo arriesga romper los reembolsos, porque ambos usan el mismo método con una bandera nueva. Las lecturas que solo necesitan tres columnas pasan por el mismo repositorio y el mismo objeto de dominio rico que las escrituras complejas, así que cargas un agregado y lo mapeas dos veces solo para mostrar una lista. Y la regla de la [Arquitectura en capas](../arquitectura-en-capas/) de que cada solicitud debe pasar por cada capa agrega ceremonia a las operaciones más simples.
+Las capas hicieron fácil encontrar cada tipo de código, pero repartieron cada funcionalidad por toda la base de código. Los servicios compartidos crecen hasta volverse cajones de sastre de métodos poco relacionados. Un cambio a `OrderService` para soportar tarjetas de regalo arriesga romper los reembolsos, porque ambos usan el mismo método con una bandera nueva. Las lecturas que solo necesitan tres columnas pasan por el mismo repositorio y el mismo objeto de dominio rico que las escrituras complejas, así que cargas un agregado y lo mapeas dos veces solo para mostrar una lista. Y la regla de la [Arquitectura en capas](../arquitectura-en-capas/) de que cada solicitud debe pasar por cada capa añade ceremonia a las operaciones más simples.
 
 ## Contexto y fuerzas
 
-- **Los cambios normalmente tienen forma de funcionalidad.** Las solicitudes de producto llegan como «agrega esta capacidad», no como «cambia la capa de acceso a datos».
+- **Los cambios normalmente tienen forma de funcionalidad.** Las solicitudes de producto llegan como «añade esta capacidad», no como «cambia la capa de acceso a datos».
 - **Las funcionalidades difieren en complejidad.** Una pantalla de consulta y un motor de precios no merecen la misma estructura.
 - **Las abstracciones compartidas atraen acoplamiento.** Un repositorio o un servicio genérico que usa cada funcionalidad hace que cada funcionalidad dependa de las necesidades de todas las demás.
 - **La duplicación también es un riesgo.** Sin código compartido, la misma validación o el mismo cálculo pueden desalinearse entre cortes.
@@ -233,7 +233,7 @@ export function routes(db: Db) {
 }
 ```
 
-Agregar tarjetas de regalo ahora significa agregar `apply-gift-card.ts` junto a estos archivos y una ruta. Nada en `get-order-summary.ts` cambia, y nada fuera de la carpeta de pedidos necesita enterarse.
+Añadir tarjetas de regalo ahora significa añadir `apply-gift-card.ts` junto a estos archivos y una ruta. Nada en `get-order-summary.ts` cambia, y nada fuera de la carpeta de pedidos necesita enterarse.
 
 ## Cuándo usarlo
 

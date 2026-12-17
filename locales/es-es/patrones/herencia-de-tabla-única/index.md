@@ -40,9 +40,9 @@ Representar la [herencia](https://en.wikipedia.org/wiki/Inheritance_(object-orie
 
 ## Problema
 
-Un sistema de facturación permite que los clientes guarden varios métodos de pago. Hay tres tipos: tarjetas (marca, últimos cuatro dígitos, mes y año de vencimiento), cuentas bancarias (nombre del banco, últimos cuatro dígitos de la cuenta, número de ruta bancaria) y carteras digitales (proveedor y correo de la cuenta). El modelo de dominio es una jerarquía natural: un `PaymentMethod` abstracto con un ID, un cliente, un apodo y un indicador de predeterminado, y tres subclases que agregan sus propios campos y su propio comportamiento (una tarjeta puede vencer, una cuenta bancaria necesita verificación, una cartera no necesita ninguna de las dos cosas).
+Un sistema de facturación permite que los clientes guarden varios métodos de pago. Hay tres tipos: tarjetas (marca, últimos cuatro dígitos, mes y año de vencimiento), cuentas bancarias (nombre del banco, últimos cuatro dígitos de la cuenta, número de ruta bancaria) y carteras digitales (proveedor y correo de la cuenta). El modelo de dominio es una jerarquía natural: un `PaymentMethod` abstracto con un ID, un cliente, un apodo y un indicador de predeterminado, y tres subclases que añaden sus propios campos y su propio comportamiento (una tarjeta puede vencer, una cuenta bancaria necesita verificación, una cartera no necesita ninguna de las dos cosas).
 
-Las bases de datos relacionales no tienen herencia. Y sin embargo la consulta más común es polimórfica: «muéstrame todos los métodos de pago del cliente 81, el predeterminado primero». Cualquier mapeo que elijas debe responder eso rápido, debe permitirte agregar un cuarto tipo el próximo trimestre y debe permitir que las facturas tengan una clave foránea a «un método de pago» sin importar de qué tipo.
+Las bases de datos relacionales no tienen herencia. Y sin embargo la consulta más común es polimórfica: «muéstrame todos los métodos de pago del cliente 81, el predeterminado primero». Cualquier mapeo que elijas debe responder eso rápido, debe permitirte añadir un cuarto tipo el próximo trimestre y debe permitir que las facturas tengan una clave foránea a «un método de pago» sin importar de qué tipo.
 
 Hay tres respuestas clásicas. Puedes darle a cada clase su propia tabla y unirlas con joins ([Herencia de tabla por clase](../herencia-de-tabla-por-clase/)), darle a cada clase concreta una tabla completa y unirlas con union ([Herencia de tabla concreta](../herencia-de-tabla-concreta/)), o poner todo en una sola tabla. Esta entrada es la tercera.
 
@@ -50,8 +50,8 @@ Hay tres respuestas clásicas. Puedes darle a cada clase su propia tabla y unirl
 
 - **Las consultas polimórficas son frecuentes.** Listar todos los métodos de pago de un cliente no debe requerir un join ni una unión entre tres tablas.
 - **Las claves foráneas apuntan al tipo base.** Las facturas referencian «un método de pago», así que la clave referenciada debería vivir en un solo lugar.
-- **Las subclases difieren en unos cuantos campos.** La mayoría de las columnas son compartidas; cada subclase agrega un puñado.
-- **Las jerarquías evolucionan.** Subir o bajar un campo en la jerarquía, o agregar una subclase, no debería requerir reestructurar varias tablas.
+- **Las subclases difieren en unos cuantos campos.** La mayoría de las columnas son compartidas; cada subclase añade un puñado.
+- **Las jerarquías evolucionan.** Subir o bajar un campo en la jerarquía, o añadir una subclase, no debería requerir reestructurar varias tablas.
 - **La base de datos todavía debería proteger los datos.** Una fila de tarjeta sin fecha de vencimiento es un bug, aunque las filas de banco nunca tengan una.
 - **Las filas anchas y dispersas desperdician espacio y atención.** Cada fila lleva columnas nulas de todas las demás subclases.
 
@@ -63,7 +63,7 @@ Crea una sola tabla para toda la jerarquía. Dale:
 - las columnas de cada subclase, todas admitiendo nulos a nivel de tabla (`card_brand`, `card_last4`, `bank_name`, `wallet_provider`, etcétera);
 - una columna de tipo cuyo valor identifica la clase concreta (`'card'`, `'bank_account'`, `'wallet'`).
 
-Al insertar, el mapeador escribe el código de tipo y los campos de la clase concreta, y deja nulas las columnas de las otras subclases. Al cargar, lee el código de tipo y despacha al constructor de la subclase correcta. Una consulta polimórfica es un `SELECT` simple; una consulta para una subclase agrega `WHERE type = 'card'`.
+Al insertar, el mapeador escribe el código de tipo y los campos de la clase concreta, y deja nulas las columnas de las otras subclases. Al cargar, lee el código de tipo y despacha al constructor de la subclase correcta. Una consulta polimórfica es un `SELECT` simple; una consulta para una subclase añade `WHERE type = 'card'`.
 
 Como un `NOT NULL` a nivel de tabla no puede expresar «obligatorio solo para tarjetas», recupera la integridad con restricciones check basadas en la columna de tipo. Eso convierte la mayor parte de la debilidad de «todo admite nulos» en una regla de esquema que hace cumplir la base de datos.
 
@@ -117,7 +117,7 @@ Cuatro clases, una tabla. Cada fila llena las columnas base y el grupo de column
 
 ## Ejemplo
 
-El código de tipo se asocia a un constructor mediante un objeto de registro, así que agregar una subclase significa agregar una entrada. Cada subclase sabe escribir sus propias columnas.
+El código de tipo se asocia a un constructor mediante un objeto de registro, así que añadir una subclase significa añadir una entrada. Cada subclase sabe escribir sus propias columnas.
 
 ```typescript
 interface Sql {
@@ -280,7 +280,7 @@ Las aserciones de no nulo (`!`) en los cargadores se justifican por esa restricc
 
 ## Cuándo usarlo
 
-- La jerarquía es poco profunda y las subclases agregan solo unos cuantos campos cada una, así que la tabla no se vuelve absurdamente ancha.
+- La jerarquía es poco profunda y las subclases añaden solo unos cuantos campos cada una, así que la tabla no se vuelve absurdamente ancha.
 - Dominan las consultas polimórficas («todos los métodos de pago», «todas las cuentas»), y quieres que sean lecturas de una sola tabla.
 - Otras tablas necesitan una clave foránea al tipo base, y quieres que esa clave apunte a una sola tabla.
 - La jerarquía cambia a menudo (campos que se mueven entre clases, subclases nuevas) y quieres que esos cambios sean adiciones de columnas, no reestructuraciones de tablas.

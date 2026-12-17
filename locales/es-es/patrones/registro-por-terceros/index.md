@@ -20,7 +20,7 @@ related:
   - autorregistro
   - descubrimiento-del-lado-del-cliente
   - descubrimiento-del-lado-del-servidor
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - chasis-de-microservicios
   - servicio-por-contenedor
   - sidecar
@@ -41,7 +41,7 @@ Mantener preciso el [Registro de servicios](../registro-de-servicios/) sin poner
 
 ## Problema
 
-Imagina un servicio de inventario que se ejecuta como doce contenedores repartidos en un clúster. El planificador los mueve todo el día: un nodo se drena para aplicarle parches, un escalador automático agrega cuatro instancias a la hora de la comida, un despliegue saca una versión nueva una instancia a la vez. Cada instancia obtiene una dirección IP y un puerto nuevos cada vez que arranca. Quienes llaman y quieren alcanzar el inventario necesitan una lista actualizada de dónde se está ejecutando, que es lo que proporciona un registro.
+Imagina un servicio de inventario que se ejecuta como doce contenedores repartidos en un clúster. El planificador los mueve todo el día: un nodo se drena para aplicarle parches, un escalador automático añade cuatro instancias a la hora de la comida, un despliegue saca una versión nueva una instancia a la vez. Cada instancia obtiene una dirección IP y un puerto nuevos cada vez que arranca. Quienes llaman y quieren alcanzar el inventario necesitan una lista actualizada de dónde se está ejecutando, que es lo que proporciona un registro.
 
 Alguien tiene que escribir esas direcciones en el registro. La respuesta obvia es que cada instancia se registre a sí misma al arrancar y se dé de baja al apagarse, que es el [Autorregistro](../autorregistro/). Eso funciona, hasta que miras tu flota. El servicio de inventario está escrito en TypeScript, el servicio de precios en Go, un proceso heredado de informes en Java 8, y hay un contenedor de un proveedor para puntuar fraude que no puedes cambiar en absoluto. Cada uno ahora necesita un cliente del registro, lógica de latidos, gestión de reintentos y un gancho de apagado correcto. Cuando una instancia se mata con `SIGKILL` o su nodo pierde la energía, ningún gancho de apagado se ejecuta, y el registro sigue anunciando una dirección muerta hasta que expira algún tiempo de espera.
 
@@ -59,7 +59,7 @@ Terminas con código de registro duplicado en cada lenguaje, comportamiento inco
 
 ## Solución
 
-Ejecuta un registrador que se suscriba a los eventos de ciclo de vida del entorno de despliegue, o sondee su estado, y reconcilie el registro contra él. Cuando una instancia arranca y pasa su revisión de salud, el registrador la agrega. Cuando una instancia se detiene, falla su revisión de salud o desaparece de la vista de la plataforma, el registrador la quita.
+Ejecuta un registrador que se suscriba a los eventos de ciclo de vida del entorno de despliegue, o sondee su estado, y reconcilie el registro contra él. Cuando una instancia arranca y pasa su revisión de salud, el registrador la añade. Cuando una instancia se detiene, falla su revisión de salud o desaparece de la vista de la plataforma, el registrador la quita.
 
 Los participantes son:
 
@@ -257,7 +257,7 @@ La tensión central es dónde debería vivir el conocimiento sobre una instancia
 - [Registro de servicios](../registro-de-servicios/): la base de datos que el registrador mantiene actualizada.
 - [Autorregistro](../autorregistro/): la alternativa, donde cada instancia se registra a sí misma. Elígela cuando la instancia guarda metadatos que la plataforma no puede ver.
 - [Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/) y [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/): las dos formas en que quienes llaman consumen lo que escribe el registrador.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): el extremo del que depende el registrador para decidir quién está sano.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): el extremo del que depende el registrador para decidir quién está sano.
 - [Sidecar](../sidecar/): un registrador puede ejecutarse como un sidecar por instancia en lugar de como un componente central.
 - [Servicio por contenedor](../servicio-por-contenedor/): los orquestadores de contenedores son el hogar natural de un registrador por terceros.
 - [Chasis de microservicios](../chasis-de-microservicios/): el lugar donde poner el código de registro si eliges en su lugar el autorregistro.

@@ -272,7 +272,7 @@ La tensión central está entre el rendimiento y el radio de impacto. Una ventan
 
 ## Patrones relacionados
 
-- [Canal de un solo socket](../canal-de-un-solo-socket/): proporciona la conexión ordenada sobre la que corre la canalización.
+- [Canal de un solo socket](../canal-de-un-solo-socket/): proporciona la conexión ordenada sobre la que se ejecuta la canalización.
 - [Lote de solicitudes](../lote-de-solicitudes/): agrupa solicitudes en un mensaje; la canalización solapa mensajes separados. A menudo se usan juntos.
 - [Cola de actualización singular](../cola-de-actualización-singular/): procesa en el servidor las solicitudes canalizadas una a la vez, en orden.
 - [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/): permite que un servidor retenga una solicitud canalizada hasta que respondan otros nodos, sin bloquear al lector de la conexión.

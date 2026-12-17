@@ -95,7 +95,7 @@ sequenceDiagram
     Run->>Reporter: match, mismatch, error, or timeout
 ```
 
-Quien llama pide una factura. La ejecución en paralelo arranca ambas implementaciones a la vez, así que el candidato no agrega latencia a menos que sea el más lento de los dos, y aun entonces el resultado del control se devuelve en cuanto está listo. La comparación y el informe ocurren fuera del camino de quien llama. Quien llama no puede saber que ocurrió un experimento.
+Quien llama pide una factura. La ejecución en paralelo arranca ambas implementaciones a la vez, así que el candidato no añade latencia a menos que sea el más lento de los dos, y aun entonces el resultado del control se devuelve en cuanto está listo. La comparación y el informe ocurren fuera del camino de quien llama. Quien llama no puede saber que ocurrió un experimento.
 
 ## Ejemplo
 
@@ -294,11 +294,11 @@ El candidato llama a un extremo de vista previa que calcula una factura sin guar
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Verifica el código nuevo sobre datos reales de producción y casos límite reales | Ejecuta el trabajo dos veces, agregando carga y coste |
+| Verifica el código nuevo sobre datos reales de producción y casos límite reales | Ejecuta el trabajo dos veces, añadiendo carga y coste |
 | Las personas usuarias no ven ningún cambio de comportamiento durante la verificación | Los efectos secundarios en el candidato pueden causar daño real si no se aíslan |
 | Produce evidencia medible (tasa de desajustes, latencia) para la decisión de cambiar | Los comparadores cuestan un esfuerzo real y pueden esconder errores si ignoran demasiado |
 | Saca a la luz comportamiento heredado no documentado que las pruebas no vieron | Los desajustes registrados pueden contener datos sensibles que necesitan protección |
-| Mide el rendimiento del candidato bajo carga real | Agrega código en el camino crítico que debe ser robusto por sí mismo |
+| Mide el rendimiento del candidato bajo carga real | Añade código en el camino crítico que debe ser robusto por sí mismo |
 
 La tensión central está entre la fidelidad y la seguridad. Cuanto más cerca del camino real de producción se ejecute el candidato (datos reales, dependencias reales, escrituras reales), más aprendes, y más daño puede hacer. Resuélvelo manteniendo al candidato de solo lectura o apuntado a recursos sombra, muestreando y haciendo el envoltorio del experimento tan defensivo que ninguna excepción, tiempo agotado o fallo de informe en el candidato pueda llegar nunca a quien llama.
 

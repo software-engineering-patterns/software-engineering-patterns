@@ -1,6 +1,6 @@
 ---
-title: Rastreo distribuido
-slug: rastreo-distribuido
+title: Trazado distribuido
+slug: trazado-distribuido
 category: devops
 kind: pattern
 summary: Sigue cada petición a través de las fronteras entre servicios como un árbol de spans cronometrados que comparten un trace ID, para que puedas ver en qué se fue el tiempo y dónde falló.
@@ -25,11 +25,11 @@ related:
   - propagación-de-plazos
   - sidecar
 ---
-# Rastreo distribuido
+# Trazado distribuido
 
 ## Resumen
 
-El rastreo distribuido registra el camino de una sola petición a través de cada servicio, cola y base de datos que toca. Cada unidad de trabajo se convierte en un span con una hora de inicio, una duración, atributos y un puntero a su padre; todos los spans de una petición comparten un trace ID que viaja con la petición en los encabezados. Una vez ensamblados, los spans forman una línea de tiempo que muestra exactamente qué salto fue lento o falló, algo que no pueden mostrarte los logs ni las métricas de ningún servicio por sí solo.
+El trazado distribuido registra el camino de una sola petición a través de cada servicio, cola y base de datos que toca. Cada unidad de trabajo se convierte en un span con una hora de inicio, una duración, atributos y un puntero a su padre; todos los spans de una petición comparten un trace ID que viaja con la petición en los encabezados. Una vez ensamblados, los spans forman una línea de tiempo que muestra exactamente qué salto fue lento o falló, algo que no pueden mostrarte los logs ni las métricas de ningún servicio por sí solo.
 
 ## También conocido como
 
@@ -248,7 +248,7 @@ La tensión central está entre la completitud y el coste. Registrar cada span d
 - [Identificador de correlación](../identificador-de-correlación/): el ancestro más simple; un ID compartido sin tiempos ni estructura causal.
 - [Agregación de registros](../agregación-de-registros/): centraliza los logs; con trace IDs en cada línea, puedes saltar entre un trace y sus logs.
 - [Registro estructurado](../registro-estructurado/): hace del trace ID un campo consultable en lugar de texto dentro de un mensaje.
-- [Métricas de aplicación](../métricas-de-aplicación/): cuentan y agregan; los traces explican los valores atípicos individuales que revelan las métricas.
+- [Métricas de aplicación](../métricas-de-aplicación/): cuentan y añaden; los traces explican los valores atípicos individuales que revelan las métricas.
 - [Seguimiento de excepciones](../seguimiento-de-excepciones/): agrupa los errores; enlazar cada uno a un trace muestra la petición que lo produjo.
 - [Arquitectura de microservicios](../arquitectura-de-microservicios/): el contexto donde el rastreo pasa a ser esencial.
 - [Propagación de plazos](../propagación-de-plazos/): viaja en el mismo contexto de petición a través de los saltos.

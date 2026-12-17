@@ -250,7 +250,7 @@ La propiedad importante es que cada camino de recuperación pasa por el almacén
 - Tienes disponible un motor de flujos de trabajo durable. Los productos de ese espacio implementan por ti el programador, el almacén de estado, los temporizadores y la recuperación; escribir el tuyo rara vez vale la pena.
 - Los pasos son reacciones naturalmente independientes a eventos, sin un coordinador central. La [Coreografía](../coreografía/) puede encajar mejor.
 - Los pasos no pueden hacerse idempotentes y no pueden compensarse. Los reintentos del supervisor causarán duplicados, y nada podrá repararlos.
-- El presupuesto de latencia es apretado y síncrono. Las revisiones del supervisor agregan segundos o minutos a la recuperación.
+- El presupuesto de latencia es apretado y síncrono. Las revisiones del supervisor añaden segundos o minutos a la recuperación.
 
 ## Ventajas y desventajas
 
@@ -262,7 +262,7 @@ La propiedad importante es que cada camino de recuperación pasa por el almacén
 | Da un registro claro y consultable del progreso de cada tarea | El supervisor en sí debe tener alta disponibilidad sin recuperaciones dobles |
 | Acota los reintentos y escala a personas cuando la automatización se rinde | Complejo de probar: fallos en cada paso, en cada modo, con carreras |
 
-La tensión central está entre la autonomía y el control. Dejar que cada programador se ejecute libremente mantiene simple y rápido el camino feliz; agregar un supervisor que puede intervenir en cualquier momento te da una recuperación fiable pero introduce un segundo actor que toca el mismo estado, con las carreras y la coordinación que eso implica. Mantén estrecho el trabajo del supervisor: solo debe detectar, decidir y devolver, nunca realizar pasos de negocio por sí mismo. Usa escrituras versionadas o arrendamientos en cada cambio de estado, y haz que el intervalo de revisión y los plazos de los pasos reflejen cuánto tarda normalmente cada socio.
+La tensión central está entre la autonomía y el control. Dejar que cada programador se ejecute libremente mantiene simple y rápido el camino feliz; añadir un supervisor que puede intervenir en cualquier momento te da una recuperación fiable pero introduce un segundo actor que toca el mismo estado, con las carreras y la coordinación que eso implica. Mantén estrecho el trabajo del supervisor: solo debe detectar, decidir y devolver, nunca realizar pasos de negocio por sí mismo. Usa escrituras versionadas o arrendamientos en cada cambio de estado, y haz que el intervalo de revisión y los plazos de los pasos reflejen cuánto tarda normalmente cada socio.
 
 ## Notas de implementación
 
@@ -286,7 +286,7 @@ La tensión central está entre la autonomía y el control. Dejar que cada progr
 - [Saga](../saga/): el modelo de transacciones que este patrón a menudo implementa; el supervisor de agente programador es una forma concreta y orquestada de ejecutar una saga y recuperarla.
 - [Transacción compensatoria](../transacción-compensatoria/): lo que ejecuta el programador cuando una tarea debe deshacerse.
 - [Gestor de procesos](../gestor-de-procesos/): un patrón de mensajería para enrutar por varios pasos con estado central; le falta el rol separado del supervisor.
-- [Orquestación](../orquestación/): el estilo general de un coordinador central; este patrón agrega detección y recuperación explícitas de fallos.
+- [Orquestación](../orquestación/): el estilo general de un coordinador central; este patrón añade detección y recuperación explícitas de fallos.
 - [Elección de líder](../elección-de-líder/): asegura que solo una instancia del supervisor recupere una tarea dada.
 - [Reintento](../reintento/): gestiona los reintentos rápidos dentro de la llamada; el supervisor gestiona los lentos, fuera de banda, después de que un proceso se rindió o murió.
 - [Árbol de supervisores](../árbol-de-supervisores/): reinicia procesos caídos en una jerarquía; este patrón supervisa tareas de negocio en lugar de procesos.

@@ -3,7 +3,7 @@ title: Método envolvente
 slug: método-envolvente
 category: testing
 kind: pattern
-summary: Añade comportamiento que debe correr antes o después de un método existente renombrando el método antiguo y envolviéndolo en uno nuevo con el nombre original.
+summary: Añade comportamiento que debe ejecutarse antes o después de un método existente renombrando el método antiguo y envolviéndolo en uno nuevo con el nombre original.
 aliases:
   - Clase envolvente
   - Wrap Method
@@ -34,13 +34,13 @@ Clase envolvente (wrap class) es la misma idea con un objeto en lugar de un mét
 
 ## Intención
 
-Añadir comportamiento que corre junto a un método existente sin editar el cuerpo del método, para que el comportamiento nuevo quede separado, sea comprobable y fácil de quitar, y la lógica antigua quede intacta.
+Añadir comportamiento que se ejecuta junto a un método existente sin editar el cuerpo del método, para que el comportamiento nuevo quede separado, sea comprobable y fácil de quitar, y la lógica antigua quede intacta.
 
 ## Problema
 
 Tu sistema de almacén tiene un método `InventoryService.reserveStock(orderId, lines)`. Son 120 líneas de bloqueos, asignación entre ubicaciones, gestión de pedidos pendientes y escrituras en la base de datos. Nadie le ha escrito una prueba, y se llama desde el checkout, desde la consola de administración y desde un trabajo nocturno de reasignación.
 
-Cumplimiento ahora exige un registro de auditoría por cada reserva: quién reservó qué, para qué pedido y cuándo, escrito en el log de auditoría. La edición natural es desperdigar unas cuantas líneas dentro de `reserveStock`, quizá cerca del final, donde se conocen las cantidades reservadas. Eso mete una preocupación transversal (la auditoría) dentro de la lógica de asignación, alarga un método que ya es largo, y no te da forma de probar que la entrada de auditoría sea correcta sin correr toda la asignación contra una base de datos.
+Cumplimiento ahora exige un registro de auditoría por cada reserva: quién reservó qué, para qué pedido y cuándo, escrito en el log de auditoría. La edición natural es desperdigar unas cuantas líneas dentro de `reserveStock`, quizá cerca del final, donde se conocen las cantidades reservadas. Eso mete una preocupación transversal (la auditoría) dentro de la lógica de asignación, alarga un método que ya es largo, y no te da forma de probar que la entrada de auditoría sea correcta sin ejecutar toda la asignación contra una base de datos.
 
 En su lugar podrías añadir la llamada de auditoría en cada uno de los tres puntos de llamada, pero entonces el cuarto llamador, que se escribirá el año que viene, lo olvidará.
 
@@ -198,7 +198,7 @@ Si también quieres una prueba de que `reserveStock` de verdad llama al log de a
 
 ## Cuándo usarlo
 
-- El comportamiento nuevo debe ocurrir cada vez que corre un método existente, antes o después de su trabajo principal.
+- El comportamiento nuevo debe ocurrir cada vez que se ejecuta un método existente, antes o después de su trabajo principal.
 - El comportamiento añadido es independiente de las entrañas del método: auditoría, logging, métricas, notificaciones, invalidación de caché, verificaciones de permisos.
 - El método existente es largo y no tiene pruebas, y quieres evitar editar su cuerpo.
 - Quieres que el comportamiento nuevo sea fácil de encontrar, probar y quitar después.

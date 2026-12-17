@@ -258,7 +258,7 @@ La revisión `termAt(majorityIndex) === this.term` es sutil y esencial: el artí
 
 ## Cuándo no usarlo
 
-- Un solo servidor con respaldos y un tiempo de recuperación de minutos es aceptable. El consenso agrega latencia y complejidad operativa.
+- Un solo servidor con respaldos y un tiempo de recuperación de minutos es aceptable. El consenso añade latencia y complejidad operativa.
 - El rendimiento de escritura sobre todo un conjunto de datos grande importa más que el orden. Un registro serializa cada escritura; particiona los datos y ejecuta un registro por partición, o elige la [Replicación sin líder](../replicación-sin-líder/).
 - Las réplicas abarcan continentes y cada escritura pagaría viajes de ida y vuelta intercontinentales. Considera la [Replicación multilíder](../replicación-multilíder/) con resolución de conflictos.
 - Solo necesitas que las escrituras de un nodo sean durables ante sus propias caídas. Un [Registro de escritura anticipada](../registro-de-escritura-anticipada/) local basta.
@@ -272,7 +272,7 @@ La revisión `termAt(majorityIndex) === this.term` es sutil y esencial: el artí
 | Sobrevive a la pérdida de cualquier minoría de servidores sin perder escrituras confirmadas | Cada escritura necesita un viaje de ida y vuelta a una mayoría y vaciados durables |
 | Un solo orden total hace idénticas las réplicas y simple el razonamiento | El rendimiento está acotado por un líder por registro |
 | Conmutación por error automática del líder sin cerebro dividido | Una mayoría debe ser alcanzable; una partición minoritaria no puede escribir |
-| El registro sirve también como pista de auditoría y como fuente para la captura de cambios | La compactación del registro, las instantáneas y los cambios de membresía agregan una complejidad real |
+| El registro sirve también como pista de auditoría y como fuente para la captura de cambios | La compactación del registro, las instantáneas y los cambios de membresía añaden una complejidad real |
 | Existen implementaciones maduras (bibliotecas de Raft, etcd, ZooKeeper) | Los errores sutiles se esconden en casos límite; las versiones caseras son arriesgadas |
 
 La tensión central está entre la consistencia y la disponibilidad, como la plantea el [teorema CAP](https://en.wikipedia.org/wiki/CAP_theorem). Un registro replicado elige la consistencia: el lado minoritario de una partición deja de aceptar escrituras en lugar de divergir. A cambio, obtienes un sistema que se comporta como un solo servidor fiable. Págalo en el estado pequeño y crítico que lo necesita, y guarda los datos masivos en otro sitio.
@@ -285,7 +285,7 @@ La tensión central está entre la consistencia y la disponibilidad, como la pla
 - **Aplica en un solo hilo.** Una [Cola de actualización singular](../cola-de-actualización-singular/) mantiene la aplicación estrictamente ordenada sin candados.
 - **Agrupa y encadena.** Agrupa los comandos de los clientes en un solo anexado y mantén varios anexados en vuelo hacia cada seguidor para recuperar rendimiento.
 - **Las lecturas necesitan cuidado.** Leer del estado del líder puede devolver datos obsoletos si existe un líder más nuevo; usa revisiones de read-index o un [Arrendamiento](../arrendamiento/) del líder, o enruta las lecturas que toleran desactualización a las [Lecturas en seguidores](../lecturas-en-seguidores/).
-- **Cambia la membresía paso a paso.** Agregar o quitar servidores cambia lo que significa «mayoría»; usa el consenso conjunto del protocolo o su procedimiento de cambio de un solo servidor.
+- **Cambia la membresía paso a paso.** Añadir o quitar servidores cambia lo que significa «mayoría»; usa el consenso conjunto del protocolo o su procedimiento de cambio de un solo servidor.
 - **Prueba bajo fallos.** Las pruebas aleatorias que descartan, retrasan y reordenan mensajes y tumban servidores (al estilo de Jepsen) encuentran errores que las pruebas unitarias nunca encontrarán.
 
 ## Usos conocidos

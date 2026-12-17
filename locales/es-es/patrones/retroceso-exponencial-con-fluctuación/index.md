@@ -225,7 +225,7 @@ console.assert(schedule.nextDelayMs(10) === 500); // capped at 1,000, then halve
 ## Cuándo no usarlo
 
 - Errores que no se pueden reintentar. Ningún calendario hace que un `400 Bad Request` tenga éxito.
-- Un solo cliente que habla con un recurso dedicado sin contención, donde un retroceso exponencial simple con tope basta y la fluctuación no agrega nada.
+- Un solo cliente que habla con un recurso dedicado sin contención, donde un retroceso exponencial simple con tope basta y la fluctuación no añade nada.
 - Solicitudes interactivas con una fecha límite estrecha. Dos intentos rápidos, o una [Alternativa de respaldo](../alternativa-de-respaldo/), son mejores que un retroceso de 20 segundos que la persona usuaria nunca verá terminar.
 - Cuando el servidor te dice exactamente cuándo volver. Respeta `Retry-After` como mínimo en lugar de inventar tu propio calendario por debajo de él.
 - Como protección para el servidor. El retroceso es cooperativo; los clientes que se portan mal o son maliciosos lo ignoran, así que el servidor todavía necesita [Limitación de tasa](../limitación-de-tasa/) o [Descarte de carga](../descarte-de-carga/).
@@ -249,7 +249,7 @@ La tensión central está entre la latencia de esta solicitud y la carga sobre l
 - **Evita el desbordamiento.** En lenguajes con enteros de ancho fijo, `base * 2^n` se desborda después de unas cuantas decenas de intentos; limita primero el número de intento. En JavaScript crece hasta `Infinity`, que `Math.min` gestiona, pero limitarlo igualmente hace clara la intención.
 - **Usa una fuente aleatoria suficientemente buena.** `Math.random` está bien para la fluctuación. No inicialices cada cliente con la misma semilla, o reintroduces la sincronización.
 - **Combínalo con un presupuesto de reintentos.** El retroceso hace más lento a cada cliente; un presupuesto o un token bucket limita los reintentos en todo el proceso cliente, lo que importa cuando la dependencia está completamente caída.
-- **Aplica fluctuación también al trabajo programado.** Los cron jobs, las expiraciones de caché y las renovaciones de tokens que se disparan en punto crean la misma estampida. Agrega un desfase aleatorio.
+- **Aplica fluctuación también al trabajo programado.** Los cron jobs, las expiraciones de caché y las renovaciones de tokens que se disparan en punto crean la misma estampida. Añade un desfase aleatorio.
 - **Historia.** El retroceso aleatorizado viene de las redes de medio compartido: el diseño de Ethernet de Metcalfe y Boggs y el posterior retroceso exponencial binario de IEEE 802.3 elegían ranuras de retransmisión aleatorias de un rango que se duplicaba después de cada colisión.
 
 ## Usos conocidos

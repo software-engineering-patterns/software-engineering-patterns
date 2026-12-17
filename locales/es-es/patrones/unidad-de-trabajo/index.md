@@ -287,7 +287,7 @@ El orden de registro de los mapeadores funciona también como orden de dependenc
 - Usas un [Mapeador de datos](../mapeador-de-datos/) o un [Repositorio](../repositorio/), así que los objetos de dominio no pueden guardarse a sí mismos y algo debe recordar qué escribir.
 - Quieres que las transacciones de base de datos sean cortas y se abran solo cuando ya se tomaron las decisiones.
 - Quieres agrupar escrituras para reducir los viajes de ida y vuelta, u ordenarlas para respetar las claves foráneas.
-- Necesitas un solo lugar donde agregar comportamiento transversal al confirmar: verificaciones de bloqueo optimista, registros de auditoría o mensajes de bandeja de salida.
+- Necesitas un solo lugar donde añadir comportamiento transversal al confirmar: verificaciones de bloqueo optimista, registros de auditoría o mensajes de bandeja de salida.
 
 ## Cuándo no usarlo
 
@@ -330,7 +330,7 @@ La tensión central está entre la escritura diferida y la inmediatez. Diferir t
 
 - [Mapa de identidad](../mapa-de-identidad/): garantiza un objeto por fila; la unidad de trabajo depende de él para evitar escrituras en conflicto.
 - [Mapeador de datos](../mapeador-de-datos/): ejecuta el SQL real de cada objeto al confirmar.
-- [Repositorio](../repositorio/): una interfaz parecida a una colección para cargar y agregar agregados; los repositorios a menudo registran sus objetos en una unidad de trabajo.
+- [Repositorio](../repositorio/): una interfaz parecida a una colección para cargar y añadir agregados; los repositorios a menudo registran sus objetos en una unidad de trabajo.
 - [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/): verificaciones de versión que la unidad de trabajo ejecuta al confirmar para detectar ediciones concurrentes.
 - [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): escribe los mensajes salientes en la misma confirmación para que los eventos y el estado nunca discrepen.
 - [Capa de servicio](../capa-de-servicio/): define dónde empieza y termina cada unidad de trabajo.

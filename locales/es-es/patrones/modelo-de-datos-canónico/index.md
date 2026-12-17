@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un modelo de datos canónico es un formato compartido, independiente de cualquier aplicación, para los datos que intercambian los sistemas. Cada aplicación traduce entre su propio modelo interno y el canónico, y nunca directamente al formato de otra aplicación. Con N aplicaciones necesitas alrededor de 2N traductores en lugar de hasta N × (N − 1), y agregar una aplicación implica escribir traductores para un formato, no para el de cada uno de los demás.
+Un modelo de datos canónico es un formato compartido, independiente de cualquier aplicación, para los datos que intercambian los sistemas. Cada aplicación traduce entre su propio modelo interno y el canónico, y nunca directamente al formato de otra aplicación. Con N aplicaciones necesitas alrededor de 2N traductores en lugar de hasta N × (N − 1), y añadir una aplicación implica escribir traductores para un formato, no para el de cada uno de los demás.
 
 ## También conocido como
 
@@ -56,7 +56,7 @@ La lógica de traducción no es difícil. El problema es su forma: una malla de 
 - **Reemplazar un sistema debería ser algo local.** Quieres cambiar el ERP sin reescribir cada integración que lo toca.
 - **Un formato compartido es un contrato compartido.** Todos dependen de él, así que cambiarlo es caro y necesita gobierno.
 - **Ponerse de acuerdo es difícil.** Departamentos distintos de verdad quieren decir cosas distintas con «cliente» o «pedido». Un modelo que intenta satisfacerlos a todos puede volverse enorme y vago.
-- **Los saltos extra cuestan algo.** Dos traducciones en lugar de una agregan tiempo de procesamiento y otro lugar para los errores.
+- **Los saltos extra cuestan algo.** Dos traducciones en lugar de una añaden tiempo de procesamiento y otro lugar para los errores.
 
 ## Solución
 
@@ -84,7 +84,7 @@ flowchart LR
     BUS -- canonical to CRM --> CRM[CRM]
 ```
 
-Cada arista es un traductor del que es dueña la aplicación de ese lado. El centro lleva solo mensajes canónicos. Reemplazar el ERP implica escribir un nuevo traductor de canónico a ERP; la tienda, el sistema de punto de venta, el almacén y el CRM quedan intactos. Agregar una aplicación móvil como nuevo origen de pedidos implica un traductor de la aplicación a canónico, y cada consumidor existente recibe sus pedidos sin hacer nada.
+Cada arista es un traductor del que es dueña la aplicación de ese lado. El centro lleva solo mensajes canónicos. Reemplazar el ERP implica escribir un nuevo traductor de canónico a ERP; la tienda, el sistema de punto de venta, el almacén y el CRM quedan intactos. Añadir una aplicación móvil como nuevo origen de pedidos implica un traductor de la aplicación a canónico, y cada consumidor existente recibe sus pedidos sin hacer nada.
 
 ## Ejemplo
 
@@ -211,14 +211,14 @@ Dos detalles aportan la mayor parte del valor. El esquema canónico declara de f
 ## Cuándo usarlo
 
 - Varias aplicaciones intercambian los mismos tipos de datos de negocio, y el número de traducciones punto a punto está creciendo.
-- Esperas reemplazar o agregar aplicaciones con el tiempo, y quieres que cada cambio siga siendo local.
+- Esperas reemplazar o añadir aplicaciones con el tiempo, y quieres que cada cambio siga siendo local.
 - Ejecutas servicios de integración compartidos (enrutamiento, auditoría, analítica) que deberían entender un formato en lugar de muchos.
 - Distintos sistemas no están de acuerdo en las unidades, los identificadores o las zonas horarias, y necesitas una definición autorizada en la frontera.
 - Publicas datos a socios externos y quieres un contrato estable desacoplado de tus sistemas internos.
 
 ## Cuándo no usarlo
 
-- Solo dos o tres sistemas intercambian datos. Los traductores directos son más simples y la capa canónica agrega saltos sin ganancia.
+- Solo dos o tres sistemas intercambian datos. Los traductores directos son más simples y la capa canónica añade saltos sin ganancia.
 - Te tienta hacer del modelo canónico el modelo interno de cada servicio. Eso convierte un formato de transmisión en un monolito distribuido; mantén separados los modelos internos.
 - Los dominios participantes de verdad quieren decir cosas distintas con la misma palabra, y forzar una definición borraría distinciones que importan. Modela un [Contexto delimitado](../contexto-delimitado/) por dominio, con traducción explícita entre ellos.
 - No puedes asignar personal a su gobierno. Un modelo canónico sin dueño se degrada hasta volverse un cajón de sastre de campos opcionales.
@@ -228,8 +228,8 @@ Dos detalles aportan la mayor parte del valor. El esquema canónico declara de f
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los traductores crecen de forma lineal con el número de aplicaciones, no cuadrática | Cada mensaje se traduce dos veces, lo que agrega latencia y código |
-| Reemplazar o agregar una aplicación es un cambio local | El modelo se vuelve una dependencia compartida que cambia lentamente |
+| Los traductores crecen de forma lineal con el número de aplicaciones, no cuadrática | Cada mensaje se traduce dos veces, lo que añade latencia y código |
+| Reemplazar o añadir una aplicación es un cambio local | El modelo se vuelve una dependencia compartida que cambia lentamente |
 | Una definición autorizada de las unidades, los identificadores y la semántica | Los modelos de toda la empresa tienden a inflarse hasta volverse estructuras vagas y mayormente opcionales |
 | La infraestructura compartida gestiona un solo formato | Requiere gobierno, versionado y un dueño |
 | Base natural para los contratos con socios externos | Puede ocultar diferencias semánticas genuinas entre dominios |
@@ -240,7 +240,7 @@ La tensión central es el alcance. Un modelo canónico para un tipo de mensaje b
 
 - **Empieza por los mensajes reales, no por un modelo ideal.** Define el formato canónico a partir de lo que los sistemas intercambian hoy, y luego hazlo crecer. Un modelo de arriba hacia abajo de «todo sobre un cliente» rara vez sobrevive al contacto con el trabajo de integración.
 - **Declara la semántica, no solo la estructura.** Un campo llamado `amount` no sirve de nada sin su unidad, su moneda y su regla de redondeo. Documéntalas en el esquema.
-- **Versiona de forma deliberada.** Agrega campos opcionales en versiones compatibles; introduce una nueva versión mayor para los cambios incompatibles y ejecuta ambas hasta que los consumidores migren. Un registro de esquemas ayuda a hacer cumplir las reglas de compatibilidad.
+- **Versiona de forma deliberada.** Añade campos opcionales en versiones compatibles; introduce una nueva versión mayor para los cambios incompatibles y ejecuta ambas hasta que los consumidores migren. Un registro de esquemas ayuda a hacer cumplir las reglas de compatibilidad.
 - **Haz tolerantes a los lectores.** Los consumidores deberían ignorar los campos desconocidos, al estilo de un [Lector tolerante](../lector-tolerante/), para que los cambios aditivos no los rompan.
 - **Que la aplicación sea dueña de sus traductores.** El equipo que conoce el modelo de la aplicación debería ser dueño de sus traductores, a menudo dentro de una [Capa anticorrupción](../capa-anticorrupción/). Un equipo central que escribe cada traductor se vuelve un cuello de botella.
 - **Mantén explícitas las referencias a los datos maestros.** Decide qué identificadores de sistema usa el modelo canónico, y ofrece servicios de búsqueda para traducir los IDs locales.

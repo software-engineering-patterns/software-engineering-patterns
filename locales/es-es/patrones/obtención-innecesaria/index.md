@@ -49,7 +49,7 @@ El nombre viene de los antipatrones de rendimiento para aplicaciones en la nube 
 
 - **La comodidad de los objetos completos.** Los ORM y los repositorios hacen fácil cargar entidades completas, y `findAll()` devuelve todo por defecto.
 - **Reutilizar un endpoint de propósito general.** Un solo `GET /products` sirve a la pantalla de administración, a la tienda y a la app móvil, así que devuelve la unión de lo que todas necesitan.
-- **Lógica en la capa equivocada por costumbre.** Los desarrolladores que se sienten cómodos en el lenguaje de la aplicación filtran y agregan ahí en lugar de escribir el SQL.
+- **Lógica en la capa equivocada por costumbre.** Los desarrolladores que se sienten cómodos en el lenguaje de la aplicación filtran y añaden ahí en lugar de escribir el SQL.
 - **Miedo a la [Base de datos ocupada](../base-de-datos-ocupada/).** Los equipos a los que se les dijo que «saquen la lógica de la base de datos» mueven a la aplicación el trabajo de conjuntos como `WHERE`, `GROUP BY` y `SUM`, lo que es una mala lectura de ese consejo.
 - **La carga anticipada como corrección general para el N+1.** Activar la carga anticipada para cada asociación arregla el [Problema de consultas N+1](../problema-de-consultas-n-1/) cargando grafos de objetos que la página no muestra.
 - **Necesidades futuras desconocidas.** «Devuelve todo; el cliente podría necesitarlo después» parece flexible pero hace que cada solicitud pague por un uso hipotético.
@@ -115,7 +115,7 @@ Para mostrar diez nombres y un número, este código lee cada producto con sus d
 
 ## Solución refactorizada
 
-Pídele a la base de datos exactamente el resultado que necesitas. Usa una proyección para seleccionar solo las columnas necesarias, empuja los filtros a las cláusulas `WHERE` para que los índices hagan el trabajo, agrega y ordena con `GROUP BY`, `ORDER BY` y `LIMIT`, y devuelve un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) con la forma que necesita el llamador.
+Pídele a la base de datos exactamente el resultado que necesitas. Usa una proyección para seleccionar solo las columnas necesarias, empuja los filtros a las cláusulas `WHERE` para que los índices hagan el trabajo, añade y ordena con `GROUP BY`, `ORDER BY` y `LIMIT`, y devuelve un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) con la forma que necesita el llamador.
 
 ```typescript
 interface Db {

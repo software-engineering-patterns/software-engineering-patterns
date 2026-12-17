@@ -236,8 +236,8 @@ La tensión central está entre la generalidad y lo directo. Un `map` convierte 
 
 ## Patrones relacionados
 
-- [Funtor aplicativo](../funtor-aplicativo/): agrega la capacidad de combinar varios valores envueltos independientes; cada aplicativo es un funtor.
-- [Mónada](../mónada/): agrega `flatMap` para secuenciar pasos donde cada paso devuelve un valor envuelto; cada mónada es un funtor.
+- [Funtor aplicativo](../funtor-aplicativo/): añade la capacidad de combinar varios valores envueltos independientes; cada aplicativo es un funtor.
+- [Mónada](../mónada/): añade `flatMap` para secuenciar pasos donde cada paso devuelve un valor envuelto; cada mónada es un funtor.
 - [Tipo opción](../tipo-opción/): un funtor sobre «quizá un valor»; `map` se salta la función cuando el valor está ausente.
 - [Tipo resultado](../tipo-resultado/): un funtor sobre «un valor o un error»; `map` transforma el éxito y deja pasar los errores.
 - [Función de orden superior](../función-de-orden-superior/): `map` es una función de orden superior, y el patrón del funtor es lo que la hace reutilizable entre estructuras.

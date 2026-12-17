@@ -42,7 +42,7 @@ Identificar y autenticar a una aplicación que llama (no a una persona) con una 
 
 ## Problema
 
-Supón que operas una plataforma de gestión de pedidos y tus comercios quieren llevar los pedidos a sus sistemas de almacén con un script nocturno. El script corre sin supervisión en un servidor, así que no hay nadie para escribir una contraseña o aprobar un aviso de login. Quien desarrolla para el comercio quiere algo que pueda poner en una variable de entorno y enviar en un header con `curl`.
+Supón que operas una plataforma de gestión de pedidos y tus comercios quieren llevar los pedidos a sus sistemas de almacén con un script nocturno. El script se ejecuta sin supervisión en un servidor, así que no hay nadie para escribir una contraseña o aprobar un aviso de login. Quien desarrolla para el comercio quiere algo que pueda poner en una variable de entorno y enviar en un header con `curl`.
 
 La primera versión normalmente tiene este aspecto: un solo token compartido en un archivo de configuración, comparado con `===`, que da acceso a todo. Pronto tienes cuarenta comercios, uno de ellos subió el token a un repositorio público, no puedes saber qué comercio hizo los 2 millones de solicitudes que hicieron lenta la base de datos el martes pasado, y revocar el token filtrado rompería todas las demás integraciones. Tampoco puedes dejar que un comercio le dé a su proveedor de analítica acceso de solo lectura sin entregarle acceso completo de escritura.
 

@@ -291,7 +291,7 @@ En producción, el coordinador es remoto, así que `acquire` y `renew` se vuelve
 | Hace posibles las lecturas locales baratas para los arrendamientos de líder y de rango | El tráfico de renovación crece con el número de arrendamientos y se reduce a medida que crece el TTL |
 | Simple de construir sobre cualquier almacén consistente con escrituras condicionales | Elegir el TTL es un problema de ajuste real sin una respuesta universal |
 
-La tensión central es el TTL. Un TTL corto trae una conmutación por error rápida, pero más carga de renovación y más expiraciones espurias cuando un titular sufre una pausa breve de red o de recolección de basura. Un TTL largo es tranquilo y barato, pero deja el recurso huérfano más tiempo después de un fallo real. La mayoría de los sistemas se quedan entre unos cuantos segundos y un minuto, renuevan a un tercio del TTL y agregan cercado para que una expiración espuria cueste algo de trabajo desperdiciado en lugar de datos corrompidos.
+La tensión central es el TTL. Un TTL corto trae una conmutación por error rápida, pero más carga de renovación y más expiraciones espurias cuando un titular sufre una pausa breve de red o de recolección de basura. Un TTL largo es tranquilo y barato, pero deja el recurso huérfano más tiempo después de un fallo real. La mayoría de los sistemas se quedan entre unos cuantos segundos y un minuto, renuevan a un tercio del TTL y añaden cercado para que una expiración espuria cueste algo de trabajo desperdiciado en lugar de datos corrompidos.
 
 ## Notas de implementación
 

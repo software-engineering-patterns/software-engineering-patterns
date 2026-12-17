@@ -207,7 +207,7 @@ console.log(eur(12_500));            // "125,00 €"
 
 ## Cuándo no usarlo
 
-- La mayoría de las funciones de una base de código de TypeScript típica se llaman con todos sus argumentos a la vez. Currificarlas solo agrega paréntesis.
+- La mayoría de las funciones de una base de código de TypeScript típica se llaman con todos sus argumentos a la vez. Currificarlas solo añade paréntesis.
 - Funciones con parámetros opcionales, valores por defecto, sobrecargas o parámetros rest. La currificación necesita un número fijo de argumentos para saber cuándo detenerse, y estas características lo difuminan.
 - APIs públicas que consumen personas desarrolladoras que esperan firmas ordinarias. Las exportaciones currificadas sorprenden a quienes llaman y producen errores confusos cuando se llaman de la forma habitual (`fitsCalendar(cal, 30, start)` devuelve una función en silencio).
 - Cuando necesitas fijar argumentos en medio o al final. La currificación solo fija un prefijo. La [Aplicación parcial](../aplicación-parcial/) con un auxiliar o una función flecha admite posiciones arbitrarias.
@@ -233,7 +233,7 @@ La tensión central está entre la componibilidad y lo convencional. En Haskell 
 - **Cuidado con la currificación laxa.** Bibliotecas como Ramda aceptan `f(a, b)(c)` y `f(a)(b, c)` además de `f(a)(b)(c)`. Esa flexibilidad es conveniente pero complica los tipos y deja pasar errores.
 - **Evita los métodos currificados que usan `this`.** Cada función flecha anidada captura `this` de forma léxica, que normalmente es lo que quieres; una expresión `function` anidada no lo hace, que normalmente no es lo que quieres.
 - **Nombra los resultados parciales.** Vale la pena nombrar `forOkafor` y `okaforFits30`. Una cadena como `fitsCalendar(okafor)(30)(start)` en línea en cada punto de llamada anula el propósito.
-- **Pruebas.** Prueba la función completamente aplicada con entradas ordinarias. La currificación no agrega lógica propia, así que hay poco que probar más allá de una o dos revisiones de especialización.
+- **Pruebas.** Prueba la función completamente aplicada con entradas ordinarias. La currificación no añade lógica propia, así que hay poco que probar más allá de una o dos revisiones de especialización.
 
 ## Usos conocidos
 

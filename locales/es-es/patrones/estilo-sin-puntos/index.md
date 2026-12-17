@@ -67,7 +67,7 @@ Reescribir el bucle con `filter`, `map` y `reduce` ayuda, y esa es la refactoriz
 
 - **Las transformaciones se reutilizan.** «Solo pedidos pagados» y «total neto de un pedido» aparecen en muchos informes.
 - **Los nombres llevan significado.** Un paso con buen nombre (`isSettled`, `netTotalCents`) se explica mejor que una expresión en línea.
-- **Las variables intermedias agregan ruido.** Nombres como `filtered`, `grouped`, `tmp2` describen la plomería, no el dominio.
+- **Las variables intermedias añaden ruido.** Nombres como `filtered`, `grouped`, `tmp2` describen la plomería, no el dominio.
 - **El orden de los argumentos y la aridad importan.** La composición necesita funciones de un argumento, así que los auxiliares de varios argumentos deben [currificarse](https://en.wikipedia.org/wiki/Currying) o aplicarse parcialmente, y los datos deben ir al final.
 - **Quienes leen varían.** No todo el equipo lee los combinadores con fluidez, y el código se lee mucho con más frecuencia de lo que se escribe.
 - **Las herramientas tienen límites.** La inferencia de TypeScript para la composición genérica es buena pero no perfecta, y los depuradores prefieren las variables con nombre a los pipelines anónimos.

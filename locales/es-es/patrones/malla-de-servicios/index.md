@@ -21,7 +21,7 @@ related:
   - chasis-de-microservicios
   - descubrimiento-del-lado-del-servidor
   - interruptor-automático
-  - rastreo-distribuido
+  - trazado-distribuido
   - lanzamiento-canario
 ---
 # Malla de servicios
@@ -42,7 +42,7 @@ Sacar de cada aplicación los asuntos transversales de la comunicación entre se
 
 Una empresa de logística opera 70 microservicios. La mayoría están en TypeScript, unos cuantos en Go, y la optimización de rutas está en Python. Cada equipo copió en algún momento un «cliente HTTP resiliente» de otro equipo, así que ahora hay nueve variantes con distintas reglas de reintento. Algunas reintentan los `POST`, algunas nunca agotan su tiempo de espera, y una reintenta cinco veces sin retroceso, lo que convirtió un breve tropiezo de la base de datos en una tormenta de reintentos el trimestre pasado.
 
-Seguridad pidió cifrado y autenticación en cada llamada interna. Eso significa certificados en cada servicio, rotación en cada servicio y código de verificación en tres lenguajes. Operaciones quiere la latencia y las tasas de error por ruta en todo el grafo de llamadas, lo que hoy depende de si cada equipo se acordó de agregar métricas. Producto quiere enviar el 5 por ciento del tráfico a una versión nueva del servicio de precios. Cada una de estas cosas es un cambio de biblioteca, multiplicado por 70 servicios y tres lenguajes, seguido de 70 despliegues.
+Seguridad pidió cifrado y autenticación en cada llamada interna. Eso significa certificados en cada servicio, rotación en cada servicio y código de verificación en tres lenguajes. Operaciones quiere la latencia y las tasas de error por ruta en todo el grafo de llamadas, lo que hoy depende de si cada equipo se acordó de añadir métricas. Producto quiere enviar el 5 por ciento del tráfico a una versión nueva del servicio de precios. Cada una de estas cosas es un cambio de biblioteca, multiplicado por 70 servicios y tres lenguajes, seguido de 70 despliegues.
 
 La lógica de comunicación es la misma en todos lados. Solo vive en el lugar equivocado.
 
@@ -53,7 +53,7 @@ La lógica de comunicación es la misma en todos lados. Solo vive en el lugar eq
 - **Velocidad de cambio.** Los equipos de plataforma quieren ajustar tiempos de espera, enrutamiento y certificados sin esperar a 70 trenes de publicación.
 - **Redes de confianza cero.** Dentro del clúster, la ubicación en la red no es una credencial; cada llamada debería llevar una identidad de carga de trabajo verificable.
 - **Observabilidad.** Se necesitan métricas consistentes de las señales doradas (latencia, tráfico, errores, saturación) para cada salto.
-- **Sobrecarga.** Cada salto extra por un proxy agrega latencia, memoria y CPU, y la malla en sí es un sistema distribuido complejo que operar.
+- **Sobrecarga.** Cada salto extra por un proxy añade latencia, memoria y CPU, y la malla en sí es un sistema distribuido complejo que operar.
 - **Conocimiento de la aplicación.** Algunas decisiones de resiliencia (¿esta llamada es idempotente? ¿cuál es la alternativa?) necesitan un contexto de negocio que un proxy no tiene.
 
 ## Solución
@@ -201,7 +201,7 @@ Mientras tanto, el equipo de plataforma declara el resto. En términos de Istio,
 
 | Ventajas | Desventajas |
 | --- | --- |
-| TLS mutuo e identidad de carga de trabajo uniformes sin cambios en las aplicaciones | Latencia y uso de recursos agregados por los proxies en cada salto |
+| TLS mutuo e identidad de carga de trabajo uniformes sin cambios en las aplicaciones | Latencia y uso de recursos añadidos por los proxies en cada salto |
 | Métricas, registros y spans de trazas consistentes para cada llamada | Un sistema distribuido complejo que instalar, actualizar y depurar |
 | Cambios de política (tiempos de espera, enrutamiento, autorización) sin volver a desplegar servicios | Los fallos pueden ser más difíciles de diagnosticar: ¿fue la app, el proxy o la configuración? |
 | Agnóstica del lenguaje: funciona igual para cada entorno de ejecución | Los reintentos genéricos pueden estar mal para las llamadas no idempotentes o con plazos |
@@ -211,7 +211,7 @@ La tensión central está entre la uniformidad y el contexto. La malla aplica la
 
 ## Notas de implementación
 
-- **Propaga los encabezados de trazas.** Los proxies emiten spans, pero solo la aplicación puede vincular una solicitud entrante con sus llamadas salientes. Sin propagación, el [Rastreo distribuido](../rastreo-distribuido/) muestra fragmentos desconectados.
+- **Propaga los encabezados de trazas.** Los proxies emiten spans, pero solo la aplicación puede vincular una solicitud entrante con sus llamadas salientes. Sin propagación, el [Trazado distribuido](../trazado-distribuido/) muestra fragmentos desconectados.
 - **Reintenta con cuidado, una sola vez.** Si tanto la aplicación como la malla reintentan, los intentos se multiplican en cada capa. Elige un solo dueño por camino de llamada, reintenta solo las operaciones idempotentes y usa presupuestos de reintentos.
 - **Mantén los plazos en la app.** Un tiempo de espera de la malla es por salto; el plazo de la persona usuaria abarca varios saltos. Consulta [Propagación de plazos](../propagación-de-plazos/).
 - **Implántala gradualmente.** Empieza con TLS mutuo permisivo y solo observabilidad, luego impón el modo estricto espacio de nombres por espacio de nombres.
@@ -236,7 +236,7 @@ La tensión central está entre la uniformidad y el contexto. La malla aplica la
 - [Chasis de microservicios](../chasis-de-microservicios/): la alternativa dentro del proceso, que pone los mismos asuntos en una biblioteca compartida por lenguaje.
 - [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/): el proxy de la malla funciona como el enrutador que resuelve los nombres lógicos a extremos.
 - [Interruptor automático](../interruptor-automático/): las mallas lo aproximan con la detección de atípicos y los límites de conexiones; los interruptores a nivel de aplicación todavía son dueños de las alternativas.
-- [Rastreo distribuido](../rastreo-distribuido/): la malla emite spans, la aplicación propaga el contexto.
+- [Trazado distribuido](../trazado-distribuido/): la malla emite spans, la aplicación propaga el contexto.
 - [Lanzamiento canario](../lanzamiento-canario/): el enrutamiento ponderado en la malla es una forma común de ejecutar uno.
 
 ## Referencias y lecturas adicionales

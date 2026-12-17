@@ -132,17 +132,17 @@ En el pull request, la historia más limpia tiene dos commits: uno que refactori
 
 ## Cuándo usarlo
 
-- Ya estás cambiando un archivo para corregir un error o agregar una funcionalidad, y notas algo confuso cerca.
+- Ya estás cambiando un archivo para corregir un error o añadir una funcionalidad, y notas algo confuso cerca.
 - Tuviste que esforzarte para entender un fragmento de código; captura esa comprensión en nombres, funciones extraídas o una prueba antes de seguir.
 - La base de código es de larga vida y cambia activamente, así que las mejoras pequeñas se pagarán muchas veces.
 - El equipo comparte la propiedad del código y está de acuerdo en que las limpiezas pequeñas pertenecen a los pull requests ordinarios.
-- Tienes pruebas, o puedes agregar una rápido, que protegen el comportamiento alrededor del que estás ordenando.
+- Tienes pruebas, o puedes añadir una rápido, que protegen el comportamiento alrededor del que estás ordenando.
 
 ## Cuándo no usarlo
 
 - Durante una corrección de emergencia en producción. Publica el cambio seguro más pequeño y luego vuelve a limpiar en un cambio separado.
 - Cuando la limpieza «pequeña» se propaga a través de fronteras de módulos, API públicas o esquemas de base de datos. Eso es una refactorización planeada, no un hábito scout.
-- En código sin pruebas y con un comportamiento sutil, donde incluso un renombre podría esconder un cambio de significado. Agrega primero una prueba de caracterización o déjalo.
+- En código sin pruebas y con un comportamiento sutil, donde incluso un renombre podría esconder un cambio de significado. Añade primero una prueba de caracterización o déjalo.
 - En código generado, incluido desde fuera o de terceros que se sobrescribirá.
 - Cuando el equipo no ha acordado qué significa «mejor». Los cambios de estilo unilaterales crean agitación y diffs ruidosos.
 - En código que está por borrarse. Limpiar un edificio condenado es esfuerzo desperdiciado.
@@ -200,5 +200,5 @@ La tensión central está entre el enfoque y el cuidado. Cada minuto dedicado a 
 - Martin Fowler, «Workflows of Refactoring», martinfowler.com, 2014. <https://martinfowler.com/articles/workflowsOfRefactoring/>
 - Martin Fowler, *Refactoring: Improving the Design of Existing Code*, 2.ª edición, Addison-Wesley, 2018. <https://martinfowler.com/books/refactoring.html>
 - Andrew Hunt y David Thomas, *The Pragmatic Programmer: From Journeyman to Master*, Addison-Wesley, 1999. Ver la discusión sobre la entropía del software y las ventanas rotas.
-- Michael C. Feathers, *Working Effectively with Legacy Code*, Prentice Hall, 2004. Técnicas para agregar pruebas antes de limpiar código que no las tiene.
+- Michael C. Feathers, *Working Effectively with Legacy Code*, Prentice Hall, 2004. Técnicas para añadir pruebas antes de limpiar código que no las tiene.
 - Martin Fowler, «TechnicalDebt», martinfowler.com, 2019. <https://martinfowler.com/bliki/TechnicalDebt.html>

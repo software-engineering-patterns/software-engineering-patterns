@@ -48,7 +48,7 @@ La alternativa obvia, una clase base compartida `CalendarItem`, tampoco encaja. 
 - **Comportamiento compartido, clases sin relación.** La operación es idéntica en clases que no tienen una superclase común natural.
 - **Herencia simple.** TypeScript, Java y C# permiten una sola clase base, y a menudo ya está ocupada.
 - **El comportamiento tiene sus propias dependencias.** Ajustarse al horario laboral necesita un calendario y reglas de zona horaria que las clases servidas no deberían tener que conocer.
-- **Las clases servidas deberían mantenerse pequeñas.** Agregar los mismos cuatro métodos a cada clase hace cada una más grande y más difícil de leer, y duplica las pruebas.
+- **Las clases servidas deberían mantenerse pequeñas.** Añadir los mismos cuatro métodos a cada clase hace cada una más grande y más difícil de leer, y duplica las pruebas.
 - **El contrato debe ser estrecho.** La lógica compartida solo necesita un inicio y un fin. Exponer más invita a que la lógica crezca hacia lugares a los que no pertenece.
 - **Que se pueda descubrir importa.** Si el comportamiento vive fuera de la clase, quienes leen deben saber dónde buscarlo.
 
@@ -99,7 +99,7 @@ classDiagram
     Appointment ..> SchedulingServant : may delegate to
 ```
 
-El sirviente depende solo de la interfaz. Las tres clases servidas no dependen de nada nuevo excepto, en el segundo estilo de uso, del sirviente mismo. Quien planea (el cliente) usa el sirviente para operar sobre cualquier mezcla de elementos del calendario. Agregar un cuarto tipo de elemento significa implementar dos métodos, no copiar una familia de algoritmos.
+El sirviente depende solo de la interfaz. Las tres clases servidas no dependen de nada nuevo excepto, en el segundo estilo de uso, del sirviente mismo. Quien planea (el cliente) usa el sirviente para operar sobre cualquier mezcla de elementos del calendario. Añadir un cuarto tipo de elemento significa implementar dos métodos, no copiar una familia de algoritmos.
 
 ## Ejemplo
 
@@ -258,7 +258,7 @@ Cuando cambia el horario laboral, cambia un argumento del constructor. Cuando ca
 | El comportamiento compartido se escribe y se prueba una vez | El comportamiento vive lejos de los datos, así que quienes leen deben saber que el sirviente existe |
 | Funciona entre jerarquías de clases sin relación | La interfaz servida puede crecer hasta exponer demasiado |
 | Las clases servidas se mantienen pequeñas y enfocadas | Es fácil derivar hacia una clase «utilitaria» procedural que sabe de todo |
-| El sirviente puede llevar configuración y dependencias | Los objetos servidos que delegan deben recibir un sirviente, lo que agrega un parámetro o una dependencia |
+| El sirviente puede llevar configuración y dependencias | Los objetos servidos que delegan deben recibir un sirviente, lo que añade un parámetro o una dependencia |
 | Las clases nuevas se unen implementando una interfaz estrecha | Los getters y setters de la interfaz pueden debilitar las invariantes de las clases servidas |
 
 La tensión central está entre la reutilización y la cohesión. Un sirviente elimina la duplicación sin herencia, pero aleja el comportamiento de los objetos que cambia. Es el trato correcto cuando el comportamiento es genuinamente genérico (aritmética de tiempo, geometría, formato) y la interfaz es diminuta. Es el trato equivocado cuando el comportamiento en realidad forma parte de las responsabilidades de una clase, porque entonces el sirviente crece hasta volverse un [Objeto dios](../objeto-dios/) que manipula contenedores de datos pasivos.

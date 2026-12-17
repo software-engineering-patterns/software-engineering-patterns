@@ -20,8 +20,8 @@ tags:
 related:
   - pipeline-de-despliegue
   - entrega-continua
-  - monitoreo-sintético
-  - monitoreo-de-extremos-de-salud
+  - monitorización-sintética
+  - monitorización-de-extremos-de-salud
   - lanzamiento-canario
   - despliegue-azul-verde
   - pirámide-de-pruebas
@@ -224,8 +224,8 @@ Dos detalles importan. La verificación de versión demuestra que el balanceador
 ## Cuándo no usarlo
 
 - Como reemplazo de una suite de regresión real. Una prueba de humo que pasa te dice que el sistema está vivo, no que es correcto.
-- Como tu monitorización de producción. Una prueba de humo se ejecuta una vez por despliegue; las verificaciones continuas desde fuera le corresponden al [Monitoreo sintético](../monitoreo-sintético/).
-- Como sonda de vida o de disponibilidad. Los orquestadores las llaman cada pocos segundos; deben ser baratas y no deben depender de los servicios de los que dependes, como sí debería hacerlo una prueba de humo. Ver [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- Como tu monitorización de producción. Una prueba de humo se ejecuta una vez por despliegue; las verificaciones continuas desde fuera le corresponden al [Monitorización sintética](../monitorización-sintética/).
+- Como sonda de vida o de disponibilidad. Los orquestadores las llaman cada pocos segundos; deben ser baratas y no deben depender de los servicios de los que dependes, como sí debería hacerlo una prueba de humo. Ver [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - Cuando la única forma de ejercitar un camino crítico es una escritura con efectos secundarios en el mundo real (envíos, pagos, correos) y no tienes un tenant de prueba ni un modo de simulacro. Construye primero esa capacidad en lugar de ejecutar pruebas de humo inseguras.
 - Cuando la suite ya pasa de unos cuantos minutos. En ese punto es una suite de regresión disfrazada: divídela.
 
@@ -250,7 +250,7 @@ La tensión central está entre la amplitud y la velocidad. Cada verificación q
 - **Reintenta una vez, como mucho.** Un reintento absorbe un tropiezo de arranque en frío. Más reintentos esconden problemas reales y hacen más lenta la compuerta.
 - **Conecta los fallos con una acción.** Una prueba de humo posterior al despliegue que falla debería detener o revertir el despliegue de forma automática, no solo publicar un mensaje.
 - **Distínguela de las pruebas de cordura.** En el uso común, una prueba de humo es amplia y superficial a lo largo de todo el sistema, mientras que una prueba de cordura es estrecha y verifica un área después de una corrección específica. Ambas son rápidas; responden preguntas distintas.
-- **Reutiliza las verificaciones.** Los mismos recorridos programados a menudo sirven como buenas sondas de [Monitoreo sintético](../monitoreo-sintético/). Comparte el código, pero ejecuta la monitorización de forma programada y con sus propias alertas, en lugar de colgarlo de los despliegues.
+- **Reutiliza las verificaciones.** Los mismos recorridos programados a menudo sirven como buenas sondas de [Monitorización sintética](../monitorización-sintética/). Comparte el código, pero ejecuta la monitorización de forma programada y con sus propias alertas, en lugar de colgarlo de los despliegues.
 - **Ten presente la pirámide.** En la [Pirámide de pruebas](../pirámide-de-pruebas/), las pruebas de humo son una rebanada delgada en la parte de arriba: pocas, de extremo a extremo y, a propósito, no el lugar donde intentas obtener cobertura.
 
 ## Usos conocidos
@@ -266,8 +266,8 @@ La tensión central está entre la amplitud y la velocidad. Cada verificación q
 - [Pipeline de despliegue](../pipeline-de-despliegue/): las pruebas de humo son las compuertas baratas entre sus etapas.
 - [Entrega continua](../entrega-continua/): depende de verificaciones automatizadas posteriores al despliegue para que las entregas frecuentes sean seguras.
 - [Integración continua](../integración-continua/): una prueba de humo del build mantiene fiable el build de la línea principal.
-- [Monitoreo sintético](../monitoreo-sintético/): ejecuta de forma continua verificaciones programadas parecidas contra producción; las pruebas de humo se ejecutan una vez por despliegue.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): un endpoint que la plataforma consulta constantemente; una prueba de humo ejercita una vez los caminos reales de las personas usuarias.
+- [Monitorización sintética](../monitorización-sintética/): ejecuta de forma continua verificaciones programadas parecidas contra producción; las pruebas de humo se ejecutan una vez por despliegue.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): un endpoint que la plataforma consulta constantemente; una prueba de humo ejercita una vez los caminos reales de las personas usuarias.
 - [Lanzamiento canario](../lanzamiento-canario/): una prueba de humo es la primera compuerta de un canario, antes del análisis estadístico del canario.
 - [Despliegue azul-verde](../despliegue-azul-verde/): aplica la prueba de humo al entorno inactivo antes de cambiarle el tráfico.
 - [Pirámide de pruebas](../pirámide-de-pruebas/): las pruebas de humo son una parte pequeña y deliberada de la capa superior.

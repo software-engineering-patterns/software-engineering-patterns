@@ -23,7 +23,7 @@ related:
   - token-de-cercado
   - latido
   - estabilidad-estática
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - alternativa-de-respaldo
   - arrendamiento
 ---
@@ -53,7 +53,7 @@ El incidente de GitHub de octubre de 2018 muestra lo que está en juego. Una int
 
 - **Algunos componentes no pueden hacerse sin estado.** Una base de datos primaria, el líder de un broker de mensajes o un módulo de seguridad de hardware para pagos guardan estado; no puedes simplemente levantar otro desde cero.
 - **La detección es incierta.** En un sistema distribuido, un nodo lento y un nodo muerto parecen iguales desde fuera. Cada detector intercambia velocidad por falsas alarmas.
-- **La replicación tiene un retraso.** Con la replicación asíncrona, la réplica en espera va un poco atrás; promoverla pierde la diferencia. La replicación síncrona lo evita, pero agrega latencia a cada escritura.
+- **La replicación tiene un retraso.** Con la replicación asíncrona, la réplica en espera va un poco atrás; promoverla pierde la diferencia. La replicación síncrona lo evita, pero añade latencia a cada escritura.
 - **Dos líderes son peor que ninguno.** El cerebro dividido corrompe los datos de formas que pueden tardar días en desenredarse.
 - **Tanto el tiempo de recuperación como el punto de recuperación importan.** El [objetivo de tiempo de recuperación](https://en.wikipedia.org/wiki/Recovery_time_objective) (RTO) acota cuánto tiempo puedes estar caído; el [objetivo de punto de recuperación](https://en.wikipedia.org/wiki/Recovery_point_objective) (RPO) acota cuántos datos puedes perder.
 - **Las réplicas en espera cuestan dinero y se echan a perder.** Una réplica en espera que nunca atiende tráfico se paga todos los días y puede no funcionar cuando se necesita.
@@ -327,7 +327,7 @@ La tensión central está entre la velocidad y la certeza. Un detector rápido a
 - [Arrendamiento](../arrendamiento/): autoridad acotada en el tiempo que expira sola si quien la tiene se queda en silencio.
 - [Latido](../latido/): el detector de fallos habitual que dispara la conmutación por error.
 - [Estabilidad estática](../estabilidad-estática/): prefiere los diseños activo-activo donde no hay un paso de conmutación que pueda salir mal.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): las revisiones de salud que usan el DNS y los balanceadores de carga para conmutar por error.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): las revisiones de salud que usan el DNS y los balanceadores de carga para conmutar por error.
 - [Alternativa de respaldo](../alternativa-de-respaldo/): cambia a un comportamiento distinto y degradado en lugar de a una réplica equivalente.
 
 ## Referencias y lecturas adicionales

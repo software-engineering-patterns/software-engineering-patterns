@@ -3,7 +3,7 @@ title: Hashing consistente
 slug: hashing-consistente
 category: distributed-systems
 kind: pattern
-summary: Mapea las claves y los servidores sobre el mismo anillo de hash para que agregar o quitar un servidor mueva solo las claves vecinas en lugar de reorganizar casi todo.
+summary: Mapea las claves y los servidores sobre el mismo anillo de hash para que añadir o quitar un servidor mueva solo las claves vecinas en lugar de reorganizar casi todo.
 aliases:
   - Anillo de hash
   - Hashing de anillo
@@ -43,16 +43,16 @@ Distribuir las claves entre un conjunto cambiante de servidores de modo que la c
 
 Supón que tu servicio de sesiones guarda en caché los carritos de compras en ocho servidores de caché. La biblioteca cliente elige un servidor con `hash(cartId) % 8`. Es rápido, simple y balanceado.
 
-Luego llega el Black Friday y agregas un noveno servidor. Ahora la fórmula es `hash(cartId) % 9`, y para casi cada clave la respuesta cambia: se mueven alrededor de ocho de cada nueve claves. Cada búsqueda en la caché falla a la vez, cada fallo cae hasta la base de datos, y la base de datos, ya bajo la carga de la temporada, se cae. Lo mismo pasa al revés cuando se cae un servidor de caché: el módulo se reduce y casi cada clave se vuelve a mapear, así que un solo fallo vacía toda la caché.
+Luego llega el Black Friday y añades un noveno servidor. Ahora la fórmula es `hash(cartId) % 9`, y para casi cada clave la respuesta cambia: se mueven alrededor de ocho de cada nueve claves. Cada búsqueda en la caché falla a la vez, cada fallo cae hasta la base de datos, y la base de datos, ya bajo la carga de la temporada, se cae. Lo mismo pasa al revés cuando se cae un servidor de caché: el módulo se reduce y casi cada clave se vuelve a mapear, así que un solo fallo vacía toda la caché.
 
 El problema es que el hashing por módulo hace que la ubicación de cada clave dependa del número total de servidores. Necesitas una regla de ubicación en la que el servidor de una clave dependa solo de esa clave y de sus vecinos en algún espacio fijo, para que los cambios se mantengan locales.
 
 ## Contexto y fuerzas
 
-- **Los cambios de membresía son rutina.** Los servidores se agregan por capacidad, se quitan por mantenimiento y se pierden por fallos, a menudo varias veces al día.
+- **Los cambios de membresía son rutina.** Los servidores se añaden por capacidad, se quitan por mantenimiento y se pierden por fallos, a menudo varias veces al día.
 - **Mover datos es costoso.** Cada clave movida es un fallo de caché, una copia por la red o un flujo de rebalanceo que compite con el tráfico en vivo.
 - **La carga debería ser pareja.** Un esquema que deja a un servidor con el doble de claves que otro desperdicia capacidad y crea puntos calientes.
-- **Los clientes quieren enrutar sin preguntar.** Un servicio de búsqueda en cada solicitud agrega latencia y una dependencia.
+- **Los clientes quieren enrutar sin preguntar.** Un servicio de búsqueda en cada solicitud añade latencia y una dependencia.
 - **Los servidores difieren en tamaño.** Una máquina nueva puede tener el doble de memoria que una antigua y debería poseer proporcionalmente más.
 - **La replicación necesita servidores distintos.** Guardar tres copias no tiene sentido si dos caen en la misma máquina.
 
@@ -60,7 +60,7 @@ El problema es que el hashing por módulo hace que la ubicación de cada clave d
 
 Elige una [función hash](https://en.wikipedia.org/wiki/Hash_function) con un espacio de salida grande, por ejemplo de 32 bits, y trata ese espacio como un círculo. Calcula el hash del identificador de cada servidor para ubicarlo en el círculo. Para encontrar al dueño de una clave, calcula el hash de la clave y camina en el sentido de las agujas del reloj hasta toparte con un servidor.
 
-Cuando se agrega un servidor, toma solo el arco entre su posición y su vecino en sentido contrario a las agujas del reloj; esas claves se mueven del vecino al nuevo servidor y nada más cambia. Cuando se quita un servidor, su arco pasa a su sucesor en el sentido de las agujas del reloj. En expectativa, un cambio de un servidor entre N mueve alrededor de 1/N de las claves, el mínimo posible.
+Cuando se añade un servidor, toma solo el arco entre su posición y su vecino en sentido contrario a las agujas del reloj; esas claves se mueven del vecino al nuevo servidor y nada más cambia. Cuando se quita un servidor, su arco pasa a su sucesor en el sentido de las agujas del reloj. En expectativa, un cambio de un servidor entre N mueve alrededor de 1/N de las claves, el mínimo posible.
 
 Con una posición por servidor, los arcos varían mucho de longitud, así que la carga es dispareja. El arreglo estándar son los **nodos virtuales**: calcula el hash de cada servidor muchas veces (`cache-3#0`, `cache-3#1`, etcétera) para que posea muchos arcos pequeños dispersos por el anillo. Con 100 a 200 nodos virtuales por servidor, la carga se empareja, y cuando un servidor se va, sus claves se reparten entre muchos sucesores en lugar de caer todas en uno. La ponderación sale de forma natural: dale más nodos virtuales a un servidor más grande.
 
@@ -84,7 +84,7 @@ flowchart LR
     end
 ```
 
-Las posiciones en el anillo están ordenadas. El hash de una clave cae entre dos posiciones, y la siguiente posición en el sentido de las agujas del reloj nombra su nodo virtual, que pertenece a un servidor físico. Agregar un servidor inserta sus nodos virtuales en posiciones dispersas; cada inserción le quita una rebanada pequeña a un vecino.
+Las posiciones en el anillo están ordenadas. El hash de una clave cae entre dos posiciones, y la siguiente posición en el sentido de las agujas del reloj nombra su nodo virtual, que pertenece a un servidor físico. Añadir un servidor inserta sus nodos virtuales en posiciones dispersas; cada inserción le quita una rebanada pequeña a un vecino.
 
 ## Ejemplo
 
@@ -187,7 +187,7 @@ class CartCache {
 }
 ```
 
-Puedes comprobar directamente la promesa central. Agrega un noveno servidor y cuenta cuántas de 100 000 claves cambian de dueño:
+Puedes comprobar directamente la promesa central. Añade un noveno servidor y cuenta cuántas de 100 000 claves cambian de dueño:
 
 ```typescript
 const ring = new HashRing();
@@ -239,7 +239,7 @@ La tensión central está entre la localidad del cambio y el control. El hashing
 - **Ajusta el número de nodos virtuales.** Alrededor de 100 a 200 por servidor dan un desbalance de unos cuantos puntos porcentuales; mide con tu número real de servidores.
 - **Desempata de forma determinista.** Dos nodos virtuales pueden caer en la misma posición; ordena también por nombre de servidor, como hace el ejemplo.
 - **Planifica el movimiento de datos.** Los anillos te dicen quién posee una clave ahora. Para los almacenes con estado, todavía necesitas transmitir los arcos movidos a sus nuevos dueños antes de cambiar las lecturas.
-- **Considera las alternativas.** El hashing de encuentro puntúa cada servidor por clave y elige el más alto; no necesita anillo y gestiona los pesos con limpieza a O(N) por búsqueda. El jump consistent hash no necesita memoria en absoluto, pero solo permite agregar o quitar la cubeta de número más alto.
+- **Considera las alternativas.** El hashing de encuentro puntúa cada servidor por clave y elige el más alto; no necesita anillo y gestiona los pesos con limpieza a O(N) por búsqueda. El jump consistent hash no necesita memoria en absoluto, pero solo permite añadir o quitar la cubeta de número más alto.
 
 ## Usos conocidos
 

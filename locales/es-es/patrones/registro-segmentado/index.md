@@ -285,9 +285,9 @@ Observa que `removeSegmentsBelow` nunca toca el segmento activo, y nunca borra u
 | La recuperación recorre solo el segmento activo | La granularidad de la limpieza es un segmento completo, así que algunos datos redundantes se quedan |
 | La búsqueda por índice es una búsqueda binaria sobre una lista corta | Las lecturas que abarcan varios segmentos deben cruzar fronteras de archivos |
 | Los segmentos cerrados son inmutables, fáciles de copiar, cachear y archivar | El tamaño del segmento es un parámetro más que ajustar |
-| La corrupción queda contenida en un segmento | Rolar agrega una pequeña pausa y una actualización del directorio al camino de escritura |
+| La corrupción queda contenida en un segmento | Rolar añade una pequeña pausa y una actualización del directorio al camino de escritura |
 
-La tensión central es el tamaño del segmento. Los segmentos pequeños hacen precisa la limpieza y rápida la recuperación, pero multiplican los descriptores de archivos y las búsquedas. Los segmentos grandes mantienen bajo el número de archivos, pero retienen datos redundantes por más tiempo y hacen más lento recorrer el segmento activo al arrancar. Un punto de partida común está entre decenas de megabytes y un gigabyte, elegido para que la limpieza de un día quite un puñado de archivos, no miles. Agrega también un límite de antigüedad, para que un registro tranquilo rote igualmente y sus datos antiguos puedan irse con el tiempo.
+La tensión central es el tamaño del segmento. Los segmentos pequeños hacen precisa la limpieza y rápida la recuperación, pero multiplican los descriptores de archivos y las búsquedas. Los segmentos grandes mantienen bajo el número de archivos, pero retienen datos redundantes por más tiempo y hacen más lento recorrer el segmento activo al arrancar. Un punto de partida común está entre decenas de megabytes y un gigabyte, elegido para que la limpieza de un día quite un puñado de archivos, no miles. Añade también un límite de antigüedad, para que un registro tranquilo rote igualmente y sus datos antiguos puedan irse con el tiempo.
 
 ## Notas de implementación
 

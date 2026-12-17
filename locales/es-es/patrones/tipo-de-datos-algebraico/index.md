@@ -55,7 +55,7 @@ deliveredAt?: Date; signedBy?: string; returnReason?: string
 
 En un año los datos contenían envíos marcados como «delivered» sin fecha de entrega, envíos «pending» con números de seguimiento y «returned» sin razón. Cada función que leía un envío empezaba con un bloque defensivo: si el estado es delivered y `deliveredAt` está definido, y así sucesivamente. Algunas funciones lo olvidaron. El correo de notificación al cliente imprimió «Delivered on undefined» durante una semana.
 
-Cuando el equipo agregó un estado «exception» para los paquetes perdidos, buscaron `status ===` con grep y actualizaron los lugares que encontraron. Se les pasó el proceso de facturación, que cobró en silencio una tarifa de entrega por los paquetes perdidos porque su cadena `if/else` trataba cada estado desconocido como entregado.
+Cuando el equipo añadió un estado «exception» para los paquetes perdidos, buscaron `status ===` con grep y actualizaron los lugares que encontraron. Se les pasó el proceso de facturación, que cobró en silencio una tarifa de entrega por los paquetes perdidos porque su cadena `if/else` trataba cada estado desconocido como entregado.
 
 El tipo decía que cada campo podía estar presente en cada estado. El dominio real no dice nada parecido: un número de seguimiento existe exactamente cuando una paquetería tiene el paquete. El tipo y el dominio no coincidían, y el compilador se puso del lado del tipo.
 
@@ -65,7 +65,7 @@ El tipo decía que cada campo podía estar presente en cada estado. El dominio r
 - **Cada caso tiene sus propios datos.** Un pago con tarjeta tiene los últimos cuatro dígitos; una transferencia bancaria tiene una referencia de cuenta. Forzar ambos en un solo registro hace opcionales la mayoría de los campos.
 - **Los campos opcionales multiplican los estados inválidos.** Seis campos opcionales permiten 64 combinaciones; el dominio puede permitir cuatro.
 - **Llegan casos nuevos.** Quieres que el compilador, no un grep, encuentre cada lugar que debe cambiar.
-- **Algunas operaciones se agregan con más frecuencia que los casos.** Los ADT hacen baratas las operaciones nuevas y caros los casos nuevos, al revés que las jerarquías de clases. Este es el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem).
+- **Algunas operaciones se añaden con más frecuencia que los casos.** Los ADT hacen baratas las operaciones nuevas y caros los casos nuevos, al revés que las jerarquías de clases. Este es el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem).
 - **La serialización importa.** Los datos cruzan fronteras de procesos, y un campo de etiqueta sobrevive a JSON donde la identidad de clase no.
 
 ## Solución
@@ -177,7 +177,7 @@ function deliveryFeeCents(s: Shipment): number {
 }
 ```
 
-Agregar un quinto caso, digamos `{ kind: "returned"; reason: string }`, hace que tanto `customerMessage` como `deliveryFeeCents` no compilen hasta que decidas qué debería hacer cada una. Ese es exactamente el error que tenía el proceso de facturación.
+Añadir un quinto caso, digamos `{ kind: "returned"; reason: string }`, hace que tanto `customerMessage` como `deliveryFeeCents` no compilen hasta que decidas qué debería hacer cada una. Ese es exactamente el error que tenía el proceso de facturación.
 
 Un ADT recursivo modela reglas de promoción, donde las reglas pueden combinar otras reglas. Una sola función recursiva interpreta el árbol:
 
@@ -225,14 +225,14 @@ Como `Promotion` son datos simples con una etiqueta, el editor de reglas del equ
 
 - Un valor es uno de un conjunto fijo de alternativas, cada una con sus propios datos: métodos de pago, estados de flujos de trabajo, respuestas de API, resultados de análisis, comandos y eventos.
 - No dejas de encontrar campos opcionales que son «obligatorios cuando el estado es X». Eso es un tipo suma tratando de salir.
-- Quieres que el compilador encuentre a cada consumidor cuando se agrega un caso nuevo.
+- Quieres que el compilador encuentre a cada consumidor cuando se añade un caso nuevo.
 - Necesitas datos que se serialicen limpiamente, como mensajes o eventos, donde un campo de etiqueta sobrevive a la transmisión.
 - Estás modelando árboles: lenguajes de expresiones, motores de reglas, estructuras de documentos, árboles de sintaxis abstracta.
 - Quieres aplicar [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/) en un modelo de dominio.
 
 ## Cuándo no usarlo
 
-- El conjunto de variantes es abierto y los plugins u otros equipos agregan nuevas. Usa una interfaz con métodos polimórficos, para que las variantes nuevas no requieran editar una unión central.
+- El conjunto de variantes es abierto y los plugins u otros equipos añaden nuevas. Usa una interfaz con métodos polimórficos, para que las variantes nuevas no requieran editar una unión central.
 - Cada caso comparte casi todos los campos y difiere en una bandera sobre la que ningún código se ramifica. Un solo registro es más simple.
 - Cada variante lleva un comportamiento sustancial que pertenece con sus datos. Una jerarquía de clases, o el patrón [Estado](../estado/), puede organizar mejor ese comportamiento.
 - Tu lenguaje no puede revisar la exhaustividad y el equipo no adoptará el modismo de `never`. Conservas los beneficios de la forma pero pierdes la principal red de seguridad.
@@ -242,13 +242,13 @@ Como `Promotion` son datos simples con una etiqueta, el editor de reglas del equ
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las combinaciones inválidas de campos no pueden construirse. | Agregar un caso significa editar a cada consumidor (por diseño, pero sigue siendo trabajo). |
+| Las combinaciones inválidas de campos no pueden construirse. | Añadir un caso significa editar a cada consumidor (por diseño, pero sigue siendo trabajo). |
 | Las revisiones de exhaustividad convierten los casos olvidados en errores de compilación. | El comportamiento se reparte entre funciones en lugar de agruparse por variante. |
 | El estrechamiento elimina las revisiones de campos opcionales dentro de cada rama. | Las uniones no admiten la extensión por terceros sin editar el código fuente. |
-| Los datos simples con etiquetas se serializan y se versionan limpiamente. | Las etiquetas y los constructores agregan algo de código repetitivo en los lenguajes sin soporte nativo. |
+| Los datos simples con etiquetas se serializan y se versionan limpiamente. | Las etiquetas y los constructores añaden algo de código repetitivo en los lenguajes sin soporte nativo. |
 | Las operaciones nuevas son baratas: escribe otra función. | Los tipos recursivos profundos requieren cuidado con la profundidad de la pila y el rendimiento. |
 
-La tensión central es el problema de la expresión. Los ADT hacen barato agregar operaciones y caro agregar casos; las jerarquías de clases con métodos virtuales hacen barato agregar casos y caro agregar operaciones. Elige según el eje por el que crece tu dominio. Los estados de envío cambian rara vez y ganan informes nuevos seguido, así que una unión encaja. Un sistema de plugins de proveedores de pago gana proveedores nuevos seguido, así que una interfaz encaja.
+La tensión central es el problema de la expresión. Los ADT hacen barato añadir operaciones y caro añadir casos; las jerarquías de clases con métodos virtuales hacen barato añadir casos y caro añadir operaciones. Elige según el eje por el que crece tu dominio. Los estados de envío cambian rara vez y ganan informes nuevos seguido, así que una unión encaja. Un sistema de plugins de proveedores de pago gana proveedores nuevos seguido, así que una interfaz encaja.
 
 ## Notas de implementación
 
@@ -264,7 +264,7 @@ La tensión central es el problema de la expresión. Los ADT hacen barato agrega
 - El lenguaje HOPE (Burstall, MacQueen y Sannella, alrededor de 1980) introdujo los tipos de datos algebraicos con coincidencia de patrones; Standard ML, Miranda y Haskell los llevaron adelante.
 - `Option` y `Result` de Rust son tipos suma en la biblioteca estándar, y `match` revisa la exhaustividad.
 - Las uniones discriminadas de TypeScript están documentadas en el capítulo de estrechamiento del manual y se usan mucho para las acciones de Redux.
-- Java agregó las clases selladas (JEP 409) y la coincidencia de patrones para `switch` (JEP 441), lo que le dio al lenguaje tipos suma exhaustivos.
+- Java añadió las clases selladas (JEP 409) y la coincidencia de patrones para `switch` (JEP 441), lo que le dio al lenguaje tipos suma exhaustivos.
 - Los compiladores representan los árboles de sintaxis abstracta como ADT recursivos en OCaml, Haskell, Rust y muchos otros lenguajes de implementación.
 
 ## Patrones relacionados

@@ -86,7 +86,7 @@ flowchart TB
     I2 --> DB
 ```
 
-Cada instancia ejecuta el mismo artefacto con el mismo código. Una solicitud entra por un manejador HTTP, fluye por la lógica de negocio como llamadas simples a funciones y toca la base de datos dentro de una transacción. Los trabajos en segundo plano, como enviar recordatorios, se ejecutan en la misma base de código y comparten la misma lógica de dominio. Escalar significa agregar instancias; desplegar significa reemplazar todas las instancias con la versión nueva.
+Cada instancia ejecuta el mismo artefacto con el mismo código. Una solicitud entra por un manejador HTTP, fluye por la lógica de negocio como llamadas simples a funciones y toca la base de datos dentro de una transacción. Los trabajos en segundo plano, como enviar recordatorios, se ejecutan en la misma base de código y comparten la misma lógica de dominio. Escalar significa añadir instancias; desplegar significa reemplazar todas las instancias con la versión nueva.
 
 ## Ejemplo
 

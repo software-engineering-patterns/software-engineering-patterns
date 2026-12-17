@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El procesamiento de flujos trata los datos como una secuencia ilimitada de eventos y calcula sobre ella de forma continua: filtra, enriquece, une y agrega cada evento momentos después de que ocurre. Un procesador de flujos conserva estado (conteos, sesiones, tablas de búsqueda) entre eventos, particiona ese estado por clave entre trabajadores y lo guarda en puntos de control para que los fallos no pierdan ni cuenten dos veces los resultados. Convierte las preguntas de «qué pasó ayer» en respuestas de «qué está pasando ahora».
+El procesamiento de flujos trata los datos como una secuencia ilimitada de eventos y calcula sobre ella de forma continua: filtra, enriquece, une y añade cada evento momentos después de que ocurre. Un procesador de flujos conserva estado (conteos, sesiones, tablas de búsqueda) entre eventos, particiona ese estado por clave entre trabajadores y lo guarda en puntos de control para que los fallos no pierdan ni cuenten dos veces los resultados. Convierte las preguntas de «qué pasó ayer» en respuestas de «qué está pasando ahora».
 
 ## También conocido como
 
@@ -67,7 +67,7 @@ Modela el procesamiento como un grafo de operadores que consumen uno o más fluj
 Los participantes son:
 
 - **Flujo de entrada durable**: un registro ordenado, particionado y que se puede repetir (Apache Kafka, Amazon Kinesis, Apache Pulsar), a menudo alimentado directamente por las aplicaciones o por la [Captura de datos de cambios](../captura-de-datos-de-cambios/).
-- **Operadores**: sin estado (map, filter, enriquecer) y con estado (agregar, unir, deduplicar, detectar patrones).
+- **Operadores**: sin estado (map, filter, enriquecer) y con estado (añadir, unir, deduplicar, detectar patrones).
 - **Particionado por clave**: los eventos se enrutan por clave (número de tarjeta, ID de pedido) para que todos los eventos de una clave lleguen a la misma instancia de operador y a su estado.
 - **Almacén de estado**: estado local y rápido por clave (en memoria o en un almacén embebido como RocksDB), respaldado mediante puntos de control periódicos o un registro de cambios.
 - **Gestión del tiempo**: los operadores trabajan con el *tiempo del evento*, el momento en que ocurrió un evento, en lugar del *tiempo de procesamiento*. Las [Ventanas](../ventanas/) agrupan los eventos en cubos finitos, y la [Marca de agua](../marca-de-agua/) estima cuándo una ventana está lo bastante completa para emitirse.

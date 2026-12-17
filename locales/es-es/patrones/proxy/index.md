@@ -42,7 +42,7 @@ Proporcionar un sustituto o representante de otro objeto para controlar el acces
 
 Tu servicio de pedidos necesita los niveles de inventario del servicio de inventario, que se ejecuta en otro lugar y expone una API HTTP. El código de pedidos llama a `inventory.available(sku)` en una docena de lugares, y algunas pantallas de administración llaman a `inventory.adjust(sku, delta, reason)` para corregir recuentos después de un inventario físico.
 
-Aparecen tres problemas. Primero, cada lugar de llamada construye URL, agrega encabezados de autenticación, analiza JSON y mapea errores HTTP, así que la red se filtra a la lógica de negocio y las pruebas unitarias necesitan un simulador de HTTP. Segundo, construir el cliente es costoso: resuelve la dirección del servicio mediante descubrimiento y carga certificados de cliente TLS (Transport Layer Security). Las herramientas de línea de comandos que nunca tocan el inventario pagan igualmente ese coste de arranque porque el cliente se crea de forma anticipada al iniciar. Tercero, los ajustes deben restringirse: solo el personal con el rol correcto puede ajustar el inventario, y los ajustes grandes necesitan un supervisor. Hoy esa verificación está copiada en las dos pantallas de administración que saben de ella, y una tercera pantalla agregada el mes pasado la olvidó.
+Aparecen tres problemas. Primero, cada lugar de llamada construye URL, añade encabezados de autenticación, analiza JSON y mapea errores HTTP, así que la red se filtra a la lógica de negocio y las pruebas unitarias necesitan un simulador de HTTP. Segundo, construir el cliente es costoso: resuelve la dirección del servicio mediante descubrimiento y carga certificados de cliente TLS (Transport Layer Security). Las herramientas de línea de comandos que nunca tocan el inventario pagan igualmente ese coste de arranque porque el cliente se crea de forma anticipada al iniciar. Tercero, los ajustes deben restringirse: solo el personal con el rol correcto puede ajustar el inventario, y los ajustes grandes necesitan un supervisor. Hoy esa verificación está copiada en las dos pantallas de administración que saben de ella, y una tercera pantalla añadida el mes pasado la olvidó.
 
 Los tres problemas tienen la misma forma. Algo necesita interponerse entre los llamadores y el inventario real, con exactamente la misma interfaz, para que los llamadores no se enteren.
 
@@ -53,7 +53,7 @@ Los tres problemas tienen la misma forma. Algo necesita interponerse entre los l
 - **El control debe ser consistente.** Una verificación de permisos que cada llamador debe recordar tarde o temprano se olvidará.
 - **La sustituibilidad importa.** Las pruebas y las herramientas deberían poder cambiar a un falso o a una implementación local sin cambiar a los llamadores.
 - **La transparencia nunca es perfecta.** Una llamada remota puede fallar y es más lenta que una local; un objeto diferido puede fallar en el primer uso. El proxy no puede ocultarlo por completo.
-- **Cada capa agrega latencia e indirección,** lo que importa en las rutas críticas.
+- **Cada capa añade latencia e indirección,** lo que importa en las rutas críticas.
 
 ## Solución
 
@@ -67,9 +67,9 @@ Los participantes son:
   - *Proxy remoto*: codifica las llamadas y las envía a un sujeto en otro espacio de direcciones (`RemoteInventory`).
   - *Proxy virtual*: pospone la creación de un sujeto costoso hasta su primer uso (`LazyInventory`).
   - *Proxy de protección*: verifica los permisos de quien llama antes de reenviar (`AuthorizingInventory`).
-  - *Referencia inteligente*: agrega contabilidad en cada acceso, como recuento de referencias, bloqueos o caché.
+  - *Referencia inteligente*: añade contabilidad en cada acceso, como recuento de referencias, bloqueos o caché.
 
-La diferencia con un [Decorador](../decorador/) es el propósito, no la forma. Un decorador agrega responsabilidades opcionales que el cliente apila como quiere; un proxy controla el acceso a su sujeto y normalmente decide por su cuenta cómo se crea o se alcanza el sujeto.
+La diferencia con un [Decorador](../decorador/) es el propósito, no la forma. Un decorador añade responsabilidades opcionales que el cliente apila como quiere; un proxy controla el acceso a su sujeto y normalmente decide por su cuenta cómo se crea o se alcanza el sujeto.
 
 ## Estructura
 
@@ -261,7 +261,7 @@ Los proxies genéricos como `traced` son cómodos, pero evitan la vista del comp
 
 ## Cuándo no usarlo
 
-- Quieres agregar comportamiento opcional elegido por el cliente, como logging o métricas, en capas apilables. Eso es un [Decorador](../decorador/), aunque el código se parezca.
+- Quieres añadir comportamiento opcional elegido por el cliente, como logging o métricas, en capas apilables. Eso es un [Decorador](../decorador/), aunque el código se parezca.
 - La interfaz que necesita el cliente difiere de la del sujeto. Eso es un [Adaptador](../adaptador/).
 - Quieres una interfaz más simple sobre varios objetos. Eso es una [Fachada](../fachada/).
 - Ocultar la red engañaría a los llamadores. Una llamada remota que parece local invita a un uso conversador y cargado de latencia; se aplican las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing). A veces un cliente explícitamente asíncrono y de grano grueso es más honesto que un proxy transparente.
@@ -299,7 +299,7 @@ La tensión central está entre la transparencia y la honestidad. Un proxy es va
 
 ## Patrones relacionados
 
-- [Decorador](../decorador/): la misma estructura; los decoradores agregan responsabilidades apilables elegidas por el cliente, mientras que un proxy controla el acceso y a menudo administra a su sujeto.
+- [Decorador](../decorador/): la misma estructura; los decoradores añaden responsabilidades apilables elegidas por el cliente, mientras que un proxy controla el acceso y a menudo administra a su sujeto.
 - [Adaptador](../adaptador/): ofrece a su sujeto una interfaz distinta; un proxy ofrece la misma.
 - [Fachada](../fachada/): una interfaz nueva y más simple sobre muchos objetos; un proxy sustituye a uno.
 - [Carga diferida](../carga-diferida/): el patrón empresarial de carga pospuesta, con el proxy virtual como uno de sus estilos de implementación.

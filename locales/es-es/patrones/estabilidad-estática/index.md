@@ -35,7 +35,7 @@ Diseño estáticamente estable (statically stable design). El término viene de 
 
 ## Intención
 
-Eliminar la necesidad de *actuar* durante un fallo. Lo que sea que el sistema tendría que hacer para sobrevivir a una interrupción (agregar capacidad, obtener configuración, elegir un camino nuevo), hazlo de antemano, de forma continua, para que la interrupción no lo requiera.
+Eliminar la necesidad de *actuar* durante un fallo. Lo que sea que el sistema tendría que hacer para sobrevivir a una interrupción (añadir capacidad, obtener configuración, elegir un camino nuevo), hazlo de antemano, de forma continua, para que la interrupción no lo requiera.
 
 ## Problema
 

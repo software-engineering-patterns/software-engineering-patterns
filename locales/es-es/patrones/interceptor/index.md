@@ -3,7 +3,7 @@ title: Interceptor
 slug: interceptor
 category: object-oriented-design
 kind: pattern
-summary: Deja que un framework llame a extensiones registradas en puntos bien definidos de su procesamiento, pasándoles un objeto de contexto, para que se puedan agregar servicios nuevos sin cambiar el framework.
+summary: Deja que un framework llame a extensiones registradas en puntos bien definidos de su procesamiento, pasándoles un objeto de contexto, para que se puedan añadir servicios nuevos sin cambiar el framework.
 aliases:
   - Interceptor
 tags:
@@ -25,11 +25,11 @@ related:
 
 ## Resumen
 
-Un interceptor es una pieza de código que un framework llama automáticamente cuando ocurre cierto evento dentro de él: llega una solicitud, un mensaje está a punto de enviarse, una llamada terminó. El framework define los puntos de intercepción y la interfaz, le entrega a cada interceptor registrado un objeto de contexto que describe el evento y le permite observar o cambiar lo que pasa después. La autenticación, la auditoría, las métricas y el rastreo se agregan al framework sin que nadie edite el código del framework.
+Un interceptor es una pieza de código que un framework llama automáticamente cuando ocurre cierto evento dentro de él: llega una solicitud, un mensaje está a punto de enviarse, una llamada terminó. El framework define los puntos de intercepción y la interfaz, le entrega a cada interceptor registrado un objeto de contexto que describe el evento y le permite observar o cambiar lo que pasa después. La autenticación, la auditoría, las métricas y el rastreo se añaden al framework sin que nadie edite el código del framework.
 
 ## Intención
 
-Permitir que se agreguen servicios a un framework de forma transparente y que se disparen automáticamente cuando ocurren ciertos eventos, definiendo puntos de intercepción, una interfaz de interceptor y un despachador que invoca a los interceptores registrados con un objeto de contexto. Es la intención que da *Pattern-Oriented Software Architecture, Volume 2* (POSA2), en palabras un poco más breves.
+Permitir que se añadan servicios a un framework de forma transparente y que se disparen automáticamente cuando ocurren ciertos eventos, definiendo puntos de intercepción, una interfaz de interceptor y un despachador que invoca a los interceptores registrados con un objeto de contexto. Es la intención que da *Pattern-Oriented Software Architecture, Volume 2* (POSA2), en palabras un poco más breves.
 
 ## Problema
 
@@ -37,14 +37,14 @@ Supón que mantienes el bus de comandos interno que usa cada servicio de una pla
 
 Luego empiezan las peticiones. El equipo de seguridad quiere que cada comando se verifique contra los permisos de quien llama. Finanzas quiere un registro de auditoría de cada reembolso, incluido quién lo emitió y si tuvo éxito. El equipo de plataforma quiere histogramas de latencia por tipo de comando. El equipo de observabilidad quiere un span de rastreo alrededor de cada manejador. Un equipo de producto quiere rechazar comandos durante una ventana de mantenimiento.
 
-Podrías agregar cada una de estas cosas al método `dispatch` del bus. En un trimestre, `dispatch` tiene 300 líneas de condicionales, cada publicación del bus carga con las preocupaciones de cinco equipos, y el equipo de producto que quería un interruptor de mantenimiento tiene que esperar tu calendario de publicaciones. Peor aún, la siguiente petición es una que no puedes predecir, y la única forma de satisfacerla es volver a cambiar el framework.
+Podrías añadir cada una de estas cosas al método `dispatch` del bus. En un trimestre, `dispatch` tiene 300 líneas de condicionales, cada publicación del bus carga con las preocupaciones de cinco equipos, y el equipo de producto que quería un interruptor de mantenimiento tiene que esperar tu calendario de publicaciones. Peor aún, la siguiente petición es una que no puedes predecir, y la única forma de satisfacerla es volver a cambiar el framework.
 
 El trabajo propio del bus es enrutar. Estas son [preocupaciones transversales](https://en.wikipedia.org/wiki/Cross-cutting_concern): se aplican a cada comando, pero no pertenecen a ninguno. Lo que los equipos realmente necesitan es una forma autorizada de engancharse al bus en momentos específicos, ver lo que está pasando y, de vez en cuando, cambiarlo, sin bifurcarlo ni editarlo.
 
 ## Contexto y fuerzas
 
 - **Los frameworks sobreviven a sus requisitos.** Un framework lo reutilizan muchas aplicaciones cuyas necesidades sus autores no pueden prever.
-- **El núcleo debería mantenerse pequeño y estable.** Cada preocupación agregada al núcleo es una preocupación que paga cada usuario y que cada publicación debe cargar.
+- **El núcleo debería mantenerse pequeño y estable.** Cada preocupación añadida al núcleo es una preocupación que paga cada usuario y que cada publicación debe cargar.
 - **Las extensiones necesitan información real.** Un gancho de auditoría no sirve si no puede ver el comando, a quien llama y el resultado.
 - **Algunas extensiones deben poder intervenir.** La autorización debe poder detener un comando; un filtro por inquilino puede necesitar reescribirlo.
 - **Las extensiones no deben poder romperlo todo.** Un interceptor con acceso completo a los detalles internos del framework puede corromperlo; el acceso tiene que controlarse.
@@ -253,13 +253,13 @@ const refund = await bus.send<{ refundId: string }>(
 console.log(refund.refundId); // rf_ord_1042
 ```
 
-El bus no sabe nada de roles, logs de auditoría ni histogramas. Agregar un interceptor de rastreo el próximo mes es un objeto nuevo y una llamada a `register`. El objeto de contexto es el guardián: los interceptores pueden leer el comando, registrar atributos y rechazar, pero no pueden intercambiar manejadores ni vaciar el registro.
+El bus no sabe nada de roles, logs de auditoría ni histogramas. Añadir un interceptor de rastreo el próximo mes es un objeto nuevo y una llamada a `register`. El objeto de contexto es el guardián: los interceptores pueden leer el comando, registrar atributos y rechazar, pero no pueden intercambiar manejadores ni vaciar el registro.
 
 ## Cuándo usarlo
 
 - Estás construyendo un framework, un middleware o una plataforma que usan muchas aplicaciones cuyas necesidades transversales no puedes predecir.
 - Varias preocupaciones independientes (seguridad, auditoría, métricas, rastreo, multiinquilino) necesitan observar o influir en el mismo flujo central.
-- Las extensiones deben agregarse, quitarse o reordenarse sin recompilar ni volver a desplegar el framework, a veces en tiempo de ejecución.
+- Las extensiones deben añadirse, quitarse o reordenarse sin recompilar ni volver a desplegar el framework, a veces en tiempo de ejecución.
 - Quieres controlar con precisión lo que las extensiones pueden ver y hacer, en lugar de dejar que hereden del núcleo o lo parcheen.
 - Ya tienes una estructura natural de eventos (entra la solicitud, sale la respuesta, error) que corresponde a un puñado de puntos de intercepción.
 
@@ -275,13 +275,13 @@ El bus no sabe nada de roles, logs de auditoría ni histogramas. Agregar un inte
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Se agregan servicios nuevos sin cambiar el framework | El flujo de control se vuelve implícito; leer el bus no te dice qué se ejecuta |
+| Se añaden servicios nuevos sin cambiar el framework | El flujo de control se vuelve implícito; leer el bus no te dice qué se ejecuta |
 | Las preocupaciones se separan en objetos pequeños que se pueden probar de forma independiente | El orden de los interceptores es una fuente de errores sutiles |
-| Los interceptores se pueden registrar y quitar en tiempo de ejecución | Cada punto de intercepción agrega sobrecarga, aunque rara vez se use |
+| Los interceptores se pueden registrar y quitar en tiempo de ejecución | Cada punto de intercepción añade sobrecarga, aunque rara vez se use |
 | El objeto de contexto limita lo que las extensiones pueden tocar | Diseñar de antemano los puntos y el contexto correctos es difícil; muy pocos no sirven, demasiados son una carga de mantenimiento |
 | Los frameworks obtienen una superficie de extensión estable y documentada | Un interceptor que se porta mal (lento, que lanza errores, que muta) degrada cada solicitud |
 
-La tensión central está entre la apertura y el control. Cada punto de intercepción y cada campo del contexto es una promesa a quienes escriben extensiones, y las promesas son difíciles de retirar. Con muy pocos puntos la gente bifurca tu framework; con demasiados nunca podrás refactorizarlo. Parte de las preocupaciones que la gente realmente pide, expón el contexto más estrecho que las atienda y agrega puntos solo cuando un interceptor real necesite uno.
+La tensión central está entre la apertura y el control. Cada punto de intercepción y cada campo del contexto es una promesa a quienes escriben extensiones, y las promesas son difíciles de retirar. Con muy pocos puntos la gente bifurca tu framework; con demasiados nunca podrás refactorizarlo. Parte de las preocupaciones que la gente realmente pide, expón el contexto más estrecho que las atienda y añade puntos solo cuando un interceptor real necesite uno.
 
 ## Notas de implementación
 
@@ -306,7 +306,7 @@ La tensión central está entre la apertura y el control. Cada punto de intercep
 
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): cada manejador pasa el control de forma explícita; a los interceptores los llama un despachador en puntos fijos y no conducen el flujo por sí mismos.
 - [Canalización de solicitudes](../canalización-de-solicitudes/): middleware que envuelve una solicitud con llamadas a `next()`; muchos frameworks llaman «interceptores» a su middleware, y en la práctica los dos se confunden.
-- [Decorador](../decorador/): envuelve un objeto para agregar comportamiento; el Interceptor agrega comportamiento a los eventos de un framework, en cada solicitud que maneja.
+- [Decorador](../decorador/): envuelve un objeto para añadir comportamiento; el Interceptor añade comportamiento a los eventos de un framework, en cada solicitud que maneja.
 - [Proxy](../proxy/): un sustituto que puede interceptar las llamadas a un objeto; los proxies dinámicos son una forma común de implementar puntos de intercepción.
 - [Observador](../observador/): notificación sin influencia; un interceptor además puede vetar o modificar.
 - [Plugin](../plugin/) y [Arquitectura de microkernel](../arquitectura-de-microkernel/): enfoques de extensibilidad más amplios en los que los interceptores son a menudo el mecanismo de enganche.

@@ -205,7 +205,7 @@ La tensión central es poder contra legibilidad. CPS puede expresar cualquier fl
 
 - **Tipar las continuaciones.** Haz del tipo de la respuesta final un parámetro genérico (`T` arriba) para que la misma función CPS funcione con cualquier continuación inicial.
 - **Los trampolines deben rebotar.** Cada camino debe devolver un `Step` de inmediato. Si una continuación llama directamente a otra función CPS y esa función llama directamente a la siguiente continuación, la pila vuelve a crecer. Envuelve las llamadas recursivas en `more`.
-- **Llama exactamente una vez.** Para el código sin retroceso, cada continuación debería llamarse exactamente una vez en cada camino. Agrega pruebas que cuenten las llamadas; una llamada doble en un flujo de aprobación puede publicar dos veces.
+- **Llama exactamente una vez.** Para el código sin retroceso, cada continuación debería llamarse exactamente una vez en cada camino. Añade pruebas que cuenten las llamadas; una llamada doble en un flujo de aprobación puede publicar dos veces.
 - **CPS asíncrono.** Los callbacks al estilo de Node.js reciben `(error, result)` como una sola continuación. Envuélvelos una vez con `util.promisify` o un `new Promise` y deja el CPS en la frontera.
 - **Relación con las mónadas.** Las funciones CPS con un tipo de respuesta fijo forman la mónada de continuación. Las promesas son, a grandes rasgos, continuaciones que se guardan y se llaman como máximo una vez.
 - **Compiladores.** *Compiling with Continuations* de Appel describe cómo el compilador Standard ML of New Jersey usa CPS como su lenguaje intermedio, y «Compiling with Continuations, Continued» de Kennedy revisa las ventajas y desventajas frente a alternativas como la forma normal A y la [forma de asignación única estática](https://en.wikipedia.org/wiki/Static_single-assignment_form).
@@ -214,7 +214,7 @@ La tensión central es poder contra legibilidad. CPS puede expresar cualquier fl
 
 - Standard ML of New Jersey compila a través de una representación intermedia CPS, como describe Appel.
 - Scheme expone las continuaciones directamente mediante `call-with-current-continuation`, y muchas implementaciones de Scheme usan CPS internamente.
-- Las API centrales de Node.js usaban históricamente callbacks con el error primero, una convención CPS, antes de que se agregaran las variantes basadas en promesas.
+- Las API centrales de Node.js usaban históricamente callbacks con el error primero, una convención CPS, antes de que se añadieran las variantes basadas en promesas.
 - Los compiladores que implementan `async`/`await` y los generadores (por ejemplo, TypeScript al compilar hacia versiones anteriores de JavaScript) transforman las funciones en máquinas de estados que se reanudan mediante continuaciones.
 
 ## Patrones relacionados

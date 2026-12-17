@@ -231,7 +231,7 @@ console.log(`all kiosks complete after ${rounds} rounds:`, kiosks.every((k) => k
 console.log("bytes match:", sha256(kiosks[3]!.assemble()) === sha256(update));
 ```
 
-El origen envió cada parte una vez; el enlace de la tienda cargó una copia de la actualización en lugar de doce. Tres detalles hacen de esto un diseño P2P real y no un juguete. Cada par ejecuta el mismo código y juega ambos roles. Los pares verifican cada parte contra el manifiesto, así que un quiosco corrupto u hostil no puede envenenar a los demás. Y los vecinos inalcanzables salen en silencio de la vista, así que la rotación degrada el sistema poco a poco en lugar de romperlo. Un sistema en producción agregaría la [Diseminación por chismes](../diseminación-por-chismes/) para la membresía, para que los quioscos se enteren unos de otros sin la malla completa codificada aquí.
+El origen envió cada parte una vez; el enlace de la tienda cargó una copia de la actualización en lugar de doce. Tres detalles hacen de esto un diseño P2P real y no un juguete. Cada par ejecuta el mismo código y juega ambos roles. Los pares verifican cada parte contra el manifiesto, así que un quiosco corrupto u hostil no puede envenenar a los demás. Y los vecinos inalcanzables salen en silencio de la vista, así que la rotación degrada el sistema poco a poco en lugar de romperlo. Un sistema en producción añadiría la [Diseminación por chismes](../diseminación-por-chismes/) para la membresía, para que los quioscos se enteren unos de otros sin la malla completa codificada aquí.
 
 ## Cuándo usarlo
 
@@ -253,7 +253,7 @@ El origen envió cada parte una vez; el enlace de la tienda cargó una copia de 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La capacidad crece con el número de participantes | El descubrimiento, el enrutamiento y el cruce de NAT agregan una complejidad considerable |
+| La capacidad crece con el número de participantes | El descubrimiento, el enrutamiento y el cruce de NAT añaden una complejidad considerable |
 | Ningún punto único de fallo o de control | Ninguna autoridad única, así que la consistencia es débil o cara |
 | Usa los recursos ociosos del borde y baja los costes centrales | La seguridad es más difícil: los pares pueden mentir, aprovecharse o inundar (ataques Sybil) |
 | Sobrevive a la rotación y a la pérdida de la fuente original | El rendimiento es desigual y difícil de predecir |

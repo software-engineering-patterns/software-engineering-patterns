@@ -42,7 +42,7 @@ Diferir la creación de un objeto costoso, el cálculo de un valor caro o la adq
 
 Un servicio de checkout se ejecuta como una función serverless. Cada arranque en frío construye el mismo conjunto de colaboradores en el ámbito del módulo: analiza desde disco una tabla de impuestos por código postal de 40 000 filas, compila unos cientos de reglas antifraude y abre una conexión al almacén de datos de informes.
 
-La mayoría de las invocaciones son simples actualizaciones del carrito que no necesitan nada de esto. Aun así, cada arranque en frío paga por los tres, lo que agrega cerca de 1,2 segundos antes del primer byte. La conexión al almacén es lo peor: solo la usa un endpoint de informes de fin de día, pero cada instancia abre una, y en los días de mucha carga cientos de instancias agotan el límite de conexiones del almacén mientras están ociosas.
+La mayoría de las invocaciones son simples actualizaciones del carrito que no necesitan nada de esto. Aun así, cada arranque en frío paga por los tres, lo que añade cerca de 1,2 segundos antes del primer byte. La conexión al almacén es lo peor: solo la usa un endpoint de informes de fin de día, pero cada instancia abre una, y en los días de mucha carga cientos de instancias agotan el límite de conexiones del almacén mientras están ociosas.
 
 La corrección obvia, «créalo cuando se necesite», tiene sus propias trampas. Si dos solicitudes concurrentes en una instancia fría ven «todavía no creado», ambas abren una conexión al almacén y una se fuga. Si el primer intento falla porque la red tuvo un tropiezo, una caché ingenua guarda el fallo y cada solicitud posterior también falla. Y si la tabla de impuestos se carga de forma perezosa durante el checkout de un cliente, ese cliente espera los 400 milisegundos extra en lugar del despliegue.
 
@@ -227,7 +227,7 @@ La tensión central es coste de arranque contra coste del primer uso. La inicial
 ## Notas de implementación
 
 - **Guarda la promesa, no el valor, en código asíncrono.** Guardar solo el valor resuelto deja una ventana en la que cada llamada concurrente empieza su propia inicialización.
-- **Decide cómo se comportan los fallos.** Limpiar el contenedor permite que los errores transitorios se curen; guardar el fallo evita martillar una dependencia rota. Si reintentas, agrega un backoff.
+- **Decide cómo se comportan los fallos.** Limpiar el contenedor permite que los errores transitorios se curen; guardar el fallo evita martillar una dependencia rota. Si reintentas, añade un backoff.
 - **Usa las primitivas de la plataforma para los hilos.** `Lazy<T>` y `LazyInitializer` de .NET, `by lazy` de Kotlin (sincronizado por omisión), el modismo de la clase contenedora de inicialización bajo demanda de Java y `OnceLock` y `LazyLock` de Rust son todos correctos bajo concurrencia. El bloqueo con doble verificación escrito a mano estaba famosamente roto en Java antes del modelo de memoria de Java 5 y sigue siendo fácil de hacer mal.
 - **Evita los singletons perezosos como globales ocultos.** La inicialización diferida es una forma común de implementar un [Singleton](../singleton/), y la combinación oculta tanto el momento de creación como las dependencias. Prefiere inyectar un contenedor perezoso.
 - **No la confundas con la Evaluación perezosa ni con la Memoización.** La [Evaluación perezosa](../evaluación-perezosa/) es una estrategia a nivel del lenguaje para diferir expresiones. La [Memoización](../memoización/) guarda resultados por argumento; la inicialización diferida es su caso sin argumentos.

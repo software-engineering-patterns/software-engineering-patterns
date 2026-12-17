@@ -241,7 +241,7 @@ Sé honesto sobre lo que garantiza este código. Las lecturas y escrituras por q
 ## Cuándo no usarlo
 
 - Un solo nodo, o un primario con respaldos asíncronos, ya cubre tus necesidades de durabilidad, y los viajes de ida y vuelta extra no aportan nada.
-- Solo tienes dos réplicas. Una mayoría de dos es dos, así que un quórum no tolera ningún fallo; agrega un tercer nodo o un testigo ligero.
+- Solo tienes dos réplicas. Una mayoría de dos es dos, así que un quórum no tolera ningún fallo; añade un tercer nodo o un testigo ligero.
 - Necesitas una confirmación atómica entre distintos conjuntos de datos, cada uno de los cuales debe decir que sí; eso es la [Confirmación en dos fases](../confirmación-en-dos-fases/), donde vota cada participante, no una mayoría.
 - Los nodos pueden mentir o estar comprometidos. Los quórums para fallos por caída suponen nodos honestos; la tolerancia a [fallos bizantinos](https://en.wikipedia.org/wiki/Byzantine_fault) necesita quórums más grandes (normalmente `3f + 1` nodos).
 - Tus escrituras están libres de conflictos por naturaleza y prefieres la disponibilidad por encima de todo; un [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/) con «escribe en cualquier réplica» puede encajar mejor.

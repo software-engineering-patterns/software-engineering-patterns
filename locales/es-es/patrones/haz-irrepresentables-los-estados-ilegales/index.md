@@ -75,7 +75,7 @@ Modela el dominio con el patrón [Tipo de datos algebraico](../tipo-de-datos-alg
 - **Codifica «al menos uno» de forma estructural.** «Un cliente necesita un correo o una dirección postal o ambos» se vuelve una unión de tres casos, no dos campos opcionales.
 - **Codifica lo no vacío.** `readonly [T, ...T[]]` no puede estar vacío.
 - **Envuelve los primitivos restringidos.** Una cantidad que debe ser un entero positivo se vuelve un [Tipo con marca](../tipo-con-marca/) producido solo por un [Constructor inteligente](../constructor-inteligente/).
-- **Haz coincidencia exhaustiva.** Haz que el compilador se queje cuando se agrega una variante nueva y un `switch` no la trata.
+- **Haz coincidencia exhaustiva.** Haz que el compilador se queje cuando se añade una variante nueva y un `switch` no la trata.
 
 Los participantes son los tipos del dominio en sí, los constructores (o funciones de análisis) que los producen a partir de la entrada en bruto, y los consumidores que hacen coincidencia de patrones sobre ellos.
 
@@ -219,7 +219,7 @@ La conversión forzada de `orderId` en el uso representa a un constructor inteli
 - Ves dos o más booleanos que no pueden ser verdaderos todos a la vez (`isDraft`, `isPublished`, `isArchived`).
 - Los consumidores están llenos de revisiones defensivas, aserciones de no nulo (`!`) o errores de «esto nunca debería pasar».
 - El dominio tiene estados con datos de verdad distintos, como los pagos (autorizado, capturado, reembolsado), los envíos y los datos remotos en el código de interfaz (no solicitado, cargando, fallido, cargado).
-- Estás agregando un estado nuevo y quieres que el compilador enumere cada lugar que debe tratarlo.
+- Estás añadiendo un estado nuevo y quieres que el compilador enumere cada lugar que debe tratarlo.
 - Los datos son centrales para el dominio y se leen desde muchos lugares, así que su precisión rinde ampliamente.
 
 ## Cuándo no usarlo
@@ -245,7 +245,7 @@ La tensión central está entre la precisión y la fricción. Cada estado ilegal
 ## Notas de implementación
 
 - **Usa discriminantes literales.** TypeScript estrecha las uniones sobre un campo literal común (`status`, `kind`, `type`). Evita discriminar con `typeof` o por la presencia de campos.
-- **Activa el modo estricto.** `strictNullChecks` es lo que hace honestos a los campos opcionales. Agrega `noUncheckedIndexedAccess` y `exactOptionalPropertyTypes` para más precisión.
+- **Activa el modo estricto.** `strictNullChecks` es lo que hace honestos a los campos opcionales. Añade `noUncheckedIndexedAccess` y `exactOptionalPropertyTypes` para más precisión.
 - **Revisa la exhaustividad.** El auxiliar `assertNever`, o una revisión `satisfies never`, hace de un caso faltante un error de compilación.
 - **Traduce en la frontera.** Convierte las filas de la base de datos y JSON a los tipos precisos una vez, con un analizador (consulta [Analiza, no valides](../analiza-no-valides/)), y convierte de vuelta al escribir.
 - **Evita los campos opcionales «compartidos» entre variantes.** Si dos variantes comparten datos, ponlos en un objeto anidado (como `tracking`) que ambas requieran.

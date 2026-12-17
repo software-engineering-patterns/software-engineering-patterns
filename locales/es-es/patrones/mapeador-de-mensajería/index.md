@@ -42,7 +42,7 @@ El atajo obvio es [serializar](https://en.wikipedia.org/wiki/Serialization) con 
 - Los valores `Money` y `Date` se serializan en la forma que produzcan sus métodos `toJSON`, que puede no ser la que esperan los consumidores.
 - En la dirección contraria, `JSON.parse` produce un objeto simple sin métodos y sin revisar ninguna invariante. El código que lo trata como un `Order` le está mintiendo al sistema de tipos.
 
-El segundo atajo es agregarle a `Order` los métodos `toMessage()` y `fromMessage()`. Ahora la clase de dominio sabe de encabezados de mensajes, versiones de esquema y los tipos de propiedades del broker. Cada cambio al formato de transmisión toca el modelo de dominio, y el modelo de dominio no puede compilarse ni probarse sin la biblioteca de mensajería.
+El segundo atajo es añadirle a `Order` los métodos `toMessage()` y `fromMessage()`. Ahora la clase de dominio sabe de encabezados de mensajes, versiones de esquema y los tipos de propiedades del broker. Cada cambio al formato de transmisión toca el modelo de dominio, y el modelo de dominio no puede compilarse ni probarse sin la biblioteca de mensajería.
 
 ## Contexto y fuerzas
 
@@ -260,7 +260,7 @@ La tensión central está entre el desacoplamiento y la duplicación. Un mapeado
 - **Decide entre incrustar o referenciar por campo**, y deja escrita la decisión en la documentación del contrato. Toma instantáneas de los valores que describen el momento del evento; referencia las entidades que los receptores pueden buscar.
 - **Versiona el contrato, no el dominio.** Pon una versión de esquema en un encabezado, deja que el mapeador produzca la versión actual y que lea las versiones antiguas durante las migraciones.
 - **Evita el mapeo basado en reflexión a través de la frontera.** Los mapeadores genéricos que copian campos por nombre convierten en silencio cada cambio de nombre de un campo privado en un cambio incompatible.
-- **Las pruebas de ida y vuelta detectan la mayoría de los errores.** Mapea un objeto a un mensaje y de vuelta, y luego compara. Agrega mensajes de prueba de producción (sin datos personales) para detectar desviaciones.
+- **Las pruebas de ida y vuelta detectan la mayoría de los errores.** Mapea un objeto a un mensaje y de vuelta, y luego compara. Añade mensajes de prueba de producción (sin datos personales) para detectar desviaciones.
 - **Mantén sin estado a los mapeadores.** Pásales los resolutores y los generadores de IDs, para que el mapeo sea determinista y fácil de probar.
 - **Combínalo con una pasarela.** Una [Pasarela de mensajería](../pasarela-de-mensajería/) gestiona a dónde y cómo viajan los mensajes; el mapeador gestiona lo que contienen.
 - **Elige el estilo de mensaje correcto.** Un [Mensaje de evento](../mensaje-de-evento/) normalmente lleva una instantánea mínima; un [Mensaje de documento](../mensaje-de-documento/) lleva una representación más completa. El mapeador debería reflejar esa intención.

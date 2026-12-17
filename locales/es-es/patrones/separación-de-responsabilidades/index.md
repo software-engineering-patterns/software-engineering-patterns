@@ -91,7 +91,7 @@ declare const db: { query(sql: string, params: unknown[]): Promise<any> };
 declare const smtp: { send(customerId: string, text: string): Promise<void> };
 ```
 
-Para probar el descuento del nivel oro, necesitas una base de datos con productos y clientes y un stub de SMTP. Para cambiar a otra base de datos, debes editar el código de precios. Para agregar un segundo punto de entrada, digamos un consumidor de colas que hace pedidos de un socio, tienes que copiarlo todo.
+Para probar el descuento del nivel oro, necesitas una base de datos con productos y clientes y un stub de SMTP. Para cambiar a otra base de datos, debes editar el código de precios. Para añadir un segundo punto de entrada, digamos un consumidor de colas que hace pedidos de un socio, tienes que copiarlo todo.
 
 Aquí está el mismo comportamiento con las preocupaciones separadas:
 
@@ -164,7 +164,7 @@ Hay más código, y ese es un coste real. A cambio, cada parte responde a una so
 
 - En scripts y prototipos pequeños, donde la separación pesaría más que el código que organiza.
 - Cuando las «preocupaciones» en realidad no son independientes, así que dividirlas solo produce interfaces parlanchinas y cambios de escopeta entre archivos.
-- Para crear capas que solo pasan los datos sin agregar decisiones, lo que agrega indirección sin separación.
+- Para crear capas que solo pasan los datos sin añadir decisiones, lo que añade indirección sin separación.
 - Cuando separar por un eje (capas técnicas) dispersaría cada cambio de funcionalidad por toda la base de código y una división por capacidad de negocio serviría mejor.
 - Cuando el rendimiento exige que las preocupaciones se fusionen, como un bucle crítico donde la validación, el cálculo y la salida deben ocurrir en una sola pasada. Aísla esa fusión y documéntala.
 
@@ -181,7 +181,7 @@ Hay más código, y ese es un coste real. A cambio, cada parte responde a una so
 
 El mal uso más común es la ceremonia sin separación: un controlador que llama a un servicio que llama a un manager que llama a un repositorio, cada uno solo reenviando los mismos datos. Las capas existen, pero las preocupaciones siguen mezcladas dentro de la que haga el trabajo real. La separación se mide por qué decisiones viven dónde, no por cuántas capas hay.
 
-Un segundo fallo es separar cosas que cambian juntas. Si cada campo nuevo debe agregarse a una entidad de base de datos, un objeto de dominio, un objeto de transferencia de datos, un modelo de vista y un esquema de validación, el sistema está separado por tecnología pero acoplado por funcionalidad. A veces la cura es fusionar capas, o rebanar por funcionalidad.
+Un segundo fallo es separar cosas que cambian juntas. Si cada campo nuevo debe añadirse a una entidad de base de datos, un objeto de dominio, un objeto de transferencia de datos, un modelo de vista y un esquema de validación, el sistema está separado por tecnología pero acoplado por funcionalidad. A veces la cura es fusionar capas, o rebanar por funcionalidad.
 
 Algunas preocupaciones se resisten a la separación. Kiczales y sus colegas mostraron que los logs, las transacciones y la seguridad tienden a atravesar cualquier estructura modular, y el propio Dijkstra señaló que la separación «no es perfectamente posible». Herramientas como el middleware y los decoradores ayudan; la programación orientada a aspectos completa puede ayudar más, a costa de hacer más difícil de seguir el flujo de control. Acepta que queda algo de enredo, y mantenlo visible.
 
@@ -195,7 +195,7 @@ Por último, la separación tiene un coste de rendimiento y de coordinación. Ca
 | Las reglas de negocio se pueden probar sin infraestructura | Pueden aparecer capas delgadas que solo pasan datos cuando se exagera la separación |
 | Las preocupaciones pueden evolucionar y reemplazarse de forma independiente | Los cambios de funcionalidad pueden abarcar varios módulos cuando se divide por capa técnica |
 | El trabajo se puede repartir entre personas y equipos | Algunas preocupaciones son transversales y nunca se separan con limpieza |
-| La misma lógica puede servir a varios puntos de entrada | Las fronteras agregan traducción y, a través de redes, latencia |
+| La misma lógica puede servir a varios puntos de entrada | Las fronteras añaden traducción y, a través de redes, latencia |
 
 La tensión central está entre la separación y la cohesión del cambio. Cada división ayuda a los cambios que se quedan dentro de una parte y perjudica a los que cruzan partes. Elige tus fronteras en torno a los cambios que esperas con más frecuencia: si las reglas de precios cambian cada semana, aíslalas; si cada funcionalidad toca juntos el almacenamiento y la visualización, mantenlos cerca. La buena separación trata menos del número de partes que de trazar las líneas donde el sistema de verdad se dobla.
 

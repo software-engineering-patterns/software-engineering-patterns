@@ -212,7 +212,7 @@ Dos detalles importan. La confirmación del mensaje ocurre estrictamente despué
 
 ## Cuándo no usarlo
 
-- El manejador es naturalmente idempotente, por ejemplo, un upsert que pone un campo en un valor que viene en el mensaje, con una revisión de versión. Una tabla de IDs no agrega nada.
+- El manejador es naturalmente idempotente, por ejemplo, un upsert que pone un campo en un valor que viene en el mensaje, con una revisión de versión. Una tabla de IDs no añade nada.
 - El efecto principal del manejador es una llamada externa (enviar un correo, cobrar a una tarjeta) que no puede unirse a tu transacción de base de datos. Pasa en su lugar una [Clave de idempotencia](../clave-de-idempotencia/) al sistema externo, o combina la bandeja de entrada con una bandeja de salida que programe la llamada.
 - El consumidor no tiene un almacén transaccional, como un transformador sin estado que vuelve a publicar mensajes. Depende de la deduplicación posterior o de las funciones del broker.
 - La propia deduplicación del broker es suficiente y su ventana cubre tus casos de reentrega, por ejemplo, una ventana corta de detección de duplicados en una cola alimentada por un solo productor.
@@ -226,7 +226,7 @@ Dos detalles importan. La confirmación del mensaje ocurre estrictamente despué
 | Funciona para manejadores que no son naturalmente idempotentes | Solo cubre los efectos dentro de la misma transacción de base de datos |
 | Seguro ante entregas duplicadas concurrentes gracias a la clave única | Requiere una política de limpieza, y borrar demasiado pronto vuelve a abrir la ventana de duplicados |
 | Da un registro auditable de lo que procesó cada consumidor | Depende de que los productores asignen IDs de mensaje estables |
-| La variante de guardar y luego procesar desacopla el consumo del procesamiento | La variante agrega un segundo bucle de procesamiento que construir y supervisar |
+| La variante de guardar y luego procesar desacopla el consumo del procesamiento | La variante añade un segundo bucle de procesamiento que construir y supervisar |
 
 La tensión central está entre la generalidad y el alcance. La bandeja de entrada hace seguro cualquier manejador, sin pedirte que lo rediseñes en torno a operaciones idempotentes, pero solo para los efectos que comparten su transacción de base de datos. Cualquier cosa fuera de esa frontera, un correo o una llamada a un proveedor de pagos, todavía se ejecuta dos veces cuando el mensaje llega dos veces. Usa la bandeja de entrada para el estado local y combínala con claves de idempotencia o una bandeja de salida para todo lo externo.
 

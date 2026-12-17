@@ -42,9 +42,9 @@ Permitir que cualquier réplica acepte escrituras en cualquier momento, incluso 
 
 ## Problema
 
-Una cadena minorista opera terminales de punto de venta en cada tienda. La red hacia el corporativo se cae varias veces por semana, y la regla de negocio es clara: las cajas deben seguir vendiendo. Cada terminal necesita una copia local y escribible de dos cosas: el recuento de unidades vendidas por producto (para el reabastecimiento) y el conjunto de códigos promocionales activos, que los gerentes agregan y quitan en cualquier tienda.
+Una cadena minorista opera terminales de punto de venta en cada tienda. La red hacia el corporativo se cae varias veces por semana, y la regla de negocio es clara: las cajas deben seguir vendiendo. Cada terminal necesita una copia local y escribible de dos cosas: el recuento de unidades vendidas por producto (para el reabastecimiento) y el conjunto de códigos promocionales activos, que los gerentes añaden y quitan en cualquier tienda.
 
-Con la [Replicación multilíder](../replicación-multilíder/) y gana el último escritor, ambas cosas salen mal. La tienda A vende 3 unidades de un producto y la tienda B vende 5 mientras están desconectadas; ambas escriben sus nuevos totales, gana la marca de tiempo posterior, y el corporativo cree que se vendieron 5 unidades en lugar de 8. Una gerente de la tienda A quita el código SPRING10 mientras un gerente de la tienda B, sin saberlo, agrega SUMMER15; gana el último escritor sobre el conjunto completo conserva el conjunto de una tienda y borra el cambio de la otra.
+Con la [Replicación multilíder](../replicación-multilíder/) y gana el último escritor, ambas cosas salen mal. La tienda A vende 3 unidades de un producto y la tienda B vende 5 mientras están desconectadas; ambas escriben sus nuevos totales, gana la marca de tiempo posterior, y el corporativo cree que se vendieron 5 unidades en lugar de 8. Una gerente de la tienda A quita el código SPRING10 mientras un gerente de la tienda B, sin saberlo, añade SUMMER15; gana el último escritor sobre el conjunto completo conserva el conjunto de una tienda y borra el cambio de la otra.
 
 Podrías escribir una función de fusión personalizada para cada tipo de registro, pero las fusiones personalizadas son famosas por ser fáciles de hacer mal de forma sutil: deben dar la misma respuesta sin importar el orden en que lleguen las actualizaciones, y sin importar si una actualización llega dos veces.
 
@@ -54,7 +54,7 @@ Podrías escribir una función de fusión personalizada para cada tipo de regist
 - **Las actualizaciones llegan en cualquier orden, posiblemente duplicadas.** Los chismes, los reintentos y los dispositivos que se reconectan reordenan y repiten los mensajes.
 - **Las fusiones deben converger.** Cada réplica que haya visto las mismas actualizaciones debe llegar al mismo estado, o el sistema se separa para siempre.
 - **La intención debe sobrevivir.** Converger no basta; «8 unidades vendidas» es correcto y «5 unidades vendidas» es convergente pero incorrecto.
-- **Los metadatos cuestan espacio.** Registrar quién hizo qué para llegar a una fusión correcta agrega una sobrecarga por réplica o por elemento.
+- **Los metadatos cuestan espacio.** Registrar quién hizo qué para llegar a una fusión correcta añade una sobrecarga por réplica o por elemento.
 - **No toda invariante puede fusionarse.** «Las existencias nunca bajan de cero» necesita coordinación; ningún tipo de datos puede hacerla cumplir de forma local.
 
 ## Solución
@@ -219,7 +219,7 @@ console.log(PNCounter.value(atA.unitsSold["SKU-1001"]), ORSet.values(atA.promoCo
 console.log(PNCounter.value(atB.unitsSold["SKU-1001"]), ORSet.values(atB.promoCodes)); // 7 [ 'SUMMER15' ]
 ```
 
-Ambas terminales indican 7 unidades netas y el mismo conjunto de códigos. Si la tienda B hubiera vuelto a agregar SPRING10 de forma concurrente, el código habría vuelto, porque el quitado de la tienda A nunca observó su nueva etiqueta. Ese comportamiento de «gana la adición» es una elección semántica del OR-Set, y deberías elegir tipos cuya semántica coincida con lo que esperan las personas usuarias.
+Ambas terminales indican 7 unidades netas y el mismo conjunto de códigos. Si la tienda B hubiera vuelto a añadir SPRING10 de forma concurrente, el código habría vuelto, porque el quitado de la tienda A nunca observó su nueva etiqueta. Ese comportamiento de «gana la adición» es una elección semántica del OR-Set, y deberías elegir tipos cuya semántica coincida con lo que esperan las personas usuarias.
 
 ## Cuándo usarlo
 

@@ -49,7 +49,7 @@ if (customer?.marketingOptIn) await newsletter.enroll(customer.email);
 const receiptTo = customer?.email ?? order.guestEmail; // undefined for erased customers
 ```
 
-Las mismas verificaciones aparecen en el servicio de pago, la página de historial de pedidos, el generador de facturas, el proceso de fidelización y la consola de soporte. No coinciden. La página de historial dice «Invitado» para los clientes borrados, lo cual es incorrecto y confunde al personal de soporte. El generador de facturas olvidó la verificación por completo y falla con los clientes borrados una vez al mes. El proceso de fidelización les da puntos a los invitados porque alguien escribió `customer?.points ?? 0` en un lugar y `customer ? ... : 0` en otro. Agregar un tercer caso raro («cuenta de cliente suspendida») implicaría encontrar y editar cada una de esas verificaciones.
+Las mismas verificaciones aparecen en el servicio de pago, la página de historial de pedidos, el generador de facturas, el proceso de fidelización y la consola de soporte. No coinciden. La página de historial dice «Invitado» para los clientes borrados, lo cual es incorrecto y confunde al personal de soporte. El generador de facturas olvidó la verificación por completo y falla con los clientes borrados una vez al mes. El proceso de fidelización les da puntos a los invitados porque alguien escribió `customer?.points ?? 0` en un lugar y `customer ? ... : 0` en otro. Añadir un tercer caso raro («cuenta de cliente suspendida») implicaría encontrar y editar cada una de esas verificaciones.
 
 Tony Hoare llamó a la referencia nula su «error de mil millones de dólares»; esta es la versión cotidiana y local de ese error. El [puntero nulo](https://en.wikipedia.org/wiki/Null_pointer) no es realmente el problema aquí. El problema es que el caso especial tiene comportamiento, y ese comportamiento se está reinventando en cada lugar donde se llama.
 
@@ -231,7 +231,7 @@ export async function confirmOrder(
 }
 ```
 
-Quedan dos verificaciones, sobre las direcciones del recibo y de marketing, y eso es honesto: una dirección es un dato genuinamente opcional, así que el método dice `string | undefined` y aplica la disciplina del [Tipo opción](../tipo-opción/). Lo que desapareció es cada verificación que existía solo para aportar un comportamiento específico del caso. Agregar un `SuspendedCustomer` después implica una clase nueva y una rama nueva en `CustomerDirectory`; `confirmOrder`, la página de historial y el generador de facturas no cambian.
+Quedan dos verificaciones, sobre las direcciones del recibo y de marketing, y eso es honesto: una dirección es un dato genuinamente opcional, así que el método dice `string | undefined` y aplica la disciplina del [Tipo opción](../tipo-opción/). Lo que desapareció es cada verificación que existía solo para aportar un comportamiento específico del caso. Añadir un `SuspendedCustomer` después implica una clase nueva y una rama nueva en `CustomerDirectory`; `confirmOrder`, la página de historial y el generador de facturas no cambian.
 
 La consola de soporte, que debe distinguir los casos, usa `kind` con un `switch` exhaustivo para que el compilador señale cualquier caso nuevo:
 
@@ -250,7 +250,7 @@ function supportLabel(customer: Customer): string {
 - Muchos de quienes llaman verifican el mismo caso particular (faltante, desconocido, invitado, por defecto, expirado) y luego hacen lo mismo.
 - El caso tiene comportamiento de dominio significativo, como una etiqueta, una regla de precios o una decisión de elegibilidad, no solo «saltar».
 - Existen varios casos especiales distintos, cada uno con sus propias reglas, y las verificaciones para ellos se están extendiendo.
-- Quieres agregar casos especiales nuevos después sin tocar a cada quien llama.
+- Quieres añadir casos especiales nuevos después sin tocar a cada quien llama.
 - Una consulta siempre debe devolver algo utilizable, como en las búsquedas para mostrar o para informes donde «no encontrado» es un resultado normal.
 
 ## Cuándo no usarlo
@@ -267,7 +267,7 @@ function supportLabel(customer: Customer): string {
 | --- | --- |
 | Elimina los condicionales duplicados entre muchos de quienes llaman | Puede ocultar errores genuinos detrás de valores por defecto plausibles |
 | El comportamiento específico de cada caso vive en una clase por caso | Más clases, y quienes llaman no pueden ver de un vistazo que un caso es especial |
-| Los casos nuevos se agregan sin editar a quienes llaman | Cada método de la interfaz necesita una respuesta correcta para cada caso |
+| Los casos nuevos se añaden sin editar a quienes llaman | Cada método de la interfaz necesita una respuesta correcta para cada caso |
 | Quienes llaman se leen como reglas de negocio, sin verificaciones defensivas | La identidad y la igualdad requieren cuidado: dos invitados no son el mismo cliente |
 | Se combina de forma natural con verificaciones de tipos exhaustivas donde se necesita distinguir | Depurar «¿por qué el descuento es cero?» implica saber que se devolvió un caso especial |
 

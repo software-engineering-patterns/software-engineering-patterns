@@ -64,7 +64,7 @@ Cambia el tipo de retorno de cada función recursiva. En lugar de devolver `A`, 
 
 Cada rebote vuelve a `run` antes de que empiece el siguiente paso, así que la profundidad de la pila se mantiene constante. El coste es un objeto pequeño y una clausura por paso.
 
-Para la recursión que no está en posición de cola (por ejemplo, «pliega los hijos, luego suma mi propio valor»), la forma simple no basta, porque el trabajo después de la llamada recursiva todavía tiene que recordarse. El trampolín general agrega un caso `flatMap` que significa «ejecuta esto, luego pásale el resultado a aquello». El bucle de ejecución mantiene las continuaciones pendientes en una pila explícita asignada en el heap en lugar de la pila de llamadas. Esta forma general es una [Mónada](../mónada/), y Rúnar Bjarnason mostró en «Stackless Scala With Free Monads» que es una [Mónada libre](../mónada-libre/) sobre thunks.
+Para la recursión que no está en posición de cola (por ejemplo, «pliega los hijos, luego suma mi propio valor»), la forma simple no basta, porque el trabajo después de la llamada recursiva todavía tiene que recordarse. El trampolín general añade un caso `flatMap` que significa «ejecuta esto, luego pásale el resultado a aquello». El bucle de ejecución mantiene las continuaciones pendientes en una pila explícita asignada en el heap en lugar de la pila de llamadas. Esta forma general es una [Mónada](../mónada/), y Rúnar Bjarnason mostró en «Stackless Scala With Free Monads» que es una [Mónada libre](../mónada-libre/) sobre thunks.
 
 Los participantes son:
 
@@ -225,7 +225,7 @@ La tensión central está entre la expresividad y la eficiencia bruta. Un trampo
 - **Nunca llames a una función de paso directamente desde otro paso.** Siempre devuelve `more(() => next(...))`. Una sola llamada directa reintroduce el crecimiento de la pila que solo aparece con entradas grandes. Una prueba con una entrada muy grande es la única protección fiable.
 - **Distingue los thunks de los valores.** Si tu tipo de resultado pudiera ser en sí una función, la codificación simple de «devuelve una función para continuar» (como en `trampoline` de Clojure) se vuelve ambigua; una unión etiquetada evita esto.
 - **Prefiere una biblioteca en producción.** Los sistemas de efectos como Cats Effect y Effect (TypeScript), y utilidades como `Eval` de Cats y `TailCalls` de Scala, implementan bucles de ejecución seguros para la pila y gestionan los casos límite.
-- **Depuración.** Como la pila muestra solo el bucle de ejecución, agrega un contador de pasos opcional o un gancho de trazado a `run` al diagnosticar problemas.
+- **Depuración.** Como la pila muestra solo el bucle de ejecución, añade un contador de pasos opcional o un gancho de trazado a `run` al diagnosticar problemas.
 - **Combínalo con CPS.** El [Estilo de paso de continuaciones](../estilo-de-paso-de-continuaciones/) convierte cada llamada en una llamada de cola; un trampolín luego hace seguras para la pila esas llamadas de cola. Muchos compiladores de lenguajes funcionales a C o JavaScript usan esta combinación.
 - **Cuida la memoria.** La seguridad de la pila mueve la profundidad al heap. Una recursión que no es de cola de 10 millones de pasos todavía mantiene vivas 10 millones de continuaciones.
 

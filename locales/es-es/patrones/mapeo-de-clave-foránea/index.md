@@ -49,7 +49,7 @@ Así que necesitas una traducción disciplinada. Al guardar, convierte cada refe
 
 - **Los objetos navegan en ambos sentidos; las tablas guardan una dirección.** Un equipo lista a sus agentes y un agente conoce a su equipo, pero la base de datos registra el vínculo una sola vez, en `agents.team_id`.
 - **La identidad debe sobrevivir al viaje de ida y vuelta.** Dos agentes del mismo equipo deben referenciar el mismo objeto `Team` después de cargar. De lo contrario, las ediciones a una copia desaparecen en silencio.
-- **Las colecciones cambian en su lugar.** El código agrega y quita elementos de listas; la base de datos necesita inserciones, actualizaciones o eliminaciones de filas específicas.
+- **Las colecciones cambian en su lugar.** El código añade y quita elementos de listas; la base de datos necesita inserciones, actualizaciones o eliminaciones de filas específicas.
 - **Cargar de forma demasiado anticipada es caro.** Seguir cada clave foránea al cargar puede traer media base de datos a memoria. Seguirlas de forma diferida puede producir una consulta por fila.
 - **La base de datos puede protegerte.** Una restricción de clave foránea rechaza las referencias huérfanas. Mapear sobre restricciones reales mantiene fuera los datos malos incluso cuando el código de la aplicación tiene bugs.
 - **El orden de escritura importa.** Una fila debe existir antes de que otra fila pueda referenciarla, y un padre no puede eliminarse mientras haya hijos que todavía apunten a él.
@@ -58,7 +58,7 @@ Así que necesitas una traducción disciplinada. Al guardar, convierte cada refe
 
 Dale a cada objeto mapeado un [Campo de identidad](../campo-de-identidad/) para que tenga una clave que otras filas puedan guardar. Luego mapea cada asociación según su dirección:
 
-- **Referencia de un solo valor.** Agrega una columna de clave foránea a la tabla del objeto que hace la referencia. Al guardar, escribe la clave del objeto referenciado (o null). Al cargar, lee la clave y pídele el objeto al otro mapeador, revisando primero un [Mapa de identidad](../mapa-de-identidad/) para reutilizar un objeto que ya esté cargado.
+- **Referencia de un solo valor.** Añade una columna de clave foránea a la tabla del objeto que hace la referencia. Al guardar, escribe la clave del objeto referenciado (o null). Al cargar, lee la clave y pídele el objeto al otro mapeador, revisando primero un [Mapa de identidad](../mapa-de-identidad/) para reutilizar un objeto que ya esté cargado.
 - **Colección (uno a muchos).** Pon en la tabla hija una clave foránea que apunte al dueño. Al cargar, consulta la tabla hija por la clave del dueño. Al guardar, compara la colección con lo que tiene la base de datos y actualiza los hijos que se unieron o se fueron.
 
 Hay tres formas comunes de guardar una colección modificada. Puedes eliminar todas las filas hijas y volver a insertarlas, lo cual solo es seguro cuando los hijos pertenecen exclusivamente al dueño (consulta [Mapeo dependiente](../mapeo-dependiente/)). Puedes hacer que el hijo sea el único lado que se guarda: la clave foránea del hijo refleja su referencia de vuelta, y la lista del dueño es una vista de solo lectura. O puedes comparar la colección con las claves guardadas y emitir actualizaciones específicas. La comparación funciona para hijos que tienen vida propia, como los agentes, que nunca deben eliminarse solo porque dejaron un equipo.

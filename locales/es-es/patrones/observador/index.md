@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El Observador permite que un objeto (el sujeto) mantenga una lista de dependientes (los observadores) y les notifique automáticamente cada vez que cambia su estado. El sujeto solo sabe que sus observadores implementan una pequeña interfaz de notificación, así que puedes agregar, quitar o reemplazar las reacciones a un cambio sin tocar el código que hace el cambio. Cada llamada a `addEventListener` en un navegador es una instancia de este patrón.
+El Observador permite que un objeto (el sujeto) mantenga una lista de dependientes (los observadores) y les notifique automáticamente cada vez que cambia su estado. El sujeto solo sabe que sus observadores implementan una pequeña interfaz de notificación, así que puedes añadir, quitar o reemplazar las reacciones a un cambio sin tocar el código que hace el cambio. Cada llamada a `addEventListener` en un navegador es una instancia de este patrón.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Definir una dependencia de uno a muchos entre objetos para que, cuando un objeto
 
 Toma el libro de inventario de una pequeña tienda en línea. Registra cada ajuste de existencias: mercancía recibida, pedidos preparados, artículos dañados dados de baja. Cuando se escribió el libro por primera vez, hacía una sola cosa después de cada ajuste: guardar la nueva cantidad.
 
-Luego compras pidió una alerta cuando un producto baja de su punto de reposición. El equipo de la tienda necesitaba limpiar la caché de la página del producto para que los clientes dejaran de ver «disponible» en artículos agotados. Finanzas quería una pista de auditoría. Atención al cliente quería un panel en directo. Cada petición agregó una línea a `adjust()`:
+Luego compras pidió una alerta cuando un producto baja de su punto de reposición. El equipo de la tienda necesitaba limpiar la caché de la página del producto para que los clientes dejaran de ver «disponible» en artículos agotados. Finanzas quería una pista de auditoría. Atención al cliente quería un panel en directo. Cada petición añadió una línea a `adjust()`:
 
 ```typescript
 adjust(sku: string, delta: number, reason: string): void {
@@ -56,7 +56,7 @@ adjust(sku: string, delta: number, reason: string): void {
 }
 ```
 
-El libro ahora importa código de compras, caché, auditoría y websockets. No puedes probarlo sin cuatro falsos. Un websocket que falla puede abortar un ajuste de existencias que ya se guardó. Agregar una quinta reacción significa editar una clase que solo debería saber de existencias, y cada equipo que quiere reaccionar a los cambios de existencias tiene que negociar con el equipo dueño del libro. Las flechas de dependencia apuntan al revés: la contabilidad de bajo nivel conoce cada funcionalidad a la que le importa.
+El libro ahora importa código de compras, caché, auditoría y websockets. No puedes probarlo sin cuatro falsos. Un websocket que falla puede abortar un ajuste de existencias que ya se guardó. Añadir una quinta reacción significa editar una clase que solo debería saber de existencias, y cada equipo que quiere reaccionar a los cambios de existencias tiene que negociar con el equipo dueño del libro. Las flechas de dependencia apuntan al revés: la contabilidad de bajo nivel conoce cada funcionalidad a la que le importa.
 
 ## Contexto y fuerzas
 
@@ -239,7 +239,7 @@ El libro ya no importa nada de compras, caché ni auditoría. Sus pruebas verifi
 
 - Hay exactamente una reacción y es parte del mismo caso de uso. Una llamada directa a un método es más clara y más fácil de depurar.
 - La reacción debe tener éxito para que el cambio cuente (cobrar la tarjeta y luego marcar el pedido como pagado). Ocultar un paso obligatorio detrás de una notificación hace fácil ignorar los fallos; llámalo explícitamente o usa una transacción.
-- Los listeners viven en otros procesos o deben sobrevivir a los reinicios. Usa un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) con un intermediario, que agrega durabilidad, reintentos y garantías de entrega que una lista en memoria no te puede dar.
+- Los listeners viven en otros procesos o deben sobrevivir a los reinicios. Usa un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) con un intermediario, que añade durabilidad, reintentos y garantías de entrega que una lista en memoria no te puede dar.
 - Muchos objetos necesitan coordinarse entre sí de formas complejas. Muchos observadores observándose unos a otros se vuelve una red de llamadas ocultas; un [Mediador](../mediador/) centraliza esa lógica.
 - Estás derivando valores a partir de otros valores en una interfaz de usuario. Las [Señales](../señales/) y primitivas reactivas similares rastrean las dependencias automáticamente y evitan recálculos redundantes, cosa que los observadores escritos a mano no hacen.
 
@@ -248,8 +248,8 @@ El libro ya no importa nada de compras, caché ni auditoría. Sus pruebas verifi
 | Ventajas | Desventajas |
 | --- | --- |
 | El sujeto queda desacoplado de los observadores concretos; las dependencias apuntan de las funcionalidades hacia el núcleo | El flujo de control es implícito; «¿qué pasa cuando esto cambia?» necesita un depurador o una búsqueda, no una lectura |
-| Se agregan reacciones nuevas sin editar al sujeto | Las suscripciones olvidadas mantienen vivos a los objetos y siguen ejecutándose (el problema del listener caducado) |
-| Los observadores se pueden agregar y quitar en tiempo de ejecución | El orden de notificación normalmente no está especificado, y el código que depende de él en silencio se rompe después |
+| Se añaden reacciones nuevas sin editar al sujeto | Las suscripciones olvidadas mantienen vivos a los objetos y siguen ejecutándose (el problema del listener caducado) |
+| Los observadores se pueden añadir y quitar en tiempo de ejecución | El orden de notificación normalmente no está especificado, y el código que depende de él en silencio se rompe después |
 | Cada reacción es pequeña y se puede probar por separado | Un cambio barato puede disparar una cascada costosa de actualizaciones, incluidos bucles de actualización |
 | La difusión es natural: una sola emisión llega a cada interesado | El manejo de errores es incómodo: ¿quién se entera de un fallo en un listener que el sujeto nunca conoció? |
 

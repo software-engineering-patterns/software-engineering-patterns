@@ -171,7 +171,7 @@ Dos detalles de TypeScript importan. Los campos `#` son elementos privados de Ja
 ## Cuándo no usarlo
 
 - Para los registros de datos simples cuyos campos son el punto, como los objetos de configuración, los eventos y los objetos de transferencia de datos.
-- Cuando la decisión «oculta» en realidad es estable y conocida por todos, y envolverla solo agrega indirección.
+- Cuando la decisión «oculta» en realidad es estable y conocida por todos, y envolverla solo añade indirección.
 - Cuando ocultar impediría a quienes llaman acceder a cosas que de verdad necesitan, como patrones de acceso críticos para el rendimiento, obligándolos a rodear la interfaz.
 - Dentro de un módulo pequeño, donde que cada auxiliar le oculte algo a su vecino es excesivo.
 - Como sustituto de la seguridad. Ocultar detalles de implementación en el código no es control de acceso.
@@ -188,7 +188,7 @@ Dos detalles de TypeScript importan. Los campos `#` son elementos privados de Ja
 
 ## Mal uso y límites
 
-Un mal uso común es el encapsulamiento mecánico: hacer privado cada campo y luego agregar un getter y un setter públicos para cada uno. La representación sigue siendo la interfaz, solo que con más tecleo. El ocultamiento de información trata de las decisiones, no de los modificadores de acceso.
+Un mal uso común es el encapsulamiento mecánico: hacer privado cada campo y luego añadir un getter y un setter públicos para cada uno. La representación sigue siendo la interfaz, solo que con más tecleo. El ocultamiento de información trata de las decisiones, no de los modificadores de acceso.
 
 Ocultar de más es el fallo opuesto. Una interfaz que oculta demasiado obliga a quienes llaman a rodeos incómodos, como traer todo para calcular algo que el módulo podría haber expuesto directamente. Las abstracciones también tienen fugas: el antipatrón de la [Abstracción con fugas](../abstracción-con-fugas/) describe casos donde el rendimiento, los modos de fallo o los tiempos exponen de todos modos los detalles internos. Un repositorio remoto puede ocultar el SQL, pero no puede ocultar que una llamada tarda 50 milisegundos y podría fallar.
 
@@ -202,7 +202,7 @@ Por último, el ocultamiento de información hace más difícil la depuración c
 | --- | --- |
 | Los cambios a las decisiones ocultas se quedan dentro de un solo módulo | Requiere un juicio previo sobre lo que probablemente cambie |
 | Las invariantes se imponen en un solo lugar | Las interfaces pueden ocultar cosas que quienes llaman necesitan legítimamente |
-| Los módulos se pueden construir, probar y reemplazar de forma independiente | Agrega indirección y a veces un coste de rendimiento |
+| Los módulos se pueden construir, probar y reemplazar de forma independiente | Añade indirección y a veces un coste de rendimiento |
 | Reduce lo que cada persona del equipo debe saber para trabajar en una parte | Los detalles internos ocultos pueden hacer más difícil la depuración |
 | Habilita el trabajo en paralelo de equipos con contratos estables | No puede evitar que quienes llaman dependan del comportamiento observable |
 

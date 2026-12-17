@@ -54,10 +54,10 @@ Lo que quieres es que «un producto físico» sea una fila en una tabla, con cad
 
 - **La mayor parte del acceso es por tipo concreto conocido.** Cada funcionalidad, pantalla o servicio trabaja con un tipo de objeto.
 - **Cada tabla debería describirse por sí misma.** Cada columna se aplica a cada fila, así que las restricciones `NOT NULL` y `CHECK` son honestas.
-- **Los joins y las escrituras en varias tablas agregan latencia y contención de bloqueos.** Evitarlos ayuda en las rutas críticas.
+- **Los joins y las escrituras en varias tablas añaden latencia y contención de bloqueos.** Evitarlos ayuda en las rutas críticas.
 - **Algunas preguntas todavía abarcan la jerarquía.** Buscar por nombre, «¿este SKU ya está ocupado?» o un informe de precios de todo el sitio necesitan todos los productos.
 - **La identidad debe ser única en toda la jerarquía.** Una línea de pedido que dice «producto 9f3c...» tiene que significar un solo producto, viva en la tabla que viva.
-- **Los cambios en la superclase se propagan.** Un campo agregado a la clase abstracta debe agregarse a cada tabla concreta.
+- **Los cambios en la superclase se propagan.** Un campo añadido a la clase abstracta debe añadirse a cada tabla concreta.
 
 ## Solución
 
@@ -344,8 +344,8 @@ El nombre de la tabla en el mapeador viene de una constante, nunca de la entrada
 | Cada columna se aplica a cada fila, así que las restricciones son honestas | No hay una tabla única que referenciar, así que no son posibles las claves foráneas al tipo base |
 | Cada tabla puede indexarse, particionarse y afinarse para su propia carga de trabajo | Los identificadores y las claves de negocio deben mantenerse únicos entre tablas por otros medios |
 | Mapeadores simples, inserciones simples, sin transacciones de varias tablas para un objeto | Las columnas compartidas se duplican; un cambio en la superclase es una migración en cada tabla |
-| Agregar una clase concreta agrega una tabla sin tocar las demás | Mover un objeto a otra clase implica mover su fila entre tablas |
-| Las tablas son fáciles de entender para quienes las leen desde fuera | Los informes sobre «todos los productos» deben conocer cada tabla y mantenerse al día a medida que se agregan tablas |
+| Añadir una clase concreta añade una tabla sin tocar las demás | Mover un objeto a otra clase implica mover su fila entre tablas |
+| Las tablas son fáciles de entender para quienes las leen desde fuera | Los informes sobre «todos los productos» deben conocer cada tabla y mantenerse al día a medida que se añaden tablas |
 
 La tensión central está entre el acceso rápido e independiente a cada tipo concreto y la capacidad de tratar la jerarquía como una sola cosa. La herencia de tabla concreta optimiza fuertemente lo primero: es el mapeo más simple posible cuando el código trabaja con una clase a la vez. Renuncia a la identidad compartida que facilita las referencias y las consultas entre tipos. Si te encuentras escribiendo el mismo `UNION` en varios lugares, o deseando una clave foránea a la clase base, la jerarquía se está usando de forma polimórfica más de lo que este patrón espera, y la herencia de tabla por clase o la de tabla única te servirán mejor.
 
@@ -354,7 +354,7 @@ La tensión central está entre el acceso rápido e independiente a cada tipo co
 - **Haz que las claves primarias sean únicas entre tablas.** Usa UUIDs o una sola secuencia compartida de la base de datos para todas las tablas concretas. Los contadores de autoincremento separados por tabla repartirán el mismo `id` dos veces, y un [Mapa de identidad](../mapa-de-identidad/) indexado solo por `id` confundirá entonces dos objetos.
 - **Protege explícitamente las claves de negocio.** Se necesita una pequeña tabla de claves (como `product_skus` arriba), un trigger o una verificación en un solo servicio para mantener únicos entre tablas valores como los SKUs.
 - **Gestiona a propósito las referencias al tipo base.** Las opciones comunes son un par de columnas (`product_kind`, `product_id`) sin clave foránea impuesta por la base de datos, o una columna de clave foránea que admite nulos por cada tabla concreta con un `CHECK` de que exactamente una tenga valor. Ambas son soluciones alternativas, así que cuenta cuántas necesitas antes de elegir este patrón.
-- **Mantén la unión en un solo lugar.** Pon las consultas sobre toda la jerarquía en un buscador o en una vista de base de datos, para que una tabla concreta nueva se agregue en un solo sitio. Selecciona solo las columnas compartidas, rellenando con `NULL` todo lo demás, y lista las columnas explícitamente en lugar de depender del orden de columnas de `SELECT *`.
+- **Mantén la unión en un solo lugar.** Pon las consultas sobre toda la jerarquía en un buscador o en una vista de base de datos, para que una tabla concreta nueva se añada en un solo sitio. Selecciona solo las columnas compartidas, rellenando con `NULL` todo lo demás, y lista las columnas explícitamente en lugar de depender del orden de columnas de `SELECT *`.
 - **Automatiza las columnas compartidas.** Un cambio de campo en la superclase debe llegar a cada tabla; genera las migraciones a partir de las definiciones de clase o de un [Mapeo de metadatos](../mapeo-de-metadatos/) en lugar de editar cada una a mano.
 - **Conoce lo que trae integrado tu base de datos.** La herencia de tablas de PostgreSQL permite que una tabla padre consulte automáticamente a sus hijas, lo que se parece a este patrón, pero su documentación advierte que las restricciones de unicidad y las claves foráneas no abarcan a la padre y sus hijas.
 - **Prueba las invariantes entre tablas.** Escribe pruebas que intenten insertar identificadores y SKUs duplicados entre tablas, ya que ninguna restricción por sí sola te protege.

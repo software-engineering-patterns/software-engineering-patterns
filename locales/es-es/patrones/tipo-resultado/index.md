@@ -52,7 +52,7 @@ async function placeOrder(input: PlaceOrderInput): Promise<Order> {
 }
 ```
 
-La firma dice «devuelve un pedido». No dice nada de los cuatro fallos, así que el manejador HTTP atrapa `unknown`, revisa con `instanceof` contra las clases de error que la persona autora recordó, y cae a un 500 para el resto. Cuando alguien del equipo agrega un quinto fallo (una revisión de fraude), nada en el compilador le avisa al manejador, a la aplicación móvil ni al importador por lotes que existe un caso nuevo. Los clientes con una tarjeta marcada ven «Something went wrong» en lugar de «Please contact your bank». Mientras tanto, un error de programación genuino, como un `TypeError` por un campo faltante, viaja por los mismos bloques `catch` que una tarjeta rechazada y se registra con el mismo nivel.
+La firma dice «devuelve un pedido». No dice nada de los cuatro fallos, así que el manejador HTTP atrapa `unknown`, revisa con `instanceof` contra las clases de error que la persona autora recordó, y cae a un 500 para el resto. Cuando alguien del equipo añade un quinto fallo (una revisión de fraude), nada en el compilador le avisa al manejador, a la aplicación móvil ni al importador por lotes que existe un caso nuevo. Los clientes con una tarjeta marcada ven «Something went wrong» en lugar de «Please contact your bank». Mientras tanto, un error de programación genuino, como un `TypeError` por un campo faltante, viaja por los mismos bloques `catch` que una tarjeta rechazada y se registra con el mismo nivel.
 
 El [manejo de excepciones](https://en.wikipedia.org/wiki/Exception_handling) es excelente para los fallos sobre los que quien llama directamente no puede hacer nada. Encaja mal con los resultados que se espera que quien llama gestione, porque las excepciones son invisibles en las firmas de TypeScript y viajan de forma no local.
 
@@ -60,7 +60,7 @@ El [manejo de excepciones](https://en.wikipedia.org/wiki/Exception_handling) es 
 
 - **Algunos fallos son resultados del negocio.** Una tarjeta rechazada no es un fallo del programa; cada quien llama debe decidir qué mostrar o hacer.
 - **Las firmas deberían decir la verdad.** Si una función puede fallar de cuatro formas, quienes leen y el compilador deberían verlas.
-- **Se agregarán nuevos tipos de fallo.** Quieres que el compilador señale cada lugar que debe gestionar un caso nuevo.
+- **Se añadirán nuevos tipos de fallo.** Quieres que el compilador señale cada lugar que debe gestionar un caso nuevo.
 - **Los errores de programación deben seguir siendo ruidosos.** Los fallos inesperados no deberían convertirse en silencio en «errores de negocio» y tragarse.
 - **La gestión de errores no debería enterrar el camino feliz.** Revisar cada paso a mano puede ahogar la lógica.
 - **El ecosistema lanza excepciones.** Las bibliotecas, `fetch` y `JSON.parse` usan excepciones; necesitas una frontera donde se conviertan en resultados.
@@ -99,7 +99,7 @@ flowchart LR
     S --> H
 ```
 
-Cada paso pasa un éxito al siguiente paso o se desvía a la vía de error, y una vez en la vía de error los pasos restantes se saltan. El manejador al final recibe un solo `Result` y mapea cada caso, el éxito y cada tipo de error, a una respuesta. Agregar un tipo de error nuevo a la unión hace que el manejador no compile hasta que gestione ese caso.
+Cada paso pasa un éxito al siguiente paso o se desvía a la vía de error, y una vez en la vía de error los pasos restantes se saltan. El manejador al final recibe un solo `Result` y mapea cada caso, el éxito y cada tipo de error, a una respuesta. Añadir un tipo de error nuevo a la unión hace que el manejador no compile hasta que gestione ese caso.
 
 ## Ejemplo
 
@@ -213,7 +213,7 @@ function toHttp(result: Result<Order, PlaceOrderError>): HttpResponse {
 ## Cuándo usarlo
 
 - Una función tiene modos de fallo que se espera que quienes llaman gestionen: validación, violaciones de reglas de negocio, no encontrado con una razón, pagos rechazados, conflictos.
-- Quieres que el conjunto de fallos sea visible en las firmas y se revise de forma exhaustiva, para que agregar un tipo de fallo obligue a cada consumidor a responder.
+- Quieres que el conjunto de fallos sea visible en las firmas y se revise de forma exhaustiva, para que añadir un tipo de fallo obligue a cada consumidor a responder.
 - Los fallos necesitan datos estructurados (qué SKU, qué campo, qué código de rechazo), no solo un mensaje.
 - Compones muchos pasos que pueden fallar y quieres una forma uniforme de encadenarlos, como en la [Programación orientada a rieles](../programación-orientada-a-rieles/).
 - Quieres una línea clara entre los resultados esperados (resultados) y los errores de programación (excepciones) en los registros, las métricas y las alertas.
@@ -252,7 +252,7 @@ La tensión central es lo explícito contra el ruido. Los resultados hacen visib
 
 - `Result<T, E>` de Rust, el mecanismo de error por defecto para los errores recuperables, con el operador `?` para la propagación.
 - `Either` y `ExceptT` de Haskell; `Either` de Scala y `EitherT` de Cats.
-- `Result` de Swift, agregado a la biblioteca estándar en Swift 5.
+- `Result` de Swift, añadido a la biblioteca estándar en Swift 5.
 - `Result` de Kotlin y `Either` de Arrow; el tipo `Result` de F#, muy usado con el estilo orientado a rieles.
 - `std::expected` de C++23.
 - Las bibliotecas de TypeScript neverthrow, Effect y fp-ts.
@@ -260,7 +260,7 @@ La tensión central es lo explícito contra el ruido. Los resultados hacen visib
 
 ## Patrones relacionados
 
-- [Tipo opción](../tipo-opción/): ausencia sin una razón; Result agrega la razón.
+- [Tipo opción](../tipo-opción/): ausencia sin una razón; Result añade la razón.
 - [Programación orientada a rieles](../programación-orientada-a-rieles/): un estilo para componer funciones que devuelven resultados en pipelines de dos vías.
 - [Mónada](../mónada/): el `andThen` de Result es el `flatMap` monádico, que es por lo que hace cortocircuito.
 - [Funtor aplicativo](../funtor-aplicativo/): la alternativa acumuladora cuando necesitas cada error, no el primero.

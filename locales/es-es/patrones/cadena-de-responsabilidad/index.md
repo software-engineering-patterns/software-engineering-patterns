@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La Cadena de responsabilidad alinea una serie de objetos manejadores que comparten una interfaz. Una solicitud entra por la cabeza de la cadena, y cada manejador la atiende o se la pasa al siguiente. El emisor solo habla con el primer manejador, así que puedes agregar, quitar y reordenar las reglas que deciden una solicitud sin tocar el código que la envía.
+La Cadena de responsabilidad alinea una serie de objetos manejadores que comparten una interfaz. Una solicitud entra por la cabeza de la cadena, y cada manejador la atiende o se la pasa al siguiente. El emisor solo habla con el primer manejador, así que puedes añadir, quitar y reordenar las reglas que deciden una solicitud sin tocar el código que la envía.
 
 ## También conocido como
 
@@ -70,7 +70,7 @@ Cada regla es simple, pero la función no. El orden de las verificaciones es pol
 - **Varios objetos podrían atender una solicitud, y cuál debe hacerlo se decide en tiempo de ejecución.** El importe, el motivo, el cliente y la temporada importan.
 - **El orden expresa política.** Algunas reglas deben ejecutarse antes que otras, y el negocio cambia ese orden.
 - **El emisor no debería conocer a los receptores.** Al endpoint de reembolsos no debería importarle si una regla vive en el proceso, llama a un servicio de riesgo o será reemplazada el próximo trimestre.
-- **Las reglas van y vienen de forma independiente.** Una regla de temporada debería agregarse en diciembre y quitarse en enero sin editar las demás.
+- **Las reglas van y vienen de forma independiente.** Una regla de temporada debería añadirse en diciembre y quitarse en enero sin editar las demás.
 - **Algunas solicitudes podrían no ser atendidas en absoluto.** Necesitas una respuesta explícita para «nadie reclamó esto».
 - **La indirección oculta el camino.** Cuando una decisión se reparte entre objetos, averiguar cuál decidió se vuelve una tarea de depuración en sí misma.
 
@@ -283,14 +283,14 @@ const decide = compose<RefundRequest, Decision>(
 
 - Más de un objeto puede atender una solicitud, y el correcto depende del contenido de la solicitud o de condiciones en tiempo de ejecución.
 - El orden en que se prueban las reglas es en sí mismo una política que cambia, como límites de aprobación, precedencia de descuentos o clasificación de tickets de soporte.
-- Quieres agregar o quitar reglas (de temporada, por inquilino, por bandera de funcionalidad) sin editar al emisor ni a las demás reglas.
+- Quieres añadir o quitar reglas (de temporada, por inquilino, por bandera de funcionalidad) sin editar al emisor ni a las demás reglas.
 - Estás construyendo un pipeline de solicitudes donde pasos transversales (autenticación, logging, verificación de tasa, compresión) envuelven a un manejador central, como en el middleware HTTP.
 - Los eventos deberían propagarse de un objeto específico a otros más generales hasta que algo los atienda, como un clic en la interfaz que viaja de un botón a su panel y a su ventana.
 
 ## Cuándo no usarlo
 
 - Un campo selecciona exactamente un manejador. Una tabla de búsqueda o un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) elige al receptor directamente, sin preguntarle a cada candidato por turno.
-- Cada solicitud debe procesarse por cada paso en un orden fijo y ninguno puede detenerse antes. Eso es [Tuberías y filtros](../tuberías-y-filtros/), y modelarlo como cadena agrega código repetitivo de reenvío sin beneficio.
+- Cada solicitud debe procesarse por cada paso en un orden fijo y ninguno puede detenerse antes. Eso es [Tuberías y filtros](../tuberías-y-filtros/), y modelarlo como cadena añade código repetitivo de reenvío sin beneficio.
 - La secuencia de pasos difiere por mensaje y debería viajar con él. Una [Hoja de ruta](../hoja-de-ruta/) adjunta el itinerario al mensaje en lugar de fijarlo en el cableado.
 - Hay dos o tres reglas estables. Una secuencia corta de `if`/`else` es más clara, más fácil de depurar y muestra toda la política en una pantalla.
 - Necesitas una respuesta garantizada y no puedes permitirte que la solicitud «se caiga del final». Si no puedes diseñar un manejador terminal o un valor predeterminado, el riesgo principal del patrón se vuelve tu riesgo principal.
@@ -300,10 +300,10 @@ const decide = compose<RefundRequest, Decision>(
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El emisor solo conoce la cabeza de la cadena, no a los receptores | No hay garantía de que una solicitud se atienda a menos que agregues un manejador terminal |
+| El emisor solo conoce la cabeza de la cadena, no a los receptores | No hay garantía de que una solicitud se atienda a menos que añadas un manejador terminal |
 | Cada regla vive en su propia unidad pequeña y fácil de probar | El camino de la decisión se reparte entre objetos y es difícil de ver en un depurador |
-| Las reglas se pueden agregar, quitar o reordenar cambiando el cableado | Los errores de orden son sutiles: una regla amplia colocada al principio oculta en silencio a las posteriores |
-| Las cadenas se pueden construir a partir de la configuración, por inquilino o por temporada | Las cadenas largas agregan latencia y profundidad de pila |
+| Las reglas se pueden añadir, quitar o reordenar cambiando el cableado | Los errores de orden son sutiles: una regla amplia colocada al principio oculta en silencio a las posteriores |
+| Las cadenas se pueden construir a partir de la configuración, por inquilino o por temporada | Las cadenas largas añaden latencia y profundidad de pila |
 | La variante de pipeline compone limpiamente las preocupaciones transversales | Los manejadores que mutan la solicitud hacen que la cadena dependa del orden de formas difíciles de razonar |
 
 La tensión central está entre la flexibilidad de la disposición y la visibilidad del resultado. Una sola función muestra cada regla y su orden a la vez; una cadena permite que cada regla evolucione de forma independiente, pero convierte «¿quién decidió esto?» en una pregunta que tienes que responder con logging o trazas. El patrón compensa cuando las reglas cambian más a menudo de lo que la gente necesita leer toda la política, y cuando haces del código que monta la cadena el lugar legible donde vive el orden de la política.
@@ -317,7 +317,7 @@ La tensión central está entre la flexibilidad de la disposición y la visibili
 - **Cuidado con los ciclos.** Construir una cadena con `setNext` permite enlazar un manejador consigo mismo o con uno anterior, lo que hace un bucle infinito. Construirla a partir de un array, como hace `compose`, lo evita.
 - **Usa al padre como sucesor.** En estructuras con forma de árbol, el libro del GoF sugiere que el padre de un componente actúe como su sucesor, que es como funcionan la propagación de eventos de interfaz y los sistemas de ayuda. Esto empareja el patrón con el [Compuesto](../compuesto/).
 - **Prueba cada manejador por separado y la cadena completa.** Un manejador se puede probar con un sucesor falso que registra si se le llamó. Conserva algunas pruebas guiadas por tablas sobre la cadena montada para fijar el orden.
-- **Distínguelo del Decorador.** Un [Decorador](../decorador/) siempre delega y agrega comportamiento alrededor de la llamada; un manejador de la cadena puede decidir no delegar. El middleware queda en medio, por eso a menudo se describe con ambos nombres.
+- **Distínguelo del Decorador.** Un [Decorador](../decorador/) siempre delega y añade comportamiento alrededor de la llamada; un manejador de la cadena puede decidir no delegar. El middleware queda en medio, por eso a menudo se describe con ambos nombres.
 
 ## Usos conocidos
 
@@ -330,7 +330,7 @@ La tensión central está entre la flexibilidad de la disposición y la visibili
 
 ## Patrones relacionados
 
-- [Decorador](../decorador/): estructuralmente similar, pero un decorador siempre reenvía y agrega comportamiento; un manejador de la cadena puede detener la solicitud.
+- [Decorador](../decorador/): estructuralmente similar, pero un decorador siempre reenvía y añade comportamiento; un manejador de la cadena puede detener la solicitud.
 - [Compuesto](../compuesto/): el padre de un componente a menudo sirve como su sucesor, lo que da un comportamiento de propagación a través de un árbol.
 - [Comando](../comando/): las solicitudes que pasan por una cadena suelen ser objetos comando, lo que facilita registrarlas, encolarlas o reintentarlas.
 - [Interceptor](../interceptor/): los frameworks exponen puntos de intercepción que suelen implementarse como una cadena de manejadores.

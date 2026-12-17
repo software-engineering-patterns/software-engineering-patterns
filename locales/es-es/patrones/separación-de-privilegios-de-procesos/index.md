@@ -38,19 +38,19 @@ Privsep (el término de OpenSSH), monitor privilegiado (privileged monitor), sep
 
 ## Intención
 
-Reducir al mínimo la cantidad de código que corre con privilegios, para que la parte grande, compleja y que trata entradas de un programa se pueda comprometer sin darle al atacante los privilegios del programa.
+Reducir al mínimo la cantidad de código que se ejecuta con privilegios, para que la parte grande, compleja y que trata entradas de un programa se pueda comprometer sin darle al atacante los privilegios del programa.
 
 ## Problema
 
 Piensa en un servicio de reembolsos de una tienda en línea. Recibe solicitudes de reembolso de la herramienta de soporte y webhooks de un proveedor de pagos, las analiza y después envía instrucciones de reembolso firmadas al banco. La clave de firma vive en un archivo que el servicio puede leer, y el servicio escucha en el puerto 443.
 
-Todo el código del servicio corre como un solo proceso con un solo conjunto de derechos. Eso incluye el analizador HTTP, el analizador JSON, una biblioteca multipart para los anexos, un verificador de firmas de webhooks y unas cuantas docenas de dependencias transitivas. Cualquier bug de seguridad de memoria, contaminación de prototipos, fallo de deserialización o dependencia maliciosa en cualquier parte de esa pila corre con acceso completo a la clave de firma. Un bug en un analizador, y un atacante puede firmar reembolsos arbitrarios a su propia cuenta.
+Todo el código del servicio se ejecuta como un solo proceso con un solo conjunto de derechos. Eso incluye el analizador HTTP, el analizador JSON, una biblioteca multipart para los anexos, un verificador de firmas de webhooks y unas cuantas docenas de dependencias transitivas. Cualquier bug de seguridad de memoria, contaminación de prototipos, fallo de deserialización o dependencia maliciosa en cualquier parte de esa pila se ejecuta con acceso completo a la clave de firma. Un bug en un analizador, y un atacante puede firmar reembolsos arbitrarios a su propia cuenta.
 
 Auditar cada línea es imposible; solo el árbol de dependencias son cientos de miles de líneas. Sin embargo, solo dos operaciones en todo el servicio necesitan de verdad privilegios: leer la clave para firmar un reembolso, y ligar el puerto de red. El problema es que esas dos operaciones comparten un espacio de direcciones con todo lo demás.
 
 ## Contexto y fuerzas
 
-- **El privilegio atrae a los atacantes.** El proceso que tiene una clave o corre como root es el que vale la pena explotar.
+- **El privilegio atrae a los atacantes.** El proceso que tiene una clave o se ejecuta como root es el que vale la pena explotar.
 - **El tratamiento de entradas es donde viven los bugs.** Los analizadores, las máquinas de estados de protocolos y las bibliotecas de terceros son grandes, complejos y están expuestos.
 - **Las operaciones privilegiadas son pocas y simples.** Firma esto, abre ese archivo, liga ese puerto, cambia a ese usuario. Son fáciles de describir como un conjunto pequeño de solicitudes.
 - **Dividir cuesta algo.** Dos procesos significan [comunicación entre procesos](https://en.wikipedia.org/wiki/Inter-process_communication) (IPC), serialización, más modos de fallo y más código que desplegar y probar.
@@ -72,7 +72,7 @@ Los participantes son:
 - **Canal de IPC**: un pipe, un par de sockets o un canal de mensajes que lleva solicitudes y respuestas tipadas.
 - **Política de solicitudes**: la lista de operaciones permitidas del monitor, con validación y límites para cada una.
 
-No confundas este patrón con la [Separación de privilegios](../separación-de-privilegios/), el principio de diseño de Saltzer y Schroeder que dice que una acción sensible debería requerir dos condiciones independientes, como dos claves o dos aprobaciones. La separación de privilegios de procesos, en el sentido que se usa aquí, trata de dividir un programa para que la mayor parte corra sin privilegios. Es una aplicación estructural del [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/). A diferencia de una [Caja de arena](../caja-de-arena/), que confina código que consideras hostil, la separación de privilegios de procesos divide tu propio programa, y su worker a menudo se mete además en una caja de arena como capa extra.
+No confundas este patrón con la [Separación de privilegios](../separación-de-privilegios/), el principio de diseño de Saltzer y Schroeder que dice que una acción sensible debería requerir dos condiciones independientes, como dos claves o dos aprobaciones. La separación de privilegios de procesos, en el sentido que se usa aquí, trata de dividir un programa para que la mayor parte se ejecute sin privilegios. Es una aplicación estructural del [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/). A diferencia de una [Caja de arena](../caja-de-arena/), que confina código que consideras hostil, la separación de privilegios de procesos divide tu propio programa, y su worker a menudo se mete además en una caja de arena como capa extra.
 
 ## Estructura
 
@@ -221,7 +221,7 @@ Una versión de producción además autenticaría a quienes llaman en el worker,
 - El programa analiza entradas complejas, controladas por atacantes, con código grande o de terceros.
 - Puedes describir las operaciones privilegiadas como una lista corta de solicitudes tipadas que el monitor puede validar en sus propios términos.
 - Las distintas fases de una sesión necesitan derechos distintos, como antes y después de la autenticación.
-- Tu modelo de amenazas incluye dependencias comprometidas, y quieres que corran sin acceso a secretos.
+- Tu modelo de amenazas incluye dependencias comprometidas, y quieres que se ejecuten sin acceso a secretos.
 
 ## Cuándo no usarlo
 
@@ -248,7 +248,7 @@ La tensión central está entre lo estrecho de la interfaz y la comodidad del pr
 - **Mantén diminuto el monitor.** Sin frameworks, con dependencias mínimas, sin analizar formatos complejos. Su tamaño es su argumento de seguridad, en línea con la [Economía de mecanismos](../economía-de-mecanismos/).
 - **Deja que el monitor construya lo que firma o ejecuta.** Acepta parámetros estructurados, nunca blobs opacos para firmar ni comandos para ejecutar.
 - **Valida cada solicitud**, en cada llamada, como exige la [Mediación completa](../mediación-completa/); el worker puede estar mintiendo.
-- **Suelta los privilegios de forma irrevocable en el worker.** Cambia el grupo antes que el usuario, verifica que el cambio tuvo éxito y asegúrate de que el worker no pueda recuperar privilegios (sin set-user-ID guardado, sin descriptores de archivo heredados hacia secretos). Pasar `uid` y `gid` al crear el proceso evita que el código del worker corra alguna vez como root.
+- **Suelta los privilegios de forma irrevocable en el worker.** Cambia el grupo antes que el usuario, verifica que el cambio tuvo éxito y asegúrate de que el worker no pueda recuperar privilegios (sin set-user-ID guardado, sin descriptores de archivo heredados hacia secretos). Pasar `uid` y `gid` al crear el proceso evita que el código del worker se ejecute alguna vez como root.
 - **Confina más al worker.** Una raíz vacía y de solo lectura (OpenSSH usa `/var/empty`), un filtro seccomp y ningún secreto en el entorno convierten al worker en una [Caja de arena](../caja-de-arena/).
 - **Falla en modo cerrado.** Si el worker muere o se porta mal, reinícialo limpio en lugar de confiar en su estado. Si el monitor tiene dudas, que rechace.
 - **Prueba la frontera.** Escribe pruebas que envíen directamente al monitor solicitudes mal formadas, fuera de orden y fuera de la política, como lo haría un worker comprometido.
@@ -256,9 +256,9 @@ La tensión central está entre lo estrecho de la interfaz y la comodidad del pr
 ## Usos conocidos
 
 - OpenSSH usa separación de privilegios desde 2002: un hijo sin privilegios y con chroot gestiona el protocolo de red antes de la autenticación, y un monitor privilegiado hace las verificaciones de autenticación.
-- Postfix está construido con muchos procesos pequeños con privilegios distintos, coordinados por un proceso maestro; la mayoría nunca corre como root.
+- Postfix está construido con muchos procesos pequeños con privilegios distintos, coordinados por un proceso maestro; la mayoría nunca se ejecuta como root.
 - qmail separa sus componentes en procesos con distintos IDs de usuario, un diseño que Daniel J. Bernstein revisó en su artículo de 2007 sobre la seguridad de qmail.
-- El proceso del navegador de Chromium tiene los privilegios y media las solicitudes, mientras que los procesos de renderizado que analizan el contenido web corren con muy pocos derechos.
+- El proceso del navegador de Chromium tiene los privilegios y media las solicitudes, mientras que los procesos de renderizado que analizan el contenido web se ejecutan con muy pocos derechos.
 - OpenBSD aplica la separación de privilegios en muchos daemons del sistema base, a menudo combinada con `pledge` y `unveil`.
 
 ## Patrones relacionados

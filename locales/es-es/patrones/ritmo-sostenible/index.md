@@ -23,7 +23,7 @@ related:
   - límite-de-trabajo-en-curso
   - tiempo-acotado
   - retrospectiva
-  - agregar-personas-a-un-proyecto-retrasado
+  - añadir-personas-a-un-proyecto-retrasado
   - encuesta-de-experiencia-de-desarrollo
   - presupuesto-de-errores
 ---
@@ -252,7 +252,7 @@ La tensión central está entre la producción visible a corto plazo y la capaci
 
 - **Comprométete a partir de datos.** Planifica a partir del trabajo completado reciente, ajustado por disponibilidad, menos la holgura. Si la fecha de la parte interesada no cabe, muestra los números y negocia el alcance.
 - **Cuenta todo el trabajo.** El soporte, la guardia, las entrevistas y las reuniones consumen capacidad. Los planes que solo cuentan el trabajo de funcionalidades siempre están sobrecomprometidos.
-- **Cuidado con la [Marcha de la muerte](../marcha-de-la-muerte/).** Un proyecto cuyo plan supone horas extra sostenidas desde el inicio es una marcha de la muerte, y añadir personas tarde por lo general lo empeora ([Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/)).
+- **Cuidado con la [Marcha de la muerte](../marcha-de-la-muerte/).** Un proyecto cuyo plan supone horas extra sostenidas desde el inicio es una marcha de la muerte, y añadir personas tarde por lo general lo empeora ([Añadir personas a un proyecto retrasado](../añadir-personas-a-un-proyecto-retrasado/)).
 - **Usa el [Tiempo acotado](../tiempo-acotado/).** Las iteraciones fijas con alcance variable obligan a tener pronto la conversación sobre el alcance.
 - **Haz del heroísmo una mala señal.** Cuando alguien salva el día a las 2:00, agradécele, y después pregunta en la [Retrospectiva](../retrospectiva/) por qué el sistema necesitó que lo salvaran.
 - **Encuesta al equipo.** Una [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/) periódica detecta la fatiga y la frustración que las métricas no ven.
@@ -272,7 +272,7 @@ La tensión central está entre la producción visible a corto plazo y la capaci
 - [Límite de trabajo en curso](../límite-de-trabajo-en-curso/): limita el trabajo concurrente para que el equipo termine en lugar de hacer malabares.
 - [Tiempo acotado](../tiempo-acotado/): fija el tiempo y varía el alcance, la jugada central de la planificación sostenible.
 - [Retrospectiva](../retrospectiva/): donde el equipo revisa con regularidad si su ritmo se sostiene.
-- [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/): la otra falsa solución tentadora para un plan sobrecomprometido.
+- [Añadir personas a un proyecto retrasado](../añadir-personas-a-un-proyecto-retrasado/): la otra falsa solución tentadora para un plan sobrecomprometido.
 - [Presupuesto de errores](../presupuesto-de-errores/): limita el trabajo operativo repetitivo y la carga de alertas, una fuente escondida común de horas extra.
 - [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/): mide directamente la fatiga y la fricción.
 

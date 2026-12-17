@@ -260,7 +260,7 @@ La tensión central está entre el control automático y el explícito. RAII sac
 - La biblioteca estándar de C++: `std::unique_ptr`, `std::shared_ptr`, `std::lock_guard`, `std::scoped_lock`, `std::fstream` y los contenedores liberan todos sus recursos en los destructores.
 - Rust aplica la idea a cada valor con dueño mediante el trait `Drop`; `MutexGuard` libera su cerrojo cuando se desecha.
 - Las sentencias y declaraciones `using` de C# llaman a `IDisposable.Dispose`; el try-with-resources de Java llama a `AutoCloseable.close`; la sentencia `with` de Python llama a los métodos del gestor de contexto.
-- TypeScript 5.2 agregó `using` y `await using`, y Node.js y los navegadores modernos han ido agregando soporte nativo para `Symbol.dispose` y `DisposableStack`.
+- TypeScript 5.2 añadió `using` y `await using`, y Node.js y los navegadores modernos han ido añadiendo soporte nativo para `Symbol.dispose` y `DisposableStack`.
 
 ## Patrones relacionados
 

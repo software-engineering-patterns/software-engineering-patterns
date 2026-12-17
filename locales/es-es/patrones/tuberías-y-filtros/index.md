@@ -64,7 +64,7 @@ Divide el procesamiento en **filtros**, cada uno de los cuales hace una transfor
 Los participantes, como se describen en *Pattern-Oriented Software Architecture* (POSA1) y en *Enterprise Integration Patterns*, son:
 
 - **Fuente de datos**: produce el flujo de entrada (un lector de archivos, un consumidor de cola, un sensor).
-- **Filtro**: lee de su entrada, transforma los datos (analizar, validar, enriquecer, convertir, agregar, descartar) y escribe en su salida. Un filtro no sabe qué filtro está antes ni después de él. Puede ser sin estado (un registro entra, un registro sale) o conservar estado local (ordenar, agrupar en lotes).
+- **Filtro**: lee de su entrada, transforma los datos (analizar, validar, enriquecer, convertir, añadir, descartar) y escribe en su salida. Un filtro no sabe qué filtro está antes ni después de él. Puede ser sin estado (un registro entra, un registro sale) o conservar estado local (ordenar, agrupar en lotes).
 - **Tubería**: un búfer o canal entre dos filtros. Dentro del proceso puede ser una llamada a función, un iterador o un stream; entre procesos es una cola o un [Canal de mensajes](../canal-de-mensajes/). La tubería decide si los datos fluyen empujados o extraídos y cuánto almacena en búfer.
 - **Sumidero de datos**: consume la salida final (una base de datos, un archivo, un mensaje saliente).
 - **Canalización**: la composición de la fuente, los filtros y el sumidero, que normalmente se monta en un solo lugar.
@@ -240,18 +240,18 @@ La API de pedidos en tiempo real reutiliza `validate` y `enrichWithPrices` alime
 | Cada filtro es pequeño, enfocado y se puede probar por separado | Los datos deben convertirse desde y hacia el formato de la tubería en cada frontera |
 | Los filtros se pueden reordenar, reemplazar y reutilizar | Compartir estado entre filtros es incómodo por diseño |
 | El procesamiento incremental mantiene plana la memoria con entradas grandes | El manejo de errores entre etapas necesita un diseño deliberado |
-| Las etapas pueden ejecutarse de forma concurrente y escalar de forma independiente | Muchas etapas pequeñas agregan latencia y coste de búferes |
+| Las etapas pueden ejecutarse de forma concurrente y escalar de forma independiente | Muchas etapas pequeñas añaden latencia y coste de búferes |
 | Las canalizaciones se leen como una descripción del proceso | Depurar el recorrido de un registro por etapas distribuidas requiere trazas |
 | Encaja de forma natural tanto con streaming como con lotes | No hay un lugar natural para una transacción que abarque todos los pasos |
 
-La tensión central está entre la independencia y la coordinación. Los filtros son valiosos justamente porque no saben nada unos de otros, y eso es lo que te permite reorganizarlos y escalarlos. Esa misma ignorancia hace más difíciles las necesidades transversales: un filtro no puede hacerle fácilmente una pregunta a uno anterior, deshacer lo que hizo uno posterior ni saber el tamaño total del flujo. Cuando esas necesidades son ocasionales, lleva el contexto necesario dentro de los datos mismos (agrega campos a medida que fluyen los registros). Cuando son centrales, probablemente el problema no es una canalización.
+La tensión central está entre la independencia y la coordinación. Los filtros son valiosos justamente porque no saben nada unos de otros, y eso es lo que te permite reorganizarlos y escalarlos. Esa misma ignorancia hace más difíciles las necesidades transversales: un filtro no puede hacerle fácilmente una pregunta a uno anterior, deshacer lo que hizo uno posterior ni saber el tamaño total del flujo. Cuando esas necesidades son ocasionales, lleva el contexto necesario dentro de los datos mismos (añade campos a medida que fluyen los registros). Cuando son centrales, probablemente el problema no es una canalización.
 
 ## Notas de implementación
 
 - **Define primero el formato de la tubería.** Un tipo de registro estable, o un esquema para los mensajes entre procesos, es lo que hace intercambiables los filtros.
 - **Decide entre empujar o extraer.** Las tuberías basadas en extraer (iteradores, generadores asíncronos, streams reactivos con demanda) dan contrapresión gratis. Las basadas en empujar necesitan búferes acotados, o un productor rápido agotará la memoria.
 - **Desvía los datos malos, no revientes.** Manda los elementos rechazados a un canal lateral, a un archivo de rechazos o a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/), con suficiente contexto para volver a procesarlos.
-- **Mantén los filtros sin estado cuando puedas.** Los filtros sin estado escalan simplemente ejecutando más copias. Los que tienen estado (ordenar, quitar duplicados, agregar por ventanas) necesitan cuidado al paralelizarse.
+- **Mantén los filtros sin estado cuando puedas.** Los filtros sin estado escalan simplemente ejecutando más copias. Los que tienen estado (ordenar, quitar duplicados, añadir por ventanas) necesitan cuidado al paralelizarse.
 - **Divide y recombina de forma deliberada.** Un [Divisor](../divisor/) rompe un mensaje en muchos, un [Agregador](../agregador/) combina muchos en uno, y un [Enriquecedor de contenido](../enriquecedor-de-contenido/) es el nombre de EIP para filtros como `enrichWithPrices`.
 - **Entre procesos, la tubería es una cola.** Pon una cola durable entre las etapas que se ejecutan como servicios separados, y haz idempotente cada filtro para que los mensajes reentregados sean inofensivos.
 - **Hazla observable.** Cuenta los elementos que entran y salen de cada filtro y propaga un ID de correlación, para que puedas ver dónde se ralentizan o desaparecen los registros.
@@ -270,7 +270,7 @@ La tensión central está entre la independencia y la coordinación. Los filtros
 - [Canal de mensajes](../canal-de-mensajes/): la tubería cuando los filtros se ejecutan en procesos separados.
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): una cadena donde normalmente un solo manejador atiende la solicitud; en una canalización cada filtro procesa cada elemento.
 - [Divisor](../divisor/) y [Agregador](../agregador/): filtros que cambian la cardinalidad del flujo.
-- [Enriquecedor de contenido](../enriquecedor-de-contenido/): un filtro que agrega datos de una fuente externa.
+- [Enriquecedor de contenido](../enriquecedor-de-contenido/): un filtro que añade datos de una fuente externa.
 - [Contrapresión](../contrapresión/): cómo un filtro lento más adelante ralentiza a los anteriores en lugar de verse abrumado.
 - [Hoja de ruta](../hoja-de-ruta/): una canalización cuya secuencia de filtros se elige por mensaje.
 - [Consumidores en competencia](../consumidores-en-competencia/): escala un filtro lento ejecutando varias instancias sobre un mismo canal de entrada.

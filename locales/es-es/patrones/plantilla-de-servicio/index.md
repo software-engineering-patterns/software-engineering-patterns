@@ -22,7 +22,7 @@ related:
   - camino-dorado
   - convención-sobre-configuración
   - configuración-externalizada
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - arquitectura-de-microservicios
   - servicio-por-equipo
 ---
@@ -42,7 +42,7 @@ Eliminar los días de trabajo de configuración que vienen antes de la primera l
 
 ## Problema
 
-Un equipo en una empresa de logística necesita un nuevo servicio de Precios de Rutas. Antes de poder escribir código de precios, alguien debe crear un repositorio, elegir una estructura de directorios, configurar el compilador de TypeScript y el linter, preparar las pruebas unitarias y de contratos, escribir un Dockerfile, crear un pipeline de CI, registrar el servicio en el sistema de despliegue, agregar paneles y alertas, y conectar el registro, las métricas y las revisiones de salud.
+Un equipo en una empresa de logística necesita un nuevo servicio de Precios de Rutas. Antes de poder escribir código de precios, alguien debe crear un repositorio, elegir una estructura de directorios, configurar el compilador de TypeScript y el linter, preparar las pruebas unitarias y de contratos, escribir un Dockerfile, crear un pipeline de CI, registrar el servicio en el sistema de despliegue, añadir paneles y alertas, y conectar el registro, las métricas y las revisiones de salud.
 
 La persona ingeniera que hace esto normalmente copia el servicio más reciente en el que trabajó. Ese servicio tiene una imagen base desactualizada, una regla de lint que todos desactivaron, un puerto fijo en el código y un experimento a medio quitar con otro ejecutor de pruebas. Esas rarezas también se copian. Un mes después, el servicio nuevo falla un escaneo de seguridad por la imagen base y sus alertas no se disparan porque los nombres de las métricas difieren de los paneles.
 
@@ -202,7 +202,7 @@ La plantilla también lleva un Dockerfile, una definición de pipeline que llama
 ## Cuándo no usarlo
 
 - Creas un servicio nuevo una vez al año. Escribe una buena lista de verificación en su lugar.
-- La mayor parte de lo que quieres compartir necesita mantenerse al día en los servicios existentes. Ponlo en un chasis, un pipeline compartido o una imagen base; una plantilla solo ayuda al momento de la creación.
+- La mayor parte de lo que quieres compartir necesita mantenerse al día en los servicios existentes. Ponlo en un chasis, un pipeline compartido o una imagen base; una plantilla solo ayuda en el momento de la creación.
 - Nadie será dueño de la plantilla. Una plantilla sin mantenimiento es peor que ninguna, porque difunde prácticas desactualizadas con un sello oficial.
 - Tus servicios difieren tanto (procesadores de flujos, procesos por lotes, APIs web) que una sola plantilla sería sobre todo cosas por borrar. Ofrece varias plantillas acotadas o ninguna.
 - La plantilla es un vehículo para imponer un framework con el que los equipos no han estado de acuerdo. Obtendrás bifurcaciones y resentimiento.
@@ -241,7 +241,7 @@ La tensión central está entre un buen comienzo y la alineación continua. Una 
 - [Camino dorado](../camino-dorado/): la ruta admitida y pavimentada a través de herramientas y prácticas; las plantillas normalmente son su punto de entrada.
 - [Convención sobre configuración](../convención-sobre-configuración/): reduce cuánto debe detallar una plantilla.
 - [Configuración externalizada](../configuración-externalizada/): las plantillas deberían conectar la configuración desde el entorno desde el primer día.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): un extremo de salud funcional es parte de la base de una buena plantilla.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): un extremo de salud funcional es parte de la base de una buena plantilla.
 - [Servicio por equipo](../servicio-por-equipo/) y [Arquitectura de microservicios](../arquitectura-de-microservicios/): el contexto organizacional y arquitectónico que hace la creación de servicios lo bastante frecuente como para hacer una plantilla.
 
 ## Referencias y lecturas adicionales

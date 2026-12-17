@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una prueba de caracterización describe el comportamiento real de un fragmento de código, no el comportamiento que alguien cree que debería tener. Corres el código, observas lo que devuelve y escribes esa observación como una aserción. Una suite de pruebas así forma una red de seguridad para refactorizar código heredado: si alguna prueba falla después de un cambio, alteraste el comportamiento, y puedes decidir si era tu intención. Michael Feathers nombró la técnica en *Working Effectively with Legacy Code*.
+Una prueba de caracterización describe el comportamiento real de un fragmento de código, no el comportamiento que alguien cree que debería tener. Ejecutas el código, observas lo que devuelve y escribes esa observación como una aserción. Una suite de pruebas así forma una red de seguridad para refactorizar código heredado: si alguna prueba falla después de un cambio, alteraste el comportamiento, y puedes decidir si era tu intención. Michael Feathers nombró la técnica en *Working Effectively with Legacy Code*.
 
 ## También conocido como
 
@@ -51,7 +51,7 @@ Lo que realmente necesitas es más acotado: una forma de saber que, después de 
 
 - **El comportamiento actual es la especificación de facto.** Las personas usuarias, los sistemas posteriores y los informes dependen de lo que hace el código, incluidas sus rarezas.
 - **El comportamiento previsto es desconocido o está en disputa.** Los documentos faltan, están desactualizados o contradicen al código.
-- **Refactorizar necesita retroalimentación rápida.** Quieres correr una suite después de cada paso pequeño y saber de inmediato si algo se movió.
+- **Refactorizar necesita retroalimentación rápida.** Quieres ejecutar una suite después de cada paso pequeño y saber de inmediato si algo se movió.
 - **Van a aparecer bugs.** Explorar el comportamiento saca a la luz rarezas, y cada una te tienta a arreglarla en el momento.
 - **La cobertura tiene límites.** Solo puedes caracterizar las entradas que se te ocurren; las ramas sin pruebas siguen desprotegidas.
 - **Las pruebas sobreviven a su propósito.** Las aserciones que codifican comportamiento accidental pueden bloquear después cambios legítimos.
@@ -62,7 +62,7 @@ Usa el código mismo como oráculo. Feathers describe un bucle simple:
 
 1. Mete el código en un arnés de pruebas, usando una [Costura](../costura/) si sus dependencias estorban.
 2. Escribe una aserción que sepas que va a fallar, por ejemplo `expect(result).toBe(0)`.
-3. Corre la prueba. El mensaje de fallo te dice el valor real.
+3. Ejecuta la prueba. El mensaje de fallo te dice el valor real.
 4. Cambia la aserción para que espere el valor real. Ahora la prueba pasa y describe el comportamiento actual.
 5. Repite con entradas elegidas para ejercitar cada rama que planeas tocar.
 
@@ -76,7 +76,7 @@ Los participantes son:
 
 - **Código que se caracteriza**: la función o el módulo heredado.
 - **Pruebas de caracterización**: aserciones que registran las salidas observadas para entradas elegidas.
-- **Arnés**: la preparación mínima (y las costuras) necesarias para correr el código en una prueba.
+- **Arnés**: la preparación mínima (y las costuras) necesarias para ejecutar el código en una prueba.
 - **Refactorización o cambio**: el trabajo que protegen las pruebas.
 
 ## Estructura
@@ -193,7 +193,7 @@ La tensión central está entre conservar el comportamiento y avalarlo. Las prue
 - **Apunta al código que vas a cambiar.** No necesitas caracterizar todo el módulo, solo los caminos que toca tu cambio. Feathers llama a esto pruebas dirigidas.
 - **Controla el no determinismo.** Fija el reloj, siembra los números aleatorios y ordena las colecciones sin orden antes de afirmar, o las pruebas van a parpadear.
 - **Para salidas grandes, compara contra un maestro guardado.** Registrar un informe completo y compararlo es la variante del «golden master»; las herramientas de pruebas de aprobación la automatizan.
-- **Verifica que las pruebas puedan fallar.** Rompe temporalmente una rama, o corre una herramienta de pruebas de mutación, para confirmar que la suite lo nota.
+- **Verifica que las pruebas puedan fallar.** Rompe temporalmente una rama, o ejecuta una herramienta de pruebas de mutación, para confirmar que la suite lo nota.
 - **Haz commit de las pruebas antes de la refactorización.** Un commit separado deja claro en la revisión qué cambios fueron observaciones y cuáles fueron ediciones.
 
 ## Usos conocidos

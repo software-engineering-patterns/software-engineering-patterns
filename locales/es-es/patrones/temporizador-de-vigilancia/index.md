@@ -21,7 +21,7 @@ related:
   - árbol-de-supervisores
   - latido
   - tiempo-de-espera
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - déjalo-fallar
   - falla-rápido
   - estado-estable
@@ -243,7 +243,7 @@ Si `exportToWarehouse` se cuelga para siempre, no llega ninguna patada y, 30 seg
 | La recuperación es automática y no depende del componente que falló | Los tiempos de espera demasiado cortos matan trabajo sano pero lento; los demasiado largos dejan las interrupciones en curso |
 | Mecanismo muy simple, fácil de razonar y de confiar | Los reinicios pierden el estado en memoria y el trabajo en vuelo |
 | Cubre cuelgues por cualquier causa, incluidas las que no anticipaste | Las expiraciones repetidas pueden enmascarar un error real a menos que las cuentes y alertes sobre ellas |
-| Disponible en cada capa: hardware, sistema init, orquestador, proceso padre | Agrega una frontera de proceso o una dependencia externa para hacer independiente al vigilante |
+| Disponible en cada capa: hardware, sistema init, orquestador, proceso padre | Añade una frontera de proceso o una dependencia externa para hacer independiente al vigilante |
 
 La tensión central está entre la velocidad de detección y los falsos positivos. El tiempo de espera debe ser más largo que el ciclo normal más lento, con margen para las pausas de recolección de basura y los picos de carga, y aun así lo bastante corto para que un cuelgue real no se prolongue. Mide la distribución de los tiempos de ciclo, fija el tiempo de espera en un múltiplo generoso de un percentil alto, y haz los ciclos más cortos y uniformes (lotes más pequeños, tiempos de espera por llamada) para que se amplíe la brecha entre «lento» y «atascado».
 
@@ -254,7 +254,7 @@ La tensión central está entre la velocidad de detección y los falsos positivo
 - **Vigilantes con ventana.** Algunos vigilantes de hardware también rechazan las patadas que llegan *demasiado pronto*, lo que detecta un bucle desbocado que patea constantemente. Puedes aplicar la misma idea en software revisando un intervalo mínimo.
 - **Captura evidencia antes de matar.** Si puedes, pide una instantánea del heap, un volcado de hilos o un core dump al expirar, para que el cuelgue pueda diagnosticarse después.
 - **Cuenta las expiraciones.** Una expiración es una señal de incidente. Emite una métrica, y escala (termina, llama a alguien) cuando las expiraciones se repitan, como un [Árbol de supervisores](../árbol-de-supervisores/) usa la intensidad de reinicio.
-- **La preparación no es la vida.** En Kubernetes, una sonda de vida es un vigilante y reinicia el contenedor; una sonda de preparación solo lo quita del balanceo de carga. No hagas que una sonda de vida dependa de servicios posteriores, o una interrupción de la base de datos reiniciará cada pod. Consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- **La preparación no es la vida.** En Kubernetes, una sonda de vida es un vigilante y reinicia el contenedor; una sonda de preparación solo lo quita del balanceo de carga. No hagas que una sonda de vida dependa de servicios posteriores, o una interrupción de la base de datos reiniciará cada pod. Consulta [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - **Prueba colgando.** Inyecta un fallo que espere una promesa que nunca se resuelve, y verifica que el vigilante se dispare, el proceso se reinicie y el trabajo reclamado se reintente.
 
 ## Usos conocidos
@@ -271,7 +271,7 @@ La tensión central está entre la velocidad de detección y los falsos positivo
 - [Árbol de supervisores](../árbol-de-supervisores/): reinicia los componentes que terminan; el vigilante convierte los cuelgues en terminaciones que puede ver.
 - [Latido](../latido/): señales de vida entre pares en un sistema distribuido, usadas para detectar fallos y disparar la conmutación por error, no para reiniciar al emisor.
 - [Tiempo de espera](../tiempo-de-espera/): acota una operación desde dentro; el vigilante es el respaldo externo cuando falta un tiempo de espera.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): expone la salud para revisiones externas, a menudo consumida por una sonda de vida parecida a un vigilante.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): expone la salud para revisiones externas, a menudo consumida por una sonda de vida parecida a un vigilante.
 - [Déjalo fallar](../déjalo-fallar/): comparte la idea de que reiniciar a un estado conocido es mejor que reparar uno desconocido.
 - [Falla rápido](../falla-rápido/): un componente que falla rápido rara vez necesita un vigilante; uno que puede colgarse siempre lo necesita.
 - [Estado estable](../estado-estable/): mantiene un sistema en ejecución sin atención, lo que los vigilantes hacen práctico.

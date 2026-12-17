@@ -50,9 +50,9 @@ Para el código que analiza datos no fiables, lo que está en juego es más. En 
 - **Los espacios de entradas son vastos.** No puedes enumerarlos, y tu intuición sobre qué entradas importan está sesgada por cómo escribiste el código.
 - **La entrada aleatoria casi siempre se rechaza temprano.** El ruido puro rara vez pasa la primera verificación de sintaxis, así que el fuzzing ingenuo solo prueba la puerta de entrada.
 - **A menudo no hay una salida esperada precisa.** Para una entrada aleatoria rara vez sabes la respuesta correcta, así que necesitas [oráculos de prueba](https://en.wikipedia.org/wiki/Test_oracle) más baratos: «no se cae», «no se cuelga», «hace el viaje de ida y vuelta», «coincide con una implementación de referencia».
-- **El tiempo de máquina es barato; el tiempo humano no.** Un fuzzer puede correr millones de ejecuciones por hora sin supervisión.
+- **El tiempo de máquina es barato; el tiempo humano no.** Un fuzzer puede hacer millones de ejecuciones por hora sin supervisión.
 - **Los hallazgos deben ser accionables.** Una entrada de 40 KB que falla es difícil de depurar; una minimizada de 6 bytes es fácil.
-- **Los presupuestos de integración continua (CI) son finitos.** El fuzzing eficaz corre durante horas o días, lo que no cabe en una verificación de pull request.
+- **Los presupuestos de integración continua (CI) son finitos.** El fuzzing eficaz se ejecuta durante horas o días, lo que no cabe en una verificación de pull request.
 
 ## Solución
 
@@ -262,7 +262,7 @@ El motor instrumenta el analizador, hace crecer un directorio de corpus y escrib
 
 - Código cuyo comportamiento depende de un estado externo que no se puede reiniciar entre ejecuciones, como una base de datos en vivo o una API remota. Haz fuzzing de un núcleo puro en su lugar.
 - Lógica donde toda entrada es válida y la única pregunta es si la regla de negocio está bien. Las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/) o las pruebas de ejemplos expresan mejor esas reglas.
-- Como compuerta en cada pull request con un presupuesto de tiempo largo. Corre un fuzzing de humo corto en la CI y las campañas largas en infraestructura dedicada.
+- Como compuerta en cada pull request con un presupuesto de tiempo largo. Ejecuta un fuzzing de humo corto en la CI y las campañas largas en infraestructura dedicada.
 - Para medir si tus pruebas son buenas. Eso son las [Pruebas de mutación](../pruebas-de-mutación/), que mutan el código en lugar de las entradas.
 - Para probar la resiliencia ante fallos de infraestructura como conexiones caídas; usa inyección de fallos o la [Ingeniería del caos](../ingeniería-del-caos/).
 
@@ -271,7 +271,7 @@ El motor instrumenta el analizador, hace crecer un directorio de corpus y escrib
 | Ventajas | Desventajas |
 | --- | --- |
 | Encuentra bugs que a nadie se le ocurrió probar | Solo es tan bueno como su oráculo; los bugs de lógica que no rompen ningún invariante pasan desapercibidos |
-| Corre sin supervisión y escala con el hardware | Necesita ejecuciones largas, y los resultados llegan de forma asíncrona |
+| Se ejecuta sin supervisión y escala con el hardware | Necesita ejecuciones largas, y los resultados llegan de forma asíncrona |
 | Produce entradas que fallan minimizadas y reproducibles | Las entradas muy estructuradas necesitan gramáticas o mutadores personalizados para llegar a fondo |
 | Especialmente fuerte con los bugs de memoria y de análisis relevantes para la seguridad | Los objetivos no deterministas producen hallazgos que no puedes reproducir |
 | El corpus que crece sirve también como suite de regresión | Los arneses necesitan mantenimiento conforme cambian las APIs |
@@ -283,14 +283,14 @@ La tensión central está entre la amplitud y la profundidad. La mutación sin e
 - **Mantén deterministas los objetivos.** Siembra cualquier aleatoriedad, congela el tiempo y reinicia el estado global, o la retroalimentación de cobertura del motor se convierte en ruido. La disciplina de una [Prueba hermética](../prueba-hermética/) se aplica directamente.
 - **Siembra con datos reales.** Un corpus de archivos realistas permite que el fuzzer empiece dentro del analizador en lugar de en su puerta de entrada.
 - **Añade un diccionario.** Las palabras clave, los delimitadores y los números mágicos de tu formato aceleran el descubrimiento de forma dramática.
-- **Corre con sanitizadores** en el código nativo: AddressSanitizer, UndefinedBehaviorSanitizer y MemorySanitizer convierten los fallos latentes en caídas inmediatas.
-- **Aísla las ejecuciones.** Los motores de producción corren los objetivos con límites de tiempo y de memoria, a menudo en un proceso aparte, porque un bucle infinito síncrono no se puede interrumpir desde dentro de JavaScript. Trata un timeout como un hallazgo.
+- **Ejecuta con sanitizadores** en el código nativo: AddressSanitizer, UndefinedBehaviorSanitizer y MemorySanitizer convierten los fallos latentes en caídas inmediatas.
+- **Aísla las ejecuciones.** Los motores de producción ejecutan los objetivos con límites de tiempo y de memoria, a menudo en un proceso aparte, porque un bucle infinito síncrono no se puede interrumpir desde dentro de JavaScript. Trata un timeout como un hallazgo.
 - **Haz commit de los reproductores.** Cada caída se convierte en una prueba unitaria con nombre, y vale la pena registrar el directorio del corpus en el repositorio o guardarlo en caché entre ejecuciones de CI.
-- **Conoce la diferencia con las pruebas basadas en propiedades.** Ambas generan entradas y verifican propiedades. Las herramientas basadas en propiedades generan valores tipados, corren unos cuantos cientos de casos dentro de la suite unitaria y reducen de forma estructural. Los fuzzers trabajan con bytes o cadenas, usan retroalimentación de cobertura y corren durante horas. La frontera se está difuminando: bibliotecas como fast-check e Hypothesis toman prestadas ideas del fuzzing, y algunos fuzzers aceptan entradas tipadas.
+- **Conoce la diferencia con las pruebas basadas en propiedades.** Ambas generan entradas y verifican propiedades. Las herramientas basadas en propiedades generan valores tipados, ejecutan unos cuantos cientos de casos dentro de la suite unitaria y reducen de forma estructural. Los fuzzers trabajan con bytes o cadenas, usan retroalimentación de cobertura y se ejecutan durante horas. La frontera se está difuminando: bibliotecas como fast-check e Hypothesis toman prestadas ideas del fuzzing, y algunos fuzzers aceptan entradas tipadas.
 
 ## Usos conocidos
 
-- OSS-Fuzz, el servicio de fuzzing continuo de Google para proyectos de código abierto, corre libFuzzer, AFL++ y otros motores sobre la infraestructura de ClusterFuzz.
+- OSS-Fuzz, el servicio de fuzzing continuo de Google para proyectos de código abierto, ejecuta libFuzzer, AFL++ y otros motores sobre la infraestructura de ClusterFuzz.
 - American Fuzzy Lop (AFL) y su sucesor comunitario AFL++ han encontrado bugs en una larga lista de bibliotecas y herramientas muy usadas.
 - libFuzzer de LLVM es un motor guiado por cobertura dentro del proceso para C y C++.
 - Go tiene fuzzing integrado en su cadena de herramientas estándar (`go test -fuzz`) desde Go 1.18.

@@ -55,7 +55,7 @@ Cada uno de estos cambios ya está registrado, de forma fiable y en orden, en el
 - **No todos los escritores están bajo tu control.** Los procesos por lotes, los scripts de administración y otros servicios escriben directamente en las tablas.
 - **Los borrados y cada actualización intermedia importan** para algunos consumidores, como la auditoría y el historial del almacén de datos.
 - **La frescura importa.** Minutos o segundos, no un lote nocturno.
-- **La base de datos de origen no debe sufrir.** Las consultas de sondeo agregan carga; leer el registro es mucho más barato.
+- **La base de datos de origen no debe sufrir.** Las consultas de sondeo añaden carga; leer el registro es mucho más barato.
 - **Los esquemas de las tablas son detalles internos.** Exponerlos a muchos consumidores acopla a esos consumidores con el modelo de datos de la fuente.
 
 ## Solución
@@ -76,7 +76,7 @@ Los participantes son:
 - **Registro de cambios**: el flujo de eventos durable y particionado.
 - **Consumidores**: indexadores, invalidadores de caché, cargadores del almacén de datos y otros servicios que aplican los cambios de forma idempotente.
 
-Hay tres formas de capturar los cambios, y no son igual de buenas. **La CDC basada en el registro** lee el registro de transacciones: completa, ordenada, con poca sobrecarga, y ve los borrados. **La CDC basada en triggers** escribe los cambios en una tabla sombra desde triggers de la base de datos: completa, y agrega sobrecarga de escritura a cada transacción. **La CDC basada en consultas** sondea las filas con una marca de tiempo más nueva: simple, y se pierde los borrados y las actualizaciones intermedias. Esta página trata sobre todo de la CDC basada en el registro.
+Hay tres formas de capturar los cambios, y no son igual de buenas. **La CDC basada en el registro** lee el registro de transacciones: completa, ordenada, con poca sobrecarga, y ve los borrados. **La CDC basada en triggers** escribe los cambios en una tabla sombra desde triggers de la base de datos: completa, y añade sobrecarga de escritura a cada transacción. **La CDC basada en consultas** sondea las filas con una marca de tiempo más nueva: simple, y se pierde los borrados y las actualizaciones intermedias. Esta página trata sobre todo de la CDC basada en el registro.
 
 Ten claro cómo se relaciona la CDC con sus vecinos. [Seguimiento del registro de transacciones](../seguimiento-del-registro-de-transacciones/) es el patrón de microservicios que usa este mismo mecanismo para publicar los mensajes que un servicio escribió en una tabla de bandeja de salida; es CDC aplicada a una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/). La diferencia importa: la CDC sobre las tablas de negocio expone el esquema de la tabla como un contrato público, mientras que la CDC sobre una bandeja de salida publica eventos que el servicio diseñó a propósito. [Publicador por sondeo](../publicador-por-sondeo/) es la alternativa basada en consultas. [Fuente de eventos](../fuente-de-eventos/) hace de los eventos la fuente de verdad; la CDC deriva los eventos a partir del estado, que sigue siendo la fuente de verdad.
 
@@ -194,7 +194,7 @@ Varios detalles cargan con la corrección aquí. El consumidor confirma su posic
 
 - Los consumidores río abajo necesitan eventos de negocio con significado («OrderShipped»), no diferencias de filas. Publica eventos de dominio mediante una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) en su lugar, o aplica la CDC solo a la tabla de la bandeja de salida.
 - Estarías exponiendo tablas internas a otros equipos como un contrato implícito. Cada cambio de nombre de columna se vuelve un cambio incompatible para ellos.
-- Tu base de datos o tu hospedaje no te dan acceso al registro de transacciones, y los triggers agregarían una sobrecarga de escritura inaceptable.
+- Tu base de datos o tu hospedaje no te dan acceso al registro de transacciones, y los triggers añadirían una sobrecarga de escritura inaceptable.
 - Un lote diario de verdad es suficiente. Los procesos de [Extraer, transformar, cargar](../extraer-transformar-cargar/) son más simples de operar que un pipeline de streaming.
 - Hay un solo consumidor, en el mismo servicio, que puede actualizarse en la misma transacción. Haz eso en su lugar.
 
@@ -202,7 +202,7 @@ Varios detalles cargan con la corrección aquí. El consumidor confirma su posic
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Captura cada cambio confirmado, de cada escritor, sin cambios en la aplicación | Agrega conectores, una plataforma de registros y consumidores que operar |
+| Captura cada cambio confirmado, de cada escritor, sin cambios en la aplicación | Añade conectores, una plataforma de registros y consumidores que operar |
 | Los cambios llegan en orden de confirmación, en segundos | Expone la estructura física de las tablas; los cambios de esquema se propagan a los consumidores |
 | Poca carga sobre la fuente comparada con el sondeo | La retención del registro y los slots de replicación deben gestionarse, o el disco de la fuente puede llenarse |
 | Elimina las escrituras dobles y sus inconsistencias | Los eventos describen filas, no intenciones; los consumidores deben inferir el significado |

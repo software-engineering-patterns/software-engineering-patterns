@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-El Plugin enlaza una implementación con una interfaz durante la configuración en lugar de durante la compilación. El código depende solo de una interfaz (una [Interfaz separada](../interfaz-separada/)); una pequeña fábrica lee la configuración al arrancar, carga la implementación que ahí se nombra y la entrega. Así la misma compilación puede usar un motor de impuestos real en producción, un stub en las pruebas y un motor regional en otro país, sin que nadie edite el código que calcula las facturas. La misma idea, a mayor escala, es como los editores, las herramientas de compilación y los navegadores permiten que terceros agreguen funcionalidades.
+El Plugin enlaza una implementación con una interfaz durante la configuración en lugar de durante la compilación. El código depende solo de una interfaz (una [Interfaz separada](../interfaz-separada/)); una pequeña fábrica lee la configuración al arrancar, carga la implementación que ahí se nombra y la entrega. Así la misma compilación puede usar un motor de impuestos real en producción, un stub en las pruebas y un motor regional en otro país, sin que nadie edite el código que calcula las facturas. La misma idea, a mayor escala, es como los editores, las herramientas de compilación y los navegadores permiten que terceros añadan funcionalidades.
 
 ## También conocido como
 
@@ -49,7 +49,7 @@ const tax =
   : new CommercialTaxEngine(process.env.TAX_ENGINE_URL!, process.env.TAX_ENGINE_KEY!);
 ```
 
-Ese condicional pronto aparece en el servicio de facturas, en el generador de cotizaciones y en la calculadora de reembolsos. El bundle de producción importa el stub de prueba y el SDK de cada proveedor, se use o no. Agregar un cuarto proveedor para Australia significa editar y volver a desplegar los tres servicios. Y cada servicio ahora depende en tiempo de compilación de cada implementación, que es justamente el acoplamiento que la interfaz debía eliminar.
+Ese condicional pronto aparece en el servicio de facturas, en el generador de cotizaciones y en la calculadora de reembolsos. El bundle de producción importa el stub de prueba y el SDK de cada proveedor, se use o no. Añadir un cuarto proveedor para Australia significa editar y volver a desplegar los tres servicios. Y cada servicio ahora depende en tiempo de compilación de cada implementación, que es justamente el acoplamiento que la interfaz debía eliminar.
 
 El código que usa el cálculo de impuestos debería conocer la interfaz y nada más. Alguien tiene que elegir la implementación, pero ese alguien debería ser el despliegue, no la lógica de las facturas.
 
@@ -268,7 +268,7 @@ const invoice = await invoices.issue({
 console.log(invoice.totalCents);
 ```
 
-Agregar el proveedor australiano ahora es un módulo nuevo más un archivo de configuración para ese despliegue. El servicio de facturas, el generador de cotizaciones y la calculadora de reembolsos no cambian, y el bundle de producción en Estados Unidos nunca carga el SDK australiano.
+Añadir el proveedor australiano ahora es un módulo nuevo más un archivo de configuración para ese despliegue. El servicio de facturas, el generador de cotizaciones y la calculadora de reembolsos no cambian, y el bundle de producción en Estados Unidos nunca carga el SDK australiano.
 
 ## Cuándo usarlo
 
@@ -321,7 +321,7 @@ La tensión central está entre el desacoplamiento y la capacidad de verificaci�
 - [Interfaz separada](../interfaz-separada/): la interfaz que implementa un plugin; el Plugin es el mecanismo que aporta la implementación.
 - [Localizador de servicios](../localizador-de-servicios/): un registro al que los clientes le piden servicios; una fábrica de plugins a menudo queda envuelta por uno, con los mismos riesgos de dependencias ocultas.
 - [Inyección de dependencias](../inyección-de-dependencias/): una forma alternativa de enlazar implementaciones en la raíz de composición; los contenedores a menudo leen el mismo tipo de configuración.
-- [Configurador de componentes](../configurador-de-componentes/): agrega carga, suspensión y descarga en tiempo de ejecución encima del enlace al estilo plugin.
+- [Configurador de componentes](../configurador-de-componentes/): añade carga, suspensión y descarga en tiempo de ejecución encima del enlace al estilo plugin.
 - [Arquitectura de microkernel](../arquitectura-de-microkernel/): una arquitectura construida en torno a un núcleo mínimo y plugins.
 - [Estrategia](../estrategia/): algoritmos intercambiables elegidos por el código; un plugin lo elige la configuración.
 - [Stub de servicio](../stub-de-servicio/): un plugin común en las pruebas que ocupa el lugar de un servicio externo.

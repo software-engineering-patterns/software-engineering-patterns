@@ -223,7 +223,7 @@ El informe de error de «cobrados de más el día 31» ahora es una prueba de un
 ## Cuándo usarlo
 
 - Reglas de negocio: precios, impuestos, descuentos, elegibilidad, programación, enrutamiento, validación y revisiones de permisos.
-- Transformación de datos: mapear cargas útiles de API a objetos de dominio, dar formato, analizar, agregar y construir informes.
+- Transformación de datos: mapear cargas útiles de API a objetos de dominio, dar formato, analizar, añadir y construir informes.
 - Transiciones de estado, como un [Reductor](../reductor/) que calcula el siguiente estado de la aplicación a partir del estado actual y un evento.
 - Cualquier cosa que quieras guardar en caché, reintentar, ejecutar de forma especulativa o ejecutar en paralelo.
 - Código que es difícil de probar porque lee el reloj, números aleatorios o la configuración; pásalos como argumentos en su lugar.
@@ -233,7 +233,7 @@ El informe de error de «cobrados de más el día 31» ahora es una prueba de un
 
 - El trabajo es el efecto mismo: escribir en una base de datos, enviar un correo, publicar un mensaje. Envolver ese código en una seudopureza solo mueve el efecto a algún lugar más difícil de ver. Mantenlo en la capa, pequeño y obvio.
 - Bucles calientes sobre datos grandes donde asignar arrays u objetos nuevos en cada paso domina el tiempo de ejecución y el perfilado lo demuestra. La mutación local y contenida dentro de una función que sigue siendo pura en su frontera suele ser el compromiso correcto.
-- Código de pegamento delgado sin decisiones. Dividir un manejador de tres líneas en una parte pura y una impura agrega nombres sin agregar claridad.
+- Código de pegamento delgado sin decisiones. Dividir un manejador de tres líneas en una parte pura y una impura añade nombres sin añadir claridad.
 - Cuando pasar un valor a través de muchas capas (un reloj, un logger) distorsionaría cada firma. Inyecta una dependencia en la capa, o usa una [Clausura](../clausura/) o la [Aplicación parcial](../aplicación-parcial/) para atarlo una vez, en lugar de pasarlo a través de veinte funciones.
 
 ## Ventajas y desventajas

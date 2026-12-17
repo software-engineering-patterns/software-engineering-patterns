@@ -95,7 +95,7 @@ Si la solicitud venenosa del comerciante A mata a w1 y w4, el comerciante B toda
 
 ## Ejemplo
 
-La asignación usa [rendezvous hashing](https://en.wikipedia.org/wiki/Rendezvous_hashing): puntúa cada worker aplicando un hash a él junto con el ID del comerciante, y toma las k puntuaciones más altas. Cada enrutador calcula el mismo fragmento sin estado compartido, y cuando se agrega o se quita un worker, solo cambian los comerciantes cuyo conjunto de los k mejores lo incluía.
+La asignación usa [rendezvous hashing](https://en.wikipedia.org/wiki/Rendezvous_hashing): puntúa cada worker aplicando un hash a él junto con el ID del comerciante, y toma las k puntuaciones más altas. Cada enrutador calcula el mismo fragmento sin estado compartido, y cuando se añade o se quita un worker, solo cambian los comerciantes cuyo conjunto de los k mejores lo incluía.
 
 ```typescript
 import { createHash } from "node:crypto";

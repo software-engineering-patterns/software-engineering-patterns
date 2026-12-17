@@ -51,7 +51,7 @@ export function holdSeat(cartId: string, seat: string) { /* reads and writes hol
 export function releaseSeat(cartId: string) { /* ... */ }
 ```
 
-Esto funciona hasta que deja de funcionar. La suite de pruebas comparte un solo mapa `holds`, así que las pruebas interfieren entre sí y deben ejecutarse en un orden fijo. Un segundo recinto con una política de 5 minutos necesita sus propias retenciones, pero solo hay un mapa y un `holdMinutes`, así que alguien agrega un parámetro `venueId` a cada función y un mapa de mapas. Un script de depuración asigna `holdMinutes = 0` «temporalmente» y se va a producción. Cualquier cosa en el módulo puede alcanzar el mapa y mutarlo directamente, así que los invariantes como «un asiento tiene como máximo una retención» son tan fuertes como la línea más descuidada del archivo.
+Esto funciona hasta que deja de funcionar. La suite de pruebas comparte un solo mapa `holds`, así que las pruebas interfieren entre sí y deben ejecutarse en un orden fijo. Un segundo recinto con una política de 5 minutos necesita sus propias retenciones, pero solo hay un mapa y un `holdMinutes`, así que alguien añade un parámetro `venueId` a cada función y un mapa de mapas. Un script de depuración asigna `holdMinutes = 0` «temporalmente» y se va a producción. Cualquier cosa en el módulo puede alcanzar el mapa y mutarlo directamente, así que los invariantes como «un asiento tiene como máximo una retención» son tan fuertes como la línea más descuidada del archivo.
 
 El estado terminó siendo global porque nadie le dio un hogar más pequeño. Las clases son uno de esos hogares. Las clausuras son otro, y en JavaScript llegaron primero.
 
@@ -204,7 +204,7 @@ declare class PricingClient { constructor(baseUrl: string) }
 - Necesitas estado privado con encapsulamiento real, con alcance de instancia en lugar de módulo: cachés, contadores, limitadores de tasa, descriptores de conexión, temporizadores pendientes.
 - Devolver funciones desde una [Función de orden superior](../función-de-orden-superior/): envoltorios como `withRetry`, `debounce`, `throttle` y `once`.
 - Callbacks y manejadores de eventos que necesitan valores del código que los registró.
-- Construir un pequeño módulo de operaciones relacionadas sobre datos privados compartidos, como en el clásico patrón [Módulo](../módulo/) de JavaScript, cuando una clase no agregaría nada.
+- Construir un pequeño módulo de operaciones relacionadas sobre datos privados compartidos, como en el clásico patrón [Módulo](../módulo/) de JavaScript, cuando una clase no añadiría nada.
 
 ## Cuándo no usarlo
 
@@ -228,7 +228,7 @@ La tensión central está entre el encapsulamiento y la visibilidad. Una clausur
 
 ## Notas de implementación
 
-- **Las clausuras capturan variables, no valores.** Una clausura ve el valor actual de una variable capturada cuando se ejecuta, no el valor al momento de crearse. Esto es lo que hace funcionar el reloj falso, y lo que hace posibles los errores de valores desactualizados.
+- **Las clausuras capturan variables, no valores.** Una clausura ve el valor actual de una variable capturada cuando se ejecuta, no el valor en el momento de crearse. Esto es lo que hace funcionar el reloj falso, y lo que hace posibles los errores de valores desactualizados.
 - **El error clásico del bucle.** Con `var`, todos los callbacks creados en un bucle comparten una variable y ven su valor final. `let` y `const` crean un enlace nuevo por iteración, así que el código moderno evita el error por defecto.
 - **Clausuras desactualizadas en los frameworks de interfaz.** Un efecto o callback de React captura las props y el estado del renderizado que lo creó. Si sobrevive a ese renderizado (un intervalo, una suscripción), sigue leyendo valores antiguos. Los arrays de dependencias, las actualizaciones de estado funcionales y los refs existen para gestionar esto.
 - **Cuidado con lo que capturas.** Un manejador definido dentro de una función que también tiene un búfer de 50 MB puede mantener vivo ese búfer. Los motores en general solo retienen las variables a las que se refiere la clausura, pero las clausuras creadas en el mismo alcance pueden compartir un entorno, así que una variable grande referida por cualquiera de ellas puede retenerse mientras sobreviva cualquiera.

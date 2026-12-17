@@ -41,9 +41,9 @@ El primer intento es un constructor:
 const invoice = new Invoice("cus_88", "USD", new Date(), 30, lines, undefined, 0.0725, undefined, "Thanks!", true);
 ```
 
-Nadie puede saber qué significan `30`, `0.0725` o `true` sin abrir la clase. Intercambiar dos números compila sin problema. Agregar un campo implica tocar cada lugar de llamada. Este es el olor [Lista de parámetros larga](../lista-de-parámetros-larga/), y su remedio habitual en el código Java antiguo, el «constructor telescópico» (una cadena de sobrecargas con cada vez más parámetros), solo lo esconde.
+Nadie puede saber qué significan `30`, `0.0725` o `true` sin abrir la clase. Intercambiar dos números compila sin problema. Añadir un campo implica tocar cada lugar de llamada. Este es el olor [Lista de parámetros larga](../lista-de-parámetros-larga/), y su remedio habitual en el código Java antiguo, el «constructor telescópico» (una cadena de sobrecargas con cada vez más parámetros), solo lo esconde.
 
-El segundo intento hace todo mutable y usa setters. Ahora puede existir una factura sin líneas, con una fecha de vencimiento anterior a la de emisión o con una moneda que cambia después de agregar líneas. Cada consumidor tiene que volver a verificar la validez, y una factura configurada a medias puede colarse en el generador de PDF si alguien olvida un setter.
+El segundo intento hace todo mutable y usa setters. Ahora puede existir una factura sin líneas, con una fecha de vencimiento anterior a la de emisión o con una moneda que cambia después de añadir líneas. Cada consumidor tiene que volver a verificar la validez, y una factura configurada a medias puede colarse en el generador de PDF si alguien olvida un setter.
 
 Luego finanzas pide los mismos datos de factura generados como PDF, como documento XML de facturación electrónica para un portal gubernamental y como resumen en texto plano por correo. El código que recorre la factura y emite encabezados, líneas y totales es el mismo cada vez; solo cambia el formato de salida.
 
@@ -251,7 +251,7 @@ const emailBody = renderStatement(invoice, new TextStatementBuilder());
 const portalHtml = renderStatement(invoice, new HtmlStatementBuilder());
 ```
 
-Agregar un formato XML de facturación electrónica significa un constructor nuevo. El recorrido sobre la factura, que en sistemas reales crece con secciones para impuestos, descuentos e instrucciones de pago, se queda en un solo lugar.
+Añadir un formato XML de facturación electrónica significa un constructor nuevo. El recorrido sobre la factura, que en sistemas reales crece con secciones para impuestos, descuentos e instrucciones de pago, se queda en un solo lugar.
 
 ## Cuándo usarlo
 
@@ -266,7 +266,7 @@ Agregar un formato XML de facturación electrónica significa un constructor nue
 
 - El objeto tiene tres o cuatro campos obligatorios y ninguno opcional. Un constructor o una función de fábrica es más corto e igual de claro.
 - Los objetos literales de TypeScript ya resuelven tu problema. Un solo objeto de opciones con propiedades con nombre y tipo (ver [Introducir objeto parámetro](../introducir-objeto-parámetro/)) da lugares de llamada legibles sin una segunda clase, y el constructor todavía puede validar.
-- El objeto es un simple registro de datos sin invariantes. Un constructor agrega ceremonia sin ganar seguridad.
+- El objeto es un simple registro de datos sin invariantes. Un constructor añade ceremonia sin ganar seguridad.
 - Necesitas elegir entre familias de productos en lugar de ensamblar un producto. Eso es [Fábrica abstracta](../fábrica-abstracta/).
 - El constructor solo envolvería setters sobre un objeto mutable. Eso es, en el mejor de los casos, una [Interfaz fluida](../interfaz-fluida/) y no da ninguno de los beneficios de la validación.
 
@@ -277,7 +277,7 @@ Agregar un formato XML de facturación electrónica significa un constructor nue
 | Lugares de llamada legibles; cada valor tiene nombre | Una segunda clase que escribir y mantener sincronizada con el producto |
 | La validación ocurre una vez, en `build()`, así que los productos siempre son válidos | Los campos obligatorios faltantes a menudo se descubren en tiempo de ejecución, no de compilación |
 | Los productos pueden ser inmutables sin constructores enormes | Los constructores son mutables y normalmente no es seguro compartirlos entre hilos o solicitudes |
-| Los mismos pasos pueden producir representaciones distintas | La forma con director e interfaz de constructor agrega indirección para salidas simples |
+| Los mismos pasos pueden producir representaciones distintas | La forma con director e interfaz de constructor añade indirección para salidas simples |
 | Excelente para datos de prueba con valores predeterminados | Es fácil abusar de él para objetos que un objeto literal describiría |
 
 La tensión central está entre la seguridad y la ceremonia. Un constructor convierte la construcción en un proceso protegido y legible y permite que el producto se mantenga inmutable y válido, a costa de duplicar la forma del producto en otra clase. En TypeScript, donde los objetos de opciones con nombre son baratos y se verifican por tipo, el listón para usar un constructor está más alto que en Java: recurre a él cuando la construcción tiene reglas reales, etapas reales o varias salidas, no solo muchos campos.
@@ -294,7 +294,7 @@ La tensión central está entre la seguridad y la ceremonia. Un constructor conv
 
 ## Usos conocidos
 
-- `StringBuilder` de Java y `StringBuilder` de .NET ensamblan una cadena inmutable a partir de muchas partes agregadas.
+- `StringBuilder` de Java y `StringBuilder` de .NET ensamblan una cadena inmutable a partir de muchas partes añadidas.
 - `java.net.http.HttpRequest.newBuilder()` de Java construye solicitudes HTTP inmutables; Protocol Buffers genera un constructor para cada tipo de mensaje en Java.
 - La anotación `@Builder` de Project Lombok genera constructores al estilo de Bloch para clases de Java.
 - Los constructores de consultas como Knex.js y jOOQ ensamblan sentencias SQL paso a paso y las generan para distintos dialectos de bases de datos.

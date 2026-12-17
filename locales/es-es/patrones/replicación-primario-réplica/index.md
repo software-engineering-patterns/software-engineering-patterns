@@ -199,7 +199,7 @@ En una aplicación web, el `lastWriteLsn` de la sesión vive en una cookie o en 
 
 ## Cuándo no usarlo
 
-- El rendimiento de escritura es el cuello de botella. Las réplicas solo agregan capacidad de lectura; cada escritura sigue cayendo en un nodo. Particiona los datos en su lugar (consulta [Particiones fijas](../particiones-fijas/) y [Particiones por rango de claves](../particiones-por-rango-de-claves/)), con un primario por partición.
+- El rendimiento de escritura es el cuello de botella. Las réplicas solo añaden capacidad de lectura; cada escritura sigue cayendo en un nodo. Particiona los datos en su lugar (consulta [Particiones fijas](../particiones-fijas/) y [Particiones por rango de claves](../particiones-por-rango-de-claves/)), con un primario por partición.
 - Las personas usuarias en varias regiones deben escribir con baja latencia, o deben seguir escribiendo mientras están desconectadas. Considera la [Replicación multilíder](../replicación-multilíder/).
 - No puedes aceptar ninguna indisponibilidad de escritura durante la conmutación por error. Considera la [Replicación sin líder](../replicación-sin-líder/) y acepta su consistencia más débil.
 - Tus lecturas siempre deben estar al día y no puedes enrutar esquivando el rezago. Lee del primario o usa replicación síncrona, lo que erosiona el beneficio.
@@ -211,9 +211,9 @@ En una aplicación web, el `lastWriteLsn` de la sesión vive en una cookie o en 
 | --- | --- |
 | Sin conflictos de escritura: un nodo ordena todas las escrituras | El rendimiento de escritura está limitado a lo que puede gestionar un primario |
 | Modelo mental simple, compatible con casi cualquier base de datos | Las réplicas asíncronas atienden lecturas desactualizadas |
-| La capacidad de lectura escala agregando réplicas | La conmutación por error puede perder escrituras recientes cuando la replicación es asíncrona |
+| La capacidad de lectura escala añadiendo réplicas | La conmutación por error puede perder escrituras recientes cuando la replicación es asíncrona |
 | Un standby activo acorta la recuperación de forma drástica | La conmutación por error es difícil de automatizar con seguridad; el cerebro dividido es un riesgo real |
-| Las réplicas pueden alojar respaldos, analítica y informes | La replicación síncrona agrega latencia y puede bloquear las escrituras |
+| Las réplicas pueden alojar respaldos, analítica y informes | La replicación síncrona añade latencia y puede bloquear las escrituras |
 
 La tensión central está entre la durabilidad y la latencia en el camino de escritura. La replicación síncrona garantiza que una réplica promovida tenga cada escritura confirmada, pero cada commit espera un viaje de ida y vuelta por la red, y una réplica lenta hace lentos a todos. La replicación asíncrona mantiene rápidas las escrituras, pero los últimos segundos de escrituras pueden desaparecer en una conmutación por error, y las lecturas desde las réplicas pueden estar desactualizadas. La mayoría de los equipos se quedan con replicación semisíncrona dentro de una región y replicación asíncrona entre regiones, y luego hacen que la aplicación tolere el rezago con técnicas como el enrutador de leer tus propias escrituras de arriba.
 

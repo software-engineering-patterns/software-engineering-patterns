@@ -278,7 +278,7 @@ El plan del enrutador tiene dos pasos. Primero le pide al subgrafo de catálogo 
 | Un solo endpoint y un solo sistema de tipos para cada cliente | Añade un enrutador, un registro y herramientas de composición que operar |
 | Los equipos entregan cambios de esquema de forma independiente | El diseño de tipos entre equipos todavía necesita coordinación y gobernanza |
 | La propiedad de cada campo es explícita en el supergrafo | Los planes de consulta pueden encadenar obtenciones, añadiendo latencia por salto |
-| La composición detecta los conflictos en tiempo de build | La depuración abarca varios servicios; el rastreo distribuido pasa a ser obligatorio |
+| La composición detecta los conflictos en tiempo de build | La depuración abarca varios servicios; el trazado distribuido pasa a ser obligatorio |
 | Sin código de orquestación escrito a mano en el gateway | Los resolvers de entidades invitan a búsquedas N+1 a menos que cada subgrafo agrupe |
 | Los clientes quedan aislados de cómo se dividen los servicios | La autorización y los límites de tasa deben funcionar de forma consistente entre subgrafos |
 

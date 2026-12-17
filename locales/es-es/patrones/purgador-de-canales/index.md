@@ -68,7 +68,7 @@ Antes de quitar cualquier cosa que pudiera importar, un purgador cuidadoso la ar
 
 Varios patrones vecinos también hacen desaparecer mensajes, y vale la pena elegir de forma deliberada:
 
-- La [Expiración de mensajes](../expiración-de-mensajes/) adjunta un límite de tiempo a cada mensaje; el broker lo descarta automáticamente. Prefiérela cuando la obsolescencia es predecible al momento de enviar.
+- La [Expiración de mensajes](../expiración-de-mensajes/) adjunta un límite de tiempo a cada mensaje; el broker lo descarta automáticamente. Prefiérela cuando la obsolescencia es predecible en el momento de enviar.
 - El [Canal de mensajes muertos](../canal-de-mensajes-muertos/) y el [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) apartan los mensajes que no se pueden entregar o leer para inspeccionarlos. No los borran.
 - El [Filtro de mensajes](../filtro-de-mensajes/) es una parte permanente del flujo que descarta los mensajes que un consumidor no quiere. Un purgador es una intervención única u ocasional sobre mensajes que ya están en un canal.
 
@@ -246,7 +246,7 @@ La tensión central está entre la limpieza y la seguridad. Una purga es la form
 ## Notas de implementación
 
 - **Conoce la semántica de purga de tu broker.** Las purgas nativas pueden ser asíncronas y tener límite de tasa. Amazon SQS, por ejemplo, puede tardar hasta 60 segundos en borrar los mensajes después de una solicitud de purga, y permite una purga por cola cada 60 segundos. Las pruebas que purgan y publican de inmediato deben tenerlo en cuenta, o usar una cola nueva por ejecución de pruebas.
-- **Prefiere un canal nuevo para las pruebas cuando puedas.** Crear una cola temporal con nombre único por ejecución de pruebas evita purgar por completo y permite que las ejecuciones corran en paralelo.
+- **Prefiere un canal nuevo para las pruebas cuando puedas.** Crear una cola temporal con nombre único por ejecución de pruebas evita purgar por completo y permite ejecuciones en paralelo.
 - **Pausa primero a los consumidores.** De otro modo, el purgador y el consumidor compiten, y algunos mensajes obsoletos se procesan igualmente.
 - **Revisa qué pasa con los mensajes en tránsito.** Los brokers difieren. `PurgeQueue` de Amazon SQS también borra los mensajes en tránsito, mientras que una purga de RabbitMQ quita solo los mensajes que están listos para entregarse, así que los mensajes entregados pero no confirmados pueden volver si su consumidor falla.
 - **Protege producción.** Exige una confirmación explícita, restringe los permisos y alerta sobre cualquier purga fuera de un ambiente de prueba.

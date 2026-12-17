@@ -37,7 +37,7 @@ Jon Postel escribió en el RFC 761, la especificación de 1980 del Transmission 
 
 > Las implementaciones de TCP deberían seguir un principio general de robustez: sé conservador en lo que haces, sé liberal en lo que aceptas de los demás.
 
-El RFC 1122 (1989), los requisitos para los hosts de internet, lo reformuló como «sé liberal en lo que aceptas y conservador en lo que envías» y agregó que el software debería escribirse para lidiar con cada error concebible, suponiendo a la vez que la red está llena de entidades malévolas que envían paquetes diseñados para tener el peor efecto posible.
+El RFC 1122 (1989), los requisitos para los hosts de internet, lo reformuló como «sé liberal en lo que aceptas y conservador en lo que envías» y añadió que el software debería escribirse para lidiar con cada error concebible, suponiendo a la vez que la red está llena de entidades malévolas que envían paquetes diseñados para tener el peor efecto posible.
 
 ## Origen
 
@@ -53,7 +53,7 @@ Las dos mitades del principio tienen perfiles de riesgo muy distintos.
 
 **Sé conservador en lo que envías.** Esta mitad no genera controversia. Emite exactamente lo que dicen la especificación o el contrato: mensajes bien formados, codificaciones canónicas, ningún campo opcional que otras partes puedan malinterpretar, ninguna extensión no documentada. Cada par, incluido el más estricto, puede manejar tu salida.
 
-**Sé liberal en lo que aceptas.** En esta mitad entra el juicio. Parte de la tolerancia es claramente buena: ignorar los campos desconocidos de una carga útil JSON para que quien envía pueda agregar funcionalidades sin romperte, aceptar tanto `true` como `"true"` de un socio al que no puedes corregir, o tratar los nombres de los encabezados sin distinguir mayúsculas, como dice la especificación. Esta es la idea detrás del patrón [Lector tolerante](../lector-tolerante/).
+**Sé liberal en lo que aceptas.** En esta mitad entra el juicio. Parte de la tolerancia es claramente buena: ignorar los campos desconocidos de una carga útil JSON para que quien envía pueda añadir funcionalidades sin romperte, aceptar tanto `true` como `"true"` de un socio al que no puedes corregir, o tratar los nombres de los encabezados sin distinguir mayúsculas, como dice la especificación. Esta es la idea detrás del patrón [Lector tolerante](../lector-tolerante/).
 
 Otra tolerancia es peligrosa:
 
@@ -150,10 +150,10 @@ El analizador ignora los campos desconocidos y normaliza las mayúsculas de la m
 ## Cuándo usarlo
 
 - Al interoperar con muchas implementaciones independientes que no controlas, como protocolos públicos, integraciones con socios y formatos de archivo.
-- Al consumir API que evolucionan, donde ignorar los campos desconocidos permite que los proveedores agreguen funcionalidades sin publicaciones coordinadas.
+- Al consumir API que evolucionan, donde ignorar los campos desconocidos permite que los proveedores añadan funcionalidades sin publicaciones coordinadas.
 - Al producir salida de cualquier tipo: ser conservador en lo que envías casi siempre es lo correcto.
 - Al leer datos que capturan las personas usuarias, donde las variaciones pequeñas y no ambiguas (espacios alrededor, mayúsculas en los códigos) son comunes.
-- En las migraciones donde los formatos viejo y nuevo deben convivir por un tiempo.
+- En las migraciones donde los formatos antiguo y nuevo deben convivir por un tiempo.
 
 ## Cuándo no usarlo
 

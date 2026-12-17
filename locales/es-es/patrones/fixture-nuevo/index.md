@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Con un fixture nuevo, cada prueba construye desde cero los objetos, los datos y el entorno que necesita, corre y los desecha. Nada sobrevive de una prueba a la siguiente, así que las pruebas pueden correr en cualquier orden, solas o en paralelo, y comportarse igual. Es la estrategia de fixture predeterminada por una buena razón: cambia un poco de tiempo de preparación por mucha previsibilidad.
+Con un fixture nuevo, cada prueba construye desde cero los objetos, los datos y el entorno que necesita, se ejecuta y los desecha. Nada sobrevive de una prueba a la siguiente, así que las pruebas pueden ejecutarse en cualquier orden, solas o en paralelo, y comportarse igual. Es la estrategia de fixture predeterminada por una buena razón: cambia un poco de tiempo de preparación por mucha previsibilidad.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Hacer que cada prueba sea independiente de todas las demás, y de sus propias ej
 
 ## Problema
 
-Un equipo prueba un servicio de reserva de citas para una cadena de clínicas. Para ahorrar esfuerzo, las primeras pruebas comparten un objeto de calendario creado al inicio del archivo. La prueba «reserva el horario de las 9:00» corre primero y pasa. La prueba «lista los horarios libres del lunes» espera ocho horarios y también pasa, pero solo porque le toca correr en segundo lugar y su autora contó la reserva de las 9:00 al escribirla. Meses después, alguien añade una prueba que cancela una reserva, el orden del ejecutor cambia, y «lista los horarios libres» empieza a fallar los martes en la integración continua pero nunca en el portátil de nadie.
+Un equipo prueba un servicio de reserva de citas para una cadena de clínicas. Para ahorrar esfuerzo, las primeras pruebas comparten un objeto de calendario creado al inicio del archivo. La prueba «reserva el horario de las 9:00» se ejecuta primero y pasa. La prueba «lista los horarios libres del lunes» espera ocho horarios y también pasa, pero solo porque le toca ejecutarse en segundo lugar y su autora contó la reserva de las 9:00 al escribirla. Meses después, alguien añade una prueba que cancela una reserva, el orden del ejecutor cambia, y «lista los horarios libres» empieza a fallar los martes en la integración continua pero nunca en el portátil de nadie.
 
-Meszaros cataloga esta familia de fallos bajo el mal olor de la prueba errática. Las pruebas que interactúan fallan cuando otra prueba cambia el estado compartido. Una prueba solitaria pasa en la suite completa pero falla cuando corre sola, porque dependía en secreto de una preparación que hizo otra prueba. Una prueba irrepetible pasa en la primera ejecución y falla en la segunda, porque la primera ejecución dejó datos en una base de datos. Cada una desperdicia horas, y cada una erosiona la confianza en la suite hasta que la gente empieza a volver a ejecutar las pruebas fallidas en lugar de leerlas, que es como empieza una cultura de [Prueba intermitente](../prueba-intermitente/).
+Meszaros cataloga esta familia de fallos bajo el mal olor de la prueba errática. Las pruebas que interactúan fallan cuando otra prueba cambia el estado compartido. Una prueba solitaria pasa en la suite completa pero falla cuando se ejecuta sola, porque dependía en secreto de una preparación que hizo otra prueba. Una prueba irrepetible pasa en la primera ejecución y falla en la segunda, porque la primera ejecución dejó datos en una base de datos. Cada una desperdicia horas, y cada una erosiona la confianza en la suite hasta que la gente empieza a volver a ejecutar las pruebas fallidas en lugar de leerlas, que es como empieza una cultura de [Prueba intermitente](../prueba-intermitente/).
 
 La causa de fondo en cada caso es la misma: estado que sobrevive a una sola prueba.
 
@@ -51,8 +51,8 @@ La causa de fondo en cada caso es la misma: estado que sobrevive a una sola prue
 
 - **El aislamiento les da significado a los fallos.** Si una prueba solo puede fallar por su propio código y el SUT, una prueba en rojo siempre significa algo.
 - **La preparación cuesta tiempo.** Construir un fixture por prueba repite trabajo, y para bases de datos o sistemas externos eso puede ser lento.
-- **Las pruebas deberían poder leerse solas.** Quien lee debería entender el estado inicial de una prueba sin desplazarse por otras pruebas ni recordar qué corrió antes.
-- **El paralelismo necesita independencia.** Los ejecutores modernos corren las pruebas de forma concurrente; el estado mutable compartido lo hace inseguro.
+- **Las pruebas deberían poder leerse solas.** Quien lee debería entender el estado inicial de una prueba sin desplazarse por otras pruebas ni recordar qué se ejecutó antes.
+- **El paralelismo necesita independencia.** Los ejecutores modernos ejecutan las pruebas de forma concurrente; el estado mutable compartido lo hace inseguro.
 - **Algunos fixtures persisten por sí solos.** Cualquier cosa escrita en una base de datos, un sistema de archivos o una cola sobrevive a la prueba a menos que alguien la quite.
 - **La repetición se cuela.** Construir todo por prueba puede llevar a preparación copiada y pegada, que es un coste de mantenimiento en sí.
 
@@ -174,7 +174,7 @@ describe("BookingService", () => {
 });
 ```
 
-Un fixture nuevo persistente para el almacén respaldado por PostgreSQL. Cada prueba recibe su propio esquema, creado y migrado antes de la prueba y eliminado después, para que las pruebas puedan correr en paralelo contra un solo servidor de base de datos y una ejecución que se cayó no deje nada con lo que una ejecución posterior pueda tropezar.
+Un fixture nuevo persistente para el almacén respaldado por PostgreSQL. Cada prueba recibe su propio esquema, creado y migrado antes de la prueba y eliminado después, para que las pruebas puedan ejecutarse en paralelo contra un solo servidor de base de datos y una ejecución que se cayó no deje nada con lo que una ejecución posterior pueda tropezar.
 
 ```typescript
 import { randomUUID } from "node:crypto";
@@ -217,13 +217,13 @@ test("postgres store: refuses to double-book a slot", () =>
   }));
 ```
 
-Crear un esquema y correr las migraciones por prueba es la opción más lenta. Las alternativas más baratas, en orden aproximado de velocidad creciente, son truncar las tablas en el desmontaje, envolver cada prueba en una [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction) que se revierte, y darle a cada prueba claves únicas (un ID de clínica nuevo por prueba) para que sus filas no puedan chocar con las de nadie más, incluso sin limpieza.
+Crear un esquema y ejecutar las migraciones por prueba es la opción más lenta. Las alternativas más baratas, en orden aproximado de velocidad creciente, son truncar las tablas en el desmontaje, envolver cada prueba en una [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction) que se revierte, y darle a cada prueba claves únicas (un ID de clínica nuevo por prueba) para que sus filas no puedan chocar con las de nadie más, incluso sin limpieza.
 
 ## Cuándo usarlo
 
 - Por defecto, para las pruebas unitarias. Construir objetos en memoria es lo bastante rápido como para que compartirlos rara vez valga el riesgo.
 - Siempre que las pruebas muten el fixture: reservar, cancelar, actualizar saldos, consumir mensajes.
-- Cuando las pruebas corren en paralelo o en orden aleatorio, algo que los ejecutores modernos hacen cada vez más por defecto.
+- Cuando las pruebas se ejecutan en paralelo o en orden aleatorio, algo que los ejecutores modernos hacen cada vez más por defecto.
 - Cuando te han dado problemas las pruebas que interactúan, solitarias o irrepetibles y necesitas recuperar la confianza en la suite.
 - Cuando la prueba debería documentar sus propias precondiciones para que quien lee pueda entenderla de forma aislada.
 - Para pruebas de integración contra una base de datos, usando la variante persistente con reversión de transacciones o claves únicas.
@@ -239,11 +239,11 @@ Crear un esquema y correr las migraciones por prueba es la opción más lenta. L
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las pruebas son independientes: el orden, el paralelismo y las nuevas ejecuciones no importan | La preparación corre una vez por prueba, lo que es lento para fixtures pesados |
+| Las pruebas son independientes: el orden, el paralelismo y las nuevas ejecuciones no importan | La preparación se ejecuta una vez por prueba, lo que es lento para fixtures pesados |
 | Los fallos apuntan a la prueba y al SUT, nunca a un vecino | Los fixtures persistentes necesitan un desmontaje fiable o claves únicas |
 | Cada prueba documenta su propio estado inicial | El código de preparación repetido puede crecer a menos que se factorice en funciones auxiliares |
 | Fomenta fixtures pequeños y mínimos | La preparación implícita en `beforeEach` puede esconder de qué depende una prueba |
-| Hace seguro correr cualquier prueba sola | Las bases de datos o contenedores por prueba pueden saturar los recursos de CI |
+| Hace seguro ejecutar cualquier prueba sola | Las bases de datos o contenedores por prueba pueden saturar los recursos de CI |
 
 La tensión central es aislamiento frente a velocidad. Un fixture nuevo compra la certeza de que el resultado de una prueba depende solo de la prueba, y lo paga con tiempo de preparación. Para fixtures en memoria ese coste es despreciable y la decisión es fácil. Para fixtures persistentes, reduce el coste antes de renunciar al aislamiento: revierte transacciones en lugar de recrear esquemas, usa claves únicas en lugar de limpieza, comparte solo las partes inmutables y caras (un servidor de base de datos, un contenedor) mientras mantienes nuevos los datos dentro de ellas. Ese híbrido te da la mayor parte de la velocidad de un fixture compartido con la mayor parte de la seguridad de un fixture nuevo.
 
@@ -258,7 +258,7 @@ La tensión central es aislamiento frente a velocidad. Un fixture nuevo compra l
 
 ## Usos conocidos
 
-- Los frameworks xUnit corren `setUp` antes de cada método de prueba por diseño: JUnit crea por defecto una nueva instancia de la clase de prueba por cada método de prueba, lo que les da a los campos un valor nuevo cada vez.
+- Los frameworks xUnit ejecutan `setUp` antes de cada método de prueba por diseño: JUnit crea por defecto una nueva instancia de la clase de prueba por cada método de prueba, lo que les da a los campos un valor nuevo cada vez.
 - Jest, Vitest, Mocha y el ejecutor de pruebas integrado de Node ofrecen los hooks `beforeEach` y `afterEach` para la preparación y el desmontaje por prueba.
 - Los fixtures de pytest tienen por defecto alcance de función, lo que crea un fixture nuevo para cada función de prueba.
 - `TestCase` de Django envuelve cada prueba en una transacción y la revierte, un fixture nuevo persistente a nivel de base de datos.

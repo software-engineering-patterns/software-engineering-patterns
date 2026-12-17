@@ -42,7 +42,7 @@ Separar el SQL de la lógica de la aplicación dándole a cada tabla una pasarel
 
 Heredas un servicio de envíos escrito con el patrón [Guion de transacción](../guion-de-transacción/). Cada guion construye su propio SQL: uno selecciona envíos por pedido, otro los selecciona por transportista y estado, un tercero actualiza números de seguimiento, y la pantalla de administración tiene su propio select con columnas ligeramente distintas. La columna `carrier_ref` se renombró a `tracking_number` el mes pasado, y tres de las ocho consultas se rompieron en producción porque nadie las encontró.
 
-Hay otros problemas también. Un guion construye una cláusula `WHERE` concatenando cadenas, una puerta abierta a la [inyección SQL](https://en.wikipedia.org/wiki/SQL_injection). La persona administradora de la base de datos quiere agregar un índice y pregunta qué consultas tocan la tabla `shipments`; nadie puede responder sin una búsqueda de texto completo. Y las pruebas unitarias de los guiones necesitan una base de datos real, porque el SQL está entretejido con la lógica.
+Hay otros problemas también. Un guion construye una cláusula `WHERE` concatenando cadenas, una puerta abierta a la [inyección SQL](https://en.wikipedia.org/wiki/SQL_injection). La persona administradora de la base de datos quiere añadir un índice y pregunta qué consultas tocan la tabla `shipments`; nadie puede responder sin una búsqueda de texto completo. Y las pruebas unitarias de los guiones necesitan una base de datos real, porque el SQL está entretejido con la lógica.
 
 Quieres el SQL de cada tabla en un solo lugar, detrás de una interfaz que los guiones puedan llamar, sin comprometerte con una capa completa de mapeo objeto-relacional.
 
@@ -232,7 +232,7 @@ Las ocho consultas de `shipments` ahora viven en `ShipmentGateway`. Renombrar un
 
 - Tienes un [Modelo de dominio](../modelo-de-dominio/) rico. Un [Mapeador de datos](../mapeador-de-datos/) o un [Repositorio](../repositorio/) encaja mejor, porque una pasarela de tabla obligaría a tus servicios a traducir filas a objetos a mano en todas partes.
 - Tu lógica es naturalmente por fila y quieres un objeto por cada registro; considera [Pasarela de datos de fila](../pasarela-de-datos-de-fila/) o [Registro activo](../registro-activo/).
-- Un mapeador objeto-relacional o un constructor de consultas ya te da consultas tipadas y componibles, y envolverlo otra vez agrega una capa sin beneficio.
+- Un mapeador objeto-relacional o un constructor de consultas ya te da consultas tipadas y componibles, y envolverlo otra vez añade una capa sin beneficio.
 - Las consultas son sobre todo informes ad hoc entre muchas tablas; una pasarela por tabla es la unidad equivocada, y un [Objeto de consulta](../objeto-de-consulta/) o un modelo de lectura dedicado encaja mejor.
 
 ## Ventajas y desventajas
@@ -245,7 +245,7 @@ Las ocho consultas de `shipments` ahora viven en `ShipmentGateway`. Renombrar un
 | Fácil de falsear en las pruebas | Las consultas entre tablas no pertenecen a ninguna pasarela en particular |
 | Encaja con estilos de código procedimentales y de conjuntos de registros | Sin rastreo de cambios integrado ni [Unidad de trabajo](../unidad-de-trabajo/) |
 
-La tensión central está entre la simplicidad y la abstracción. Una pasarela de datos de tabla es prácticamente la capa útil más delgada sobre una base de datos: oculta el SQL, no la estructura. Eso es exactamente lo que necesita el código de guiones de transacción y de módulos de tabla, y exactamente lo que no necesita un modelo de dominio, porque el dominio quiere objetos, no filas. La otra presión es la proliferación de métodos: cada filtro nuevo tiende a convertirse en un buscador nuevo. Mantén los buscadores nombrados según casos de uso reales, y cuando las combinaciones exploten, acepta un pequeño objeto de criterios en lugar de agregar `findByCarrierAndStatusAndDateRange`.
+La tensión central está entre la simplicidad y la abstracción. Una pasarela de datos de tabla es prácticamente la capa útil más delgada sobre una base de datos: oculta el SQL, no la estructura. Eso es exactamente lo que necesita el código de guiones de transacción y de módulos de tabla, y exactamente lo que no necesita un modelo de dominio, porque el dominio quiere objetos, no filas. La otra presión es la proliferación de métodos: cada filtro nuevo tiende a convertirse en un buscador nuevo. Mantén los buscadores nombrados según casos de uso reales, y cuando las combinaciones exploten, acepta un pequeño objeto de criterios en lugar de añadir `findByCarrierAndStatusAndDateRange`.
 
 ## Notas de implementación
 
@@ -266,7 +266,7 @@ La tensión central está entre la simplicidad y la abstracción. Una pasarela d
 ## Patrones relacionados
 
 - [Pasarela de datos de fila](../pasarela-de-datos-de-fila/): un objeto por fila en lugar de uno por tabla.
-- [Registro activo](../registro-activo/): una pasarela de fila con lógica de negocio agregada.
+- [Registro activo](../registro-activo/): una pasarela de fila con lógica de negocio añadida.
 - [Mapeador de datos](../mapeador-de-datos/): mapea objetos de dominio ricos a tablas; úsalo con un modelo de dominio.
 - [Repositorio](../repositorio/): una interfaz parecida a una colección sobre agregados de dominio, a menudo construida encima de mapeadores.
 - [Pasarela](../pasarela/): el patrón general que este especializa.

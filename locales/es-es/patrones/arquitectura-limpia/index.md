@@ -46,7 +46,7 @@ La pregunta que responde toda arquitectura es qué partes dependen de cuáles. A
 - **Los casos de uso deberían ser visibles.** Quien lee la base de código debería ver «reservar existencias» y «liberar reserva», no «controladores» y «modelos».
 - **Varios mecanismos de entrega comparten las mismas reglas.** La web, los trabajos por lotes, los consumidores de mensajes y las pruebas invocan los mismos casos de uso.
 - **La lógica de presentación es difícil de probar** cuando está enredada con el toolkit de la interfaz de usuario.
-- **Las fronteras cuestan.** Cada frontera agrega interfaces y estructuras de datos; un juego completo de fronteras para cada funcionalidad puede duplicar el código.
+- **Las fronteras cuestan.** Cada frontera añade interfaces y estructuras de datos; un juego completo de fronteras para cada funcionalidad puede duplicar el código.
 - **Los frameworks quieren adueñarse de tu código.** Heredar de las clases base de un framework ata tus reglas a la vida del framework.
 
 ## Solución
@@ -272,7 +272,7 @@ El trabajo nocturno de pedidos pendientes recibe su propio controlador y su prop
 - En prototipos y herramientas de vida corta.
 - Cuando los juegos completos de modelo de solicitud, modelo de respuesta, presentador y modelo de vista para cada caso de uso abrumarían a un equipo pequeño. El mismo Martin trata las fronteras parciales como una opción más barata.
 - Cuando las convenciones de un framework te dan la mayor parte del valor y es poco probable que el equipo lo reemplace. Luchar contra el framework tiene su propio coste.
-- Cuando las funcionalidades cambian como rebanadas verticales completas y los anillos horizontales compartidos agregan fricción; considera la [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/).
+- Cuando las funcionalidades cambian como rebanadas verticales completas y los anillos horizontales compartidos añaden fricción; considera la [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/).
 
 ## Ventajas y desventajas
 
@@ -291,7 +291,7 @@ La tensión central es la protección frente a la ceremonia. Cada frontera evita
 - **Las dependencias, no las llamadas, definen la regla.** El interactor llama al presentador, y aun así no depende de él. Revisa las importaciones, no los grafos de llamadas.
 - **Mantén simples los modelos de solicitud y de respuesta.** No pases entidades ni filas del ORM a través de las fronteras; pasa estructuras de datos con la forma del caso de uso.
 - **Un valor de retorno puede reemplazar a la frontera de salida.** En los servicios de TypeScript, muchos equipos hacen que el interactor devuelva el modelo de respuesta y dejan que el controlador se lo entregue a un presentador. La Regla de dependencias se sigue cumpliendo; solo pierdes la posibilidad de que el caso de uso presente más de una vez.
-- **Imponla con herramientas.** Pon los círculos en paquetes separados o agrega reglas de lint de fronteras de importación, y considera el [Principio de dependencias estables](../principio-de-dependencias-estables/) al decidir a dónde va el código compartido.
+- **Imponla con herramientas.** Pon los círculos en paquetes separados o añade reglas de lint de fronteras de importación, y considera el [Principio de dependencias estables](../principio-de-dependencias-estables/) al decidir a dónde va el código compartido.
 - **Organiza por caso de uso, no solo por círculo.** Dentro de cada círculo, agrupa los archivos por funcionalidad para que las carpetas de primer nivel digan «reservas» y «facturación», lo que Martin llama una arquitectura que grita.
 - **Conoce a la familia.** La [Arquitectura hexagonal](../arquitectura-hexagonal/) tiene un interior y un exterior con puertos. La [Arquitectura de cebolla](../arquitectura-de-cebolla/) nombra anillos alrededor de un modelo de dominio. La Arquitectura limpia nombra cuatro círculos y detalla cómo los cruzan los datos. La idea compartida es la regla de dependencias hacia dentro, así que el código que sigue una normalmente está cerca de las otras.
 

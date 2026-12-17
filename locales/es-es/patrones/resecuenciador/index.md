@@ -41,7 +41,7 @@ Restaurar un orden conocido en un flujo de mensajes relacionados después de que
 
 Un proveedor de pagos te envía eventos de cuenta mediante webhooks: `funds.deposited`, `funds.reserved`, `funds.captured`, `funds.released`. Cada evento lleva el ID de la cuenta y un número de secuencia con alcance de cuenta. Tu proyección de saldo debe aplicarlos en orden, porque aplicar «captured» antes de «reserved» hace que el saldo disponible sea negativo por un momento y dispara una alerta de fraude.
 
-Pero los webhooks los entrega una flota de emisores por conexiones HTTP separadas, se reintentan cuando fallan y, de tu lado, los procesan varias instancias detrás de un balanceador de carga. El evento 42 puede llegar antes que el 41. El evento 40 puede reintentarse y volver a llegar después del 43. Nada en la red garantiza el orden, y tú agregaste el paralelismo a propósito para tener rendimiento.
+Pero los webhooks los entrega una flota de emisores por conexiones HTTP separadas, se reintentan cuando fallan y, de tu lado, los procesan varias instancias detrás de un balanceador de carga. El evento 42 puede llegar antes que el 41. El evento 40 puede reintentarse y volver a llegar después del 43. Nada en la red garantiza el orden, y tú añadiste el paralelismo a propósito para tener rendimiento.
 
 El mismo problema aparece después de un [Divisor](../divisor/) y un grupo de [Consumidores en competencia](../consumidores-en-competencia/): los elementos terminan en el orden en que los trabajadores hayan querido procesarlos, y un sistema posterior que los espera en el orden del documento ve un caos. En general, esto es la [entrega fuera de orden](https://en.wikipedia.org/wiki/Out-of-order_delivery), y cada vez que cambias una sola tubería por varias en paralelo, la invitas.
 
@@ -260,7 +260,7 @@ Esta versión en memoria supone que todos los eventos de una cuenta dada llegan 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Restaura el orden sin renunciar al paralelismo anterior | Agrega latencia: un mensaje tardío retrasa todo lo que viene detrás |
+| Restaura el orden sin renunciar al paralelismo anterior | Añade latencia: un mensaje tardío retrasa todo lo que viene detrás |
 | Mantiene simple la lógica sensible al orden más adelante | Con estado, con búferes que necesitan límites y persistencia |
 | Detecta de forma explícita los mensajes faltantes | La gestión de huecos es una decisión de negocio sin un valor predeterminado seguro |
 | Descarta duplicados y reintentos obsoletos como efecto secundario | Requiere números de secuencia sin huecos del productor |

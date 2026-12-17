@@ -218,7 +218,7 @@ Dos detalles importan. El líder local incrementa su propia entrada en el vector
 | Latencia de escritura local en cada ubicación | Las escrituras concurrentes entran en conflicto y deben resolverse |
 | Cada ubicación sigue escribiendo durante las particiones de red | Las invariantes entre ubicaciones no pueden hacerse cumplir |
 | Tolera la pérdida de un centro de datos completo | La lógica de resolución de conflictos es sutil y difícil de probar |
-| Admite clientes sin conexión y edición colaborativa | La topología de replicación, los ciclos y los cambios de esquema agregan carga operativa |
+| Admite clientes sin conexión y edición colaborativa | La topología de replicación, los ciclos y los cambios de esquema añaden carga operativa |
 | Los cambios se propagan en segundo plano, desacoplando las regiones | Quienes leen en distintas regiones ven datos distintos por un rato |
 
 La tensión central está entre la disponibilidad y el acuerdo. Cada líder confirma las escrituras sin preguntarles a los demás, que es exactamente lo que hace que el sistema sea rápido y tolerante a las particiones, y exactamente por qué nunca puede prometer que todos estén de acuerdo en este momento. Compras disponibilidad con conflictos. Mantén pequeño el recuento evitando los conflictos con el enrutamiento por región de origen, reduciendo lo que puede entrar en conflicto a campos independientes y usando tipos de datos cuyas fusiones son correctas por construcción.

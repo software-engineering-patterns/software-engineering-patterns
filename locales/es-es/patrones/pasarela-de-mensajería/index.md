@@ -249,7 +249,7 @@ La pasarela convierte los resultados a nivel de mensajería en excepciones de do
 
 ## Cuándo no usarlo
 
-- La aplicación es en sí un pipeline de procesadores de mensajes (enrutadores, filtros, traductores), donde los mensajes son el dominio. Ocultarlos agrega indirección sin beneficio.
+- La aplicación es en sí un pipeline de procesadores de mensajes (enrutadores, filtros, traductores), donde los mensajes son el dominio. Ocultarlos añade indirección sin beneficio.
 - No puedes modificar la aplicación, o esta debería seguir sin saber nada de mensajería. Un [Adaptador de canal](../adaptador-de-canal/) la conecta desde fuera.
 - Necesitas recibir mensajes e invocar lógica de la aplicación. Ese es el trabajo de un [Activador de servicios](../activador-de-servicios/), la contraparte de entrada de la pasarela.
 - La pasarela ocultaría la latencia y los modos de fallo que quienes llaman deben gestionar. Si quienes llaman necesitan saber que una operación es asíncrona y puede terminar horas después, modela eso de forma explícita en lugar de disfrazarlo como una llamada a método que devuelve un valor.

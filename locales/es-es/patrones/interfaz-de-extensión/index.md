@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-Con la Interfaz de extensión, un componente no presenta una sola interfaz que crece sin fin. Presenta varias pequeñas, cada una describiendo un rol o una capacidad, más una interfaz raíz mediante la cual un cliente pregunta «¿soportas esto?» y recibe esa interfaz o un «no» claro. Las capacidades nuevas llegan como interfaces nuevas, las interfaces viejas nunca cambian y los clientes solo dependen de las partes que usan. El [Component Object Model](https://en.wikipedia.org/wiki/Component_Object_Model) (COM) de Microsoft, con `IUnknown::QueryInterface`, es el ejemplo más conocido.
+Con la Interfaz de extensión, un componente no presenta una sola interfaz que crece sin fin. Presenta varias pequeñas, cada una describiendo un rol o una capacidad, más una interfaz raíz mediante la cual un cliente pregunta «¿soportas esto?» y recibe esa interfaz o un «no» claro. Las capacidades nuevas llegan como interfaces nuevas, las interfaces antiguas nunca cambian y los clientes solo dependen de las partes que usan. El [Component Object Model](https://en.wikipedia.org/wiki/Component_Object_Model) (COM) de Microsoft, con `IUnknown::QueryInterface`, es el ejemplo más conocido.
 
 ## Intención
 
@@ -33,11 +33,11 @@ Permitir que un componente exporte varias interfaces, para evitar que las interf
 
 ## Problema
 
-Supón que tu plataforma de comercio integra varios proveedores de pago detrás de una interfaz `PaymentProvider`. Al principio tenía dos métodos: `authorize` y `capture`. Luego el procesador de tarjetas agregó reembolsos, así que `refund` se unió a la interfaz. Luego las suscripciones, así que `createSubscription` y `cancelSubscription`. Luego la gestión de disputas. Luego los desafíos de 3-D Secure.
+Supón que tu plataforma de comercio integra varios proveedores de pago detrás de una interfaz `PaymentProvider`. Al principio tenía dos métodos: `authorize` y `capture`. Luego el procesador de tarjetas añadió reembolsos, así que `refund` se unió a la interfaz. Luego las suscripciones, así que `createSubscription` y `cancelSubscription`. Luego la gestión de disputas. Luego los desafíos de 3-D Secure.
 
 Ahora hay doce métodos, y la mayoría de los proveedores implementan solo algunos. El proveedor de transferencias bancarias que se usa en dos mercados europeos no puede hacer suscripciones ni disputas, así que su clase está llena de métodos que lanzan `new Error("not supported")`. Quienes llaman no pueden saber por el tipo qué métodos funcionarán; se enteran en producción. La pantalla de reembolsos del back-office llama a `provider.refund` para una transferencia bancaria y recibe una excepción que el agente de soporte no entiende.
 
-El versionado es peor. El procesador de tarjetas publica una API de reembolsos que soporta reembolsos parciales con códigos de motivo. Cambiar `refund(paymentId)` a `refund(paymentId, amount, reason)` rompe a la vez a cada llamador y a cada proveedor. Agregar `refundV2` al lado hace la interfaz todavía más fea. Cada cambio a la única interfaz grande se propaga por cada implementación y cada cliente, que es exactamente contra lo que advierte el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
+El versionado es peor. El procesador de tarjetas publica una API de reembolsos que soporta reembolsos parciales con códigos de motivo. Cambiar `refund(paymentId)` a `refund(paymentId, amount, reason)` rompe a la vez a cada llamador y a cada proveedor. Añadir `refundV2` al lado hace la interfaz todavía más fea. Cada cambio a la única interfaz grande se propaga por cada implementación y cada cliente, que es exactamente contra lo que advierte el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
 
 ## Contexto y fuerzas
 
@@ -50,7 +50,7 @@ El versionado es peor. El procesador de tarjetas publica una API de reembolsos q
 
 ## Solución
 
-Divide la funcionalidad del componente en interfaces de extensión separadas, cada una cohesiva en torno a un rol. Dale a cada componente una interfaz raíz cuya única operación esencial sea devolver una interfaz de extensión solicitada por su identificador, o indicar que no está soportada. Los clientes empiezan desde la raíz (o desde cualquier interfaz de extensión, que también da acceso a la raíz), consultan la capacidad que necesitan y la usan. Cuando el componente necesita una capacidad nueva o cambiada, agregas una interfaz de extensión nueva con un identificador nuevo y dejas intactas las existentes.
+Divide la funcionalidad del componente en interfaces de extensión separadas, cada una cohesiva en torno a un rol. Dale a cada componente una interfaz raíz cuya única operación esencial sea devolver una interfaz de extensión solicitada por su identificador, o indicar que no está soportada. Los clientes empiezan desde la raíz (o desde cualquier interfaz de extensión, que también da acceso a la raíz), consultan la capacidad que necesitan y la usan. Cuando el componente necesita una capacidad nueva o cambiada, añades una interfaz de extensión nueva con un identificador nuevo y dejas intactas las existentes.
 
 Los participantes son:
 
@@ -101,7 +101,7 @@ classDiagram
     BankTransferProvider ..> Refunds : provides
 ```
 
-Ambos proveedores implementan la interfaz raíz. El procesador de tarjetas ofrece cuatro interfaces de extensión, el proveedor de transferencias bancarias dos. Un cliente que necesita reembolsos parciales pide `PartialRefunds`; el procesador de tarjetas la devuelve, el proveedor de transferencias bancarias no devuelve nada y el cliente toma su ruta alternativa. La interfaz `Refunds` original sigue existiendo sin cambios, así que los clientes más viejos siguen funcionando.
+Ambos proveedores implementan la interfaz raíz. El procesador de tarjetas ofrece cuatro interfaces de extensión, el proveedor de transferencias bancarias dos. Un cliente que necesita reembolsos parciales pide `PartialRefunds`; el procesador de tarjetas la devuelve, el proveedor de transferencias bancarias no devuelve nada y el cliente toma su ruta alternativa. La interfaz `Refunds` original sigue existiendo sin cambios, así que los clientes más antiguos siguen funcionando.
 
 ## Ejemplo
 
@@ -239,7 +239,7 @@ declare const providers: Record<string, ComponentRoot>;
 const canPartiallyRefund = providers["sepa-transfer"]?.queryExtension(PartialRefundsExt) !== undefined;
 ```
 
-Cuando más adelante el procesador de tarjetas agregue una API de reembolsos con metadatos, publicas `payments.partial-refunds/2` como un identificador y una interfaz nuevos. Los componentes que la soportan ofrecen ambas versiones; los clientes se actualizan cuando están listos.
+Cuando más adelante el procesador de tarjetas añada una API de reembolsos con metadatos, publicas `payments.partial-refunds/2` como un identificador y una interfaz nuevos. Los componentes que la soportan ofrecen ambas versiones; los clientes se actualizan cuando están listos.
 
 ## Cuándo usarlo
 
@@ -253,7 +253,7 @@ Cuando más adelante el procesador de tarjetas agregue una API de reembolsos con
 
 - Todas las implementaciones soportan las mismas operaciones. Una sola interfaz cohesiva es más simple y el compilador la verifica por completo.
 - Controlas cada cliente y cada implementación y puedes cambiarlos juntos. Refactoriza la interfaz en lugar de versionarla.
-- Quieres agregar comportamiento a objetos existentes desde fuera, sin la cooperación del componente. Eso es el [Objeto de extensión](../objeto-de-extensión/), donde las extensiones se adjuntan y se gestionan por separado.
+- Quieres añadir comportamiento a objetos existentes desde fuera, sin la cooperación del componente. Eso es el [Objeto de extensión](../objeto-de-extensión/), donde las extensiones se adjuntan y se gestionan por separado.
 - Un objeto necesita asumir roles distintos a lo largo de su vida, según el contexto. El [Objeto rol](../objeto-rol/) modela los roles de forma explícita como objetos adjuntos.
 - La necesidad real es convertir una interfaz en otra para un solo cliente. Usa un [Adaptador](../adaptador/).
 
@@ -261,9 +261,9 @@ Cuando más adelante el procesador de tarjetas agregue una API de reembolsos con
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las interfaces existentes nunca cambian, así que los clientes viejos siguen funcionando | Los clientes deben manejar «no soportado» en tiempo de ejecución, cosa que el compilador no puede obligar |
+| Las interfaces existentes nunca cambian, así que los clientes antiguos siguen funcionando | Los clientes deben manejar «no soportado» en tiempo de ejecución, cosa que el compilador no puede obligar |
 | Las implementaciones ofrecen solo lo que de verdad soportan | Más interfaces e identificadores que nombrar, documentar y versionar |
-| Los clientes dependen solo de las capacidades que usan | Consultar agrega indirección y un pequeño coste en tiempo de ejecución |
+| Los clientes dependen solo de las capacidades que usan | Consultar añade indirección y un pequeño coste en tiempo de ejecución |
 | Las capacidades se pueden descubrir, lo que habilita interfaces adaptables y alternativas | Es difícil ver la superficie completa de un componente sin consultar o leer la documentación |
 | Soporta la evolución independiente de los componentes y los clientes | Las reglas de identidad (¿consultar dos veces devuelve el mismo objeto?) deben definirse y respetarse |
 
@@ -271,7 +271,7 @@ La tensión central está entre la seguridad estática y la evolución independi
 
 ## Notas de implementación
 
-- **Trata las interfaces publicadas como inmutables.** Cambiar una interfaz después de publicarla anula el patrón. Agrega un identificador nuevo, y pon una versión en el nombre.
+- **Trata las interfaces publicadas como inmutables.** Cambiar una interfaz después de publicarla anula el patrón. Añade un identificador nuevo, y pon una versión en el nombre.
 - **Define las reglas de consulta.** COM especifica que las consultas son reflexivas, simétricas y transitivas, y que consultar la raíz siempre devuelve la misma identidad. Escribe reglas equivalentes para tu modelo de componentes.
 - **Usa tokens tipados, no cadenas.** Un identificador con tipo fantasma, como en el ejemplo, ata el token a la interfaz para que quienes llaman no necesiten conversiones.
 - **Ofrece un listado de capacidades.** `supportedExtensions()` ayuda a las herramientas de administración, al diagnóstico y a las pruebas, aunque los clientes deberían seguir consultando en lugar de analizar la lista.
@@ -295,7 +295,7 @@ La tensión central está entre la seguridad estática y la evolución independi
 - [Adaptador](../adaptador/): una interfaz de extensión a veces se implementa como un adaptador interno sobre el núcleo del componente.
 - [Plugin](../plugin/) y [Configurador de componentes](../configurador-de-componentes/): cargan componentes cuyas capacidades los clientes descubren luego mediante interfaces de extensión.
 - [Interfaz separada](../interfaz-separada/): publica las interfaces en un paquete separado de sus implementaciones, lo que encaja con interfaces de extensión versionadas de forma independiente.
-- [Principio abierto-cerrado](../principio-abierto-cerrado/): las capacidades nuevas se agregan como interfaces nuevas, sin modificar las publicadas.
+- [Principio abierto-cerrado](../principio-abierto-cerrado/): las capacidades nuevas se añaden como interfaces nuevas, sin modificar las publicadas.
 
 ## Referencias y lecturas adicionales
 

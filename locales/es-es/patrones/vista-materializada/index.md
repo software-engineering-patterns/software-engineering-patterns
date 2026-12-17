@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Una vista materializada es una copia de los datos que se reorganizó por adelantado para un tipo particular de consulta. En lugar de unir, filtrar y agregar en el momento de la lectura, haces ese trabajo una vez cuando cambian los datos de origen y guardas el resultado. Las lecturas se vuelven búsquedas baratas; el coste se mueve al camino de escritura y a mantener la vista al día.
+Una vista materializada es una copia de los datos que se reorganizó por adelantado para un tipo particular de consulta. En lugar de unir, filtrar y añadir en el momento de la lectura, haces ese trabajo una vez cuando cambian los datos de origen y guardas el resultado. Las lecturas se vuelven búsquedas baratas; el coste se mueve al camino de escritura y a mantener la vista al día.
 
 ## También conocido como
 
@@ -44,7 +44,7 @@ Imagina una tienda en línea cuyos pedidos viven en una base de datos de documen
 
 Ahora la página de la cuenta necesita mostrarle a cada cliente un resumen: cuántos pedidos ha hecho, cuánto ha gastado este año, cuál fue su pedido más reciente y cuántos pedidos siguen en tránsito. Con el modelo actual, cada vista de la página carga cada pedido de ese cliente y suma las cosas. Para un cliente con tres pedidos eso está bien. Para una cuenta empresarial con 40 000 pedidos tarda segundos, lee megabytes y se ejecuta en cada carga de página. El panel de soporte tiene el mismo problema para todos los clientes, y el equipo de finanzas quiere los ingresos por producto por día, lo que significa escanear cada pedido jamás hecho.
 
-Podrías cambiar el esquema de los pedidos para que se adapte a esas consultas, pero entonces el camino de escritura empeora, y la siguiente consulta querrá otra forma igualmente. Podrías agregar una caché, pero una caché guarda el resultado de la consulta lenta después de los hechos; la primera lectura sigue siendo lenta, y todavía necesitas saber cuándo descartar el valor en caché. El problema de fondo es que los datos están guardados con la forma que le conviene al escritor, y el lector quiere otra forma.
+Podrías cambiar el esquema de los pedidos para que se adapte a esas consultas, pero entonces el camino de escritura empeora, y la siguiente consulta querrá otra forma igualmente. Podrías añadir una caché, pero una caché guarda el resultado de la consulta lenta después de los hechos; la primera lectura sigue siendo lenta, y todavía necesitas saber cuándo descartar el valor en caché. El problema de fondo es que los datos están guardados con la forma que le conviene al escritor, y el lector quiere otra forma.
 
 ## Contexto y fuerzas
 
@@ -225,7 +225,7 @@ Tres detalles cargan el peso aquí. La revisión de la secuencia por pedido hace
 
 ## Cuándo no usarlo
 
-- El origen es simple y la consulta ya es rápida con un índice ordinario. Agrega primero el índice; una [Tabla de índices](../tabla-de-índices/) o un índice de la base de datos es mucho más barato de operar.
+- El origen es simple y la consulta ya es rápida con un índice ordinario. Añade primero el índice; una [Tabla de índices](../tabla-de-índices/) o un índice de la base de datos es mucho más barato de operar.
 - Los lectores necesitan datos estrictamente actuales justo después de una escritura, como un saldo de cuenta usado para autorizar un retiro. Una vista atrasada mentirá en el peor momento.
 - Los datos cambian mucho con más frecuencia de lo que se leen. Gastarías la mayor parte de tu capacidad actualizando una vista que nadie mira.
 - El resultado de una consulta lenta solo necesita reutilizarse por un rato. La [Caché lateral](../caché-lateral/) es más simple: calcula bajo demanda y expira, sin un flujo de cambios que operar.

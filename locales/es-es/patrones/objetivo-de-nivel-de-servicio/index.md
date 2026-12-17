@@ -15,7 +15,7 @@ tags:
 related:
   - presupuesto-de-errores
   - señales-doradas
-  - monitoreo-sintético
+  - monitorización-sintética
   - métricas-de-aplicación
   - manual-de-operaciones
   - postmortem-sin-culpa
@@ -65,7 +65,7 @@ La forma recomendada de un SLI es una proporción de eventos buenos entre evento
 Los participantes son:
 
 - **Especificación del SLI**: qué cuenta como un evento bueno y un evento válido, en lenguaje sencillo. Por ejemplo, «una petición a la API de checkout es buena si devuelve un estado que no sea `5xx` en menos de 500 ms; las verificaciones de salud y las peticiones de las pruebas de carga internas no son válidas».
-- **Implementación del SLI**: dónde se mide: logs del balanceador de carga, métricas de la aplicación, telemetría del lado del cliente o sondas de [Monitoreo sintético](../monitoreo-sintético/). Medir más cerca de la persona usuaria es más preciso y por lo general más difícil.
+- **Implementación del SLI**: dónde se mide: logs del balanceador de carga, métricas de la aplicación, telemetría del lado del cliente o sondas de [Monitorización sintética](../monitorización-sintética/). Medir más cerca de la persona usuaria es más preciso y por lo general más difícil.
 - **Objetivo y ventana**: el valor objetivo (99,9 %) y el periodo al que se aplica, por lo general 28 o 30 días móviles.
 - **Partes interesadas y política**: la persona dueña del producto, el equipo del servicio y a menudo el equipo de guardia acuerdan el objetivo y lo que pasa cuando no se cumple. Ese acuerdo es la política del [Presupuesto de errores](../presupuesto-de-errores/).
 - **Informes y alertas**: los paneles muestran el cumplimiento a lo largo de la ventana; las alertas se disparan cuando el servicio está consumiendo demasiado rápido su falta de fiabilidad permitida.
@@ -236,7 +236,7 @@ La tensión central está entre la precisión y el significado. Los SLI más fá
 - **Escribe primero la especificación en lenguaje sencillo.** «Un evento bueno es...» resuelve discusiones que los paneles no pueden.
 - **Prefiere ventanas móviles para operar y ventanas de calendario para informar.** Una ventana móvil de 28 días siempre contiene cuatro de cada día de la semana, lo que evita los artefactos de la estacionalidad semanal.
 - **Excluye lo que no es tráfico de personas usuarias.** Las verificaciones de salud, las pruebas de carga y las verificaciones sintéticas distorsionan la proporción. Decide de forma explícita si los errores del cliente (`4xx`) se excluyen o cuentan como buenos.
-- **Cuidado con el tráfico bajo.** Con cien peticiones al día, un solo fallo es una caída del 1 %. Usa ventanas más largas, agrega servicios relacionados o suma tráfico sintético.
+- **Cuidado con el tráfico bajo.** Con cien peticiones al día, un solo fallo es una caída del 1 %. Usa ventanas más largas, añade servicios relacionados o suma tráfico sintético.
 - **Alerta sobre la tasa de consumo, no sobre las bajadas del SLI.** Llama a alguien cuando el presupuesto se esté consumiendo lo bastante rápido para agotarse pronto. La página de [Presupuesto de errores](../presupuesto-de-errores/) cubre la aritmética.
 - **Revisa los SLO con regularidad.** Revisa los objetivos cada trimestre y después de los incidentes grandes. Un SLO incumplido es una entrada natural para un [Postmortem sin culpa](../postmortem-sin-culpa/).
 - **Mantenlos como código.** Varias herramientas te permiten declarar los SLO en YAML o en código y generar reglas de registro, paneles y alertas a partir de la misma fuente.
@@ -252,7 +252,7 @@ La tensión central está entre la precisión y el significado. Los SLI más fá
 
 - [Presupuesto de errores](../presupuesto-de-errores/): la falta de fiabilidad permitida que implica un SLO, más la política para gastarla; el SLO y el presupuesto son dos caras de un solo acuerdo.
 - [Señales doradas](../señales-doradas/): buenos puntos de partida para los SLI, sobre todo los errores y la latencia.
-- [Monitoreo sintético](../monitoreo-sintético/): una fuente de datos de SLI para los servicios de poco tráfico y los caminos externos.
+- [Monitorización sintética](../monitorización-sintética/): una fuente de datos de SLI para los servicios de poco tráfico y los caminos externos.
 - [Métricas de aplicación](../métricas-de-aplicación/): la instrumentación a partir de la cual se calculan los SLI.
 - [Lanzamiento canario](../lanzamiento-canario/): compara el SLI del canario con la línea base para decidir si seguir.
 - [Manual de operaciones](../manual-de-operaciones/): cada alerta basada en un SLO debería enlazar a uno que explique cómo responder.

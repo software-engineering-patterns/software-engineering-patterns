@@ -217,10 +217,10 @@ La tensión central está entre el coste que les impones a los atacantes y el co
 - **Conoce los límites de bcrypt.** bcrypt usa solo los primeros 72 bytes de la entrada. Pon un tope de 72 bytes a las contraseñas o aplica un prehash con cuidado (HMAC con una pimienta, codificado en base64), porque los prehashes binarios crudos pueden contener bytes nulos que algunas implementaciones truncan.
 - **Actualiza los hashes heredados sin esperar.** Envuelve los hashes antiguos: guarda `scrypt(md5_hash)` para cada persona ahora, marca la fila como envuelta y reemplázala con un hash directo en el siguiente login. Eso cierra la exposición de inmediato.
 - **Mantén las pimientas fuera de la base de datos.** Si usas una, guárdala en un gestor de secretos o en un módulo de seguridad de hardware y planifica cómo rotarla, porque rotarla requiere un restablecimiento o una pimienta versionada.
-- **Haz el hash fuera del event loop.** En Node.js, el `scrypt` asíncrono corre en el pool de hilos de libuv; dimensiona el pool (`UV_THREADPOOL_SIZE`) para los logins concurrentes.
+- **Haz el hash fuera del event loop.** En Node.js, el `scrypt` asíncrono se ejecuta en el pool de hilos de libuv; dimensiona el pool (`UV_THREADPOOL_SIZE`) para los logins concurrentes.
 - **Nunca registres contraseñas.** Quítalas de los logs de solicitudes, los informes de errores y la analítica, incluidos los intentos fallidos, que a menudo contienen una contraseña escrita en el campo de usuario.
 - **Compara contra contraseñas filtradas.** NIST SP 800-63B recomienda rechazar en el registro y en el cambio las contraseñas que aparecen en compendios de brechas conocidas.
-- **Prueba con parámetros bajos.** Inyecta los parámetros para que las pruebas unitarias corran con un coste diminuto, mientras una prueba de integración fija los valores de producción.
+- **Prueba con parámetros bajos.** Inyecta los parámetros para que las pruebas unitarias se ejecuten con un coste diminuto, mientras una prueba de integración fija los valores de producción.
 
 ## Usos conocidos
 

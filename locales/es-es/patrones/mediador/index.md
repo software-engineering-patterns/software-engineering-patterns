@@ -47,7 +47,7 @@ Piensa en el formulario de checkout de una tienda en línea. Tiene un selector d
 - Un código promocional desconocido muestra un error.
 - Pagar está habilitado solo cuando cada campo obligatorio es válido.
 
-La primera versión puso esta lógica en los manejadores de cambio de los widgets. El selector de país tenía referencias al selector de región, al selector de envío y al botón Pagar. El campo promocional tenía una referencia al botón Pagar. La casilla de regalo tenía una referencia al campo de mensaje y al botón Pagar. Cada regla nueva agregaba otra referencia. Con seis widgets hay hasta treinta enlaces dirigidos posibles entre ellos, y el equipo había cableado una docena.
+La primera versión puso esta lógica en los manejadores de cambio de los widgets. El selector de país tenía referencias al selector de región, al selector de envío y al botón Pagar. El campo promocional tenía una referencia al botón Pagar. La casilla de regalo tenía una referencia al campo de mensaje y al botón Pagar. Cada regla nueva añadía otra referencia. Con seis widgets hay hasta treinta enlaces dirigidos posibles entre ellos, y el equipo había cableado una docena.
 
 Las consecuencias eran previsibles. El selector de país no se podía reutilizar en la página de configuración de la cuenta, porque insistía en hablar con un selector de envío que esa página no tenía. La lógica de «¿está completo el formulario?» estaba duplicada en cuatro manejadores y uno no coincidía con los demás, así que Pagar a veces se habilitaba sin método de envío. Para entender qué pasa cuando un cliente cambia el país, tenías que leer todos los manejadores.
 
@@ -314,7 +314,7 @@ form.pay.click();
 - Quieres reutilizar componentes que actualmente no se pueden separar de sus vecinos.
 - El comportamiento repartido entre varias clases debería poder personalizarse sin crear subclases de cada una; en su lugar reemplazas al mediador.
 - Varios servicios o módulos deben coordinarse a través de un flujo de varios pasos, y quieres ese flujo definido en un solo lugar (la versión a nivel de servicios es la [Orquestación](../orquestación/) o un [Gestor de procesos](../gestor-de-procesos/)).
-- Los componentes deberían poder agregarse o quitarse sin editar todos los demás.
+- Los componentes deberían poder añadirse o quitarse sin editar todos los demás.
 
 ## Cuándo no usarlo
 

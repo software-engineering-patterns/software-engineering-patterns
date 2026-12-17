@@ -51,7 +51,7 @@ Esto es [movimiento lateral](https://en.wikipedia.org/wiki/Lateral_movement_(cyb
 
 ## Contexto y fuerzas
 
-- **El perímetro se disolvió.** Las personas trabajan desde casa, los servicios corren en varias nubes y los socios se conectan por APIs. No hay un único interior que defender.
+- **El perímetro se disolvió.** Las personas trabajan desde casa, los servicios se ejecutan en varias nubes y los socios se conectan por APIs. No hay un único interior que defender.
 - **Las credenciales se roban.** El phishing, el malware y los tokens filtrados son rutina. Un modelo que confía en cualquiera que entró una vez fracasa gravemente cuando se filtra una credencial.
 - **El contexto cambia.** Un dispositivo que tenía los parches al día ayer puede estar comprometido hoy. Una sesión legítima a las 9:00 puede ser secuestrada al mediodía.
 - **Cada verificación cuesta latencia e ingeniería.** Autenticar y autorizar cada solicitud, y reunir señales del dispositivo y de la carga de trabajo, añade trabajo a cada ruta de llamada.
@@ -67,7 +67,7 @@ Los componentes lógicos de SP 800-207 son:
 - **Motor de políticas (PE)**: decide si concede el acceso a un recurso, usando la política más entradas como la identidad, la postura del dispositivo, la inteligencia de amenazas y los logs de actividad.
 - **Administrador de políticas (PA)**: ejecuta la decisión del motor estableciendo o cerrando la sesión, por ejemplo emitiendo una credencial de corta duración. Juntos, el PE y el PA forman el punto de decisión de políticas.
 - **[Punto de aplicación de políticas](../punto-de-aplicación-de-políticas/) (PEP)**: está en la ruta de la solicitud, delante del recurso, y permite o bloquea el tráfico según la decisión.
-- **Sujeto, carga de trabajo y dispositivo**: la persona usuaria, el software que llama y la máquina en la que corre. Cada uno tiene una identidad verificada.
+- **Sujeto, carga de trabajo y dispositivo**: la persona usuaria, el software que llama y la máquina en la que se ejecuta. Cada uno tiene una identidad verificada.
 - **Fuentes de señales**: proveedor de identidad, gestión de dispositivos, autoridad certificadora, fuentes de amenazas y logs.
 
 Los bloques prácticos son una autenticación fuerte de las personas usuarias (normalmente con [Autenticación multifactor](../autenticación-multifactor/)), la identidad de las cargas de trabajo mediante [TLS mutuo](../tls-mutuo/) con certificados de corta duración, [Tokens de acceso](../token-de-acceso/) firmados que llevan las afirmaciones de la persona usuaria entre servicios, verificaciones de la postura del dispositivo y políticas basadas en atributos que se evalúan en cada solicitud. La confianza cero aplica la [Mediación completa](../mediación-completa/) a escala de red.

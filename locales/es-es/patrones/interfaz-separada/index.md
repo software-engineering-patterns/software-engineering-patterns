@@ -234,7 +234,7 @@ Cuando finanzas pide la entrega por portal, un nuevo `PortalInvoiceDelivery` va 
 
 ## Cuándo no usarlo
 
-- El cliente y la implementación viven en el mismo paquete y siempre cambian juntos. Una interfaz separada de su única implementación por nada más que un archivo agrega ceremonia y ningún desacoplamiento.
+- El cliente y la implementación viven en el mismo paquete y siempre cambian juntos. Una interfaz separada de su única implementación por nada más que un archivo añade ceremonia y ningún desacoplamiento.
 - La dependencia ya apunta en la dirección correcta: el código de aplicación que llama a una biblioteca estable y de propósito general (una biblioteca de fechas, un analizador JSON) no necesita una interfaz propia.
 - Hay una sola implementación, ningún problema con las pruebas y ninguna segunda implementación realista. Espera a que aparezca alguna de esas cosas; esto es [No vas a necesitarlo](../no-vas-a-necesitarlo/).
 - La «interfaz» simplemente reflejaría el SDK de un proveedor método por método. Eso solo mueve el acoplamiento; define el contrato en los términos del cliente, o envuelve primero al proveedor en una [Pasarela](../pasarela/).

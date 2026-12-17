@@ -39,7 +39,7 @@ Considera una empresa de logística que sigue paquetes enviados por varias paque
 - La paquetería B envía JSON con `awb` (guía aérea), una marca de tiempo Unix en segundos y códigos de estado numéricos donde `30` significa «en tránsito».
 - La paquetería C, un socio regional más antiguo, sube líneas de texto separadas por punto y coma con un formato de fecha local y una columna de estado en texto libre.
 
-Las tres describen el mismo evento: «el paquete X alcanzó el estado Y en el momento Z, en la ubicación L». Aun así, si cada formato fluye directo hacia el servicio de seguimiento, el servicio de notificaciones a clientes y el pipeline de analítica de entregas, cada uno de esos consumidores crece con tres ramas de análisis. Agregar una cuarta paquetería implica cambiarlos todos. Peor aún, las ramas se separan: analítica asigna el código `35` de la paquetería B a «retrasado» mientras que notificaciones lo trata como «en tránsito», y los clientes reciben correos que contradicen el panel.
+Las tres describen el mismo evento: «el paquete X alcanzó el estado Y en el momento Z, en la ubicación L». Aun así, si cada formato fluye directo hacia el servicio de seguimiento, el servicio de notificaciones a clientes y el pipeline de analítica de entregas, cada uno de esos consumidores crece con tres ramas de análisis. Añadir una cuarta paquetería implica cambiarlos todos. Peor aún, las ramas se separan: analítica asigna el código `35` de la paquetería B a «retrasado» mientras que notificaciones lo trata como «en tránsito», y los clientes reciben correos que contradicen el panel.
 
 Lo que quieres es un solo lugar donde «una actualización de rastreo de una paquetería en el formato que sea» se convierta en «un evento de seguimiento en nuestro formato».
 
@@ -48,7 +48,7 @@ Lo que quieres es un solo lugar donde «una actualización de rastreo de una paq
 - **Los orígenes están fuera de tu control.** Los socios, los sistemas adquiridos y los proveedores tienen cada uno sus propios formatos y no los van a cambiar por ti.
 - **El significado se comparte, la sintaxis no.** Los mensajes llevan los mismos hechos de negocio, así que es posible una representación común.
 - **Los consumidores no deberían saber de los orígenes.** Un consumidor que debe reconocer cada formato de origen se acopla a cada socio.
-- **Los orígenes nuevos llegan con el tiempo.** Agregar uno debería ser un cambio local.
+- **Los orígenes nuevos llegan con el tiempo.** Añadir uno debería ser un cambio local.
 - **Detectar el formato no siempre es trivial.** A veces un encabezado, un extremo o un canal identifica el formato; a veces debes olfatear el contenido.
 - **La entrada no reconocida debe ir a algún sitio.** Descartar en silencio o analizar a medias un mensaje es peor que rechazarlo ruidosamente.
 
@@ -79,11 +79,11 @@ flowchart LR
     TC --> OUT
 ```
 
-El detector se ubica delante de los traductores y nunca cambia un mensaje; solo clasifica. Cada traductor gestiona un origen y emite el formato común. Los consumidores posteriores se suscriben al único canal de salida y nunca ven un mensaje específico de una paquetería. Agregar una paquetería implica agregar un traductor y una regla de detección.
+El detector se ubica delante de los traductores y nunca cambia un mensaje; solo clasifica. Cada traductor gestiona un origen y emite el formato común. Los consumidores posteriores se suscriben al único canal de salida y nunca ven un mensaje específico de una paquetería. Añadir una paquetería implica añadir un traductor y una regla de detección.
 
 ## Ejemplo
 
-Este normalizador en TypeScript gestiona los tres formatos de paquetería del problema. Las reglas de detección usan el encabezado de origen del webhook cuando está presente y, si no, recurren a olfatear el contenido. Cada traductor es un objeto pequeño con una revisión `canHandle` y una función `translate`, así que agregar una paquetería es cuestión de agregar una entrada a la lista.
+Este normalizador en TypeScript gestiona los tres formatos de paquetería del problema. Las reglas de detección usan el encabezado de origen del webhook cuando está presente y, si no, recurren a olfatear el contenido. Cada traductor es un objeto pequeño con una revisión `canHandle` y una función `translate`, así que añadir una paquetería es cuestión de añadir una entrada a la lista.
 
 ```typescript
 export type TrackingStatus = "label-created" | "in-transit" | "out-for-delivery" | "delivered" | "exception";
@@ -243,7 +243,7 @@ Observa que el encabezado de origen gana sobre el olfateo. Olfatear el contenido
 | Ventajas | Desventajas |
 | --- | --- |
 | Los consumidores ven un formato y siguen sin saber de los orígenes | El formato común puede perder detalles específicos del origen |
-| Agregar un origen es un cambio local: un traductor, una regla | Olfatear el contenido puede clasificar mal los mensajes cuando los formatos se parecen |
+| Añadir un origen es un cambio local: un traductor, una regla | Olfatear el contenido puede clasificar mal los mensajes cuando los formatos se parecen |
 | Un solo lugar para hacer cumplir la asignación semántica (códigos, unidades, zonas horarias) | Se vuelve un cuello de botella y un punto de coordinación si cada equipo lo edita |
 | La entrada no reconocida falla de forma visible en un solo lugar | Los traductores que asignan en silencio valores desconocidos a valores predeterminados pueden ocultar problemas de calidad de datos |
 | Fácil de probar: cada traductor es una función pura con entradas de muestra | Los cambios al formato común se propagan por cada traductor |

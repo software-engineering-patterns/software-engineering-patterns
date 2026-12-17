@@ -53,7 +53,7 @@ El error de fondo es tratar «el canal» como un detalle de implementación. Qu�
 
 ## Contexto y fuerzas
 
-- **Los emisores no deberían conocer a los receptores.** Agregar un receptor nuevo no debe requerir cambiar al emisor.
+- **Los emisores no deberían conocer a los receptores.** Añadir un receptor nuevo no debe requerir cambiar al emisor.
 - **La semántica de entrega varía.** Algunos mensajes son trabajo que debe hacer una sola vez uno de muchos trabajadores; otros son noticias que toda parte interesada debería ver.
 - **Los receptores necesitan saber qué reciben.** Un canal que lleva muchos tipos no relacionados obliga a cada receptor a entenderlos todos.
 - **Los canales no son gratis.** Cada uno es configuración que crear, asegurar, supervisar y eventualmente retirar. Miles de canales improvisados son tan difíciles de gestionar como un solo canal sobrecargado.
@@ -98,7 +98,7 @@ flowchart LR
     P2P -. rejected .-> DL[["dead-letter"]]
 ```
 
-El servicio de pedidos ahora envía a dos canales con semánticas distintas. Un comando `ShipOrder` va a un canal punto a punto, donde exactamente un trabajador del almacén lo toma. Un evento `OrderPlaced` va a un canal de publicación-suscripción, y facturación, fidelización y analítica reciben cada uno su propia copia. Los mensajes que no pueden procesarse van a un canal de mensajes muertos en lugar de dar vueltas o desaparecer. Agregar un cuarto suscriptor implica crear una suscripción nueva, sin cambios en el servicio de pedidos.
+El servicio de pedidos ahora envía a dos canales con semánticas distintas. Un comando `ShipOrder` va a un canal punto a punto, donde exactamente un trabajador del almacén lo toma. Un evento `OrderPlaced` va a un canal de publicación-suscripción, y facturación, fidelización y analítica reciben cada uno su propia copia. Los mensajes que no pueden procesarse van a un canal de mensajes muertos en lugar de dar vueltas o desaparecer. Añadir un cuarto suscriptor implica crear una suscripción nueva, sin cambios en el servicio de pedidos.
 
 ## Ejemplo
 
@@ -234,7 +234,7 @@ Observa que el tipo de `body` en cada manejador viene de la definición del cana
 ## Cuándo usarlo
 
 - Cada vez que las aplicaciones se comunican mediante [Mensajería](../mensajería/): cada mensaje viaja por algún canal, así que la única pregunta es si diseñas los canales de forma deliberada.
-- Necesitas agregar receptores sin cambiar a los emisores, por ejemplo, consumidores nuevos de los eventos de pedidos.
+- Necesitas añadir receptores sin cambiar a los emisores, por ejemplo, consumidores nuevos de los eventos de pedidos.
 - El trabajo debe repartirse entre un grupo de trabajadores intercambiables (punto a punto).
 - Varias aplicaciones deben reaccionar al mismo hecho (publicación-suscripción).
 - Quieres separar el tráfico por tipo, prioridad o inquilino para que un flujo no pueda dejar sin recursos ni corromper a otro.
@@ -254,7 +254,7 @@ Observa que el tipo de `body` en cada manejador viene de la definición del cana
 | Los emisores y los receptores están desacoplados en identidad, número y tiempo | Los canales son contratos de larga duración difíciles de renombrar |
 | La semántica de entrega (uno o todos) es explícita | Demasiados canales se vuelven una carga operativa y de gobernanza |
 | Los canales tipados hacen a los receptores más simples y seguros | Muy pocos canales empujan el enrutamiento y las verificaciones de tipo a cada receptor |
-| Pueden agregarse receptores nuevos sin tocar a los emisores | Las diferencias entre productos (colas, exchanges, tópicos, particiones) se filtran si no se abstraen |
+| Pueden añadirse receptores nuevos sin tocar a los emisores | Las diferencias entre productos (colas, exchanges, tópicos, particiones) se filtran si no se abstraen |
 | Los fallos tienen un destino definido | La topología de canales es invisible en el código a menos que mantengas un catálogo |
 
 La tensión central está entre pocos canales y muchos. Pocos canales de propósito general son fáciles de configurar y obligan a cada receptor a clasificar y filtrar. Muchos canales específicos hacen simples a los receptores y convierten la gestión de canales en trabajo real. Hohpe y Woolf observan que los canales normalmente se fijan en tiempo de diseño en lugar de crearse de forma dinámica, lo cual es el valor por defecto correcto: trata el conjunto de canales como una API, mantenlo en un catálogo como el objeto `Channels` de arriba y revisa sus cambios como revisarías un cambio de API.

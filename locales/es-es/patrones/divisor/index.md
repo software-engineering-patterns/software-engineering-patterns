@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un divisor toma un mensaje compuesto, como un pedido con veinte partidas o un archivo con cincuenta mil registros de pago, y publica un mensaje separado por cada elemento. Cada mensaje nuevo lleva suficiente contexto para procesarse de forma independiente, más metadatos (un identificador de correlación, una posición y un recuento o una bandera de «último») que permiten que un paso posterior vuelva a juntar los resultados. Es la primera mitad de la combinación más común en la integración basada en mensajes: dividir, procesar, agregar.
+Un divisor toma un mensaje compuesto, como un pedido con veinte partidas o un archivo con cincuenta mil registros de pago, y publica un mensaje separado por cada elemento. Cada mensaje nuevo lleva suficiente contexto para procesarse de forma independiente, más metadatos (un identificador de correlación, una posición y un recuento o una bandera de «último») que permiten que un paso posterior vuelva a juntar los resultados. Es la primera mitad de la combinación más común en la integración basada en mensajes: dividir, procesar, añadir.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Permitir que los componentes posteriores trabajen con un elemento a la vez, a su
 
 Una tienda en línea recibe los pedidos como mensajes individuales. Un pedido típico tiene un encabezado (cliente, dirección de envío, referencia de pago) y una lista de partidas. La preparación de pedidos, sin embargo, trabaja por artículo: cada artículo puede enviarse desde un almacén distinto, necesita su propia reserva de inventario y puede quedar pendiente por falta de existencias mientras el resto del pedido sale.
 
-Si el servicio de preparación de pedidos recibe el pedido completo, tiene que recorrer los artículos por su cuenta. Ahora un servicio es dueño de la lógica de cada almacén. Una reserva que falla hace fallar todo el mensaje, así que el broker lo vuelve a entregar y los artículos que ya tuvieron éxito se reservan dos veces, a menos que agregues contabilidad. Un pedido de 400 artículos de un cliente mayorista tarda minutos en procesarse mientras los pedidos pequeños esperan detrás. Y no puedes escalar el procesamiento de artículos entre varios consumidores, porque la unidad de trabajo que ve el broker es el pedido.
+Si el servicio de preparación de pedidos recibe el pedido completo, tiene que recorrer los artículos por su cuenta. Ahora un servicio es dueño de la lógica de cada almacén. Una reserva que falla hace fallar todo el mensaje, así que el broker lo vuelve a entregar y los artículos que ya tuvieron éxito se reservan dos veces, a menos que añadas contabilidad. Un pedido de 400 artículos de un cliente mayorista tarda minutos en procesarse mientras los pedidos pequeños esperan detrás. Y no puedes escalar el procesamiento de artículos entre varios consumidores, porque la unidad de trabajo que ve el broker es el pedido.
 
 La misma forma aparece en todas partes: un banco envía un archivo de liquidación con miles de transacciones; un proveedor envía una fuente de catálogo con cada producto; una API acepta una solicitud por lotes con cien comandos. El mensaje es la unidad de transporte, pero es la unidad de trabajo equivocada.
 
@@ -217,7 +217,7 @@ Observa lo que se copia en cada tarea de línea: el ID del pedido, el ID del cli
 ## Cuándo no usarlo
 
 - Los elementos solo tienen significado juntos, por ejemplo, los lados de débito y crédito de un asiento contable. Dividirlos invita al procesamiento parcial de algo que debe ser atómico.
-- El sistema posterior ya acepta lotes de forma eficiente, como una inserción masiva en la base de datos o una API masiva. Dividir y luego volver a agrupar solo agrega coste adicional.
+- El sistema posterior ya acepta lotes de forma eficiente, como una inserción masiva en la base de datos o una API masiva. Dividir y luego volver a agrupar solo añade coste adicional.
 - El mensaje es grande solo por un adjunto. Usa en su lugar un [Comprobante de reclamo](../comprobante-de-reclamo/) para sacar la carga del mensaje.
 - Quieres descartar campos irrelevantes, no crear varios mensajes. Eso es un [Filtro de contenido](../filtro-de-contenido/).
 - Quieres enviar el mismo mensaje completo a varios lugares. Eso es una [Lista de destinatarios](../lista-de-destinatarios/) o un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/).
@@ -227,7 +227,7 @@ Observa lo que se copia en cada tarea de línea: el ID del pedido, el ID del cli
 | Ventajas | Desventajas |
 | --- | --- |
 | Unidades de trabajo pequeñas e independientes que pueden reintentarse de forma individual | Más mensajes, más carga en el broker y más coste adicional por mensaje |
-| Habilita el procesamiento en paralelo con consumidores en competencia | El orden entre las partes se pierde a menos que agregues un [Resecuenciador](../resecuenciador/) |
+| Habilita el procesamiento en paralelo con consumidores en competencia | El orden entre las partes se pierde a menos que añadas un [Resecuenciador](../resecuenciador/) |
 | Los fallos quedan aislados en el elemento que las causó | Volver a armar necesita metadatos de correlación y un agregador con estado |
 | Las divisiones en flujo gestionan entradas más grandes que la memoria | Las divisiones parciales después de una caída deben hacerse seguras con IDs deterministas |
 | Cada parte lleva solo el contexto que necesita | El contexto copiado puede desviarse del origen y debe elegirse con cuidado |
@@ -236,7 +236,7 @@ La tensión central está entre la independencia y la coherencia. Dividir te com
 
 ## Notas de implementación
 
-- **Estampa siempre los metadatos de secuencia, aunque hoy nada vuelva a armar.** Agregarlos después implica cambiar cada consumidor. Un ID de correlación, una posición y un tamaño o una bandera de último cuestan unos cuantos bytes.
+- **Estampa siempre los metadatos de secuencia, aunque hoy nada vuelva a armar.** Añadirlos después implica cambiar cada consumidor. Un ID de correlación, una posición y un tamaño o una bandera de último cuestan unos cuantos bytes.
 - **Haz deterministas los IDs de los hijos.** Derívalos del ID del padre y de una clave estable del elemento, no de un UUID aleatorio. Eso convierte una división reintentada en duplicados inofensivos en lugar de trabajo doble.
 - **Gestiona de forma explícita el caso vacío.** Un pedido con cero líneas produce cero partes, así que un agregador que espera «tamaño» partes nunca se disparará. Envía un solo mensaje marcador de «vacío» u omite la agregación para ese mensaje.
 - **Decide qué hacer con los elementos malos.** En una división en flujo, un registro mal formado puede abortar toda la división o enrutarse a un [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/) mientras el resto continúa. El ejemplo lanza una excepción; las fuentes de producción normalmente lo desvían.

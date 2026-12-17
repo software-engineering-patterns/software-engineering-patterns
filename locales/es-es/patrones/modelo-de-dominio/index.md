@@ -48,7 +48,7 @@ Las reglas no son difíciles una por una. Son difíciles porque interactúan, y 
 ## Contexto y fuerzas
 
 - **Las reglas interactúan.** El prorrateo depende del plan, del intervalo de facturación, del cupón y del estado de la suscripción. Cambiar una afecta a las demás.
-- **Las reglas cambian a menudo.** El equipo de precios agregará un tipo de plan o una promoción cada trimestre.
+- **Las reglas cambian a menudo.** El equipo de precios añadirá un tipo de plan o una promoción cada trimestre.
 - **La consistencia importa.** Cada camino que cambia una suscripción debe aplicar las mismas reglas, incluidas la herramienta de administración y el trabajo de renovación por lotes.
 - **Capacidad de prueba.** Quieres probar «mejora de plan el día 10 de un ciclo de 30 días» en milisegundos, sin una base de datos.
 - **La persistencia es una preocupación aparte.** Un esquema relacional optimizado para el almacenamiento y los informes rara vez coincide con la forma que facilita expresar el comportamiento. Esa brecha es el [desajuste de impedancia objeto-relacional](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch).
@@ -280,7 +280,7 @@ Cada camino que cambia un plan, ya sea el portal de clientes, la herramienta de 
 | --- | --- |
 | Cada regla vive en un solo lugar, junto a los datos que usa | Mayor coste inicial en diseño, mapeo e infraestructura |
 | Gestiona con elegancia la complejidad que crece e interactúa | Requiere habilidad en diseño orientado a objetos y conocimiento del dominio |
-| El comportamiento de negocio se puede probar en memoria | El mapeo objeto-relacional agrega complejidad y trampas de rendimiento (consultas N+1, sorpresas de la carga diferida) |
+| El comportamiento de negocio se puede probar en memoria | El mapeo objeto-relacional añade complejidad y trampas de rendimiento (consultas N+1, sorpresas de la carga diferida) |
 | El polimorfismo y los objetos de valor eliminan la proliferación de condicionales | Las operaciones basadas en conjuntos y los informes encajan con dificultad |
 | El código habla el vocabulario del negocio | Es fácil sobrediseñar en dominios simples |
 | Quienes llaman y se olvidan de algo no pueden saltarse las invariantes | Los grafos de objetos pueden crecer y volverse lentos de cargar si no se trazan fronteras |

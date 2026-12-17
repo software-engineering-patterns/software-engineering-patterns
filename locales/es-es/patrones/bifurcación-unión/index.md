@@ -251,7 +251,7 @@ Las hojas superan en número a los workers (partir a la mitad 20 millones de asi
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Usa cada núcleo para un solo trabajo, a menudo con una aceleración casi lineal | Crear, planificar y copiar datos para las tareas agrega coste |
+| Usa cada núcleo para un solo trabajo, a menudo con una aceleración casi lineal | Crear, planificar y copiar datos para las tareas añade coste |
 | Conserva la estructura y la legibilidad del algoritmo secuencial | Ajustar el umbral depende de la carga de trabajo y del hardware |
 | Los resultados parciales evitan las escrituras compartidas y los candados | Se requiere asociatividad para tener resultados correctos y deterministas |
 | Muchas tareas pequeñas equilibran automáticamente el trabajo desigual | La división, la fusión y la E/S secuenciales limitan la aceleración (ley de Amdahl) |

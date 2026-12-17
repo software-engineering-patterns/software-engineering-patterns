@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un controlador frontal es un objeto que recibe cada solicitud HTTP de una aplicación web. Hace el trabajo que necesita cada solicitud (decodificación, autenticación, registro, idioma, gestión de errores), decide qué manejador corresponde y le entrega la solicitud a ese manejador. El comportamiento que antes se copiaba en docenas de scripts de página vive en un solo lugar, y agregar una página nueva significa registrar un manejador nuevo, no repetir el código repetitivo.
+Un controlador frontal es un objeto que recibe cada solicitud HTTP de una aplicación web. Hace el trabajo que necesita cada solicitud (decodificación, autenticación, registro, idioma, gestión de errores), decide qué manejador corresponde y le entrega la solicitud a ese manejador. El comportamiento que antes se copiaba en docenas de scripts de página vive en un solo lugar, y añadir una página nueva significa registrar un manejador nuevo, no repetir el código repetitivo.
 
 ## También conocido como
 
@@ -44,7 +44,7 @@ Proporcionar un punto de entrada único y centralizado para la gestión de solic
 
 Imagina una aplicación web de gestión de pedidos que creció una página a la vez. Cada URL corresponde a su propio script: `/orders/list`, `/orders/view`, `/orders/cancel`, `/invoices/download`. Cada script empieza con las mismas veinte líneas: analizar la cookie de sesión, cargar a la persona usuaria, verificar que pertenezca al inquilino correcto, fijar el idioma, abrir una transacción de base de datos, escribir una línea en el log de acceso y envolver todo en un try/catch que muestra la página de error.
 
-Luego el equipo de seguridad pide una regla nueva: cada solicitud que cambia el estado debe llevar un token válido contra la [falsificación de solicitudes entre sitios](https://en.wikipedia.org/wiki/Cross-site_request_forgery). Buscas `POST` y encuentras 43 scripts. Parcheas 41. Los dos que se te pasaron los encuentra después una persona que hace pruebas de penetración. Al siguiente trimestre, alguien agrega encabezados de rastreo, y empieza la misma caza.
+Luego el equipo de seguridad pide una regla nueva: cada solicitud que cambia el estado debe llevar un token válido contra la [falsificación de solicitudes entre sitios](https://en.wikipedia.org/wiki/Cross-site_request_forgery). Buscas `POST` y encuentras 43 scripts. Parcheas 41. Los dos que se te pasaron los encuentra después una persona que hace pruebas de penetración. Al siguiente trimestre, alguien añade encabezados de rastreo, y empieza la misma caza.
 
 La duplicación es solo la mitad del problema. Como cada script es su propio punto de entrada, no hay un solo lugar para ver qué URLs existen, ni un solo lugar para decidir qué pasa con una ruta desconocida, ni forma de probar el comportamiento compartido sin levantar cada página. La disposición de archivos del servidor web se ha convertido silenciosamente en tu tabla de enrutamiento.
 
@@ -54,7 +54,7 @@ La duplicación es solo la mitad del problema. Como cada script es su propio pun
 - **La duplicación se desvía.** El código repetitivo copiado empieza idéntico y diverge a medida que se corrigen bugs en algunas copias y no en otras.
 - **El enrutamiento merece ser explícito.** Quieres un solo lugar que responda «¿qué gestiona esta URL?» y que pueda cambiar sin mover archivos.
 - **Los manejadores deberían seguir siendo pequeños.** El código que cancela un pedido debería tratar sobre cancelar pedidos, no sobre cookies.
-- **Flexibilidad frente a indirección.** Un despachador central agrega una capa entre la URL y el código. Demasiado ingenio en esa capa hace que la aplicación sea difícil de seguir.
+- **Flexibilidad frente a indirección.** Un despachador central añade una capa entre la URL y el código. Demasiado ingenio en esa capa hace que la aplicación sea difícil de seguir.
 - **El rendimiento importa en el punto de entrada.** Todo lo que está en el controlador frontal se ejecuta en cada solicitud, así que debe ser barato.
 
 ## Solución
@@ -254,15 +254,15 @@ createServer((req, res) => {
 }).listen(8080);
 ```
 
-Cuando el equipo de seguridad pide verificaciones contra la falsificación de solicitudes en cada POST, agregas un filtro a esa lista. Cuando necesitas un endpoint que se salte la autenticación, como una verificación de salud, tomas esa decisión de forma visible con la bandera `public` de la ruta, en lugar de olvidar pegar un bloque de código.
+Cuando el equipo de seguridad pide verificaciones contra la falsificación de solicitudes en cada POST, añades un filtro a esa lista. Cuando necesitas un endpoint que se salte la autenticación, como una verificación de salud, tomas esa decisión de forma visible con la bandera `public` de la ruta, en lugar de olvidar pegar un bloque de código.
 
 ## Cuándo usarlo
 
 - Muchas solicitudes comparten pasos de procesamiento como la autenticación, la auditoría, las transacciones o la localización, y quieres escribirlos una sola vez.
 - Quieres una sola tabla de enrutamiento que se pueda inspeccionar en lugar de un espacio de URLs que refleja el sistema de archivos.
 - Necesitas una gestión consistente de rutas desconocidas, errores y negociación de contenido en toda la aplicación.
-- Distintos equipos agregan páginas, y quieres un contrato pequeño y uniforme (un comando) que implementen.
-- Tienes previsto agregar comportamiento en tiempo de ejecución, como banderas de funcionalidad o filtros por inquilino, sin tocar cada manejador.
+- Distintos equipos añaden páginas, y quieres un contrato pequeño y uniforme (un comando) que implementen.
+- Tienes previsto añadir comportamiento en tiempo de ejecución, como banderas de funcionalidad o filtros por inquilino, sin tocar cada manejador.
 
 ## Cuándo no usarlo
 
@@ -279,7 +279,7 @@ Cuando el equipo de seguridad pide verificaciones contra la falsificación de so
 | La lógica transversal de las solicitudes vive en un solo lugar | Cada solicitud paga por el pipeline compartido, así que debe mantenerse ligero |
 | Una sola tabla de enrutamiento documenta el espacio de URLs | Un nivel más de indirección entre una URL y el código que se ejecuta |
 | Los comandos son pequeños, uniformes y fáciles de probar unitariamente | El despacho dinámico por convención de nombres puede hacer difícil responder «¿qué se ejecuta aquí?» |
-| Los filtros pueden agregarse, quitarse o reordenarse mediante configuración | El orden de los filtros importa, y los bugs por un mal orden son sutiles |
+| Los filtros pueden añadirse, quitarse o reordenarse mediante configuración | El orden de los filtros importa, y los bugs por un mal orden son sutiles |
 | Errores, páginas de no encontrado y registros consistentes | Un bug en el controlador frontal rompe todas las páginas a la vez |
 
 La tensión central está entre la centralización y la transparencia. Llevar todo a un solo punto de entrada elimina la duplicación y hace que las políticas puedan hacerse cumplir, pero también oculta el camino de la URL al código detrás de un enrutador y una cadena de filtros. Mantén la tabla de enrutamiento explícita y cerca del código, mantén los filtros pocos y bien nombrados, y prefiere el registro estático de rutas sobre la reflexión ingeniosa a menos que tengas una razón de peso.

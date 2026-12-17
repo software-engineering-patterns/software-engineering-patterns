@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-El Configurador de componentes le da a cada pieza reemplazable de una aplicación una interfaz de ciclo de vida uniforme (inicializar, finalizar, suspender, reanudar, informar) y pone a un configurador a cargo de cargar, iniciar, detener y descargar esas piezas en tiempo de ejecución según un script de configuración. Quienes operan pueden agregar un manejador de protocolo nuevo, intercambiar un motor de precios o pausar una integración que se porta mal mientras el proceso sigue atendiendo tráfico. Trata del ciclo de vida de los componentes en ejecución, que es lo que lo distingue de los patrones que solo eligen una implementación una vez al arrancar.
+El Configurador de componentes le da a cada pieza reemplazable de una aplicación una interfaz de ciclo de vida uniforme (inicializar, finalizar, suspender, reanudar, informar) y pone a un configurador a cargo de cargar, iniciar, detener y descargar esas piezas en tiempo de ejecución según un script de configuración. Quienes operan pueden añadir un manejador de protocolo nuevo, intercambiar un motor de precios o pausar una integración que se porta mal mientras el proceso sigue atendiendo tráfico. Trata del ciclo de vida de los componentes en ejecución, que es lo que lo distingue de los patrones que solo eligen una implementación una vez al arrancar.
 
 ## También conocido como
 
@@ -40,7 +40,7 @@ Permitir que una aplicación enlace y desenlace sus implementaciones de componen
 
 Imagina una pasarela de notificaciones que envía confirmaciones de pedidos, actualizaciones de envío y restablecimientos de contraseña para una plataforma de venta minorista. Habla con un proveedor de correo, con un agregador de SMS (Short Message Service) y con un servicio de notificaciones push móviles. La pasarela se ejecuta como un proceso de larga vida que mantiene miles de conexiones abiertas y una cola en memoria de mensajes que esperan reintentarse.
 
-El agregador de SMS anuncia una nueva versión de su API, y el negocio quiere agregar un segundo agregador para un mercado nuevo. Con el diseño actual, los canales se importan y se construyen en `main.ts`. Cada cambio significa una edición de código, una compilación, un despliegue y un reinicio. El reinicio pierde la cola de reintentos en memoria a menos que alguien se acuerde de vaciarla primero, y durante la temporada alta el equipo de operaciones tiene de todos modos un congelamiento de cambios, así que el mercado nuevo se lanza con dos semanas de retraso.
+El agregador de SMS anuncia una nueva versión de su API, y el negocio quiere añadir un segundo agregador para un mercado nuevo. Con el diseño actual, los canales se importan y se construyen en `main.ts`. Cada cambio significa una edición de código, una compilación, un despliegue y un reinicio. El reinicio pierde la cola de reintentos en memoria a menos que alguien se acuerde de vaciarla primero, y durante la temporada alta el equipo de operaciones tiene de todos modos un congelamiento de cambios, así que el mercado nuevo se lanza con dos semanas de retraso.
 
 Luego, una noche, el servicio push empieza a devolver errores y su biblioteca cliente fuga memoria mientras reintenta. Operaciones quiere pausar solo el canal push, dejando que el correo y los SMS continúen, y reanudarlo cuando el proveedor se recupere. No hay forma de hacerlo salvo un despliegue con el canal comentado.
 
@@ -68,7 +68,7 @@ Los participantes son:
 - **Configurador de componentes**: interpreta las directivas de configuración (carga este módulo con estos argumentos, quita ese otro, suspende aquel) y conduce el ciclo de vida a través del repositorio.
 - **Fuente de configuración**: un script o un archivo de directivas, más un disparador para volver a leerlo (una señal, un observador de archivos, un endpoint de administración).
 
-El mecanismo de fondo es la [carga dinámica](https://en.wikipedia.org/wiki/Dynamic_loading): la capacidad de traer código nuevo a un proceso en ejecución e, idealmente, de quitarlo otra vez. El patrón agrega la disciplina de ciclo de vida que hace que la carga dinámica sea lo bastante segura para usarse.
+El mecanismo de fondo es la [carga dinámica](https://en.wikipedia.org/wiki/Dynamic_loading): la capacidad de traer código nuevo a un proceso en ejecución e, idealmente, de quitarlo otra vez. El patrón añade la disciplina de ciclo de vida que hace que la carga dinámica sea lo bastante segura para usarse.
 
 ## Estructura
 
@@ -264,7 +264,7 @@ export async function notify(channelName: string, to: string, subject: string, b
 }
 ```
 
-El archivo de configuración son datos simples. Para pausar las notificaciones push durante un incidente del proveedor, quien opera cambia `"state": "active"` a `"suspended"` y envía `SIGHUP`; para agregar un segundo agregador de SMS, agrega una entrada que apunte a un módulo recién instalado.
+El archivo de configuración son datos simples. Para pausar las notificaciones push durante un incidente del proveedor, quien opera cambia `"state": "active"` a `"suspended"` y envía `SIGHUP`; para añadir un segundo agregador de SMS, añade una entrada que apunte a un módulo recién instalado.
 
 ```json
 [
@@ -306,11 +306,11 @@ La tensión central está entre la flexibilidad en tiempo de ejecución y la pre
 
 ## Notas de implementación
 
-- **Valida antes de aplicar.** Analiza y valida primero toda la configuración, y carga los módulos nuevos antes de finalizar los viejos, para que una errata no te deje sin ningún canal de SMS.
+- **Valida antes de aplicar.** Analiza y valida primero toda la configuración, y carga los módulos nuevos antes de finalizar los antiguos, para que una errata no te deje sin ningún canal de SMS.
 - **Aquieta antes de finalizar.** Un componente que se va a quitar puede tener trabajo en curso. Suspéndelo, espera a que se vacíen las operaciones en curso y luego llama a `fini`.
 - **Serializa la reconfiguración.** Dos recargas que se solapan pueden competir entre sí; ponlas en cola o rechaza la segunda.
 - **Mantén útil `info`.** Una línea de estado por componente, expuesta mediante un endpoint de administración, es como quienes operan se enteran de lo que realmente se está ejecutando.
-- **Versiona las rutas de los módulos.** Como JavaScript guarda los módulos en caché, carga las versiones nuevas desde rutas con versión y trata las viejas como basura una vez que nadie las referencia.
+- **Versiona las rutas de los módulos.** Como JavaScript guarda los módulos en caché, carga las versiones nuevas desde rutas con versión y trata las antiguas como basura una vez que nadie las referencia.
 - **Decide si los componentes pueden depender unos de otros.** Si es así, el configurador debe ordenar la inicialización y la finalización; POSA2 discute esto como una parte difícil del patrón.
 - **Prueba el ciclo de vida, no solo el comportamiento.** Para cada componente, prueba `init` con argumentos malos, `suspend` durante un envío y `fini` seguido de la recolección de basura.
 
@@ -324,7 +324,7 @@ La tensión central está entre la flexibilidad en tiempo de ejecución y la pre
 
 ## Patrones relacionados
 
-- [Plugin](../plugin/): elige una implementación a partir de la configuración, normalmente una vez al arrancar; el Configurador de componentes agrega control del ciclo de vida en tiempo de ejecución.
+- [Plugin](../plugin/): elige una implementación a partir de la configuración, normalmente una vez al arrancar; el Configurador de componentes añade control del ciclo de vida en tiempo de ejecución.
 - [Arquitectura de microkernel](../arquitectura-de-microkernel/): un núcleo mínimo extendido por servidores internos y externos; el Configurador de componentes es una forma natural de gestionar esos servidores.
 - [Interfaz de extensión](../interfaz-de-extensión/): permite que un componente cargado exponga varias interfaces, para que los clientes puedan descubrir lo que ofrece un componente recién configurado.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): cambia el comportamiento en tiempo de ejecución sin cargar código; a menudo una alternativa más ligera.

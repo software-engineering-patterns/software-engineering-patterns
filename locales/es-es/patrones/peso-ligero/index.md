@@ -267,7 +267,7 @@ Los tipos de asiento se crean una vez y los comparten todos los asientos que coi
 ## Cuándo no usarlo
 
 - El número de objetos es modesto. Unos cuantos miles de objetos simples rara vez son un problema en los entornos de ejecución modernos, y la división hace el código más difícil de leer.
-- El estado intrínseco no se comparte realmente: si casi cada objeto tiene una combinación única, la caché de la fábrica solo agrega sobrecarga.
+- El estado intrínseco no se comparte realmente: si casi cada objeto tiene una combinación única, la caché de la fábrica solo añade sobrecarga.
 - El estado compartido debe cambiar por objeto. El estado compartido mutable es una fábrica de errores; dale a cada objeto su propia copia.
 - Necesitas reutilizar objetos costosos de un cliente a la vez (conexiones a bases de datos, búferes). Eso es un [Pool de objetos](../pool-de-objetos/): los objetos de un pool se prestan de forma exclusiva y pueden guardar estado mutable, mientras que los pesos ligeros se comparten simultáneamente y deben ser inmutables.
 - Necesitas un objeto canónico por fila de la base de datos para que las actualizaciones se vean en todas partes. Eso es un [Mapa de identidad](../mapa-de-identidad/), que trata de consistencia y no de memoria.
@@ -307,7 +307,7 @@ La tensión central está entre la memoria y la claridad. Un objeto simple por e
 
 - [Pool de objetos](../pool-de-objetos/): reutiliza objetos prestándolos uno a la vez; los pesos ligeros los comparten muchos a la vez y son inmutables.
 - [Objeto inmutable](../objeto-inmutable/): una condición previa para compartir sin riesgo.
-- [Objeto de valor](../objeto-de-valor/): los pesos ligeros suelen ser objetos de valor a los que se les agrega el uso compartido.
+- [Objeto de valor](../objeto-de-valor/): los pesos ligeros suelen ser objetos de valor a los que se les añade el uso compartido.
 - [Singleton](../singleton/): una instancia por clase; una fábrica de pesos ligeros mantiene una instancia por clave.
 - [Compuesto](../compuesto/): los pesos ligeros suelen aparecer como hojas compartidas en compuestos grandes.
 - [Memoización](../memoización/): guarda en caché los resultados de un cómputo; una fábrica de pesos ligeros guarda instancias en caché para compartirlas.

@@ -185,7 +185,7 @@ runner.start();
 process.once("SIGTERM", () => runner.stop());
 ```
 
-Agregar un trabajo ahora consiste en escribir `run`. Los bloqueos, los reintentos, los tiempos límite, los logs estructurados y el apagado ordenado son consistentes en todos los trabajos porque existen en un solo lugar. El trabajo conoce solo la interfaz estrecha `JobContext`; no puede meterse en los temporizadores del ejecutor, y no lo necesita.
+Añadir un trabajo ahora consiste en escribir `run`. Los bloqueos, los reintentos, los tiempos límite, los logs estructurados y el apagado ordenado son consistentes en todos los trabajos porque existen en un solo lugar. El trabajo conoce solo la interfaz estrecha `JobContext`; no puede meterse en los temporizadores del ejecutor, y no lo necesita.
 
 ## Cuándo usarlo
 
@@ -193,7 +193,7 @@ Agregar un trabajo ahora consiste en escribir `run`. Los bloqueos, los reintento
 - Cuando el flujo de control transversal (programación, reintentos, transacciones, orden del ciclo de vida) está duplicado en muchos componentes.
 - Cuando los componentes responden a eventos cuyo momento no pueden predecir, como la entrada de las personas usuarias, los mensajes entrantes o los pulsos de un temporizador.
 - Cuando quieres imponer el esqueleto de un algoritmo mientras dejas que pasos específicos varíen, como con el Método plantilla.
-- Cuando necesitas agregar, quitar o reemplazar componentes sin cambiar el código que los coordina.
+- Cuando necesitas añadir, quitar o reemplazar componentes sin cambiar el código que los coordina.
 
 ## Cuándo no usarlo
 
@@ -229,7 +229,7 @@ Por último, «nosotros te llamamos» depende de que el framework llame de forma
 | El flujo de control compartido se escribe una vez y se comporta de forma consistente | Es más difícil rastrear el flujo leyendo el código de la aplicación |
 | Los componentes se mantienen pequeños y enfocados en su propio comportamiento | Hay que aprender las reglas y el ciclo de vida del framework |
 | El código de bajo nivel depende solo de ganchos estrechos, lo que reduce el acoplamiento | Las trazas de pila y la depuración pasan por el código del framework |
-| Es fácil agregar, quitar o reemplazar componentes | Riesgo de frameworks prematuros con un solo cliente |
+| Es fácil añadir, quitar o reemplazar componentes | Riesgo de frameworks prematuros con un solo cliente |
 | Las responsabilidades transversales (tiempos límite, reintentos, logs) se imponen | El uso excesivo lleva a código fragmentado y cargado de callbacks |
 
 La tensión central está entre el control y la comprensión. Darle al framework el control del flujo elimina la duplicación e impone la consistencia, pero saca la historia de lo que pasa del código que estás leyendo. Invierte el control donde el flujo de verdad es compartido y estable, mantén los ganchos estrechos y bien nombrados, y deja la lógica secuencial simple como llamadas directas.

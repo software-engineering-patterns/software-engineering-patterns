@@ -100,11 +100,11 @@ sequenceDiagram
     Ver-->>Ver: alert on mismatch, publish checkpoint
 ```
 
-El reembolso y su entrada de auditoría se confirman juntos. El escritor enlaza cada entrada con la anterior mediante un hash. Un verificador, que corre con credenciales distintas, recalcula la cadena y publica el hash de la cabeza más reciente en un sistema separado, para que reescribir la historia exija comprometer ambos lugares.
+El reembolso y su entrada de auditoría se confirman juntos. El escritor enlaza cada entrada con la anterior mediante un hash. Un verificador, que se ejecuta con credenciales distintas, recalcula la cadena y publica el hash de la cabeza más reciente en un sistema separado, para que reescribir la historia exija comprometer ambos lugares.
 
 ## Ejemplo
 
-Este escritor de auditoría en TypeScript usa una cadena de hashes sobre una serialización canónica de cada registro. Corre dentro de la transacción de base de datos de quien llama, para que el registro y el cambio de negocio sean atómicos.
+Este escritor de auditoría en TypeScript usa una cadena de hashes sobre una serialización canónica de cada registro. Se ejecuta dentro de la transacción de base de datos de quien llama, para que el registro y el cambio de negocio sean atómicos.
 
 ```typescript
 import { createHash, randomUUID } from "node:crypto";

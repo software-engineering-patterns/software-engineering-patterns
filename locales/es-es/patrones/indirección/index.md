@@ -51,7 +51,7 @@ Los módulos están acoplados directamente a los proveedores. Nada entre ellos p
 - **Los proveedores cambian con su propio calendario.** Los proveedores suben precios, deprecan API y se caen. Los servicios internos se reescriben.
 - **La política transversal necesita un lugar donde vivir.** Las bajas, los horarios de silencio, la auditoría y la limitación de tasa se aplican a cada mensaje. Si cada cliente llama directamente al proveedor, cada cliente debe implementarlas.
 - **Las conexiones de muchos a muchos se multiplican.** Con cinco emisores y tres canales, las llamadas directas crean hasta quince acoplamientos. Un intermediario los convierte en ocho.
-- **Cada salto cuesta algo.** Cada capa agrega código que leer, un lugar para errores, posible latencia y un nombre que quienes leen deben aprender.
+- **Cada salto cuesta algo.** Cada capa añade código que leer, un lugar para errores, posible latencia y un nombre que quienes leen deben aprender.
 - **Las llamadas directas son más fáciles de seguir.** «Ir a la definición» sobre una llamada directa cae en el código que se ejecuta.
 
 ## Solución
@@ -72,9 +72,9 @@ La Indirección es un mecanismo general, y varios patrones del catálogo son for
 - La [Fachada](../fachada/) es indirección que simplifica el acceso a todo un subsistema.
 - El [Mediador](../mediador/) es indirección que coordina a muchos pares para que no se refieran unos a otros.
 - El [Proxy](../proxy/) es indirección que controla el acceso a un objeto con la misma interfaz.
-- La [inyección de dependencias](../inyección-de-dependencias/) y el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/) agregan indirección a nivel de tipos: el código de alto nivel depende de una interfaz en lugar de una clase concreta.
+- La [inyección de dependencias](../inyección-de-dependencias/) y el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/) añaden indirección a nivel de tipos: el código de alto nivel depende de una interfaz en lugar de una clase concreta.
 
-Lo que separa la Indirección de las [Variaciones protegidas](../variaciones-protegidas/) es el propósito frente al medio. Las Variaciones protegidas son la meta: evitar que un cambio previsto dañe al resto del sistema. La Indirección es una de las principales formas de alcanzarla. Puedes agregar indirección sin proteger nada (un envoltorio que solo reenvía), y puedes proteger variaciones sin un objeto intermediario (datos de configuración, un protocolo estable).
+Lo que separa la Indirección de las [Variaciones protegidas](../variaciones-protegidas/) es el propósito frente al medio. Las Variaciones protegidas son la meta: evitar que un cambio previsto dañe al resto del sistema. La Indirección es una de las principales formas de alcanzarla. Puedes añadir indirección sin proteger nada (un envoltorio que solo reenvía), y puedes proteger variaciones sin un objeto intermediario (datos de configuración, un protocolo estable).
 
 ## Estructura
 
@@ -104,7 +104,7 @@ classDiagram
     Channel <|.. SmsChannel
 ```
 
-Los clientes solo conocen `Notifier`. El notificador busca las preferencias del cliente, aplica la política y dirige el mensaje a cada canal permitido. Los canales son pequeños adaptadores alrededor de los SDK de los proveedores. Cambiar de proveedor de SMS significa escribir una nueva implementación de `SmsChannel` y cambiar una línea del cableado. Agregar auditoría significa editar el notificador. Ninguno de los dos cambios llega al pago ni a los envíos.
+Los clientes solo conocen `Notifier`. El notificador busca las preferencias del cliente, aplica la política y dirige el mensaje a cada canal permitido. Los canales son pequeños adaptadores alrededor de los SDK de los proveedores. Cambiar de proveedor de SMS significa escribir una nueva implementación de `SmsChannel` y cambiar una línea del cableado. Añadir auditoría significa editar el notificador. Ninguno de los dos cambios llega al pago ni a los envíos.
 
 ## Ejemplo
 
@@ -248,7 +248,7 @@ Cada requisito del problema ahora cae en una sola clase. La lista central de baj
 - El intermediario reenviaría las llamadas sin cambios. Un envoltorio sin política, traducción ni enrutamiento es un [Intermediario innecesario](../intermediario-innecesario/); quítalo con [Eliminar intermediario](../eliminar-intermediario/).
 - Hay un cliente y un proveedor, ambos bajo tu control, y ninguna señal de que alguno vaya a cambiar. Una llamada directa es más simple, y puedes introducir la indirección después, cuando aparezca el cambio.
 - La latencia o las asignaciones de memoria en una ruta crítica importan más que la flexibilidad, y el salto se puede medir. Una llamada virtual es barata, pero un proxy de red o una frontera de serialización no lo son.
-- Estás agregando capas «por flexibilidad» sin ningún cambio específico en mente. Eso es [Generalidad especulativa](../generalidad-especulativa/), y hace pagar a cada futuro lector.
+- Estás añadiendo capas «por flexibilidad» sin ningún cambio específico en mente. Eso es [Generalidad especulativa](../generalidad-especulativa/), y hace pagar a cada futuro lector.
 - La indirección ocultaría fallos que el cliente debe manejar. Un intermediario que se traga los errores para mantener limpia su interfaz convierte los problemas visibles en silenciosos.
 
 ## Ventajas y desventajas
@@ -258,7 +258,7 @@ Cada requisito del problema ahora cae en una sola clase. La lista central de baj
 | Los clientes y los proveedores cambian de forma independiente | Un objeto más que nombrar, encontrar y entender |
 | La política transversal vive en un solo lugar | Seguir una llamada significa saltar entre capas; «ir a la definición» puede caer en una interfaz |
 | Los acoplamientos de muchos a muchos se reducen a muchos a uno y uno a muchos | El intermediario puede volverse un cuello de botella o un [Objeto dios](../objeto-dios/) si absorbe trabajo sin relación |
-| Una costura natural para los dobles de prueba y la sustitución | Cada capa puede agregar latencia, sobre todo a través de fronteras entre procesos |
+| Una costura natural para los dobles de prueba y la sustitución | Cada capa puede añadir latencia, sobre todo a través de fronteras entre procesos |
 | Los tipos y las peculiaridades de los proveedores se quedan fuera del código de negocio | Las interfaces de intermediario mal elegidas filtran de todos modos detalles del proveedor, con coste y sin beneficio |
 
 La tensión central está entre el desacoplamiento y lo directo. Cada nivel de indirección te compra un lugar para absorber el cambio y te cobra en legibilidad y a veces en rendimiento. Las capas se pagan solas cuando contienen decisiones reales: enrutamiento, traducción, política o una interfaz estable sobre una inestable. Son puro coste cuando solo reenvían. Un buen hábito es preguntar qué cambiaría si borraras el intermediario. Si la respuesta es «nada más que las sentencias de importación», bórralo.
@@ -275,7 +275,7 @@ La tensión central está entre el desacoplamiento y lo directo. Cada nivel de i
 ## Usos conocidos
 
 - Los sistemas operativos usan la [memoria virtual](https://en.wikipedia.org/wiki/Virtual_memory): los programas usan direcciones virtuales y la tabla de páginas las mapea a la memoria física, así que el sistema operativo puede mover, compartir e intercambiar páginas sin que los programas lo noten.
-- El Domain Name System agrega indirección entre los nombres de los servicios y las direcciones IP, para que los servidores puedan moverse sin que los clientes cambien.
+- El Domain Name System añade indirección entre los nombres de los servicios y las direcciones IP, para que los servidores puedan moverse sin que los clientes cambien.
 - Las API de acceso a bases de datos como [Java Database Connectivity](https://en.wikipedia.org/wiki/Java_Database_Connectivity) (JDBC) y ODBC ponen una interfaz de driver entre las aplicaciones y los productos de bases de datos.
 - Los propios ejemplos de Larman incluyen un `TaxCalculatorAdapter` que está entre un sistema de punto de venta y productos externos de cálculo de impuestos.
 - Los brokers de mensajes como RabbitMQ y Apache Kafka ponen un canal entre los productores y los consumidores, lo que los desacopla en identidad y en tiempo.

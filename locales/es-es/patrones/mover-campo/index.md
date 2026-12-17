@@ -209,7 +209,7 @@ Fíjate en que el setter genérico desapareció. Mover el campo dejó ver que «
 
 ## Cuándo no usarlo
 
-- **Cuando la copia es intencional.** Una línea de pedido guarda el precio al momento de la compra justo para que los cambios posteriores al catálogo no reescriban la historia. Eso es una instantánea, no un campo mal ubicado. Moverlo al producto sería un bug.
+- **Cuando la copia es intencional.** Una línea de pedido guarda el precio en el momento de la compra justo para que los cambios posteriores al catálogo no reescriban la historia. Eso es una instantánea, no un campo mal ubicado. Moverlo al producto sería un bug.
 - **Cuando el campo es parte de un formato de transmisión o de una API pública.** Los consumidores externos dependen de su ubicación. Conserva el campo antiguo como una vista calculada y obsoleta, o versiona la API.
 - **Cuando las instancias no coinciden y no has decidido qué significa eso.** Mover un valor por instancia a un objeto compartido cambia el comportamiento de cada instancia que difiere. Resuelve primero las diferencias.
 - **Cuando el origen no tiene un camino fiable al destino.** Si llegar al hogar nuevo requiere una consulta a la base de datos o una larga cadena de objetos (ver [Cadenas de mensajes](../cadenas-de-mensajes/)), el movimiento puede costar más en acoplamiento de lo que ahorra.

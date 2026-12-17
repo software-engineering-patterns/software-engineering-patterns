@@ -68,7 +68,7 @@ Crea una clase abstracta por capa y haz que cada clase de esa capa la extienda. 
 Los participantes son:
 
 - **Supertipo de capa**: la clase base abstracta, como `Entity` para la capa de dominio o `Mapper` para la capa de fuente de datos. Contiene el estado y el comportamiento compartidos y a menudo define ganchos abstractos o protegidos para las subclases.
-- **Miembros de la capa**: las clases concretas de la capa, como `Order` u `OrderMapper`. Heredan el comportamiento compartido y agregan el suyo.
+- **Miembros de la capa**: las clases concretas de la capa, como `Order` u `OrderMapper`. Heredan el comportamiento compartido y añaden el suyo.
 - **Clientes e infraestructura**: el código que trata con los miembros mediante el supertipo, por ejemplo, una base de mapeador que acepta cualquier `Entity`.
 
 Una capa puede tener más de un supertipo cuando tiene más de un tipo de objeto. Una capa de dominio a menudo tiene una base `Entity` y una base aparte para los objetos de valor ([Objeto de valor](../objeto-de-valor/)), porque los dos tipos tienen reglas de igualdad opuestas. Lo que el patrón desalienta es una clase base universal para todas las capas: un `BaseObject` que extiendan los objetos de dominio, los controladores y los mapeadores no tiene nada significativo en común que contener.
@@ -291,7 +291,7 @@ const reloaded = await orders.findById(order.id);
 console.log(reloaded?.equals(order), reloaded?.version); // true 1
 ```
 
-Agregar un `Customer` ahora significa escribir las reglas de negocio del cliente y un mapeador de diez líneas. La identidad, la igualdad, el bloqueo optimista y la publicación de eventos vienen gratis y se comportan igual en todas partes.
+Añadir un `Customer` ahora significa escribir las reglas de negocio del cliente y un mapeador de diez líneas. La identidad, la igualdad, el bloqueo optimista y la publicación de eventos vienen gratis y se comportan igual en todas partes.
 
 ## Cuándo usarlo
 
@@ -323,7 +323,7 @@ La tensión central está entre eliminar la duplicación y evitar el acoplamient
 
 ## Notas de implementación
 
-- **Mantenlo delgado.** Una buena base `Entity` cabe en una pantalla. Si te encuentras agregando un campo booleano que solo algunas subclases fijan, ese comportamiento pertenece a otro sitio.
+- **Mantenlo delgado.** Una buena base `Entity` cabe en una pantalla. Si te encuentras añadiendo un campo booleano que solo algunas subclases fijan, ese comportamiento pertenece a otro sitio.
 - **Un supertipo por tipo de objeto, no por proyecto.** Las entidades y los objetos de valor tienen semánticas de igualdad opuestas; dale a cada uno su propia base.
 - **Usa ganchos protegidos en lugar de setters públicos.** En el ejemplo, `record` es protegido para que solo la entidad misma genere eventos, y `markPersisted` es la única puerta documentada que usa la capa de persistencia.
 - **Usa genéricos para los tipos de identidad.** `Entity<TId>` permite que una entidad use cadenas UUID y otra use un [Tipo con marca](../tipo-con-marca/) sin conversiones forzadas.

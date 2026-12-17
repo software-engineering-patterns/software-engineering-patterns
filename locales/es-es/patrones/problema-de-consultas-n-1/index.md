@@ -128,7 +128,7 @@ Envolver el cuerpo del bucle en `Promise.all` no lo arreglaría. Las consultas s
 
 Pídele a la base de datos todo el conjunto de una vez. Hay tres formas estándar, y cuál encaja depende de los datos.
 
-**Une y agrega en una sola consulta** cuando necesitas un conjunto fijo y pequeño de columnas de las tablas relacionadas:
+**Une y añade en una sola consulta** cuando necesitas un conjunto fijo y pequeño de columnas de las tablas relacionadas:
 
 ```typescript
 export class OrderHistoryJoined {

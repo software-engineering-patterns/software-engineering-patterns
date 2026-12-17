@@ -23,7 +23,7 @@ related:
   - maniobra-inversa-de-conway
   - servicio-por-equipo
   - arquitectura-de-microservicios
-  - agregar-personas-a-un-proyecto-retrasado
+  - añadir-personas-a-un-proyecto-retrasado
 ---
 # Equipo de dos pizzas
 
@@ -267,7 +267,7 @@ La tensión central está entre la velocidad local y la coherencia global. Los e
 - [Maniobra inversa de Conway](../maniobra-inversa-de-conway/): moldear deliberadamente los equipos para obtener la arquitectura que quieres.
 - [Servicio por equipo](../servicio-por-equipo/): la versión del lado de los microservicios de un dueño por componente.
 - [Arquitectura de microservicios](../arquitectura-de-microservicios/): el estilo de arquitectura que a menudo acompaña a los equipos pequeños y autónomos.
-- [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/): el antipatrón al que invita hacer crecer un equipo en lugar de añadir equipos.
+- [Añadir personas a un proyecto retrasado](../añadir-personas-a-un-proyecto-retrasado/): el antipatrón al que invita hacer crecer un equipo en lugar de añadir equipos.
 
 ## Referencias y lecturas adicionales
 

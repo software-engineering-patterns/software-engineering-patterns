@@ -77,7 +77,7 @@ Los participantes son:
 
 El resultado es un árbol de tareas que refleja el árbol de llamadas. Cancelar un nodo cancela su subárbol, un error en una hoja viaja hacia arriba hasta el manejador más cercano, y cuando una función retorna, sabes que no dejó nada ejecutándose. Esa última propiedad es lo que hace que el patrón se componga: una función que usa concurrencia por dentro parece, desde fuera, exactamente igual que una función que no la usa.
 
-La concurrencia estructurada es una disciplina sobre otros mecanismos. [Futuro y promesa](../futuro-y-promesa/) es el descriptor de un resultado; la [Bifurcación-unión](../bifurcación-unión/) es una estrategia para dividir un cómputo en partes paralelas y unirlas. La concurrencia estructurada agrega las reglas sobre la vida, los fallos y la cancelación que hacen seguro usar cualquiera de los dos en todos lados.
+La concurrencia estructurada es una disciplina sobre otros mecanismos. [Futuro y promesa](../futuro-y-promesa/) es el descriptor de un resultado; la [Bifurcación-unión](../bifurcación-unión/) es una estrategia para dividir un cómputo en partes paralelas y unirlas. La concurrencia estructurada añade las reglas sobre la vida, los fallos y la cancelación que hacen seguro usar cualquiera de los dos en todos lados.
 
 ## Estructura
 
@@ -221,7 +221,7 @@ Si la llamada de inventario falla, las solicitudes del catálogo y de las reseñ
 - Trabajo en segundo plano de verdad de vida larga, como el bucle de aceptación de un servidor o un refrescador de caché. Todavía pertenece a un alcance, pero ese alcance es la vida de la aplicación, no la de la solicitud; no lo fuerces dentro de un alcance de solicitud.
 - Efectos secundarios de disparar y olvidar que deben sobrevivir a la solicitud, como enviar un correo de recibo después del checkout. Entrégalos a una cola durable en lugar de a una tarea.
 - Entornos de ejecución o bibliotecas que ignoran la cancelación. Un alcance que espera una tarea que no se puede cancelar simplemente espera; corrige primero el soporte de cancelación o aísla la llamada.
-- Operaciones secuenciales individuales. Un alcance con una sola tarea agrega ceremonia y nada más.
+- Operaciones secuenciales individuales. Un alcance con una sola tarea añade ceremonia y nada más.
 
 ## Ventajas y desventajas
 
@@ -230,7 +230,7 @@ Si la llamada de inventario falla, las solicitudes del catálogo y de las reseñ
 | No hay tareas huérfanas: la concurrencia de una función termina cuando retorna | El alcance espera a que la hija más lenta reconozca la cancelación |
 | Los errores siempre llegan a quien llama, nunca a un rechazo no gestionado | Requiere cancelación cooperativa en todos los niveles |
 | La cancelación y las fechas límite se propagan automáticamente hacia abajo del árbol | El trabajo en segundo plano necesita un alcance explícito de vida más larga |
-| La limpieza es fiable porque los recursos sobreviven a cada tarea que los usa | Varias fallos concurrentes necesitan agregarse, por ejemplo, con `AggregateError` |
+| La limpieza es fiable porque los recursos sobreviven a cada tarea que los usa | Varias fallos concurrentes necesitan añadirse, por ejemplo, con `AggregateError` |
 | El código concurrente se compone como el código secuencial | Es poco familiar para los equipos acostumbrados a crear tareas con libertad; algunas APIs se resisten |
 
 La tensión central está entre el control y la conveniencia. Crear tareas sin estructura es fácil de escribir y fácil de hacer mal, porque la vida de cada tarea es un acuerdo privado que nadie hace cumplir. La concurrencia estructurada hace cumplir el acuerdo, lo que de vez en cuando te obliga a esperar una cancelación lenta o a crear un alcance a nivel de aplicación para el trabajo en segundo plano genuino. Ese coste es pequeño comparado con depurar una solicitud que «terminó» mientras sus tareas seguían escribiendo en una conexión de base de datos cerrada.
@@ -239,17 +239,17 @@ La tensión central está entre el control y la conveniencia. Crear tareas sin e
 
 - **Pasa la señal a todos lados.** Cada llamada de E/S dentro de una tarea debería recibir el `AbortSignal` de la tarea. Una llamada que lo ignora mantiene esperando a todo el alcance.
 - **Separa la cancelación del fallo.** Tragarse los errores en una tarea está bien solo cuando el error no es una cancelación, como muestra la tarea de reseñas. Si no, conviertes «detente» en «sigue adelante».
-- **Pon las fechas límite arriba.** Una fecha límite en la señal externa llega a cada tarea, que es la mitad dentro del proceso de la [Propagación de plazos](../propagación-de-plazos/). Las tareas individuales pueden agregar un [Tiempo de espera](../tiempo-de-espera/) más estricto.
+- **Pon las fechas límite arriba.** Una fecha límite en la señal externa llega a cada tarea, que es la mitad dentro del proceso de la [Propagación de plazos](../propagación-de-plazos/). Las tareas individuales pueden añadir un [Tiempo de espera](../tiempo-de-espera/) más estricto.
 - **Decide la política de errores.** «Fallar con el primer error, cancelar el resto» es el comportamiento por defecto común. Algunos alcances en cambio recolectan todos los resultados, o tienen éxito con el primer éxito; el alcance de tareas estructurado de Java los ofrece como políticas de unión.
 - **Limpia con alcances.** Combina un grupo de tareas con una limpieza al estilo de [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/), como `try`/`finally` o `await using`, para que los recursos se cierren solo después de que terminen sus tareas.
 - **Usa linters para las promesas sueltas.** Reglas como `@typescript-eslint/no-floating-promises` atrapan las tareas arrancadas fuera de cualquier alcance.
 
 ## Usos conocidos
 
-- Trio, la biblioteca asíncrona de Python, introdujo los viveros, y Python 3.11 agregó `asyncio.TaskGroup` en la misma línea.
+- Trio, la biblioteca asíncrona de Python, introdujo los viveros, y Python 3.11 añadió `asyncio.TaskGroup` en la misma línea.
 - Las corrutinas de Kotlin exigen que cada corrutina se lance en un `CoroutineScope`, y un padre espera a sus hijas.
 - La concurrencia de Swift proporciona `withTaskGroup` y `async let`, con cancelación automática de las tareas hijas.
-- Java agregó `StructuredTaskScope` como una API en vista previa, primero en JDK 21 (JEP 453) y revisada en versiones posteriores.
+- Java añadió `StructuredTaskScope` como una API en vista previa, primero en JDK 21 (JEP 453) y revisada en versiones posteriores.
 - Tokio, en Rust, ofrece `JoinSet`, que aborta sus tareas cuando se suelta.
 - libdill de Martin Sústrik, una biblioteca de C, fue una implementación temprana que usó el término en 2016.
 

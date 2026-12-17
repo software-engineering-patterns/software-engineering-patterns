@@ -78,7 +78,7 @@ Los participantes son:
 - **Marca de tiempo híbrida**: el par `(wallTime, logical)`, a menudo empaquetado en un solo entero.
 - **Desfase máximo**: una cota configurada sobre el desfase de relojes; una marca de tiempo remota demasiado lejana en el futuro se rechaza en lugar de adoptarse.
 
-HLC no es una cura para la incertidumbre. Dos eventos sin relación causal en nodos distintos siguen ordenándose por sus relojes físicos imperfectos. Los sistemas que necesitan consistencia externa (si la transacción T1 se confirma antes de que T2 empiece en tiempo real, la marca de tiempo de T1 es menor) agregan un intervalo de incertidumbre o una [Espera acotada por reloj](../espera-acotada-por-reloj/) encima de HLC.
+HLC no es una cura para la incertidumbre. Dos eventos sin relación causal en nodos distintos siguen ordenándose por sus relojes físicos imperfectos. Los sistemas que necesitan consistencia externa (si la transacción T1 se confirma antes de que T2 empiece en tiempo real, la marca de tiempo de T1 es menor) añaden un intervalo de incertidumbre o una [Espera acotada por reloj](../espera-acotada-por-reloj/) encima de HLC.
 
 ## Estructura
 
@@ -234,7 +234,7 @@ El retiro se ordena después del depósito aunque el reloj físico de la región
 ## Cuándo no usarlo
 
 - Necesitas detectar las actualizaciones concurrentes y conservar ambas. HLC las ordena de forma arbitraria, como los relojes de Lamport; usa un [Vector de versiones](../vector-de-versiones/).
-- Necesitas consistencia externa estricta para transacciones que no se comunican. HLC por sí solo no basta; agrega gestión de incertidumbre o una [Espera acotada por reloj](../espera-acotada-por-reloj/).
+- Necesitas consistencia externa estricta para transacciones que no se comunican. HLC por sí solo no basta; añade gestión de incertidumbre o una [Espera acotada por reloj](../espera-acotada-por-reloj/).
 - No puedes acotar en absoluto el desfase de relojes, por ejemplo, en dispositivos de personas usuarias con relojes arbitrarios. Entonces la parte `wallTime` significa poco, y un reloj de Lamport puro es más honesto.
 - El significado de hora de pared no te importa. Un [Reloj de Lamport](../reloj-de-lamport/) simple es más sencillo y más pequeño.
 - Un solo líder ya asigna cada versión, como en un [Registro replicado](../registro-replicado/); su índice es el orden.
@@ -269,7 +269,7 @@ La tensión central está entre cuánto confías en los relojes físicos y cuán
 
 ## Patrones relacionados
 
-- [Reloj de Lamport](../reloj-de-lamport/): el ancestro puramente lógico; HLC le agrega tiempo físico.
+- [Reloj de Lamport](../reloj-de-lamport/): el ancestro puramente lógico; HLC le añade tiempo físico.
 - [Espera acotada por reloj](../espera-acotada-por-reloj/): espera a que pase la incertidumbre del reloj para dar consistencia externa, a menudo encima de las marcas de tiempo HLC.
 - [Valor versionado](../valor-versionado/): guarda los valores bajo versiones; las marcas de tiempo HLC son un formato de versión común.
 - [Vector de versiones](../vector-de-versiones/): rastrea la historia por nodo para detectar la concurrencia, algo que HLC no puede hacer.

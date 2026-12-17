@@ -45,7 +45,7 @@ Tu plataforma de citas permite que las clínicas agenden consultas. Atiende tres
 
 El primer lunes de la temporada de gripe, el tráfico de citas se triplica para las 8 a. m. Cada administrador de clínica también abre el panel, que ejecuta búsquedas de disponibilidad pesadas, y unas cuantas cadenas grandes de clínicas disparan exportaciones completas para conciliar su fin de semana. Cada solicitud es legítima, y ningún cliente individual excede su límite de tasa. Sin embargo, juntas empujan el pool de conexiones de la base de datos al 100 por ciento y la latencia de las consultas de 20 milisegundos a 2 segundos. Las solicitudes de citas ahora agotan su tiempo de espera junto con todo lo demás.
 
-Un límite de tasa no habría ayudado: cada cliente se quedó dentro de su cuota. Agregar servidores tarda minutos y no hace nada por la base de datos. Lo que faltaba es un mecanismo que note que el sistema está cerca de su límite y decida, a propósito, que las exportaciones pueden esperar una hora, que las búsquedas pueden devolver resultados en caché un poco desactualizados, y que las citas reciben la capacidad que quede.
+Un límite de tasa no habría ayudado: cada cliente se quedó dentro de su cuota. Añadir servidores tarda minutos y no hace nada por la base de datos. Lo que faltaba es un mecanismo que note que el sistema está cerca de su límite y decida, a propósito, que las exportaciones pueden esperar una hora, que las búsquedas pueden devolver resultados en caché un poco desactualizados, y que las citas reciben la capacidad que quede.
 
 ## Contexto y fuerzas
 
@@ -243,7 +243,7 @@ El lunes de la temporada de gripe, la utilización del pool cruza el 70 por cien
 
 - Cuando el objetivo es una cuota fija y documentada por cliente por equidad o facturación. Eso es [Limitación de tasa](../limitación-de-tasa/).
 - Cuando todo el trabajo es igual de crítico y nada puede diferirse ni degradarse. El estrangulamiento entonces se reduce a rechazar solicitudes, lo que es [Descarte de carga](../descarte-de-carga/).
-- Cuando la capacidad puede agregarse más rápido de lo que se desarrolla la sobrecarga, por ejemplo, servicios sin estado con autoescalado rápido y margen de sobra.
+- Cuando la capacidad puede añadirse más rápido de lo que se desarrolla la sobrecarga, por ejemplo, servicios sin estado con autoescalado rápido y margen de sobra.
 - Cuando no tienes una señal fiable del cuello de botella. Un controlador impulsado por la métrica equivocada estrangula sistemas sanos e ignora los enfermos.
 - Dentro de un pipeline de streaming donde el consumidor puede decirle directamente al productor que baje la velocidad. La [Contrapresión](../contrapresión/) es más simple y precisa ahí.
 
@@ -254,7 +254,7 @@ El lunes de la temporada de gripe, la utilización del pool cruza el 70 por cien
 | Mantiene el sistema por debajo de su punto de saturación ante picos correlacionados | Las personas usuarias y las funcionalidades de menor prioridad reciben peor servicio durante los picos |
 | Protege el trabajo crítico sacrificando de forma deliberada el trabajo opcional | Requiere un modelo de prioridades con el que el negocio esté de acuerdo |
 | Se adapta de forma automática; no hay una cuota fija que ajustar por cliente | Los bucles de control pueden oscilar o reaccionar demasiado tarde sin un ajuste cuidadoso |
-| Gana tiempo para que el autoescalado o las personas operadoras agreguen capacidad | Los caminos degradados y diferidos deben construirse y probarse |
+| Gana tiempo para que el autoescalado o las personas operadoras añadan capacidad | Los caminos degradados y diferidos deben construirse y probarse |
 | Convierte un fallo al borde del precipicio en uno gradual y observable | Es más difícil de predecir para los clientes que un límite de tasa publicado |
 
 La tensión central está entre la capacidad de respuesta y la estabilidad. Un controlador que reacciona al instante ante cada tropiezo estrangula sin necesidad y oscila entre niveles, confundiendo a los clientes y a las personas operadoras. Uno que reacciona lento deja que el sistema cruce su punto de saturación antes de actuar, cuando la recuperación es mucho más difícil. La resolución habitual es asimétrica: escala rápido, recupérate despacio con histéresis, y actúa con base en señales adelantadas como la utilización del pool y la profundidad de la cola en lugar de las tasas de error, que solo suben después de que el daño ya está hecho.

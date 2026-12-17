@@ -20,7 +20,7 @@ related:
   - diseminación-por-chismes
   - reloj-de-generación
   - tiempo-de-espera
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - temporizador-de-vigilancia
   - líder-emergente
 ---
@@ -255,7 +255,7 @@ Tres detalles importan. La vida se mide con `performance.now()` en el coordinado
 ## Cuándo no usarlo
 
 - Interacciones de una sola solicitud, donde un [Tiempo de espera](../tiempo-de-espera/) por solicitud ya te dice todo lo que te diría un latido.
-- Revisiones de salud externas por parte de un balanceador de carga o un orquestador; eso es el [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/), una sonda por extracción de la disponibilidad de un servicio en lugar de la vida entre pares.
+- Revisiones de salud externas por parte de un balanceador de carga o un orquestador; eso es el [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/), una sonda por extracción de la disponibilidad de un servicio en lugar de la vida entre pares.
 - Como tu único mecanismo de seguridad para la propiedad exclusiva. Un latido puede decirte que un nodo probablemente está muerto; no puede impedir que un nodo pausado despierte y actúe. Usa un arrendamiento con cercado.
 - Clústeres muy grandes y planos con latidos de todos contra todos. El tráfico crece de forma cuadrática; usa chismes o una jerarquía en su lugar.
 - Detectar un proceso atascado desde dentro del mismo proceso; un [Temporizador de vigilancia](../temporizador-de-vigilancia/) encaja mejor.
@@ -270,7 +270,7 @@ Tres detalles importan. La vida se mide con `performance.now()` en el coordinado
 | Funciona igual para líderes, workers, clientes y sesiones | Un nodo puede estar lo bastante vivo para enviar latidos y aun así ser incapaz de hacer trabajo real |
 | Los cambios de estatus son una señal operativa valiosa | Una conmutación por error disparada por una sospecha falsa puede causar más daño que el fallo original |
 
-La tensión central es la velocidad contra la precisión. Cada milisegundo que le quitas al tiempo de espera hace la recuperación más rápida y los falsos positivos más frecuentes, y un falso positivo no es gratis: dispara elecciones, movimiento de datos y trabajo duplicado, lo que agrega carga justo en el momento en que el sistema ya está bajo estrés. Empieza con un tiempo de espera de varios intervalos que supere con holgura tu peor pausa observada, mide con qué frecuencia ves sospechas falsas y solo entonces apriétalo. Donde necesites umbrales adaptativos, un detector de acumulación que emite un nivel de sospecha en lugar de una respuesta de sí o no funciona mejor que un número fijo.
+La tensión central es la velocidad contra la precisión. Cada milisegundo que le quitas al tiempo de espera hace la recuperación más rápida y los falsos positivos más frecuentes, y un falso positivo no es gratis: dispara elecciones, movimiento de datos y trabajo duplicado, lo que añade carga justo en el momento en que el sistema ya está bajo estrés. Empieza con un tiempo de espera de varios intervalos que supere con holgura tu peor pausa observada, mide con qué frecuencia ves sospechas falsas y solo entonces apriétalo. Donde necesites umbrales adaptativos, un detector de acumulación que emite un nivel de sospecha en lugar de una respuesta de sí o no funciona mejor que un número fijo.
 
 ## Notas de implementación
 
@@ -280,7 +280,7 @@ La tensión central es la velocidad contra la precisión. Cada milisegundo que l
 - **Usa dos umbrales.** «Sospechoso» es barato de actuar (deja de enviar trabajo nuevo); «muerto» dispara una recuperación costosa.
 - **La detección por acumulación phi**, de Hayashibara y sus colegas, modela la distribución de los tiempos entre llegadas y emite un nivel de sospecha. Apache Cassandra y Akka usan variantes de ella.
 - **Escala con chismes o con jerarquía.** Los protocolos al estilo SWIM sondean unos cuantos pares aleatorios en cada ronda y difunden los cambios de membresía por chismes, manteniendo constante la carga por nodo.
-- **Prueba con un reloj inyectable y un transporte falso con pérdidas.** Descarta uno de cada tres mensajes, agrega variación y revisa que nadie sea declarado muerto.
+- **Prueba con un reloj inyectable y un transporte falso con pérdidas.** Descarta uno de cada tres mensajes, añade variación y revisa que nadie sea declarado muerto.
 - **Lleva la identidad.** Incluir un valor de encarnación o de [Reloj de generación](../reloj-de-generación/) distingue un nodo reiniciado de uno que solo estuvo en silencio.
 
 ## Usos conocidos
@@ -300,7 +300,7 @@ La tensión central es la velocidad contra la precisión. Cada milisegundo que l
 - [Reloj de generación](../reloj-de-generación/): etiqueta los latidos y el liderazgo con una época para que puedan reconocerse los líderes obsoletos y los nodos reiniciados.
 - [Líder emergente](../líder-emergente/): se apoya en la membresía basada en latidos para elegir como líder al nodo vivo más antiguo.
 - [Tiempo de espera](../tiempo-de-espera/): la contraparte por solicitud; el tiempo de espera de un latido es un tiempo de espera sobre el silencio y no sobre una llamada.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): revisiones de salud externas por extracción en lugar de mensajes de vida entre pares.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): revisiones de salud externas por extracción en lugar de mensajes de vida entre pares.
 - [Temporizador de vigilancia](../temporizador-de-vigilancia/): detecta un proceso colgado de forma local; los latidos lo detectan desde otros nodos.
 
 ## Referencias y lecturas adicionales

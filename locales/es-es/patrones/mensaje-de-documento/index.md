@@ -52,7 +52,7 @@ Lo que los consumidores realmente quieren son los datos mismos, entregados a ell
 - **El tamaño importa.** Los sistemas de mensajería tienen límites de tamaño (a menudo decenas o cientos de kilobytes, a veces unos cuantos megabytes), y los mensajes grandes son lentos de mover y de guardar.
 - **El orden y la obsolescencia importan.** Dos actualizaciones del mismo producto pueden llegar fuera de orden. Un documento antiguo no debe sobrescribir uno más nuevo.
 - **La entrega importa más que los tiempos.** Perder una orden de compra es un error grave; recibirla un minuto tarde normalmente no.
-- **Los formatos evolucionan.** El catálogo agregará campos, y los consumidores despliegan en sus propios calendarios, así que el formato del documento debe tolerar el cambio.
+- **Los formatos evolucionan.** El catálogo añadirá campos, y los consumidores despliegan en sus propios calendarios, así que el formato del documento debe tolerar el cambio.
 
 ## Solución
 
@@ -238,7 +238,7 @@ La tensión central está entre la autosuficiencia y el tamaño. Cuanto más com
 ## Notas de implementación
 
 - **Versiona el formato y los datos por separado.** Una versión de esquema le dice al receptor cómo analizar; una versión por entidad le dice si la copia es más nueva que la que tiene.
-- **Diseña para lectores tolerantes.** Los receptores deberían ignorar los campos desconocidos y proporcionar valores por defecto para los opcionales que falten, para que el emisor pueda agregar campos sin coordinar un despliegue masivo.
+- **Diseña para lectores tolerantes.** Los receptores deberían ignorar los campos desconocidos y proporcionar valores por defecto para los opcionales que falten, para que el emisor pueda añadir campos sin coordinar un despliegue masivo.
 - **Prefiere el estado completo a las actualizaciones parciales.** Un documento que dice «el precio cambió a 129,00» en realidad es un evento; un receptor que se lo pierde no tiene forma de recuperarse. Los documentos completos se curan solos.
 - **Usa un formato canónico cuando muchos sistemas intercambian los mismos documentos.** Un [Modelo de datos canónico](../modelo-de-datos-canónico/) evita un traductor para cada par de sistemas.
 - **Cuida los límites del broker.** Amazon SQS, por ejemplo, limita el tamaño de los mensajes, y los mensajes grandes hacen lento a cada consumidor. Comprime, recorta o usa un comprobante de reclamo.

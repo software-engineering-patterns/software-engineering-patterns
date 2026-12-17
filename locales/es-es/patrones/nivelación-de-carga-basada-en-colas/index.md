@@ -43,7 +43,7 @@ Desacoplar el ritmo al que llega el trabajo del ritmo al que se procesa, para qu
 
 Una tienda en línea reserva existencias en un sistema de planificación de recursos empresariales (ERP) heredado cada vez que un cliente hace un pedido. La API del ERP procesa unas 40 reservas por segundo antes de que sus tiempos de respuesta suban y empiece a devolver errores. En un día normal, la tienda envía 10 por segundo. Durante una oferta relámpago envía 400 por segundo durante veinte minutos.
 
-Cuando el servicio de checkout llama al ERP de forma síncrona, la oferta relámpago sale mal. El ERP se hace lento, las solicitudes de checkout lo esperan, el propio pool de conexiones de checkout se llena, los clientes ven tiempos de espera agotados, y muchos de ellos vuelven a hacer clic en «Hacer pedido», agregando carga. El ERP se cae por completo, y los pedidos que sí llegaron a él ahora están en un estado desconocido. Comprar un ERP lo bastante grande para 400 por segundo costaría mucho más de lo que justifican veinte minutos al mes, y el proveedor del ERP puede que ni siquiera lo ofrezca.
+Cuando el servicio de checkout llama al ERP de forma síncrona, la oferta relámpago sale mal. El ERP se hace lento, las solicitudes de checkout lo esperan, el propio pool de conexiones de checkout se llena, los clientes ven tiempos de espera agotados, y muchos de ellos vuelven a hacer clic en «Hacer pedido», añadiendo carga. El ERP se cae por completo, y los pedidos que sí llegaron a él ahora están en un estado desconocido. Comprar un ERP lo bastante grande para 400 por segundo costaría mucho más de lo que justifican veinte minutos al mes, y el proveedor del ERP puede que ni siquiera lo ofrezca.
 
 Los pedidos en sí no necesitan reservarse en el mismo segundo en que se hacen. Necesitan aceptarse de forma fiable, y reservarse pronto. Esa brecha entre «aceptar» y «hacer» es lo que este patrón aprovecha.
 
@@ -70,7 +70,7 @@ Los participantes son:
 
 Importa cómo difiere de sus vecinos, porque a menudo se combinan:
 
-- Los [Consumidores en competencia](../consumidores-en-competencia/) agregan consumidores para vaciar una cola *más rápido*. La nivelación de carga acota el consumo para vaciarla *no más rápido de lo que el servicio puede soportar*. La misma cola puede hacer ambas cosas, con un autoescalador acotado por el límite del servicio.
+- Los [Consumidores en competencia](../consumidores-en-competencia/) añaden consumidores para vaciar una cola *más rápido*. La nivelación de carga acota el consumo para vaciarla *no más rápido de lo que el servicio puede soportar*. La misma cola puede hacer ambas cosas, con un autoescalador acotado por el límite del servicio.
 - El [Estrangulamiento](../estrangulamiento/) y la [Limitación de tasa](../limitación-de-tasa/) rechazan o retrasan las solicitudes excedentes en la puerta de entrada. La nivelación de carga las acepta y difiere el trabajo.
 - La [Contrapresión](../contrapresión/) hace más lento al productor. La nivelación de carga a propósito no lo hace, hasta los límites de la cola.
 - El [Descarte de carga](../descarte-de-carga/) descarta trabajo ante la sobrecarga. La nivelación de carga lo guarda, y descarta solo cuando el propio pendiente se vuelve demasiado grande.
@@ -245,7 +245,7 @@ Con cada llamada al ERP tardando unos 100 milisegundos, cuatro bucles mantienen 
 
 ## Cuándo no usarlo
 
-- Quien llama necesita el resultado de forma síncrona y rápida, como una cotización de precio o una decisión de autorización. Una cola agrega latencia y complejidad sin ayudar.
+- Quien llama necesita el resultado de forma síncrona y rápida, como una cotización de precio o una decisión de autorización. Una cola añade latencia y complejidad sin ayudar.
 - El ritmo de llegada excede el ritmo de servicio en promedio, no solo en los picos. La cola crecerá sin límite; necesitas más capacidad, [Estrangulamiento](../estrangulamiento/) o [Descarte de carga](../descarte-de-carga/).
 - El trabajo pierde su valor rápido (actualizaciones de ubicación en vivo, pujas en tiempo real). Vaciar un pendiente de tareas desactualizadas es esfuerzo desperdiciado; descarta o fusiona en su lugar.
 - Se requiere un orden global estricto entre todas las tareas y, por lo tanto, el consumidor debe ser de un solo hilo. La nivelación sigue funcionando, pero sé honesto: el rendimiento queda limitado a uno.
@@ -255,7 +255,7 @@ Con cada llamada al ERP tardando unos 100 milisegundos, cuatro bucles mantienen 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Protege a los servicios limitados de las ráfagas y mantiene constante su carga | Agrega latencia: las tareas esperan en fila durante los picos |
+| Protege a los servicios limitados de las ráfagas y mantiene constante su carga | Añade latencia: las tareas esperan en fila durante los picos |
 | Dimensiona la capacidad para la carga promedio en lugar del pico | Cambia la interfaz a asíncrona; quienes llaman necesitan sondear el estado o recibir notificaciones |
 | Los productores siguen respondiendo y disponibles mientras el servicio está lento o caído | Requiere un procesamiento idempotente porque la entrega es al menos una vez |
 | La cola durable significa que el trabajo aceptado no se pierde | Otro componente que operar, supervisar y pagar |

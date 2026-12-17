@@ -208,7 +208,7 @@ El limitador de tasa en memoria funciona solo para una instancia de la pasarela;
 | Una implementación de cada asunto compartido, configurada de forma consistente | La pasarela se vuelve infraestructura crítica y un posible punto único de fallo |
 | Los servicios son más pequeños y se enfocan en el dominio | Los servicios deben confiar en la pasarela, y la red debe impedir que se rodee |
 | Especialistas a cargo de la configuración sensible para la seguridad | La propiedad compartida puede frenar a los equipos que necesitan cambios en la pasarela |
-| Funciona entre lenguajes y frameworks | El salto extra agrega latencia y un lugar donde una mala configuración afecta todo |
+| Funciona entre lenguajes y frameworks | El salto extra añade latencia y un lugar donde una mala configuración afecta todo |
 | Los cambios de política se despliegan en todos lados a la vez | El tráfico detrás de la pasarela va sin cifrar a menos que se vuelva a cifrar |
 
 La tensión central es la centralización contra la autonomía. Centralizar los asuntos técnicos elimina la duplicación y los hace más correctos, porque los expertos mantienen una sola copia. Centralizar demasiado convierte la pasarela en una dependencia compartida con la que cada equipo debe negociar. Traza la línea en el significado: descarga lo que es idéntico para cada servicio e independiente del dominio, y conserva todo lo que requiere saber qué es un pedido o un envío.
@@ -216,7 +216,7 @@ La tensión central es la centralización contra la autonomía. Centralizar los 
 ## Notas de implementación
 
 - **Impide que se rodee.** Los servicios que confían en los encabezados de la pasarela deben ser inalcanzables excepto a través de la pasarela. Usa redes privadas, políticas de red o TLS mutuo entre la pasarela y los servicios.
-- **Quita antes de fijar.** Elimina cualquier copia de los encabezados de confianza enviada por el cliente, luego agrega los tuyos. Olvidarlo permite que un cliente reclame cualquier identidad.
+- **Quita antes de fijar.** Elimina cualquier copia de los encabezados de confianza enviada por el cliente, luego añade los tuyos. Olvidarlo permite que un cliente reclame cualquier identidad.
 - **Prefiere tokens internos firmados para garantías fuertes.** En lugar de encabezados simples, la pasarela puede emitir un token interno de vida corta que los servicios verifican de forma barata, lo que resiste mejor una exposición accidental.
 - **Ejecuta la pasarela de forma redundante.** Varias instancias, revisiones de salud y margen de capacidad, porque cada solicitud depende de ella. La limitación de tasa distribuida necesita un almacén compartido o un presupuesto aproximado por instancia.
 - **Trata la configuración como código.** Versiona la configuración de la pasarela, revísala, pruébala en un entorno de staging y despliégala gradualmente.

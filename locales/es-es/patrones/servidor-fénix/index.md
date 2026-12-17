@@ -22,7 +22,7 @@ related:
   - ingeniería-del-caos
   - escalado-automático
   - despliegue-gradual
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - día-de-simulacro
 ---
 # Servidor fénix
@@ -89,7 +89,7 @@ sequenceDiagram
     New->>LB: register after passing health checks
 ```
 
-En cada ciclo, el reciclador busca servidores que pasaron su edad máxima. Comprueba el presupuesto de interrupción: ¿está sano el servicio, y hay suficiente capacidad en servicio? Si es así, da de baja al servidor más antiguo, lo deja drenar y lo termina. El aprovisionador ve la capacidad faltante y construye un servidor nuevo a partir de la definición actual, que se registra en cuanto pasa las [verificaciones de salud](../monitoreo-de-extremos-de-salud/). Entonces el reciclador puede tomar el siguiente.
+En cada ciclo, el reciclador busca servidores que pasaron su edad máxima. Comprueba el presupuesto de interrupción: ¿está sano el servicio, y hay suficiente capacidad en servicio? Si es así, da de baja al servidor más antiguo, lo deja drenar y lo termina. El aprovisionador ve la capacidad faltante y construye un servidor nuevo a partir de la definición actual, que se registra en cuanto pasa las [verificaciones de salud](../monitorización-de-extremos-de-salud/). Entonces el reciclador puede tomar el siguiente.
 
 ## Ejemplo
 
@@ -235,7 +235,7 @@ La tensión central está entre la estabilidad y la frescura. Un servidor que nu
 - [Ingeniería del caos](../ingeniería-del-caos/): destrucción al azar en lugar de programada, dirigida a la resiliencia en lugar de a la deriva.
 - [Escalado automático](../escalado-automático/): el mecanismo de aprovisionamiento que reconstruye la capacidad después de cada reciclaje.
 - [Despliegue gradual](../despliegue-gradual/): el mismo reemplazo de uno a la vez, disparado por una entrega en lugar de por la edad.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): le dice al reciclador cuándo un servidor nuevo está listo y cuándo detenerse.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): le dice al reciclador cuándo un servidor nuevo está listo y cuándo detenerse.
 - [Día de simulacro](../día-de-simulacro/): un ejercicio planificado que prueba la recuperación de forma deliberada, donde el reciclaje fénix la prueba de forma continua.
 
 ## Referencias y lecturas adicionales

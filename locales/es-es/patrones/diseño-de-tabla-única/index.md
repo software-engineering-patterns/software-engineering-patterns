@@ -212,7 +212,7 @@ const detail = await store.orderWithLines("o-981");
 console.log(detail.order?.status, detail.lines.length);
 ```
 
-Fíjate en que es el atributo `Type`, no la disposición de las claves, lo que le dice al mapeador qué es cada elemento, así que quien lee nunca tiene que analizar las claves. El elemento que reclama el correo es un truco común para hacer cumplir la unicidad en un atributo que no es clave. La protección de tamaño existe porque las transacciones de DynamoDB tienen un límite de cuántos elementos pueden tocar (100 al momento de escribir esto); los pedidos más grandes necesitarían una estrategia de escritura distinta.
+Fíjate en que es el atributo `Type`, no la disposición de las claves, lo que le dice al mapeador qué es cada elemento, así que quien lee nunca tiene que analizar las claves. El elemento que reclama el correo es un truco común para hacer cumplir la unicidad en un atributo que no es clave. La protección de tamaño existe porque las transacciones de DynamoDB tienen un límite de cuántos elementos pueden tocar (100 en el momento de escribir esto); los pedidos más grandes necesitarían una estrategia de escritura distinta.
 
 ## Cuándo usarlo
 

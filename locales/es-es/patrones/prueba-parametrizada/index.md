@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una prueba parametrizada separa la lógica de una prueba de los datos con los que corre. Escribes una sola vez la preparación, la acción y la verificación, y das una tabla de casos, cada uno con sus entradas, su resultado esperado y un nombre. El ejecutor de pruebas convierte cada fila en su propia prueba en el informe, así que añadir cobertura para un nuevo límite es una línea, y la tabla misma se convierte en una especificación legible del comportamiento.
+Una prueba parametrizada separa la lógica de una prueba de los datos con los que se ejecuta. Escribes una sola vez la preparación, la acción y la verificación, y das una tabla de casos, cada uno con sus entradas, su resultado esperado y un nombre. El ejecutor de pruebas convierte cada fila en su propia prueba en el informe, así que añadir cobertura para un nuevo límite es una línea, y la tabla misma se convierte en una especificación legible del comportamiento.
 
 ## También conocido como
 
@@ -64,7 +64,7 @@ Para la decimocuarta copia, aparecen tres problemas. Primero, la información in
 
 - **Muchos casos, un comportamiento.** Las reglas con límites (cortes, umbrales, calendarios, tramos de impuestos) necesitan muchos ejemplos para precisarse, y los ejemplos solo difieren en los datos.
 - **La cobertura debería ser visible.** Quienes revisan necesitan ver qué casos existen y cuáles faltan, idealmente como una tabla.
-- **Los fallos deben ser específicos.** Cuando un caso se rompe, el informe debe decir cuál, con un nombre significativo, y los demás casos deben seguir corriendo.
+- **Los fallos deben ser específicos.** Cuando un caso se rompe, el informe debe decir cuál, con un nombre significativo, y los demás casos deben seguir ejecutándose.
 - **La duplicación hace caras de cambiar las pruebas.** Las pruebas copiadas y pegadas multiplican el coste de cada cambio de firma.
 - **Los cuerpos de prueba genéricos pueden volverse ingeniosos.** Un cuerpo compartido que se ramifica según los datos de la fila para decidir qué verificar es más difícil de leer que pruebas separadas.
 - **Los ejemplos son finitos.** Una tabla verifica solo los casos que a alguien se le ocurrieron.
@@ -76,7 +76,7 @@ Divide la prueba en dos partes:
 1. **Una tabla de casos**: un array de registros simples. Cada fila tiene un `name` legible para personas, las entradas y la salida esperada. Las filas son solo datos, sin lógica.
 2. **Un cuerpo de prueba**: una función que recibe una fila, hace los pasos de la [Prueba en cuatro fases](../prueba-en-cuatro-fases/) (preparar, ejercitar, verificar, desmontar) y afirma la salida esperada.
 
-Después deja que el framework (o un bucle simple) registre una prueba por fila. Cada fila pasa o falla de forma independiente, aparece en el informe con su nombre y a menudo se puede correr sola.
+Después deja que el framework (o un bucle simple) registre una prueba por fila. Cada fila pasa o falla de forma independiente, aparece en el informe con su nombre y a menudo se puede ejecutar sola.
 
 Los participantes son:
 
@@ -87,7 +87,7 @@ Los participantes son:
 
 Elegir las filas es donde está el oficio. Usa la [partición de equivalencia](https://en.wikipedia.org/wiki/Equivalence_partitioning) para encontrar los grupos de entradas que deberían comportarse igual, toma un representante de cada uno y añade [valores límite](https://en.wikipedia.org/wiki/Boundary-value_analysis) de ambos lados de cada umbral: 13:59 y 14:00, no 10:00 y 16:00.
 
-En qué se distingue de sus vecinos: las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/) también corren un cuerpo de prueba sobre muchas entradas, pero un generador inventa las entradas y la prueba verifica una propiedad general (por ejemplo, «la fecha de entrega nunca cae en fin de semana»). Una prueba parametrizada usa ejemplos elegidos a mano con salidas esperadas exactas. Las dos se combinan bien: la tabla precisa las reglas que le importan a la gente, y las propiedades buscan los casos que a nadie se le ocurrieron.
+En qué se distingue de sus vecinos: las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/) también ejecutan un cuerpo de prueba sobre muchas entradas, pero un generador inventa las entradas y la prueba verifica una propiedad general (por ejemplo, «la fecha de entrega nunca cae en fin de semana»). Una prueba parametrizada usa ejemplos elegidos a mano con salidas esperadas exactas. Las dos se combinan bien: la tabla precisa las reglas que le importan a la gente, y las propiedades buscan los casos que a nadie se le ocurrieron.
 
 ## Estructura
 
@@ -251,7 +251,7 @@ La tensión central está entre la generalidad y la claridad. El cuerpo comparti
 - **Nombra siempre las filas.** Los nombres basados en índices («caso 7») hacen crípticos los fallos. Pon el nombre primero en cada fila para que sirva también de documentación.
 - **Tipa la tabla.** Una interfaz tipada para las filas detecta los campos faltantes y los errores tipográficos en tiempo de compilación.
 - **Mantén las filas como datos.** Si las filas contienen closures o llamadas a constructores, mantenlas cortas y declarativas. Un [Constructor de datos de prueba](../constructor-de-datos-de-prueba/) con una o dos sobrescrituras por fila funciona bien para entradas complejas; construye el objeto dentro del cuerpo a partir de las sobrescrituras de la fila para que cada fila reciba un objeto nuevo.
-- **Evita el estado mutable compartido.** Las filas que comparten un objeto pueden filtrarse cambios entre sí, y algunos ejecutores corren las filas de forma concurrente.
+- **Evita el estado mutable compartido.** Las filas que comparten un objeto pueden filtrarse cambios entre sí, y algunos ejecutores ejecutan las filas de forma concurrente.
 - **Usa el producto cruzado con moderación.** `describe.each` sobre una tabla e `it.each` sobre otra multiplican los casos rápidamente. Una [explosión combinatoria](https://en.wikipedia.org/wiki/Combinatorial_explosion) de pruebas lentas no le sirve a nadie; elige los pares a propósito.
 - **Usa una aserción personalizada para resultados ricos.** Si la verificación necesita varias comprobaciones, una [Aserción personalizada](../aserción-personalizada/) mantiene corto el cuerpo y el mensaje de fallo específico de la fila.
 - **Ordena y agrupa las filas.** Agrupa por partición (antes del corte, después del corte, fin de semana, día festivo) para que los vacíos sean visibles.

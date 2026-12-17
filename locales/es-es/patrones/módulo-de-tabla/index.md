@@ -219,7 +219,7 @@ La regla del saldo pendiente ahora existe una sola vez, en `InvoiceModule.amount
 | Poco código de mapeo: los datos se quedan en forma tabular | Acopla la lógica a la estructura de la tabla; los cambios de esquema repercuten en los módulos |
 | Fácil de probar con conjuntos de registros en memoria | Hoy es menos conocido fuera de .NET y de entornos centrados en datos |
 
-La tensión central está entre la estructura y la forma de los datos. El módulo de tabla agrega la estructura que le falta al guion de transacción, organizando las reglas por tabla, pero mantiene deliberadamente los datos en tablas, así que no puede expresar el comportamiento de grano fino que sí puede un modelo de dominio. Fowler lo posiciona como la opción intermedia: elígelo cuando tu entorno premie el trabajo con conjuntos de registros y la lógica no sea ni trivial ni profundamente intrincada. Cuando te encuentres escribiendo `if (row.kind === ...)` en varios métodos, los datos quieren ser objetos.
+La tensión central está entre la estructura y la forma de los datos. El módulo de tabla añade la estructura que le falta al guion de transacción, organizando las reglas por tabla, pero mantiene deliberadamente los datos en tablas, así que no puede expresar el comportamiento de grano fino que sí puede un modelo de dominio. Fowler lo posiciona como la opción intermedia: elígelo cuando tu entorno premie el trabajo con conjuntos de registros y la lógica no sea ni trivial ni profundamente intrincada. Cuando te encuentres escribiendo `if (row.kind === ...)` en varios métodos, los datos quieren ser objetos.
 
 ## Notas de implementación
 

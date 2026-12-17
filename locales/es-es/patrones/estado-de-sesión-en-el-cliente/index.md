@@ -49,7 +49,7 @@ Si guardas las respuestas del asistente en la memoria del contenedor que atendi�
 
 ## Contexto y fuerzas
 
-- **No tener estado escala.** Un servidor que no guarda datos de sesión puede agregarse, quitarse o reiniciarse sin que nadie lo note.
+- **No tener estado escala.** Un servidor que no guarda datos de sesión puede añadirse, quitarse o reiniciarse sin que nadie lo note.
 - **No se puede confiar en el cliente.** Cualquier cosa que envíes a un navegador puede leerse, copiarse, reenviarse y editarse.
 - **El ancho de banda no es gratis.** Los datos de sesión viajan en cada solicitud, a menudo en solicitudes de imágenes y scripts que no los necesitan.
 - **El almacenamiento en el cliente es limitado.** Los navegadores solo están obligados a admitir unos 4 KB por cookie, y las URLs tienen límites prácticos de longitud.
@@ -60,12 +60,12 @@ Si guardas las respuestas del asistente en la memoria del contenedor que atendi�
 
 Serializa el estado de la sesión, protégelo y dáselo al cliente. En cada solicitud, el cliente lo devuelve, el servidor lo verifica y lo decodifica, trabaja con él y devuelve una copia nueva si cambió.
 
-Fowler enumera tres medios para los datos: parámetros de URL, campos ocultos de formulario y [cookies HTTP](https://en.wikipedia.org/wiki/HTTP_cookie). Las aplicaciones modernas agregan los tokens bearer en encabezados y el almacenamiento del navegador que lee el código del lado del cliente. Las cookies son la opción más común para las sesiones del navegador porque el navegador las devuelve automáticamente.
+Fowler enumera tres medios para los datos: parámetros de URL, campos ocultos de formulario y [cookies HTTP](https://en.wikipedia.org/wiki/HTTP_cookie). Las aplicaciones modernas añaden los tokens bearer en encabezados y el almacenamiento del navegador que lee el código del lado del cliente. Las cookies son la opción más común para las sesiones del navegador porque el navegador las devuelve automáticamente.
 
 Los participantes son:
 
 - **Estado de sesión**: el registro pequeño y serializable de la conversación, a menudo un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) con la forma adecuada para este propósito.
-- **Códec**: serializa el estado, agrega protección de integridad (un [código de autenticación de mensajes basado en hash (HMAC)](https://en.wikipedia.org/wiki/HMAC) o un cifrado autenticado), opcionalmente lo cifra y agrega una expiración y una versión de formato.
+- **Códec**: serializa el estado, añade protección de integridad (un [código de autenticación de mensajes basado en hash (HMAC)](https://en.wikipedia.org/wiki/HMAC) o un cifrado autenticado), opcionalmente lo cifra y añade una expiración y una versión de formato.
 - **Medio de transporte**: la cookie, el encabezado, el parámetro de URL o el campo de formulario que lo mueve.
 - **Manejador del servidor**: decodifica y verifica a la entrada, vuelve a codificar a la salida y trata un estado faltante o inválido como «iniciar una sesión nueva».
 
@@ -92,7 +92,7 @@ El servidor A crea el estado y lo sella en una cookie. La siguiente solicitud ll
 
 ## Ejemplo
 
-Este códec sella el estado de la sesión con AES-256-GCM, un cifrado autenticado que ofrece tanto confidencialidad como detección de alteraciones. Agrega una expiración y un campo de versión para que las cookies viejas puedan rechazarse después de un cambio de formato.
+Este códec sella el estado de la sesión con AES-256-GCM, un cifrado autenticado que ofrece tanto confidencialidad como detección de alteraciones. Añade una expiración y un campo de versión para que las cookies antiguas puedan rechazarse después de un cambio de formato.
 
 ```typescript
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
@@ -213,7 +213,7 @@ export async function handleVehicleStep(request: Request): Promise<Response> {
 ## Cuándo no usarlo
 
 - El estado es grande (un carrito grande con los detalles completos de los productos, un borrador de documento). Superará los límites de las cookies o hará lenta cada solicitud.
-- Debes poder revocar una sesión al instante. Una cookie sellada sigue siendo válida hasta que expira, a menos que agregues una lista de denegación del lado del servidor, lo que trae de vuelta el estado en el servidor.
+- Debes poder revocar una sesión al instante. Una cookie sellada sigue siendo válida hasta que expira, a menos que añadas una lista de denegación del lado del servidor, lo que trae de vuelta el estado en el servidor.
 - Los datos son tan sensibles que no los quieres en el dispositivo en absoluto, ni siquiera cifrados, por razones regulatorias o de políticas.
 - Varios dispositivos o pestañas del navegador deben compartir y actualizar la misma sesión. Cada cliente tiene su propia copia, y gana el último en escribir.
 - Otras partes del sistema necesitan leer la sesión, por ejemplo, una persona de soporte que ve el carrito de un cliente; usa el [Estado de sesión en la base de datos](../estado-de-sesión-en-la-base-de-datos/).
@@ -228,7 +228,7 @@ export async function handleVehicleStep(request: Request): Promise<Response> {
 | No hay almacén de sesiones que operar, escalar o copiar | La rotación de claves y el versionado del formato deben planificarse |
 | Funciona de forma natural entre regiones y clústeres | Las pestañas concurrentes pueden sobrescribir los cambios unas de otras |
 
-La tensión central está entre la simplicidad del servidor y la confianza. Mover el estado al cliente elimina un nivel completo de infraestructura y hace trivial el escalado horizontal, pero le entrega tus datos a un adversario por defecto. Cada beneficio se sostiene solo mientras se sostengan tu criptografía y tu disciplina con el tamaño. Si te encuentras agregando una lista de denegación, una caché del lado del servidor con los valores «reales» o trucos de compresión para caber en 4 KB, el patrón te está diciendo que el estado pertenece al servidor.
+La tensión central está entre la simplicidad del servidor y la confianza. Mover el estado al cliente elimina un nivel completo de infraestructura y hace trivial el escalado horizontal, pero le entrega tus datos a un adversario por defecto. Cada beneficio se sostiene solo mientras se sostengan tu criptografía y tu disciplina con el tamaño. Si te encuentras añadiendo una lista de denegación, una caché del lado del servidor con los valores «reales» o trucos de compresión para caber en 4 KB, el patrón te está diciendo que el estado pertenece al servidor.
 
 ## Notas de implementación
 
@@ -237,7 +237,7 @@ La tensión central está entre la simplicidad del servidor y la confianza. Move
 - **Planifica la rotación de claves.** Acepta una lista de claves para abrir y usa solo la más nueva para sellar, para que puedas rotar sin cerrar la sesión de todo el mundo.
 - **Versiona el formato.** Un campo de versión te permite rechazar o migrar el estado escrito por versiones anteriores.
 - **Expira en ambos lados.** El `Max-Age` de la cookie controla el navegador; el `exp` incrustado controla el servidor, que no debe confiar en que el navegador borre nada.
-- **Cuida la repetición.** Una cookie sellada puede copiarse y reenviarse. Si reenviar un estado viejo hace daño (por ejemplo, un descuento de un solo uso), guarda un pequeño registro del lado del servidor de los valores consumidos.
+- **Cuida la repetición.** Una cookie sellada puede copiarse y reenviarse. Si reenviar un estado obsoleto hace daño (por ejemplo, un descuento de un solo uso), guarda un pequeño registro del lado del servidor de los valores consumidos.
 - **Acota la cookie.** Usa `Path` y `Domain` para mantenerla fuera de las solicitudes que no la necesitan.
 - **No la confundas con un token de acceso.** Un [Token de acceso](../token-de-acceso/) prueba quién llama y qué puede hacer. El estado de sesión en el cliente transporta la conversación. Pueden viajar en la misma cookie o en el mismo token, pero trátalos como preocupaciones separadas con duraciones separadas.
 

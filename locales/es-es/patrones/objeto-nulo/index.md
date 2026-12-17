@@ -66,7 +66,7 @@ Cinco verificaciones en ocho líneas, y las mismas verificaciones se repiten en 
 
 ## Solución
 
-Define la interfaz que usan los clientes. Agrega una implementación más, el objeto nulo, cuyos métodos hacen lo neutro: devolver cero, una lista vacía, `false`, la entrada sin cambios o nada en absoluto. Dondequiera que el colaborador sería `null`, proporciona el objeto nulo. Los clientes llaman a los métodos sin condiciones.
+Define la interfaz que usan los clientes. Añade una implementación más, el objeto nulo, cuyos métodos hacen lo neutro: devolver cero, una lista vacía, `false`, la entrada sin cambios o nada en absoluto. Dondequiera que el colaborador sería `null`, proporciona el objeto nulo. Los clientes llaman a los métodos sin condiciones.
 
 Los participantes son:
 
@@ -235,7 +235,7 @@ La tensión central está entre la simplicidad y la visibilidad. Un objeto nulo 
 ## Notas de implementación
 
 - **Haz los objetos nulos sin estado y compartidos.** Basta una instancia congelada por interfaz. Expórtala como constante en lugar de construir nuevas.
-- **Mantén el objeto nulo junto a la interfaz.** Cuando alguien agregue un método a `Promotion`, el compilador señalará `NoPromotion` en el mismo archivo, y quien lo escribe decidirá a propósito su comportamiento neutro.
+- **Mantén el objeto nulo junto a la interfaz.** Cuando alguien añada un método a `Promotion`, el compilador señalará `NoPromotion` en el mismo archivo, y quien lo escribe decidirá a propósito su comportamiento neutro.
 - **Resuelve la ausencia en la frontera.** Convierte el `undefined` de una búsqueda en la base de datos o de una entrada opcional en el objeto nulo en el punto donde los datos entran al dominio. No dejes que `null` y el objeto nulo convivan en el mismo campo.
 - **Devuelve algo neutro, no falso.** El cero, las colecciones vacías y las operaciones que no hacen nada son neutros. Una cadena de relleno como «N/A» en un campo de datos es un [Caso especial](../caso-especial/) y debería nombrarse y probarse como tal.
 - **Registra con moderación si debes hacerlo.** Un objeto nulo que registra cada llamada anula su propósito. Si te preocupan los errores silenciosos de cableado, verifica en la raíz de composición que el cableado de producción no use la implementación nula.
@@ -245,7 +245,7 @@ La tensión central está entre la simplicidad y la visibilidad. Un objeto nulo 
 ## Usos conocidos
 
 - El paquete `Microsoft.Extensions.Logging.Abstractions` de .NET ofrece `NullLogger` y `NullLoggerFactory`, usados como valores predeterminados cuando no hay logging configurado.
-- Java 11 agregó `OutputStream.nullOutputStream()`, `InputStream.nullInputStream()` y `Writer.nullWriter()`.
+- Java 11 añadió `OutputStream.nullOutputStream()`, `InputStream.nullInputStream()` y `Writer.nullWriter()`.
 - `io.Discard` de Go es un writer en el que todas las escrituras tienen éxito y no hacen nada.
 - `Collections.emptyList()` de Java y colecciones vacías similares son objetos nulos para colecciones: la iteración simplemente no hace nada.
 - SLF4J incluye un binding de logger que no hace nada y descarta toda la salida de log cuando no hay un binding real.

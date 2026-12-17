@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un enrutador dinámico enruta cada mensaje a un destino según reglas de las que no es dueño. Los destinos se anuncian por un canal de control, diciendo «envíame los mensajes que cumplan estas condiciones», y se retiran después de la misma forma. El enrutador conserva esos anuncios en una base de reglas y enruta contra ella, así que puedes agregar, mover o quitar receptores sin volver a desplegar el enrutador.
+Un enrutador dinámico enruta cada mensaje a un destino según reglas de las que no es dueño. Los destinos se anuncian por un canal de control, diciendo «envíame los mensajes que cumplan estas condiciones», y se retiran después de la misma forma. El enrutador conserva esos anuncios en una base de reglas y enruta contra ella, así que puedes añadir, mover o quitar receptores sin volver a desplegar el enrutador.
 
 ## También conocido como
 
@@ -231,7 +231,7 @@ Enrutar por un encabezado (`destination-country`) mantiene barata la evaluación
 
 ## Cuándo usarlo
 
-- Los receptores se agregan, se quitan o cambian de alcance con frecuencia, y sus dueños deberían poder hacerlo sin cambiar el enrutador.
+- Los receptores se añaden, se quitan o cambian de alcance con frecuencia, y sus dueños deberían poder hacerlo sin cambiar el enrutador.
 - Todavía quieres una sola decisión de enrutamiento por mensaje, en lugar de que cada receptor inspeccione un flujo compartido.
 - Los receptores pueden describir lo que gestionan con criterios simples basados en datos.
 - Ejecutas migraciones o traspasos graduales donde la responsabilidad de un subconjunto de mensajes pasa de un receptor a otro.

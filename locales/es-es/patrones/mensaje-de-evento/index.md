@@ -211,7 +211,7 @@ Cada nombre de suscripción («email-receipts», «orders») recibe su propia co
 
 - Varias aplicaciones necesitan reaccionar al mismo cambio, y esperas que esa lista crezca.
 - El productor no debería depender de los sistemas que reaccionan, ni siquiera saber de ellos.
-- Quieres agregar comportamiento nuevo (analítica, auditoría, notificaciones) sin cambiar el sistema donde ocurre el cambio.
+- Quieres añadir comportamiento nuevo (analítica, auditoría, notificaciones) sin cambiar el sistema donde ocurre el cambio.
 - Las reacciones posteriores pueden ocurrir un poco después y de forma independiente, en lugar de dentro de la transacción del productor.
 - Estás construyendo flujos de trabajo coreografiados, donde cada servicio reacciona a los eventos de los demás en lugar de que se le diga qué hacer (consulta [Coreografía](../coreografía/)).
 
@@ -233,14 +233,14 @@ Cada nombre de suscripción («email-receipts», «orders») recibe su propia co
 | Los eventos forman un rastro de auditoría de qué pasó y cuándo | Los esquemas de eventos se vuelven contratos públicos difíciles de cambiar |
 | Fomenta modelar el negocio en términos de hechos | Los eventos delgados provocan avalanchas de llamadas de vuelta; los gruesos amplían el contrato |
 
-La tensión central está entre el desacoplamiento y la visibilidad. Los mensajes de evento permiten que el productor deje de preocuparse por las consecuencias, que es justo por lo que escalan a nivel organizacional. La misma propiedad significa que nadie tiene el panorama completo de lo que pasa después de que se captura un pago. Contrarréstalo con herramientas, no reintroduciendo el acoplamiento: un catálogo de eventos que liste los tipos y los suscriptores, [Rastreo distribuido](../rastreo-distribuido/) a través de los saltos de eventos e identificadores de correlación que unan los eventos de una transacción de negocio.
+La tensión central está entre el desacoplamiento y la visibilidad. Los mensajes de evento permiten que el productor deje de preocuparse por las consecuencias, que es justo por lo que escalan a nivel organizacional. La misma propiedad significa que nadie tiene el panorama completo de lo que pasa después de que se captura un pago. Contrarréstalo con herramientas, no reintroduciendo el acoplamiento: un catálogo de eventos que liste los tipos y los suscriptores, [Trazado distribuido](../trazado-distribuido/) a través de los saltos de eventos e identificadores de correlación que unan los eventos de una transacción de negocio.
 
 ## Notas de implementación
 
 - **Nombra los eventos en pasado.** `OrderPlaced`, no `PlaceOrder`. Si no puedes expresarlo como un hecho, probablemente es un comando.
 - **Publica después de consolidar, de forma fiable.** Publicar antes de la consolidación en la base de datos anuncia cosas que pueden no ocurrir; publicar después puede perderse en una caída. Una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) resuelve ambas cosas.
 - **Incluye identidad y tiempo.** Un identificador de evento único permite la deduplicación; una hora de ocurrencia (distinta de la hora de envío) permite a los suscriptores razonar sobre el orden y la obsolescencia.
-- **Mantén deliberada la carga.** Empieza con lo que la mayoría de los suscriptores necesitan para actuar sin llamar de vuelta, y resiste la tentación de agregar cada campo «por si acaso». Cada campo se vuelve parte de un contrato público.
+- **Mantén deliberada la carga.** Empieza con lo que la mayoría de los suscriptores necesitan para actuar sin llamar de vuelta, y resiste la tentación de añadir cada campo «por si acaso». Cada campo se vuelve parte de un contrato público.
 - **Tolera los eventos y los campos desconocidos.** Los suscriptores deben ignorar los tipos de evento y las propiedades que no entienden, o cada cambio del productor rompe a alguien.
 - **No dependas de un orden global.** La mayoría de los brokers ordenan solo dentro de una partición o de una sesión. Usa la entidad como clave de los eventos si el orden por entidad importa, y revisa versiones o marcas de tiempo en los suscriptores.
 - **Distínguelo de los eventos de dominio.** Un [Evento de dominio](../evento-de-dominio/) es un concepto de modelado dentro de un contexto delimitado; un mensaje de evento es cómo transmites algunos de esos hechos a otras aplicaciones. No todo evento de dominio merece publicarse.

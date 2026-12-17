@@ -267,7 +267,7 @@ Tres propiedades lo hacen robusto. Las escrituras tienen como clave la ejecució
 
 ## Cuándo no usarlo
 
-- Las entradas solo existen al momento de la solicitud: una consulta de búsqueda, una foto recién subida, una transacción que se está autorizando. Usa una [Función de servicio sin estado](../función-de-servicio-sin-estado/).
+- Las entradas solo existen en el momento de la solicitud: una consulta de búsqueda, una foto recién subida, una transacción que se está autorizando. Usa una [Función de servicio sin estado](../función-de-servicio-sin-estado/).
 - La frescura importa en cuestión de minutos. Una puntuación de fraude calculada anoche no sirve para una tarjeta que robaron esta mañana.
 - El espacio de entradas es demasiado grande para enumerarlo, por ejemplo cada par posible de persona usuaria y consulta. Precalcula los candidatos por lotes y califícalos en línea.
 - Solo se lee una fracción diminuta de las predicciones precalculadas. Pagas por calificar millones de registros que nadie mira.
@@ -278,7 +278,7 @@ Tres propiedades lo hacen robusto. Las escrituras tienen como clave la ejecució
 | Ventajas | Desventajas |
 | --- | --- |
 | Rendimiento muy alto a bajo coste por predicción, usando capacidad spot u ociosa | Las predicciones quedan obsoletas entre ejecuciones |
-| Las lecturas son consultas simples por clave con latencia baja y predecible | No puede calificar entradas que no existían al momento de la ejecución |
+| Las lecturas son consultas simples por clave con latencia baja y predecible | No puede calificar entradas que no existían en el momento de la ejecución |
 | Un conjunto consistente de resultados para cada consumidor y para la analítica | Calcula predicciones que quizá nunca se lean |
 | Los fallos quedan contenidos: una ejecución mala no se publica y los resultados de ayer se mantienen | Los trabajos largos necesitan puntos de control, escrituras idempotentes y orquestación |
 | Le quita carga de inferencia a la infraestructura en línea | El almacenamiento de resultados crece y necesita políticas de retención por ejecución |
@@ -306,7 +306,7 @@ La tensión central es la frescura contra el coste. Ejecutar el trabajo con más
 
 ## Patrones relacionados
 
-- [Función de servicio sin estado](../función-de-servicio-sin-estado/): la contraparte en línea; úsala cuando las entradas llegan al momento de la solicitud o cuando importa la frescura.
+- [Función de servicio sin estado](../función-de-servicio-sin-estado/): la contraparte en línea; úsala cuando las entradas llegan en el momento de la solicitud o cuando importa la frescura.
 - [Predicciones en dos fases](../predicciones-en-dos-fases/): puede usar el servicio por lotes como su segunda fase cuando los resultados detallados pueden esperar.
 - [Arquitectura lambda](../arquitectura-lambda/): combina los resultados por lotes con una capa en tiempo real, una forma común de remendar la obsolescencia de los lotes.
 - [Vista materializada](../vista-materializada/): la idea general detrás de un almacén de predicciones precalculadas.

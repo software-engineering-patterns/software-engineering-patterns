@@ -35,13 +35,13 @@ Preservar el orden de las solicitudes de un emisor hacia un receptor, como un l�
 
 Un líder en un almacén de metadatos replicado envía solicitudes de anexado a cada seguidor: la entrada 101, luego la 102, luego la 103. La primera implementación usa un [Pool de conexiones](../pool-de-conexiones/) y un cliente HTTP, porque así es como el equipo llama a todos los demás servicios. Bajo carga, el pool entrega tres conexiones distintas para las tres solicitudes. La entrada 103 llega primero por una conexión nueva, la entrada 101 se atasca detrás de un handshake lento, y la entrada 102 se reintenta después de un reinicio de la conexión. El seguidor ve 103, 102, 101.
 
-La revisión de consistencia del seguidor rechaza los anexados fuera de orden, así que el líder retrocede y vuelve a enviar, y el rendimiento se desploma. Peor aún, un latido que lleva un nuevo índice de confirmación puede adelantar al anexado al que se refiere. El equipo empieza a agregar números de secuencia, búferes de reordenamiento y detección de huecos encima de HTTP, lo cual es una reimplementación lenta y llena de errores de lo que TCP ya hace dentro de una sola conexión.
+La revisión de consistencia del seguidor rechaza los anexados fuera de orden, así que el líder retrocede y vuelve a enviar, y el rendimiento se desploma. Peor aún, un latido que lleva un nuevo índice de confirmación puede adelantar al anexado al que se refiere. El equipo empieza a añadir números de secuencia, búferes de reordenamiento y detección de huecos encima de HTTP, lo cual es una reimplementación lenta y llena de errores de lo que TCP ya hace dentro de una sola conexión.
 
 ## Contexto y fuerzas
 
 - **El orden importa.** La replicación, las notificaciones de cambios de estado y muchos protocolos solo son correctos cuando se procesan en el orden de envío.
 - **TCP da orden, pero solo por conexión.** Dos conexiones son dos flujos independientes sin orden entre ellos.
-- **Las conexiones son costosas de abrir.** Los handshakes de TCP y TLS agregan viajes de ida y vuelta, así que igualmente quieres reutilizar las conexiones.
+- **Las conexiones son costosas de abrir.** Los handshakes de TCP y TLS añaden viajes de ida y vuelta, así que igualmente quieres reutilizar las conexiones.
 - **Las conexiones fallan.** Cuando una conexión se rompe, algunas solicitudes pueden haberse procesado y otras no; el emisor no puede saber cuáles solo con TCP.
 - **Una solicitud lenta bloquea al resto.** El orden estricto en un flujo significa [bloqueo de cabeza de línea](https://en.wikipedia.org/wiki/Head-of-line_blocking).
 - **El rendimiento sigue importando.** Esperar cada respuesta antes de enviar la siguiente solicitud desperdicia la conexión.

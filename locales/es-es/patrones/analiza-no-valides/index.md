@@ -52,7 +52,7 @@ function validateOrderRequest(body: any): void {
 }
 ```
 
-Después de que `validateOrderRequest(body)` devuelve, `body` sigue siendo `any`. La función de precios hace `body.items[0].sku`, que el compilador acepta encantado aunque nada revisó `sku`. Un segundo extremo reutiliza la función de precios y olvida llamar al validador. Una refactorización mueve la validación después de una llamada que ya usaba `body.email`. Seis meses después, `items` puede estar vacío en un camino, una cantidad de `0` se cuela en otro, y alguien agrega un `if (items.length === 0) return 0` defensivo en lo profundo del código de precios, que en silencio le pone precio cero a un pedido.
+Después de que `validateOrderRequest(body)` devuelve, `body` sigue siendo `any`. La función de precios hace `body.items[0].sku`, que el compilador acepta encantado aunque nada revisó `sku`. Un segundo extremo reutiliza la función de precios y olvida llamar al validador. Una refactorización mueve la validación después de una llamada que ya usaba `body.email`. Seis meses después, `items` puede estar vacío en un camino, una cantidad de `0` se cuela en otro, y alguien añade un `if (items.length === 0) return 0` defensivo en lo profundo del código de precios, que en silencio le pone precio cero a un pedido.
 
 Esta dispersión de revisiones por todo el código de procesamiento es lo que la comunidad de seguridad basada en la teoría de lenguajes (LangSec) llama «análisis de escopeta» (shotgun parsing). Cada revisión está en algún lado, así que ninguna revisión está en un lugar del que puedas depender.
 
@@ -60,7 +60,7 @@ Esta dispersión de revisiones por todo el código de procesamiento es lo que la
 
 - **La entrada no es fiable.** Cualquier cosa de la red, un archivo, una cola o una variable de entorno puede estar mal formada o ser hostil.
 - **El código de dominio quiere garantías.** La lógica de precios debería poder asumir una lista no vacía de cantidades positivas sin volver a revisar.
-- **Las revisiones se alejan de los usos.** Cuando la validación y el uso están separados, agregar un campo nuevo o un camino nuevo rompe el vínculo sin ningún error.
+- **Las revisiones se alejan de los usos.** Cuando la validación y el uso están separados, añadir un campo nuevo o un camino nuevo rompe el vínculo sin ningún error.
 - **Falla temprano, falla una vez.** Rechazar la entrada mala antes de cualquier efecto secundario evita las solicitudes procesadas a medias.
 - **El informe de errores importa.** Los clientes merecen todos los problemas de un contenido, con sus rutas, no solo la primera excepción.
 - **Los tipos de TypeScript desaparecen en tiempo de ejecución.** Una anotación de tipo sobre la salida de `JSON.parse` es una promesa, no una revisión.
@@ -221,7 +221,7 @@ Una solicitud con un array `lines` vacío y una cantidad de cero recibe una sola
 
 - La revisión depende de un estado externo mutable que puede cambiar después del análisis, como «el código de cupón existe y no se ha usado». Analiza el *formato* en la frontera, pero revisa la *disponibilidad* en el punto de uso, dentro de la transacción.
 - Los datos son opacos para ti, como un blob que guardas y devuelves sin cambios. Revisa los límites de tamaño y sigue adelante.
-- Las llamadas internas entre módulos que ya intercambian tipos precisos. Analizar otra vez agrega coste y ninguna seguridad.
+- Las llamadas internas entre módulos que ya intercambian tipos precisos. Analizar otra vez añade coste y ninguna seguridad.
 - El sistema de tipos no puede llevar la propiedad de forma útil y un tipo con marca sería ruido, por ejemplo, un comentario de texto libre cuya única regla es una longitud máxima. Una revisión simple está bien.
 - Los caminos calientes donde la entrada ya es fiable y asignar objetos nuevos por mensaje es demasiado caro. Mide primero; normalmente no lo es.
 
@@ -233,7 +233,7 @@ Una solicitud con un array `lines` vacío y una cantidad de cero recibe una sola
 | El código posterior no puede recibir datos sin revisar, por construcción | Las marcas necesitan conversiones forzadas dentro de los analizadores, que la revisión debe mantener honestas |
 | No hay revisiones defensivas dispersas por el código de dominio | Analizar asigna valores nuevos; normalmente es despreciable, a veces se puede medir |
 | Los errores pueden recolectarse y notificarse con sus rutas | Los tipos demasiado precisos pueden hacer verbosa la preparación de las pruebas simples |
-| Cierra la clase de errores de seguridad de «se olvidó validar en este camino» | Solo revisa lo que puede saberse al momento del análisis; el momento de la revisión contra el momento del uso sigue aplicando al estado externo |
+| Cierra la clase de errores de seguridad de «se olvidó validar en este camino» | Solo revisa lo que puede saberse en el momento del análisis; el momento de la revisión contra el momento del uso sigue aplicando al estado externo |
 
 La tensión central está entre la precisión y la comodidad. Un analizador que devuelve `PlaceOrder` en lugar de `void` te obliga a nombrar y definir los tipos precisos, lo que es más código el primer día. A cambio, el sistema de tipos lleva la garantía a todas partes después, que es exactamente donde fallan los validadores: no en la revisión, sino en la distancia entre la revisión y el uso.
 

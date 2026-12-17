@@ -24,7 +24,7 @@ related:
   - conmutación-por-error
   - estabilidad-estática
   - enrutamiento-en-la-pasarela
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - fragmentación
 ---
 # Geodo
@@ -47,7 +47,7 @@ Considera un programa de lealtad de una aerolínea. Los socios ganan puntos cuan
 
 Los socios en Sídney esperan 250 milisegundos o más en cada solicitud antes de que ocurra cualquier trabajo, y una consulta del saldo de puntos que hace tres llamadas secuenciales tarda más de un segundo. Los proveedores de los kioscos se quejan. Luego la región primaria tiene un incidente de red. Conmutar a la réplica en espera toma cuarenta minutos de pasos del runbook, cambios de DNS y promoción de la base de datos, durante los cuales nadie en ningún lugar puede canjear puntos. La región en espera, que pagas cada mes, estuvo ociosa hasta ese momento y resultó tener una configuración desactualizada.
 
-Agregar una réplica de lectura en Asia ayuda con las lecturas pero no con las escrituras, y cada canje es una escritura. Lo que quieres es que las personas usuarias de Sídney se atiendan desde Sídney, que las escrituras también se acepten ahí, y que una caída regional no sea un evento porque otras regiones ya están atendiendo tráfico.
+Añadir una réplica de lectura en Asia ayuda con las lecturas pero no con las escrituras, y cada canje es una escritura. Lo que quieres es que las personas usuarias de Sídney se atiendan desde Sídney, que las escrituras también se acepten ahí, y que una caída regional no sea un evento porque otras regiones ya están atendiendo tráfico.
 
 ## Contexto y fuerzas
 
@@ -243,7 +243,7 @@ La tensión central está entre la localidad y la consistencia. Cada operación 
 - **Aprovisiona para la carga de la conmutación.** Cuando una región falla, sus personas usuarias caen en las otras. Dimensiona cada geodo, o sus límites de escalado automático, para absorber ese aumento.
 - **Diseña para la idempotencia.** Los clientes reintentan después de una conmutación regional, posiblemente contra un geodo distinto. Las claves de idempotencia que se vuelven IDs de registros hacen que los reintentos replicados colapsen en una sola escritura.
 - **Elige la resolución de conflictos de forma explícita.** Que gane el último escritor descarta actualizaciones en silencio; los datos de solo anexado y los CRDT convergen sin pérdida; los procedimientos de fusión personalizados son flexibles y difíciles de probar.
-- **Las revisiones de salud deben ser significativas.** Indica que no está sano cuando el geodo no puede alcanzar su réplica local de datos, no solo cuando el proceso está activo. Consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- **Las revisiones de salud deben ser significativas.** Indica que no está sano cuando el geodo no puede alcanzar su réplica local de datos, no solo cuando el proceso está activo. Consulta [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - **Ejercita la conmutación con regularidad.** Drena una región a propósito en producción en horario laboral. Los caminos de conmutación que no se ejercitan fallan.
 - **Cuida las suposiciones sobre los relojes.** Las marcas de tiempo de distintas regiones no son comparables al milisegundo; no dependas de ellas para ordenar escrituras concurrentes a menos que tu almacén proporcione relojes lógicos híbridos o algo parecido.
 
@@ -262,7 +262,7 @@ La tensión central está entre la localidad y la consistencia. Cada operación 
 - [Conmutación por error](../conmutación-por-error/): la alternativa tradicional activo-pasivo que los geodos reemplazan con activo-activo.
 - [Estabilidad estática](../estabilidad-estática/): la propiedad que cada geodo necesita para que los fallos de otras regiones no lo afecten.
 - [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/): enruta las solicitudes dentro de una aplicación; el enrutador global de un despliegue de geodos enruta entre regiones.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): proporciona la señal que el enrutador global usa para evitar los geodos que no están sanos.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): proporciona la señal que el enrutador global usa para evitar los geodos que no están sanos.
 - [Fragmentación](../fragmentación/): particiona los datos por clave o por región cuando replicarlo todo en todos lados no es posible o no está permitido.
 
 ## Referencias y lecturas adicionales

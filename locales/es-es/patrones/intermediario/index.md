@@ -37,13 +37,13 @@ Arquitectura de intermediario, intermediario de solicitudes de objetos (ORB, por
 
 ## Intención
 
-Estructurar un sistema distribuido de componentes desacoplados que interactúan mediante invocaciones de servicios remotos, ocultando la ubicación en la red, el transporte y las diferencias de plataforma detrás de un intermediario uniforme, para que los componentes se puedan agregar, mover, reemplazar y replicar sin cambiar a quienes los llaman.
+Estructurar un sistema distribuido de componentes desacoplados que interactúan mediante invocaciones de servicios remotos, ocultando la ubicación en la red, el transporte y las diferencias de plataforma detrás de un intermediario uniforme, para que los componentes se puedan añadir, mover, reemplazar y replicar sin cambiar a quienes los llaman.
 
 ## Problema
 
 Una empresa de logística opera un flujo de pago para sus clientes empresariales. Para cotizar un envío, el código del pago necesita una tarifa del servicio de tarifas, un horario del programador del almacén y una estimación aduanera para los paquetes internacionales. Cada servicio lo construyó un equipo distinto, en un lenguaje distinto, y se ejecuta en sus propios hosts.
 
-Hoy el código del pago llama a cada uno directamente. Tiene nombres de host codificados, un cliente HTTP escrito a mano por cada servicio, un formato de serialización distinto para el servicio de aduanas y tres bucles de reintento distintos. Cuando el equipo de tarifas se mudó a un centro de datos nuevo, hubo que volver a desplegar el pago con las direcciones nuevas. Cuando el programador se dividió en dos instancias regionales, cada llamador tuvo que aprender a qué región llamar. Agregar un cuarto servicio significa escribir a mano otro cliente más.
+Hoy el código del pago llama a cada uno directamente. Tiene nombres de host codificados, un cliente HTTP escrito a mano por cada servicio, un formato de serialización distinto para el servicio de aduanas y tres bucles de reintento distintos. Cuando el equipo de tarifas se mudó a un centro de datos nuevo, hubo que volver a desplegar el pago con las direcciones nuevas. Cuando el programador se dividió en dos instancias regionales, cada llamador tuvo que aprender a qué región llamar. Añadir un cuarto servicio significa escribir a mano otro cliente más.
 
 Los llamadores están llenos de fontanería de distribución que no tiene nada que ver con cotizar envíos. Quieren escribir `rates.quote(shipment)` y obtener una respuesta, dondequiera que se ejecute hoy el servicio de tarifas.
 
@@ -55,7 +55,7 @@ Los llamadores están llenos de fontanería de distribución que no tiene nada q
 - **Las llamadas remotas no son llamadas locales.** Fallan parcialmente, llevan tiempo y cuestan ancho de banda; demasiada transparencia esconde eso.
 - **Los servicios deben poder descubrirse.** Algo tiene que saber qué servidores ofrecen qué servicios en este momento.
 - **Interoperabilidad.** Los sistemas construidos sobre distintos intermediarios o protocolos a veces necesitan hablar entre sí.
-- **El intermediario está en cada camino.** Lo que sea que esté en medio agrega latencia y debe tener alta disponibilidad.
+- **El intermediario está en cada camino.** Lo que sea que esté en medio añade latencia y debe tener alta disponibilidad.
 
 ## Solución
 
@@ -77,7 +77,7 @@ Las interfaces normalmente se definen una sola vez en un [lenguaje de descripci�
 El catálogo contiene varios intermediarios fáciles de confundir:
 
 - El [Intermediario de mensajes](../intermediario-de-mensajes/) (de *Enterprise Integration Patterns*) es un concentrador que recibe mensajes asíncronos y los enruta a sus destinos. Quienes envían publican y siguen adelante. El Intermediario de POSA trata de la invocación remota síncrona: un llamador hace lo que parece una llamada a método y espera un resultado tipado. Los productos modernos llamados «message brokers» (RabbitMQ, ActiveMQ) son lo primero.
-- La [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/) es el estilo de interacción que soporta un Intermediario; el Intermediario agrega transparencia de ubicación y un registro encima. Los clientes RPC simples normalmente se conectan directamente a un servidor conocido.
+- La [Invocación de procedimiento remoto](../invocación-de-procedimiento-remoto/) es el estilo de interacción que soporta un Intermediario; el Intermediario añade transparencia de ubicación y un registro encima. Los clientes RPC simples normalmente se conectan directamente a un servidor conocido.
 - El [Registro de servicios](../registro-de-servicios/) con el [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/) es la descomposición en microservicios de las mismas responsabilidades: un registro sabe dónde están las instancias, y un router o balanceador de carga reenvía las solicitudes.
 - Una [Pasarela de API](../pasarela-de-api/) es un intermediario en el borde para clientes externos, enfocado en el enrutamiento, la agregación y la seguridad en la frontera del sistema, y no un tejido general de invocación entre componentes internos.
 - Una [Malla de servicios](../malla-de-servicios/) reparte las tareas del intermediario (descubrimiento, enrutamiento, reintentos, cifrado) en un sidecar junto a cada servicio, lo que elimina el salto central único.
@@ -244,7 +244,7 @@ deregisterWest(); // the west server is retired; checkout code does not change
 console.log(await quoteCheckout({ originZip: "60601", destinationCountry: "US", weightKg: 1.0 }, "wh-chicago"));
 ```
 
-El pago llama a `rates.quote(shipment)` y recibe un `Quote`; nunca ve nombres de host, serialización ni cuál de los dos servidores de tarifas respondió. Retirar un servidor, agregar un tercero o mudar uno a otro centro de datos solo cambia los registros. Los errores siguen saliendo como excepciones tipadas, porque ocultar por completo el fallo haría deshonesta la llamada remota.
+El pago llama a `rates.quote(shipment)` y recibe un `Quote`; nunca ve nombres de host, serialización ni cuál de los dos servidores de tarifas respondió. Retirar un servidor, añadir un tercero o mudar uno a otro centro de datos solo cambia los registros. Los errores siguen saliendo como excepciones tipadas, porque ocultar por completo el fallo haría deshonesta la llamada remota.
 
 ## Cuándo usarlo
 
@@ -269,7 +269,7 @@ El pago llama a `rates.quote(shipment)` y recibe un `Quote`; nunca ve nombres de
 | Transparencia de ubicación: los servidores se mudan y escalan sin cambios en los clientes | Cada llamada paga un salto extra por el intermediario |
 | Interfaces tipadas y de apariencia local para los servicios remotos | Las llamadas de apariencia local esconden la latencia y el fallo parcial |
 | Un registro central permite el balanceo de carga y la conmutación por error | El intermediario es un punto único de fallo y un posible cuello de botella |
-| Interoperabilidad entre lenguajes y plataformas | Los stubs generados y los IDL agregan coste de herramientas y de versionado |
+| Interoperabilidad entre lenguajes y plataformas | Los stubs generados y los IDL añaden coste de herramientas y de versionado |
 | Un solo lugar para la seguridad, la auditoría y las cuotas | La depuración abarca los procesos del cliente, el intermediario y el servidor |
 | Los puentes conectan mundos de middleware distintos | Las plataformas de intermediario pesadas históricamente han sido complejas de operar |
 

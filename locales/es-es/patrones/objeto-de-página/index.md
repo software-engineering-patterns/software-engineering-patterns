@@ -61,7 +61,7 @@ Este es el problema de la [Prueba frágil](../prueba-frágil/) en su forma de in
 
 - **La estructura de la interfaz cambia con más frecuencia que el comportamiento.** Los layouts, las clases CSS y las bibliotecas de componentes cambian por razones de diseño; «aplicar un cupón» sigue igual durante años.
 - **Las pruebas de interfaz son caras.** Son lentas y difíciles de depurar, así que cada una debe justificar su existencia y ser barata de mantener. La [Pirámide de pruebas](../pirámide-de-pruebas/) las mantiene pocas por esta razón.
-- **La asincronía está en todas partes.** Los elementos aparecen tarde, los botones se deshabilitan mientras corren las solicitudes, y esperar con descuido convierte las pruebas en una fábrica de [Pruebas intermitentes](../prueba-intermitente/).
+- **La asincronía está en todas partes.** Los elementos aparecen tarde, los botones se deshabilitan mientras se ejecutan las solicitudes, y esperar con descuido convierte las pruebas en una fábrica de [Pruebas intermitentes](../prueba-intermitente/).
 - **Las pruebas deberían leerse como la intención de la persona usuaria.** Alguien que conoce el producto debería poder seguir una prueba sin saber CSS.
 - **El encapsulamiento puede ir demasiado lejos.** Un objeto de página que afirma resultados o esconde pasos importantes hace opacas las pruebas.
 - **Las páginas no son la unidad correcta en las aplicaciones modernas.** Las aplicaciones de una sola página son composiciones de componentes; una clase por URL a menudo se convierte en un [Objeto dios](../objeto-dios/).

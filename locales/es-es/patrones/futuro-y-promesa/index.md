@@ -241,7 +241,7 @@ function quoteOnce(rpc: RpcClient, sku: string): Promise<PriceQuote> {
 ## Cuándo no usarlo
 
 - La operación produce muchos valores a lo largo del tiempo (cambios de precio, líneas de registro, filas de consulta en páginas). Usa un iterador asíncrono, un flujo o un observable en lugar de un futuro por elemento.
-- El trabajo es rápido, síncrono y limitado por CPU. Envolverlo en una promesa agrega un salto de microtarea y ningún paralelismo.
+- El trabajo es rápido, síncrono y limitado por CPU. Envolverlo en una promesa añade un salto de microtarea y ningún paralelismo.
 - Necesitas la cancelación como una operación de primera clase. Un futuro simple no puede detener el trabajo detrás de él; combínalo con un `AbortSignal` o con un alcance de la [Concurrencia estructurada](../concurrencia-estructurada/), o elige una biblioteca cuyas tareas se puedan cancelar.
 - Quien llama no debe esperar en absoluto y no le importa el resultado. Disparar y olvidar a través de una cola dice eso con más honestidad que un futuro que nadie lee.
 - El «después» está a minutos u horas y debe sobrevivir a un reinicio. Los futuros en memoria mueren con el proceso; usa la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/) con un extremo de estado o un flujo de trabajo durable.

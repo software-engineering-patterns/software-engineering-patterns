@@ -45,12 +45,12 @@ Una tienda en línea envía solicitudes de captura de pago a un servicio de pago
 
 El primer diseño usó la función de difusión del broker, porque era lo que el equipo ya tenía para los eventos de pedidos. Cada instancia recibía cada solicitud de captura. Cada instancia revisaba la base de datos, veía que el pago todavía no estaba capturado y llamaba al proveedor de pagos. A varios clientes se les cobró dos veces antes de que alguien lo notara, y la «corrección» (un candado distribuido alrededor de cada captura) redujo el rendimiento al de una sola instancia.
 
-El trabajo de una solicitud de captura debe ocurrir una vez. Quieres agregar trabajadores para ir más rápido, no para hacer el mismo trabajo más veces. El propio canal debería decidir quién hace el trabajo, y debería hacerlo exactamente una vez por mensaje.
+El trabajo de una solicitud de captura debe ocurrir una vez. Quieres añadir trabajadores para ir más rápido, no para hacer el mismo trabajo más veces. El propio canal debería decidir quién hace el trabajo, y debería hacerlo exactamente una vez por mensaje.
 
 ## Contexto y fuerzas
 
 - **Algunos mensajes describen trabajo, no noticias.** Un comando como «captura este pago» o «genera esta factura» debería ejecutarse una vez. Un evento como «pedido enviado» puede interesarles a muchas partes.
-- **El rendimiento necesita escalado horizontal.** Quieres agregar receptores para procesar más mensajes por segundo sin código de coordinación.
+- **El rendimiento necesita escalado horizontal.** Quieres añadir receptores para procesar más mensajes por segundo sin código de coordinación.
 - **Los receptores fallan.** Un receptor puede caerse después de tomar un mensaje y antes de terminarlo. El mensaje no debe perderse.
 - **El procesamiento exactamente una vez es difícil.** Los brokers normalmente pueden prometer entrega al menos una vez, lo que significa que un mensaje ocasionalmente puede llegar dos veces.
 - **El orden compite con el paralelismo.** Varios receptores trabajando en paralelo terminarán los mensajes en un orden distinto al que se enviaron.
@@ -182,7 +182,7 @@ Aquí se ven dos capas de protección contra los cobros dobles. La tabla de coma
 ## Cuándo usarlo
 
 - El mensaje es un comando o un trabajo que debe realizarse una vez: capturar un pago, enviar un correo, redimensionar una imagen, generar un informe.
-- Quieres escalar el procesamiento agregando receptores idénticos sin escribir código de coordinación.
+- Quieres escalar el procesamiento añadiendo receptores idénticos sin escribir código de coordinación.
 - Necesitas absorber ráfagas: la cola guarda el trabajo mientras los receptores procesan a su propio ritmo (consulta [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/)).
 - El emisor y el receptor deberían estar desacoplados en el tiempo, para que el receptor pueda estar caído por mantenimiento sin que el emisor falle.
 - Exactamente un servicio es responsable de gestionar un tipo dado de solicitud, y quieres que esa propiedad se exprese en la topología.
@@ -200,10 +200,10 @@ Aquí se ven dos capas de protección contra los cobros dobles. La tabla de coma
 | Ventajas | Desventajas |
 | --- | --- |
 | Cada mensaje lo consume un receptor, lo que coincide con la semántica de los comandos | El procesamiento exactamente una vez todavía requiere receptores idempotentes |
-| Escala agregando receptores; el canal equilibra la carga | Los receptores en paralelo procesan los mensajes fuera de orden |
+| Escala añadiendo receptores; el canal equilibra la carga | Los receptores en paralelo procesan los mensajes fuera de orden |
 | Un búfer durable desacopla en el tiempo al emisor y al receptor | La profundidad de la cola puede ocultar un atraso creciente hasta que la latencia es inaceptable |
 | Los receptores que fallan no pierden mensajes; los arrendamientos y la reentrega los recuperan | Los mensajes venenosos pueden dar vueltas hasta llegar a la cola de mensajes muertos |
-| Propiedad clara: una cola, un servicio responsable | Agregar una segunda parte interesada implica cambiar la topología |
+| Propiedad clara: una cola, un servicio responsable | Añadir una segunda parte interesada implica cambiar la topología |
 
 La tensión central está entre «una vez» y «de forma fiable». El canal puede asegurarse de que solo un receptor tenga un mensaje a la vez, y las confirmaciones aseguran que el mensaje no se pierda cuando un receptor muere. Esos dos mecanismos juntos producen procesamiento al menos una vez, no exactamente una vez: la brecha entre hacer el trabajo y confirmarlo siempre puede producir un duplicado. Acéptalo y diseña los receptores para que toleren los duplicados, en lugar de perseguir una función del broker que prometa lo contrario en todos los modos de fallo.
 

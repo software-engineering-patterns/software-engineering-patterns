@@ -45,7 +45,7 @@ Estructurar un sistema que mezcla responsabilidades de bajo y de alto nivel para
 
 Imagina una aplicación de gestión de pedidos que empezó como un puñado de manejadores HTTP. Cada manejador analiza la solicitud, verifica el límite de crédito del cliente, calcula los impuestos, escribe SQL y da formato a una respuesta JSON, todo en una sola función. Funcionó para los primeros diez endpoints. Ahora hay ochenta.
 
-La regla de impuestos cambió el trimestre pasado, y alguien tuvo que encontrarla y editarla en once manejadores; se le pasaron dos. El equipo quiere agregar un trabajo nocturno por lotes que haga pedidos de reabastecimiento, pero la lógica de pedidos está soldada a los objetos de solicitud HTTP, así que el trabajo por lotes no puede reutilizarla. Una migración de base de datos de un dialecto de SQL a otro toca cada archivo del repositorio. Las pruebas unitarias necesitan una base de datos en ejecución y un servidor HTTP falso, así que nadie las escribe.
+La regla de impuestos cambió el trimestre pasado, y alguien tuvo que encontrarla y editarla en once manejadores; se le pasaron dos. El equipo quiere añadir un trabajo nocturno por lotes que haga pedidos de reabastecimiento, pero la lógica de pedidos está soldada a los objetos de solicitud HTTP, así que el trabajo por lotes no puede reutilizarla. Una migración de base de datos de un dialecto de SQL a otro toca cada archivo del repositorio. Las pruebas unitarias necesitan una base de datos en ejecución y un servidor HTTP falso, así que nadie las escribe.
 
 El problema de fondo es que responsabilidades en niveles de abstracción muy distintos (formatos de transmisión, reglas de negocio, detalles de almacenamiento) están enredadas. Cada cambio toca todo, y nada se puede reutilizar en un contexto nuevo.
 
@@ -54,7 +54,7 @@ El problema de fondo es que responsabilidades en niveles de abstracción muy dis
 - **Distintas partes cambian por distintas razones.** Las modas de las interfaces de usuario cambian cada mes, las reglas de negocio cada trimestre, y la tecnología de almacenamiento cambia rara vez pero con dolor.
 - **La gente se especializa.** Quienes hacen front-end, quienes son expertos en el dominio y quienes se especializan en bases de datos quieren trabajar sin pisarse.
 - **La reutilización requiere aislamiento.** La lógica de negocio que quieres llamar desde un manejador web, un trabajo por lotes y un consumidor de mensajes no puede depender de ninguno de ellos.
-- **La indirección cuesta.** Cada frontera agrega una llamada, un mapeo y un tipo, y demasiadas fronteras hacen lentas de construir las funcionalidades simples.
+- **La indirección cuesta.** Cada frontera añade una llamada, un mapeo y un tipo, y demasiadas fronteras hacen lentas de construir las funcionalidades simples.
 - **Rigor contra comodidad.** Saltarse una capa es tentador cuando la capa intermedia solo pasa los datos, pero cada salto erosiona la estructura.
 - **El rendimiento.** Los datos que cruzan varias capas pueden copiarse y transformarse varias veces.
 
@@ -62,7 +62,7 @@ El problema de fondo es que responsabilidades en niveles de abstracción muy dis
 
 Divide el sistema en capas ordenadas de la más abstracta y cercana a las personas usuarias a la más concreta y de infraestructura. Cada capa tiene una interfaz bien definida y una sola dirección de dependencia: hacia abajo. Una capa puede llamar a la capa de abajo, y no sabe nada de las capas de arriba. Esta es la [separación de responsabilidades](https://en.wikipedia.org/wiki/Separation_of_concerns) aplicada a la escala del sistema completo.
 
-Una división común para las aplicaciones de negocio parte de las tres capas principales que describe Martin Fowler (presentación, dominio y fuente de datos) y agrega una capa de aplicación entre la presentación y el dominio:
+Una división común para las aplicaciones de negocio parte de las tres capas principales que describe Martin Fowler (presentación, dominio y fuente de datos) y añade una capa de aplicación entre la presentación y el dominio:
 
 - **Capa de presentación**: acepta la entrada y renderiza la salida. Controladores HTTP, analizadores de línea de comandos, vistas de interfaz. Traduce el formato del mundo exterior a llamadas sobre la capa de abajo.
 - **Capa de aplicación (servicio)**: coordina los casos de uso. Abre transacciones, carga objetos de dominio, invoca el comportamiento del dominio y guarda los resultados. No contiene reglas de negocio propias.
@@ -254,7 +254,7 @@ El trabajo por lotes reutiliza las reglas de negocio sin ningún tipo HTTP, y la
 
 ## Cuándo no usarlo
 
-- La aplicación es una envoltura delgada de CRUD (crear, leer, actualizar, borrar) sobre una base de datos. Cuatro capas de código que solo pasa datos agregan ceremonia y ningún valor.
+- La aplicación es una envoltura delgada de CRUD (crear, leer, actualizar, borrar) sobre una base de datos. Cuatro capas de código que solo pasa datos añaden ceremonia y ningún valor.
 - La mayoría de los cambios tienen forma de funcionalidad y atraviesan todas las capas. Si cada ticket toca el controlador, el servicio, el dominio y el repositorio, considera la [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/) o un [Monolito modular](../monolito-modular/) organizado por capacidad de negocio.
 - El dominio debe mantenerse independiente de la base de datos. Las capas clásicas hacen que el dominio dependa del acceso a datos; la [Arquitectura hexagonal](../arquitectura-hexagonal/) o la [Arquitectura limpia](../arquitectura-limpia/) invierten esa dependencia.
 - Los presupuestos de rendimiento o de latencia son estrechos y los datos se copiarían a través de varias representaciones en cada solicitud.
@@ -265,7 +265,7 @@ El trabajo por lotes reutiliza las reglas de negocio sin ningún tipo HTTP, y la
 | Ventajas | Desventajas |
 | --- | --- |
 | Fácil de entender; la mayoría de quienes desarrollan ya conocen la forma | Los cambios de funcionalidades a menudo se propagan por todas las capas |
-| Las responsabilidades en distintos niveles de abstracción quedan aisladas | Las capas que solo pasan datos (llamadas «sumidero») agregan código repetitivo sin lógica |
+| Las responsabilidades en distintos niveles de abstracción quedan aisladas | Las capas que solo pasan datos (llamadas «sumidero») añaden código repetitivo sin lógica |
 | Las capas inferiores pueden reutilizarse desde varias capas superiores | La forma clásica hace que las reglas de negocio dependan de la persistencia |
 | Cada capa se puede probar por sí sola con falsos debajo | El mapeo y las llamadas extra pueden costar rendimiento |
 | Las capas inferiores se pueden reemplazar detrás de una interfaz estable | Fomenta organizar el código por rol técnico en lugar de por capacidad de negocio |

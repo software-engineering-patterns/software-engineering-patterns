@@ -23,7 +23,7 @@ related:
   - mamparo
   - interruptor-automático
   - canal-de-mensajes-muertos
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
 ---
 # Déjalo fallar
 
@@ -43,7 +43,7 @@ Separar el código que hace el trabajo del código que gestiona los fallos, mant
 
 Un servicio mantiene una conexión de larga vida por almacén, recibiendo actualizaciones de existencias y aplicándolas a la base de datos de inventario. El código empezó simple: leer un mensaje, analizarlo, actualizar una fila, confirmar.
 
-Con el tiempo, se coló la gestión defensiva. Si el análisis falla, registrar y saltar. Si el SKU es desconocido, intentar una búsqueda en otra tabla, luego saltar. Si la base de datos agota su tiempo de espera, reintentar tres veces, luego marcar la conexión como «degradada» y seguir. Si un mapa interno de lotes en curso termina con un lote sin marcador de inicio, reiniciar parte de él. Cada rama se agregó después de un incidente, y cada rama intenta mantener viva esta única conexión.
+Con el tiempo, se coló la gestión defensiva. Si el análisis falla, registrar y saltar. Si el SKU es desconocido, intentar una búsqueda en otra tabla, luego saltar. Si la base de datos agota su tiempo de espera, reintentar tres veces, luego marcar la conexión como «degradada» y seguir. Si un mapa interno de lotes en curso termina con un lote sin marcador de inicio, reiniciar parte de él. Cada rama se añadió después de un incidente, y cada rama intenta mantener viva esta única conexión.
 
 El resultado es un código que es mayormente gestión de errores, gran parte sin probar, y parte de ella equivocada. Peor aún, después de unas cuantas recuperaciones parciales, el estado en memoria del worker ya no coincide con la realidad. Un contador de lotes está desfasado por uno, una configuración del almacén en caché está desactualizada, y nadie puede decir en qué estado está el worker. Los fallos que no anticipa, los verdaderamente inesperados, son los peor gestionados de todos: dejan al worker medio vivo, reteniendo una conexión y sin hacer nada útil.
 
@@ -288,13 +288,13 @@ La tensión central está entre la recuperación local y los reinicios limpios. 
 
 - **Traza la línea entre lo esperado y lo inesperado.** Escríbela por worker. La validación de la entrada y los resultados de negocio se gestionan; los invariantes rotos y los estados imposibles hacen fallar.
 - **Mantén pequeño el núcleo de errores.** Los supervisores, la carga de la configuración y el almacenamiento durable deben ser simples y sólidos, porque todo lo demás depende de ellos.
-- **Fija la intensidad de reinicio a propósito.** Demasiado baja y los tropiezos transitorios escalan sin necesidad; demasiado alta y un bucle de caídas quema recursos. Agrega retroceso entre reinicios si la reconexión es cara.
+- **Fija la intensidad de reinicio a propósito.** Demasiado baja y los tropiezos transitorios escalan sin necesidad; demasiado alta y un bucle de caídas quema recursos. Añade retroceso entre reinicios si la reconexión es cara.
 - **Haz idempotente el procesamiento.** Confirma después de que el trabajo termine, y haz que el trabajo sea seguro de repetir, a menudo con una [Clave de idempotencia](../clave-de-idempotencia/).
 - **Gestiona los mensajes venenosos.** Un mensaje que hace fallar a cada worker que lo toca necesita un límite de reentregas y un destino de mensajes muertos, o el supervisor escalará por la razón equivocada.
 - **Registra la razón, cada vez.** Una caída sin un stack trace y sin contexto es solo un reinicio misterioso. Cuenta los reinicios por hijo y alerta sobre la tasa.
 - **Obtén el aislamiento de la plataforma cuando el entorno de ejecución no lo tiene.** En Node.js, Python o Java, los procesos separados, los worker threads sin estado compartido o los contenedores dan un aislamiento más fuerte que las tareas dentro del proceso. Configura `Restart=on-failure` de systemd o una política de reinicio de contenedores como el supervisor externo.
 - **Compón los supervisores en árboles.** Agrupar supervisores bajo supervisores da una recuperación por capas, que es el tema del [Árbol de supervisores](../árbol-de-supervisores/).
-- **Distínguelo de los vecinos.** [Falla rápido](../falla-rápido/) es la mitad del patrón del lado del worker: detectar y notificar los errores de inmediato. Déjalo fallar agrega la mitad del lado del supervisor: reiniciar en un estado limpio. Un [Interruptor automático](../interruptor-automático/) protege a quienes llaman de una dependencia que falla; Déjalo fallar recupera al propio componente que falla.
+- **Distínguelo de los vecinos.** [Falla rápido](../falla-rápido/) es la mitad del patrón del lado del worker: detectar y notificar los errores de inmediato. Déjalo fallar añade la mitad del lado del supervisor: reiniciar en un estado limpio. Un [Interruptor automático](../interruptor-automático/) protege a quienes llaman de una dependencia que falla; Déjalo fallar recupera al propio componente que falla.
 
 ## Usos conocidos
 
@@ -313,7 +313,7 @@ La tensión central está entre la recuperación local y los reinicios limpios. 
 - [Mamparo](../mamparo/): el aislamiento de recursos, que Déjalo fallar necesita para contener los fallos.
 - [Interruptor automático](../interruptor-automático/): protege a quienes llaman de una dependencia que falla mientras la dependencia se reinicia.
 - [Canal de mensajes muertos](../canal-de-mensajes-muertos/): a donde van los mensajes venenosos para que dejen de causar caídas.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): expone los recuentos de reinicios y la vida al supervisor de la plataforma.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): expone los recuentos de reinicios y la vida al supervisor de la plataforma.
 
 ## Referencias y lecturas adicionales
 

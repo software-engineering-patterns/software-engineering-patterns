@@ -238,7 +238,7 @@ La tensión central está entre la consistencia dentro de una sesión y la fresc
 - **Indexa por tipo e id.** Con herencia, indexa por el tipo raíz para que cargar un `Customer` y un `PremiumCustomer` con el mismo id se resuelva en un solo objeto.
 - **Resuelve cada camino de carga.** Los buscadores por id, las consultas por criterios y las asociaciones cargadas mediante [Carga diferida](../carga-diferida/) deben pasar todos por el mapa.
 - **Decide qué significa una fila fresca.** Devolver el objeto existente es la norma. Algunos ORMs ofrecen un «refresh» explícito para sobrescribirlo con el estado de la base de datos; úsalo a propósito.
-- **Usa claves explícitas.** El id debe conocerse antes de agregar el objeto; [Campo de identidad](../campo-de-identidad/) cubre la elección de la clave y cuándo se asigna.
+- **Usa claves explícitas.** El id debe conocerse antes de añadir el objeto; [Campo de identidad](../campo-de-identidad/) cubre la elección de la clave y cuándo se asigna.
 - **Las referencias débiles rara vez hacen falta.** Un mapa por solicitud se recolecta junto con la solicitud. Solo las sesiones de larga vida podrían necesitar `WeakRef`, y normalmente es mejor dividirlas en sesiones más cortas.
 
 ## Usos conocidos

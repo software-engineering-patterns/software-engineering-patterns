@@ -47,13 +47,13 @@ Imagina una tienda en línea dividida en un servicio de Pedidos, un servicio de 
 
 La primera versión normalmente es una cadena de llamadas síncronas. El servicio de Pedidos llama a Inventario, luego a Pagos, luego a Envíos, y espera a cada uno. Eso funciona hasta que Pagos está lento durante diez minutos y el levantamiento de pedidos se detiene por completo, porque cada solicitud está estacionada esperándolo. También significa que el servicio de Pedidos conoce la API de cada otro servicio, así que un cambio al contrato de envíos necesita una publicación coordinada de Pedidos. Y cuando marketing pide un servicio de puntos de lealtad que otorgue puntos después del pago, alguien tiene que editar otra vez el servicio de Pedidos, aunque los pedidos no tienen nada que ver con los puntos de lealtad.
 
-El equipo quiere servicios que puedan desplegarse, escalarse y bajarse de forma independiente, y un proceso que tolere que un participante no esté disponible temporalmente. También quiere agregar nuevas reacciones a eventos de negocio existentes sin tocar los servicios que los producen.
+El equipo quiere servicios que puedan desplegarse, escalarse y bajarse de forma independiente, y un proceso que tolere que un participante no esté disponible temporalmente. También quiere añadir nuevas reacciones a eventos de negocio existentes sin tocar los servicios que los producen.
 
 ## Contexto y fuerzas
 
 - **Autonomía.** Cada equipo quiere ser dueño de su servicio de punta a punta y publicarlo en su propio calendario.
 - **Desacoplamiento temporal.** Un participante que está caído unos minutos debería retrasar el proceso, no romperlo.
-- **Extensibilidad.** Nuevos consumidores de un hecho de negocio («pago capturado») deberían poder agregarse sin cambiar al productor.
+- **Extensibilidad.** Nuevos consumidores de un hecho de negocio («pago capturado») deberían poder añadirse sin cambiar al productor.
 - **Visibilidad.** El negocio todavía necesita responder «¿dónde está el pedido 4711, y por qué está atascado?».
 - **Consistencia.** No hay una base de datos compartida ni una [Confirmación en dos fases](../confirmación-en-dos-fases/), así que el proceso debe vivir con la [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) y deshacer el trabajo mediante compensaciones.
 - **Presupuesto de complejidad.** Un proceso con tres pasos es fácil de razonar en cualquier estilo; uno con quince pasos y muchas ramas no lo es.
@@ -252,7 +252,7 @@ await new Promise((resolve) => setTimeout(resolve, 10));
 console.log(orders.statuses.get("ord-4711")); // "confirmed"
 ```
 
-Agregar un servicio de lealtad después es un nuevo suscriptor a `PaymentCaptured`. Ningún servicio existente cambia, y no se necesita ningún despliegue de Pedidos, Inventario ni Pagos. Ese es el beneficio principal de la coreografía.
+Añadir un servicio de lealtad después es un nuevo suscriptor a `PaymentCaptured`. Ningún servicio existente cambia, y no se necesita ningún despliegue de Pedidos, Inventario ni Pagos. Ese es el beneficio principal de la coreografía.
 
 El ejemplo también muestra el coste principal. Para saber qué pasa después de que se levanta un pedido, tienes que leer tres clases y unir mentalmente sus suscripciones. Con cuatro servicios eso está bien. Con doce, necesitas herramientas.
 
@@ -270,8 +270,8 @@ El ejemplo también muestra el coste principal. Para saber qué pasa después de
 - El proceso tiene muchos pasos, ramas condicionales, tiempos de espera o aprobaciones humanas. Pon esa lógica en una [Orquestación](../orquestación/) en su lugar, donde pueda leerse en un solo lugar.
 - El negocio necesita un estado preciso y consultable para cada instancia del proceso y un solo lugar para cambiar el orden de los pasos.
 - Los pasos deben ejecutarse en una secuencia estricta que cambia seguido. Cada cambio se propagaría por las suscripciones de varios servicios.
-- Todavía no tienes mensajería fiable, correlación y [Rastreo distribuido](../rastreo-distribuido/). La coreografía sin observabilidad es adivinar.
-- Dos o tres servicios bajo el control de un equipo se llaman entre sí de forma síncrona y están contentos así. Agregar un broker agregaría partes móviles sin comprar autonomía.
+- Todavía no tienes mensajería fiable, correlación y [Trazado distribuido](../trazado-distribuido/). La coreografía sin observabilidad es adivinar.
+- Dos o tres servicios bajo el control de un equipo se llaman entre sí de forma síncrona y están contentos así. Añadir un broker añadiría partes móviles sin comprar autonomía.
 
 ## Ventajas y desventajas
 
@@ -279,7 +279,7 @@ El ejemplo también muestra el coste principal. Para saber qué pasa después de
 | --- | --- |
 | No hay un coordinador central que construir, escalar ni mantener disponible | El proceso solo existe de forma implícita, repartido entre muchos manejadores |
 | Los servicios se mantienen débilmente acoplados; los productores no conocen a los consumidores | Es difícil responder «¿en qué estado está este pedido?» sin herramientas extra |
-| Se puede agregar comportamiento nuevo suscribiéndose, sin tocar a los productores | Pueden aparecer dependencias cíclicas entre eventos sin que nadie lo note |
+| Se puede añadir comportamiento nuevo suscribiéndose, sin tocar a los productores | Pueden aparecer dependencias cíclicas entre eventos sin que nadie lo note |
 | Tolera la no disponibilidad temporal de los participantes | La lógica de compensación está dispersa y es fácil hacerla mal |
 | Cada equipo es dueño de su propia lógica y la publica | Cambiar el orden de los pasos significa cambios coordinados en varios servicios |
 | Escala de forma natural con el broker | Probar el flujo de punta a punta necesita entornos de integración o pruebas de contrato |
@@ -294,7 +294,7 @@ La tensión central está entre la autonomía y la legibilidad. La coreografía 
 - **Lleva un ID de correlación a todos lados.** Cada evento de una instancia del proceso debería compartirlo, y tus registros y trazas deberían indexarlo.
 - **Haz visible el flujo después de los hechos.** Construye un modelo de lectura que escuche todos los eventos del proceso y registre la línea de tiempo por ID de correlación. Algunos equipos lo llaman monitor de procesos; observa y nunca da órdenes.
 - **Cuidado con los bucles de eventos.** Si A reacciona al evento de B y B reacciona al de A, un error puede producir un bucle infinito. Mantén un diagrama del flujo de eventos en el repositorio y revisa sus cambios.
-- **Versiona los esquemas de los eventos.** Consumidores que nunca has conocido dependen de la forma de tus eventos. Agrega campos; no los renombres ni los quites sin un plan de migración. Un [Lector tolerante](../lector-tolerante/) del lado del consumidor ayuda.
+- **Versiona los esquemas de los eventos.** Consumidores que nunca has conocido dependen de la forma de tus eventos. Añade campos; no los renombres ni los quites sin un plan de migración. Un [Lector tolerante](../lector-tolerante/) del lado del consumidor ayuda.
 
 ## Usos conocidos
 

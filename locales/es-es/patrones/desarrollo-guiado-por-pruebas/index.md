@@ -61,7 +61,7 @@ Trabaja en un ciclo cerrado de tres pasos, que Kent Beck describió en *Test-Dri
 
 1. **Rojo.** Escribe una prueba pequeña para la siguiente pieza de comportamiento que quieres. Córrela y mírala fallar. Una prueba que nunca has visto fallar quizá no está probando nada.
 2. **Verde.** Escribe el código más simple que haga pasar la prueba. Está permitido fijar la respuesta en el código; la siguiente prueba te obligará a generalizar.
-3. **Refactorizar.** Con todas las pruebas en verde, mejora el diseño tanto del código de producción como del de prueba: quita la duplicación, nombra bien las cosas, extrae funciones. Corre las pruebas después de cada cambio.
+3. **Refactorizar.** Con todas las pruebas en verde, mejora el diseño tanto del código de producción como del de prueba: quita la duplicación, nombra bien las cosas, extrae funciones. Ejecuta las pruebas después de cada cambio.
 
 El resumen posterior de Beck, «Canon TDD», añade un paso antes del ciclo: mantén una **lista de pruebas** con los escenarios que esperas cubrir, elige uno y actualiza la lista conforme aprendes. Los participantes son:
 

@@ -40,9 +40,9 @@ Asegurar que el software de terceros entre en tu carga de trabajo solo después 
 
 ## Problema
 
-Un equipo de plataforma opera unos cientos de servicios. Las personas desarrolladoras agregan paquetes de npm, extraen imágenes base de registros de contenedores públicos y copian módulos de Terraform de repositorios comunitarios cada vez que los necesitan. Las compilaciones obtienen las dependencias directamente de internet pública.
+Un equipo de plataforma opera unos cientos de servicios. Las personas desarrolladoras añaden paquetes de npm, extraen imágenes base de registros de contenedores públicos y copian módulos de Terraform de repositorios comunitarios cada vez que los necesitan. Las compilaciones obtienen las dependencias directamente de internet pública.
 
-Un lunes, un paquete popular del que depende una biblioteca de registro publica una nueva versión de parche. La cuenta de la persona mantenedora fue comprometida, y la nueva versión contiene un script post-install que lee las variables de entorno y las envía a un servidor remoto. Como los servicios fijan solo las versiones mayores, cada compilación que corre ese día extrae el parche nuevo. Los runners de CI guardan credenciales de despliegue en su entorno. Para cuando alguien nota el aviso, docenas de compilaciones ya ejecutaron el script.
+Un lunes, un paquete popular del que depende una biblioteca de registro publica una nueva versión de parche. La cuenta de la persona mantenedora fue comprometida, y la nueva versión contiene un script post-install que lee las variables de entorno y las envía a un servidor remoto. Como los servicios fijan solo las versiones mayores, cada compilación que se ejecuta ese día extrae el parche nuevo. Los runners de CI guardan credenciales de despliegue en su entorno. Para cuando alguien nota el aviso, docenas de compilaciones ya ejecutaron el script.
 
 Nada en el código propio del equipo estaba mal. La debilidad era el camino por el que el código externo llegaba a sus sistemas: no había un punto de control entre «alguien publicó esto» y «nuestra compilación lo ejecutó». Los incidentes reales con esta forma, como los paquetes con typosquatting, las cuentas de personas mantenedoras secuestradas y los ataques de confusión de dependencias, se conocen en conjunto como [ataques a la cadena de suministro](https://en.wikipedia.org/wiki/Supply_chain_attack). Escanear después la aplicación terminada encuentra algunos problemas, pero para entonces el código malicioso ya se ejecutó en tu infraestructura de compilación.
 
@@ -236,13 +236,13 @@ Del lado del consumo, el gestor de paquetes de la compilación apunta solo al re
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El código no fiable nunca llega sin revisión a las compilaciones ni a producción | Agrega latencia entre «existe una versión nueva» y «podemos usarla» |
+| El código no fiable nunca llega sin revisión a las compilaciones ni a producción | Añade latencia entre «existe una versión nueva» y «podemos usarla» |
 | Crea un registro auditable de cada artefacto de terceros | Requiere operar y asegurar dos almacenes y un pipeline de verificación |
 | Centraliza las revisiones de la cadena de suministro en lugar de repetirlas por equipo | Los falsos positivos bloquean a las personas desarrolladoras e invitan a buscar atajos |
 | Se impone con controles de red y de identidad, no con buena voluntad | Los parches de seguridad urgentes también deben esperar la cuarentena a menos que haya un camino rápido |
 | Los informes que expiran fuerzan una reevaluación periódica | Las revisiones solo encuentran problemas conocidos; el malware novedoso puede pasar |
 
-La tensión central está entre la seguridad y el flujo de las personas desarrolladoras. Cada revisión que agregas baja el riesgo de un artefacto malicioso o vulnerable, y cada revisión también agrega retraso y otra forma en que una solicitud legítima puede rechazarse. Si la cuarentena es lenta u opaca, las personas desarrolladoras copiarán código a mano o encontrarán otro camino a internet, y terminarás menos seguro que antes. Mantenla rápida y de autoservicio: revisiones automatizadas, minutos y no días, razones de rechazo claras y un camino acelerado para las correcciones de seguridad críticas que todavía ejecute las revisiones bloqueantes.
+La tensión central está entre la seguridad y el flujo de las personas desarrolladoras. Cada revisión que añades baja el riesgo de un artefacto malicioso o vulnerable, y cada revisión también añade retraso y otra forma en que una solicitud legítima puede rechazarse. Si la cuarentena es lenta u opaca, las personas desarrolladoras copiarán código a mano o encontrarán otro camino a internet, y terminarás menos seguro que antes. Mantenla rápida y de autoservicio: revisiones automatizadas, minutos y no días, razones de rechazo claras y un camino acelerado para las correcciones de seguridad críticas que todavía ejecute las revisiones bloqueantes.
 
 ## Notas de implementación
 
@@ -266,7 +266,7 @@ La tensión central está entre la seguridad y el flujo de las personas desarrol
 
 - [Guardián](../guardián/): valida y sanea las solicitudes en tiempo de ejecución en el borde; la cuarentena valida los artefactos de software antes de que entren a la compilación.
 - [Defensa en profundidad](../defensa-en-profundidad/): la cuarentena es una capa, seguida del escaneo continuo y los controles en tiempo de ejecución.
-- [Pipeline de despliegue](../pipeline-de-despliegue/): consume solo artefactos de confianza y agrega sus propias revisiones antes de publicar.
+- [Pipeline de despliegue](../pipeline-de-despliegue/): consume solo artefactos de confianza y añade sus propias revisiones antes de publicar.
 - [Políticas como código](../políticas-como-código/): expresa las reglas de verificación para que estén versionadas, revisadas y se puedan probar.
 - [Caja de arena](../caja-de-arena/): el entorno aislado para las revisiones que deben ejecutar un artefacto.
 - [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/): la contraparte interna, que mantiene tus propios artefactos sin cambios desde la compilación hasta producción.

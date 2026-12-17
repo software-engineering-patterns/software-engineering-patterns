@@ -7,7 +7,7 @@ summary: Colapsa una estructura de datos recursiva en un solo resultado aportand
 aliases:
   - Reducir
   - Acumular
-  - Agregar
+  - Añadir
   - Catamorfismo
   - Fold
   - Reduce
@@ -48,7 +48,7 @@ Separar cómo se recorre una estructura recursiva de lo que se calcula durante e
 
 Un servicio de inventario guarda los productos en un árbol de categorías: «Cocina» contiene «Utensilios» y «Electrodomésticos pequeños», «Utensilios» contiene «Sartenes» y «Ollas», y los productos cuelgan de cada nivel. El negocio no deja de hacer preguntas nuevas sobre ese árbol. ¿Cuál es el valor total del inventario bajo «Cocina»? ¿Qué categorías no tienen productos a ninguna profundidad? ¿Qué profundidad tiene el árbol, para que el renderizador del menú pueda planificar su diseño? Renderiza el árbol como un menú de navegación anidado. Cuenta los productos con inventario bajo por categoría de primer nivel.
 
-Cada pregunta se respondió con su propia función recursiva. Cada una reimplementa el recorrido: recursar en los hijos, tratar el caso de la hoja, combinar los resultados. Dos de ellas olvidaron que una categoría puede tener tanto productos como hijos. Una muta un contador compartido declarado fuera de la función, así que ejecutarla dos veces da una respuesta equivocada. Cuando el equipo agregó subcategorías «destacadas» guardadas en un segundo array, cinco funciones necesitaban la misma corrección y solo tres la recibieron.
+Cada pregunta se respondió con su propia función recursiva. Cada una reimplementa el recorrido: recursar en los hijos, tratar el caso de la hoja, combinar los resultados. Dos de ellas olvidaron que una categoría puede tener tanto productos como hijos. Una muta un contador compartido declarado fuera de la función, así que ejecutarla dos veces da una respuesta equivocada. Cuando el equipo añadió subcategorías «destacadas» guardadas en un segundo array, cinco funciones necesitaban la misma corrección y solo tres la recibieron.
 
 Lo mismo pasa con las listas planas. El saldo de una cuenta bancaria, el total de comisiones y el número de sobregiros se calculan cada uno con un bucle `for` separado sobre las mismas entradas del libro mayor, cada uno con sus propios acumuladores mutables, cada uno con un tratamiento ligeramente distinto de los tipos de entrada.
 
@@ -57,7 +57,7 @@ El recorrido es el mismo cada vez. Solo difiere el paso de combinación. Aun as�
 ## Contexto y fuerzas
 
 - **Las estructuras recursivas son comunes.** Las listas, los árboles, el JSON anidado, los árboles de sintaxis y los organigramas comparten la forma «un nodo está vacío o es un valor más nodos más pequeños».
-- **Las preguntas se multiplican más rápido que las estructuras.** Agregas cómputos nuevos sobre un árbol mucho con más frecuencia de lo que cambias la forma del árbol.
+- **Las preguntas se multiplican más rápido que las estructuras.** Añades cómputos nuevos sobre un árbol mucho con más frecuencia de lo que cambias la forma del árbol.
 - **La recursión escrita a mano es propensa a errores.** Olvidar un caso, tratar mal la estructura vacía o filtrar estado mutable son errores típicos.
 - **Quienes leen quieren la intención, no la mecánica.** «Suma el valor del inventario» debería leerse así, no como una pila de variables de índice.
 - **El rendimiento y la profundidad de la pila importan.** Las estructuras profundas pueden desbordar la [pila de llamadas](https://en.wikipedia.org/wiki/Call_stack) de un recorrido recursivo ingenuo, y algunos lenguajes hacen mucho más barata una dirección de plegado que la otra.
@@ -200,7 +200,7 @@ console.log(emptyCategories(kitchen)); // ["Pans", "Small Appliances"]
 console.log(renderMenu(kitchen));
 ```
 
-Agregar el array de «subcategorías destacadas» del problema ahora es un cambio de una línea en `foldCategory`, y cada álgebra lo recibe automáticamente.
+Añadir el array de «subcategorías destacadas» del problema ahora es un cambio de una línea en `foldCategory`, y cada álgebra lo recibe automáticamente.
 
 ## Cuándo usarlo
 

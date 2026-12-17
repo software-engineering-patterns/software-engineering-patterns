@@ -18,8 +18,8 @@ tags:
 related:
   - plantilla-de-servicio
   - configuración-externalizada
-  - monitoreo-de-extremos-de-salud
-  - rastreo-distribuido
+  - monitorización-de-extremos-de-salud
+  - trazado-distribuido
   - agregación-de-registros
   - métricas-de-aplicación
   - sidecar
@@ -41,7 +41,7 @@ Hacer que arrancar y operar un servicio nuevo sea barato y uniforme empaquetando
 
 ## Problema
 
-Tu empresa tiene 40 servicios y agrega unos cuantos al mes. Cada uno necesita el mismo puñado de cosas antes de poder ir a producción: leer la configuración de variables de entorno y de un almacén de secretos, registrar JSON con un ID de solicitud, exponer `/health/live` y `/health/ready`, publicar recuentos y latencias de solicitudes, pasar los encabezados de trazado a las llamadas posteriores y drenar las solicitudes en vuelo al apagarse.
+Tu empresa tiene 40 servicios y añade unos cuantos al mes. Cada uno necesita el mismo puñado de cosas antes de poder ir a producción: leer la configuración de variables de entorno y de un almacén de secretos, registrar JSON con un ID de solicitud, exponer `/health/live` y `/health/ready`, publicar recuentos y latencias de solicitudes, pasar los encabezados de trazado a las llamadas posteriores y drenar las solicitudes en vuelo al apagarse.
 
 Sin código compartido, cada equipo escribe esto por su cuenta. Terminas con 40 formatos de registro ligeramente distintos, así que las consultas en tu plataforma de registros necesitan casos especiales. La mitad de los servicios olvidan propagar los encabezados de trazado, así que las trazas se rompen a la mitad. Tres servicios se caen ante `SIGTERM` sin terminar las solicitudes, y cada despliegue produce una ráfaga de errores. Cuando el equipo de seguridad te pide dejar de registrar los encabezados de autorización, abres 40 pull requests.
 
@@ -66,7 +66,7 @@ Participantes típicos:
 - **Código del servicio**: registra las rutas y las revisiones de disponibilidad, y lee configuración tipada. Nunca analiza variables de entorno ni instala manejadores de señales por sí mismo.
 - **Convenciones de la plataforma**: el chasis codifica acuerdos con la plataforma, como en qué puerto escuchar, las rutas de los extremos de salud, los nombres de los campos de registro y el periodo de gracia del apagado.
 
-Chris Richardson lista los asuntos típicos como la [Configuración externalizada](../configuración-externalizada/), el registro, las revisiones de salud, las métricas, el [Rastreo distribuido](../rastreo-distribuido/) y el descubrimiento de servicios. En la práctica, un chasis a menudo es un framework existente (Spring Boot, Micronaut, Quarkus, Go kit) más una capa delgada de la empresa que fija tus valores por defecto.
+Chris Richardson lista los asuntos típicos como la [Configuración externalizada](../configuración-externalizada/), el registro, las revisiones de salud, las métricas, el [Trazado distribuido](../trazado-distribuido/) y el descubrimiento de servicios. En la práctica, un chasis a menudo es un framework existente (Spring Boot, Micronaut, Quarkus, Go kit) más una capa delgada de la empresa que fija tus valores por defecto.
 
 ## Estructura
 
@@ -245,7 +245,7 @@ await startService<InventoryConfig>({
 });
 ```
 
-Cuando el equipo de plataforma después cambia las métricas a OpenTelemetry o agrega el ocultamiento de campos sensibles en los registros, el equipo de inventario sube la versión de `@acme/service-chassis` y vuelve a desplegar. Sin cambios en las rutas.
+Cuando el equipo de plataforma después cambia las métricas a OpenTelemetry o añade el ocultamiento de campos sensibles en los registros, el equipo de inventario sube la versión de `@acme/service-chassis` y vuelve a desplegar. Sin cambios en las rutas.
 
 ## Cuándo usarlo
 
@@ -295,8 +295,8 @@ La tensión central es el apalancamiento contra el acoplamiento. Un chasis le da
 
 - [Plantilla de servicio](../plantilla-de-servicio/): se copia una vez para arrancar un servicio; el chasis es la dependencia que extrae esa plantilla.
 - [Configuración externalizada](../configuración-externalizada/): una de las funcionalidades centrales que proporciona un chasis.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): el chasis expone los extremos de salud en un formato común a toda la flota.
-- [Rastreo distribuido](../rastreo-distribuido/), [Agregación de registros](../agregación-de-registros/) y [Métricas de aplicación](../métricas-de-aplicación/): asuntos de observabilidad que el chasis implementa de forma consistente.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): el chasis expone los extremos de salud en un formato común a toda la flota.
+- [Trazado distribuido](../trazado-distribuido/), [Agregación de registros](../agregación-de-registros/) y [Métricas de aplicación](../métricas-de-aplicación/): asuntos de observabilidad que el chasis implementa de forma consistente.
 - [Sidecar](../sidecar/): mueve algunos asuntos del chasis a un proceso separado, lo que funciona entre lenguajes.
 - [Malla de servicios](../malla-de-servicios/): una flota de sidecars que se hace cargo de los asuntos a nivel de red, reduciendo lo que debe hacer el chasis.
 

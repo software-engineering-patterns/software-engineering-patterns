@@ -43,7 +43,7 @@ Permitir que las pruebas ejerciten el sistema bajo prueba (SUT) contra una depen
 
 Considera un servicio de pedidos. Hacer un pedido reserva existencias, guarda el pedido y después permite que el cliente lo cancele, lo que libera la reserva. Cada uno de esos pasos pasa por un `OrderRepository` respaldado por PostgreSQL y un `InventoryGateway` que llama a la API de un almacén.
 
-Puedes probar esto contra la base de datos real, pero entonces cada prueba necesita un servidor corriendo, migraciones de esquema y limpieza, y la suite tarda minutos. Puedes reemplazar el repositorio con un stub que devuelve valores predefinidos, pero la prueba de cancelación tiene un problema: necesita encontrar el pedido que el paso de «hacer pedido» acaba de guardar, con el estado que ese paso fijó. Un stub configurado con `findById.mockResolvedValue(someOrder)` devuelve lo que le dijiste, sin importar lo que escribió el SUT. La prueba ahora codifica la suposición de quien la escribió sobre las escrituras del SUT en lugar de las escrituras reales del SUT, y un bug en el que el servicio olvida guardar el cambio de estado pasa sin problema.
+Puedes probar esto contra la base de datos real, pero entonces cada prueba necesita un servidor en ejecución, migraciones de esquema y limpieza, y la suite tarda minutos. Puedes reemplazar el repositorio con un stub que devuelve valores predefinidos, pero la prueba de cancelación tiene un problema: necesita encontrar el pedido que el paso de «hacer pedido» acaba de guardar, con el estado que ese paso fijó. Un stub configurado con `findById.mockResolvedValue(someOrder)` devuelve lo que le dijiste, sin importar lo que escribió el SUT. La prueba ahora codifica la suposición de quien la escribió sobre las escrituras del SUT en lugar de las escrituras reales del SUT, y un bug en el que el servicio olvida guardar el cambio de estado pasa sin problema.
 
 Los frameworks de simulación empeoran esto conforme crece el escenario. Una prueba de «hacer el pedido, después enviar una parte, después cancelar el resto» termina con una docena de líneas `when(...).thenReturn(...)` que reflejan la implementación paso a paso. Refactoriza el servicio para que llame a `save` una vez en lugar de dos, y la prueba falla aunque el comportamiento sea idéntico. Ese es el mal olor de la [Prueba frágil](../prueba-frágil/), y viene de pedirle a un doble con guion que cumpla un papel con estado.
 
@@ -68,7 +68,7 @@ Los participantes son:
 - **Componente del que se depende (DOC)**: la interfaz que necesita el SUT, por ejemplo `OrderRepository`.
 - **Implementación real**: la clase de producción, por ejemplo `PostgresOrderRepository`.
 - **Objeto falso**: la implementación ligera de la misma interfaz, por ejemplo `InMemoryOrderRepository`.
-- **Pruebas de contrato**: una suite de pruebas compartida que corre tanto contra la implementación real como contra el falso, y que mantiene honesto al falso.
+- **Pruebas de contrato**: una suite de pruebas compartida que se ejecuta tanto contra la implementación real como contra el falso, y que mantiene honesto al falso.
 
 ## Estructura
 
@@ -236,7 +236,7 @@ test("cancellation is refused after 30 minutes", async () => {
 });
 ```
 
-Por último, la suite de contrato que mantiene honesto al falso. La misma función corre contra el falso en cada build y contra el repositorio de PostgreSQL en una etapa de integración más lenta.
+Por último, la suite de contrato que mantiene honesto al falso. La misma función se ejecuta contra el falso en cada build y contra el repositorio de PostgreSQL en una etapa de integración más lenta.
 
 ```typescript
 export function orderRepositoryContract(name: string, makeRepo: () => Promise<OrderRepository>): void {
@@ -264,7 +264,7 @@ orderRepositoryContract("InMemoryOrderRepository", async () => new InMemoryOrder
 - Te descubres escribiendo largas cadenas de valores de retorno con stub que reflejan la implementación.
 - Muchas pruebas en todo el código usan la misma dependencia, así que un falso bien construido se paga solo muchas veces.
 - Necesitas control determinista del tiempo, la aleatoriedad o la generación de IDs (los relojes falsos y los generadores de IDs falsos están entre los falsos más valiosos que existen).
-- Quieres correr la aplicación en local o en demos sin servicios externos.
+- Quieres ejecutar la aplicación en local o en demos sin servicios externos.
 
 ## Cuándo no usarlo
 
@@ -272,20 +272,20 @@ orderRepositoryContract("InMemoryOrderRepository", async () => new InMemoryOrder
 - El propósito de la prueba es verificar que se hizo una llamada específica, como «se publicó un evento de auditoría». Usa un [Espía de prueba](../espía-de-prueba/) o un [Objeto simulado](../objeto-simulado/).
 - El camino que se prueba nunca usa realmente la dependencia. Pasa un [Objeto ficticio](../objeto-ficticio/).
 - El comportamiento que necesitas verificar vive en la dependencia real misma: la semántica de las consultas SQL, el aislamiento de transacciones, las restricciones de unicidad, el ranking de texto completo. Prueba contra lo real, por ejemplo en un contenedor.
-- Escribir un falso fiel es más difícil que correr lo real. Una base de datos real y ligera en un contenedor suele ser más simple que reimplementar un lenguaje de consultas.
+- Escribir un falso fiel es más difícil que ejecutar lo real. Una base de datos real y ligera en un contenedor suele ser más simple que reimplementar un lenguaje de consultas.
 - La interfaz es enorme y el código usa una rebanada diminuta de ella. Primero estrecha la interfaz (un adaptador que sea tuyo) y después haz el falso de esa.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Rápido y determinista: las pruebas corren en milisegundos sin red | El falso puede alejarse del comportamiento real y dar una falsa confianza |
+| Rápido y determinista: las pruebas se ejecutan en milisegundos sin red | El falso puede alejarse del comportamiento real y dar una falsa confianza |
 | Admite escenarios realistas con estado sin guiones por prueba | Cuesta un esfuerzo de ingeniería real construirlo y mantenerlo |
 | Las pruebas afirman sobre resultados, así que sobreviven a la refactorización de las secuencias de llamadas | Esconde el comportamiento que el falso no modela (restricciones, aislamiento, latencia) |
 | Un falso sirve a cientos de pruebas y al desarrollo local | Un bug en el falso puede enmascarar un bug en el SUT |
 | Fomenta una interfaz limpia alrededor de la dependencia | Es tentador añadir funciones exclusivas de pruebas que se filtran a la interfaz |
 
-La tensión central es fidelidad frente a coste. Un falso se gana su lugar por ser más barato que la dependencia real, y solo sigue siendo fiable mientras se comporte como la dependencia real. Resuélvelo haciendo el falso de una interfaz estrecha que sea tuya en lugar de la interfaz extensa de un proveedor, corriendo una suite de pruebas de contrato compartida contra el falso y contra la implementación real, y manteniendo un pequeño conjunto de pruebas de integración que usen lo real para el comportamiento que el falso deliberadamente omite.
+La tensión central es fidelidad frente a coste. Un falso se gana su lugar por ser más barato que la dependencia real, y solo sigue siendo fiable mientras se comporte como la dependencia real. Resuélvelo haciendo el falso de una interfaz estrecha que sea tuya en lugar de la interfaz extensa de un proveedor, ejecutando una suite de pruebas de contrato compartida contra el falso y contra la implementación real, y manteniendo un pequeño conjunto de pruebas de integración que usen lo real para el comportamiento que el falso deliberadamente omite.
 
 ## Notas de implementación
 
@@ -299,7 +299,7 @@ La tensión central es fidelidad frente a coste. Un falso se gana su lugar por s
 
 ## Usos conocidos
 
-- Los proyectos de Spring Boot a menudo corren las pruebas de repositorios contra una base de datos H2 embebida en lugar de la base de datos de producción, un falso a nivel de base de datos; las recomendaciones modernas favorecen cada vez más los contenedores para el comportamiento específico de la base de datos.
+- Los proyectos de Spring Boot a menudo ejecutan las pruebas de repositorios contra una base de datos H2 embebida en lugar de la base de datos de producción, un falso a nivel de base de datos; las recomendaciones modernas favorecen cada vez más los contenedores para el comportamiento específico de la base de datos.
 - El paquete `net/http/httptest` de la biblioteca estándar de Go ofrece un servidor HTTP dentro del proceso que las pruebas usan como servicio web falso.
 - LocalStack emula localmente muchas APIs de Amazon Web Services para desarrollo y pruebas.
 - Entity Framework Core de Microsoft documenta un proveedor en memoria para pruebas y advierte explícitamente sobre sus diferencias con una base de datos relacional.

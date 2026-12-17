@@ -301,7 +301,7 @@ Cuando finanzas baja el umbral a 25 000 centavos en el almacén de configuració
 | Cambiar ajustes sin recompilar ni volver a desplegar | Un almacén remoto es otra dependencia para el arranque y la disponibilidad |
 | Valores consistentes entre instancias y servicios | Los cambios en tiempo de ejecución son más difíciles de probar que los cambios de código |
 | Auditoría, versionado y reversión centrales | El comportamiento ahora depende de valores que no son visibles en el código fuente |
-| Separación limpia entre el código y el entorno | La recarga dinámica agrega preguntas de concurrencia y consistencia |
+| Separación limpia entre el código y el entorno | La recarga dinámica añade preguntas de concurrencia y consistencia |
 | Permite controles operativos de emergencia | Proliferación: cientos de ajustes que nadie se atreve a quitar |
 
 La tensión central es la flexibilidad contra la seguridad. Cada ajuste que externalizas es un control que puedes mover rápido, y también una forma de romper cosas rápido sin las protecciones de la revisión de código, las pruebas y el despliegue por etapas. Trata los cambios de configuración con la misma disciplina que el código: esquemas tipados, validación al cargar, revisión de los cambios de producción, despliegue por etapas de los valores arriesgados y una forma rápida de volver a la versión anterior.

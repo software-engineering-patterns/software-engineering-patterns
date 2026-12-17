@@ -15,7 +15,7 @@ tags:
 related:
   - principio-de-segregación-de-interfaces
   - principio-de-cierre-común
-  - principio-de-equivalencia-entre-reutilización-y-liberación
+  - principio-de-equivalencia-entre-reutilización-y-publicación
   - infierno-de-dependencias
   - principio-de-dependencias-acíclicas
   - objeto-dios
@@ -37,7 +37,7 @@ El CRP es, por lo tanto, una afirmación sobre qué clases *no* deberían compar
 
 ## Origen
 
-Martin introdujo el CRP en su columna de 1996 en *C++ Report* «Granularity», junto con el [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/) y el [Principio de cierre común](../principio-de-cierre-común/). Los tres son los principios de [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) de componentes, reunidos en su libro de 2002 y reformulados para los componentes en *Clean Architecture* (2017).
+Martin introdujo el CRP en su columna de 1996 en *C++ Report* «Granularity», junto con el [Principio de equivalencia entre reutilización y publicación](../principio-de-equivalencia-entre-reutilización-y-publicación/) y el [Principio de cierre común](../principio-de-cierre-común/). Los tres son los principios de [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) de componentes, reunidos en su libro de 2002 y reformulados para los componentes en *Clean Architecture* (2017).
 
 Martin describe el CRP como la versión genérica del [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/) (ISP). El ISP dice que un cliente no debería depender de métodos que no usa; el CRP dice que un cliente no debería depender de clases (o de módulos completos) que no usa. Ambos descansan en la misma observación: depender de cualquier cosa es depender de todo eso, porque un cambio en cualquier parte puede obligarte a recompilar, volver a probar o volver a desplegar.
 
@@ -53,7 +53,7 @@ En el código del navegador hay una cuarta: el tamaño del bundle. El tree shaki
 
 La receta del CRP es dividir los componentes según las líneas de los consumidores. Pregunta: ¿qué clases usa cada consumidor? Si los consumidores se agrupan en conjuntos que usan partes disjuntas, cada conjunto sugiere un componente.
 
-El culpable habitual es el paquete «common», «shared» o «utils». Empieza pequeño y crece por acumulación, porque agregar un auxiliar ahí es la forma más fácil de compartirlo. Dos años después contiene formato de fechas, un envoltorio de cliente HTTP, un lector de banderas de funcionalidades, generación de PDF y un cargador a S3, y cada servicio de la empresa depende de él. Es el primo a nivel de componente del [Objeto dios](../objeto-dios/).
+El culpable habitual es el paquete «common», «shared» o «utils». Empieza pequeño y crece por acumulación, porque añadir un auxiliar ahí es la forma más fácil de compartirlo. Dos años después contiene formato de fechas, un envoltorio de cliente HTTP, un lector de banderas de funcionalidades, generación de PDF y un cargador a S3, y cada servicio de la empresa depende de él. Es el primo a nivel de componente del [Objeto dios](../objeto-dios/).
 
 El CRP tira hacia componentes pequeños. Eso lo pone en tensión tanto con el REP (que favorece menos unidades de liberación y más grandes para reducir el coste) como con el CCP (que favorece agrupar las cosas que cambian juntas, sin importar quién las usa). El consejo de Martin es que el equilibrio cambia a lo largo de la vida de un proyecto: al principio, lo que más importa es la facilidad de desarrollo y el CCP lleva la delantera; a medida que otros equipos empiezan a reutilizar el código, el CRP gana peso.
 
@@ -169,9 +169,9 @@ El servicio de catálogo ahora tiene una sola dependencia pequeña que cambia ra
 1. **Recopila datos de uso.** Escanea las importaciones de los consumidores, como en el ejemplo, o usa el grafo de módulos de tu herramienta de compilación. Anota qué partes usa cada consumidor.
 2. **Encuentra los grupos.** Agrupa las exportaciones que casi siempre se usan juntas. Las exportaciones que usa un consumidor y que los demás nunca tocan son candidatas a salir.
 3. **Mira el peso transitivo.** Incluso un grupo de tamaño parecido merece su propio componente si trae consigo dependencias pesadas.
-4. **Divide, y conserva el paquete viejo como fachada por un tiempo.** Reexporta desde los paquetes nuevos en el viejo y márcalo como obsoleto, para que los consumidores puedan migrar con su propio calendario. Esto respeta el [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/).
+4. **Divide, y conserva el paquete antiguo como fachada por un tiempo.** Reexporta desde los paquetes nuevos en el antiguo y márcalo como obsoleto, para que los consumidores puedan migrar con su propio calendario. Esto respeta el [Principio de equivalencia entre reutilización y publicación](../principio-de-equivalencia-entre-reutilización-y-publicación/).
 5. **Revisa el grafo.** Los componentes nuevos no deben formar ciclos (ver el [Principio de dependencias acíclicas](../principio-de-dependencias-acíclicas/)). Los tipos compartidos normalmente van en el paquete más estable y más pequeño, y los paquetes más pesados dependen de él.
-6. **Deja de agregar a «common».** Pon el código compartido nuevo en un componente nombrado según lo que hace. Un nombre como `money` o `documents` resiste la acumulación mucho mejor que `utils`.
+6. **Deja de añadir a «common».** Pon el código compartido nuevo en un componente nombrado según lo que hace. Un nombre como `money` o `documents` resiste la acumulación mucho mejor que `utils`.
 
 ## Mal uso y límites
 
@@ -196,7 +196,7 @@ La tensión central es, de nuevo, entre las personas que reutilizan un component
 
 - [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/): la misma idea para los métodos de una interfaz; el CRP la aplica a componentes completos.
 - [Principio de cierre común](../principio-de-cierre-común/): la fuerza opuesta, que junta en un componente el código que cambia junto.
-- [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/): el tercer principio de cohesión, que hace de cada componente una unidad de liberación versionada.
+- [Principio de equivalencia entre reutilización y publicación](../principio-de-equivalencia-entre-reutilización-y-publicación/): el tercer principio de cohesión, que hace de cada componente una unidad de liberación versionada.
 - [Infierno de dependencias](../infierno-de-dependencias/): un resultado común de ignorar el CRP (árboles transitivos inflados) y de exagerarlo (demasiados paquetes diminutos).
 - [Principio de dependencias acíclicas](../principio-de-dependencias-acíclicas/): dividir componentes no debe crear ciclos.
 - [Objeto dios](../objeto-dios/): el análogo a nivel de clase de un paquete «common» que no deja de crecer.

@@ -97,7 +97,7 @@ En cada turno, el paso de montaje del contexto carga el pequeño conjunto de hec
 
 ## Ejemplo
 
-Este servicio de memoria sigue la puntuación de recuperación del artículo de Generative Agents: una suma ponderada de relevancia (similitud coseno), recencia (decaimiento exponencial desde el último acceso) e importancia (asignada al momento de escribir).
+Este servicio de memoria sigue la puntuación de recuperación del artículo de Generative Agents: una suma ponderada de relevancia (similitud coseno), recencia (decaimiento exponencial desde el último acceso) e importancia (asignada en el momento de escribir).
 
 ```typescript
 export type MemoryKind = "fact" | "preference" | "episode";

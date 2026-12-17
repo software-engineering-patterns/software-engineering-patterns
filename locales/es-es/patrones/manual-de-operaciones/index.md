@@ -21,7 +21,7 @@ related:
   - documentación-como-código
   - objetivo-de-nivel-de-servicio
   - señales-doradas
-  - monitoreo-sintético
+  - monitorización-sintética
   - infraestructura-como-código
 ---
 # Manual de operaciones
@@ -285,7 +285,7 @@ La tensión central está entre la receta y el entendimiento. Un manual es más 
 - [Documentación como código](../documentación-como-código/): la forma de guardar, revisar y versionar los manuales junto al servicio.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): las alertas basadas en SLO le dicen a quien responde lo urgente que es la situación; el manual dice qué hacer.
 - [Señales doradas](../señales-doradas/): los paneles desde los que suelen partir los pasos de diagnóstico de un manual.
-- [Monitoreo sintético](../monitoreo-sintético/): las verificaciones sintéticas que fallan deberían enlazar a un manual igual que cualquier otra alerta que llama a alguien.
+- [Monitorización sintética](../monitorización-sintética/): las verificaciones sintéticas que fallan deberían enlazar a un manual igual que cualquier otra alerta que llama a alguien.
 - [Infraestructura como código](../infraestructura-como-código/): el destino de muchos pasos de un manual una vez que se automatizan como cambios declarativos y revisados.
 
 ## Referencias y lecturas adicionales

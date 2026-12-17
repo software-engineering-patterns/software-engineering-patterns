@@ -82,11 +82,11 @@ flowchart LR
     L[Game loop] --> S1 --> S2 --> S3 --> S4
 ```
 
-El bucle del juego llama a cada sistema en orden una vez por fotograma. Los sistemas nunca se llaman entre sí y nunca guardan el estado de las entidades; leen y escriben los almacenes de componentes mediante consultas. La entidad 3 podría tener solo una \`Position\` (una caja estática), así que el sistema de movimiento nunca la ve, mientras que el sistema de renderizado sí la dibuja. Agregar una capacidad nueva significa agregar un componente y, si hace falta, un sistema, sin tocar ninguna «clase» de entidad existente.
+El bucle del juego llama a cada sistema en orden una vez por fotograma. Los sistemas nunca se llaman entre sí y nunca guardan el estado de las entidades; leen y escriben los almacenes de componentes mediante consultas. La entidad 3 podría tener solo una \`Position\` (una caja estática), así que el sistema de movimiento nunca la ve, mientras que el sistema de renderizado sí la dibuja. Añadir una capacidad nueva significa añadir un componente y, si hace falta, un sistema, sin tocar ninguna «clase» de entidad existente.
 
 ## Ejemplo
 
-Esta implementación en TypeScript usa almacenamiento de conjuntos dispersos y claves de componente tipadas para que las consultas se verifiquen por completo en cuanto a tipos. Los motores reales agregan arquetipos, detección de cambios y planificación en paralelo, pero la forma es la misma.
+Esta implementación en TypeScript usa almacenamiento de conjuntos dispersos y claves de componente tipadas para que las consultas se verifiquen por completo en cuanto a tipos. Los motores reales añaden arquetipos, detección de cambios y planificación en paralelo, pero la forma es la misma.
 
 ```typescript
 export type Entity = number;
@@ -279,7 +279,7 @@ function frame(now: number): void {
 requestAnimationFrame(frame);
 ```
 
-Algunas cosas que notar. La caja no tiene `Velocity`, así que el sistema de movimiento se la salta sin ninguna verificación `if (canMove)`. El veneno es un componente que se agrega y luego se quita, lo que cambia el comportamiento de una entidad en tiempo de ejecución sin cambiar su tipo. La destrucción se pospone hasta `flush` para que los sistemas puedan destruir entidades con seguridad a mitad de una consulta. Y cada sistema es una función corta y enfocada que puedes probar construyendo un mundo diminuto con tres entidades y llamándola una vez.
+Algunas cosas que notar. La caja no tiene `Velocity`, así que el sistema de movimiento se la salta sin ninguna verificación `if (canMove)`. El veneno es un componente que se añade y luego se quita, lo que cambia el comportamiento de una entidad en tiempo de ejecución sin cambiar su tipo. La destrucción se pospone hasta `flush` para que los sistemas puedan destruir entidades con seguridad a mitad de una consulta. Y cada sistema es una función corta y enfocada que puedes probar construyendo un mundo diminuto con tres entidades y llamándola una vez.
 
 ## Cuándo usarlo
 
@@ -304,7 +304,7 @@ Algunas cosas que notar. La caja no tiene `Velocity`, así que el sistema de mov
 | Composición libre de capacidades sin jerarquías de clases | El comportamiento de una «cosa» está repartido entre muchos sistemas, lo que es más difícil de seguir |
 | Disposición de datos amigable con la caché y bucles ajustados sobre arrays compactos | Sin encapsulamiento: cualquier sistema puede cambiar los datos de cualquier componente |
 | Los sistemas son pequeños, enfocados y fáciles de probar de forma aislada | El orden de los sistemas y las dependencias implícitas entre ellos requieren una gestión cuidadosa |
-| Los tipos de objetos nuevos se pueden definir en datos, en tiempo de ejecución | Los cambios estructurales (agregar o quitar componentes) pueden ser costosos en el almacenamiento por arquetipos |
+| Los tipos de objetos nuevos se pueden definir en datos, en tiempo de ejecución | Los cambios estructurales (añadir o quitar componentes) pueden ser costosos en el almacenamiento por arquetipos |
 | Encaja de forma natural con la ejecución en paralelo cuando los sistemas tocan componentes disjuntos | Las herramientas de depuración deben reconstruir «¿qué es esta entidad?» a partir de datos dispersos |
 | Serialización, red y reproducción fáciles, porque el estado son datos simples | Poco familiar para quienes están acostumbrados al diseño orientado a objetos |
 
@@ -335,7 +335,7 @@ La tensión central está entre la flexibilidad y el rendimiento por un lado y e
 - [Objeto tipo](../objeto-tipo/): define en datos los tipos de entidades, a menudo como plantillas de componentes.
 - [Peso ligero](../peso-ligero/): comparte entre entidades los datos inmutables pesados, como las mallas y las texturas.
 - [Pool de objetos](../pool-de-objetos/): la reutilización de los IDs de entidad y del almacenamiento de componentes.
-- [Objeto de extensión](../objeto-de-extensión/): agrega capacidades a los objetos en tiempo de ejecución, el primo orientado a objetos de agregar componentes.
+- [Objeto de extensión](../objeto-de-extensión/): añade capacidades a los objetos en tiempo de ejecución, el primo orientado a objetos de añadir componentes.
 - [Observador](../observador/): se usa a menudo junto con ECS para los eventos dispersos (una entidad murió) que no deberían consultarse en cada fotograma.
 
 ## Referencias y lecturas adicionales

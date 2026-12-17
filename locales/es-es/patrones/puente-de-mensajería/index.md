@@ -73,7 +73,7 @@ Los participantes son:
 
 Existen dos topologías comunes. En la primera, los emisores se dirigen a una «cola de puente» dedicada en su propio broker, y el puente reenvía desde ahí. En la segunda, el puente mantiene en un sistema una cola sombra por cada destino real del otro, así que los emisores se dirigen a lo que parece el destino real y nunca saben que hay un puente de por medio. La segunda es más amigable con las migraciones: cuando un consumidor se mueve al broker nuevo, solo cambias la configuración del puente.
 
-Traza con cuidado las fronteras con los patrones cercanos. Un [Adaptador de canal](../adaptador-de-canal/) conecta un sistema de mensajería con una *aplicación* que no habla mensajería; un puente conecta un sistema de mensajería con *otro sistema de mensajería*. Un [Traductor de mensajes](../traductor-de-mensajes/) cambia el formato de un mensaje; un puente deliberadamente no lo hace, y si los formatos difieren agregas un traductor en uno de los lados. Un [Intermediario de mensajes](../intermediario-de-mensajes/) enruta los mensajes a destinos según reglas y contenido; un puente simplemente conecta pares fijos de canales entre sistemas.
+Traza con cuidado las fronteras con los patrones cercanos. Un [Adaptador de canal](../adaptador-de-canal/) conecta un sistema de mensajería con una *aplicación* que no habla mensajería; un puente conecta un sistema de mensajería con *otro sistema de mensajería*. Un [Traductor de mensajes](../traductor-de-mensajes/) cambia el formato de un mensaje; un puente deliberadamente no lo hace, y si los formatos difieren añades un traductor en uno de los lados. Un [Intermediario de mensajes](../intermediario-de-mensajes/) enruta los mensajes a destinos según reglas y contenido; un puente simplemente conecta pares fijos de canales entre sistemas.
 
 ## Estructura
 
@@ -220,7 +220,7 @@ Como el puente confirma el origen solo después de que el destino confirma, una 
 ## Cuándo no usarlo
 
 - Cuando del otro lado hay una aplicación, no un sistema de mensajería. Usa un [Adaptador de canal](../adaptador-de-canal/).
-- Cuando los dos lados necesitan una solicitud síncrona y una respuesta inmediata. Un puente agrega saltos asíncronos y latencia.
+- Cuando los dos lados necesitan una solicitud síncrona y una respuesta inmediata. Un puente añade saltos asíncronos y latencia.
 - Cuando una aplicación depende de una función del broker que el otro lado no puede reproducir, como las transacciones distribuidas, las sesiones estrictas o los mensajes muy grandes. El puente no puede inventar la semántica que falta.
 - Cuando controlas ambos lados y puedes consolidar en un solo sistema de mensajería en un tiempo razonable. Un puente permanente es un coste operativo permanente.
 - Cuando el volumen de mensajes es tan alto que duplicar el trabajo de broker de cada mensaje es inasequible.
@@ -231,7 +231,7 @@ Como el puente confirma el origen solo después de que el destino confirma, una 
 | --- | --- |
 | Las aplicaciones de ambos lados no cambian | Cada mensaje con puente lo gestionan dos brokers y un proceso más |
 | Permite migraciones de broker graduales y de bajo riesgo | Las funciones presentes en un solo lado se pierden en la ruta con puente |
-| Cada sitio sigue funcionando durante las particiones de red | Agrega latencia y otro lugar donde se acumulan atrasos |
+| Cada sitio sigue funcionando durante las particiones de red | Añade latencia y otro lugar donde se acumulan atrasos |
 | Reutiliza las garantías existentes de entrega al menos una vez | Son posibles los duplicados y los receptores deben deduplicar |
 | Puede escalarse con instancias del puente en competencia | El orden entre instancias no se conserva a menos que particiones |
 

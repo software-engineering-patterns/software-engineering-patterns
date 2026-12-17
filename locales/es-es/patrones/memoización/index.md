@@ -230,7 +230,7 @@ const rates = await Promise.all(Array.from({ length: 20 }, () => rateFor(destina
 | --- | --- |
 | Puede convertir la recursión exponencial en tiempo polinomial. | La memoria crece con el número de entradas distintas a menos que se limite. |
 | Transparente para quienes llaman: la misma firma, los mismos resultados. | La corrección depende de la pureza, que el sistema de tipos rara vez hace cumplir. |
-| Fácil de agregar y quitar; un envoltorio de una línea. | Derivar la clave es sutil: la identidad de los objetos, el orden de los argumentos y los valores de punto flotante muerden. |
+| Fácil de añadir y quitar; un envoltorio de una línea. | Derivar la clave es sutil: la identidad de los objetos, el orden de los argumentos y los valores de punto flotante muerden. |
 | Memoizar promesas elimina la duplicación de las llamadas asíncronas concurrentes. | Resultados desactualizados si la función «pura» en realidad depende de datos que cambian. |
 | Mantiene el código recursivo en su forma clara y natural. | El estado oculto dentro de una función complica las pruebas y el razonamiento sobre la memoria. |
 

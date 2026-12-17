@@ -33,7 +33,7 @@ Hacer que los niveles web y de aplicación no tengan estado y que el trabajo en 
 
 ## Problema
 
-Un proveedor mayorista permite que sus clientes empresariales preparen órdenes de compra en un portal web. Una persona compradora empieza una orden el lunes, agrega cuarenta líneas del catálogo, se va a una reunión, continúa el martes desde otro portátil y le pide a una colega que la revise antes de enviarla el miércoles. Mientras tanto, el equipo de ventas del proveedor quiere ver las órdenes grandes que todavía se están preparando, para llamar al cliente sobre descuentos por volumen.
+Un proveedor mayorista permite que sus clientes empresariales preparen órdenes de compra en un portal web. Una persona compradora empieza una orden el lunes, añade cuarenta líneas del catálogo, se va a una reunión, continúa el martes desde otro portátil y le pide a una colega que la revise antes de enviarla el miércoles. Mientras tanto, el equipo de ventas del proveedor quiere ver las órdenes grandes que todavía se están preparando, para llamar al cliente sobre descuentos por volumen.
 
 El [Estado de sesión en el cliente](../estado-de-sesión-en-el-cliente/) no puede contener cuarenta líneas, no sigue a la persona compradora a otro portátil y es invisible para el equipo de ventas. El [Estado de sesión en el servidor](../estado-de-sesión-en-el-servidor/) puede contener las líneas, pero vive en una caché con un tiempo de inactividad de 30 minutos y guarda el borrador como un blob opaco. La colega no puede abrirlo, el equipo de ventas no puede consultarlo y un desalojo de la caché el lunes por la noche pierde el trabajo de la persona compradora.
 
@@ -45,7 +45,7 @@ La orden en borrador se parece mucho a una orden real. Tiene líneas, productos,
 - **Algunas sesiones son largas y valiosas.** Perder horas de trabajo por un desalojo de la caché o un despliegue es inaceptable.
 - **Otras personas necesitan ver el trabajo en curso.** Colegas, personas que aprueban, personal de soporte y analítica pueden consultar los borradores.
 - **Los datos pendientes deben aislarse.** Los registros de negocio confirmados tienen reglas, informes y consumidores posteriores que los borradores no deben disparar.
-- **La base de datos ya es el cuello de botella.** Leer y escribir datos de sesión en cada solicitud agrega carga al nivel más caro.
+- **La base de datos ya es el cuello de botella.** Leer y escribir datos de sesión en cada solicitud añade carga al nivel más caro.
 - **Las sesiones abandonadas se acumulan.** Sin limpieza, las filas de borradores crecen sin límite y hacen lentas las consultas sobre las tablas reales.
 
 ## Solución
@@ -54,7 +54,7 @@ Trata los datos de sesión como datos. En cada solicitud, el servidor toma el id
 
 La parte difícil es la frontera entre los datos pendientes y los confirmados. Fowler describe dos enfoques principales:
 
-- **Una marca de pendiente en las tablas reales.** Agrega una columna de estado o `is_pending`, y un identificador de sesión, a las tablas que usa el borrador. Confirmar la [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction) que termina la transacción de negocio cambia la marca. Cada consulta que debería ver solo datos confirmados debe filtrar por ella, lo cual es fácil de olvidar; las vistas o las políticas a nivel de fila ayudan.
+- **Una marca de pendiente en las tablas reales.** Añade una columna de estado o `is_pending`, y un identificador de sesión, a las tablas que usa el borrador. Confirmar la [transacción de base de datos](https://en.wikipedia.org/wiki/Database_transaction) que termina la transacción de negocio cambia la marca. Cada consulta que debería ver solo datos confirmados debe filtrar por ella, lo cual es fácil de olvidar; las vistas o las políticas a nivel de fila ayudan.
 - **Tablas de pendientes separadas.** Guarda los borradores en `draft_orders` y `draft_order_lines`, con el mismo esquema o uno más flexible, y cópialos a las tablas reales al confirmar. Las consultas de datos confirmados son seguras por defecto, al coste de un esquema duplicado y un paso de copia.
 
 Los participantes son:
@@ -243,7 +243,7 @@ Tres detalles sostienen el diseño. La columna `version` es un [Bloqueo optimist
 | Los borradores sobreviven a los reinicios, los despliegues y las ausencias largas | Los datos pendientes deben aislarse de los confirmados en todas partes |
 | El trabajo en curso es visible para colegas, soporte y informes | Las sesiones abandonadas necesitan un recolector y engordan las tablas |
 | Reutiliza el esquema, los mapeadores y los respaldos existentes | La concurrencia entre editores necesita bloqueo explícito |
-| Durable y transaccional, como cualquier otro dato de negocio | Los cambios de esquema deben considerar los borradores con formas viejas |
+| Durable y transaccional, como cualquier otro dato de negocio | Los cambios de esquema deben considerar los borradores con formas antiguas |
 
 La tensión central está entre la durabilidad y el coste. Poner el estado de sesión en la base de datos lo hace tan seguro y visible como tus datos de negocio, que es exactamente lo que necesita el trabajo largo, compartido y valioso. También hace que la base de datos pague por cada tecla de cada visitante, y difumina la línea entre «alguien está pensando en esto» y «esto pasó». El patrón rinde frutos cuando las sesiones son pocas, largas y valiosas; se vuelve una carga cuando son muchas, cortas y desechables.
 

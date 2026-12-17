@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El Objeto tipo reemplaza una jerarquía de subclases con dos clases: una para las cosas mismas y otra para sus tipos. Cada cosa guarda una referencia a su objeto tipo, que lleva los datos y el comportamiento que comparten todas las cosas de ese tipo. Como ahora los tipos son objetos, puedes cargarlos desde una base de datos o un archivo y agregar un tipo nuevo sin cambiar código ni desplegar.
+El Objeto tipo reemplaza una jerarquía de subclases con dos clases: una para las cosas mismas y otra para sus tipos. Cada cosa guarda una referencia a su objeto tipo, que lleva los datos y el comportamiento que comparten todas las cosas de ese tipo. Como ahora los tipos son objetos, puedes cargarlos desde una base de datos o un archivo y añadir un tipo nuevo sin cambiar código ni desplegar.
 
 ## También conocido como
 
@@ -58,7 +58,7 @@ La jerarquía de clases se volvió un archivo de configuración que solo los des
 
 - **El número de tipos es grande y crece.** Los tipos nuevos llegan al ritmo del negocio, no al ritmo de las publicaciones.
 - **Los tipos difieren sobre todo en datos.** Varían los códigos de impuestos, los límites, las duraciones, los campos obligatorios y los ajustes de presentación; los algoritmos que los usan no.
-- **Los tipos les pertenecen a personas que no desarrollan.** Quienes comercializan, diseñan juegos u operan deberían poder agregarlos y ajustarlos.
+- **Los tipos les pertenecen a personas que no desarrollan.** Quienes comercializan, diseñan juegos u operan deberían poder añadirlos y ajustarlos.
 - **Muchas instancias comparten cada tipo.** Miles de productos son «Libros»; guardar una sola vez los datos compartidos ahorra espacio y los mantiene consistentes.
 - **El compilador es una red de seguridad a la que renunciarías.** Las subclases tienen verificación de tipos; los tipos definidos por datos deben validarse en tiempo de ejecución.
 - **Algunos tipos realmente se comportan distinto.** Un modelo de datos solo puede expresar el comportamiento que anticipaste como parámetros configurables.
@@ -247,12 +247,12 @@ const rioja = catalog.get("wine").createProduct("WINE-RIO-2019", "Rioja Reserva 
 console.log(rioja.needsAgeCheck());       // true
 ```
 
-Agregar «Muebles» con envío por flete y una ventana de devolución de 60 días ahora es una fila nueva, no una clase nueva. Lo que todavía requiere código es un *comportamiento* genuinamente nuevo, por ejemplo un paso de programación de montaje específico de muebles. Para eso, agrega a la fila una clave opcional `fulfillmentStrategy` y mapéala en el código a una [Estrategia](../estrategia/), para que los datos elijan entre comportamientos que quienes desarrollan escribieron y probaron.
+Añadir «Muebles» con envío por flete y una ventana de devolución de 60 días ahora es una fila nueva, no una clase nueva. Lo que todavía requiere código es un *comportamiento* genuinamente nuevo, por ejemplo un paso de programación de montaje específico de muebles. Para eso, añade a la fila una clave opcional `fulfillmentStrategy` y mapéala en el código a una [Estrategia](../estrategia/), para que los datos elijan entre comportamientos que quienes desarrollan escribieron y probaron.
 
 ## Cuándo usarlo
 
 - Tienes muchos tipos de una cosa y difieren principalmente en datos: límites, tarifas, duraciones, banderas, campos obligatorios.
-- Los tipos nuevos deben agregarse o ajustarse sin publicar código, por personas que no desarrollan.
+- Los tipos nuevos deben añadirse o ajustarse sin publicar código, por personas que no desarrollan.
 - Los tipos forman una jerarquía natural donde la mayoría de los valores se heredan y unos cuantos se sobrescriben.
 - Muchas instancias comparten cada tipo, y quieres que esos datos compartidos se guarden y cambien en un solo lugar.
 - Estás construyendo un juego, un catálogo, una herramienta de flujo de trabajo o un sistema de productos de seguros o bancarios donde quienes diseñan o analizan configuran «productos» o «razas».

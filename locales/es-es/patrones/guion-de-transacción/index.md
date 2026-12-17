@@ -214,9 +214,9 @@ Lee `placeOrder` una vez y sabrás todo lo que pasa cuando se hace un pedido, en
 - Las reglas de negocio son simples: validación, búsquedas, aritmética y unas cuantas ramas condicionales.
 - Cada operación es mayormente independiente, con poco comportamiento compartido entre ellas.
 - Estás construyendo una aplicación pequeña, una herramienta interna, un prototipo o un trabajo por lotes donde la rapidez de entrega importa más que la flexibilidad a largo plazo.
-- El equipo se siente cómodo con SQL y código procedimental, y una capa de mapeo objeto-relacional agregaría más fricción que valor.
+- El equipo se siente cómodo con SQL y código procedimental, y una capa de mapeo objeto-relacional añadiría más fricción que valor.
 - Las operaciones sensibles al rendimiento necesitan un control preciso del SQL que se ejecuta.
-- Estás agregando unas cuantas operaciones a un sistema cuyos datos viven sobre todo en tablas de informes o de integración, con poco comportamiento propio.
+- Estás añadiendo unas cuantas operaciones a un sistema cuyos datos viven sobre todo en tablas de informes o de integración, con poco comportamiento propio.
 
 ## Cuándo no usarlo
 
@@ -224,7 +224,7 @@ Lee `placeOrder` una vez y sabrás todo lo que pasa cuando se hace un pedido, en
 - Notas que la misma lógica condicional aparece en muchos guiones. Ese es el olor [Código duplicado](../código-duplicado/), que indica que el comportamiento quiere un hogar en un objeto.
 - Los guiones se están convirtiendo en procedimientos de cien líneas con ramas anidadas: el olor [Función larga](../función-larga/) a escala arquitectónica.
 - Tu plataforma ofrece herramientas sólidas para conjuntos de registros (por ejemplo, `DataSet` de .NET) y quieres apoyarte en ellas; [Módulo de tabla](../módulo-de-tabla/) encaja mejor en ese entorno.
-- Ya usas un modelo de dominio rico y te tienta agregar «solo un» guion que lo evite. Eso divide las reglas en dos lugares.
+- Ya usas un modelo de dominio rico y te tienta añadir «solo un» guion que lo evite. Eso divide las reglas en dos lugares.
 
 ## Ventajas y desventajas
 

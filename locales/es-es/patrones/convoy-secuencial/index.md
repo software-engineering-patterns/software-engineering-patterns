@@ -41,9 +41,9 @@ Preservar el orden [primero en entrar, primero en salir (FIFO)](https://en.wikip
 
 ## Problema
 
-Un sistema de gestión de pedidos recibe un flujo de eventos de la tienda en línea: se crea un pedido, se agrega una línea, se cambia la cantidad de una línea, se aplica un descuento y se envía el pedido. Cada evento modifica el estado del pedido, y cada uno tiene sentido solo después de los anteriores. Aplicar «cambiar la cantidad de la línea 3» antes de «agregar la línea 3» falla; aplicar «enviar» antes de «aplicar el descuento» le cobra al cliente el importe equivocado.
+Un sistema de gestión de pedidos recibe un flujo de eventos de la tienda en línea: se crea un pedido, se añade una línea, se cambia la cantidad de una línea, se aplica un descuento y se envía el pedido. Cada evento modifica el estado del pedido, y cada uno tiene sentido solo después de los anteriores. Aplicar «cambiar la cantidad de la línea 3» antes de «añadir la línea 3» falla; aplicar «enviar» antes de «aplicar el descuento» le cobra al cliente el importe equivocado.
 
-Los eventos de miles de pedidos llegan intercalados en una cola. Con un solo consumidor, el orden es trivialmente correcto, pero un consumidor procesa unos 200 eventos por segundo y el Black Friday trae 3000. Con [Consumidores en competencia](../consumidores-en-competencia/), el rendimiento escala, pero dos workers pueden tomar eventos consecutivos del mismo pedido y procesarlos simultáneamente, o el segundo puede terminar primero. El equipo intentó agregar un número de versión a cada evento y hacer que los consumidores rechazaran los eventos que llegaran antes de tiempo, lo que solo convirtió los errores de orden en una tormenta de reintentos.
+Los eventos de miles de pedidos llegan intercalados en una cola. Con un solo consumidor, el orden es trivialmente correcto, pero un consumidor procesa unos 200 eventos por segundo y el Black Friday trae 3000. Con [Consumidores en competencia](../consumidores-en-competencia/), el rendimiento escala, pero dos workers pueden tomar eventos consecutivos del mismo pedido y procesarlos simultáneamente, o el segundo puede terminar primero. El equipo intentó añadir un número de versión a cada evento y hacer que los consumidores rechazaran los eventos que llegaran antes de tiempo, lo que solo convirtió los errores de orden en una tormenta de reintentos.
 
 El orden global entre todos los pedidos es innecesario. Al pedido 1001 no le importa el pedido 1002. Lo que el sistema necesita es orden por pedido, con tanto paralelismo entre pedidos como permita el hardware.
 
@@ -237,7 +237,7 @@ Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reinte
 | Ventajas | Desventajas |
 | --- | --- |
 | Orden correcto por grupo sin candados a nivel de aplicación | El rendimiento por grupo está limitado a un mensaje a la vez |
-| Escala entre grupos agregando consumidores | Un mensaje que falla bloquea cada mensaje posterior de su grupo |
+| Escala entre grupos añadiendo consumidores | Un mensaje que falla bloquea cada mensaje posterior de su grupo |
 | Los manejadores se vuelven más simples: sin lógica de llegada anticipada ni de conflictos de versión | Las claves calientes crean rezagados que dominan la latencia |
 | Los candados del broker y sus tiempos de espera gestionan las caídas de los consumidores | Requiere funcionalidades del broker que no todas las colas tienen |
 | Una unidad clara de paralelismo para la planificación de capacidad | Elegir la clave es una decisión de diseño difícil de cambiar después |

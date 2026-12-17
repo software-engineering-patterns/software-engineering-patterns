@@ -227,7 +227,7 @@ export async function paymentMethodContract(make: Factory, assert: (ok: boolean,
 - El código cliente contiene verificaciones `instanceof`, switches de códigos de tipo o ramas de «si es el especial» contra un tipo polimórfico.
 - Una subclase sobrescribe un método para lanzar «not supported», no hacer nada o devolver un valor de relleno.
 - Mantienes un contrato de plugins o de extensiones que implementan terceros.
-- Estás revisando una subclase que endurece la validación, agrega pasos de configuración obligatorios o cambia cuándo puede mutarse su estado.
+- Estás revisando una subclase que endurece la validación, añade pasos de configuración obligatorios o cambia cuándo puede mutarse su estado.
 
 ## Cuándo no usarlo
 
@@ -260,7 +260,7 @@ export async function paymentMethodContract(make: Factory, assert: (ok: boolean,
 | Los clientes pueden usar cualquier implementación sin casos especiales | Requiere contratos explícitos y bien pensados |
 | Hace alcanzable el Principio abierto-cerrado | Puede obligar a rediseñar una jerarquía intuitiva pero equivocada |
 | Las pruebas de contrato detectan pronto las implementaciones rotas | Parte de la variación del mundo real es incómoda de expresar en un solo contrato |
-| Elimina las verificaciones `instanceof` dispersas por el código | Ampliar los tipos de resultado para exponer la variación agrega manejo en los clientes |
+| Elimina las verificaciones `instanceof` dispersas por el código | Ampliar los tipos de resultado para exponer la variación añade manejo en los clientes |
 | Los plugins y las implementaciones de terceros se vuelven seguros de aceptar | Las reglas de comportamiento no las puede verificar por completo un sistema de tipos |
 
 La tensión central está entre la reutilización y la honestidad. La herencia te invita a decir «esto es una clase de aquello» para tomar prestado código o encajar en una jerarquía, y el coste aparece después en clientes que no pueden confiar en la abstracción. El LSP te pide aceptar un contrato más pequeño y veraz, o un modelo completamente distinto, en lugar de uno conveniente que algunas implementaciones rompen en silencio.

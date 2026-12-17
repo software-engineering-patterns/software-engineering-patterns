@@ -49,7 +49,7 @@ La idea se extendió mucho más allá de Eiffel. La breve entrada de 2005 del bl
 
 El valor de la CQS viene de lo que las consultas te permiten suponer.
 
-**Las consultas son seguras de repetir.** Si `cart.total()` es una consulta verdadera, llamarla dos veces da la misma respuesta, y llamarla cero veces no cambia nada. Puedes llamarla en una línea de log, una plantilla, una aserción o una ventana de observación del depurador. Un método como `iterator.next()` rompe esto: agregar una línea de log que lo llama cambia el programa.
+**Las consultas son seguras de repetir.** Si `cart.total()` es una consulta verdadera, llamarla dos veces da la misma respuesta, y llamarla cero veces no cambia nada. Puedes llamarla en una línea de log, una plantilla, una aserción o una ventana de observación del depurador. Un método como `iterator.next()` rompe esto: añadir una línea de log que lo llama cambia el programa.
 
 **Las consultas se pueden reordenar y guardar en caché.** El código que solo lee se puede reorganizar con libertad, memoizar o sacar de una ruta crítica. El código que mezcla lecturas con escrituras no, porque el orden de los efectos secundarios importa.
 

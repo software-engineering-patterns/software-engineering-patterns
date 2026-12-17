@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-En una arquitectura dirigida por eventos, los componentes se comunican publicando eventos, registros de algo que ya ocurrió, como «pedido realizado» o «pago capturado». Otros componentes se suscriben a los eventos que les interesan y reaccionan a su propio ritmo. El productor no sabe quién está escuchando, lo que te permite agregar comportamiento sin tocar el código que lo causó, al precio de un sistema cuyo flujo general es más difícil de ver.
+En una arquitectura dirigida por eventos, los componentes se comunican publicando eventos, registros de algo que ya ocurrió, como «pedido realizado» o «pago capturado». Otros componentes se suscriben a los eventos que les interesan y reaccionan a su propio ritmo. El productor no sabe quién está escuchando, lo que te permite añadir comportamiento sin tocar el código que lo causó, al precio de un sistema cuyo flujo general es más difícil de ver.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ EDA (por sus siglas en inglés), arquitectura basada en eventos. Mark Richards y
 
 ## Intención
 
-Desacoplar el componente donde algo ocurre de los componentes que necesitan responder, para que cada uno se pueda construir, desplegar, escalar y fallar de forma independiente, y para que se puedan agregar reacciones nuevas sin cambiar el origen.
+Desacoplar el componente donde algo ocurre de los componentes que necesitan responder, para que cada uno se pueda construir, desplegar, escalar y fallar de forma independiente, y para que se puedan añadir reacciones nuevas sin cambiar el origen.
 
 ## Problema
 
@@ -51,7 +51,7 @@ El servicio de pedidos no es realmente responsable de los puntos de fidelizació
 
 - **Muchos consumidores, un hecho.** Un solo evento de negocio (un pedido, un registro, un envío) les interesa a varios equipos, y la lista crece.
 - **Distintas velocidades y disponibilidad.** Algunas reacciones deben ocurrir en milisegundos; otras pueden esperar minutos. Algunos consumidores son inestables. No quieres que el consumidor más lento o menos disponible marque el ritmo del productor.
-- **Cambio independiente.** Los equipos quieren agregar reacciones sin coordinar una publicación con el equipo productor.
+- **Cambio independiente.** Los equipos quieren añadir reacciones sin coordinar una publicación con el equipo productor.
 - **Expectativas de consistencia.** Las personas usuarias y los sistemas posteriores a menudo toleran un retraso corto, pero algunos flujos (cobrar una tarjeta antes de enviar) necesitan un orden y garantías claros.
 - **Visibilidad.** Las llamadas directas son fáciles de rastrear en el código; las reacciones indirectas no.
 - **Gestión de fallos.** La entrega asíncrona significa que los reintentos, los duplicados y la llegada fuera de orden son normales, no excepcionales.
@@ -186,7 +186,7 @@ function registerLoyaltyConsumer(bus: EventBus, processed: ProcessedEvents, ledg
 }
 ```
 
-Agregar la lista de preparación de pedidos del almacén o el asiento contable de finanzas ahora es otra llamada a `subscribe` en otro servicio. El servicio de pedidos no cambia, no se vuelve a desplegar y no necesita saber que existen esos consumidores. En producción, `tryRecord` y `award` deberían compartir una transacción, o la escritura en el libro de puntos debería indexarse a su vez por el id del evento, para que una caída entre ambos no pueda perder ni duplicar los puntos.
+Añadir la lista de preparación de pedidos del almacén o el asiento contable de finanzas ahora es otra llamada a `subscribe` en otro servicio. El servicio de pedidos no cambia, no se vuelve a desplegar y no necesita saber que existen esos consumidores. En producción, `tryRecord` y `award` deberían compartir una transacción, o la escritura en el libro de puntos debería indexarse a su vez por el id del evento, para que una caída entre ambos no pueda perder ni duplicar los puntos.
 
 ## Cuándo usarlo
 
@@ -203,26 +203,26 @@ Agregar la lista de preparación de pedidos del almacén o el asiento contable d
 - El flujo de trabajo es una secuencia estricta con un solo dueño y reglas de reversión complejas. Una función simple, o un coordinador explícito de [Orquestación](../orquestación/) o de [Saga](../saga/), es más fácil de razonar que una cadena de reacciones que nadie puede ver completa.
 - El sistema es pequeño, un solo equipo es dueño de todo y bastaría una llamada dentro del proceso o el patrón [Observador](../observador/). Un intermediario es infraestructura que debes operar, supervisar y asegurar.
 - Las personas usuarias no pueden tolerar la [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency), por ejemplo un saldo bancario que debe reflejar una transferencia de inmediato en la siguiente pantalla.
-- Tu equipo no tiene herramientas para rastrear a través de saltos asíncronos. Sin [Rastreo distribuido](../rastreo-distribuido/) e identificadores de correlación, depurar se vuelve arqueología.
+- Tu equipo no tiene herramientas para rastrear a través de saltos asíncronos. Sin [Trazado distribuido](../trazado-distribuido/) e identificadores de correlación, depurar se vuelve arqueología.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los productores y los consumidores se despliegan, escalan y fallan de forma independiente | El flujo de punta a punta es implícito y difícil de ver en cualquier base de código |
-| Las reacciones nuevas no requieren cambios en el productor | Consistencia eventual; las personas usuarias pueden ver datos viejos por un momento |
+| Las reacciones nuevas no requieren cambios en el productor | Consistencia eventual; las personas usuarias pueden ver datos desactualizados por un momento |
 | El canal absorbe los picos de carga y las caídas de los consumidores | Los duplicados, los reintentos y la entrega fuera de orden deben gestionarse en todas partes |
 | Los eventos forman un rastro de auditoría natural y se pueden reproducir | Los esquemas de los eventos se vuelven contratos públicos difíciles de cambiar |
 | Alto rendimiento mediante el procesamiento paralelo y asíncrono | Un intermediario es infraestructura crítica que hay que operar, asegurar y pagar |
 
-La tensión central está entre el desacoplamiento y la comprensibilidad. Cada componente se simplifica porque deja de saber de los demás, mientras que el sistema en su conjunto se vuelve más difícil de entender porque el código de nadie describe el flujo completo. Fowler advierte justamente sobre esto: la notificación de eventos hace fácil agregar comportamiento y difícil responder «¿qué pasa cuando se hace un pedido?». Gestiona la tensión manteniendo los catálogos y los esquemas de eventos en un solo lugar descubrible, rastreando cada evento con un identificador de correlación y pasando a la orquestación explícita en los flujos de trabajo donde la secuencia misma es la regla de negocio.
+La tensión central está entre el desacoplamiento y la comprensibilidad. Cada componente se simplifica porque deja de saber de los demás, mientras que el sistema en su conjunto se vuelve más difícil de entender porque el código de nadie describe el flujo completo. Fowler advierte justamente sobre esto: la notificación de eventos hace fácil añadir comportamiento y difícil responder «¿qué pasa cuando se hace un pedido?». Gestiona la tensión manteniendo los catálogos y los esquemas de eventos en un solo lugar descubrible, rastreando cada evento con un identificador de correlación y pasando a la orquestación explícita en los flujos de trabajo donde la secuencia misma es la regla de negocio.
 
 ## Notas de implementación
 
 - **Nombra los eventos como hechos.** `OrderPlaced` invita a los consumidores a reaccionar; `SendConfirmationEmail` es un comando disfrazado y acopla al productor con un consumidor. Ver [Mensaje de evento](../mensaje-de-evento/) y [Mensaje de comando](../mensaje-de-comando/).
 - **Nunca publiques fuera de la transacción sin una red de seguridad.** Escribir en la base de datos y luego llamar al intermediario es una escritura doble que perderá eventos ante una caída. Usa la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o la [Captura de datos de cambios](../captura-de-datos-de-cambios/).
 - **Supón la entrega al menos una vez.** Haz idempotente a cada consumidor y manda los mensajes venenosos a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) en lugar de reintentar para siempre.
-- **Versiona los esquemas.** Agrega campos, no los renombres ni los quites, y haz que los consumidores sean un [Lector tolerante](../lector-tolerante/). Un registro de esquemas ayuda cuando publican muchos equipos.
+- **Versiona los esquemas.** Añade campos, no los renombres ni los quites, y haz que los consumidores sean un [Lector tolerante](../lector-tolerante/). Un registro de esquemas ayuda cuando publican muchos equipos.
 - **Decide de forma deliberada el tamaño de la carga útil.** Las notificaciones delgadas obligan a los consumidores a volver a llamar, lo que recrea el acoplamiento y la carga; los eventos gruesos copian datos y filtran detalles internos. La [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/) explica el intercambio.
 - **Particiona para conservar el orden.** La mayoría de los intermediarios ordenan solo dentro de una partición. Indexa los eventos por el id del agregado (por ejemplo `orderId`) para que los eventos de un pedido lleguen en secuencia.
 - **Prueba con contratos.** Las pruebas del productor deberían verificar la forma del evento; las pruebas del consumidor deberían alimentarse con eventos grabados. Los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) funcionan tanto para eventos como para HTTP.

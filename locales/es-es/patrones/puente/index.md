@@ -35,13 +35,13 @@ Manejador/Cuerpo (Handle/Body). El libro [Design Patterns](https://en.wikipedia.
 
 ## Intención
 
-Desacoplar una abstracción de su implementación para que ambas puedan variar de forma independiente. La palabra clave es *independiente*: esperas agregar nuevas abstracciones y nuevas implementaciones con el tiempo, y no quieres que cada adición en un lado obligue a hacer adiciones en el otro.
+Desacoplar una abstracción de su implementación para que ambas puedan variar de forma independiente. La palabra clave es *independiente*: esperas añadir nuevas abstracciones y nuevas implementaciones con el tiempo, y no quieres que cada adición en un lado obligue a hacer adiciones en el otro.
 
 ## Problema
 
 Tu back office produce informes: facturas, alertas de inventario bajo, resúmenes mensuales de ventas. Los clientes quieren las facturas como HTML en el navegador, el equipo de contabilidad quiere Markdown que pueda pegar en su wiki y el terminal del almacén solo muestra texto plano. La primera versión usaba herencia: `InvoiceReport`, y luego `HtmlInvoiceReport` y `MarkdownInvoiceReport` como subclases que sobrescriben cómo se escriben los encabezados y las tablas.
 
-Funcionó para un informe. Con tres informes y tres formatos tienes nueve clases, y cada una mezcla dos responsabilidades: qué va en el informe (líneas, totales, el umbral de «inventario bajo») y cómo se escribe un encabezado o una tabla en un formato dado. Agregar un formato apto para CSV significa tres clases nuevas. Agregar un informe nuevo significa tres clases nuevas. Corregir un error de escape de HTML significa encontrar cada subclase HTML y esperar que todas hayan construido las tablas de la misma manera. El equipo ha empezado a copiar código entre `HtmlInvoiceReport` y `HtmlLowStockReport`, y las copias ya se han desviado.
+Funcionó para un informe. Con tres informes y tres formatos tienes nueve clases, y cada una mezcla dos responsabilidades: qué va en el informe (líneas, totales, el umbral de «inventario bajo») y cómo se escribe un encabezado o una tabla en un formato dado. Añadir un formato apto para CSV significa tres clases nuevas. Añadir un informe nuevo significa tres clases nuevas. Corregir un error de escape de HTML significa encontrar cada subclase HTML y esperar que todas hayan construido las tablas de la misma manera. El equipo ha empezado a copiar código entre `HtmlInvoiceReport` y `HtmlLowStockReport`, y las copias ya se han desviado.
 
 Este es el olor [Explosión combinatoria](../explosión-combinatoria/), y las dos familias que deben crecer al mismo paso son un caso de [Jerarquías de herencia paralelas](../jerarquías-de-herencia-paralelas/). La herencia ata las dos dimensiones en tiempo de compilación. Necesitas que se unan en tiempo de ejecución.
 
@@ -61,7 +61,7 @@ Divide el diseño en dos jerarquías. La jerarquía de la abstracción describe 
 Los participantes son:
 
 - **Abstracción**: la interfaz que usan los clientes, por ejemplo `Report` con un método `render()`. Guarda una referencia a un implementador.
-- **Abstracciones refinadas**: variantes de la abstracción, como `InvoiceReport` y `LowStockReport`. Agregan o cambian comportamiento de alto nivel usando solo las primitivas del implementador.
+- **Abstracciones refinadas**: variantes de la abstracción, como `InvoiceReport` y `LowStockReport`. Añaden o cambian comportamiento de alto nivel usando solo las primitivas del implementador.
 - **Implementador**: la interfaz de las primitivas, por ejemplo `DocumentFormat` con `heading`, `paragraph`, `table` y `document`. No tiene que reflejar la interfaz de la abstracción; normalmente es de más bajo nivel.
 - **Implementadores concretos**: `HtmlFormat`, `MarkdownFormat`, `PlainTextFormat`.
 
@@ -101,7 +101,7 @@ classDiagram
     DocumentFormat <|.. PlainTextFormat
 ```
 
-El lado izquierdo crece cuando el negocio necesita un informe nuevo; el lado derecho crece cuando un consumidor necesita un formato nuevo. La única flecha de agregación entre `Report` y `DocumentFormat` es el puente. Un cliente elige una clase de informe y un objeto de formato y los conecta en el momento de la construcción, así que tres informes y tres formatos necesitan seis clases, no nueve, y un cuarto de cualquiera de los dos agrega una sola clase.
+El lado izquierdo crece cuando el negocio necesita un informe nuevo; el lado derecho crece cuando un consumidor necesita un formato nuevo. La única flecha de agregación entre `Report` y `DocumentFormat` es el puente. Un cliente elige una clase de informe y un objeto de formato y los conecta en el momento de la construcción, así que tres informes y tres formatos necesitan seis clases, no nueve, y un cuarto de cualquiera de los dos añade una sola clase.
 
 ## Ejemplo
 
@@ -268,7 +268,7 @@ console.log(forWiki.body);
 // ...
 ```
 
-Agregar un formato de «pegado en hoja de cálculo» al estilo CSV es una clase nueva. Agregar un informe de devoluciones es una clase nueva. Ningún cambio toca al otro lado, y una corrección del escape de HTML vive en exactamente un método.
+Añadir un formato de «pegado en hoja de cálculo» al estilo CSV es una clase nueva. Añadir un informe de devoluciones es una clase nueva. Ningún cambio toca al otro lado, y una corrección del escape de HTML vive en exactamente un método.
 
 ## Cuándo usarlo
 

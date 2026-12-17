@@ -246,7 +246,7 @@ console.log(declined.state.status, declined.commands.map((c) => c.type));
 ## Cuándo no usarlo
 
 - La ruta puede decidirse por completo al inicio y es lineal. Una [Hoja de ruta](../hoja-de-ruta/) es más ligera y no necesita estado central.
-- El flujo es una reacción simple (se hace un pedido, así que envía un correo de confirmación). La [Coreografía](../coreografía/) mediante eventos basta, y un coordinador solo agrega un salto.
+- El flujo es una reacción simple (se hace un pedido, así que envía un correo de confirmación). La [Coreografía](../coreografía/) mediante eventos basta, y un coordinador solo añade un salto.
 - Todo el trabajo ocurre dentro de un servicio y una base de datos. Una transacción local o un [Mediador](../mediador/) dentro del proceso es más simple.
 - Terminarías moviendo la lógica de negocio de los servicios al gestor de procesos. Si empieza a calcular precios por su cuenta, lleva esa lógica de vuelta a los servicios.
 - Tu equipo está a punto de construir su propia maquinaria durable de temporizadores, reintentos y versionado. Considera primero un motor de flujos de trabajo existente.
@@ -255,7 +255,7 @@ console.log(declined.state.status, declined.commands.map((c) => c.type));
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las reglas del proceso viven en un solo lugar legible y que puede probarse | Agrega un componente con estado que debe ser durable y altamente disponible |
+| Las reglas del proceso viven en un solo lugar legible y que puede probarse | Añade un componente con estado que debe ser durable y altamente disponible |
 | Admite ramificaciones, pasos en paralelo, uniones, tiempos de espera y compensación | Cada paso cuesta un salto extra a través del centro |
 | Los servicios siguen enfocados e ignoran el flujo | Riesgo de un objeto dios que absorbe la lógica de dominio de los servicios |
 | El estado de cada instancia responde «¿dónde está y por qué?» | Requiere correlación, idempotencia y control de concurrencia |

@@ -49,9 +49,9 @@ Necesitas una forma de que muchos hilos compartan un conjunto de fuentes de even
 
 ## Contexto y fuerzas
 
-- **Los traspasos cuestan latencia.** Cada paso de un evento de un hilo a otro agrega bloqueos, asignación, un despertar y pérdida de localidad en la [caché de la CPU](https://en.wikipedia.org/wiki/CPU_cache).
+- **Los traspasos cuestan latencia.** Cada paso de un evento de un hilo a otro añade bloqueos, asignación, un despertar y pérdida de localidad en la [caché de la CPU](https://en.wikipedia.org/wiki/CPU_cache).
 - **Las fuentes de eventos a menudo no deben leerse de forma concurrente.** Un flujo con tramas, un demultiplexor como `select` o `epoll`, o una sesión de un intermediario de mensajes solo pueden tener un lector a la vez.
-- **El procesamiento debería correr en paralelo.** Una vez que se leyó un evento, procesarlo no debería impedir que se lea el siguiente.
+- **El procesamiento debería ejecutarse en paralelo.** Una vez que se leyó un evento, procesarlo no debería impedir que se lea el siguiente.
 - **Despertar a todos los hilos por un evento desperdicia CPU.** Solo un hilo debería estar esperando en las fuentes en cualquier momento.
 - **El número de hilos debería estar acotado,** independientemente del número de conexiones.
 
@@ -213,7 +213,7 @@ Una nota sobre lo que este ejemplo muestra y lo que no. En un solo bucle de even
 ## Cuándo usarlo
 
 - Un servidor con hilos reales del sistema operativo atiende muchas solicitudes cortas, y la medición muestra la cola entre los hilos de E/S y los workers como una parte medible de la latencia.
-- Las fuentes de eventos deben leerse o demultiplexarse por un hilo a la vez, pero el procesamiento puede correr en paralelo.
+- Las fuentes de eventos deben leerse o demultiplexarse por un hilo a la vez, pero el procesamiento puede ejecutarse en paralelo.
 - Quieres un número acotado de hilos sin asignaciones por evento en el camino crítico.
 - Los eventos son independientes y puede procesarlos de principio a fin el hilo que los haya recibido.
 

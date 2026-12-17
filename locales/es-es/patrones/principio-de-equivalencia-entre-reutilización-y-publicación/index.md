@@ -1,6 +1,6 @@
 ---
-title: Principio de equivalencia entre reutilización y liberación
-slug: principio-de-equivalencia-entre-reutilización-y-liberación
+title: Principio de equivalencia entre reutilización y publicación
+slug: principio-de-equivalencia-entre-reutilización-y-publicación
 category: principles
 kind: principle
 summary: Lo que compartes para reutilizar debe empaquetarse, versionarse y liberarse como una unidad, para que quienes dependen de ello puedan elegir cuándo adoptar los cambios.
@@ -23,11 +23,11 @@ related:
   - principio-de-dependencias-acíclicas
   - módulo
 ---
-# Principio de equivalencia entre reutilización y liberación
+# Principio de equivalencia entre reutilización y publicación
 
 ## Resumen
 
-El Principio de equivalencia entre reutilización y liberación (REP, por sus siglas en inglés) dice que la unidad que reutilizas y la unidad que liberas son la misma cosa. Si quieres que otros equipos dependan de tu código, tienes que darles algo con un nombre, un número de versión, notas de la versión y una promesa de compatibilidad. El código que se comparte de cualquier otra forma (copiado, incluido sin versiones o tomado de la punta de la rama principal de otra persona) no se está reutilizando de verdad; se está tomando prestado, y se rompe sin aviso.
+El Principio de equivalencia entre reutilización y publicación (REP, por sus siglas en inglés) dice que la unidad que reutilizas y la unidad que liberas son la misma cosa. Si quieres que otros equipos dependan de tu código, tienes que darles algo con un nombre, un número de versión, notas de la versión y una promesa de compatibilidad. El código que se comparte de cualquier otra forma (copiado, incluido sin versiones o tomado de la punta de la rama principal de otra persona) no se está reutilizando de verdad; se está tomando prestado, y se rompe sin aviso.
 
 ## Enunciado
 
@@ -58,7 +58,7 @@ El REP es el más permisivo de los tres principios de cohesión. Tira hacia comp
 
 ## Ejemplo
 
-Una tienda tiene un monorepo con varios paquetes de workspace. `@shop/pricing` lo consumen el servicio de pago y el servicio de facturación, que viven en otros repositorios. El equipo adopta el REP publicando `@shop/pricing` en un registro interno con versiones semánticas y agregando a la integración continua una compuerta de liberación que se niega a publicar un paquete cuya superficie pública cambió sin el incremento de versión correspondiente.
+Una tienda tiene un monorepo con varios paquetes de workspace. `@shop/pricing` lo consumen el servicio de pago y el servicio de facturación, que viven en otros repositorios. El equipo adopta el REP publicando `@shop/pricing` en un registro interno con versiones semánticas y añadiendo a la integración continua una compuerta de liberación que se niega a publicar un paquete cuya superficie pública cambió sin el incremento de versión correspondiente.
 
 ```typescript
 // tools/release-gate.ts
@@ -158,10 +158,10 @@ Fíjate en lo que la compuerta de liberación no verifica: no decide si un cambi
 
 ## Cuándo no usarlo
 
-- Dentro de una sola aplicación desplegable que mantiene un solo equipo, donde todos los módulos cambian y se publican juntos. Versionar por separado las carpetas internas agrega ceremonia sin ningún consumidor que se beneficie.
+- Dentro de una sola aplicación desplegable que mantiene un solo equipo, donde todos los módulos cambian y se publican juntos. Versionar por separado las carpetas internas añade ceremonia sin ningún consumidor que se beneficie.
 - En un monorepo que deliberadamente compila y despliega todo desde un solo commit («vivir en la punta»), donde los consumidores se actualizan de forma atómica en el mismo cambio. El monorepo todavía necesita disciplina, pero la disciplina es la refactorización atómica, no las liberaciones por paquete.
 - En los prototipos desechables y las exploraciones, donde no hay reutilización que proteger.
-- Cuando la «reutilización» es un auxiliar de diez líneas. Copiar una función diminuta y estable a veces es más barato que agregar una dependencia (ver las ventajas y desventajas más abajo).
+- Cuando la «reutilización» es un auxiliar de diez líneas. Copiar una función diminuta y estable a veces es más barato que añadir una dependencia (ver las ventajas y desventajas más abajo).
 
 ## Cómo aplicar el principio
 
@@ -185,7 +185,7 @@ El REP tampoco dice nada sobre si la reutilización es una buena idea en primer 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los consumidores controlan cuándo adoptan los cambios | Coste de liberación: versiones, registros de cambios, publicación, ventanas de soporte |
-| Los cambios son identificables y reversibles por versión | Los consumidores pueden quedarse atrás mucho tiempo, y las versiones viejas se acumulan |
+| Los cambios son identificables y reversibles por versión | Los consumidores pueden quedarse atrás mucho tiempo, y las versiones antiguas se acumulan |
 | Las notas de la versión hacen visible el impacto de una actualización | Quienes mantienen deben dar soporte a varias versiones a la vez |
 | Fomenta fronteras coherentes entre componentes | Empuja hacia componentes más grandes, lo que puede chocar con el Principio de reutilización común |
 | Permite la reutilización a través de fronteras organizacionales | Demasiados paquetes finos llevan al infierno de dependencias |

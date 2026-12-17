@@ -3,7 +3,7 @@ title: Interfaz marcadora
 slug: interfaz-marcadora
 category: object-oriented-design
 kind: pattern
-summary: Etiqueta un tipo con una interfaz que no agrega métodos, para que el código pueda verificar en tiempo de compilación o de ejecución que un valor tiene una propiedad que el sistema de tipos no puede expresar de otra forma.
+summary: Etiqueta un tipo con una interfaz que no añade métodos, para que el código pueda verificar en tiempo de compilación o de ejecución que un valor tiene una propiedad que el sistema de tipos no puede expresar de otra forma.
 aliases:
   - Interfaz de etiquetado
   - Interfaz etiqueta
@@ -35,13 +35,13 @@ Interfaz de etiquetado o interfaz etiqueta (tagging interface, tag interface). L
 
 ## Intención
 
-Adjuntar una propiedad semántica a un tipo de una forma que el compilador pueda verificar y que el código pueda probar, sin agregar ningún método. Joshua Bloch, en *Effective Java*, argumenta que esa es la ventaja de una interfaz marcadora sobre una anotación: define un tipo, así que los errores se pueden detectar en tiempo de compilación en lugar de en tiempo de ejecución.
+Adjuntar una propiedad semántica a un tipo de una forma que el compilador pueda verificar y que el código pueda probar, sin añadir ningún método. Joshua Bloch, en *Effective Java*, argumenta que esa es la ventaja de una interfaz marcadora sobre una anotación: define un tipo, así que los errores se pueden detectar en tiempo de compilación en lugar de en tiempo de ejecución.
 
 ## Problema
 
 Considera el pipeline de eventos de una plataforma de comercio electrónico. Cada evento de dominio (`OrderPlaced`, `PaymentCaptured`, `CustomerRegistered`, `AddressChanged`) se escribe en el log de la aplicación para depurar. Eso estuvo bien hasta la revisión de privacidad: `CustomerRegistered` contiene un correo electrónico y una fecha de nacimiento, y `AddressChanged` contiene una dirección postal. Ambos terminaron en un índice de logs que docenas de ingenieros pueden consultar y que se conserva durante un año.
 
-La corrección rápida es una lista de exclusión en el logger: omitir los eventos cuyo nombre sea `CustomerRegistered` o `AddressChanged`. Dos meses después alguien agrega `PhoneNumberVerified` y olvida la lista. La lista de exclusión falla abierta: cada evento nuevo se registra a menos que alguien se acuerde de excluirlo. Una comparación de cadenas sobre nombres de clase también es [Tipado con cadenas](../tipado-con-cadenas/) y se rompe con la minificación.
+La corrección rápida es una lista de exclusión en el logger: omitir los eventos cuyo nombre sea `CustomerRegistered` o `AddressChanged`. Dos meses después alguien añade `PhoneNumberVerified` y olvida la lista. La lista de exclusión falla abierta: cada evento nuevo se registra a menos que alguien se acuerde de excluirlo. Una comparación de cadenas sobre nombres de clase también es [Tipado con cadenas](../tipado-con-cadenas/) y se rompe con la minificación.
 
 Quieres el comportamiento predeterminado opuesto. Un evento debería llegar al log solo cuando su autor lo haya declarado seguro de forma explícita, y el compilador debería rechazar `logger.event(customerRegistered)` antes de que el código se publique. La propiedad «seguro para el log» no tiene métodos: no hay nada que llamar. Es una afirmación sobre los datos que un tipo debería llevar.
 
@@ -198,7 +198,7 @@ for (const e of fromBus) logger.maybeEvent(e);
 - La propiedad viene con comportamiento. Si «serializable» significa «tiene un método `toJSON()`», pon ese método en la interfaz y quita el marcador.
 - Solo necesitas metadatos en tiempo de ejecución, como un framework que escanea clases al arrancar. Las anotaciones, los atributos o los decoradores encajan mejor, y las guías de diseño de .NET de Microsoft recomiendan atributos personalizados en lugar de interfaces marcadoras por esa razón.
 - La propiedad aplica a valores en lugar de tipos (esta cadena es un correo validado). Usa un [Tipo con marca](../tipo-con-marca/).
-- Puede que las subclases no conserven la propiedad. Un marcador se hereda, así que una subclase de un evento `SafeToLog` que agrega un campo de correo sigue marcada. Si ese riesgo es alto, marca solo clases finales o usa una verificación que no se herede.
+- Puede que las subclases no conserven la propiedad. Un marcador se hereda, así que una subclase de un evento `SafeToLog` que añade un campo de correo sigue marcada. Si ese riesgo es alto, marca solo clases finales o usa una verificación que no se herede.
 - El conjunto de tipos marcados es pequeño, fijo y conocido. Una unión discriminada de exactamente esos tipos es más clara y queda verificada por completo.
 - Estás en TypeScript y te tienta escribir una interfaz vacía. Aceptará todo y no protegerá nada.
 
@@ -220,7 +220,7 @@ La tensión central está entre una promesa verificada y una promesa en la que s
 - **Exporta el símbolo desde un solo módulo.** Dos copias del módulo (por ejemplo, dos versiones de un paquete) producen dos símbolos distintos, y las verificaciones en tiempo de ejecución fallan. Usa `Symbol.for("acme.SafeToLog")` si los marcadores deben funcionar entre bundles, a costa de un nombre global.
 - **Conserva la guarda de tipo junto al marcador.** Los consumidores nunca deberían inspeccionar el símbolo directamente.
 - **Prefiere tipos intersección para los consumidores tipados.** `DomainEvent & SafeToLog` conserva en la firma los demás requisitos del consumidor.
-- **Cuida la herencia.** Si las subclases pueden agregar datos sensibles, revisa los marcadores de las clases base, o sella las clases con una convención o una regla de lint.
+- **Cuida la herencia.** Si las subclases pueden añadir datos sensibles, revisa los marcadores de las clases base, o sella las clases con una convención o una regla de lint.
 - **Considera la alternativa de las anotaciones.** La guía de Bloch es que si quieres definir un tipo, uses una interfaz marcadora; si necesitas marcar elementos que no son clases, o trabajar dentro de un framework lleno de anotaciones, uses una anotación. Los decoradores de TypeScript son lo más parecido a las anotaciones, pero solo existen en tiempo de ejecución.
 - **Prueba el valor predeterminado.** Una prueba unitaria que construye un evento sin marcar y verifica que se redacta protege la propiedad de fallar cerrado frente a refactorizaciones futuras.
 

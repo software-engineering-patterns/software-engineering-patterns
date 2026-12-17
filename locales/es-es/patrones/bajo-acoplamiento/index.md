@@ -57,12 +57,12 @@ Esta sola clase conoce el driver de la base de datos, el esquema SQL de dos tabl
 - **Las dependencias son inevitables.** Los objetos colaboran conociéndose entre sí. Un diseño con cero acoplamiento no hace nada útil.
 - **Algunas dependencias son estables, otras volátiles.** Depender de la biblioteca estándar del lenguaje es barato. Depender del SDK de un proveedor, de un esquema de base de datos o de una clase interna de otro equipo es caro.
 - **Los tipos de acoplamiento difieren en fuerza.** Conocer el nombre de un tipo es más débil que llamar a sus métodos, que es más débil que leer sus campos, que es más débil que heredar de él o compartir con él estado global mutable.
-- **Desacoplar tiene un coste.** Las interfaces, los eventos y los adaptadores agregan indirección, archivos y conceptos. Demasiado de eso hace el código difícil de seguir.
+- **Desacoplar tiene un coste.** Las interfaces, los eventos y los adaptadores añaden indirección, archivos y conceptos. Demasiado de eso hace el código difícil de seguir.
 - **Otros principios tiran en sentido contrario.** Poner el comportamiento con los datos ([Experto en información](../experto-en-información/)) normalmente reduce el acoplamiento, pero dividir clases para enfocarlas ([Alta cohesión](../alta-cohesión/)) puede aumentar el número de conexiones.
 
 ## Solución
 
-Cuando asignes una responsabilidad, compara las alternativas por cuánto acoplan y prefiere la que agrega las dependencias más escasas y más débiles, sobre todo hacia cosas que probablemente cambien. En la práctica:
+Cuando asignes una responsabilidad, compara las alternativas por cuánto acoplan y prefiere la que añade las dependencias más escasas y más débiles, sobre todo hacia cosas que probablemente cambien. En la práctica:
 
 - **Dale el trabajo a la clase que ya conoce los datos**, para que nadie más tenga que meterse a buscarlos. El Experto y el Bajo acoplamiento normalmente coinciden.
 - **Depende de interfaces estrechas que te pertenecen** en lugar de clases concretas de infraestructura, para que los detalles volátiles queden detrás de una frontera estable (el [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/)).
@@ -71,7 +71,7 @@ Cuando asignes una responsabilidad, compara las alternativas por cuánto acoplan
 - **Oculta las decisiones de diseño** dentro del módulo que las toma, según el [ocultamiento de información](https://en.wikipedia.org/wiki/Information_hiding) de Parnas.
 - **Crea los objetos donde ya existe acoplamiento** (ver [Creador](../creador/)) e inyecta el resto.
 
-La literatura clásica de diseño estructurado da un vocabulario para la fuerza. De la más fuerte (la peor) a la más débil: acoplamiento de contenido (meterse en los detalles internos de otro módulo), acoplamiento común (datos globales compartidos), acoplamiento de control (pasar banderas que dirigen la lógica de otro módulo), acoplamiento de estampado (pasar un registro completo cuando se necesita una parte) y acoplamiento de datos (pasar solo los valores necesarios). Trabajos posteriores agregaron distinciones más finas, sobre todo la [connascencia](https://en.wikipedia.org/wiki/Connascence), un vocabulario para los tipos de acoplamiento que introdujo Meilir Page-Jones en los años noventa.
+La literatura clásica de diseño estructurado da un vocabulario para la fuerza. De la más fuerte (la peor) a la más débil: acoplamiento de contenido (meterse en los detalles internos de otro módulo), acoplamiento común (datos globales compartidos), acoplamiento de control (pasar banderas que dirigen la lógica de otro módulo), acoplamiento de estampado (pasar un registro completo cuando se necesita una parte) y acoplamiento de datos (pasar solo los valores necesarios). Trabajos posteriores añadieron distinciones más finas, sobre todo la [connascencia](https://en.wikipedia.org/wiki/Connascence), un vocabulario para los tipos de acoplamiento que introdujo Meilir Page-Jones en los años noventa.
 
 ## Estructura
 
@@ -207,7 +207,7 @@ Cuenta lo que sabe ahora cada clase. `ReorderPolicy` conoce dos números. `Reord
 
 ## Cuándo no usarlo
 
-- La dependencia es hacia algo estable y fundamental: la biblioteca estándar del lenguaje, un tipo de colección maduro, un framework bien establecido con el que te comprometiste. Ocultar `Array` o `Date` detrás de interfaces agrega coste y ningún beneficio.
+- La dependencia es hacia algo estable y fundamental: la biblioteca estándar del lenguaje, un tipo de colección maduro, un framework bien establecido con el que te comprometiste. Ocultar `Array` o `Date` detrás de interfaces añade coste y ningún beneficio.
 - Dos clases siempre cambian juntas y pertenecen al mismo concepto. Forzar una interfaz entre ellas oculta su relación real; fusiónalas o mantenlas en un solo módulo.
 - El código es un script de vida corta, un prototipo o una migración de una sola vez donde no se esperan cambios.
 - Desacoplar requeriría interfaces especulativas para una variación que nadie ha pedido. Eso es [Generalidad especulativa](../generalidad-especulativa/).

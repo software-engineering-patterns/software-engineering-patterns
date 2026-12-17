@@ -242,7 +242,7 @@ service.saveProduct("Product", { sku: "EGG-12", name: "Eggs, dozen", priceCents:
 service.setPrice("EGG-12", 379); // logs: AUDIT inventory.setPrice(["EGG-12",379])
 ```
 
-Fíjate en que el MOP se negó a agregar un campo obligatorio. Cuidar la consistencia es la tarea principal del protocolo: es lo que separa una arquitectura reflexiva de un mapa de configuración global mutable.
+Fíjate en que el MOP se negó a añadir un campo obligatorio. Cuidar la consistencia es la tarea principal del protocolo: es lo que separa una arquitectura reflexiva de un mapa de configuración global mutable.
 
 ## Cuándo usarlo
 
@@ -290,7 +290,7 @@ La tensión central es la flexibilidad frente a la comprensibilidad. Cada aspect
 ## Patrones relacionados
 
 - [Mapeo de metadatos](../mapeo-de-metadatos/): una aplicación enfocada de la misma idea al mapeo objeto-relacional.
-- [Arquitectura de microkernel](../arquitectura-de-microkernel/): el otro enfoque de POSA1 para los sistemas adaptables; agrega comportamiento mediante plugins en lugar de describirlo con metaobjetos.
+- [Arquitectura de microkernel](../arquitectura-de-microkernel/): el otro enfoque de POSA1 para los sistemas adaptables; añade comportamiento mediante plugins en lugar de describirlo con metaobjetos.
 - [Interceptor](../interceptor/): una forma estructurada de conectar comportamiento al procesamiento de un framework, a menudo impulsada por metaobjetos conductuales.
 - [Proxy](../proxy/): el mecanismo habitual para la reflexión conductual sobre las llamadas a métodos.
 - [Objeto tipo](../objeto-tipo/): representa los tipos como objetos en tiempo de ejecución, el núcleo de la reflexión estructural.

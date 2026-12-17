@@ -20,7 +20,7 @@ related:
   - sidecar
   - infraestructura-inmutable
   - configuración-externalizada
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - agregación-de-registros
   - arquitectura-sin-servidor
   - chasis-de-microservicios
@@ -195,7 +195,7 @@ server.listen(config.port, "0.0.0.0", () => {
 });
 ```
 
-La infraestructura alrededor es declarativa. Un Dockerfile de varias etapas compila el TypeScript en una etapa de compilación y copia solo la salida y las dependencias de producción a una imagen de ejecución delgada que corre como un usuario que no es root, con `node dist/main.js` como punto de entrada para que el proceso de Node.js reciba las señales directamente. El manifiesto de despliegue fija una solicitud y un límite de memoria, apunta la sonda de vida a `/livez` y la sonda de disponibilidad a `/readyz`, y da un periodo de gracia de terminación más largo que el retraso del apagado más la solicitud más larga.
+La infraestructura alrededor es declarativa. Un Dockerfile de varias etapas compila el TypeScript en una etapa de compilación y copia solo la salida y las dependencias de producción a una imagen de ejecución delgada que se ejecuta como un usuario que no es root, con `node dist/main.js` como punto de entrada para que el proceso de Node.js reciba las señales directamente. El manifiesto de despliegue fija una solicitud y un límite de memoria, apunta la sonda de vida a `/livez` y la sonda de disponibilidad a `/readyz`, y da un periodo de gracia de terminación más largo que el retraso del apagado más la solicitud más larga.
 
 ## Cuándo usarlo
 
@@ -248,7 +248,7 @@ La tensión central es la eficiencia contra la fuerza del aislamiento y la compl
 - [Sidecar](../sidecar/): un contenedor auxiliar desplegado junto al contenedor del servicio; extiende un servicio y no es un segundo servicio.
 - [Infraestructura inmutable](../infraestructura-inmutable/): los contenedores son su forma más común; reemplaza, nunca parches en su lugar.
 - [Configuración externalizada](../configuración-externalizada/): mantiene una imagen válida entre entornos.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): las sondas de vida y de disponibilidad son la forma en que el orquestador juzga a los contenedores.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): las sondas de vida y de disponibilidad son la forma en que el orquestador juzga a los contenedores.
 - [Agregación de registros](../agregación-de-registros/): recolecta la salida estándar de miles de contenedores de vida corta.
 - [Arquitectura sin servidor](../arquitectura-sin-servidor/): esconde por completo los contenedores y los hosts detrás de la plataforma.
 - [Chasis de microservicios](../chasis-de-microservicios/): un buen lugar para implementar una sola vez los valores por defecto amigables con los contenedores.

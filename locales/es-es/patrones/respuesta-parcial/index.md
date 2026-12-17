@@ -251,7 +251,7 @@ La tensión central es la flexibilidad frente a la previsibilidad. La selección
 - **Acota la selección.** Limita la profundidad del anidamiento y el número de rutas para que las selecciones no se conviertan en un vector de denegación de servicio.
 - **Usa también la selección de campos en las escrituras.** Las APIs de Google usan una máscara de actualización en `PATCH` para que un cliente cambie solo los campos que nombra; ese es el primo del lado de escritura de este patrón.
 - **Registra las selecciones.** Saber qué campos piden de verdad los clientes te dice qué es seguro deprecar y qué vistas añadir.
-- **No lo confundas con el filtrado de mensajes.** El patrón [Filtro de contenido](../filtro-de-contenido/) de la integración empresarial quita datos de los mensajes que fluyen por un pipeline; la respuesta parcial pone la decisión en manos del cliente al momento de la petición.
+- **No lo confundas con el filtrado de mensajes.** El patrón [Filtro de contenido](../filtro-de-contenido/) de la integración empresarial quita datos de los mensajes que fluyen por un pipeline; la respuesta parcial pone la decisión en manos del cliente en el momento de la petición.
 
 ## Usos conocidos
 

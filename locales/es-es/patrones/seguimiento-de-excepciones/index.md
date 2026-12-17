@@ -19,11 +19,11 @@ related:
   - agregación-de-registros
   - registro-estructurado
   - métricas-de-aplicación
-  - rastreo-distribuido
+  - trazado-distribuido
   - objetivo-de-nivel-de-servicio
   - lanzamiento-canario
   - postmortem-sin-culpa
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
 ---
 # Seguimiento de excepciones
 
@@ -89,7 +89,7 @@ flowchart LR
     Notify --> Team[Owning team]
 ```
 
-El código de la aplicación lanza una excepción (y un gestor global la captura) o informa de ella de forma explícita. El cliente añade el contexto, depura los campos sensibles y envía los eventos en segundo plano. El servicio de seguimiento calcula la huella de cada evento, lo integra a un issue y le avisa al equipo solo cuando algo cambia: un issue nuevo, una regresión o un pico inusual. Las personas ingenieras empiezan desde el issue, que enlaza al stack trace, a la entrega, a peticiones de ejemplo y al trace en el [Rastreo distribuido](../rastreo-distribuido/).
+El código de la aplicación lanza una excepción (y un gestor global la captura) o informa de ella de forma explícita. El cliente añade el contexto, depura los campos sensibles y envía los eventos en segundo plano. El servicio de seguimiento calcula la huella de cada evento, lo integra a un issue y le avisa al equipo solo cuando algo cambia: un issue nuevo, una regresión o un pico inusual. Las personas ingenieras empiezan desde el issue, que enlaza al stack trace, a la entrega, a peticiones de ejemplo y al trace en el [Trazado distribuido](../trazado-distribuido/).
 
 ## Ejemplo
 
@@ -309,10 +309,10 @@ La tensión central está entre la completitud y la atención. Quieres capturar 
 - [Agregación de registros](../agregación-de-registros/): guarda todo lo que dice el sistema; el seguimiento de excepciones extrae y agrupa los fallos que necesitan a una persona.
 - [Registro estructurado](../registro-estructurado/): hace consultables las líneas de log; un evento del rastreador es un registro más rico y deduplicado de una clase de línea de log.
 - [Métricas de aplicación](../métricas-de-aplicación/): cuentan los errores en conjunto; el rastreador explica qué errores y por qué.
-- [Rastreo distribuido](../rastreo-distribuido/): muestra el camino de la petición que falló; enlaza los issues y los traces en ambas direcciones.
+- [Trazado distribuido](../trazado-distribuido/): muestra el camino de la petición que falló; enlaza los issues y los traces en ambas direcciones.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): decide si los errores están afectando a las personas usuarias lo suficiente para llamar a alguien; el rastreador ayuda a encontrar la causa.
 - [Lanzamiento canario](../lanzamiento-canario/): los issues nuevos en el grupo canario son una señal fuerte para detener un despliegue.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): informa de si una instancia está viva; el rastreador informa de qué salió mal dentro de ella.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): informa de si una instancia está viva; el rastreador informa de qué salió mal dentro de ella.
 - [Postmortem sin culpa](../postmortem-sin-culpa/): usa los datos del rastreador para reconstruir qué pasó y cuándo.
 
 ## Referencias y lecturas adicionales

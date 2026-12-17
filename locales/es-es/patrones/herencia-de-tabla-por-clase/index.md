@@ -56,12 +56,12 @@ Quieres que los datos compartidos se guarden una sola vez, que los datos de las 
 - **La base de datos debería hacer cumplir las invariantes.** Las restricciones `NOT NULL`, `CHECK` y de clave foránea son baratas, fiables y sobreviven a los bugs de cualquier aplicación.
 - **Las consultas sobre toda la jerarquía son comunes.** «Total pagado por este pedido» o «todos los pagos de ayer» no deberían necesitar conocer cada subclase.
 - **Otras tablas necesitan referenciar el tipo base.** Los reembolsos, las disputas y los asientos contables apuntan a «un pago», no específicamente a un pago con tarjeta.
-- **Los joins cuestan algo.** Cada nivel de la jerarquía agrega un join a las cargas, y una inserción en varias tablas por objeto.
-- **Las jerarquías cambian.** Agregar un tipo de pago con cartera digital o subir un campo a la superclase no debería requerir reescribir tablas no relacionadas.
+- **Los joins cuestan algo.** Cada nivel de la jerarquía añade un join a las cargas, y una inserción en varias tablas por objeto.
+- **Las jerarquías cambian.** Añadir un tipo de pago con cartera digital o subir un campo a la superclase no debería requerir reescribir tablas no relacionadas.
 
 ## Solución
 
-Crea una tabla por cada clase de la jerarquía. La tabla raíz contiene los campos de la clase raíz más la clave primaria. Cada tabla de subclase contiene solo los campos que esa subclase agrega, y su clave primaria es también una clave foránea a la clave primaria de la tabla padre. Así, un objeto se reparte en una fila de cada tabla a lo largo de su camino de herencia, y todas esas filas comparten el mismo valor de clave.
+Crea una tabla por cada clase de la jerarquía. La tabla raíz contiene los campos de la clase raíz más la clave primaria. Cada tabla de subclase contiene solo los campos que esa subclase añade, y su clave primaria es también una clave foránea a la clave primaria de la tabla padre. Así, un objeto se reparte en una fila de cada tabla a lo largo de su camino de herencia, y todas esas filas comparten el mismo valor de clave.
 
 Para cargar un objeto, haces join desde la tabla raíz hacia abajo. Para saber qué subclase construir, guardas un código de tipo en la tabla raíz o sondeas las tablas de subclase con outer joins y ves cuál tiene una fila. Un código de tipo es más barato y más explícito; sondear evita datos redundantes, pero se vuelve más caro con cada subclase.
 
@@ -342,7 +342,7 @@ Observa las verificaciones defensivas en `load`. Con un código de tipo en la ta
 
 ## Cuándo no usarlo
 
-- La jerarquía es poco profunda y las subclases agregan uno o dos campos cada una. [Herencia de tabla única](../herencia-de-tabla-única/) es más simple y más rápida, y las columnas vacías son un precio pequeño.
+- La jerarquía es poco profunda y las subclases añaden uno o dos campos cada una. [Herencia de tabla única](../herencia-de-tabla-única/) es más simple y más rápida, y las columnas vacías son un precio pequeño.
 - Las rutas críticas cargan objetos completos de forma polimórfica y la jerarquía es profunda. Cada nivel es otro join, y el abanico de left joins sobre muchas subclases se vuelve lento.
 - Casi nunca consultas a lo largo de la jerarquía y nada referencia el tipo base. [Herencia de tabla concreta](../herencia-de-tabla-concreta/) le da a cada clase una tabla autocontenida y evita por completo los joins.
 - El rendimiento de escritura es crítico. Cada inserción toca una tabla por nivel, dentro de una transacción, y compite por los índices de la tabla raíz.
@@ -356,14 +356,14 @@ Observa las verificaciones defensivas en `load`. Con un código de tipo en la ta
 | Las columnas de las subclases pueden ser `NOT NULL` y llevar restricciones reales | Las cargas polimórficas necesitan outer joins a cada tabla de subclase, o una segunda consulta |
 | Otras tablas pueden referenciar la raíz con una clave foránea de verdad | Las inserciones y eliminaciones tocan varias tablas y necesitan una transacción |
 | El esquema refleja el modelo de clases, así que es fácil de leer y explicar | La tabla raíz se vuelve un punto caliente de escrituras y bloqueos |
-| Agregar una subclase agrega una tabla sin alterar las demás | Subir o bajar un campo en la jerarquía implica migrar datos entre tablas |
+| Añadir una subclase añade una tabla sin alterar las demás | Subir o bajar un campo en la jerarquía implica migrar datos entre tablas |
 | Las consultas sobre los campos base («suma de todos los pagos») no necesitan joins | Las consultas de informes ad hoc deben saber qué tablas unir |
 
 La tensión central está entre la claridad del esquema y el coste de lectura. La herencia de tabla por clase te da el modelo relacional más limpio y más restringido de un árbol de herencia, y lo paga con joins en cada lectura polimórfica. Cuando la jerarquía es poco profunda y la mayoría de las lecturas son «solo campos base» o «una subclase conocida», los joins son baratos y la claridad vale mucho. Cuando la mayoría de las lecturas cargan colecciones mixtas de objetos profundos, los joins dominan y uno de los otros dos patrones de herencia suele encajar mejor. Muchos equipos los mezclan: herencia de tabla por clase en la parte alta de una jerarquía donde importan las referencias, y herencia de tabla única para un grupo de clases hoja pequeñas.
 
 ## Notas de implementación
 
-- **Guarda un discriminador en la tabla raíz.** Sondear las tablas de subclase con outer joins funciona, pero una columna `kind` hace explícito el tipo, te permite construir el objeto correcto sin recorrer cada tabla de subclase y ayuda a quienes consultan a mano. Agrega una restricción `CHECK` para que no pueda desviarse.
+- **Guarda un discriminador en la tabla raíz.** Sondear las tablas de subclase con outer joins funciona, pero una columna `kind` hace explícito el tipo, te permite construir el objeto correcto sin recorrer cada tabla de subclase y ayuda a quienes consultan a mano. Añade una restricción `CHECK` para que no pueda desviarse.
 - **Carga en una consulta o en dos, a propósito.** Una sola consulta con left joins a cada subclase es simple, pero se ensancha con cada subclase. La alternativa es leer primero las filas raíz, agruparlas por `kind` y luego traer las filas de cada subclase con una consulta por tipo. Mide ambas con datos realistas.
 - **Usa una transacción para cada escritura.** Un objeto son varias filas; una caída entre inserciones deja una fila raíz huérfana. `ON DELETE CASCADE` de la subclase a la raíz hace atómicas las eliminaciones desde la raíz.
 - **Genera la identidad en la aplicación o en la tabla raíz.** Los UUIDs ([identificadores únicos universales](https://en.wikipedia.org/wiki/Universally_unique_identifier)) creados en el código evitan un viaje de ida y vuelta para conocer la clave de la fila raíz antes de insertar la fila de la subclase.

@@ -21,7 +21,7 @@ related:
   - saga
   - secuencia-de-mensajes
   - clave-de-idempotencia
-  - rastreo-distribuido
+  - trazado-distribuido
 ---
 # Identificador de correlación
 
@@ -60,7 +60,7 @@ Dale a cada solicitud un identificador único. El respondedor copia ese identifi
 
 Hohpe y Woolf describen dos elecciones comunes para el valor. El respondedor puede copiar el propio identificador de mensaje de la solicitud en el identificador de correlación de la respuesta, o el solicitante puede fijar un identificador de correlación explícito en la solicitud, que el respondedor copia tal cual. El valor también puede ser una clave de negocio, como un número de pedido, cuando esa identifica la conversación de forma natural. *Microservices Patterns* de Chris Richardson describe el mismo mecanismo para la solicitud/respuesta asíncrona entre microservicios: el mensaje de comando lleva un identificador de mensaje y un canal de respuesta, y el identificador de correlación de la respuesta contiene el identificador de mensaje de la solicitud.
 
-Más allá de las respuestas simples, un identificador de correlación puede atravesar toda una conversación. Cada mensaje producido mientras se procesa un mensaje copia el identificador de correlación entrante, así que todos los mensajes de la transacción de negocio lo comparten. Muchos equipos agregan también un identificador de causalidad: el identificador de mensaje del mensaje que causó directamente este. Juntos te dan tanto el grupo (todo lo del pedido 1042) como la cadena (este envío se reservó a causa de ese pago).
+Más allá de las respuestas simples, un identificador de correlación puede atravesar toda una conversación. Cada mensaje producido mientras se procesa un mensaje copia el identificador de correlación entrante, así que todos los mensajes de la transacción de negocio lo comparten. Muchos equipos añaden también un identificador de causalidad: el identificador de mensaje del mensaje que causó directamente este. Juntos te dan tanto el grupo (todo lo del pedido 1042) como la cadena (este envío se reservó a causa de ese pago).
 
 Los participantes son:
 
@@ -69,7 +69,7 @@ Los participantes son:
 - **Respondedor o manejador**: copia el identificador en la respuesta o en cualquier mensaje que envíe como resultado.
 - **Correlacionador**: el código que busca el estado por identificador de correlación: un mapa de solicitudes pendientes, un [Agregador](../agregador/), un [Gestor de procesos](../gestor-de-procesos/) o una instancia de [Saga](../saga/).
 
-Mantén separados a los vecinos. Un identificador de mensaje es único para un mensaje; un identificador de correlación vincula mensajes. Una [Clave de idempotencia](../clave-de-idempotencia/) identifica una operación lógica para que puedan detectarse las repeticiones, no una conversación. Una [Secuencia de mensajes](../secuencia-de-mensajes/) usa un identificador más una posición para volver a montar las partes de un mensaje grande. Un identificador de traza en el [Rastreo distribuido](../rastreo-distribuido/) correlaciona spans técnicos para la observabilidad; un identificador de correlación es parte del propio contrato de mensajes de la aplicación y dirige el comportamiento.
+Mantén separados a los vecinos. Un identificador de mensaje es único para un mensaje; un identificador de correlación vincula mensajes. Una [Clave de idempotencia](../clave-de-idempotencia/) identifica una operación lógica para que puedan detectarse las repeticiones, no una conversación. Una [Secuencia de mensajes](../secuencia-de-mensajes/) usa un identificador más una posición para volver a montar las partes de un mensaje grande. Un identificador de traza en el [Trazado distribuido](../trazado-distribuido/) correlaciona spans técnicos para la observabilidad; un identificador de correlación es parte del propio contrato de mensajes de la aplicación y dirige el comportamiento.
 
 ## Estructura
 
@@ -221,10 +221,10 @@ Buscar `ord-1042` en los logs ahora devuelve cada paso de ese pedido a través d
 
 ## Cuándo no usarlo
 
-- Una llamada síncrona ya liga la respuesta con la solicitud mediante la conexión, como con una respuesta HTTP. Agregar un encabezado de correlación para emparejar no aporta nada (aunque uno para el rastreo todavía puede ayudar).
+- Una llamada síncrona ya liga la respuesta con la solicitud mediante la conexión, como con una respuesta HTTP. Añadir un encabezado de correlación para emparejar no aporta nada (aunque uno para el rastreo todavía puede ayudar).
 - Necesitas deduplicar los reintentos de la misma operación. Eso es una [Clave de idempotencia](../clave-de-idempotencia/): una clave por operación lógica, no por conversación.
-- Necesitas volver a montar en orden las partes de un mensaje dividido. Usa la [Secuencia de mensajes](../secuencia-de-mensajes/), que agrega una posición y un tamaño al identificador.
-- El único objetivo es el análisis técnico de latencia entre servicios. El contexto de traza estándar (por ejemplo, el encabezado `traceparent` del W3C) y las herramientas de [Rastreo distribuido](../rastreo-distribuido/) lo hacen mejor que un encabezado casero.
+- Necesitas volver a montar en orden las partes de un mensaje dividido. Usa la [Secuencia de mensajes](../secuencia-de-mensajes/), que añade una posición y un tamaño al identificador.
+- El único objetivo es el análisis técnico de latencia entre servicios. El contexto de traza estándar (por ejemplo, el encabezado `traceparent` del W3C) y las herramientas de [Trazado distribuido](../trazado-distribuido/) lo hacen mejor que un encabezado casero.
 - Eventos de un solo sentido sin ninguna conversación a la cual pertenecer. Un identificador de correlación en un evento aislado es inofensivo pero no significa nada.
 
 ## Ventajas y desventajas
@@ -266,7 +266,7 @@ La tensión central está entre un significado estrecho y uno amplio. En sentido
 - [Saga](../saga/): correlaciona las respuestas y los eventos de los participantes con la instancia de saga correcta.
 - [Secuencia de mensajes](../secuencia-de-mensajes/): usa un identificador más una posición para volver a montar un mensaje dividido.
 - [Clave de idempotencia](../clave-de-idempotencia/): identifica una operación para la deduplicación, un trabajo distinto al de la correlación.
-- [Rastreo distribuido](../rastreo-distribuido/): correlaciona spans técnicos entre servicios para la observabilidad.
+- [Trazado distribuido](../trazado-distribuido/): correlaciona spans técnicos entre servicios para la observabilidad.
 
 ## Referencias y lecturas adicionales
 

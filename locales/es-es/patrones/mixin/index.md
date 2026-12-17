@@ -3,7 +3,7 @@ title: Mixin
 slug: mixin
 category: object-oriented-design
 kind: pattern
-summary: Empaqueta una porción reutilizable de comportamiento como una clase parametrizada por su superclase, para que puedas agregarla a muchas clases sin relación sin una jerarquía de herencia profunda.
+summary: Empaqueta una porción reutilizable de comportamiento como una clase parametrizada por su superclase, para que puedas añadirla a muchas clases sin relación sin una jerarquía de herencia profunda.
 aliases:
   - Mix-in
   - Subclase abstracta
@@ -62,12 +62,12 @@ Copiar el código en cada clase es la tercera idea, y termina con cuatro impleme
 
 ## Solución
 
-Escribe cada capacidad como una función de una clase base a una subclase que agrega la capacidad. Aplica las funciones en secuencia para construir la clase concreta. Como la superclase es un parámetro, el mismo mixin puede ir encima de cualquier base, y la [cadena de prototipos](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain) que resulta es una cadena lineal ordinaria.
+Escribe cada capacidad como una función de una clase base a una subclase que añade la capacidad. Aplica las funciones en secuencia para construir la clase concreta. Como la superclase es un parámetro, el mismo mixin puede ir encima de cualquier base, y la [cadena de prototipos](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain) que resulta es una cadena lineal ordinaria.
 
 Los participantes son:
 
 - **Clase base**: la clase que se extiende, que aporta el comportamiento central del dominio.
-- **Mixin**: una función `(Base) => class extends Base { ... }` que agrega campos y métodos. Puede declarar una restricción sobre lo que la base debe proporcionar.
+- **Mixin**: una función `(Base) => class extends Base { ... }` que añade campos y métodos. Puede declarar una restricción sobre lo que la base debe proporcionar.
 - **Clase mezclada**: el resultado de aplicar uno o más mixins a una base. Los clientes la usan como cualquier otra clase.
 - **Cliente**: el código que usa la clase mezclada, a menudo a través de una interfaz que describe una capacidad.
 
@@ -237,7 +237,7 @@ Fíjate en la restricción de `SoftDeletable`: aplicarlo directamente a `Aggrega
 
 - El comportamiento puede ser un objeto separado que la clase guarda y llama. La [Delegación](../delegación/) o la composición simple son más fáciles de probar y de razonar, y mantienen más pequeña la superficie pública de la clase.
 - Los mixins dependen de los campos de otros o sobrescriben los mismos métodos. El acoplamiento oculto y el comportamiento que depende del orden son exactamente lo que hizo que React abandonara los mixins en favor de otros enfoques.
-- Necesitas agregar comportamiento a objetos individuales en tiempo de ejecución. Eso es el [Decorador](../decorador/).
+- Necesitas añadir comportamiento a objetos individuales en tiempo de ejecución. Eso es el [Decorador](../decorador/).
 - En los componentes de React, prefiere los hooks o un [Componente de orden superior](../componente-de-orden-superior/); el propio equipo de React documentó por qué los mixins causaban problemas a escala.
 - Bastaría una función que recibe la entidad como parámetro. Si `touch(entity)` es suficiente, una función de módulo es más simple que una fábrica de clases.
 - La clase resultante se comparte a través de fronteras de paquetes con archivos de declaración. Las clases mixin anónimas complican los tipos emitidos, sobre todo con miembros privados o protegidos.
@@ -275,12 +275,12 @@ La tensión central está entre la comodidad y el acoplamiento. Un mixin sigue s
 ## Patrones relacionados
 
 - [Composición sobre herencia](../composición-sobre-herencia/): los mixins suavizan la rigidez de la herencia simple, pero el principio a menudo apunta a la delegación.
-- [Decorador](../decorador/): agrega comportamiento a un objeto en tiempo de ejecución envolviéndolo; un mixin agrega comportamiento a cada instancia de una clase en tiempo de definición.
+- [Decorador](../decorador/): añade comportamiento a un objeto en tiempo de ejecución envolviéndolo; un mixin añade comportamiento a cada instancia de una clase en tiempo de definición.
 - [Delegación](../delegación/): el comportamiento vive en un objeto separado al que la clase reenvía, en lugar de en la cadena de prototipos propia de la clase.
 - [Método plantilla](../método-plantilla/): un mixin a menudo llama a un método gancho que la base debe proporcionar, como `SoftDeletable` llama a `touch()`.
 - [Componente de orden superior](../componente-de-orden-superior/): el análogo en React de una fábrica de clases, que envuelve componentes en lugar de extender clases.
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): una clase mezclada todavía debe respetar los contratos de su base, que los mixins que sobrescriben pueden romper en silencio.
-- [Objeto de extensión](../objeto-de-extensión/): agrega interfaces a un objeto existente sin cambiar su clase, mientras que un mixin cambia la clase.
+- [Objeto de extensión](../objeto-de-extensión/): añade interfaces a un objeto existente sin cambiar su clase, mientras que un mixin cambia la clase.
 - [Legado rechazado](../legado-rechazado/): el olor que los mixins ayudan a evitar, cuando una clase base compartida les entrega a las subclases comportamiento que no quieren.
 
 ## Referencias y lecturas adicionales

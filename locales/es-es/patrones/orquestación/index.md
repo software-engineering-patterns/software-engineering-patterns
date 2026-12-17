@@ -270,7 +270,7 @@ console.log(result.status); // "failed", after "refunded pay-ord-4711" and "rele
 console.table(result.history);
 ```
 
-Dos detalles importan. Cada llamada a un participante usa el ID del pedido como su clave natural, así que un paso que se reintenta después de una caída no reserva ni cobra dos veces; los participantes deben aplicar el patrón [Receptor idempotente](../receptor-idempotente/). Y el array del historial es el rastro de auditoría que le faltaba al equipo de reclamaciones del planteamiento del problema. Un motor de flujos de trabajo de producción agrega temporizadores durables, definiciones de procesos versionadas y una interfaz de usuario encima de la misma idea.
+Dos detalles importan. Cada llamada a un participante usa el ID del pedido como su clave natural, así que un paso que se reintenta después de una caída no reserva ni cobra dos veces; los participantes deben aplicar el patrón [Receptor idempotente](../receptor-idempotente/). Y el array del historial es el rastro de auditoría que le faltaba al equipo de reclamaciones del planteamiento del problema. Un motor de flujos de trabajo de producción añade temporizadores durables, definiciones de procesos versionadas y una interfaz de usuario encima de la misma idea.
 
 ## Cuándo usarlo
 
@@ -296,7 +296,7 @@ Dos detalles importan. Cada llamada a un participante usa el ID del pedido como 
 | El proceso es explícito, legible y se puede probar en un solo lugar | El orquestador es una dependencia central que debe tener alta disponibilidad |
 | Estatus e historial de auditoría claros por instancia | Las APIs de los participantes se acoplan a los comandos del orquestador |
 | Las ramas, los tiempos de espera, los reintentos y las compensaciones son sencillos de expresar | Riesgo de que el orquestador absorba lógica de dominio que pertenece a otro sitio |
-| Los participantes se mantienen simples y ajenos al flujo más grande | Agregar una reacción significa cambiar el orquestador, no solo suscribirse |
+| Los participantes se mantienen simples y ajenos al flujo más grande | Añadir una reacción significa cambiar el orquestador, no solo suscribirse |
 | Cambiar el orden de los pasos es un solo cambio | Versionar las instancias de larga duración entre cambios de definición es difícil |
 | Más fácil de razonar sobre la gestión de fallos | Otro componente (o motor de flujos de trabajo) que operar, escalar y asegurar |
 
@@ -325,7 +325,7 @@ La tensión central está entre la legibilidad y el acoplamiento. La orquestaci�
 - [Coreografía](../coreografía/): la alternativa descentralizada, donde los servicios reaccionan a los eventos de los demás sin un coordinador.
 - [Saga](../saga/): una transacción distribuida hecha de transacciones locales y compensaciones; la orquestación es una forma de conducirla.
 - [Gestor de procesos](../gestor-de-procesos/): la formulación de Enterprise Integration Patterns de un coordinador central con estado.
-- [Supervisor de agente programador](../supervisor-de-agente-programador/): agrega un supervisor que detecta los pasos atascados o fallidos y los recupera.
+- [Supervisor de agente programador](../supervisor-de-agente-programador/): añade un supervisor que detecta los pasos atascados o fallidos y los recupera.
 - [Transacción compensatoria](../transacción-compensatoria/): cómo deshace el orquestador los pasos completados.
 - [Hoja de ruta](../hoja-de-ruta/): una opción más ligera donde el itinerario viaja con el mensaje en lugar de vivir en un coordinador.
 - [Identificador de correlación](../identificador-de-correlación/): une las respuestas a la instancia correcta del proceso.

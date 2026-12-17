@@ -50,7 +50,7 @@ Lo que quiere el equipo es simple de decir: después de que una escritura tiene 
 - **Las personas usuarias leen sus propias escrituras.** Después de que alguien cambia algo, la siguiente pantalla debe mostrar el cambio.
 - **Las lecturas dominan, pero las escrituras importan.** La caché existe para absorber las lecturas, y los datos aun así cambian con la frecuencia suficiente como para que la desactualización sea visible.
 - **El sistema de registro debe seguir siendo autoritativo y durable.** Perder una escritura porque solo la tenía la caché es inaceptable aquí.
-- **La latencia de escritura tiene algo de margen.** Agregar una actualización de caché a cada escritura, normalmente uno o dos milisegundos, es costeable.
+- **La latencia de escritura tiene algo de margen.** Añadir una actualización de caché a cada escritura, normalmente uno o dos milisegundos, es costeable.
 - **Existen escritores concurrentes.** Dos actualizaciones a la misma clave pueden competir, y la caché no debe terminar con la más antigua.
 - **La caché puede fallar de forma independiente.** Una caída de la caché no debe corromper los datos ni dejar en silencio entradas desactualizadas durante horas.
 
@@ -234,7 +234,7 @@ El argumento `expectedVersion` es [Control de concurrencia optimista](../control
 | Modelo mental simple: la caché refleja la última escritura exitosa | Las escrituras dobles no son atómicas: un fallo entre los dos pasos puede dejar el valor antiguo en caché hasta el TTL |
 | Se combina de forma natural con la lectura directa para una capa de caché completa | Los escritores concurrentes necesitan versionado para mantener correcto el orden en la caché |
 
-La tensión central está entre la frescura y el coste de mantener dos copias sincronizadas sin una transacción compartida. La escritura directa se acerca a «la caché siempre coincide con la base de datos», pero las dos escrituras siguen siendo operaciones separadas, así que un fallo o un fallo de red entre ellas deja una ventana. Conserva un TTL como red de seguridad, borra ante los errores de caché, ordena las actualizaciones por versión y, para los datos escritos fuera de tu servicio, agrega captura de datos de cambios en lugar de confiar en que cada escritor se acuerde de la caché.
+La tensión central está entre la frescura y el coste de mantener dos copias sincronizadas sin una transacción compartida. La escritura directa se acerca a «la caché siempre coincide con la base de datos», pero las dos escrituras siguen siendo operaciones separadas, así que un fallo o un fallo de red entre ellas deja una ventana. Conserva un TTL como red de seguridad, borra ante los errores de caché, ordena las actualizaciones por versión y, para los datos escritos fuera de tu servicio, añade captura de datos de cambios en lugar de confiar en que cada escritor se acuerde de la caché.
 
 ## Notas de implementación
 

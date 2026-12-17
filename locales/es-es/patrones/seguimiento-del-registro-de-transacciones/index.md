@@ -37,7 +37,7 @@ Retransmisión de mensajes basada en el registro (Log-Based Message Relay), band
 
 ## Intención
 
-Publicar de forma fiable los mensajes que un servicio confirmó en su tabla de bandeja de salida, en orden y con baja latencia, sin agregar carga de consultas a la base de datos ni requerir que la aplicación haga nada más allá de insertar la fila en la bandeja de salida.
+Publicar de forma fiable los mensajes que un servicio confirmó en su tabla de bandeja de salida, en orden y con baja latencia, sin añadir carga de consultas a la base de datos ni requerir que la aplicación haga nada más allá de insertar la fila en la bandeja de salida.
 
 ## Problema
 
@@ -198,7 +198,7 @@ await tailer.run(await checkpoints.lastConfirmedLsn("order-outbox"));
 | La aplicación solo inserta filas; no hay código de publicación en el servicio | Más difícil de probar localmente que un bucle de sondeo simple |
 | Escala a un rendimiento alto | La entrega es al menos una vez, así que los consumidores deben eliminar duplicados |
 
-La tensión central está entre la simplicidad operativa y la eficiencia. El sondeo es fácil de razonar y se ejecuta en cualquier lugar donde se ejecute SQL, pero cuesta consultas, agrega latencia y se equivoca sutilmente en el orden bajo concurrencia. El seguimiento del registro acierta en el orden y la latencia reutilizando el propio registro de la base de datos, al precio de depender de maquinaria de bajo nivel y específica de cada base de datos que debe supervisarse con cuidado. Si ya operas herramientas de CDC, el precio ya está casi pagado. Si no, empieza con el sondeo y cambia cuando puedas medir la necesidad.
+La tensión central está entre la simplicidad operativa y la eficiencia. El sondeo es fácil de razonar y se ejecuta en cualquier lugar donde se ejecute SQL, pero cuesta consultas, añade latencia y se equivoca sutilmente en el orden bajo concurrencia. El seguimiento del registro acierta en el orden y la latencia reutilizando el propio registro de la base de datos, al precio de depender de maquinaria de bajo nivel y específica de cada base de datos que debe supervisarse con cuidado. Si ya operas herramientas de CDC, el precio ya está casi pagado. Si no, empieza con el sondeo y cambia cuando puedas medir la necesidad.
 
 ## Notas de implementación
 

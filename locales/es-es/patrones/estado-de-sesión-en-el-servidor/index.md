@@ -65,7 +65,7 @@ Dónde vive el almacén es la decisión de diseño clave:
 
 - **En la memoria del proceso.** Lo más rápido y simple, pero la sesión se pierde cuando el proceso muere, y cada solicitud posterior debe llegar al mismo proceso. Eso requiere [afinidad de sesión](https://en.wikipedia.org/wiki/Load_balancing_(computing)), también llamada sesiones pegajosas, en el balanceador de carga.
 - **En un almacén compartido.** Una caché como [Redis](https://en.wikipedia.org/wiki/Redis), o una tabla que contiene un [LOB serializado](../lob-serializado/). Cualquier instancia puede cargar cualquier sesión, así que el nivel web se mantiene intercambiable.
-- **Replicado entre servidores.** Algunos servidores de aplicaciones copian las sesiones entre los miembros del clúster. Esto evita un almacén aparte pero agrega tráfico de red y complejidad.
+- **Replicado entre servidores.** Algunos servidores de aplicaciones copian las sesiones entre los miembros del clúster. Esto evita un almacén aparte pero añade tráfico de red y complejidad.
 
 Los participantes son:
 
@@ -239,7 +239,7 @@ La cesta sobrevive al inicio de sesión porque la regeneración conserva los dat
 - Otras personas usuarias o procesos de back office deben ver los datos en curso (una persona de soporte que ve una cesta, un informe de carritos abandonados); usa el [Estado de sesión en la base de datos](../estado-de-sesión-en-la-base-de-datos/).
 - Los datos deben sobrevivir a una ausencia larga o a un cambio de dispositivo. Un almacén de sesiones con un tiempo de inactividad de 30 minutos es el lugar equivocado para una cesta guardada.
 - Con sesiones en memoria en un entorno que reemplaza instancias a menudo (autoescalado, despliegues frecuentes), a menos que perder sesiones sea aceptable.
-- Para clientes de API que autentican cada solicitud con un token y no tienen una conversación; una sesión agrega una búsqueda y una cookie para nada.
+- Para clientes de API que autentican cada solicitud con un token y no tienen una conversación; una sesión añade una búsqueda y una cookie para nada.
 
 ## Ventajas y desventajas
 
@@ -247,7 +247,7 @@ La cesta sobrevive al inicio de sesión porque la regeneración conserva los dat
 | --- | --- |
 | El cliente no puede leer ni alterar el estado | Necesita almacenamiento, expiración y planificación de capacidad en el servidor |
 | El estado puede ser grande y rico sin hacer lentas las solicitudes | Las sesiones en memoria necesitan enrutamiento pegajoso y desaparecen al reiniciar |
-| Fácil de programar: la sesión es solo un objeto | Un almacén compartido agrega un salto de red y una dependencia crítica |
+| Fácil de programar: la sesión es solo un objeto | Un almacén compartido añade un salto de red y una dependencia crítica |
 | Las sesiones pueden revocarse al instante borrándolas | Los blobs serializados son opacos para las consultas y los informes |
 | Solo un identificador pequeño cruza la red | Las solicitudes concurrentes de una misma sesión pueden sobrescribirse entre sí |
 
@@ -259,7 +259,7 @@ La tensión central está entre la comodidad y el estado. El estado de sesión e
 - **Expira dos veces.** Usa un tiempo de inactividad (deslizante) y una duración absoluta, para que una sesión robada no pueda mantenerse viva para siempre.
 - **Mantén ligeras las sesiones.** Guarda identificadores y elecciones de la persona usuaria, no copias en caché de productos o precios que pueden quedar desactualizadas.
 - **Gestiona la concurrencia.** Dos solicitudes paralelas pueden cargar la misma sesión, y gana el segundo guardado. Mantén las actualizaciones pequeñas e idempotentes, bloquea por sesión o guarda las partes que cambian a menudo en claves separadas.
-- **Versiona la forma serializada.** Después de un despliegue, las sesiones viejas del almacén todavía deben poder deserializarse. Agrega un campo de versión o tolera las propiedades faltantes.
+- **Versiona la forma serializada.** Después de un despliegue, las sesiones antiguas del almacén todavía deben poder deserializarse. Añade un campo de versión o tolera las propiedades faltantes.
 - **Planifica las caídas del almacén.** Decide si un almacén no disponible significa «sesión anónima y vacía» o una página de error, y pruébalo.
 - **Separa la sesión de la identidad cuando puedas.** Para las APIs, un [Token de acceso](../token-de-acceso/) a menudo reemplaza por completo la búsqueda de la sesión.
 

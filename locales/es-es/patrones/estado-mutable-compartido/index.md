@@ -256,7 +256,7 @@ El estado mutable compartido a veces es la herramienta correcta, siempre que sea
 - [Modelo de actores](../modelo-de-actores/): evita compartir dándole a cada pieza de estado un dueño que procesa los mensajes de forma secuencial.
 - [Objeto monitor](../objeto-monitor/): coordina el acceso protegiendo los métodos de un objeto con un bloqueo.
 - [Copia en escritura](../copia-en-escritura/): permite que muchos lectores compartan un valor mientras los escritores trabajan sobre copias privadas.
-- [Control de concurrencia optimista](../control-de-concurrencia-optimista/): detecta las actualizaciones en conflicto sobre datos compartidos al momento de confirmar.
+- [Control de concurrencia optimista](../control-de-concurrencia-optimista/): detecta las actualizaciones en conflicto sobre datos compartidos en el momento de confirmar.
 - [Singleton](../singleton/): un hogar frecuente del estado mutable compartido accidental.
 
 ## Referencias y lecturas adicionales

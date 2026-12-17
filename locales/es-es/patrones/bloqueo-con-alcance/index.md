@@ -42,7 +42,7 @@ Asegurar que un candado se adquiera cuando el control entra a una sección crít
 
 Un servicio de almacén en Node.js gestiona las reservas de existencias de una tienda en línea. Una reserva lee la cantidad actual de un almacén clave-valor, la revisa, escribe la nueva cantidad y registra un movimiento de existencias. Cada uno de esos pasos es un `await`. Node.js ejecuta JavaScript en un solo hilo, pero cada `await` es un punto donde el código de otra solicitud puede ejecutarse. Dos personas que compran las últimas dos unidades de la misma lámpara pueden leer ambas «2 en existencia», restar ambas su cantidad y tener éxito ambas. Esa es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) tan real como cualquiera en el código multihilo, y la tienda ahora prometió una lámpara que no tiene.
 
-El equipo agrega un mutex. La primera versión queda así:
+El equipo añade un mutex. La primera versión queda así:
 
 ```typescript
 await mutex.acquire();
@@ -52,7 +52,7 @@ await store.setOnHand(sku, onHand - quantity);
 mutex.release();
 ```
 
-El camino de agotado lanza un error mientras se retiene el mutex, y cada reserva posterior para ese SKU espera para siempre. La corrección (`mutex.release()` antes del `throw`) funciona hasta que alguien agrega un `return` para un caso límite nuevo, o `setOnHand` se rechaza porque el almacén agotó su tiempo de espera. Cada camino de salida es una oportunidad de fugar el candado, y el número de caminos de salida solo crece. La revisión de código atrapa algunos. Producción encuentra el resto, normalmente como una acumulación lenta y silenciosa de solicitudes atascadas.
+El camino de agotado lanza un error mientras se retiene el mutex, y cada reserva posterior para ese SKU espera para siempre. La corrección (`mutex.release()` antes del `throw`) funciona hasta que alguien añade un `return` para un caso límite nuevo, o `setOnHand` se rechaza porque el almacén agotó su tiempo de espera. Cada camino de salida es una oportunidad de fugar el candado, y el número de caminos de salida solo crece. La revisión de código atrapa algunos. Producción encuentra el resto, normalmente como una acumulación lenta y silenciosa de solicitudes atascadas.
 
 ## Contexto y fuerzas
 

@@ -254,7 +254,7 @@ Observa lo que falta en la respuesta: el precio de coste del producto y el puntu
 
 ## Cuándo no usarlo
 
-- Entre capas dentro de un solo proceso, donde las llamadas son baratas. La nota «LocalDTO» de Fowler argumenta que mapear a DTO localmente agrega coste con poco beneficio; pasa los objetos de dominio o un modelo de lectura en su lugar.
+- Entre capas dentro de un solo proceso, donde las llamadas son baratas. La nota «LocalDTO» de Fowler argumenta que mapear a DTO localmente añade coste con poco beneficio; pasa los objetos de dominio o un modelo de lectura en su lugar.
 - Cuando el «DTO» sería una copia campo por campo de una fila de la base de datos que también expones como modelo de dominio. Tienes dos copias de una forma y una capa de mapeo que no hace nada.
 - En una herramienta interna pequeña donde el cliente y el servidor se despliegan juntos y son de un solo equipo, y un tipo compartido es más simple.
 - Como lugar para poner lógica de negocio. En cuanto a un DTO le crecen métodos que imponen reglas, se ha convertido en un segundo modelo de dominio, más débil.
@@ -264,7 +264,7 @@ Observa lo que falta en la respuesta: el precio de coste del producto y el puntu
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Convierte muchos viajes de ida y vuelta en uno, lo que reduce mucho la latencia | Agrega un conjunto paralelo de tipos que hay que mantener |
+| Convierte muchos viajes de ida y vuelta en uno, lo que reduce mucho la latencia | Añade un conjunto paralelo de tipos que hay que mantener |
 | Desacopla el contrato publicado del modelo interno | El código del ensamblador es repetitivo y fácil de equivocar de forma sutil |
 | Controla exactamente qué campos salen del proceso | Los DTO gruesos pueden llevar datos que algunos clientes nunca usan |
 | Da un solo lugar para validar y normalizar los datos entrantes | Versionar un DTO muy usado es lento y requiere cuidado |
@@ -278,7 +278,7 @@ La tensión central es el acoplamiento frente a la duplicación. Exponer los obj
 - **Mantenlos simples.** Campos, DTO anidados, arrays y primitivos. Representa las fechas, el dinero y las enumeraciones de forma explícita (cadenas ISO, céntimos enteros con un código de moneda, literales de cadena).
 - **Valida a la entrada.** Trata un DTO entrante como entrada no fiable. Una biblioteca de esquemas o un analizador escrito a mano como `parseChangeAddress` pertenece a la frontera.
 - **Prefiere el mapeo explícito a la reflexión.** Los mapeadores generados o basados en reflexión ahorran escritura, pero ocultan qué campos cruzan la frontera. Si usas uno, prueba que los campos confidenciales estén ausentes.
-- **Versiona de forma deliberada.** Agrega campos libremente, nunca le des otro propósito a uno y trata las eliminaciones como cambios incompatibles. Los lectores tolerantes del lado del cliente hacen seguros los cambios aditivos.
+- **Versiona de forma deliberada.** Añade campos libremente, nunca le des otro propósito a uno y trata las eliminaciones como cambios incompatibles. Los lectores tolerantes del lado del cliente hacen seguros los cambios aditivos.
 - **Prueba el ensamblador.** Una prueba de ida y vuelta (de dominio a DTO y de vuelta cuando proceda) y un snapshot de la forma serializada detectan los cambios accidentales del contrato.
 - **Cuida la frontera con el objeto de valor.** Un [Objeto de valor](../objeto-de-valor/) tiene identidad por valor y comportamiento real (`Money.add`). Un DTO no tiene ninguna de las dos; es una bolsa de datos para el transporte.
 
@@ -295,10 +295,10 @@ La tensión central es el acoplamiento frente a la duplicación. Exponer los obj
 - [Capa de servicio](../capa-de-servicio/): a menudo la capa cuyas operaciones expone la fachada remota y cuyos resultados se convierten en DTO.
 - [Mapeador](../mapeador/): el patrón general detrás del ensamblador que copia datos entre objetos de dominio y DTO.
 - [Mapeador de datos](../mapeador-de-datos/): mapea objetos de dominio a filas de la base de datos; el ensamblador hace el mismo trabajo para el formato de transmisión.
-- [Objeto de valor](../objeto-de-valor/): un concepto de dominio pequeño e inmutable que se compara por valor; a menudo se confunde con el DTO por el viejo nombre de J2EE.
+- [Objeto de valor](../objeto-de-valor/): un concepto de dominio pequeño e inmutable que se compara por valor; a menudo se confunde con el DTO por el antiguo nombre de J2EE.
 - [Capa anticorrupción](../capa-anticorrupción/): traduce los DTO de otro sistema a tu modelo para que su forma no se extienda por tu código.
 - [Modelo de dominio](../modelo-de-dominio/): el modelo de grano fino que un DTO protege de quienes llaman de forma remota.
-- [Pasarela de API](../pasarela-de-api/): puede agregar los DTO de varios servicios en una sola respuesta para un cliente.
+- [Pasarela de API](../pasarela-de-api/): puede añadir los DTO de varios servicios en una sola respuesta para un cliente.
 
 ## Referencias y lecturas adicionales
 

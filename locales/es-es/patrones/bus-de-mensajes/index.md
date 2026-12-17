@@ -3,7 +3,7 @@ title: Bus de mensajes
 slug: bus-de-mensajes
 category: enterprise-integration
 kind: pattern
-summary: Dale a un conjunto de aplicaciones una columna vertebral de mensajería compartida, un modelo de datos común y un conjunto común de comandos y eventos, para que cualquiera de ellas pueda agregarse o quitarse sin que las demás lo noten.
+summary: Dale a un conjunto de aplicaciones una columna vertebral de mensajería compartida, un modelo de datos común y un conjunto común de comandos y eventos, para que cualquiera de ellas pueda añadirse o quitarse sin que las demás lo noten.
 aliases:
   - Bus de servicios
   - Bus de integración
@@ -35,7 +35,7 @@ Un bus de mensajes es una arquitectura de integración en la que aplicaciones se
 
 ## También conocido como
 
-Bus de servicios, bus de integración, bus de eventos. El [bus de servicios empresariales](https://en.wikipedia.org/wiki/Enterprise_service_bus) (ESB) es una familia de productos que implementan esta idea, a menudo con enrutamiento, transformación y orquestación agregados encima.
+Bus de servicios, bus de integración, bus de eventos. El [bus de servicios empresariales](https://en.wikipedia.org/wiki/Enterprise_service_bus) (ESB) es una familia de productos que implementan esta idea, a menudo con enrutamiento, transformación y orquestación añadidos encima.
 
 ## Intención
 

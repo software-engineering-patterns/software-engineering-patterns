@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una arquitectura de microkernel divide un sistema en un núcleo mínimo y un conjunto de módulos plug-in. El núcleo ofrece los pocos mecanismos que necesita cada funcionalidad (registro, ciclo de vida, comunicación, servicios compartidos) y nada más; los plugins ofrecen las funcionalidades reales y hablan con el núcleo mediante un contrato publicado y versionado. Extiendes o personalizas el sistema agregando, quitando o intercambiando plugins, no editando el núcleo.
+Una arquitectura de microkernel divide un sistema en un núcleo mínimo y un conjunto de módulos plug-in. El núcleo ofrece los pocos mecanismos que necesita cada funcionalidad (registro, ciclo de vida, comunicación, servicios compartidos) y nada más; los plugins ofrecen las funcionalidades reales y hablan con el núcleo mediante un contrato publicado y versionado. Extiendes o personalizas el sistema añadiendo, quitando o intercambiando plugins, no editando el núcleo.
 
 ## También conocido como
 
@@ -41,7 +41,7 @@ Hacer que un sistema se adapte a requisitos cambiantes y a muchas variantes de d
 
 ## Problema
 
-Imagina un servicio de preparación de pedidos para un minorista que envía con varias empresas de transporte. La primera versión soportaba una empresa de transporte, con sus llamadas a la API escritas directamente en el flujo del pago. Luego vino una segunda empresa de transporte, luego un mensajero regional para entregas el mismo día en dos ciudades, luego un agente de carga para los artículos voluminosos. Cada integración agregó su propia rama a la función de cotización de tarifas, su propio formato de etiqueta, su propio manejo de errores y sus propias claves de configuración.
+Imagina un servicio de preparación de pedidos para un minorista que envía con varias empresas de transporte. La primera versión soportaba una empresa de transporte, con sus llamadas a la API escritas directamente en el flujo del pago. Luego vino una segunda empresa de transporte, luego un mensajero regional para entregas el mismo día en dos ciudades, luego un agente de carga para los artículos voluminosos. Cada integración añadió su propia rama a la función de cotización de tarifas, su propio formato de etiqueta, su propio manejo de errores y sus propias claves de configuración.
 
 Ahora la lógica central de envíos (elegir la opción elegible más barata, reservarla, guardar el número de rastreo) está enterrada entre cuatro integraciones de empresas de transporte. Corregir un error del mensajero regional requiere publicar el servicio completo. Un socio que quiere su propia integración de empresa de transporte tiene que hacer un fork de la base de código. Las pruebas de la regla de la opción más barata levantan mocks de cada empresa de transporte porque todas están cableadas en una sola función.
 
@@ -54,7 +54,7 @@ Lo que cambia a menudo (las empresas de transporte) y lo que rara vez cambia (la
 - **Terceros pueden escribir extensiones.** No puedes revisar ni recompilar su código junto con el tuyo.
 - **Los fallos deben contenerse.** Un plugin roto no debería tumbar el sistema completo.
 - **Un núcleo demasiado pequeño empuja la complejidad hacia fuera.** Si el núcleo ofrece muy poco, cada plugin reimplementa los logs, la configuración y los reintentos.
-- **Un núcleo demasiado grande derrota el propósito.** Cada funcionalidad que se agrega al núcleo lo hace más difícil de cambiar y de versionar.
+- **Un núcleo demasiado grande derrota el propósito.** Cada funcionalidad que se añade al núcleo lo hace más difícil de cambiar y de versionar.
 
 ## Solución
 
@@ -259,12 +259,12 @@ console.log(`Booked ${result.quote.carrierId}, tracking ${result.trackingNumber}
 | Ventajas | Desventajas |
 | --- | --- |
 | Las funcionalidades nuevas llegan como plugins sin tocar el núcleo | El diseño del contrato es difícil, y cambiarlo rompe todos los plugins |
-| Las variantes específicas por cliente son configuración, no forks | La carga dinámica y las verificaciones de versión agregan complejidad al arranque |
+| Las variantes específicas por cliente son configuración, no forks | La carga dinámica y las verificaciones de versión añaden complejidad al arranque |
 | Los plugins se pueden desarrollar, probar y publicar de forma independiente | Los plugins normalmente comparten un proceso, así que el aislamiento es limitado sin sandbox |
 | Un núcleo pequeño es más fácil de entender, asegurar y mantener estable | Las funcionalidades entre plugins (un plugin que necesita a otro) son incómodas |
 | Los fallos se pueden contener por plugin | El rendimiento puede sufrir por la indirección y el reparto a través del núcleo |
 
-La tensión central es el tamaño del núcleo. Cada servicio que agregas al núcleo les ahorra esfuerzo a quienes escriben plugins y hace más difícil mantener estable el núcleo. Cada servicio que dejas fuera mantiene pequeño el núcleo y empuja la duplicación hacia los plugins. Una buena regla es poner una capacidad en el núcleo solo cuando la mayoría de los plugins la necesita y es poco probable que cambie, y versionar el contrato de forma explícita desde la primera publicación.
+La tensión central es el tamaño del núcleo. Cada servicio que añades al núcleo les ahorra esfuerzo a quienes escriben plugins y hace más difícil mantener estable el núcleo. Cada servicio que dejas fuera mantiene pequeño el núcleo y empuja la duplicación hacia los plugins. Una buena regla es poner una capacidad en el núcleo solo cuando la mayoría de los plugins la necesita y es poco probable que cambie, y versionar el contrato de forma explícita desde la primera publicación.
 
 ## Notas de implementación
 
@@ -280,13 +280,13 @@ La tensión central es el tamaño del núcleo. Cada servicio que agregas al núc
 - Los sistemas operativos como Mach, QNX y la familia L4 conservan un kernel mínimo y ejecutan los drivers y los servicios en el espacio de usuario.
 - El IDE Eclipse está construido sobre un runtime OSGi, donde casi cada funcionalidad, incluidas las herramientas de Java, es un bundle plug-in.
 - Visual Studio Code conserva un núcleo de editor compacto y entrega el soporte de lenguajes y las herramientas mediante extensiones que se ejecutan en un proceso anfitrión de extensiones separado.
-- Los navegadores web exponen API de extensiones que permiten que terceros agreguen comportamiento sin modificar el navegador.
+- Los navegadores web exponen API de extensiones que permiten que terceros añadan comportamiento sin modificar el navegador.
 - Las herramientas de compilación como webpack y ESLint están organizadas alrededor de un motor central más plugins y reglas.
 
 ## Patrones relacionados
 
 - [Plugin](../plugin/): el patrón más pequeño, a nivel de objetos, para elegir una implementación por configuración; un microkernel usa muchos plugins.
-- [Configurador de componentes](../configurador-de-componentes/): agrega la carga, la descarga y la reconfiguración de componentes en tiempo de ejecución.
+- [Configurador de componentes](../configurador-de-componentes/): añade la carga, la descarga y la reconfiguración de componentes en tiempo de ejecución.
 - [Interfaz de extensión](../interfaz-de-extensión/): permite que un componente exponga varias interfaces versionadas, lo que ayuda a evolucionar un contrato de plugins.
 - [Reflexión](../reflexión/): el otro patrón de POSA1 para sistemas adaptables, que cambia el comportamiento mediante metaobjetos en lugar de plugins.
 - [Arquitectura en capas](../arquitectura-en-capas/): a menudo se usa dentro del núcleo, y es un contraste en cómo se gestiona la variación.

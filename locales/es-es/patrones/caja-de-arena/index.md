@@ -76,7 +76,7 @@ Los participantes son:
 - **Invitado**: el código no fiable$1.
 - **Intermediario** (opcional): un componente de confianza que realiza acciones privilegiadas específicas en nombre del invitado después de verificar cada solicitud.
 
-Una caja de arena está relacionada con la [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/), y es distinta de ella. La separación de privilegios divide tu propio programa en una parte privilegiada y una sin privilegios para que un bug en el código expuesto no pueda usar los privilegios. Una caja de arena confina código, a menudo ajeno, en una caja con límites explícitos. Se combinan de forma natural: el proceso de renderizado de Chromium es un hijo con privilegios separados que además corre dentro de una caja de arena del sistema operativo. Un [Mamparo](../mamparo/) aísla pools de recursos por resiliencia, no por seguridad; una caja de arena espera que el código de adentro ataque.
+Una caja de arena está relacionada con la [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/), y es distinta de ella. La separación de privilegios divide tu propio programa en una parte privilegiada y una sin privilegios para que un bug en el código expuesto no pueda usar los privilegios. Una caja de arena confina código, a menudo ajeno, en una caja con límites explícitos. Se combinan de forma natural: el proceso de renderizado de Chromium es un hijo con privilegios separados que además se ejecuta dentro de una caja de arena del sistema operativo. Un [Mamparo](../mamparo/) aísla pools de recursos por resiliencia, no por seguridad; una caja de arena espera que el código de adentro ataque.
 
 ## Estructura
 
@@ -94,7 +94,7 @@ flowchart LR
     Box -. no network, read-only fs, no secrets, CPU and memory caps .-> Limits[(Kernel enforcement)]
 ```
 
-El servicio de precios escribe el carrito como JSON hacia la caja, arranca un temporizador y lee como máximo unos pocos kilobytes de salida. La caja no tiene namespace de red, solo ve una copia de solo lectura del runtime y del script ejecutor, tiene un entorno vacío y corre con límites de CPU y memoria. Si la regla entra en un bucle infinito, el host mata la caja cuando pasa el plazo. Si la regla es maliciosa, no encuentra nada que valga la pena robar ni forma de enviarlo a ninguna parte.
+El servicio de precios escribe el carrito como JSON hacia la caja, arranca un temporizador y lee como máximo unos pocos kilobytes de salida. La caja no tiene namespace de red, solo ve una copia de solo lectura del runtime y del script ejecutor, tiene un entorno vacío y se ejecuta con límites de CPU y memoria. Si la regla entra en un bucle infinito, el host mata la caja cuando pasa el plazo. Si la regla es maliciosa, no encuentra nada que valga la pena robar ni forma de enviarlo a ninguna parte.
 
 ## Ejemplo
 
@@ -207,7 +207,7 @@ export async function sellerAdjustments(cart: Cart): Promise<Adjustment[]> {
 }
 ```
 
-La infraestructura añade las capas externas. El propio servicio de precios corre en un contenedor con un límite de memoria que hacen cumplir los grupos de control (cgroups), así que un heap de V8 desbocado queda topado dos veces. En una plataforma con necesidades más estrictas, reemplazarías bubblewrap con una microVM como Firecracker o un kernel en espacio de usuario como gVisor, con un coste de arranque mayor, y conservarías el mismo código del lado del host.
+La infraestructura añade las capas externas. El propio servicio de precios se ejecuta en un contenedor con un límite de memoria que hacen cumplir los grupos de control (cgroups), así que un heap de V8 desbocado queda topado dos veces. En una plataforma con necesidades más estrictas, reemplazarías bubblewrap con una microVM como Firecracker o un kernel en espacio de usuario como gVisor, con un coste de arranque mayor, y conservarías el mismo código del lado del host.
 
 ## Cuándo usarlo
 
@@ -220,7 +220,7 @@ La infraestructura añade las capas externas. El propio servicio de precios corr
 ## Cuándo no usarlo
 
 - Cuando el código es tuyo, de confianza, y simplemente necesita menos derechos. Reduce los privilegios o divide el programa con la [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/) en lugar de construir una caja de arena completa.
-- Cuando el invitado necesita legítimamente acceso amplio a datos sensibles. Una caja con las claves adentro no protege nada; rediseña para que un intermediario haga la parte sensible.
+- Cuando el invitado necesita legítimamente acceso amplio a datos sensibles. Una caja con las llaves dentro no protege nada; rediseña para que un intermediario haga la parte sensible.
 - Cuando los presupuestos de latencia por llamada son más estrechos que el coste de arranque de la caja y no puedes agrupar ni reutilizar cajas de forma segura.
 - Como reemplazo de parchear y revisar tu propio código. Una caja de arena limita el daño; no hace correcto el código vulnerable.
 - Cuando un mecanismo a nivel de lenguaje, como el módulo `vm` de Node o un evaluador de expresiones hecho en casa, es la única frontera. Usa una capa de aislamiento real o un lenguaje de reglas deliberadamente diminuto y no Turing completo.
@@ -261,13 +261,13 @@ La tensión central está entre la fuerza del aislamiento y el coste. El aislami
 
 ## Patrones relacionados
 
-- [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/): divide tu propio programa para que la parte expuesta corra sin privilegios; la parte sin privilegios a menudo también está en una caja de arena.
+- [Separación de privilegios de procesos](../separación-de-privilegios-de-procesos/): divide tu propio programa para que la parte expuesta se ejecute sin privilegios; la parte sin privilegios a menudo también está en una caja de arena.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): el principio que una caja de arena hace cumplir de forma mecánica.
 - [Seguridad basada en capacidades](../seguridad-basada-en-capacidades/): un modelo en el que el código solo puede usar las autoridades que se le entregan explícitamente, que es como WASI y Deno conceden el acceso.
 - [Defensa en profundidad](../defensa-en-profundidad/): las cajas de arena están diseñadas para ser una de varias capas.
 - [Mamparo](../mamparo/): aísla recursos para resistir la sobrecarga, no a los atacantes.
 - [Valores predeterminados a prueba de fallos](../valores-predeterminados-a-prueba-de-fallos/): lo que hace el host cuando falla la caja de arena.
-- [Plugin](../plugin/): un mecanismo de extensión cuyos plugins, cuando no son de confianza, deberían correr en una caja de arena.
+- [Plugin](../plugin/): un mecanismo de extensión cuyos plugins, cuando no son de confianza, deberían ejecutarse en una caja de arena.
 - [Codificación de salidas](../codificación-de-salidas/): trata lo que sale de la caja cuando se renderiza.
 
 ## Referencias y lecturas adicionales

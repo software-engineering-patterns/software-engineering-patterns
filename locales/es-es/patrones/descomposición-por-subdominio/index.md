@@ -53,7 +53,7 @@ Necesitas una forma de encontrar las fronteras en los lugares donde cambia el si
 - **El lenguaje sigue a las fronteras.** Cuando la misma palabra significa cosas distintas para distintos grupos, eso normalmente es una frontera.
 - **Capacidad de diseño limitada.** No puedes modelar todo con cuidado. El esfuerzo debería ir donde el negocio se diferencia.
 - **Autonomía de los servicios.** Los servicios deberían cambiar, desplegarse y guardar datos de forma independiente.
-- **Carga de la colaboración.** Cada frontera agrega traducción, integración y consistencia eventual.
+- **Carga de la colaboración.** Cada frontera añade traducción, integración y consistencia eventual.
 - **Aprender lleva tiempo.** El entendimiento del dominio mejora a medida que construyes, así que las primeras fronteras rara vez son perfectas.
 
 ## Solución
@@ -219,7 +219,7 @@ En código real cada espacio de nombres es un servicio separado con su propio re
 
 ## Cuándo no usarlo
 
-- El dominio es un CRUD (create, read, update, delete) simple con poco comportamiento. El análisis por subdominios agrega ceremonia sin revelar mucho.
+- El dominio es un CRUD (create, read, update, delete) simple con poco comportamiento. El análisis por subdominios añade ceremonia sin revelar mucho.
 - No hay nadie con conocimiento real del dominio disponible. Los contextos delimitados que adivinan solo las personas ingenieras tienden a reflejar el esquema de la base de datos.
 - Ya existe un mapa de capacidades de negocio creíble y los modelos del dominio son directos. La [Descomposición por capacidad de negocio](../descomposición-por-capacidad-de-negocio/) te lleva ahí más rápido.
 - El producto está en una etapa temprana y el dominio se entiende poco. Empieza con módulos en un [Monolito modular](../monolito-modular/), donde mover una frontera es una refactorización, no una migración.
@@ -230,7 +230,7 @@ En código real cada espacio de nombres es un servicio separado con su propio re
 | Ventajas | Desventajas |
 | --- | --- |
 | Cada servicio tiene un modelo y un lenguaje coherentes | Requiere experiencia en el dominio y habilidad de modelado que a muchos equipos les falta |
-| Las fronteras caen donde cambian los significados, lo que minimiza los cambios entre servicios | Traducir entre modelos agrega código, eventos y consistencia eventual |
+| Las fronteras caen donde cambian los significados, lo que minimiza los cambios entre servicios | Traducir entre modelos añade código, eventos y consistencia eventual |
 | La clasificación en central, de soporte y genérico enfoca el esfuerzo y las decisiones de construir o comprar | Las primeras fronteras a menudo están mal y son caras de mover una vez que los datos se dividen |
 | Los mapas de contextos hacen explícitas las relaciones de integración | El vocabulario de DDD puede volverse una jerga que excluye a la gente del negocio que debería incluir |
 | Funciona bien con la integración guiada por eventos y los patrones tácticos de DDD | Los equipos demasiado entusiastas producen demasiados contextos diminutos |

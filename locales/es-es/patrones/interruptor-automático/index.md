@@ -19,7 +19,7 @@ related:
   - mamparo
   - alternativa-de-respaldo
   - retroceso-exponencial-con-fluctuación
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - descarte-de-carga
 ---
 # Interruptor automático
@@ -269,10 +269,10 @@ Fíjate en tres detalles. La clave de idempotencia hace seguro un reintento post
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Detiene los fallos en cascada liberando rápido los recursos de quien llama | Agrega estado, configuración y otro componente que probar |
+| Detiene los fallos en cascada liberando rápido los recursos de quien llama | Añade estado, configuración y otro componente que probar |
 | Le da a la dependencia en problemas espacio para recuperarse | Los umbrales mal ajustados causan disparos falsos o se disparan demasiado tarde |
 | Convierte los fallos lentos en fallos rápidos, explícitos y gestionables | Mientras está abierto, fallan algunas solicitudes que podrían haber tenido éxito |
-| Hace visible la salud de la dependencia mediante los cambios de estado | Los interruptores por instancia no coinciden entre sí; el estado compartido agrega coste de coordinación |
+| Hace visible la salud de la dependencia mediante los cambios de estado | Los interruptores por instancia no coinciden entre sí; el estado compartido añade coste de coordinación |
 | Hace posible la degradación elegante mediante alternativas | Puede ocultar una interrupción real si nadie alerta sobre el estado del interruptor |
 
 La tensión central está entre la protección y la disponibilidad. Un interruptor sensible protege de forma agresiva a quien llama y a la dependencia, pero rechaza solicitudes que habrían tenido éxito. Un interruptor indulgente deja pasar más tráfico, pero reacciona lento ante una interrupción real. Resuélvelo con datos: fija el recuento mínimo de llamadas lo bastante alto para que el ruido estadístico no pueda dispararlo, basa el umbral en la tasa de fallos en lugar del recuento bruto y ajusta el enfriamiento al tiempo de recuperación típico de la dependencia. Luego alerta sobre los cambios de estado para que un interruptor abierto sea una alerta, no un secreto.
@@ -303,7 +303,7 @@ La tensión central está entre la protección y la disponibilidad. Un interrupt
 - [Mamparo](../mamparo/): limita cuántos recursos puede consumir una sola dependencia, complementando la protección basada en tiempo del interruptor.
 - [Alternativa de respaldo](../alternativa-de-respaldo/): lo que hace el cliente cuando el interruptor dice que no.
 - [Descarte de carga](../descarte-de-carga/): la contraparte del lado del servidor, donde el propio servicio sobrecargado rechaza trabajo.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): informa de la salud a los balanceadores de carga y a la supervisión, a menudo junto con el estado del interruptor.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): informa de la salud a los balanceadores de carga y a la supervisión, a menudo junto con el estado del interruptor.
 - [Tormenta de reintentos](../tormenta-de-reintentos/): el antipatrón que un interruptor ayuda a evitar.
 
 ## Referencias y lecturas adicionales

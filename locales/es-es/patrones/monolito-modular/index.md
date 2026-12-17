@@ -48,7 +48,7 @@ El equipo considera los microservicios. Pero son quince ingenieros, despliegan m
 ## Contexto y fuerzas
 
 - **El acoplamiento es el dolor real.** Los cambios se propagan de forma impredecible porque no hay fronteras impuestas.
-- **La distribución es cara.** Los microservicios agregarían fallos de red, consistencia eventual y una plataforma de operaciones que el equipo todavía no necesita.
+- **La distribución es cara.** Los microservicios añadirían fallos de red, consistencia eventual y una plataforma de operaciones que el equipo todavía no necesita.
 - **Las fronteras todavía se están descubriendo.** Mover una responsabilidad entre módulos debería ser una refactorización, no una migración entre equipos.
 - **Flexibilidad futura.** Algún día una capacidad podría necesitar escalado o propiedad independientes, así que su extracción debería ser posible sin reescribirla.
 - **Límites del lenguaje.** La mayoría de los lenguajes, TypeScript incluido, no impiden que una carpeta importe otra; las fronteras necesitan herramientas y disciplina.
@@ -243,7 +243,7 @@ Por último, haz que la regla se pueda ejecutar. Una regla de lint como `no-rest
 | Propiedad clara y menor radio de impacto de los cambios de código | Un servidor de base de datos compartido tienta a los equipos a hacer joins entre esquemas |
 | Un camino listo para extraer servicios a lo largo de costuras probadas | Requiere pensar en el dominio desde el principio, algo que un monolito simple se salta |
 
-La tensión central está entre la imposición y la comodidad. Cada frontera que impones hace un poco más difícil algún cambio hoy: debes agregar un método a una API pública en lugar de meter la mano en el repositorio de otro módulo. Esa fricción es el punto, porque mantiene predecible el coste del cambio de mañana. Si la fricción es demasiado baja (sin verificaciones), el acoplamiento vuelve a colarse; si es demasiado alta (cada módulo un paquete separado con publicaciones versionadas), habrás reconstruido la sobrecarga de coordinación de los microservicios sin sus beneficios de despliegue. Apunta a verificaciones automatizadas que fallen rápido y a una cultura donde cambiar la API de un módulo sea normal y pase por revisión.
+La tensión central está entre la imposición y la comodidad. Cada frontera que impones hace un poco más difícil algún cambio hoy: debes añadir un método a una API pública en lugar de meter la mano en el repositorio de otro módulo. Esa fricción es el punto, porque mantiene predecible el coste del cambio de mañana. Si la fricción es demasiado baja (sin verificaciones), el acoplamiento vuelve a colarse; si es demasiado alta (cada módulo un paquete separado con publicaciones versionadas), habrás reconstruido la sobrecarga de coordinación de los microservicios sin sus beneficios de despliegue. Apunta a verificaciones automatizadas que fallen rápido y a una cultura donde cambiar la API de un módulo sea normal y pase por revisión.
 
 ## Notas de implementación
 
@@ -263,7 +263,7 @@ La tensión central está entre la imposición y la comodidad. Cada frontera que
 
 ## Patrones relacionados
 
-- [Arquitectura monolítica](../arquitectura-monolítica/): el estilo general de un solo desplegable; un monolito modular agrega fronteras internas impuestas.
+- [Arquitectura monolítica](../arquitectura-monolítica/): el estilo general de un solo desplegable; un monolito modular añade fronteras internas impuestas.
 - [Arquitectura de microservicios](../arquitectura-de-microservicios/): las mismas fronteras impuestas por la red; los módulos son a menudo la costura para una extracción posterior.
 - [Contexto delimitado](../contexto-delimitado/): el concepto del diseño guiado por el dominio que normalmente define las fronteras de los módulos.
 - [Módulo](../módulo/): el patrón a nivel de código que la arquitectura aplica a escala de subsistema.

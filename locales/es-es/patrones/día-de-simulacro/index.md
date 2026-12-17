@@ -23,7 +23,7 @@ related:
   - manual-de-operaciones
   - conmutación-por-error
   - objetivo-de-nivel-de-servicio
-  - monitoreo-sintético
+  - monitorización-sintética
   - interruptor-automático
 ---
 # Día de simulacro
@@ -236,7 +236,7 @@ El ejecutor se niega a empezar si el sistema ya no está sano, comprueba las con
 - Antes de depender de un mecanismo de recuperación que nunca has ejercitado, como la conmutación de zonas, la restauración de copias de seguridad o la evacuación de una región.
 - Después de cambios arquitectónicos grandes, migraciones o dependencias nuevas.
 - Para formar en un entorno de bajo riesgo a las personas ingenieras de guardia nuevas y a quienes comandan incidentes.
-- Para validar que las alertas, los paneles y el [Monitoreo sintético](../monitoreo-sintético/) detectan los fallos que te importan.
+- Para validar que las alertas, los paneles y el [Monitorización sintética](../monitorización-sintética/) detectan los fallos que te importan.
 - De forma periódica para los caminos críticos, para que los caminos de recuperación no se pudran en silencio.
 - Cuando estás empezando con las pruebas de resiliencia y todavía no estás listo para experimentos automatizados continuos.
 
@@ -285,7 +285,7 @@ La tensión central está entre el realismo y la seguridad. Cuanto más se parez
 - [Manual de operaciones](../manual-de-operaciones/): se valida, y a menudo se corrige, durante el ejercicio.
 - [Conmutación por error](../conmutación-por-error/): un tema común de los días de simulacro, porque de otra forma rara vez se ejecuta.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): da los umbrales medibles para las hipótesis y las condiciones de aborto.
-- [Monitoreo sintético](../monitoreo-sintético/): ayuda a detectar el impacto en las personas usuarias durante la inyección.
+- [Monitorización sintética](../monitorización-sintética/): ayuda a detectar el impacto en las personas usuarias durante la inyección.
 - [Interruptor automático](../interruptor-automático/): un mecanismo de resiliencia cuyo comportamiento real puede verificar un día de simulacro.
 
 ## Referencias y lecturas adicionales

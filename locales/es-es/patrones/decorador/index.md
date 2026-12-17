@@ -3,7 +3,7 @@ title: Decorador
 slug: decorador
 category: object-oriented-design
 kind: pattern
-summary: Envuelve un objeto en otro objeto con la misma interfaz que agrega comportamiento antes o después de delegar, para que las responsabilidades se apilen en tiempo de ejecución sin subclases.
+summary: Envuelve un objeto en otro objeto con la misma interfaz que añade comportamiento antes o después de delegar, para que las responsabilidades se apilen en tiempo de ejecución sin subclases.
 aliases:
   - Envoltorio
   - Decorator
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un decorador implementa la misma interfaz que el objeto que envuelve, le reenvía cada llamada y agrega algo a la entrada o a la salida: logging, reintentos, caché, métricas, validación, compresión. Como un decorador parece exactamente igual que lo que envuelve, los decoradores se pueden anidar, y cada capa se mantiene pequeña y sin conocer a las demás. Es la forma orientada a objetos de agregar responsabilidades a un objeto en tiempo de ejecución, en lugar de a toda una clase en tiempo de compilación.
+Un decorador implementa la misma interfaz que el objeto que envuelve, le reenvía cada llamada y añade algo a la entrada o a la salida: logging, reintentos, caché, métricas, validación, compresión. Como un decorador parece exactamente igual que lo que envuelve, los decoradores se pueden anidar, y cada capa se mantiene pequeña y sin conocer a las demás. Es la forma orientada a objetos de añadir responsabilidades a un objeto en tiempo de ejecución, en lugar de a toda una clase en tiempo de compilación.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Tu servicio de checkout llama a un proveedor de pagos a través de una interfaz 
 
 El primer intento fueron las subclases: `LoggingStripeGateway`, luego `RetryingLoggingStripeGateway`, y luego el mismo par para el segundo proveedor. Cada combinación es una clase, y el orden de las responsabilidades queda fijado en la jerarquía. Un segundo intento puso todo en un solo método `StripeGateway.charge` protegido por banderas (`if (config.retry)`, `if (config.log)`), lo que dejó el método de 200 líneas e hizo imposible encontrar el código específico del proveedor. Las pruebas de la lógica de reintentos ahora necesitan un servidor HTTP falso porque los reintentos y el HTTP viven en el mismo método.
 
-Quieres que cada responsabilidad sea su propio objeto pequeño que puedas agregar, quitar o reordenar por entorno, sin tocar el cliente del proveedor y sin una clase por cada combinación.
+Quieres que cada responsabilidad sea su propio objeto pequeño que puedas añadir, quitar o reordenar por entorno, sin tocar el cliente del proveedor y sin una clase por cada combinación.
 
 ## Contexto y fuerzas
 
@@ -51,8 +51,8 @@ Quieres que cada responsabilidad sea su propio objeto pequeño que puedas agrega
 - **El orden importa.** El logging fuera del bucle de reintentos registra una entrada por cobro; dentro de él registra una por intento. Quieres que esa elección sea visible y fácil de cambiar.
 - **El objeto central debe mantenerse enfocado.** El cliente del proveedor debería saber de HTTP y de la API del proveedor, nada más.
 - **Las subclases no escalan.** Cada responsabilidad opcional duplica el número de subclases, y la herencia fija la combinación en tiempo de compilación.
-- **Los llamadores no deberían notarlo.** El checkout depende de `PaymentGateway` y no debería cambiar cuando se agrega una capa.
-- **Cada capa tiene un coste.** Cada envoltorio agrega un marco de pila, un lugar donde buscar al depurar y posiblemente latencia.
+- **Los llamadores no deberían notarlo.** El checkout depende de `PaymentGateway` y no debería cambiar cuando se añade una capa.
+- **Cada capa tiene un coste.** Cada envoltorio añade un marco de pila, un lugar donde buscar al depurar y posiblemente latencia.
 
 ## Solución
 
@@ -63,9 +63,9 @@ Los participantes son:
 - **Componente**: la interfaz que comparten todos, por ejemplo `PaymentGateway`.
 - **Componente concreto**: el objeto que hace el trabajo real, como `HttpPaymentGateway`.
 - **Decorador**: un objeto que implementa la interfaz del componente y guarda una referencia a otro componente. Una clase decoradora base que reenvía cada método por omisión es común cuando la interfaz tiene varios métodos.
-- **Decoradores concretos**: `LoggingGateway`, `RetryingGateway`, `MetricsGateway`, cada uno agregando una responsabilidad.
+- **Decoradores concretos**: `LoggingGateway`, `RetryingGateway`, `MetricsGateway`, cada uno añadiendo una responsabilidad.
 
-Los decoradores se apoyan en la [composición sobre herencia](../composición-sobre-herencia/) y mantienen el componente [abierto a la extensión y cerrado a la modificación](../principio-abierto-cerrado/): extiendes el comportamiento agregando una clase, no editando el cliente del proveedor.
+Los decoradores se apoyan en la [composición sobre herencia](../composición-sobre-herencia/) y mantienen el componente [abierto a la extensión y cerrado a la modificación](../principio-abierto-cerrado/): extiendes el comportamiento añadiendo una clase, no editando el cliente del proveedor.
 
 ## Estructura
 
@@ -243,15 +243,15 @@ const withTiming = (name: string, fn: Charge): Charge => async (req) => {
 
 ## Cuándo usarlo
 
-- Necesitas agregar responsabilidades opcionales y combinables (logging, métricas, caché, reintentos, autorización, validación, compresión, cifrado) a objetos detrás de una interfaz.
+- Necesitas añadir responsabilidades opcionales y combinables (logging, métricas, caché, reintentos, autorización, validación, compresión, cifrado) a objetos detrás de una interfaz.
 - Distintos entornos o clientes necesitan distintas combinaciones de las mismas responsabilidades.
 - Las subclases producirían una clase por cada combinación, o la clase a extender está sellada, es de terceros o es generada.
 - Quieres mantener un objeto central enfocado en su dominio y empujar las responsabilidades transversales a clases separadas que se pueden probar por separado.
-- Quieres agregar comportamiento a una instancia sin afectar a otras instancias de la misma clase.
+- Quieres añadir comportamiento a una instancia sin afectar a otras instancias de la misma clase.
 
 ## Cuándo no usarlo
 
-- El comportamiento agregado cambia la interfaz (renombra métodos, cambia argumentos). Eso es un [Adaptador](../adaptador/).
+- El comportamiento añadido cambia la interfaz (renombra métodos, cambia argumentos). Eso es un [Adaptador](../adaptador/).
 - Necesitas controlar el acceso a un objeto, crearlo de forma diferida o hacer las veces de uno remoto, y el cliente no debería ensamblar las capas. Eso es un [Proxy](../proxy/), que tiene la misma forma pero un propósito distinto.
 - La responsabilidad aplica a cada solicitud de un pipeline del framework (cada solicitud HTTP, cada mensaje). Un middleware o un [Interceptor](../interceptor/) registrado una vez es más simple que envolver cada objeto.
 - La interfaz es amplia (veinte métodos) y al decorador le importa uno. Cada decorador debe reenviar todos los demás, lo cual es tedioso y propenso a errores; primero estrecha la interfaz.
@@ -261,13 +261,13 @@ const withTiming = (name: string, fn: Charge): Charge => async (req) => {
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las responsabilidades se agregan y combinan en tiempo de ejecución, por instancia | Muchos objetos pequeños; la pila es más difícil de ver que una sola clase |
+| Las responsabilidades se añaden y combinan en tiempo de ejecución, por instancia | Muchos objetos pequeños; la pila es más difícil de ver que una sola clase |
 | Cada responsabilidad es pequeña, enfocada y fácil de probar de forma unitaria | El orden del envoltorio cambia el comportamiento, y los órdenes equivocados son errores sutiles |
 | El componente central queda intacto | Los objetos envueltos pierden su identidad y su tipo concreto |
 | Evita la explosión de subclases por combinaciones | Cada método de una interfaz amplia debe reenviarse |
 | La misma interfaz, así que los llamadores no cambian | Las trazas de pila y los depuradores muestran capas de delegación |
 
-La tensión central está entre la componibilidad y la visibilidad. Los decoradores te permiten mezclar responsabilidades libremente, pero el comportamiento de una llamada ahora depende de una decisión de ensamblado tomada en otro lugar. Mantén ese ensamblado en una función por entorno, nombra los decoradores según la única responsabilidad que agregan y prueba la pila compuesta al menos una vez, porque el orden (por ejemplo, si la caché va dentro o fuera de la autorización) puede ser la diferencia entre algo correcto y algo inseguro.
+La tensión central está entre la componibilidad y la visibilidad. Los decoradores te permiten mezclar responsabilidades libremente, pero el comportamiento de una llamada ahora depende de una decisión de ensamblado tomada en otro lugar. Mantén ese ensamblado en una función por entorno, nombra los decoradores según la única responsabilidad que añaden y prueba la pila compuesta al menos una vez, porque el orden (por ejemplo, si la caché va dentro o fuera de la autorización) puede ser la diferencia entre algo correcto y algo inseguro.
 
 ## Notas de implementación
 
@@ -281,17 +281,17 @@ La tensión central está entre la componibilidad y la visibilidad. Los decorado
 
 ## Usos conocidos
 
-- E/S de Java: `BufferedInputStream`, `DataInputStream` y `GZIPInputStream` envuelven cualquier `InputStream` y agregan búfer, lecturas tipadas o descompresión.
+- E/S de Java: `BufferedInputStream`, `DataInputStream` y `GZIPInputStream` envuelven cualquier `InputStream` y añaden búfer, lecturas tipadas o descompresión.
 - Streams de .NET: `BufferedStream`, `GZipStream` y `CryptoStream` envuelven otro `Stream`.
-- Los pipelines de `HttpClient` de .NET se construyen con instancias de `DelegatingHandler`, cada una envolviendo un manejador interno para agregar reintentos, logging o autenticación.
-- La sintaxis de decoradores de funciones de Python (PEP 318) se usa mucho para envoltorios como `functools.lru_cache`, que agrega memoización a una función sin cambiar su firma.
-- Los ejemplos del libro Design Patterns: bordes y barras de desplazamiento agregados a componentes visuales en los toolkits InterViews y ET++.
+- Los pipelines de `HttpClient` de .NET se construyen con instancias de `DelegatingHandler`, cada una envolviendo un manejador interno para añadir reintentos, logging o autenticación.
+- La sintaxis de decoradores de funciones de Python (PEP 318) se usa mucho para envoltorios como `functools.lru_cache`, que añade memoización a una función sin cambiar su firma.
+- Los ejemplos del libro Design Patterns: bordes y barras de desplazamiento añadidos a componentes visuales en los toolkits InterViews y ET++.
 
 ## Patrones relacionados
 
-- [Proxy](../proxy/): la misma estructura, distinta intención; un proxy controla el acceso a su sujeto y normalmente lo administra, mientras que los decoradores agregan responsabilidades y es el cliente quien los apila.
+- [Proxy](../proxy/): la misma estructura, distinta intención; un proxy controla el acceso a su sujeto y normalmente lo administra, mientras que los decoradores añaden responsabilidades y es el cliente quien los apila.
 - [Adaptador](../adaptador/): cambia la interfaz de un objeto; un decorador conserva la interfaz y cambia el comportamiento.
-- [Compuesto](../compuesto/): un decorador es como un compuesto con exactamente un hijo, usado para agregar comportamiento en lugar de agregar resultados.
+- [Compuesto](../compuesto/): un decorador es como un compuesto con exactamente un hijo, usado para añadir comportamiento en lugar de añadir resultados.
 - [Estrategia](../estrategia/): cambia un objeto desde dentro intercambiando una parte; un decorador lo cambia desde fuera envolviéndolo.
 - [Cadena de responsabilidad](../cadena-de-responsabilidad/): también es una cadena de objetos que se pasan una llamada, pero cada eslabón puede atender la solicitud y detenerse; los decoradores siempre delegan.
 - [Interceptor](../interceptor/): ganchos a nivel de framework que aplican comportamiento transversal a muchos objetos, a menudo construidos con decoradores o proxies.

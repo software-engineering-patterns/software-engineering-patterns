@@ -37,14 +37,14 @@ Supón que una empresa de logística opera un servicio de tarifas de envío en s
 
 El equipo de operaciones tiene un acuerdo de nivel de servicio que vigilar: el 95 por ciento de las cotizaciones en menos de 500 milisegundos. Para comprobarlo, necesitan el tiempo entre cada solicitud y su respuesta. Una [Escucha de línea](../escucha-de-línea/) en la cola de solicitudes ve las solicitudes. Pero ¿dónde escuchan las respuestas? No hay un canal de respuestas único. Cada solicitante tiene el suyo, algunos son colas temporales que existen solo durante la vida de una conexión, y aparecen nuevos solicitantes sin que nadie le avise a operaciones. Escucharlos todos es imposible, y cambiar el servicio de tarifas para que también publique datos de tiempos implica tocar un servicio que es de otro equipo por una preocupación puramente operativa.
 
-La misma estructura bloquea otras cosas útiles: registrar pares completos de solicitud-respuesta para depurar, agregar una caché frente a un servicio costoso o marcar cada respuesta con un encabezado de versión. Cada una necesita un componente que vea juntas la solicitud y la respuesta correspondiente.
+La misma estructura bloquea otras cosas útiles: registrar pares completos de solicitud-respuesta para depurar, añadir una caché frente a un servicio costoso o marcar cada respuesta con un encabezado de versión. Cada una necesita un componente que vea juntas la solicitud y la respuesta correspondiente.
 
 ## Contexto y fuerzas
 
 - **Las respuestas están dispersas.** El patrón [Dirección de retorno](../dirección-de-retorno/) permite que cada solicitante elija su canal de respuestas, lo cual es bueno para quienes solicitan y malo para quien quiera una vista central.
 - **El servicio y sus clientes no deberían cambiar.** La instrumentación es una necesidad operativa; no debería requerir cambios de código en cada parte.
 - **Se requiere correlación.** Para emparejar una respuesta con su solicitud, necesitas un [Identificador de correlación](../identificador-de-correlación/) estable que pase por el servicio.
-- **El proxy agrega un salto.** Cada solicitud y cada respuesta ahora cruzan un componente más, lo que cuesta latencia y agrega un punto de fallo.
+- **El proxy añade un salto.** Cada solicitud y cada respuesta ahora cruzan un componente más, lo que cuesta latencia y añade un punto de fallo.
 - **El estado tiene que vivir en algún sitio.** Entre la solicitud y la respuesta, el proxy debe recordar la dirección de retorno original. Esa memoria puede perderse, puede crecer sin límite y complica el escalado.
 
 ## Solución
@@ -65,7 +65,7 @@ Los participantes son:
 - **Tabla de intercambios pendientes.** Mapea el identificador de correlación a la dirección de retorno original y a los metadatos, con un límite de tiempo.
 - **Destino de las mediciones.** Donde sea que informe el proxy: métricas, un [Almacén de mensajes](../almacén-de-mensajes/) o el [Bus de control](../bus-de-control/).
 
-No lo confundas con el [Proxy](../proxy/) orientado a objetos de la Banda de los Cuatro. Ambos sustituyen a algo y reenvían llamadas, y la variante «referencia inteligente» del Proxy de GoF agrega contabilidad con el mismo espíritu. La diferencia es que un proxy inteligente trabaja con mensajes asíncronos y tiene que resolver el problema de devolver las respuestas a un destino que reescribió. Un [Embajador](../embajador/) es un proxy fuera del proceso, a nivel de despliegue, para las llamadas de red salientes; cumple un papel similar para los protocolos síncronos, donde la respuesta vuelve por la misma conexión y el problema de la dirección no existe.
+No lo confundas con el [Proxy](../proxy/) orientado a objetos de la Banda de los Cuatro. Ambos sustituyen a algo y reenvían llamadas, y la variante «referencia inteligente» del Proxy de GoF añade contabilidad con el mismo espíritu. La diferencia es que un proxy inteligente trabaja con mensajes asíncronos y tiene que resolver el problema de devolver las respuestas a un destino que reescribió. Un [Embajador](../embajador/) es un proxy fuera del proceso, a nivel de despliegue, para las llamadas de red salientes; cumple un papel similar para los protocolos síncronos, donde la respuesta vuelve por la misma conexión y el problema de la dirección no existe.
 
 ## Estructura
 
@@ -245,7 +245,7 @@ Dos detalles merecen atención. La entrada pendiente se crea antes de reenviar l
 
 - Necesitas métricas de [tiempo de respuesta](https://en.wikipedia.org/wiki/Response_time_(technology)) o de tasa de errores para un servicio de mensajería cuyas respuestas van a canales elegidos por quienes solicitan.
 - Quieres registrar pares completos de solicitud-respuesta para depurar o auditar sin cambiar a quienes solicitan ni al servicio.
-- Quieres agregar en un solo lugar un comportamiento transversal a las respuestas, como caché, marcado de encabezados o adaptación de formato.
+- Quieres añadir en un solo lugar un comportamiento transversal a las respuestas, como caché, marcado de encabezados o adaptación de formato.
 - Estás verificando la [calidad de servicio](https://en.wikipedia.org/wiki/Quality_of_service) de un servicio de terceros contra un contrato.
 - El servicio y quienes lo solicitan son de equipos distintos, y ninguno debería cargar con la instrumentación operativa.
 
@@ -254,14 +254,14 @@ Dos detalles merecen atención. La entrada pendiente se crea antes de reenviar l
 - El servicio publica todas las respuestas en un solo canal fijo. Una [Escucha de línea](../escucha-de-línea/) en los canales de solicitudes y de respuestas es más simple.
 - El intercambio es HTTP síncrono o RPC (llamada a procedimiento remoto). Usa middleware, una malla de servicios o un [Embajador](../embajador/); la respuesta ya vuelve por la misma conexión.
 - El servicio no propaga los identificadores de correlación. Arregla eso primero, o el proxy no podrá emparejar los mensajes.
-- El rastreo distribuido ya cubre el camino y te da la latencia que necesitas.
+- El trazado distribuido ya cubre el camino y te da la latencia que necesitas.
 - Los presupuestos de latencia son tan estrechos que un salto extra por el broker en cada sentido es inaceptable.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Ve las dos mitades de cada intercambio sin cambiar a quienes solicitan ni al servicio | Agrega dos saltos por el broker y su latencia |
+| Ve las dos mitades de cada intercambio sin cambiar a quienes solicitan ni al servicio | Añade dos saltos por el broker y su latencia |
 | Centraliza la medición y el tratamiento transversal de las respuestas | Un nuevo componente con estado que puede fallar y perder las entradas pendientes |
 | Funciona con solicitantes que usan colas de respuestas temporales o privadas | Escalar horizontalmente necesita estado compartido o afinidad con el canal de respuestas |
 | Detecta las respuestas lentas y perdidas mediante tiempos de espera | Las respuestas tardías después de un tiempo de espera necesitan una política: reenviar, descartar o mandar a mensajes muertos |

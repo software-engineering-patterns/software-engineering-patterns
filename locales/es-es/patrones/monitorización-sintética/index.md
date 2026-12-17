@@ -1,6 +1,6 @@
 ---
-title: Monitoreo sintético
-slug: monitoreo-sintético
+title: Monitorización sintética
+slug: monitorización-sintética
 category: devops
 kind: pattern
 summary: Ejecuta transacciones con script contra tu sistema de producción de forma programada, desde fuera, para enterarte de que un recorrido de las personas usuarias está roto antes de que ellas te lo digan.
@@ -18,7 +18,7 @@ tags:
   - availability
   - production
 related:
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - objetivo-de-nivel-de-servicio
   - señales-doradas
   - métricas-de-aplicación
@@ -27,7 +27,7 @@ related:
   - seguimiento-de-excepciones
   - ingeniería-del-caos
 ---
-# Monitoreo sintético
+# Monitorización sintética
 
 ## Resumen
 
@@ -47,7 +47,7 @@ Una empresa de entradas vende localidades para conciertos. Sus paneles internos 
 
 El equipo se entera a las 8:00 por las redes sociales. Su monitorización vigilaba el sistema desde dentro, y el fallo estaba fuera de él: en el DNS, la CDN, un certificado, un script de terceros, el navegador. Incluso dentro del sistema, para las métricas basadas en el tráfico un periodo tranquilo parece igual que una caída. Si nadie compra entradas entre las 2:00 y las 6:00, una tasa de error calculada a partir de las peticiones reales no tiene nada que decir sobre si el checkout funciona.
 
-Una verificación de [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/) tampoco habría ayudado. Cada servidor respondía `/healthz` con `200 OK`. Los servidores estaban sanos; el recorrido estaba roto.
+Una verificación de [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) tampoco habría ayudado. Cada servidor respondía `/healthz` con `200 OK`. Los servidores estaban sanos; el recorrido estaba roto.
 
 ## Contexto y fuerzas
 
@@ -220,7 +220,7 @@ La regla de alerta, definida en el sistema de monitorización, podría decir: ll
 - Como la única medida de la experiencia de las personas usuarias. Un puñado de caminos con script desde centros de datos no puede representar la variedad de dispositivos, redes y datos reales; combínala con la monitorización de usuarios reales y con un [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/) basado en el tráfico real.
 - Para recorridos con efectos secundarios irreversibles que no puedes aislar: movimientos de dinero real, correos a clientes reales, envíos físicos. Arregla primero el aislamiento.
 - Como reemplazo de las pruebas automatizadas en el pipeline. Las verificaciones sintéticas detectan lo que se rompe en producción; son un mal lugar para descubrir bugs de lógica.
-- Para comprobar la salud interna de una instancia para un balanceador de carga. Eso es el [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- Para comprobar la salud interna de una instancia para un balanceador de carga. Eso es el [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/).
 - Cuando el equipo no va a mantener los scripts. Una verificación que falla después de cada rediseño enseña a la gente a ignorarla.
 
 ## Ventajas y desventajas
@@ -257,7 +257,7 @@ La tensión central está entre el realismo y la fiabilidad de la señal. Un scr
 
 ## Patrones relacionados
 
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): comprueba si una instancia dice que está sana; la monitorización sintética comprueba si una persona usuaria puede completar un recorrido.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): comprueba si una instancia dice que está sana; la monitorización sintética comprueba si una persona usuaria puede completar un recorrido.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): las tasas de éxito sintéticas pueden servir como indicador de disponibilidad, sobre todo para los servicios de poco tráfico.
 - [Señales doradas](../señales-doradas/): la vista interna de la latencia, el tráfico, los errores y la saturación; las verificaciones sintéticas son la vista externa.
 - [Métricas de aplicación](../métricas-de-aplicación/): los resultados sintéticos se registran y se alertan como cualquier otra métrica.

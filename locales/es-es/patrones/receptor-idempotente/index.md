@@ -195,7 +195,7 @@ Un trabajo periódico borra de `processed_messages` las filas más antiguas que 
 
 ## Cuándo no usarlo
 
-- El manejador ya es idempotente por naturaleza, por ejemplo, sobrescribe una entrada de caché o hace upsert de una proyección por clave con una revisión de versión. Una tabla de deduplicación agrega coste sin beneficio.
+- El manejador ya es idempotente por naturaleza, por ejemplo, sobrescribe una entrada de caché o hace upsert de una proyección por clave con una revisión de versión. Una tabla de deduplicación añade coste sin beneficio.
 - Los efectos duplicados son inofensivos y baratos, como recalcular una métrica o refrescar una entrada de un índice de búsqueda.
 - El broker ofrece una deduplicación que cubre toda tu ventana de fallo y solo te importan las publicaciones duplicadas (por ejemplo, las colas FIFO de Amazon SQS dentro de su intervalo de deduplicación de cinco minutos). Sé honesto, eso sí, sobre la reentrega del lado del consumidor, que la deduplicación del lado del broker normalmente no cubre.
 - Estás diseñando una API HTTP síncrona donde el cliente controla los reintentos. Ahí el patrón [Clave de idempotencia](../clave-de-idempotencia/), que guarda la respuesta para una clave proporcionada por el cliente y la devuelve al reintentar, encaja mejor.
@@ -205,7 +205,7 @@ Un trabajo periódico borra de `processed_messages` las filas más antiguas que 
 | Ventajas | Desventajas |
 | --- | --- |
 | Hace que la entrega al menos una vez se comporte como un procesamiento de exactamente una vez para el propio estado del receptor | Requiere un ID de mensaje estable asignado por el emisor, que no todo productor proporciona |
-| Permite que los brokers, los emisores y quienes operan reintenten y reenvíen con libertad | Agrega una escritura por mensaje y una tabla que hay que podar |
+| Permite que los brokers, los emisores y quienes operan reintenten y reenvíen con libertad | Añade una escritura por mensaje y una tabla que hay que podar |
 | Gestiona los duplicados concurrentes cuando se respalda con una restricción de unicidad | Solo cubre los efectos secundarios que están dentro de la misma transacción que el registro de deduplicación |
 | Mantiene al manejador de negocio ajeno a la semántica de entrega | Una ventana de retención demasiado corta deja pasar los duplicados tardíos |
 

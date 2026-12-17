@@ -23,7 +23,7 @@ related:
   - programación-en-grupo
   - manual-de-operaciones
   - postmortem-sin-culpa
-  - agregar-personas-a-un-proyecto-retrasado
+  - añadir-personas-a-un-proyecto-retrasado
   - marcha-de-la-muerte
   - gestión-de-hongos
 ---
@@ -171,7 +171,7 @@ Depender de un solo experto puede ser una elección razonable y temporal cuando:
 - [Programación en pareja](../programación-en-pareja/) y [Programación en grupo](../programación-en-grupo/): las formas más eficaces de transferir el conocimiento tácito.
 - [Manual de operaciones](../manual-de-operaciones/): convierte el saber operativo en pasos que cualquiera puede seguir.
 - [Postmortem sin culpa](../postmortem-sin-culpa/): mueve la atención de la recuperación heroica a las causas sistémicas.
-- [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/): las personas recién llegadas a un proyecto retrasado se apoyan con más fuerza en el héroe, lo que profundiza el cuello de botella.
+- [Añadir personas a un proyecto retrasado](../añadir-personas-a-un-proyecto-retrasado/): las personas recién llegadas a un proyecto retrasado se apoyan con más fuerza en el héroe, lo que profundiza el cuello de botella.
 - [Marcha de la muerte](../marcha-de-la-muerte/): la cultura del héroe a menudo aparece dentro de los proyectos de marcha de la muerte y los mantiene andando más allá de lo sensato.
 - [Gestión de hongos](../gestión-de-hongos/): mantener a la gente desinformada por diseño; la cultura del héroe produce un desequilibrio de información parecido por accidente.
 

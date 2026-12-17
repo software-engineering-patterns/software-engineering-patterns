@@ -44,7 +44,7 @@ Una empresa de logística opera un servicio en segundo plano que genera etiqueta
 
 Cada noche a la 1 a.m., el proceso por lotes deja caer 200 000 mensajes en la cola. Los workers los procesan a unos 500 por minuto, así que el rezago tarda más de seis horas en despejarse. A las 2 a.m., una persona trabajadora del almacén escanea una etiqueta rota y pide una reimpresión. Esa solicitud queda detrás de unos 170 000 mensajes del lote, y el paquete pierde el camión. Un cliente que hace checkout a las 3 a.m. espera horas una confirmación que normalmente tarda segundos.
 
-Una cola simple es [primero en entrar, primero en salir (FIFO)](https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics)): trata cada mensaje como igual de urgente. Agregar workers ayuda, pero necesitarías capacidad suficiente para despejar la peor ráfaga al instante, y esa capacidad estaría ociosa la mayor parte del día. Lo que de verdad quieres es que la reimpresión y el checkout se adelanten al lote.
+Una cola simple es [primero en entrar, primero en salir (FIFO)](https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics)): trata cada mensaje como igual de urgente. Añadir workers ayuda, pero necesitarías capacidad suficiente para despejar la peor ráfaga al instante, y esa capacidad estaría ociosa la mayor parte del día. Lo que de verdad quieres es que la reimpresión y el checkout se adelanten al lote.
 
 ## Contexto y fuerzas
 
@@ -217,7 +217,7 @@ export async function runWorker(signal: AbortSignal): Promise<void> {
 }
 ```
 
-Con pesos de 6, 3 y 1, un worker que ve las tres colas ocupadas pasa aproximadamente 60, 30 y 10 por ciento de su tiempo en cada una, así que el lote sigue avanzando durante la noche. El `maxWaitMs` por nivel agrega una garantía dura: si las reimpresiones empiezan a acumularse más allá de 30 segundos, van primero sin importar lo que digan los pesos. Nota que el objetivo de ocho horas del nivel bajo todavía asegura que nunca se quede sin servicio indefinidamente.
+Con pesos de 6, 3 y 1, un worker que ve las tres colas ocupadas pasa aproximadamente 60, 30 y 10 por ciento de su tiempo en cada una, así que el lote sigue avanzando durante la noche. El `maxWaitMs` por nivel añade una garantía dura: si las reimpresiones empiezan a acumularse más allá de 30 segundos, van primero sin importar lo que digan los pesos. Nota que el objetivo de ocho horas del nivel bajo todavía asegura que nunca se quede sin servicio indefinidamente.
 
 ## Cuándo usarlo
 
@@ -265,12 +265,12 @@ La tensión central está entre la capacidad de respuesta para el trabajo urgent
 
 ## Patrones relacionados
 
-- [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): suaviza las ráfagas con un búfer; la cola de prioridad agrega una opinión sobre qué trabajo en el búfer va primero.
+- [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): suaviza las ráfagas con un búfer; la cola de prioridad añade una opinión sobre qué trabajo en el búfer va primero.
 - [Consumidores en competencia](../consumidores-en-competencia/): escala el consumo de una cola; cada nivel de prioridad normalmente lo atienden consumidores en competencia.
 - [Estrangulamiento](../estrangulamiento/): limita cuánto trabajo puede enviar un tenant o quien llama; las prioridades deciden el orden de lo que se aceptó.
 - [Descarte de carga](../descarte-de-carga/): descarta trabajo cuando hay sobrecarga, normalmente empezando por la prioridad más baja.
 - [Enrutador basado en contenido](../enrutador-basado-en-contenido/): enruta cada mensaje a la cola de su prioridad.
-- [Escalado automático](../escalado-automático/): agrega consumidores cuando un nivel se atrasa respecto a su latencia objetivo.
+- [Escalado automático](../escalado-automático/): añade consumidores cuando un nivel se atrasa respecto a su latencia objetivo.
 - [Convoy secuencial](../convoy-secuencial/): preserva el orden dentro de un grupo; entra en conflicto con el reordenamiento por prioridad a menos que un grupo se quede en un solo nivel.
 
 ## Referencias y lecturas adicionales

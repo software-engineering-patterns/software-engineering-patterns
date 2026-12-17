@@ -170,7 +170,7 @@ export function frictionFor(intent: ShareIntent, sensitivity: Sensitivity): Fric
 }
 ```
 
-El servicio usa esas funciones auxiliares para mostrar primero la vista previa y confirmar después. La verificación de confirmación corre en el servidor, así que un cliente no puede saltársela.
+El servicio usa esas funciones auxiliares para mostrar primero la vista previa y confirmar después. La verificación de confirmación se ejecuta en el servidor, así que un cliente no puede saltársela.
 
 ```typescript
 interface DocumentStore {

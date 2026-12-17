@@ -62,7 +62,7 @@ El DbC la responde con una división del trabajo. Toma un libro de existencias c
 
 La precondición del libro es problema de quien llama. Si quien llama podría pasar una cantidad no disponible, verifica primero (con una consulta como `available(sku)`) o usa otra operación diseñada para ese caso (como `tryReserve`, cuyo contrato permite el fallo y lo comunica como un resultado). De cualquier forma, la decisión vive en un solo lugar.
 
-Esto contrasta de forma tajante con la [programación defensiva](https://en.wikipedia.org/wiki/Defensive_programming), que dice que cada rutina debería protegerse contra cualquier entrada. Meyer sostuvo que las verificaciones defensivas redundantes agregan complejidad sin agregar corrección: si una precondición forma parte del contrato, verificarla dentro de la rutina y «manejar» la violación esconde un error de quien llama en lugar de corregirlo. El DbC todavía verifica la precondición (al menos durante el desarrollo), pero trata una violación como un error que hay que notificar en voz alta, que es el principio [Falla rápido](../falla-rápido/) aplicado a los contratos.
+Esto contrasta de forma tajante con la [programación defensiva](https://en.wikipedia.org/wiki/Defensive_programming), que dice que cada rutina debería protegerse contra cualquier entrada. Meyer sostuvo que las verificaciones defensivas redundantes añaden complejidad sin añadir corrección: si una precondición forma parte del contrato, verificarla dentro de la rutina y «manejar» la violación esconde un error de quien llama en lugar de corregirlo. El DbC todavía verifica la precondición (al menos durante el desarrollo), pero trata una violación como un error que hay que notificar en voz alta, que es el principio [Falla rápido](../falla-rápido/) aplicado a los contratos.
 
 También difiere del [Principio de robustez](../principio-de-robustez/) («sé liberal en lo que aceptas»). El principio de robustez es una postura para los protocolos en las fronteras de confianza, donde no puedes corregir al otro lado. El DbC es para el código cuyos llamadores forman parte del mismo programa y se pueden corregir. En una frontera de confianza (entrada de personas usuarias, solicitudes de red, archivos), validas y devuelves errores; detrás de ella, enuncias contratos y los afirmas.
 
@@ -77,7 +77,7 @@ Los contratos sirven para varios propósitos a la vez:
 
 ## Ejemplo
 
-TypeScript no tiene una sintaxis integrada para contratos, pero las funciones de [aserción](https://en.wikipedia.org/wiki/Assertion_(software_development)) (el tipo de retorno `asserts`, agregado en TypeScript 3.7) te llevan casi todo el camino, y el compilador estrecha los tipos después de ellas. Aquí hay un pequeño módulo de contratos y un libro de existencias que lo usa.
+TypeScript no tiene una sintaxis integrada para contratos, pero las funciones de [aserción](https://en.wikipedia.org/wiki/Assertion_(software_development)) (el tipo de retorno `asserts`, añadido en TypeScript 3.7) te llevan casi todo el camino, y el compilador estrecha los tipos después de ellas. Aquí hay un pequeño módulo de contratos y un libro de existencias que lo usa.
 
 ```typescript
 // contracts.ts
@@ -198,7 +198,7 @@ Puedes mover algunas precondiciones al sistema de tipos. Un [Tipo con marca](../
 - En las API de bibliotecas y módulos que usan otras personas, donde las obligaciones precisas evitan el mal uso y el echarse la culpa.
 - En las jerarquías de clases y las implementaciones de interfaces, para hacer explícitas y verificables las reglas de sustituibilidad.
 - En las rutas de código difíciles de probar de forma exhaustiva, donde las postcondiciones y las invariantes verificadas en tiempo de ejecución detectan errores durante el uso y las pruebas ordinarias.
-- Al refactorizar código heredado, donde agregar aserciones documenta lo que has aprendido (ver [Introducir aserción](../introducir-aserción/)).
+- Al refactorizar código heredado, donde añadir aserciones documenta lo que has aprendido (ver [Introducir aserción](../introducir-aserción/)).
 
 ## Cuándo no usarlo
 
@@ -244,7 +244,7 @@ La tensión central está entre la precisión y el coste. Cada contrato que escr
 
 - [Principio de sustitución de Liskov](../principio-de-sustitución-de-liskov/): la regla de subtipado que la regla de subcontratación del DbC hace concreta.
 - [Falla rápido](../falla-rápido/): cómo responder a una violación de contrato: detente e informa, no sigas cojeando.
-- [Introducir aserción](../introducir-aserción/): la refactorización que agrega verificaciones de contrato al código existente.
+- [Introducir aserción](../introducir-aserción/): la refactorización que añade verificaciones de contrato al código existente.
 - [Separación de comandos y consultas](../separación-de-comandos-y-consultas/): el principio compañero de Meyer; las consultas puras hacen posibles los contratos.
 - [Principio de robustez](../principio-de-robustez/): la postura opuesta, apropiada en las fronteras de los protocolos y no dentro de un programa.
 - [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/): un uso distinto de «contrato», para probar las API de servicios entre equipos.

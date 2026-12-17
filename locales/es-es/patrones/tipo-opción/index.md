@@ -40,7 +40,7 @@ Hacer que «podría no haber un valor aquí» sea parte del tipo, para que la au
 
 ## Problema
 
-Un servicio de comercio electrónico envía pedidos. Cada pedido puede tener su propia dirección de envío; si no, se usa la dirección predeterminada del cliente; y si el cliente tampoco tiene una, el pedido debe esperar a que el cliente agregue una. El código que elige la dirección parece inofensivo:
+Un servicio de comercio electrónico envía pedidos. Cada pedido puede tener su propia dirección de envío; si no, se usa la dirección predeterminada del cliente; y si el cliente tampoco tiene una, el pedido debe esperar a que el cliente añada una. El código que elige la dirección parece inofensivo:
 
 ```typescript
 function shippingAddressFor(order: Order): Address {
@@ -199,7 +199,7 @@ function shippingAddressLite(order: Order): Address | undefined {
 ## Cuándo no usarlo
 
 - Quien llama necesita saber por qué falta el valor. Usa un [Tipo resultado](../tipo-resultado/) con un error que describa la razón.
-- En TypeScript con `strictNullChecks`, para un campo opcional simple o un valor de retorno. `T | undefined` con `?.` y `??` es el tipo opción idiomático y sin coste; un envoltorio agrega fricción con cada biblioteca que llamas.
+- En TypeScript con `strictNullChecks`, para un campo opcional simple o un valor de retorno. `T | undefined` con `?.` y `??` es el tipo opción idiomático y sin coste; un envoltorio añade fricción con cada biblioteca que llamas.
 - Existe un comportamiento neutro por defecto que todos los que llaman elegirían igualmente, como «sin descuento» o «usuario invitado». Un [Objeto nulo](../objeto-nulo/) elimina por completo la ramificación.
 - El valor siempre debe estar presente, y su ausencia sería un error. Haz el campo obligatorio y falla rápido en la frontera en lugar de propagar una opción.
 - Envolver colecciones: una lista vacía ya representa «ninguno»; `Option<Order[]>` suele invitar a la confusión entre «no hay lista» y «lista vacía».

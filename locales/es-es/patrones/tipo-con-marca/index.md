@@ -3,7 +3,7 @@ title: Tipo con marca
 slug: tipo-con-marca
 category: functional
 kind: pattern
-summary: Agrega una etiqueta que solo existe en tiempo de compilación a un tipo primitivo o estructural para que los valores que comparten una representación, como dos tipos de ID en cadena, no puedan confundirse.
+summary: Añade una etiqueta que solo existe en tiempo de compilación a un tipo primitivo o estructural para que los valores que comparten una representación, como dos tipos de ID en cadena, no puedan confundirse.
 aliases:
   - Tipo opaco
   - Tipo etiquetado
@@ -203,7 +203,7 @@ Fíjate en lo que no cambió: `orderId` sigue siendo una cadena en tiempo de eje
 
 - El valor necesita comportamiento y varios campos (un importe de dinero con una moneda, un rango de fechas). Usa una clase o un registro según el patrón [Objeto de valor](../objeto-de-valor/); una marca sobre un primitivo no puede llevar métodos.
 - Tu lenguaje ya tiene tipos nominales reales o newtypes (Haskell, Rust, Kotlin, F#). Usa la característica nativa en lugar de una emulación.
-- No vale la pena hacer cumplir la distinción. Marcar cada cadena en un script pequeño agrega fricción y conversiones forzadas sin atrapar errores reales.
+- No vale la pena hacer cumplir la distinción. Marcar cada cadena en un script pequeño añade fricción y conversiones forzadas sin atrapar errores reales.
 - No puedes controlar la construcción. Si los valores llegan mediante docenas de conversiones `as` sin revisar, la marca da una falsa confianza; arregla primero la frontera.
 - Necesitas la distinción en tiempo de ejecución, por ejemplo, para despachar según el tipo de ID en un procesador de registros. Las marcas desaparecen después de la compilación; usa un [Tipo de datos algebraico](../tipo-de-datos-algebraico/) con etiqueta o un formato de cadena con prefijo en su lugar.
 

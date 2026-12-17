@@ -253,7 +253,7 @@ try {
 }
 ```
 
-Cambiar solo `learningRate` vuelve a correr el entrenamiento, la evaluación y el registro, mientras que los resultados de la ingesta, la validación y la transformación vienen de la caché. Un cambio de esquema en el indicador de promoción ahora detiene la ejecución en la compuerta de validación en lugar de producir previsiones duplicadas, y cada modelo registrado apunta de vuelta a un ID de ejecución cuyo linaje nombra la fotografía exacta de las ventas y el código de características. (En el paso de evaluación, un pipeline real calificaría contra una división reservada dedicada en lugar de las características de entrenamiento; el atajo mantiene corto el ejemplo).
+Cambiar solo `learningRate` vuelve a ejecutar el entrenamiento, la evaluación y el registro, mientras que los resultados de la ingesta, la validación y la transformación vienen de la caché. Un cambio de esquema en el indicador de promoción ahora detiene la ejecución en la compuerta de validación en lugar de producir previsiones duplicadas, y cada modelo registrado apunta de vuelta a un ID de ejecución cuyo linaje nombra la fotografía exacta de las ventas y el código de características. (En el paso de evaluación, un pipeline real calificaría contra una división reservada dedicada en lugar de las características de entrenamiento; el atajo mantiene corto el ejemplo).
 
 ## Cuándo usarlo
 

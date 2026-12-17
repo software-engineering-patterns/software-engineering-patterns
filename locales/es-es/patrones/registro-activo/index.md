@@ -65,7 +65,7 @@ Los participantes son:
 - **Conexión a la base de datos**: una conexión o pool compartido que usan los registros, a menudo guardado en un [Registro](../registro/) o configurado una vez al arrancar.
 - **Supertipo de capa (opcional)**: un [Supertipo de capa](../supertipo-de-capa/) que implementa una sola vez las partes genéricas de `save`, `delete` y `find`, para que cada registro concreto solo declare su tabla y sus columnas. Todo framework de registro activo es, en esencia, un supertipo de capa muy capaz.
 
-La definición de Martin Fowler en *Patterns of Enterprise Application Architecture* es la distinción clave frente a sus vecinos: un registro activo es una [Pasarela de datos de fila](../pasarela-de-datos-de-fila/) con lógica de dominio agregada. Una pasarela de datos de fila también envuelve una fila y sabe guardarla, pero es deliberadamente tonta: no contiene reglas de negocio. En cuanto pones `place()` y `cancel()` en la pasarela, se ha convertido en un registro activo.
+La definición de Martin Fowler en *Patterns of Enterprise Application Architecture* es la distinción clave frente a sus vecinos: un registro activo es una [Pasarela de datos de fila](../pasarela-de-datos-de-fila/) con lógica de dominio añadida. Una pasarela de datos de fila también envuelve una fila y sabe guardarla, pero es deliberadamente tonta: no contiene reglas de negocio. En cuanto pones `place()` y `cancel()` en la pasarela, se ha convertido en un registro activo.
 
 ## Estructura
 

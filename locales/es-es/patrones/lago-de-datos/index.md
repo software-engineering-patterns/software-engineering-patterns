@@ -43,7 +43,7 @@ Capturar todos los datos potencialmente útiles de forma barata y completa, sin 
 
 Una empresa de viajes compartidos opera un [almacén de datos](https://en.wikipedia.org/wiki/Data_warehouse) clásico. Cada conjunto de datos nuevo pasa por una solicitud: una persona ingeniera diseña las tablas, escribe un proceso de [Extraer, transformar, cargar](../extraer-transformar-cargar/) y descarta todo lo que no cabe en el esquema destino. Los pings de GPS de la app de conductores (miles de millones por día), el JSON crudo del clickstream, las transcripciones de los chats de soporte y los archivos CSV diarios del proveedor de pagos se rechazan como «datos que no son de informes» o se aprietan en columnas que pierden detalle.
 
-Luego el equipo de ciencia de datos quiere entrenar un modelo de precios con los rastros de GPS segundo a segundo del año pasado. Los rastros se agregaron a una fila por viaje antes de cargarlos, y los pings crudos se borraron. La pregunta no puede responderse, y ninguna cantidad de SQL traerá de vuelta el detalle.
+Luego el equipo de ciencia de datos quiere entrenar un modelo de precios con los rastros de GPS segundo a segundo del año pasado. Los rastros se añadieron a una fila por viaje antes de cargarlos, y los pings crudos se borraron. La pregunta no puede responderse, y ninguna cantidad de SQL traerá de vuelta el detalle.
 
 El almacén de datos además cuesta demasiado para guardar ese volumen. Su almacenamiento y su cómputo están acoplados y tienen precios pensados para consultas interactivas sobre datos modelados, no para retener petabytes de archivos semiestructurados que quizá se lean una vez por trimestre.
 

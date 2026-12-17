@@ -277,7 +277,7 @@ Los entornos de ejecución de JavaScript recientes incluyen auxiliares de iterad
 | --- | --- |
 | Oculta a los clientes la representación de la colección | Un objeto más por recorrido, con un pequeño coste en tiempo de ejecución |
 | Varios recorridos de la misma colección pueden ejecutarse de forma independiente | Los iteradores de una sola pasada sorprenden a quienes intentan iterar dos veces |
-| Perezoso: los elementos se calculan o se traen solo cuando se piden | La pereza traslada los errores y los efectos secundarios al momento del consumo, que puede estar lejos del lugar de la llamada |
+| Perezoso: los elementos se calculan o se traen solo cuando se piden | La pereza traslada los errores y los efectos secundarios en el momento del consumo, que puede estar lejos del lugar de la llamada |
 | Un protocolo uniforme funciona con `for...of`, la propagación y el código de biblioteca | El comportamiento ante la modificación concurrente es fácil de dejar indefinido |
 | Salir antes detiene el trabajo y libera recursos mediante `return()` | Los pipelines largos de generadores son más difíciles de depurar que los arrays que puedes inspeccionar |
 

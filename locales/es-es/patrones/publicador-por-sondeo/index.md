@@ -244,7 +244,7 @@ process.on("SIGTERM", () => publisher.stop());
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Funciona con cualquier base de datos SQL y con privilegios ordinarios | Agrega una carga constante de consultas a la base de datos primaria |
+| Funciona con cualquier base de datos SQL y con privilegios ordinarios | Añade una carga constante de consultas a la base de datos primaria |
 | Simple de construir, leer, probar y depurar | Latencia de hasta un intervalo de sondeo |
 | Se ejecuta dentro del servicio existente; sin infraestructura nueva | El orden es aproximado, sobre todo con varias instancias del publicador |
 | Los bloqueos de fila con `SKIP LOCKED` permiten que todas las instancias compartan el trabajo | La tabla de bandeja de salida necesita mantenimiento para mantenerse pequeña y rápida |

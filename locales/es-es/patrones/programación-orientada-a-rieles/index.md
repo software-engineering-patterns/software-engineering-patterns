@@ -41,7 +41,7 @@ Permitirte escribir el camino feliz de una operación de varios pasos como una l
 
 Imagina un extremo de recepción de pedidos. Llega una solicitud con el correo de un cliente, las líneas del carrito y un token de pago. Antes de poder aceptar el pedido debes revisar el formato del correo, rechazar un carrito vacío, confirmar el inventario de cada línea, calcular el precio, cobrar la tarjeta mediante un SDK de terceros que lanza una excepción ante un rechazo y escribir un registro de auditoría.
 
-Escrito de forma ingenua, el manejador es una escalera de guardas: validar, `if (!valid) return 400`; revisar el inventario, `if (!available) return 409`; envolver el cobro en `try`/`catch`, mapear la excepción a un 402. Cada guarda es fácil. La escalera completa no. El flujo de negocio real (validar, reservar, poner precio, cobrar) queda enterrado bajo la fontanería de errores, los casos de error se expresan de tres formas distintas (códigos de retorno, `null`, excepciones), y nada impide que la siguiente persona desarrolladora agregue un paso y olvide su guarda. Peor aún, la firma de la función no dice nada sobre cómo puede fallar, así que quien llama y mapea los fallos a códigos de estado HTTP tiene que leer el cuerpo para encontrarlos todos.
+Escrito de forma ingenua, el manejador es una escalera de guardas: validar, `if (!valid) return 400`; revisar el inventario, `if (!available) return 409`; envolver el cobro en `try`/`catch`, mapear la excepción a un 402. Cada guarda es fácil. La escalera completa no. El flujo de negocio real (validar, reservar, poner precio, cobrar) queda enterrado bajo la fontanería de errores, los casos de error se expresan de tres formas distintas (códigos de retorno, `null`, excepciones), y nada impide que la siguiente persona desarrolladora añada un paso y olvide su guarda. Peor aún, la firma de la función no dice nada sobre cómo puede fallar, así que quien llama y mapea los fallos a códigos de estado HTTP tiene que leer el cuerpo para encontrarlos todos.
 
 Las excepciones parecen la cura porque se saltan las guardas, pero cambian un problema por otro: los caminos de fallo se vuelven invisibles en los tipos, un error de dedo y una tarjeta rechazada viajan por el mismo `catch`, y pierdes la capacidad de ver, desde la firma, qué pasos pueden fallar y cómo.
 
@@ -246,7 +246,7 @@ const response = toHttp(
 );
 ```
 
-Fíjate en lo que el pipeline no contiene: ningún `if` después de cada paso y ningún `try` alrededor de la llamada de pago. Si agregas un caso `"FraudSuspected"` a `OrderError`, la revisión de `never` en `toHttp` no compila hasta que lo mapees.
+Fíjate en lo que el pipeline no contiene: ningún `if` después de cada paso y ningún `try` alrededor de la llamada de pago. Si añades un caso `"FraudSuspected"` a `OrderError`, la revisión de `never` en `toHttp` no compila hasta que lo mapees.
 
 ## Cuándo usarlo
 
@@ -258,7 +258,7 @@ Fíjate en lo que el pipeline no contiene: ningún `if` después de cada paso y 
 
 ## Cuándo no usarlo
 
-- Las únicas fallos son errores de programación o fallos de verdad irrecuperables (sin memoria, estado corrupto). Deja que lancen excepciones y fallen; envolverlas en `Result` agrega ceremonia sin beneficio.
+- Las únicas fallos son errores de programación o fallos de verdad irrecuperables (sin memoria, estado corrupto). Deja que lancen excepciones y fallen; envolverlas en `Result` añade ceremonia sin beneficio.
 - Necesitas recolectar cada error en lugar de detenerte en el primero, como en un formulario con diez campos. Usa un estilo de validación acumuladora (un [Funtor aplicativo](../funtor-aplicativo/) sobre los errores) en lugar del cortocircuito.
 - El flujo es de uno o dos pasos. Un `if` simple es más claro que una biblioteca de combinadores.
 - Tu equipo o tu base de código se basan firmemente en excepciones, y una isla solitaria de `Result` forzaría conversiones constantes en cada frontera.
@@ -273,7 +273,7 @@ Fíjate en lo que el pipeline no contiene: ningún `if` después de cada paso y 
 | Las revisiones de exhaustividad atrapan los tipos de fallo sin gestionar en tiempo de compilación. | Las trazas de la pila son menos útiles, porque los fallos son valores en lugar de errores lanzados. |
 | Los pasos son pequeños, puros y trivialmente probables de forma unitaria. | Los pasos asíncronos necesitan un conjunto paralelo de adaptadores, o una biblioteca que gestione las promesas. |
 | Las excepciones se contienen en fronteras explícitas. | El cortocircuito esconde los errores posteriores, lo que está mal para la validación de estilo formulario. |
-| Agregar un paso es un cambio de una línea. | El uso excesivo convierte el código simple en acertijos sin puntos. |
+| Añadir un paso es un cambio de una línea. | El uso excesivo convierte el código simple en acertijos sin puntos. |
 
 La tensión central es visibilidad contra ceremonia. ROP hace explícitos y revisables los caminos de fallo, lo que rinde mucho cuando hay muchos y le importan a quienes llaman. Cuando los fallos son raras, irrecuperables o poco interesantes, ese mismo carácter explícito se vuelve ruido. El propio Wlaschin escribió una continuación, «Against Railway-Oriented Programming», que advierte contra usar la técnica para todo: úsala para los errores del dominio, no para cada fallo concebible.
 

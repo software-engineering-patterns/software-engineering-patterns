@@ -37,13 +37,13 @@ Costura de prueba (test seam). Martin Fowler usa «Legacy Seam» (costura hereda
 
 ## Intención
 
-Hacer posible correr un fragmento de código existente de forma aislada, percibir lo que hace y reemplazar las partes que son lentas, no deterministas o peligrosas, cambiando el código de producción lo menos y de la forma más segura posible.
+Hacer posible ejecutar un fragmento de código existente de forma aislada, percibir lo que hace y reemplazar las partes que son lentas, no deterministas o peligrosas, cambiando el código de producción lo menos y de la forma más segura posible.
 
 ## Problema
 
-Heredas un trabajo de facturación mensual. La clase que lo corre mide 400 líneas y no tiene pruebas. Su método `run()` lee la hora actual con `new Date()`, abre una conexión a la base de datos mediante un singleton a nivel de módulo, construye un cliente HTTP para la pasarela de pago con una clave sacada del entorno, y llama a una función importada `sendEmail` cuando se rechaza un cargo. Finanzas quiere un cambio: los clientes cuya tarjeta falle tres meses seguidos deberían suspenderse en lugar de reintentarse.
+Heredas un trabajo de facturación mensual. La clase que lo ejecuta mide 400 líneas y no tiene pruebas. Su método `run()` lee la hora actual con `new Date()`, abre una conexión a la base de datos mediante un singleton a nivel de módulo, construye un cliente HTTP para la pasarela de pago con una clave sacada del entorno, y llama a una función importada `sendEmail` cuando se rechaza un cargo. Finanzas quiere un cambio: los clientes cuya tarjeta falle tres meses seguidos deberían suspenderse en lugar de reintentarse.
 
-Te gustaría escribir primero una prueba. No puedes. Instanciar la clase no hace nada interesante, y llamar a `run()` cobraría tarjetas reales contra una pasarela real, con datos reales, en cualquier día en que corra la prueba. Podrías intentar reestructurar toda la clase alrededor de interfaces, pero esa es una edición grande a código sin red de seguridad, que es exactamente el riesgo que querías que las pruebas eliminaran.
+Te gustaría escribir primero una prueba. No puedes. Instanciar la clase no hace nada interesante, y llamar a `run()` cobraría tarjetas reales contra una pasarela real, con datos reales, en cualquier día en que se ejecute la prueba. Podrías intentar reestructurar toda la clase alrededor de interfaces, pero esa es una edición grande a código sin red de seguridad, que es exactamente el riesgo que querías que las pruebas eliminaran.
 
 Este es el dilema del [código heredado](https://en.wikipedia.org/wiki/Legacy_code) tal como lo plantea Feathers: para cambiar el código de forma segura necesitas pruebas, y para poner las pruebas en su lugar a menudo tienes que cambiar el código. Las costuras son la forma de romper ese ciclo con las ediciones más pequeñas y mecánicas posibles.
 
@@ -62,7 +62,7 @@ Busca un lugar donde se pueda sustituir el comportamiento, y su punto de habilit
 
 - **Costura de objeto.** Una llamada pasa por una referencia cuyo tipo concreto puede variar. El punto de habilitación es donde sea que el objeto se crea o se pasa. En TypeScript esto significa parámetros de constructor o de función ([inyección de dependencias](https://en.wikipedia.org/wiki/Dependency_injection) simple), o un método protegido que una subclase de prueba sobrescribe. Las costuras de objeto son las más explícitas y normalmente la mejor opción.
 - **Costura de enlace.** La llamada se resuelve en tiempo de enlace o de carga, así que cambias lo que se enlaza. Los ejemplos de Feathers son C y los class paths de Java; el análogo en TypeScript es el sistema de módulos. Ejecutores de pruebas como Vitest y Jest pueden reemplazar un módulo en su registro (`vi.mock`, `jest.mock`), así que un `import { sendEmail }` se resuelve a un falso. El punto de habilitación es la configuración de pruebas, fuera del código.
-- **Costura de preprocesamiento.** Un preprocesador o un paso de build reescribe el código antes de que corra. En C es una macro; en un build de TypeScript es un `define` del bundler o un indicador de entorno reemplazada en tiempo de build. Son las costuras menos visibles y conviene reservarlas para los casos que las otras dos no alcanzan.
+- **Costura de preprocesamiento.** Un preprocesador o un paso de build reescribe el código antes de que se ejecute. En C es una macro; en un build de TypeScript es un `define` del bundler o un indicador de entorno reemplazada en tiempo de build. Son las costuras menos visibles y conviene reservarlas para los casos que las otras dos no alcanzan.
 
 Los participantes son:
 
@@ -202,7 +202,7 @@ Con esta prueba en verde, puedes añadir la regla de suspensión con su propia p
 
 ## Cuándo usarlo
 
-- Necesitas cambiar código que no tiene pruebas y que, tal como está, no se puede instanciar ni correr en un arnés de pruebas.
+- Necesitas cambiar código que no tiene pruebas y que, tal como está, no se puede instanciar ni ejecutar en un arnés de pruebas.
 - Un método llega directamente a una dependencia lenta, no determinista o peligrosa: el reloj del sistema, los números aleatorios, las llamadas de red, el sistema de archivos, una base de datos de producción.
 - Quieres observar un efecto secundario (un correo enviado, un cargo hecho) que el código nunca le devuelve a quien lo llama.
 - Estás preparando una reestructuración más grande, como una [Rama por abstracción](../rama-por-abstracción/) o una [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/), y necesitas un lugar para redirigir las llamadas.
@@ -248,7 +248,7 @@ La tensión central está entre poner las pruebas en su lugar rápido y mantener
 - [Doble de prueba](../doble-de-prueba/): el sustituto que una costura te permite insertar.
 - [Inyección de dependencias](../inyección-de-dependencias/): el diseño que hace de las costuras de objeto lo predeterminado en lugar de una adaptación a posteriori.
 - [Método brote](../método-brote/) y [Método envolvente](../método-envolvente/): formas de añadir comportamiento al código heredado, normalmente justo después de abrir una costura.
-- [Prueba de caracterización](../prueba-de-caracterización/): las pruebas que normalmente escribes una vez que una costura permite correr el código en un arnés.
+- [Prueba de caracterización](../prueba-de-caracterización/): las pruebas que normalmente escribes una vez que una costura permite ejecutar el código en un arnés.
 - [Objeto humilde](../objeto-humilde/): saca la lógica de una frontera difícil de probar, así que ahí se necesitan menos costuras.
 - [Rama por abstracción](../rama-por-abstracción/): hace crecer una costura hasta una abstracción completa que te permite reemplazar una implementación de forma gradual.
 - [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/): reemplaza un sistema pieza por pieza, a menudo enrutando las llamadas a través de costuras.

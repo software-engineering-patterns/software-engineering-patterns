@@ -37,7 +37,7 @@ Pasarela de agregación (aggregation gateway), agregación de APIs (API aggregat
 
 ## Intención
 
-Reducir el número de llamadas que debe hacer un cliente, y esconder la descomposición de grano fino del backend, agregando varias solicitudes al backend en una sola en una pasarela que está cerca de los servicios.
+Reducir el número de llamadas que debe hacer un cliente, y esconder la descomposición de grano fino del backend, añadiendo varias solicitudes al backend en una sola en una pasarela que está cerca de los servicios.
 
 ## Problema
 
@@ -58,7 +58,7 @@ El equipo del backend también tiene un problema. Como la app conoce los cuatro 
 
 ## Solución
 
-Agrega un extremo de agregación a una pasarela que se ejecuta cerca de los servicios del backend. El cliente llama a ese extremo una vez. La pasarela:
+Añade un extremo de agregación a una pasarela que se ejecuta cerca de los servicios del backend. El cliente llama a ese extremo una vez. La pasarela:
 
 1. Autentica y analiza la solicitud.
 2. Emite las llamadas al backend, en paralelo donde son independientes y en secuencia donde una necesita la salida de otra.
@@ -198,9 +198,9 @@ Fíjate en la clasificación explícita de cada parte como obligatoria u opciona
 
 ## Cuándo no usarlo
 
-- El cliente y los servicios ya están en el mismo centro de datos, así que los viajes de ida y vuelta son baratos y la agregación agrega un salto sin ahorrar nada.
+- El cliente y los servicios ya están en el mismo centro de datos, así que los viajes de ida y vuelta son baratos y la agregación añade un salto sin ahorrar nada.
 - El cliente de verdad necesita solo un servicio por interacción. Enrútalo con el [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/).
-- La operación combinada debe ser atómica entre servicios. Agregar lecturas está bien; agregar escrituras que deben tener éxito o fallar juntas pide una [Saga](../saga/), no una pasarela que espera lo mejor.
+- La operación combinada debe ser atómica entre servicios. Añadir lecturas está bien; añadir escrituras que deben tener éxito o fallar juntas pide una [Saga](../saga/), no una pasarela que espera lo mejor.
 - La agregación necesita joins, ordenamientos o filtros pesados sobre conjuntos de datos grandes. Precalcúlala con una [Vista materializada](../vista-materializada/) en lugar de unir en el momento de la solicitud.
 - Cuando un solo equipo de pasarela compartida sería dueño de cada agregación para cada cliente. Eso recrea un cuello de botella central; empuja la agregación a BFF por cliente o a los servicios dueños.
 
@@ -214,7 +214,7 @@ Fíjate en la clasificación explícita de cada parte como obligatoria u opciona
 | Un lugar central para la política de fallos parciales y la forma de las respuestas | Una capa de agregación compartida puede volverse un nuevo monolito |
 | Cargas útiles más pequeñas y con la forma del cliente | Los errores se vuelven más difíciles de diagnosticar sin trazado distribuido |
 
-La tensión central está entre la simplicidad del cliente y la responsabilidad de la pasarela. Cada agregación que agregas hace a los clientes más simples y rápidos, y cada una también mueve conocimiento sobre varios servicios a un componente que debe cambiar cada vez que cualquiera de ellos cambia. Mantén delgadas las agregaciones (llamar, combinar, dar forma), asígnale a cada una un dueño claro y resiste la tentación de poner ahí reglas de negocio. Cuando la lógica empieza a tomar decisiones sobre los pedidos en lugar de solo combinarlos, pertenece a un servicio.
+La tensión central está entre la simplicidad del cliente y la responsabilidad de la pasarela. Cada agregación que añades hace a los clientes más simples y rápidos, y cada una también mueve conocimiento sobre varios servicios a un componente que debe cambiar cada vez que cualquiera de ellos cambia. Mantén delgadas las agregaciones (llamar, combinar, dar forma), asígnale a cada una un dueño claro y resiste la tentación de poner ahí reglas de negocio. Cuando la lógica empieza a tomar decisiones sobre los pedidos en lugar de solo combinarlos, pertenece a un servicio.
 
 ## Notas de implementación
 

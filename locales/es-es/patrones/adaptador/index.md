@@ -73,7 +73,7 @@ Los participantes son:
 
 El libro describe dos formas. Un *adaptador de objeto* guarda el adaptado en un campo y delega en él, que es la forma de [composición de objetos](https://en.wikipedia.org/wiki/Object_composition) que se muestra aquí y la que usarás casi siempre. Un *adaptador de clase* hereda del adaptado e implementa el objetivo al mismo tiempo; necesita herencia múltiple o un adaptado que sea una clase que puedas extender, y acopla el adaptador a los detalles internos del adaptado. En TypeScript, prefiere los adaptadores de objeto.
 
-Es fácil confundir el Adaptador con sus vecinos estructurales, así que ayuda compararlos por lo que le hacen a la interfaz. Un adaptador *cambia* una interfaz para que coincida con una existente. Una [Fachada](../fachada/) *define una interfaz nueva y más simple* sobre todo un subsistema. Un [Decorador](../decorador/) *conserva* la interfaz y agrega comportamiento. Un [Proxy](../proxy/) *conserva* la interfaz y controla el acceso. Un [Puente](../puente/) se diseña desde el principio para que la abstracción y la implementación varíen por separado, mientras que un adaptador suele aplicarse después para que piezas existentes encajen.
+Es fácil confundir el Adaptador con sus vecinos estructurales, así que ayuda compararlos por lo que le hacen a la interfaz. Un adaptador *cambia* una interfaz para que coincida con una existente. Una [Fachada](../fachada/) *define una interfaz nueva y más simple* sobre todo un subsistema. Un [Decorador](../decorador/) *conserva* la interfaz y añade comportamiento. Un [Proxy](../proxy/) *conserva* la interfaz y controla el acceso. Un [Puente](../puente/) se diseña desde el principio para que la abstracción y la implementación varíen por separado, mientras que un adaptador suele aplicarse después para que piezas existentes encajen.
 
 ## Estructura
 
@@ -216,14 +216,14 @@ Los adaptadores no siempre son clases. Una función que convierte una convenció
 - Esperas cambiar de proveedor y quieres que las peculiaridades de cada uno queden confinadas en una clase.
 - Necesitas convertir convenciones de llamada: callbacks a promesas, streams a iterables asíncronos, síncrono a asíncrono, API paginadas a iteradores.
 - Quieres que varias clases similares pero con formas distintas se puedan usar a través de una sola interfaz.
-- Estás migrando de una API vieja a una nueva y quieres que los llamadores sigan funcionando mientras cambias la implementación por debajo.
+- Estás migrando de una API antigua a una nueva y quieres que los llamadores sigan funcionando mientras cambias la implementación por debajo.
 
 ## Cuándo no usarlo
 
 - Controlas ambos lados y la diferencia es pequeña. Cambia uno de ellos; un adaptador solo preserva una inconsistencia que podrías eliminar.
 - El objetivo es simplificar un subsistema grande y complejo para tus llamadores. Eso es una [Fachada](../fachada/), aunque fachadas y adaptadores a menudo conviven.
 - Todo el modelo del otro sistema difiere del tuyo, no solo su interfaz (conceptos, ciclos de vida e invariantes distintos). Una sola clase adaptadora no va a sostener esa traducción; necesitas una [Capa anticorrupción](../capa-anticorrupción/), que se construye con adaptadores, traductores y fachadas.
-- Quieres agregar comportamiento (caché, logging, reintentos) sin cambiar la interfaz. Eso es un [Decorador](../decorador/) o un [Proxy](../proxy/).
+- Quieres añadir comportamiento (caché, logging, reintentos) sin cambiar la interfaz. Eso es un [Decorador](../decorador/) o un [Proxy](../proxy/).
 - Las capacidades del adaptado no encajan en absoluto con el objetivo. Si el adaptador necesita simular la mitad de los métodos o lanzar «no soportado», la interfaz objetivo está mal.
 - Estás integrando a nivel de infraestructura, por ejemplo exponiendo las métricas de una aplicación heredada en un formato estándar. Eso es un [Contenedor adaptador](../contenedor-adaptador/), un patrón de despliegue, y no una clase.
 
@@ -237,7 +237,7 @@ Los adaptadores no siempre son clases. Una función que convierte una convenció
 | Los proveedores se pueden intercambiar o ejecutar en paralelo | Muchos adaptadores para muchos proveedores implican muchas traducciones que mantener correctas a través de las actualizaciones de los SDK |
 | Hace que las integraciones se puedan probar mediante falsos del objetivo | Una interfaz objetivo moldeada por un adaptado puede ser difícil de satisfacer para el siguiente |
 
-La tensión central está entre el aislamiento y la fidelidad. Cuanto más traduce un adaptador, mejor protegido queda tu código del modelo del otro lado, y más detalle y capacidad de ese lado se pierde o se aplana. Un buen adaptador traduce exactamente lo que tu objetivo necesita, mapea los errores a categorías sobre las que tus llamadores actúan y conserva el error original adjunto (como el `cause` de arriba) para diagnóstico. Cuando te descubras agregando métodos al objetivo que solo un adaptado soporta, revisa el objetivo, no el adaptador.
+La tensión central está entre el aislamiento y la fidelidad. Cuanto más traduce un adaptador, mejor protegido queda tu código del modelo del otro lado, y más detalle y capacidad de ese lado se pierde o se aplana. Un buen adaptador traduce exactamente lo que tu objetivo necesita, mapea los errores a categorías sobre las que tus llamadores actúan y conserva el error original adjunto (como el `cause` de arriba) para diagnóstico. Cuando te descubras añadiendo métodos al objetivo que solo un adaptado soporta, revisa el objetivo, no el adaptador.
 
 ## Notas de implementación
 
@@ -260,7 +260,7 @@ La tensión central está entre el aislamiento y la fidelidad. Cuanto más tradu
 ## Patrones relacionados
 
 - [Fachada](../fachada/): define una interfaz nueva y más simple sobre un subsistema; el Adaptador hace que una interfaz existente coincida con otra que ya tienes.
-- [Decorador](../decorador/): conserva la interfaz y agrega comportamiento; el Adaptador cambia la interfaz.
+- [Decorador](../decorador/): conserva la interfaz y añade comportamiento; el Adaptador cambia la interfaz.
 - [Proxy](../proxy/): conserva la interfaz y controla el acceso al sujeto.
 - [Puente](../puente/): separa abstracción e implementación por diseño, desde el principio; el Adaptador concilia clases existentes después del hecho.
 - [Capa anticorrupción](../capa-anticorrupción/): toda una capa de traducción entre contextos delimitados, construida normalmente con adaptadores y fachadas.

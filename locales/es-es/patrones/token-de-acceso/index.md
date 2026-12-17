@@ -49,7 +49,7 @@ En un monolito, un objeto de sesión en memoria le decía a cada módulo quién 
 - **La autenticación pertenece a un solo lugar.** Los flujos de inicio de sesión, la autenticación multifactor y la gestión de sesiones son difíciles de hacer bien y no deberían volver a implementarse en cada servicio.
 - **La autorización a menudo es específica del dominio.** Las revisiones de propiedad necesitan datos que solo tiene el servicio dueño.
 - **Los servicios no deben confiar en la red.** Una postura de [confianza cero](https://en.wikipedia.org/wiki/Zero_trust_security_model) supone que una persona atacante puede ya estar adentro.
-- **Las llamadas por solicitud a un servicio de identidad son costosas.** Agregan latencia y hacen del servicio de identidad un punto único de fallo para cada solicitud.
+- **Las llamadas por solicitud a un servicio de identidad son costosas.** Añaden latencia y hacen del servicio de identidad un punto único de fallo para cada solicitud.
 - **La revocación todavía debe funcionar.** Una persona usuaria que cierra sesión o se desactiva debería perder el acceso razonablemente rápido.
 - **Los tokens se filtran.** Los registros, los informes de errores y las herramientas de depuración capturan encabezados; lo que sea que pongas en un token, supón que alguien acabará leyéndolo.
 
@@ -281,7 +281,7 @@ La tensión central está entre la autonomía y el control. Los tokens firmados 
 - [Guardián](../guardián/): un host dedicado que valida y sanea las solicitudes antes de que lleguen a los servicios; vigila el perímetro, mientras que el token de acceso lleva la identidad más allá de él.
 - [Clave de valet](../clave-de-valet/): un token que le otorga a un cliente acceso directo y restringido a un solo recurso, no una declaración de la identidad de quien llama.
 - [Chasis de microservicios](../chasis-de-microservicios/): el hogar natural del middleware de verificación de tokens.
-- [Malla de servicios](../malla-de-servicios/): agrega identidad de carga de trabajo con TLS mutuo y puede validar los tokens en el sidecar.
+- [Malla de servicios](../malla-de-servicios/): añade identidad de carga de trabajo con TLS mutuo y puede validar los tokens en el sidecar.
 
 ## Referencias y lecturas adicionales
 

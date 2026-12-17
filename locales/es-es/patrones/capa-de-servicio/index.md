@@ -53,7 +53,7 @@ El modelo de dominio está bien. Lo que falta es un solo lugar que diga «esto e
 - **Las transacciones necesitan un dueño.** Alguien debe decidir dónde empieza y termina una transacción. Los controladores son el lugar equivocado, y los objetos de dominio no deberían saber de transacciones.
 - **Los efectos secundarios abarcan varios sistemas.** Una operación a menudo toca la base de datos, un intermediario de mensajes, el correo y un proveedor de pagos. Coordinarlos es lógica de aplicación, no lógica de dominio.
 - **La seguridad y la validación se repiten.** Las verificaciones de autorización y la validación de la entrada pertenecen a la frontera, una sola vez.
-- **Delgada es bueno, vacía es un desperdicio.** Una capa que solo reenvía llamadas agrega indirección sin valor.
+- **Delgada es bueno, vacía es un desperdicio.** Una capa que solo reenvía llamadas añade indirección sin valor.
 - **La lógica de dominio debe quedarse en el dominio.** El código de coordinación que empieza a tomar decisiones de negocio lleva a un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
 
 ## Solución
@@ -238,13 +238,13 @@ El controlador conoce HTTP y nada de transacciones. El trabajo de importación c
 - Una aplicación pequeña con un solo cliente y lógica simple, donde los controladores que llaman directamente a guiones de transacción son lo bastante claros.
 - Cuando cada método de servicio solo reenviaría una llamada a un método de dominio, sin transacción, autorización ni efectos secundarios. Esa capa es pura sobrecarga.
 - Como lugar para poner reglas de negocio porque es conveniente. Las reglas que pertenecen al negocio pertenecen al dominio; subirlas produce un [Modelo de dominio anémico](../modelo-de-dominio-anémico/).
-- Como frontera de red por defecto. Una capa de servicio es una API dentro del proceso; volver remota cada llamada agrega latencia y modos de fallo. Agrega la comunicación remota de forma deliberada.
+- Como frontera de red por defecto. Una capa de servicio es una API dentro del proceso; volver remota cada llamada añade latencia y modos de fallo. Añade la comunicación remota de forma deliberada.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Una implementación de cada caso de uso para todos los clientes | Agrega una capa, y su indirección, a cada solicitud |
+| Una implementación de cada caso de uso para todos los clientes | Añade una capa, y su indirección, a cada solicitud |
 | Un dueño claro de las transacciones y los efectos secundarios | Riesgo de convertirse en un basurero de lógica de negocio |
 | Un lugar central para la autorización y la validación de la entrada | Puede crecer hasta volverse «servicios dios» enormes si no se divide por caso de uso o área |
 | El modelo de dominio queda libre de preocupaciones de infraestructura | Los servicios delgados pueden parecer código repetitivo en aplicaciones simples |

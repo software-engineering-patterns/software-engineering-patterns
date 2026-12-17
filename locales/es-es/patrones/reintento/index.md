@@ -36,7 +36,7 @@ Reintento con retroceso (retry with backoff), reintento automático (automatic r
 
 ## Intención
 
-Permitir que una aplicación sobreviva a los fallos de corta duración en las llamadas remotas (conexiones caídas, indisponibilidad breve, limitación momentánea) sin mostrárselas a las personas usuarias, mientras se mantienen bajo un control firme la carga y la latencia extra que agregan los reintentos.
+Permitir que una aplicación sobreviva a los fallos de corta duración en las llamadas remotas (conexiones caídas, indisponibilidad breve, limitación momentánea) sin mostrárselas a las personas usuarias, mientras se mantienen bajo un control firme la carga y la latencia extra que añaden los reintentos.
 
 ## Problema
 
@@ -243,17 +243,17 @@ Unas cuantas cosas hacen trabajo real aquí. Cada intento tiene su propio tiempo
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Oculta los fallos transitorios que de otro modo llegarían a las personas usuarias | Agrega latencia a cada solicitud que falla y luego se reintenta |
-| Barato de agregar, en especial mediante una biblioteca | Multiplica la carga sobre una dependencia en problemas |
+| Oculta los fallos transitorios que de otro modo llegarían a las personas usuarias | Añade latencia a cada solicitud que falla y luego se reintenta |
+| Barato de añadir, en especial mediante una biblioteca | Multiplica la carga sobre una dependencia en problemas |
 | Mejora las tasas de éxito del trabajo en segundo plano y por lotes | Arriesga efectos secundarios duplicados en operaciones no idempotentes |
 | Funciona con pistas del servidor como `Retry-After` | Puede ocultar problemas reales a menos que se midan los reintentos |
 | Se compone con los tiempos de espera, los interruptores y el retroceso | Los reintentos apilados entre capas se amplifican de forma exponencial |
 
-La tensión central está entre la persistencia y la contención. Cada reintento aumenta la probabilidad de que esta solicitud tenga éxito, y cada reintento agrega carga justo en el momento en que la dependencia es menos capaz de absorberla. Cuando los fallos son raros e independientes, los reintentos son casi gratis y muy eficaces. Cuando los fallos están correlacionados (una interrupción real), los reintentos de miles de clientes se vuelven una [Tormenta de reintentos](../tormenta-de-reintentos/). Las buenas políticas lo resuelven reintentando un poco, retrocediendo rápido, limitando el tráfico total de reintentos y entregando los fallos sostenidos a un interruptor automático.
+La tensión central está entre la persistencia y la contención. Cada reintento aumenta la probabilidad de que esta solicitud tenga éxito, y cada reintento añade carga justo en el momento en que la dependencia es menos capaz de absorberla. Cuando los fallos son raros e independientes, los reintentos son casi gratis y muy eficaces. Cuando los fallos están correlacionados (una interrupción real), los reintentos de miles de clientes se vuelven una [Tormenta de reintentos](../tormenta-de-reintentos/). Las buenas políticas lo resuelven reintentando un poco, retrocediendo rápido, limitando el tráfico total de reintentos y entregando los fallos sostenidos a un interruptor automático.
 
 ## Notas de implementación
 
-- **Usa un presupuesto de reintentos.** Además de los límites de intentos por solicitud, limita los reintentos como fracción del tráfico total (por ejemplo, los reintentos pueden agregar como mucho un 10 por ciento al volumen de solicitudes). Algunas service meshes y los kits de desarrollo de software (SDKs) de Amazon Web Services (AWS) usan un token bucket para esto, así que los reintentos se detienen de forma automática cuando fallan la mayoría de las llamadas.
+- **Usa un presupuesto de reintentos.** Además de los límites de intentos por solicitud, limita los reintentos como fracción del tráfico total (por ejemplo, los reintentos pueden añadir como mucho un 10 por ciento al volumen de solicitudes). Algunas service meshes y los kits de desarrollo de software (SDKs) de Amazon Web Services (AWS) usan un token bucket para esto, así que los reintentos se detienen de forma automática cuando fallan la mayoría de las llamadas.
 - **Reintenta en una sola capa.** En una cadena de servicios, reintenta en el borde o en el cliente de la dependencia, no en ambos. Pasa hacia abajo el plazo restante con la [Propagación de plazos](../propagación-de-plazos/) para que las capas internas no reintenten más allá de él.
 - **Haz idempotente la operación primero.** Los reintentos sin idempotencia son un generador de efectos secundarios duplicados. Genera la clave una vez, antes del primer intento, y reutilízala en cada intento.
 - **Distingue los tiempos de espera en lecturas y escrituras.** Una lectura que agotó su tiempo de espera siempre es segura de reintentar. Una escritura que agotó su tiempo de espera es segura solo con deduplicación.

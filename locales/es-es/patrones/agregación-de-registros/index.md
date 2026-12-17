@@ -17,7 +17,7 @@ tags:
   - operations
 related:
   - registro-estructurado
-  - rastreo-distribuido
+  - trazado-distribuido
   - identificador-de-correlación
   - métricas-de-aplicación
   - seguimiento-de-excepciones
@@ -71,7 +71,7 @@ Los participantes son:
 - **Almacenamiento e índice**: un índice de texto completo (Elasticsearch, OpenSearch), un almacén de objetos indexado por etiquetas (Grafana Loki) o una base de datos columnar, por lo general con niveles caliente, tibio y de archivo.
 - **Consulta, visualización y alertas**: donde las personas y las reglas de alerta leen los datos.
 
-El patrón no dicta un formato de log, pero su valor depende mucho de uno. Agregar líneas de texto libre te da un grep sobre toda la flota. Agregar eventos estructurados con nombres de campos consistentes te da una base de datos consultable de todo lo que hizo tu sistema.
+El patrón no dicta un formato de log, pero su valor depende mucho de uno. Añadir líneas de texto libre te da un grep sobre toda la flota. Añadir eventos estructurados con nombres de campos consistentes te da una base de datos consultable de todo lo que hizo tu sistema.
 
 ## Estructura
 
@@ -268,7 +268,7 @@ Una vez que estos eventos llegan al almacén central, la pregunta del correo dup
 - Para una sola aplicación pequeña en un servidor de larga vida, donde los archivos locales con rotación y `grep` te sirven bien y un pipeline es puro overhead.
 - Como tu fuente principal de números. Contar peticiones o calcular percentiles de latencia a partir de los logs es lento y caro; emite [Métricas de aplicación](../métricas-de-aplicación/) en su lugar.
 - Como sistema de registro para eventos críticos del negocio como los pagos o el acceso a datos regulados. Los pipelines descartan y muestrean; usa una [Pista de auditoría](../pista-de-auditoría/) con sus propias garantías de durabilidad.
-- Para la salida de depuración de alto volumen que nunca vas a consultar. Agregarla cuesta dinero real; déjala apagada, o muestréala en el origen.
+- Para la salida de depuración de alto volumen que nunca vas a consultar. Añadirla cuesta dinero real; déjala apagada, o muestréala en el origen.
 - Cuando las reglas de residencia de datos prohíben mover ciertos logs a una región central, a menos que diseñes almacenes regionales y consultas federadas.
 
 ## Ventajas y desventajas
@@ -287,7 +287,7 @@ La tensión central está entre la completitud y el coste. Cada campo que conser
 
 - **Escribe a stdout, no a la red, en los servicios de larga duración.** Deja que el agente de la plataforma se encargue del búfer, los reintentos y la contrapresión. Envía directamente solo donde no exista un agente, como en el ejemplo.
 - **Nunca bloquees el camino de la petición por los logs.** Los búferes deben estar acotados, y la política cuando se llenan (descartar primero la depuración, contar las pérdidas) debe ser deliberada.
-- **Incluye campos de correlación en todas partes.** Un ID de petición o, mejor, el trace ID del [Rastreo distribuido](../rastreo-distribuido/) te permite pasar de un trace a sus logs. Consulta también [Identificador de correlación](../identificador-de-correlación/).
+- **Incluye campos de correlación en todas partes.** Un ID de petición o, mejor, el trace ID del [Trazado distribuido](../trazado-distribuido/) te permite pasar de un trace a sus logs. Consulta también [Identificador de correlación](../identificador-de-correlación/).
 - **Oculta de forma central y en el origen.** Oculta en la aplicación, donde conoces la semántica, y otra vez en la etapa de procesamiento como red de seguridad. El OWASP Logging Cheat Sheet lista lo que nunca se debe registrar.
 - **Poneos de acuerdo en los nombres de los campos.** Adopta un esquema compartido, como las convenciones semánticas de OpenTelemetry o el Elastic Common Schema, para que `service.name` signifique lo mismo en todas partes.
 - **Usa marcas de tiempo en UTC con precisión de fracciones de segundo**, generadas por el productor, y mantén sana la sincronización de relojes en los hosts.
@@ -306,7 +306,7 @@ La tensión central está entre la completitud y el coste. Cada campo que conser
 ## Patrones relacionados
 
 - [Registro estructurado](../registro-estructurado/): el formato que convierte los logs agregados de texto en eventos consultables; casi siempre se usan juntos.
-- [Rastreo distribuido](../rastreo-distribuido/): da el trace ID que une las líneas de log de muchos servicios a una sola petición.
+- [Trazado distribuido](../trazado-distribuido/): da el trace ID que une las líneas de log de muchos servicios a una sola petición.
 - [Identificador de correlación](../identificador-de-correlación/): el ID compartido mínimo que hace posibles las búsquedas de logs entre servicios.
 - [Métricas de aplicación](../métricas-de-aplicación/): la señal más barata para contar y alertar; los logs explican lo que las métricas detectan.
 - [Seguimiento de excepciones](../seguimiento-de-excepciones/): agrupa y deduplica los errores, algo que los logs agregados en bruto hacen mal.

@@ -49,7 +49,7 @@ A los equipos no les falta habilidad. Les falta independencia. La publicación d
 - **Distintas necesidades de escalado y fiabilidad.** La búsqueda, el pago y los informes tienen perfiles de carga y de disponibilidad muy distintos.
 - **Aislamiento de fallos.** Una fuga de memoria en una capacidad no debería tumbar a otra.
 - **Ajuste de la tecnología.** A veces una capacidad se beneficia de un lenguaje, un runtime o un almacén de datos distinto.
-- **La distribución es cara.** Las llamadas de red fallan, agregan latencia y no pueden compartir una transacción de base de datos. Se aplican todas las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).
+- **La distribución es cara.** Las llamadas de red fallan, añaden latencia y no pueden compartir una transacción de base de datos. Se aplican todas las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).
 - **Madurez operativa.** Decenas de desplegables necesitan despliegue automatizado, supervisión, rastreo y responsables de guardia.
 
 ## Solución
@@ -68,7 +68,7 @@ Descompón la aplicación por capacidad de negocio o por subdominio del diseño 
 Los participantes son:
 
 - **Servicios**: cada uno es un proceso desplegable con su propia API y su almacén de datos privado.
-- **Pasarela de API** o [Backends para frontends](../backends-para-frontends/): un solo punto de entrada para los clientes que enruta y agrega (ver [Pasarela de API](../pasarela-de-api/)).
+- **Pasarela de API** o [Backends para frontends](../backends-para-frontends/): un solo punto de entrada para los clientes que enruta y añade (ver [Pasarela de API](../pasarela-de-api/)).
 - **Canales de comunicación**: HTTP o gRPC síncronos para las consultas, y eventos asíncronos para propagar los cambios (ver [Arquitectura dirigida por eventos](../arquitectura-dirigida-por-eventos/)).
 - **Plataforma**: descubrimiento de servicios, configuración, pipelines de despliegue, observabilidad y a menudo una [Malla de servicios](../malla-de-servicios/).
 
@@ -214,7 +214,7 @@ Fíjate en lo que el código no hace. No hace joins contra las tablas de inventa
 - Varios equipos (como guía aproximada, más de dos o tres) trabajan en un solo producto y las publicaciones compartidas los frenan.
 - Partes del sistema tienen necesidades claramente distintas de escalado, disponibilidad, seguridad o cumplimiento.
 - Las fronteras del dominio se entienden bien, idealmente ya probadas como módulos en un monolito.
-- Tienes, o vas a construir, la plataforma: despliegue automatizado, logs y métricas centralizados, [Rastreo distribuido](../rastreo-distribuido/) y responsables de guardia por servicio.
+- Tienes, o vas a construir, la plataforma: despliegue automatizado, logs y métricas centralizados, [Trazado distribuido](../trazado-distribuido/) y responsables de guardia por servicio.
 - Estás reemplazando de forma incremental un sistema heredado y puedes ir separando capacidades una por una con una [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/).
 
 ## Cuándo no usarlo

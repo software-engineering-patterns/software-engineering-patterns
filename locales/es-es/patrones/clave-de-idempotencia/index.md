@@ -60,7 +60,7 @@ El mismo problema aparece sin que intervenga ninguna persona: un balanceador de 
 - **Los reintentos son esenciales para la fiabilidad.** Los fallos transitorios son comunes, y negarse a reintentar hace frágil al sistema.
 - **Algunas operaciones deben ocurrir como mucho una vez.** Cobrar dinero, enviar mercancía, emitir reembolsos y enviar notificaciones están visiblemente mal cuando se duplican.
 - **Las claves naturales de deduplicación son raras.** Dos pagos idénticos de 42,00 $ del mismo cliente con un minuto de diferencia pueden ser ambos legítimos, así que el servidor no puede deduplicar solo por la carga útil.
-- **El servidor debe guardar algo.** Recordar los resultados cuesta almacenamiento y agrega una escritura en el camino crítico.
+- **El servidor debe guardar algo.** Recordar los resultados cuesta almacenamiento y añade una escritura en el camino crítico.
 - **La concurrencia es real.** Un reintento puede llegar mientras el primer intento todavía se está ejecutando, así que una simple revisión de «¿ya vi esto?» no basta.
 - **Los efectos secundarios no siempre son locales.** Si la operación llama a un tercero, la propia transacción de la base de datos del servidor no puede cubrirlo.
 
@@ -334,7 +334,7 @@ Unos cuantos detalles importan. La clave se genera antes del bucle, nunca dentro
 
 ## Cuándo no usarlo
 
-- La operación ya es idempotente por naturaleza, como `PUT /users/42/email` con un valor completo, o `DELETE /carts/17`. Haz la operación idempotente por diseño en lugar de agregar una tabla de claves.
+- La operación ya es idempotente por naturaleza, como `PUT /users/42/email` con un valor completo, o `DELETE /carts/17`. Haz la operación idempotente por diseño en lugar de añadir una tabla de claves.
 - Una clave de negocio natural ya identifica la operación de forma única, como «una factura por pedido y mes de facturación». Una restricción de unicidad sobre esa clave es más simple y más fuerte.
 - Estás consumiendo mensajes de una cola. Usa el [Receptor idempotente](../receptor-idempotente/), con la clave en el ID del mensaje, que es la forma del lado de la mensajería de la misma idea.
 - Los duplicados son baratos e inofensivos, como un evento de analítica que igualmente se cuenta de forma aproximada.
@@ -344,7 +344,7 @@ Unos cuantos detalles importan. La clave se genera antes del bucle, nunca dentro
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los clientes pueden reintentar solicitudes que cambian el estado sin miedo a los duplicados | Agrega una escritura durable, y a menudo un candado, en cada solicitud protegida |
+| Los clientes pueden reintentar solicitudes que cambian el estado sin miedo a los duplicados | Añade una escritura durable, y a menudo un candado, en cada solicitud protegida |
 | Los reintentos devuelven el resultado original, así que los clientes ven un solo resultado consistente | El almacenamiento crece con el tráfico y necesita una política de retención y limpieza |
 | Funciona para operaciones sin una clave natural de deduplicación | La corrección depende de que los clientes reutilicen bien las claves, lo que no puedes hacer cumplir |
 | Se compone de punta a punta cuando los servicios posteriores también aceptan claves | La atomicidad entre el registro de la clave y los efectos secundarios externos es difícil |
@@ -359,7 +359,7 @@ La tensión central está entre lo que el servidor puede hacer atómico y lo que
 - **Decide qué resultados registrar.** Los éxitos y los errores deterministas del cliente (fallos de validación) son seguros de repetir. Los errores transitorios del servidor normalmente no: libera la clave para que un reintento se ejecute de nuevo.
 - **Maneja las caídas a la mitad de la operación.** Un candado con expiración (`lockedUntil` en el ejemplo) permite que un reintento posterior tome el control de un intento cuyo proceso murió. El texto de Brandur Leach sobre las claves al estilo de Stripe va más allá con «fases atómicas» y puntos de recuperación, para que un intento reanudado se salte los pasos que ya se confirmaron.
 - **Elige una ventana de retención.** Stripe documenta que las claves pueden podarse después de al menos 24 horas. Tu ventana debe exceder el horizonte de reintentos más largo de tus clientes, incluidas las colas móviles fuera de línea.
-- **Señala las repeticiones.** Algunas APIs agregan un encabezado de respuesta que indica un resultado repetido. Ayuda a depurar sin cambiar la lógica del cliente.
+- **Señala las repeticiones.** Algunas APIs añaden un encabezado de respuesta que indica un resultado repetido. Ayuda a depurar sin cambiar la lógica del cliente.
 - **No la confundas con el trazado.** Un [Identificador de correlación](../identificador-de-correlación/) une mensajes o líneas de registro relacionados y se espera que se repita a lo largo de muchos saltos; una clave de idempotencia identifica una operación lógica y cambia cada vez que la persona usuaria pretende una nueva.
 - **Prueba los caminos feos.** Simula una respuesta perdida después de la confirmación, dos solicitudes concurrentes con la misma clave, una clave reutilizada con un cuerpo distinto y una caída del proceso entre la llamada al proveedor y `complete`. Un reloj inyectable hace que la expiración del candado sea probable sin dormir.
 

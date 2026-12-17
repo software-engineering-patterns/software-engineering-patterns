@@ -46,11 +46,11 @@ Los relojes lógicos como un [Reloj de Lamport](../reloj-de-lamport/) ordenaría
 
 ## Contexto y fuerzas
 
-- **Los relojes no coinciden.** La sincronización reduce el desfase pero nunca lo elimina; la deriva, el retraso de la red y el leap smearing agregan error.
+- **Los relojes no coinciden.** La sincronización reduce el desfase pero nunca lo elimina; la deriva, el retraso de la red y el leap smearing añaden error.
 - **El orden en tiempo real les importa a las personas usuarias.** Después de que se confirma una escritura, cada lectura posterior en cualquier lugar debería verla.
 - **La coordinación es cara entre regiones.** Un viaje de ida y vuelta entre continentes cuesta decenas de milisegundos; evitar uno por lectura es valioso.
 - **La incertidumbre puede medirse.** Una buena infraestructura de tiempo puede informar no solo de la hora sino de lo equivocada que podría estar.
-- **Esperar cuesta latencia.** Cada milisegundo de incertidumbre se vuelve un milisegundo agregado a las escrituras, a las lecturas o a ambas.
+- **Esperar cuesta latencia.** Cada milisegundo de incertidumbre se vuelve un milisegundo añadido a las escrituras, a las lecturas o a ambas.
 - **Las cotas deben ser fiables.** Si el error real alguna vez supera la cota informada, la garantía se rompe en silencio.
 
 ## Solución

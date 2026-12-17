@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La puntuación de un modelo en el conjunto de prueba describe el mundo tal como era cuando se recopilaron los datos. La evaluación continua del modelo sigue midiendo el modelo desplegado después del lanzamiento: registra cada predicción, une esas predicciones con la verdad de referencia conforme llega, calcula las mismas métricas de calidad usadas al momento del entrenamiento y, mientras tanto, vigila las distribuciones de entrada y salida en busca de deriva. Cuando la calidad cae por debajo de un umbral acordado, el sistema alerta y dispara el reentrenamiento, en lugar de esperar a que lo note un cliente o un ejecutivo.
+La puntuación de un modelo en el conjunto de prueba describe el mundo tal como era cuando se recopilaron los datos. La evaluación continua del modelo sigue midiendo el modelo desplegado después del lanzamiento: registra cada predicción, une esas predicciones con la verdad de referencia conforme llega, calcula las mismas métricas de calidad usadas en el momento del entrenamiento y, mientras tanto, vigila las distribuciones de entrada y salida en busca de deriva. Cuando la calidad cae por debajo de un umbral acordado, el sistema alerta y dispara el reentrenamiento, en lugar de esperar a que lo note un cliente o un ejecutivo.
 
 ## También conocido como
 
@@ -274,7 +274,7 @@ Algunas decisiones aquí son deliberadas. Las métricas se calculan por versión
 - La relación que se modela es estable por construcción, por ejemplo un modelo que aproxima una simulación física fija; las revisiones puntuales pueden bastar.
 - La verdad de referencia nunca llega y no existe ningún sustituto razonable. La monitorización de deriva por sí sola todavía vale la pena, pero la evaluación continua completa no es posible; invierte primero en muestreo y etiquetado humano.
 - Quieres comparar dos modelos candidatos según los resultados del negocio. Eso son las [Pruebas A/B](../pruebas-a-b/), que pueden usar el mismo registro pero responden una pregunta distinta.
-- Solo necesitas saber si la infraestructura de servicio está operativa. El [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/) y las métricas de aplicación cubren eso de forma más barata.
+- Solo necesitas saber si la infraestructura de servicio está operativa. El [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/) y las métricas de aplicación cubren eso de forma más barata.
 
 ## Ventajas y desventajas
 

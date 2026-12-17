@@ -60,7 +60,7 @@ El SDP es fácil de confundir con sus hermanos. El [Principio de dependencias ac
 
 ## Ejemplo
 
-Una tienda en línea tiene estos componentes: `web-app`, `checkout`, `catalog`, `pricing`, `experiments` (pruebas A/B y banderas de funcionalidades), `analytics` y `shared-kernel`. `pricing` lo usan tanto checkout como catalog. Alguien agregó una dependencia de `pricing` a `experiments` para poder probar los descuentos.
+Una tienda en línea tiene estos componentes: `web-app`, `checkout`, `catalog`, `pricing`, `experiments` (pruebas A/B y banderas de funcionalidades), `analytics` y `shared-kernel`. `pricing` lo usan tanto checkout como catalog. Alguien añadió una dependencia de `pricing` a `experiments` para poder probar los descuentos.
 
 El verificador de abajo calcula la inestabilidad a partir de un grafo a nivel de componentes e informa de cada arista que apunta de un componente más estable a uno menos estable. Por simplicidad cuenta las aristas entre componentes en lugar de las clases, que es una aproximación común.
 
@@ -201,7 +201,7 @@ Corrige las violaciones moviendo la interfaz, no el código. El movimiento habit
 
 Haz abstractos los componentes estables. Un componente con `I` cercano a 0 es difícil de cambiar, así que debería contener cosas que rara vez necesitas cambiar: interfaces, tipos y reglas centrales. Ese es el [Principio de abstracciones estables](../principio-de-abstracciones-estables/), y es la razón por la que el SDP y el DIP funcionan juntos.
 
-Automatiza la verificación. Agrega el buscador de violaciones a la CI como una [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/), con una pequeña tolerancia para evitar oscilaciones con valores casi iguales, y aprieta poco a poco el recuento de violaciones hacia abajo.
+Automatiza la verificación. Añade el buscador de violaciones a la CI como una [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/), con una pequeña tolerancia para evitar oscilaciones con valores casi iguales, y aprieta poco a poco el recuento de violaciones hacia abajo.
 
 ## Mal uso y límites
 
@@ -209,7 +209,7 @@ La métrica es un indicador indirecto. Cuenta dependencias, no la frecuencia rea
 
 La estabilidad no es una virtud en sí misma. Un sistema en el que cada componente es máximamente estable no puede cambiar en absoluto. Martin señala que quieres una mezcla: componentes estables en el núcleo e inestables en los bordes, con las flechas yendo de los bordes hacia dentro. Es la misma forma que la [Arquitectura limpia](../arquitectura-limpia/) y su regla de dependencias.
 
-La inversión se puede exagerar. Introducir una interfaz en cada arista, «por si acaso», agrega indirección en todas partes y hace el código más difícil de leer. Invierte donde haya una violación real o una razón clara para esperar volatilidad.
+La inversión se puede exagerar. Introducir una interfaz en cada arista, «por si acaso», añade indirección en todas partes y hace el código más difícil de leer. Invierte donde haya una violación real o una razón clara para esperar volatilidad.
 
 El recuento importa. La definición original de Martin cuenta las clases que cruzan la frontera, mientras que muchas herramientas cuentan aristas entre componentes o archivos. Conteos distintos dan números distintos. Elige uno, aplícalo de forma consistente y compara los componentes entre sí en lugar de contra umbrales absolutos.
 
@@ -219,7 +219,7 @@ El recuento importa. La definición original de Martin cuenta las clases que cru
 | --- | --- |
 | Mantiene el código volátil fácil de cambiar y el código central aislado de él | Requiere decidir qué componentes deberían ser volátiles |
 | Da una regla medible y automatizable para la dirección de las dependencias | La métrica de inestabilidad es un indicador indirecto y puede engañar |
-| Reduce las publicaciones forzadas de los componentes muy usados | Corregir las violaciones agrega interfaces y código de cableado |
+| Reduce las publicaciones forzadas de los componentes muy usados | Corregir las violaciones añade interfaces y código de cableado |
 | Fomenta una arquitectura clara del núcleo hacia los bordes | Aplicado en exceso, lleva a indirección en todas partes |
 | Se combina de forma natural con el DIP y el Principio de abstracciones estables | Poco valor en sistemas pequeños o bases de código de un solo equipo |
 

@@ -3,7 +3,7 @@ title: Aplicación higuera estranguladora
 slug: aplicación-higuera-estranguladora
 category: architecture
 kind: pattern
-summary: Reemplaza un sistema heredado poco a poco, dirigiendo una capacidad a la vez a código nuevo detrás de un punto de entrada compartido, hasta que el sistema viejo pueda apagarse.
+summary: Reemplaza un sistema heredado poco a poco, dirigiendo una capacidad a la vez a código nuevo detrás de un punto de entrada compartido, hasta que el sistema antiguo pueda apagarse.
 aliases:
   - Higuera estranguladora
   - Aplicación estranguladora
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Una aplicación higuera estranguladora reemplaza un sistema heredado pieza por pieza. Pones una capa de enrutamiento frente al sistema viejo, construyes implementaciones nuevas de capacidades individuales y rediriges el tráfico de cada capacidad al código nuevo cuando está listo. El sistema heredado sigue ejecutando las partes que aún no se reemplazan, se encoge con el tiempo y al final se retira. Cada paso entrega valor y puede revertirse, lo que hace la migración mucho menos arriesgada que una reescritura.
+Una aplicación higuera estranguladora reemplaza un sistema heredado pieza por pieza. Pones una capa de enrutamiento frente al sistema antiguo, construyes implementaciones nuevas de capacidades individuales y rediriges el tráfico de cada capacidad al código nuevo cuando está listo. El sistema heredado sigue ejecutando las partes que aún no se reemplazan, se encoge con el tiempo y al final se retira. Cada paso entrega valor y puede revertirse, lo que hace la migración mucho menos arriesgada que una reescritura.
 
 ## También conocido como
 
@@ -45,14 +45,14 @@ Migrar fuera de un sistema heredado de forma incremental, para que el negocio ob
 
 El sitio de comercio electrónico de una cadena minorista funciona sobre un monolito de doce años. Gestiona el catálogo, la búsqueda, el carrito, el pago, los pedidos, las devoluciones y las cuentas de clientes en una sola base de código y una sola base de datos. Los despliegues ocurren una vez al mes tras un congelamiento de dos semanas. Pocas personas entienden el código de gestión de pedidos, y quienes lo escribieron originalmente ya se fueron.
 
-La dirección aprueba una reescritura. El plan es construir la plataforma nueva junto a la vieja durante dieciocho meses y luego hacer el cambio en un fin de semana. Al cabo de un año, la plataforma nueva cubre el 60 % de las funcionalidades, la vieja ha seguido cambiando porque el negocio no podía esperar (así que el objetivo sigue moviéndose), y nadie puede decir cuándo estará listo el 40 % restante. El cambio de fin de semana parece más aterrador cada mes, porque implica migrar a todos los clientes, todos los pedidos abiertos y todas las integraciones a la vez, sin vuelta atrás si algo sutil sale mal. Esta es la clásica [Reescritura total](../reescritura-total/), y es como fracasan muchos esfuerzos de modernización.
+La dirección aprueba una reescritura. El plan es construir la plataforma nueva junto a la antigua durante dieciocho meses y luego hacer el cambio en un fin de semana. Al cabo de un año, la plataforma nueva cubre el 60 % de las funcionalidades, la antigua ha seguido cambiando porque el negocio no podía esperar (así que el objetivo sigue moviéndose), y nadie puede decir cuándo estará listo el 40 % restante. El cambio de fin de semana parece más aterrador cada mes, porque implica migrar a todos los clientes, todos los pedidos abiertos y todas las integraciones a la vez, sin vuelta atrás si algo sutil sale mal. Esta es la clásica [Reescritura total](../reescritura-total/), y es como fracasan muchos esfuerzos de modernización.
 
 El equipo necesita una forma de salir del monolito que produzca software funcionando en producción cada pocas semanas, que le permita detenerse en cualquier punto con un sistema mejor que el que tenía al empezar, y que nunca apueste el negocio a un solo cambio.
 
 ## Contexto y fuerzas
 
 - **El sistema heredado funciona y genera dinero.** Detener su evolución por una reescritura larga rara vez es aceptable.
-- **El conocimiento está enterrado en el código viejo.** Las reglas que nadie documentó deben descubrirse y preservarse, a menudo una por una.
+- **El conocimiento está enterrado en el código antiguo.** Las reglas que nadie documentó deben descubrirse y preservarse, a menudo una por una.
 - **Los cambios grandes son arriesgados.** El riesgo crece con el tamaño del cambio y con el tiempo transcurrido desde la última retroalimentación real.
 - **La migración incremental tiene un coste de mantenimiento.** Operar dos sistemas, mantener sus datos consistentes y mantener una capa de enrutamiento requieren esfuerzo.
 - **Las costuras son desiguales.** Algunas capacidades son fáciles de separar; otras comparten tablas y transacciones con todo lo demás.
@@ -66,7 +66,7 @@ Pon una capa de intercepción, a menudo llamada fachada o proxy, entre los clien
 2. **Constrúyela de nuevo**, en la arquitectura nueva, con sus propios datos cuando sea posible.
 3. **Sincroniza los datos** que ambos sistemas todavía necesitan, usando eventos, [Captura de datos de cambios](../captura-de-datos-de-cambios/) o llamadas de vuelta al sistema heredado a través de una [Capa anticorrupción](../capa-anticorrupción/) para que los conceptos heredados no se filtren al modelo nuevo.
 4. **Redirige el tráfico** de esa capacidad en la capa de intercepción, de forma gradual si es posible, con un camino rápido de vuelta.
-5. **Elimina el código viejo** de esa capacidad cuando ya nada lo llame.
+5. **Elimina el código antiguo** de esa capacidad cuando ya nada lo llame.
 
 Los participantes son:
 
@@ -76,7 +76,7 @@ Los participantes son:
 - **Sincronización de datos**: mantiene consistentes los datos compartidos en ambas direcciones durante la transición.
 - **Controles de enrutamiento**: interruptores y porcentajes por ruta, a menudo gestionados por un sistema de [Interruptor de funcionalidades](../interruptor-de-funcionalidades/), para un despliegue gradual y una reversión rápida.
 
-Es fácil confundir el patrón con tres parientes cercanos. [Rama por abstracción](../rama-por-abstracción/) hace el mismo reemplazo gradual *dentro* de una sola base de código, detrás de una interfaz, cuando lo que reemplazas no tiene un punto de entrada externo que interceptar. [Ejecución en paralelo](../ejecución-en-paralelo/) envía la misma solicitud a la implementación vieja y a la nueva y compara sus resultados antes de confiar en la nueva; es un paso de verificación útil dentro de una migración estranguladora, no un sustituto de ella. [Expandir y contraer](../expandir-y-contraer/) resuelve el mismo problema para un esquema de base de datos o un contrato de API. Una migración real normalmente usa los cuatro.
+Es fácil confundir el patrón con tres parientes cercanos. [Rama por abstracción](../rama-por-abstracción/) hace el mismo reemplazo gradual *dentro* de una sola base de código, detrás de una interfaz, cuando lo que reemplazas no tiene un punto de entrada externo que interceptar. [Ejecución en paralelo](../ejecución-en-paralelo/) envía la misma solicitud a la implementación antigua y a la nueva y compara sus resultados antes de confiar en la nueva; es un paso de verificación útil dentro de una migración estranguladora, no un sustituto de ella. [Expandir y contraer](../expandir-y-contraer/) resuelve el mismo problema para un esquema de base de datos o un contrato de API. Una migración real normalmente usa los cuatro.
 
 El nombre viene de las higueras estranguladoras, que Fowler vio en la selva tropical de Queensland. Una [higuera estranguladora](https://en.wikipedia.org/wiki/Strangler_fig) germina en las ramas altas de un árbol anfitrión, hace crecer raíces hasta el suelo y rodea poco a poco al anfitrión hasta que este muere y la higuera queda en pie por sí sola.
 
@@ -92,7 +92,7 @@ flowchart LR
     L <-->|anti-corruption layer| N2
 ```
 
-Los clientes ven un solo punto de entrada y no saben qué sistema los atiende. La tabla de enrutamiento envía las capacidades totalmente migradas a los servicios nuevos, las parcialmente migradas a los servicios nuevos para una parte de las personas usuarias, y todo lo demás al monolito. Los datos fluyen entre los sistemas viejo y nuevo por canales de sincronización hasta que el lado heredado ya no los necesita. Con el tiempo, la caja heredada gestiona cada vez menos, y el último paso es eliminarla y, si para entonces ya no aporta nada, también la capa de intercepción.
+Los clientes ven un solo punto de entrada y no saben qué sistema los atiende. La tabla de enrutamiento envía las capacidades totalmente migradas a los servicios nuevos, las parcialmente migradas a los servicios nuevos para una parte de las personas usuarias, y todo lo demás al monolito. Los datos fluyen entre los sistemas antiguo y nuevo por canales de sincronización hasta que el lado heredado ya no los necesita. Con el tiempo, la caja heredada gestiona cada vez menos, y el último paso es eliminarla y, si para entonces ya no aporta nada, también la capa de intercepción.
 
 ## Ejemplo
 
@@ -205,7 +205,7 @@ export async function onRequest(request: Request): Promise<Response> {
 }
 ```
 
-Observa los límites deliberados. Solo las lecturas recurren al sistema heredado ante errores, porque repetir una escritura contra un segundo sistema podría cobrar una tarjeta dos veces. El pago todavía no se enruta en absoluto, porque las escrituras de pedidos aún pertenecen a la base de datos del monolito; moverlas es un paso posterior que requiere que el nuevo servicio de pedidos sea dueño de los datos de pedidos y publique los cambios de los que el monolito todavía depende. Y el registro por ruta y por destino es lo que te permite comparar tasas de error y latencia entre lo viejo y lo nuevo antes de subir un porcentaje.
+Observa los límites deliberados. Solo las lecturas recurren al sistema heredado ante errores, porque repetir una escritura contra un segundo sistema podría cobrar una tarjeta dos veces. El pago todavía no se enruta en absoluto, porque las escrituras de pedidos aún pertenecen a la base de datos del monolito; moverlas es un paso posterior que requiere que el nuevo servicio de pedidos sea dueño de los datos de pedidos y publique los cambios de los que el monolito todavía depende. Y el registro por ruta y por destino es lo que te permite comparar tasas de error y latencia entre lo antiguo y lo nuevo antes de subir un porcentaje.
 
 ## Cuándo usarlo
 
@@ -227,8 +227,8 @@ Observa los límites deliberados. Solo las lecturas recurren al sistema heredado
 | Ventajas | Desventajas |
 | --- | --- |
 | El valor llega a producción pronto y de forma continua | Dos sistemas se ejecutan, y se pagan, durante toda la transición |
-| El riesgo se limita a una capacidad a la vez, con reversión rápida | La sincronización de datos entre lo viejo y lo nuevo suele ser la parte más difícil |
-| El comportamiento heredado se descubre y preserva de forma incremental | La capa de intercepción agrega latencia, un punto de fallo y trabajo operativo |
+| El riesgo se limita a una capacidad a la vez, con reversión rápida | La sincronización de datos entre lo antiguo y lo nuevo suele ser la parte más difícil |
+| El comportamiento heredado se descubre y preserva de forma incremental | La capa de intercepción añade latencia, un punto de fallo y trabajo operativo |
 | La migración puede pausarse o detenerse con un sistema mejor que antes | Los cambios transversales deben hacerse en ambos sistemas durante la transición |
 | Lo aprendido en las primeras rebanadas mejora las siguientes | Las migraciones pueden estancarse y dejar un híbrido permanente |
 
@@ -255,7 +255,7 @@ La tensión central está entre la seguridad de los pasos pequeños y el coste d
 ## Patrones relacionados
 
 - [Rama por abstracción](../rama-por-abstracción/): la contraparte dentro de la base de código, que reemplaza un componente detrás de una interfaz cuando no hay una costura externa.
-- [Ejecución en paralelo](../ejecución-en-paralelo/): ejecuta lo viejo y lo nuevo en paralelo y compara resultados, un paso de verificación dentro de una migración estranguladora.
+- [Ejecución en paralelo](../ejecución-en-paralelo/): ejecuta lo antiguo y lo nuevo en paralelo y compara resultados, un paso de verificación dentro de una migración estranguladora.
 - [Reescritura total](../reescritura-total/): el antipatrón que este patrón existe para evitar.
 - [Capa anticorrupción](../capa-anticorrupción/): mantiene los modelos heredados fuera del código nuevo mientras ambos sistemas coexisten.
 - [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/): el mecanismo de enrutamiento sobre el que se construye la mayoría de las capas de intercepción estranguladoras.

@@ -19,7 +19,7 @@ related:
   - expandir-y-contraer
   - lector-tolerante
   - contratos-dirigidos-por-el-consumidor
-  - principio-de-equivalencia-entre-reutilización-y-liberación
+  - principio-de-equivalencia-entre-reutilización-y-publicación
   - monorepositorio
 ---
 # Versionado semántico
@@ -244,7 +244,7 @@ La tensión central está entre la honestidad y la comodidad. La ley de Hyrum ob
 
 ## Notas de implementación
 
-- **Automatiza el incremento.** Calcula la siguiente versión a partir de los mensajes de commit (Conventional Commits) o de notas por cambio (como lo hace la herramienta Changesets) en lugar de que una persona teclee un número al momento de la entrega.
+- **Automatiza el incremento.** Calcula la siguiente versión a partir de los mensajes de commit (Conventional Commits) o de notas por cambio (como lo hace la herramienta Changesets) en lugar de que una persona teclee un número en el momento de la entrega.
 - **Compara la API pública en CI.** Las herramientas que extraen la superficie de tipos exportados de un paquete de TypeScript pueden hacer fallar un build cuando una eliminación o un cambio de firma no viene acompañado de un incremento mayor.
 - **Depreca en una menor, elimina en una mayor.** Marca la función antigua como deprecada, entrega su reemplazo y elimínala solo en la siguiente mayor. Consulta [Deprecación de API](../deprecación-de-api/).
 - **Entrega prerreleases para las mayores.** Publica `3.0.0-rc.1` bajo una etiqueta de distribución aparte para que quienes adoptan pronto puedan probar sin que todos los demás la reciban.
@@ -269,7 +269,7 @@ La tensión central está entre la honestidad y la comodidad. La ley de Hyrum ob
 - [Expandir y contraer](../expandir-y-contraer/): mantiene aditivos la mayoría de los cambios para que salgan como entregas menores.
 - [Lector tolerante](../lector-tolerante/): hace que quienes consumen sean resilientes a los cambios aditivos, para que las entregas menores de verdad sean seguras.
 - [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/): verifica que una entrega no rompa a los consumidores conocidos, respaldando el número con pruebas.
-- [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/): la unidad de reutilización es la unidad de entrega, que es la que recibe un número de versión.
+- [Principio de equivalencia entre reutilización y publicación](../principio-de-equivalencia-entre-reutilización-y-publicación/): la unidad de reutilización es la unidad de entrega, que es la que recibe un número de versión.
 - [Monorepositorio](../monorepositorio/): una alternativa donde los consumidores internos siempre compilan contra la cabeza, lo que reduce la necesidad de rangos de versiones.
 
 ## Referencias y lecturas adicionales

@@ -45,7 +45,7 @@ Una empresa de cajas por suscripción publica un evento `OrderCompleted` desde s
 
 Aparecen dos consumidores nuevos. Un proveedor de analítica de marketing quiere medir qué paquetes se venden en qué regiones. Un socio de contabilidad de carbono quiere los pesos de los artículos y las regiones de destino para estimar las emisiones de los envíos. Ninguno necesita, y ninguno debería recibir, nombres, correos, datos de tarjetas, mensajes de regalo ni márgenes. Ambos tienen problemas con el árbol anidado de paquetes.
 
-Enviarles el evento completo filtraría [datos personales](https://en.wikipedia.org/wiki/Personal_data) y secretos comerciales a terceros, ampliaría el alcance de cada auditoría de privacidad y obligaría a dos equipos externos a analizar una estructura que seguirá cambiando a medida que el equipo interno agregue campos. Pedirle al sistema de pedidos que publique un evento a la medida por consumidor lo acopla a las necesidades de cada socio. Algo en medio tiene que recortar cada mensaje a lo que cada receptor debería obtener.
+Enviarles el evento completo filtraría [datos personales](https://en.wikipedia.org/wiki/Personal_data) y secretos comerciales a terceros, ampliaría el alcance de cada auditoría de privacidad y obligaría a dos equipos externos a analizar una estructura que seguirá cambiando a medida que el equipo interno añada campos. Pedirle al sistema de pedidos que publique un evento a la medida por consumidor lo acopla a las necesidades de cada socio. Algo en medio tiene que recortar cada mensaje a lo que cada receptor debería obtener.
 
 ## Contexto y fuerzas
 
@@ -71,7 +71,7 @@ Es fácil confundir este patrón con tres vecinos:
 
 - Un [Filtro de mensajes](../filtro-de-mensajes/) quita mensajes completos de un canal según una condición. Un filtro de contenido quita partes de cada mensaje. Uno responde «¿este mensaje debería pasar?», el otro «¿qué debería contener este mensaje?».
 - Un [Consumidor selectivo](../consumidor-selectivo/) permite que un receptor elija qué mensajes tomar de un canal. Como el filtro de mensajes, trabaja con mensajes completos.
-- Un [Enriquecedor de contenido](../enriquecedor-de-contenido/) agrega datos; un filtro de contenido los quita. A menudo trabajan en pareja, y el [Comprobante de reclamo](../comprobante-de-reclamo/) es exactamente esa pareja: filtra un elemento grande y lo guarda, y luego lo vuelve a meter enriqueciendo donde se necesita.
+- Un [Enriquecedor de contenido](../enriquecedor-de-contenido/) añade datos; un filtro de contenido los quita. A menudo trabajan en pareja, y el [Comprobante de reclamo](../comprobante-de-reclamo/) es exactamente esa pareja: filtra un elemento grande y lo guarda, y luego lo vuelve a meter enriqueciendo donde se necesita.
 
 Un filtro de contenido es un [Traductor de mensajes](../traductor-de-mensajes/) particular. Cuando el mensaje reducido también renombra los conceptos al vocabulario del receptor, empieza a actuar como un lado de una [Capa anticorrupción](../capa-anticorrupción/).
 
@@ -134,7 +134,7 @@ interface AnalyticsOrder {
 }
 ```
 
-El filtro es una lista de permitidos explícita. Nada que no se nombre aquí sale nunca, incluidos los campos que el equipo de pedidos agregue el próximo año:
+El filtro es una lista de permitidos explícita. Nada que no se nombre aquí sale nunca, incluidos los campos que el equipo de pedidos añada el próximo año:
 
 ```typescript
 export class AnalyticsContentFilter {
@@ -204,7 +204,7 @@ for (const value of forbidden) {
 }
 ```
 
-Observa la decisión de diseño: el filtro construye un objeto nuevo campo por campo en lugar de borrar de una copia los campos que se sabe que son sensibles. Una lista de denegados falla abierta; el día que alguien agregue `customer.dateOfBirth`, se filtra. Una lista de permitidos falla cerrada.
+Observa la decisión de diseño: el filtro construye un objeto nuevo campo por campo en lugar de borrar de una copia los campos que se sabe que son sensibles. Una lista de denegados falla abierta; el día que alguien añada `customer.dateOfBirth`, se filtra. Una lista de permitidos falla cerrada.
 
 ## Cuándo usarlo
 
@@ -219,7 +219,7 @@ Observa la decisión de diseño: el filtro construye un objeto nuevo campo por c
 - Quieres detener algunos mensajes por completo, no recortarlos. Eso es un [Filtro de mensajes](../filtro-de-mensajes/) o un [Consumidor selectivo](../consumidor-selectivo/).
 - El receptor necesita datos que le faltan al mensaje. Filtrar no ayuda; necesitas un [Enriquecedor de contenido](../enriquecedor-de-contenido/).
 - La parte grande es un solo adjunto o blob que un paso posterior necesita. Usa un [Comprobante de reclamo](../comprobante-de-reclamo/) para que los datos puedan recuperarse otra vez.
-- El consumidor es un servicio interno del mismo equipo y usa la mayoría de los campos. Un filtro agrega un mapeo que mantener por poca ganancia.
+- El consumidor es un servicio interno del mismo equipo y usa la mayoría de los campos. Un filtro añade un mapeo que mantener por poca ganancia.
 - Los datos sensibles nunca debieron estar en el evento. Arregla el contrato del productor; un filtro posterior no quita los datos del tópico en el que se publicaron.
 
 ## Ventajas y desventajas
@@ -232,7 +232,7 @@ Observa la decisión de diseño: el filtro construye un objeto nuevo campo por c
 | Aplanar oculta la estructura de la aplicación empaquetada | La seudonimización y la reducción de detalle necesitan un diseño cuidadoso para proteger de verdad la privacidad |
 | Reduce el ancho de banda, el almacenamiento y el coste en el receptor | El mensaje completo sigue existiendo antes en el camino y debe protegerse ahí |
 
-La tensión central está entre el minimalismo y las necesidades futuras. Un filtro estricto mantiene desacoplados a los receptores y contenidos los datos sensibles, pero cada campo que descartas es un campo que un receptor podría querer después, y pedirlo implica un cambio en la frontera. Esa fricción normalmente es una ventaja: convierte cada ampliación de lo que cruza la frontera en una decisión deliberada y revisada. Empieza con el mensaje más pequeño que cubra la necesidad del receptor, y agrega campos cuando se pidan.
+La tensión central está entre el minimalismo y las necesidades futuras. Un filtro estricto mantiene desacoplados a los receptores y contenidos los datos sensibles, pero cada campo que descartas es un campo que un receptor podría querer después, y pedirlo implica un cambio en la frontera. Esa fricción normalmente es una ventaja: convierte cada ampliación de lo que cruza la frontera en una decisión deliberada y revisada. Empieza con el mensaje más pequeño que cubra la necesidad del receptor, y añade campos cuando se pidan.
 
 ## Notas de implementación
 
@@ -254,7 +254,7 @@ La tensión central está entre el minimalismo y las necesidades futuras. Un fil
 
 ## Patrones relacionados
 
-- [Enriquecedor de contenido](../enriquecedor-de-contenido/): la operación inversa, que agrega los datos que el receptor necesita.
+- [Enriquecedor de contenido](../enriquecedor-de-contenido/): la operación inversa, que añade los datos que el receptor necesita.
 - [Filtro de mensajes](../filtro-de-mensajes/): descarta mensajes completos según una condición; un filtro de contenido recorta cada mensaje.
 - [Comprobante de reclamo](../comprobante-de-reclamo/): filtra un elemento grande, lo guarda y lo vuelve a meter después enriqueciendo.
 - [Traductor de mensajes](../traductor-de-mensajes/): el patrón general de transformación; un filtro de contenido es un traductor que reduce.

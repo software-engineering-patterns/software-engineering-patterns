@@ -42,13 +42,13 @@ Mantener estable para siempre la asignación de una clave a su partición, para 
 
 ## Problema
 
-Supón que operas un almacén de pedidos en tres nodos y eliges el nodo con la fórmula obvia: calcula el hash del ID del pedido y luego toma el resultado módulo el número de nodos. Funciona el primer día. Luego se acerca el Black Friday, agregas un cuarto nodo y la fórmula cambia de `hash % 3` a `hash % 4`. Aproximadamente tres cuartas partes de todas las claves ahora se asignan a un nodo distinto. Cada nodo empieza a transmitir la mayoría de sus datos a todos los demás, las cachés se enfrían y, durante las horas que tarda la migración, el clúster no puede decir con certeza dónde vive cualquier pedido.
+Supón que operas un almacén de pedidos en tres nodos y eliges el nodo con la fórmula obvia: calcula el hash del ID del pedido y luego toma el resultado módulo el número de nodos. Funciona el primer día. Luego se acerca el Black Friday, añades un cuarto nodo y la fórmula cambia de `hash % 3` a `hash % 4`. Aproximadamente tres cuartas partes de todas las claves ahora se asignan a un nodo distinto. Cada nodo empieza a transmitir la mayoría de sus datos a todos los demás, las cachés se enfrían y, durante las horas que tarda la migración, el clúster no puede decir con certeza dónde vive cualquier pedido.
 
-La causa raíz es que el número de nodos está dentro de la fórmula de ubicación de las claves. Cualquier cambio en el tamaño del clúster cambia la respuesta para la mayoría de las claves. Quieres un esquema de ubicación en el que agregar un nodo de cuatro mueva más o menos una cuarta parte de los datos, toda hacia el nodo nuevo, y en el que «¿qué nodo tiene el pedido 81723?» se responda con una búsqueda en una tabla pequeña que cambia de forma atómica.
+La causa raíz es que el número de nodos está dentro de la fórmula de ubicación de las claves. Cualquier cambio en el tamaño del clúster cambia la respuesta para la mayoría de las claves. Quieres un esquema de ubicación en el que añadir un nodo de cuatro mueva más o menos una cuarta parte de los datos, toda hacia el nodo nuevo, y en el que «¿qué nodo tiene el pedido 81723?» se responda con una búsqueda en una tabla pequeña que cambia de forma atómica.
 
 ## Contexto y fuerzas
 
-- **Los clústeres cambian de tamaño.** Los nodos se agregan por capacidad, se quitan por coste y se pierden por fallos. La ubicación debe sobrevivir a las tres cosas.
+- **Los clústeres cambian de tamaño.** Los nodos se añaden por capacidad, se quitan por coste y se pierden por fallos. La ubicación debe sobrevivir a las tres cosas.
 - **Mover datos es caro.** Copiar datos consume red, disco y CPU, y compite con el tráfico en vivo. Quieres mover lo menos posible, y en unidades que puedas seguir.
 - **El enrutamiento debe ser barato.** Cada solicitud necesita encontrar el nodo correcto. Una tabla diminuta que se puede cachear es más barata que un directorio por clave.
 - **La carga debe mantenerse pareja.** Las particiones deberían repartirse de forma pareja entre los nodos, incluso cuando el número de nodos cambia con el tiempo.
@@ -225,7 +225,7 @@ La copia de los datos en sí es infraestructura y no se muestra aquí. Una secue
 
 - Tu carga de trabajo depende de consultas por rango sobre claves ordenadas (series de tiempo, listados alfabéticos, recorridos por prefijo). El hash dispersa a los vecinos entre particiones; usa en su lugar [Particiones por rango de claves](../particiones-por-rango-de-claves/).
 - No puedes predecir el crecimiento en absoluto y los datos por partición podrían volverse con el tiempo demasiado grandes para moverlos. El particionamiento por rango de claves puede dividir particiones de forma dinámica; las particiones fijas no pueden sin un reparticionamiento disruptivo.
-- El conjunto de datos es lo bastante pequeño para un solo nodo o un solo primario con réplicas. El particionamiento agrega un coste de enrutamiento y de operación que no necesitas.
+- El conjunto de datos es lo bastante pequeño para un solo nodo o un solo primario con réplicas. El particionamiento añade un coste de enrutamiento y de operación que no necesitas.
 - No tienes un lugar fiable para ponerte de acuerdo sobre la tabla de particiones. Sin acuerdo, dos nodos podrían creer ambos que son dueños de una partición.
 - Necesitas una ubicación entre pares sin ninguna tabla central. El [Hashing consistente](../hashing-consistente/) permite que cada nodo calcule la ubicación solo a partir de la membresía.
 
@@ -234,7 +234,7 @@ La copia de los datos en sí es infraestructura y no se muestra aquí. Una secue
 | Ventajas | Desventajas |
 | --- | --- |
 | La partición de una clave nunca cambia, así que la lógica de enrutamiento es trivial y estable | El número de particiones es fijo; cambiarlo significa un reparticionamiento completo |
-| El rebalanceo mueve particiones completas, así que solo se mueven los datos que deben moverse | Pocas particiones limitan el crecimiento; demasiadas agregan sobrecarga de memoria, archivos y replicación por partición |
+| El rebalanceo mueve particiones completas, así que solo se mueven los datos que deben moverse | Pocas particiones limitan el crecimiento; demasiadas añaden sobrecarga de memoria, archivos y replicación por partición |
 | Las particiones son unidades naturales para la replicación, los respaldos y la limitación | Necesita una tabla de particiones fuertemente consistente y alguien que la gestione |
 | Un reparto parejo entre nodos es fácil de calcular y verificar | El hash destruye el orden de las claves, así que los recorridos por rango tocan cada partición |
 | Los clientes pueden enrutar directamente a los dueños con una pequeña tabla cacheada | Una clave caliente sigue cayendo en una sola partición; más particiones no la reparten |

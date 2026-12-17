@@ -257,7 +257,7 @@ La capa recibe una o dos pruebas de integración contra una base de datos real y
 | --- | --- |
 | Las reglas se prueban con valores simples: rápidas, deterministas, sin mocks | Requiere reunir las entradas de antemano, lo que puede obtener de más |
 | El código del núcleo es fácil de leer y de razonar de forma local | Los flujos de trabajo de varios pasos necesitan varios sándwiches, lo que puede sentirse fragmentado |
-| Las decisiones son datos, así que pueden registrarse, auditarse o previsualizarse | Los tipos de acciones agregan un pequeño vocabulario que mantener |
+| Las decisiones son datos, así que pueden registrarse, auditarse o previsualizarse | Los tipos de acciones añaden un pequeño vocabulario que mantener |
 | No se necesita ningún framework ni biblioteca | TypeScript no hace cumplir la pureza; deben hacerlo la disciplina y el lint |
 | Fomenta funciones pequeñas y componibles y datos inmutables | Las personas desarrolladoras acostumbradas al código de «hazlo sobre la marcha» necesitan cambiar hábitos |
 

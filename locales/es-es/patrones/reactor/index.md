@@ -43,7 +43,7 @@ Permitir que una aplicación guiada por eventos demultiplexe y despache las soli
 
 Un almacén opera unos cuantos cientos de escáneres de mano. Cada uno mantiene abierta una conexión TCP a un servicio de consulta de existencias y envía comandos de texto cortos: `STOCK SKU-1042`, `LOC SKU-1042`, `PING`. La mayor parte del tiempo una conexión está ociosa; una persona preparadora de pedidos escanea un artículo cada pocos segundos.
 
-La primera versión creaba un hilo por conexión, y cada hilo se bloqueaba en `read`. Con trescientos escáneres eso significaba trescientos hilos, cada uno con su propia pila, casi todos dormidos, y un planificador cambiando constantemente entre ellos. Peor aún, la tabla de consulta era compartida, así que cada consulta tomaba un candado. Cuando el almacén agregó un segundo turno y más dispositivos, el uso de memoria y la contención de candados subieron con el número de conexiones aunque el trabajo real seguía siendo diminuto.
+La primera versión creaba un hilo por conexión, y cada hilo se bloqueaba en `read`. Con trescientos escáneres eso significaba trescientos hilos, cada uno con su propia pila, casi todos dormidos, y un planificador cambiando constantemente entre ellos. Peor aún, la tabla de consulta era compartida, así que cada consulta tomaba un candado. Cuando el almacén añadió un segundo turno y más dispositivos, el uso de memoria y la contención de candados subieron con el número de conexiones aunque el trabajo real seguía siendo diminuto.
 
 El trabajo por solicitud son microsegundos de CPU; la parte cara es esperar. Quieres algo que pueda esperar a las trescientas conexiones a la vez, notar cuál tiene datos y ejecutar solo el código para esa, sin dedicarle un hilo a cada una.
 
@@ -51,7 +51,7 @@ El trabajo por solicitud son microsegundos de CPU; la parte cara es esperar. Qui
 
 - **Muchas conexiones, poco trabajo cada una.** La mayoría de las conexiones están ociosas la mayor parte del tiempo, así que un hilo bloqueado por conexión es sobre todo memoria desperdiciada.
 - **El sistema operativo puede esperar en muchos descriptores a la vez.** Llamadas como [select](https://en.wikipedia.org/wiki/Select_(Unix)), [epoll](https://en.wikipedia.org/wiki/Epoll) y [kqueue](https://en.wikipedia.org/wiki/Kqueue) indican cuáles de muchos descriptores están listos.
-- **El código de aplicación no debería depender de esa API de bajo nivel.** Los servicios deberían escribirse como manejadores de «llegó una línea» o «se conectó un cliente», y deberían ser fáciles de agregar y quitar.
+- **El código de aplicación no debería depender de esa API de bajo nivel.** Los servicios deberían escribirse como manejadores de «llegó una línea» o «se conectó un cliente», y deberían ser fáciles de añadir y quitar.
 - **El código de un solo hilo es más fácil de hacer bien.** Si todos los manejadores se ejecutan en un hilo, el estado compartido no necesita candados.
 - **Un manejador lento bloquea a todos.** Lo que sea que se ejecute en el hilo del reactor debe ser corto y nunca debe bloquearse.
 
@@ -275,7 +275,7 @@ Fíjate en que el mapa de existencias lo comparten todas las conexiones sin un c
 - Quieres evitar el coste de memoria y de planificación de un hilo por conexión, en el espíritu del [problema C10k](https://en.wikipedia.org/wiki/C10k_problem).
 - Quieres que los manejadores compartan estado sin candados ejecutándolos todos en un hilo.
 - El sistema operativo ofrece una API de disponibilidad eficiente (`epoll`, `kqueue`) y sockets no bloqueantes.
-- Necesitas agregar, quitar y reemplazar servicios en tiempo de ejecución registrando y quitando manejadores.
+- Necesitas añadir, quitar y reemplazar servicios en tiempo de ejecución registrando y quitando manejadores.
 
 ## Cuándo no usarlo
 

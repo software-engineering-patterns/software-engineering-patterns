@@ -47,7 +47,7 @@ Imagina el catálogo de productos en el centro de una plataforma de venta minori
 - El equipo de suscripciones necesita un intervalo de facturación y un precio de renovación para los productos que se venden como suscripciones.
 - El equipo del marketplace necesita reglas de pago a vendedores para los productos de terceros.
 
-El camino fácil es agregar todo eso a `Product`. Después de un año la clase tiene cuarenta campos, la mayoría opcionales, y cada equipo edita el mismo archivo. El código que solo quiere un precio ahora arrastra tipos de aduanas y de pagos. La mitad de los productos no son suscripciones, así que `renewalPriceCents` es `undefined` la mayor parte del tiempo, y cada llamador debe acordarse de verificarlo. Un equipo nuevo no puede agregar su capacidad sin una publicación del paquete central del catálogo.
+El camino fácil es añadir todo eso a `Product`. Después de un año la clase tiene cuarenta campos, la mayoría opcionales, y cada equipo edita el mismo archivo. El código que solo quiere un precio ahora arrastra tipos de aduanas y de pagos. La mitad de los productos no son suscripciones, así que `renewalPriceCents` es `undefined` la mayor parte del tiempo, y cada llamador debe acordarse de verificarlo. Un equipo nuevo no puede añadir su capacidad sin una publicación del paquete central del catálogo.
 
 Las subclases tampoco ayudan. Un producto puede ser internacional y a la vez una suscripción, así que necesitarías `InternationalSubscriptionProduct` y todas las demás combinaciones, que es el olor [Explosión combinatoria](../explosión-combinatoria/). Y a menudo las capacidades solo se conocen en tiempo de ejecución, después de cargar el producto desde la base de datos.
 
@@ -76,7 +76,7 @@ Los participantes, según la descripción de Gamma, son:
 
 Las extensiones se pueden crear de forma anticipada y guardarse en el sujeto, crearse de forma perezosa en la primera solicitud o producirse con fábricas registradas desde fuera del módulo del sujeto. La última opción es la que hace que el patrón escale entre equipos: el módulo de aduanas registra «cómo construir una declaración aduanera para un producto», y el catálogo central nunca importa código de aduanas.
 
-El Objeto de extensión está cerca de varios patrones que también agregan comportamiento sin editar una clase. El [Decorador](../decorador/) envuelve un objeto y mantiene su interfaz igual; el Objeto de extensión agrega una interfaz distinta a su lado. El [Visitante](../visitante/) agrega operaciones a lo largo de una jerarquía de clases fija; el Objeto de extensión agrega interfaces a una clase cuyas operaciones deben permanecer abiertas. El [Objeto rol](../objeto-rol/) es una especialización en la que cada extensión modela un rol que el sujeto desempeña en un contexto de negocio, como cliente o proveedor, con su propio estado y ciclo de vida.
+El Objeto de extensión está cerca de varios patrones que también añaden comportamiento sin editar una clase. El [Decorador](../decorador/) envuelve un objeto y mantiene su interfaz igual; el Objeto de extensión añade una interfaz distinta a su lado. El [Visitante](../visitante/) añade operaciones a lo largo de una jerarquía de clases fija; el Objeto de extensión añade interfaces a una clase cuyas operaciones deben permanecer abiertas. El [Objeto rol](../objeto-rol/) es una especialización en la que cada extensión modela un rol que el sujeto desempeña en un contexto de negocio, como cliente o proveedor, con su propio estado y ciclo de vida.
 
 ## Estructura
 
@@ -247,22 +247,22 @@ console.log(renewal); // 2040
 console.log(coffeeClub.getExtension(Customs)); // undefined
 ```
 
-Fíjate en lo que no pasó: `Product` nunca importó `CustomsDeclaration` ni `Subscription`, y un cuarto equipo puede agregar su propia clave y su fábrica sin cambiar el módulo del catálogo.
+Fíjate en lo que no pasó: `Product` nunca importó `CustomsDeclaration` ni `Subscription`, y un cuarto equipo puede añadir su propia clave y su fábrica sin cambiar el módulo del catálogo.
 
 ## Cuándo usarlo
 
 - Una clase muy usada sigue atrayendo métodos opcionales específicos de cada equipo, y quieres que esas capacidades pertenezcan a los equipos que las necesitan.
 - Las capacidades se aplican solo a algunas instancias y se modelan mejor como «presente o ausente» que como campos que aceptan nulos.
-- Terceros o plugins deben agregar interfaces a tus objetos sin acceso a tu código fuente, como en los IDE y los editores extensibles.
+- Terceros o plugins deben añadir interfaces a tus objetos sin acceso a tu código fuente, como en los IDE y los editores extensibles.
 - El conjunto de capacidades está abierto, así que no puedes listarlas todas en un tipo unión o una interfaz fija.
 - Quieres que los clientes dependan de interfaces estrechas y específicas por rol, en línea con el [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/).
 
 ## Cuándo no usarlo
 
 - Las capacidades son pocas y estables. Agrégalas a la clase, o divide la clase, y deja que el compilador verifique cada llamada.
-- Cada instancia soporta la capacidad. Entonces pertenece a la interfaz propia del sujeto, y una búsqueda que puede fallar solo agrega ruido.
-- Necesitas agregar operaciones nuevas a lo largo de un conjunto cerrado de clases. El [Visitante](../visitante/) encaja mejor ahí.
-- Solo quieres agregar comportamiento alrededor de métodos existentes, como logging o caché. Usa un [Decorador](../decorador/) o un [Proxy](../proxy/).
+- Cada instancia soporta la capacidad. Entonces pertenece a la interfaz propia del sujeto, y una búsqueda que puede fallar solo añade ruido.
+- Necesitas añadir operaciones nuevas a lo largo de un conjunto cerrado de clases. El [Visitante](../visitante/) encaja mejor ahí.
+- Solo quieres añadir comportamiento alrededor de métodos existentes, como logging o caché. Usa un [Decorador](../decorador/) o un [Proxy](../proxy/).
 - Las «extensiones» llevan estado de negocio con su propio ciclo de vida, como una persona que es cliente y empleada a la vez. El [Objeto rol](../objeto-rol/) lo modela de forma más directa.
 - Tu equipo se apoya en el análisis estático para encontrar cada uso de una funcionalidad. Las búsquedas por cadena derrotan a «buscar referencias»; si no puedes usar claves tipadas, piénsalo dos veces.
 
@@ -271,9 +271,9 @@ Fíjate en lo que no pasó: `Product` nunca importó `CustomsDeclaration` ni `Su
 | Ventajas | Desventajas |
 | --- | --- |
 | La interfaz del sujeto se mantiene pequeña y estable | Quienes llaman deben manejar una extensión faltante en tiempo de ejecución |
-| Se agregan interfaces nuevas sin editar el sujeto ni sus clientes existentes | El comportamiento se reparte entre módulos, lo que hace más difícil ver el panorama completo |
+| Se añaden interfaces nuevas sin editar el sujeto ni sus clientes existentes | El comportamiento se reparte entre módulos, lo que hace más difícil ver el panorama completo |
 | Cada equipo es dueño de su capacidad, su código y sus pruebas | El orden de registro y la carga de módulos pasan a formar parte de la corrección |
-| Las capacidades pueden depender de los datos de la instancia, no solo de la clase | La búsqueda y la caché agregan un poco de sobrecarga y de memoria por objeto |
+| Las capacidades pueden depender de los datos de la instancia, no solo de la clase | La búsqueda y la caché añaden un poco de sobrecarga y de memoria por objeto |
 | Los clientes dependen solo de la interfaz estrecha que usan | Fácil de abusar, convirtiendo un modelo claro en una bolsa de piezas débilmente tipadas |
 
 La tensión central está entre un núcleo pequeño y estable y la facilidad de descubrimiento. Una clase con todos los métodos es fácil de leer y difícil de cambiar; una clase con `getExtension` es fácil de cambiar y más difícil de leer, porque la respuesta a «¿qué puede hacer un producto?» ahora vive en un registro que llenan muchos módulos. Usa claves tipadas, conserva un solo registro por tipo de sujeto y documenta qué módulos registran qué claves, para que la flexibilidad no te cueste la capacidad de razonar sobre el sistema.
@@ -297,9 +297,9 @@ La tensión central está entre un núcleo pequeño y estable y la facilidad de 
 ## Patrones relacionados
 
 - [Interfaz de extensión](../interfaz-de-extensión/): el componente mismo exporta varias interfaces entre las que los clientes navegan; el Objeto de extensión adjunta objetos separados a una clase existente.
-- [Objeto rol](../objeto-rol/): una especialización centrada en el dominio en la que cada extensión es un rol con su propio estado, que se agrega y se quita durante la vida del sujeto.
-- [Visitante](../visitante/): agrega operaciones a una jerarquía de clases estable; el Objeto de extensión agrega interfaces a una clase cuyos clientes siguen cambiando.
-- [Decorador](../decorador/): agrega comportamiento manteniendo la misma interfaz; el Objeto de extensión agrega una interfaz distinta.
+- [Objeto rol](../objeto-rol/): una especialización centrada en el dominio en la que cada extensión es un rol con su propio estado, que se añade y se quita durante la vida del sujeto.
+- [Visitante](../visitante/): añade operaciones a una jerarquía de clases estable; el Objeto de extensión añade interfaces a una clase cuyos clientes siguen cambiando.
+- [Decorador](../decorador/): añade comportamiento manteniendo la misma interfaz; el Objeto de extensión añade una interfaz distinta.
 - [Adaptador](../adaptador/): una extensión concreta a menudo es un adaptador del sujeto a la interfaz que espera el cliente.
 - [Principio de segregación de interfaces](../principio-de-segregación-de-interfaces/): el Objeto de extensión es una forma de dar a cada cliente una interfaz estrecha.
 - [Principio abierto-cerrado](../principio-abierto-cerrado/): el sujeto permanece cerrado a la modificación mientras su conjunto de interfaces permanece abierto.
@@ -313,4 +313,4 @@ La tensión central está entre un núcleo pequeño y estable y la facilidad de 
 - Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Addison-Wesley, 1994. Contexto sobre Adapter, Decorator y Visitor.
 - Documentación de Eclipse, «IAdaptable». <https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.isv/reference/api/org/eclipse/core/runtime/IAdaptable.html>
 - Wikipedia, «Component Object Model». <https://en.wikipedia.org/wiki/Component_Object_Model>
-- Wikipedia, «Expression problem». Plantea la tensión entre agregar operaciones y agregar tipos que Extension Object y Visitor abordan desde lados opuestos. <https://en.wikipedia.org/wiki/Expression_problem>
+- Wikipedia, «Expression problem». Plantea la tensión entre añadir operaciones y añadir tipos que Extension Object y Visitor abordan desde lados opuestos. <https://en.wikipedia.org/wiki/Expression_problem>

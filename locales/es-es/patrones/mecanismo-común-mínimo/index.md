@@ -267,7 +267,7 @@ El proceso, el código del generador y el almacén de informes siguen siendo com
 
 - Servicios multiinquilino donde los inquilinos no deben ver ni inferir los datos de los demás.
 - Cachés, memoización y pools de conexiones que guardan datos o credenciales específicos de cada persona usuaria.
-- Sistemas de plugins y extensiones donde código de distintas autorías corre en el mismo host.
+- Sistemas de plugins y extensiones donde código de distintas autorías se ejecuta en el mismo host.
 - Navegadores, hipervisores y plataformas serverless que ejecutan código de partes que desconfían entre sí.
 - Cualquier lugar donde un solo componente compartido tendría que contar con la confianza de cada persona usuaria al nivel de la más exigente.
 
@@ -296,7 +296,7 @@ La tensión central está entre la eficiencia y el aislamiento, y entre el mecan
 - **Acota cada alcance.** Las cachés por inquilino sin límite se convierten en una fuga de memoria proporcional a tu número de clientes. Desaloja los alcances inactivos.
 - **Vigila las partes compartidas residuales.** Los logs, las etiquetas de métricas, los mensajes de error y los archivos temporales son fáciles de olvidar. Un stack trace que incluye la consulta de otro inquilino es una fuga a través de un mecanismo compartido.
 - **Prefiere claves por principal para el almacenamiento compartido.** Cuando los datos tienen que estar en una base de datos o bucket compartidos, las claves de cifrado por inquilino limitan lo que un bug entre inquilinos puede exponer.
-- **Recuerda el hardware.** Las cachés de CPU, los predictores de saltos y la memoria también son mecanismos compartidos. La familia de ataques [Spectre](https://en.wikipedia.org/wiki/Spectre_(security_vulnerability)) mostró que las fronteras de proceso por sí solas no detienen las fugas entre código que corre en el mismo equipo.
+- **Recuerda el hardware.** Las cachés de CPU, los predictores de saltos y la memoria también son mecanismos compartidos. La familia de ataques [Spectre](https://en.wikipedia.org/wiki/Spectre_(security_vulnerability)) mostró que las fronteras de proceso por sí solas no detienen las fugas entre código que se ejecuta en el mismo equipo.
 - **Haz pruebas de fugas.** Escribe pruebas que ejecuten dos inquilinos con IDs idénticos y verifiquen que ninguno ve los resultados del otro, incluso después de un desalojo.
 
 ## Usos conocidos

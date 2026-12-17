@@ -291,7 +291,7 @@ La tensión central está entre el lenguaje compartido y el coste de ingeniería
 - **Usa Background con moderación.** El `Background` de Gherkin ejecuta pasos Dado comunes antes de cada escenario de un archivo. Uno largo esconde contexto que quien lee necesita.
 - **Scenario Outlines para tablas pequeñas.** `Scenario Outline` con una tabla de `Examples` ejecuta un escenario por fila; úsalo para un puñado de filas ilustrativas, no para datos exhaustivos.
 - **Mantén delgadas las definiciones de pasos.** Deberían traducir la redacción a llamadas al dominio, a funciones auxiliares de prueba o a una capa de [Screenplay](../patrón-screenplay/), no contener lógica propia.
-- **Que corran rápido.** Liga la mayoría de los escenarios a la capa de servicios en lugar del navegador, para que corran en segundos y se queden en el build principal.
+- **Que se ejecuten rápido.** Liga la mayoría de los escenarios a la capa de servicios en lugar del navegador, para que se ejecuten en segundos y se queden en el build principal.
 
 ## Usos conocidos
 

@@ -46,7 +46,7 @@ Una cadena minorista simula el inventario de 400 almacenes regionales para los p
 
 La primera versión paralela simplemente deja que cada worker recorra sus días en un bucle. Los resultados cambian de una ejecución a otra. La razón es una carrera de datos entre fases: el worker 2 llega al paso de reequilibrio del día 14 y lee las existencias de un vecino que es del worker 3, que todavía está aplicando las ventas del día 14, o que ya se adelantó al día 15. El reequilibrio lee una mezcla de ayer, hoy y mañana.
 
-La segunda versión crea workers nuevos para cada paso de cada día y los une, una [Bifurcación-unión](../bifurcación-unión/) por paso. Los resultados ahora son correctos, pero 180 rondas de arrancar workers, copiar la configuración y calentar las cachés cuestan más que la simulación misma. Lo que la simulación necesita es mantener corriendo a los cuatro workers y hacer que se encuentren al final de cada paso.
+La segunda versión crea workers nuevos para cada paso de cada día y los une, una [Bifurcación-unión](../bifurcación-unión/) por paso. Los resultados ahora son correctos, pero 180 rondas de arrancar workers, copiar la configuración y calentar las cachés cuestan más que la simulación misma. Lo que la simulación necesita es mantener en marcha a los cuatro workers y hacer que se encuentren al final de cada paso.
 
 ## Contexto y fuerzas
 
@@ -101,7 +101,7 @@ Los workers 1 y 3 terminan la fase antes y esperan. El worker 2, el rezagado, ll
 
 ## Ejemplo
 
-La simulación corre en worker threads de Node.js, que comparten memoria mediante un `SharedArrayBuffer`. La barrera misma vive en esa memoria compartida y usa `Atomics` para contar, esperar y despertar. `Atomics.wait` bloquea el hilo que llama, que es exactamente lo que necesita una barrera y es por lo que esto se ejecuta dentro de los workers y no en el bucle de eventos principal.
+La simulación se ejecuta en worker threads de Node.js, que comparten memoria mediante un `SharedArrayBuffer`. La barrera misma vive en esa memoria compartida y usa `Atomics` para contar, esperar y despertar. `Atomics.wait` bloquea el hilo que llama, que es exactamente lo que necesita una barrera y es por lo que esto se ejecuta dentro de los workers y no en el bucle de eventos principal.
 
 ```typescript
 // shared-barrier.ts
@@ -262,7 +262,7 @@ La simulación ahora da la misma respuesta en cada ejecución, y los cuatro work
 
 ## Cuándo usarlo
 
-- Un algoritmo iterativo corre en fases al mismo paso, y cada fase lee los resultados que todos los workers produjeron en la anterior: simulaciones físicas y de negocio, cómputos de esténcil, resolvedores iterativos, algoritmos de grafos en superpasos.
+- Un algoritmo iterativo se ejecuta en fases al mismo paso, y cada fase lee los resultados que todos los workers produjeron en la anterior: simulaciones físicas y de negocio, cómputos de esténcil, resolvedores iterativos, algoritmos de grafos en superpasos.
 - Los workers son caros de crear o tienen estado local valioso (cachés, particiones de datos), así que quieres conservarlos a lo largo de las fases.
 - El número de participantes es fijo durante la ejecución.
 - Necesitas un resultado determinista de código paralelo que de otro modo tendría carreras entre fases.
@@ -296,7 +296,7 @@ La tensión central está entre la simplicidad y el tiempo ocioso. Una barrera f
 - **Escala el algoritmo con el número de núcleos.** Un solo contador compartido se vuelve un punto caliente en máquinas grandes. Las barreras de árbol combinador y de diseminación, descritas por Mellor-Crummey y Scott, reparten el tráfico.
 - **No bloquees un bucle de eventos.** En JavaScript, usa `Atomics.wait` solo en los workers. Para tareas asíncronas en un solo hilo, una barrera asíncrona construida con promesas (cada llegada espera una promesa compartida que resuelve la última llegada) da la misma semántica de fases sin bloquear.
 - **Usa la última llegada.** El `true` que se devuelve (o una acción de barrera) es el lugar para el trabajo de una vez por fase, como una revisión de convergencia o el informe de progreso.
-- **Prueba con tiempos sesgados.** Agrega retrasos aleatorios a algunos workers en las pruebas; los errores de fase tienden a aparecer solo cuando un worker se adelanta mucho.
+- **Prueba con tiempos sesgados.** Añade retrasos aleatorios a algunos workers en las pruebas; los errores de fase tienden a aparecer solo cuando un worker se adelanta mucho.
 
 ## Usos conocidos
 

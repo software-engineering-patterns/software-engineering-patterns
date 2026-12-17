@@ -3,7 +3,7 @@ title: Objeto inmutable
 slug: objeto-inmutable
 category: object-oriented-design
 kind: pattern
-summary: Construye objetos cuyo estado queda fijo en la construcción y expón operaciones que devuelven objetos nuevos en lugar de cambiar el viejo, para que cualquier referencia se pueda compartir con seguridad.
+summary: Construye objetos cuyo estado queda fijo en la construcción y expón operaciones que devuelven objetos nuevos en lugar de cambiar el antiguo, para que cualquier referencia se pueda compartir con seguridad.
 aliases:
   - Inmutable
   - Objeto que no cambia
@@ -71,15 +71,15 @@ Diseña la clase para que su estado se asigne una vez y nunca más:
 2. Valida todo en el constructor (o en una fábrica estática), para que una instancia que existe sea válida.
 3. No ofrezcas setters. Para cada cambio que alguien pueda necesitar, ofrece un método que devuelva una instancia nueva con ese cambio aplicado, a menudo llamado `withX`, `plus` o `adding`.
 4. Copia las entradas mutables al entrar, y nunca entregues referencias a algo mutable al salir.
-5. Opcionalmente congela la instancia en tiempo de ejecución e impide las subclases que podrían agregar estado mutable.
+5. Opcionalmente congela la instancia en tiempo de ejecución e impide las subclases que podrían añadir estado mutable.
 
-Las instancias viejas siguen siendo válidas y sin cambios. El código que necesita el estado nuevo usa la referencia nueva; el código que tiene la referencia vieja conserva una instantánea consistente. Las instancias nuevas pueden compartir las partes sin cambios con las viejas (compartición estructural), lo que mantiene bajo el coste de «copiar».
+Las instancias antiguas siguen siendo válidas y sin cambios. El código que necesita el estado nuevo usa la referencia nueva; el código que tiene la referencia antigua conserva una instantánea consistente. Las instancias nuevas pueden compartir las partes sin cambios con las antiguas (compartición estructural), lo que mantiene bajo el coste de «copiar».
 
 Participantes:
 
 - **Clase inmutable**: guarda el estado y expone consultas más métodos de derivación.
 - **Fábrica o constructor**: la única puerta donde se valida y se asigna el estado.
-- **Métodos de derivación**: devuelven instancias nuevas que reutilizan las partes sin cambios de la vieja.
+- **Métodos de derivación**: devuelven instancias nuevas que reutilizan las partes sin cambios de la antigua.
 - **Clientes**: guardan referencias y las reemplazan cuando quieren una versión más nueva.
 
 Un objeto inmutable no es automáticamente un [Objeto de valor](../objeto-de-valor/). Un objeto de valor se define por la igualdad de su contenido y no tiene identidad; debería ser inmutable. Un objeto inmutable todavía puede llevar una identidad, como el ID de pedido de abajo, y representar una versión de una entidad que cambia.
@@ -268,7 +268,7 @@ El estado de la página guarda el `Order` vigente y lo reemplaza en cada edició
 | Seguro de compartir entre hilos, callbacks y cachés sin bloqueos ni copias | Cada cambio asigna un objeto nuevo; las implementaciones ingenuas copian demasiado |
 | Las invariantes se verifican una vez y se cumplen para siempre | Actualizar datos profundamente anidados es verboso sin auxiliares |
 | Razonar es más fácil: un valor leído una vez sigue siendo cierto | `readonly` y `Object.freeze` son superficiales; la inmutabilidad profunda requiere disciplina |
-| Detección barata de cambios por referencia (`===`) | El código que guarda una referencia vieja puede actuar sobre datos desactualizados |
+| Detección barata de cambios por referencia (`===`) | El código que guarda una referencia antigua puede actuar sobre datos desactualizados |
 | Habilita gratis el historial, deshacer y las instantáneas | Algunas API y ORM esperan objetos mutables con setters |
 
 La tensión central está entre la seguridad y el coste del cambio. La inmutabilidad convierte en imposibles toda una clase de errores de tiempos y de alias, y a cambio cada modificación crea algo nuevo. Con compartición estructural, objetos pequeños y recolectores de basura modernos, ese coste suele ser despreciable; el consejo de Bloch es hacer las clases inmutables a menos que haya una muy buena razón para hacerlas mutables, y limitar la mutabilidad lo más posible cuando la haya. Mide antes de cambiar seguridad por rendimiento.

@@ -22,7 +22,7 @@ related:
   - vecino-ruidoso
   - consolidación-de-recursos-de-cómputo
   - arquitectura-sin-servidor
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
 ---
 # Un solo servicio por host
 
@@ -55,7 +55,7 @@ Cada incidente tiene una causa raíz distinta, y todos comparten una: servicios 
 
 ## Solución
 
-Dale a cada instancia de servicio su propio host. Construye una imagen de host por versión del servicio (a menudo una imagen de máquina virtual con el servicio, su entorno de ejecución y sus agentes de configuración ya integrados), lanza un host por instancia y escala agregando o quitando hosts. Un balanceador de carga reparte el tráfico entre los hosts de un servicio.
+Dale a cada instancia de servicio su propio host. Construye una imagen de host por versión del servicio (a menudo una imagen de máquina virtual con el servicio, su entorno de ejecución y sus agentes de configuración ya integrados), lanza un host por instancia y escala añadiendo o quitando hosts. Un balanceador de carga reparte el tráfico entre los hosts de un servicio.
 
 Los participantes son:
 
@@ -242,7 +242,7 @@ La tensión central es el aislamiento contra la eficiencia. Cada servicio obtien
 - [Mamparo](../mamparo/): el principio general de aislar los recursos para que un fallo no pueda hundirlo todo.
 - [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/): el intercambio opuesto, empaquetar el trabajo en menos hosts para ahorrar costes.
 - [Arquitectura sin servidor](../arquitectura-sin-servidor/): le entrega por completo la gestión de los hosts a la plataforma.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): permite que el balanceador de carga y el grupo de escalamiento juzguen cada host.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): permite que el balanceador de carga y el grupo de escalamiento juzguen cada host.
 
 ## Referencias y lecturas adicionales
 

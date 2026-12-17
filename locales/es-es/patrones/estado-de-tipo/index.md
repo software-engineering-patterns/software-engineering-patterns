@@ -55,7 +55,7 @@ El protocolo es conocido, finito y pequeño. Aun así nada en los tipos del cód
 - **El compilador ve los puntos de llamada.** Si los estados son tipos, cada mal uso es visible durante la compilación.
 - **El aliasing socava el estado estático.** Si dos referencias apuntan al mismo objeto y una avanza su estado, el tipo estático de la otra ahora es una mentira. Los lenguajes con propiedad (Rust) o tipos lineales resuelven esto; TypeScript no.
 - **El estado a menudo depende de datos en tiempo de ejecución.** Si la autorización tuvo éxito solo se sabe después de una llamada de red, así que el código debe ramificarse y el estado estático debe seguir la rama.
-- **Ergonomía.** Codificar los estados en los tipos agrega parámetros genéricos y más tipos que entender.
+- **Ergonomía.** Codificar los estados en los tipos añade parámetros genéricos y más tipos que entender.
 
 ## Solución
 
@@ -196,7 +196,7 @@ async function cancelAfterAuthorization(payment: Payment<"authorized">): Promise
 
 La línea comentada es el error del planteamiento del problema. Ya no compila, y el mensaje de error apunta exactamente a la regla del protocolo que se rompió.
 
-Queda un hueco, y vale la pena ser honestos al respecto: TypeScript no te impide conservar la referencia antigua `authorized` y llamar a `capture()` sobre ella dos veces. Rust lo impide porque `capture(self)` consume el valor. En TypeScript, agrega una guarda en tiempo de ejecución contra el doble uso (una bandera de «consumido», o una clave de idempotencia en el procesador) donde importe.
+Queda un hueco, y vale la pena ser honestos al respecto: TypeScript no te impide conservar la referencia antigua `authorized` y llamar a `capture()` sobre ella dos veces. Rust lo impide porque `capture(self)` consume el valor. En TypeScript, añade una guarda en tiempo de ejecución contra el doble uso (una bandera de «consumido», o una clave de idempotencia en el procesador) donde importe.
 
 ## Cuándo usarlo
 
@@ -237,7 +237,7 @@ La tensión central está entre la certeza estática y la realidad dinámica. El
 
 ## Usos conocidos
 
-- El trabajo original sobre el estado de tipo de Strom y Yemini agregó la revisión del estado de tipo al lenguaje NIL en IBM Research en la década de 1980.
+- El trabajo original sobre el estado de tipo de Strom y Yemini añadió la revisión del estado de tipo al lenguaje NIL en IBM Research en la década de 1980.
 - Las capas de abstracción de hardware de Rust para microcontroladores usan el estado de tipo para los pines y los periféricos: un pin configurado como entrada no expone métodos de salida como `set_high()`. The Embedded Rust Book documenta la técnica.
 - El capítulo del libro de Rust sobre los patrones de diseño orientados a objetos muestra un flujo de publicación de blog codificado como tipos distintos (`DraftPost`, `PendingReviewPost`, `Post`).
 - El lenguaje Plaid de la Universidad Carnegie Mellon se diseñó alrededor de la programación orientada a estados de tipo.

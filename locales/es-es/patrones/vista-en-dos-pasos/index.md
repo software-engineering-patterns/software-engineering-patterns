@@ -42,7 +42,7 @@ Separar la decisión de qué mostrar en cada página de la decisión de qué asp
 
 Una empresa de software vende un portal de pedidos de marca blanca a cadenas de restaurantes. Cada cadena recibe su propia identidad visual: una quiere tarjetas redondeadas y un tema oscuro, otra quiere tablas densas y su tipografía corporativa, y una tercera quiere una variante accesible de letra grande. El portal tiene unas cuarenta pantallas: menús, historial de pedidos, detalle del pedido, facturas, configuración de la cuenta, etcétera.
 
-La primera versión usaba una [Vista de plantilla](../vista-de-plantilla/) por pantalla, con clases CSS que cambiaban por inquilino. Eso aguantó mientras las marcas solo diferían en los colores. Luego una cadena pidió el detalle del pedido como un layout de tarjetas a dos columnas en lugar de una tabla, y otra pidió que cada botón de «peligro» llevara un paso de confirmación y otra redacción. El equipo de desarrollo empezó a agregar `if tenant === ...` a las plantillas. Pronto había cuarenta plantillas, cada una con tres ramas, y un solo cambio en cómo se genera la etiqueta de un campo (para corregir un bug de accesibilidad, digamos) implicaba editar más de cien lugares.
+La primera versión usaba una [Vista de plantilla](../vista-de-plantilla/) por pantalla, con clases CSS que cambiaban por inquilino. Eso aguantó mientras las marcas solo diferían en los colores. Luego una cadena pidió el detalle del pedido como un layout de tarjetas a dos columnas en lugar de una tabla, y otra pidió que cada botón de «peligro» llevara un paso de confirmación y otra redacción. El equipo de desarrollo empezó a añadir `if tenant === ...` a las plantillas. Pronto había cuarenta plantillas, cada una con tres ramas, y un solo cambio en cómo se genera la etiqueta de un campo (para corregir un bug de accesibilidad, digamos) implicaba editar más de cien lugares.
 
 La duplicación es estructural. Cada plantilla mezcla dos cosas: qué información pertenece a la pantalla de detalle del pedido, y cómo presenta este inquilino un campo, una tabla o un botón. Esas preocupaciones cambian por razones distintas y a ritmos distintos.
 
@@ -286,7 +286,7 @@ Corregir un bug de accesibilidad en el marcado de las listas de campos ahora es 
 
 - Un sitio de una sola marca cuyas páginas solo comparten encabezado y pie de página. Un layout del framework (una forma parcial de este patrón) te da la mayor parte del beneficio sin nada del coste.
 - Páginas de marketing o editoriales donde cada página se diseña de forma individual; un vocabulario lógico fijo chocará con quienes diseñan.
-- Aplicaciones interactivas ricas ya construidas con componentes de UI reutilizables. Una biblioteca de componentes cumple el papel de la segunda etapa, y agregar otro modelo intermedio la duplica.
+- Aplicaciones interactivas ricas ya construidas con componentes de UI reutilizables. Una biblioteca de componentes cumple el papel de la segunda etapa, y añadir otro modelo intermedio la duplica.
 - Cuando no logran ponerse de acuerdo en un vocabulario lógico. Si cada pantalla nueva necesita un tipo de elemento nuevo, la abstracción no se está pagando sola.
 - Generar árboles de contenido arbitrarios cuya forma la determinan los datos. Ese es terreno de la [Vista de transformación](../vista-de-transformación/), aunque puede servir como cualquiera de las dos etapas.
 
@@ -300,7 +300,7 @@ Corregir un bug de accesibilidad en el marcado de las listas de campos ahora es 
 | Las vistas de primera etapa son datos puros y fáciles de probar | Dos pasadas cuestan algo de rendimiento y de memoria |
 | Quienes construyen pantallas no necesitan conocer el marcado | La depuración abarca dos etapas; el HTML final no se ve en ninguna |
 
-La tensión central está entre la consistencia y la expresividad. La pantalla lógica es un contrato: mientras las páginas quepan en él, obtienes gratis la consistencia y los cambios de marca baratos. Cada página que no cabe obliga a elegir entre ampliar el vocabulario (lo que hace más grande cada renderizador) y agregar una vía de escape (lo que reintroduce el marcado por página). Diseña el vocabulario a partir de las páginas que realmente tienes, mantenlo pequeño y acepta unas cuantas vías de escape en lugar de un tipo de elemento por pantalla.
+La tensión central está entre la consistencia y la expresividad. La pantalla lógica es un contrato: mientras las páginas quepan en él, obtienes gratis la consistencia y los cambios de marca baratos. Cada página que no cabe obliga a elegir entre ampliar el vocabulario (lo que hace más grande cada renderizador) y añadir una vía de escape (lo que reintroduce el marcado por página). Diseña el vocabulario a partir de las páginas que realmente tienes, mantenlo pequeño y acepta unas cuantas vías de escape en lugar de un tipo de elemento por pantalla.
 
 ## Notas de implementación
 

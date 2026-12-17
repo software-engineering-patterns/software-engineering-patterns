@@ -267,7 +267,7 @@ El encabezado de expiración permite que el servicio de precios se salte las sol
 
 ## Cuándo no usarlo
 
-- Una llamada síncrona HTTP o gRPC con un tiempo de espera bastaría. El RPC por mensajería agrega un salto por el broker, colas de respuesta y código de correlación para una respuesta que podrías haber obtenido directamente.
+- Una llamada síncrona HTTP o gRPC con un tiempo de espera bastaría. El RPC por mensajería añade un salto por el broker, colas de respuesta y código de correlación para una respuesta que podrías haber obtenido directamente.
 - El solicitante no necesita una respuesta. Usa un [Mensaje de comando](../mensaje-de-comando/) o un [Mensaje de evento](../mensaje-de-evento/) de un solo sentido.
 - La operación es de larga duración (minutos u horas). Mantener una promesa pendiente en memoria tanto tiempo es frágil; modélala como un comando más un evento posterior, o usa un [Gestor de procesos](../gestor-de-procesos/) persistido.
 - Estás exponiendo trabajo de larga duración a clientes web por HTTP. La [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/) con un extremo de estado les queda mejor a los navegadores.
@@ -278,12 +278,12 @@ El encabezado de expiración permite que el servicio de precios se salte las sol
 | Ventajas | Desventajas |
 | --- | --- |
 | Comunicación de dos sentidos con el búfer y las garantías de entrega de la mensajería | Más piezas móviles que una llamada directa: colas de respuesta, correlación, temporizadores |
-| Los respondedores escalan de forma independiente y no saben de los solicitantes | Dos saltos por el broker agregan latencia a cada intercambio |
+| Los respondedores escalan de forma independiente y no saben de los solicitantes | Dos saltos por el broker añaden latencia a cada intercambio |
 | El solicitante y el respondedor no necesitan conocer la ubicación de red del otro | Los tiempos de espera son ambiguos: la solicitud todavía puede procesarse después de que quien llamó se rindió |
 | Los errores viajan de vuelta como respuestas, conservando la conversación | El estado pendiente vive en la memoria del solicitante y se pierde al reiniciar |
 | Admite callbacks asíncronos que escalan mejor que los hilos bloqueados | Más difícil de rastrear y depurar que una pila de llamadas síncronas |
 
-La tensión central está entre el desacoplamiento y la simplicidad. La solicitud-respuesta te da una respuesta sin atar a quien llama a la disponibilidad del respondedor en el instante de la llamada, pero reinventa, encima de la mensajería, la forma básica de una llamada remota que HTTP te da gratis. Rinde frutos cuando el broker ya se gana su lugar (nivelación de carga, fiabilidad, orquestación) y le agregas respuestas. Rara vez rinde frutos cuando la única razón del broker es hacer asíncrona una consulta síncrona.
+La tensión central está entre el desacoplamiento y la simplicidad. La solicitud-respuesta te da una respuesta sin atar a quien llama a la disponibilidad del respondedor en el instante de la llamada, pero reinventa, encima de la mensajería, la forma básica de una llamada remota que HTTP te da gratis. Rinde frutos cuando el broker ya se gana su lugar (nivelación de carga, fiabilidad, orquestación) y le añades respuestas. Rara vez rinde frutos cuando la única razón del broker es hacer asíncrona una consulta síncrona.
 
 ## Notas de implementación
 
@@ -301,7 +301,7 @@ La tensión central está entre el desacoplamiento y la simplicidad. La solicitu
 - Los tutoriales de RabbitMQ incluyen un ejemplo de llamada a procedimiento remoto construido con una cola de respuestas y las propiedades de mensaje `reply_to` y `correlation_id`, y RabbitMQ ofrece una función direct reply-to con el mismo propósito.
 - NATS tiene solicitud-respuesta integrada: una solicitud lleva un subject de bandeja de entrada único como su subject de respuesta.
 - Azure Service Bus admite la solicitud-respuesta mediante las propiedades de mensaje `ReplyTo`, `ReplyToSessionId` y `CorrelationId`.
-- Spring for Apache Kafka ofrece `ReplyingKafkaTemplate`, que agrega a los registros de Kafka encabezados de tópico de respuesta y de correlación.
+- Spring for Apache Kafka ofrece `ReplyingKafkaTemplate`, que añade a los registros de Kafka encabezados de tópico de respuesta y de correlación.
 
 ## Patrones relacionados
 

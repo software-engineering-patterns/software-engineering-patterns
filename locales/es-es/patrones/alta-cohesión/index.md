@@ -166,7 +166,7 @@ const result = calc.prorate(
 console.log(result); // { creditCents: 1000, chargeCents: 2500, netCents: 1500 }
 ```
 
-Las otras responsabilidades del viejo `AccountManager` se mueven de la misma forma: el restablecimiento de contraseñas y el registro a un módulo de identidad, el renderizado de PDF a un módulo de documentos y la exportación de finanzas a un trabajo de informes. Cada clase nueva tiene tres o cuatro dependencias en lugar de diecinueve. El equipo de facturación ahora edita clases de facturación; el equipo de identidad edita clases de identidad; sus cambios ya no chocan.
+Las otras responsabilidades del antiguo `AccountManager` se mueven de la misma forma: el restablecimiento de contraseñas y el registro a un módulo de identidad, el renderizado de PDF a un módulo de documentos y la exportación de finanzas a un trabajo de informes. Cada clase nueva tiene tres o cuatro dependencias en lugar de diecinueve. El equipo de facturación ahora edita clases de facturación; el equipo de identidad edita clases de identidad; sus cambios ya no chocan.
 
 ## Cuándo usarlo
 
@@ -180,7 +180,7 @@ Las otras responsabilidades del viejo `AccountManager` se mueven de la misma for
 ## Cuándo no usarlo
 
 - Dividir separaría cosas que siempre cambian juntas, obligando a cada cambio a tocar varias clases diminutas: eso cambia la baja cohesión por la [Cirugía de escopeta](../cirugía-de-escopeta/).
-- La clase ya es pequeña y legible; extraer un método de dos líneas a su propia clase agrega coste de navegación sin ganancia.
+- La clase ya es pequeña y legible; extraer un método de dos líneas a su propia clase añade coste de navegación sin ganancia.
 - Estás dividiendo por capa técnica dentro de un solo concepto (una «clase de getters» y una «clase de setters»), lo que reduce la cohesión en lugar de aumentarla.
 - El código es un [Guion de transacción](../guion-de-transacción/) coherente para un caso de uso simple; un procedimiento que hace un solo trabajo es cohesivo aunque toque varias tablas.
 - Código crítico para el rendimiento donde la localidad de los datos importa más que la separación conceptual, y el perfilado lo demuestra.

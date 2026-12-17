@@ -54,13 +54,13 @@ Necesitas una forma de sacar del canal una copia de cada mensaje sin robársela 
 - **La observación no debe dañar el flujo principal.** Un almacén de auditoría lento o roto no debe retrasar ni hacer fallar la preparación de pedidos.
 - **Las copias tienen un coste.** Cada mensaje escuchado duplica algo de tráfico y de almacenamiento, y las copias de datos sensibles esparcen más esos datos.
 - **Las expectativas de orden y de completitud difieren.** La depuración puede tolerar pérdidas; la auditoría de cumplimiento normalmente no.
-- **Las escuchas a menudo son temporales.** Quieres agregar una para una investigación y quitarla después, de forma segura.
+- **Las escuchas a menudo son temporales.** Quieres añadir una para una investigación y quitarla después, de forma segura.
 
 ## Solución
 
 Inserta en el canal un pequeño componente que lea cada mensaje entrante y lo publique, sin modificar, en dos canales de salida: el canal primario, del que ahora consume el receptor original, y un canal de escucha secundario. Hohpe y Woolf lo describen como una [Lista de destinatarios](../lista-de-destinatarios/) fija con exactamente dos salidas.
 
-Para insertar la escucha agregas un canal: el emisor sigue publicando en el canal original, la escucha consume de él y el receptor se apunta a la salida primaria de la escucha. Como toda la lógica de inspección vive detrás del canal de escucha, la escucha en sí es genérica y puede reutilizarse en cualquier canal.
+Para insertar la escucha añades un canal: el emisor sigue publicando en el canal original, la escucha consume de él y el receptor se apunta a la salida primaria de la escucha. Como toda la lógica de inspección vive detrás del canal de escucha, la escucha en sí es genérica y puede reutilizarse en cualquier canal.
 
 Los participantes son:
 
@@ -70,7 +70,7 @@ Los participantes son:
 - **Canal de escucha**: a donde van las copias; a menudo un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) para que varios observadores puedan compartir una escucha.
 - **Observadores**: auditores, un [Almacén de mensajes](../almacén-de-mensajes/), depuradores, cargadores de analítica.
 
-Si el canal ya es de publicación-suscripción, normalmente no necesitas ninguna escucha: agrega otro suscriptor. La escucha de línea es para los canales cuya semántica haría que, de otro modo, un observador compitiera con el receptor.
+Si el canal ya es de publicación-suscripción, normalmente no necesitas ninguna escucha: añade otro suscriptor. La escucha de línea es para los canales cuya semántica haría que, de otro modo, un observador compitiera con el receptor.
 
 ## Estructura
 
@@ -193,9 +193,9 @@ El envío primario se espera y el envío a la escucha no. Si el envío primario 
 
 ## Cuándo no usarlo
 
-- El canal ya es un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) o un log como un tópico de Kafka con grupos de consumidores. Agrega un suscriptor o un nuevo grupo de consumidores; una escucha agrega un salto sin motivo.
+- El canal ya es un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) o un log como un tópico de Kafka con grupos de consumidores. Añade un suscriptor o un nuevo grupo de consumidores; una escucha añade un salto sin motivo.
 - Necesitas cambiar, bloquear o reenrutar mensajes. Una escucha solo copia. Usa un [Desvío](../desvío/), que puede enviar los mensajes por pasos de procesamiento extra.
-- Necesitas saber por qué componentes pasó un mensaje. Una escucha muestra un punto del flujo; el [Historial de mensajes](../historial-de-mensajes/) o el [Rastreo distribuido](../rastreo-distribuido/) registran todo el camino.
+- Necesitas saber por qué componentes pasó un mensaje. Una escucha muestra un punto del flujo; el [Historial de mensajes](../historial-de-mensajes/) o el [Trazado distribuido](../trazado-distribuido/) registran todo el camino.
 - Los mensajes contienen datos que no deben salir de una frontera controlada, y no puedes ocultarlos de forma fiable.
 - Los presupuestos de latencia son tan estrechos que incluso un salto extra en el camino principal es inaceptable. Usa en su lugar las funciones de espejeo o de rastreo a nivel del broker.
 
@@ -203,10 +203,10 @@ El envío primario se espera y el envío a la escucha no. Si el envío primario 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los observadores ven cada mensaje sin robárselo al receptor | Agrega un salto y un canal al camino principal |
+| Los observadores ven cada mensaje sin robárselo al receptor | Añade un salto y un canal al camino principal |
 | El emisor y el receptor no necesitan cambios | Las copias esparcen los datos sensibles a más lugares |
 | Genérica y reutilizable en cualquier canal | Duplica el tráfico de los canales escuchados, lo que cuesta rendimiento y almacenamiento |
-| Fácil de agregar y quitar, sobre todo bajo el control de un bus de control | Las escuchas de mejor esfuerzo pueden perder mensajes en silencio; las escuchas fiables acoplan el flujo principal a los observadores |
+| Fácil de añadir y quitar, sobre todo bajo el control de un bus de control | Las escuchas de mejor esfuerzo pueden perder mensajes en silencio; las escuchas fiables acoplan el flujo principal a los observadores |
 | Fuente natural para la auditoría, la analítica y los almacenes de mensajes | Insertar la escucha implica volver a apuntar al receptor, lo cual es un cambio de despliegue |
 
 La tensión central está entre el aislamiento y la completitud. Una escucha que nunca bloquea el flujo principal (disparar y olvidar, como en el ejemplo) protege a la preparación de pedidos de un auditor lento, pero puede perder copias. Una escucha que garantiza cada copia (enviando ambas en una transacción) les da a los auditores un registro completo, pero ahora una caída de la auditoría detiene los pedidos. Decide por escucha qué lado importa más, deja escrita esa decisión y mídela: cuenta las copias hechas y las copias fallidas, y alerta cuando diverjan.

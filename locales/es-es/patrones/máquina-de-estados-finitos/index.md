@@ -138,7 +138,7 @@ class InvalidTransition extends Error {
 }
 ```
 
-La función de transición es pura y guarda cada regla. La verificación de `never` al final hace que el compilador se queje si alguien agrega un estado y olvida manejarlo:
+La función de transición es pura y guarda cada regla. La verificación de `never` al final hace que el compilador se queje si alguien añade un estado y olvida manejarlo:
 
 ```typescript
 const REFUND_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
@@ -265,17 +265,17 @@ transition(current, { type: "REFUND", requestedAt: "2026-12-11T09:00:00Z", reaso
 | Las combinaciones imposibles se vuelven irrepresentables | Las máquinas planas explotan en tamaño cuando las preocupaciones se multiplican |
 | Las funciones de transición puras son triviales de probar y reproducir | Cambiar el modelo requiere migrar los datos de las entidades en estados eliminados |
 | Los diagramas se pueden generar a partir del código, o verificar contra él | Los efectos y la persistencia todavía necesitan un manejo cuidadoso y separado |
-| Los eventos tardíos y duplicados se manejan de forma deliberada | Excesivo para interruptores simples; los frameworks agregan coste de aprendizaje |
+| Los eventos tardíos y duplicados se manejan de forma deliberada | Excesivo para interruptores simples; los frameworks añaden coste de aprendizaje |
 
 La tensión central está entre lo explícito y la flexibilidad. Una FSM le dice que no a todo lo que no anticipaste, que es exactamente lo que quieres para los pagos y los pedidos y exactamente lo que resulta restrictivo en una funcionalidad exploratoria. Cuanto más dinero, seguridad o integraciones externas dependan del ciclo de vida, más se paga solo el modelo explícito.
 
 ## Notas de implementación
 
 - **Mantén puras las transiciones y separados los efectos.** Devuelve los efectos como datos. Ejecutarlos después de persistir el estado nuevo, o mediante una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/), evita enviar un correo por una transición que nunca se guardó.
-- **Persiste el estado, no los booleanos.** Guarda una columna `status` más los campos específicos de cada estado, y agrega una restricción de verificación en la base de datos para que otro código no pueda escribir estados inválidos.
+- **Persiste el estado, no los booleanos.** Guarda una columna `status` más los campos específicos de cada estado, y añade una restricción de verificación en la base de datos para que otro código no pueda escribir estados inválidos.
 - **Usa concurrencia optimista.** Dos eventos para la misma entidad pueden competir; una verificación de versión al guardar hace que el perdedor reintente contra el estado nuevo.
 - **Decide cómo tratar los eventos rechazados.** Los webhooks tardíos son normales. Regístralos y confírmalos en lugar de fallar con estruendo, pero alerta sobre los rechazos que indican errores.
-- **Variantes guiadas por tablas.** Para máquinas grandes, una tabla `Record<Status, Partial<Record<EventType, Handler>>>` es más fácil de recorrer con la vista y puede generar el diagrama. Bibliotecas como XState agregan características de statechart (anidamiento, estados paralelos, transiciones diferidas) y visualización.
+- **Variantes guiadas por tablas.** Para máquinas grandes, una tabla `Record<Status, Partial<Record<EventType, Handler>>>` es más fácil de recorrer con la vista y puede generar el diagrama. Bibliotecas como XState añaden características de statechart (anidamiento, estados paralelos, transiciones diferidas) y visualización.
 - **Fuente de eventos encaja de forma natural.** Si guardas eventos, el estado actual es el fold de la función de transición sobre ellos; ver [Fuente de eventos](../fuente-de-eventos/).
 - **Pruebas.** Prueba cada transición, cada límite de guarda y una muestra de pares ilegales. Las pruebas basadas en propiedades pueden generar secuencias de eventos aleatorias y verificar que las invariantes se cumplen en cada estado alcanzable.
 

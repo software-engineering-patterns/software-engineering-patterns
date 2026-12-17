@@ -21,7 +21,7 @@ related:
   - pasarela-de-api
   - malla-de-servicios
   - sidecar
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
 ---
 # Descubrimiento del lado del servidor
 
@@ -48,7 +48,7 @@ Las instancias de cada uno de estos servicios van y vienen. Con el [Descubrimien
 - **Clientes heterogéneos.** Servicios en muchos lenguajes, y algo de código que no puedes cambiar.
 - **Las instancias son dinámicas.** El conjunto de instancias sanas cambia constantemente.
 - **El control central es atractivo.** Un lugar para la política de balanceo de carga, TLS, los límites de conexiones y las métricas.
-- **Cada salto cuesta.** Un enrutador en el camino agrega latencia y debe escalar con el tráfico.
+- **Cada salto cuesta.** Un enrutador en el camino añade latencia y debe escalar con el tráfico.
 - **El enrutador debe ser de alta disponibilidad.** Si falla, cada cliente de ese servicio falla.
 - **Las plataformas ya proporcionan enrutadores.** Los orquestadores de contenedores y las nubes incluyen balanceadores de carga que se integran con sus propios registros.
 
@@ -258,9 +258,9 @@ Los Services de Kubernetes le dan a cada servicio una IP virtual y un nombre DNS
 - [Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/): la alternativa, donde cada cliente consulta el registro y elige una instancia.
 - [Registro por terceros](../registro-por-terceros/): la forma habitual en que se registran las instancias cuando la plataforma proporciona el enrutador.
 - [Autorregistro](../autorregistro/): el estilo de registro alternativo, también compatible con un enrutador.
-- [Pasarela de API](../pasarela-de-api/): un punto de entrada público que agrega autenticación y composición y típicamente depende del descubrimiento del lado del servidor.
+- [Pasarela de API](../pasarela-de-api/): un punto de entrada público que añade autenticación y composición y típicamente depende del descubrimiento del lado del servidor.
 - [Malla de servicios](../malla-de-servicios/) y [Sidecar](../sidecar/): descubrimiento del lado del servidor con el enrutador movido junto a cada instancia.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): las sondas que usa el enrutador para dejar de enviar tráfico a las instancias que no están sanas.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): las sondas que usa el enrutador para dejar de enviar tráfico a las instancias que no están sanas.
 
 ## Referencias y lecturas adicionales
 

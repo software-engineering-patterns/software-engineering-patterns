@@ -172,7 +172,7 @@ En términos de infraestructura, el tópico `marketplace-events` necesita una re
 - La mayor parte de tu carga de trabajo es análisis ad hoc sobre grandes conjuntos de datos históricos (uniones complejas, SQL exploratorio). Un almacén de datos o un [Lakehouse de datos](../lakehouse-de-datos/) encaja mejor.
 - Repetir toda la historia tardaría días y no puedes permitirte capacidad paralela para dos versiones del proceso; considera instantáneas más una repetición parcial, o conserva un camino de lotes.
 - La fuente de verdad es una base de datos relacional mutable que nadie va a convertir en un flujo de eventos, y una frescura diaria basta. Un proceso programado de [Extraer, transformar, cargar](../extraer-transformar-cargar/) es más simple.
-- Tu lógica depende de un estado externo que no puede reproducirse al momento de la repetición (por ejemplo, llamar a una API de precios en vivo), así que una repetición no daría la misma respuesta.
+- Tu lógica depende de un estado externo que no puede reproducirse en el momento de la repetición (por ejemplo, llamar a una API de precios en vivo), así que una repetición no daría la misma respuesta.
 - Las regulaciones exigen borrar los datos personales de la historia, y no tienes un plan de crypto-shredding o de compactación para cumplirlo en un registro inmutable.
 
 ## Ventajas y desventajas

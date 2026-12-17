@@ -285,7 +285,7 @@ La tensión central está entre la comodidad y la honestidad sobre la red. La in
 - **Reintenta de forma selectiva.** Aplica [Reintento](../reintento/) con espera creciente a los errores transitorios, nunca a los errores de negocio como «sin inventario».
 - **Protégete de las dependencias lentas.** Envuelve las llamadas en un [Interruptor automático](../interruptor-automático/) y ofrece un plan alternativo cuando tenga sentido.
 - **Diseña operaciones de grano grueso.** Una llamada que reserva todo un carrito es mejor que diez llamadas que reservan una línea cada una.
-- **Versiona el contrato.** Agrega campos en lugar de cambiarlos, conserva las operaciones antiguas durante las migraciones y usa herramientas (la numeración de campos de Protocol Buffers, la comparación de OpenAPI) para detectar los cambios incompatibles.
+- **Versiona el contrato.** Añade campos en lugar de cambiarlos, conserva las operaciones antiguas durante las migraciones y usa herramientas (la numeración de campos de Protocol Buffers, la comparación de OpenAPI) para detectar los cambios incompatibles.
 - **No filtres los detalles internos.** Mapea las excepciones internas a códigos de error estables; nunca les envíes trazas de pila a quienes llaman.
 - **Pruebas.** Las pruebas de contrato, ejecutadas tanto contra el stub como contra el despachador real, detectan las desviaciones que las pruebas unitarias de cualquiera de los dos lados pasan por alto.
 

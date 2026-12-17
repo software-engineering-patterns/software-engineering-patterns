@@ -14,7 +14,7 @@ tags:
   - maintainability
 related:
   - principio-de-responsabilidad-única
-  - principio-de-equivalencia-entre-reutilización-y-liberación
+  - principio-de-equivalencia-entre-reutilización-y-publicación
   - principio-de-reutilización-común
   - principio-abierto-cerrado
   - cirugía-de-escopeta
@@ -38,7 +38,7 @@ La palabra «cierre» viene del [Principio abierto-cerrado](../principio-abierto
 
 ## Origen
 
-El CCP es uno de los tres principios de [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) de componentes que Martin introdujo en su columna de 1996 en *C++ Report* «Granularity», junto con el [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/) y el [Principio de reutilización común](../principio-de-reutilización-común/). Los tres se reunieron en su libro de 2002 y se reformularon para los componentes en *Clean Architecture* (2017).
+El CCP es uno de los tres principios de [cohesión](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) de componentes que Martin introdujo en su columna de 1996 en *C++ Report* «Granularity», junto con el [Principio de equivalencia entre reutilización y publicación](../principio-de-equivalencia-entre-reutilización-y-publicación/) y el [Principio de reutilización común](../principio-de-reutilización-común/). Los tres se reunieron en su libro de 2002 y se reformularon para los componentes en *Clean Architecture* (2017).
 
 Martin describe el CCP como el [Principio de responsabilidad única](../principio-de-responsabilidad-única/) reformulado para los componentes. El SRP dice que una clase debería tener una sola razón para cambiar; el CCP dice que un componente debería tener una sola razón para cambiar, o al menos que las cosas que cambian por una razón no deberían estar dispersas en muchos componentes. La idea de fondo es todavía más antigua: el artículo de 1972 de David Parnas sobre la descomposición de sistemas en módulos sostenía que las fronteras de los módulos deberían ocultar las decisiones de diseño con probabilidad de cambiar, que es el mismo instinto aplicado al [ocultamiento de información](https://en.wikipedia.org/wiki/Information_hiding).
 
@@ -55,7 +55,7 @@ Una violación típica del CCP es la estructura por capas. Muchas bases de códi
 - `@shop/repositories` con todo el acceso a la base de datos,
 - `@shop/models` con todos los tipos de datos.
 
-Ahora el negocio pide envolver para regalo en el pago. Agregas un campo al modelo del pedido, una columna en el repositorio, una regla en el servicio de pedidos y un parámetro en el controlador. Cambian cuatro componentes, se recompilan cuatro paquetes y se ejecutan cuatro conjuntos de pruebas, por una sola funcionalidad. El code smell para esto a nivel de clase es la [Cirugía de escopeta](../cirugía-de-escopeta/); el CCP es el mismo diagnóstico a nivel de componente.
+Ahora el negocio pide envolver para regalo en el pago. Añades un campo al modelo del pedido, una columna en el repositorio, una regla en el servicio de pedidos y un parámetro en el controlador. Cambian cuatro componentes, se recompilan cuatro paquetes y se ejecutan cuatro conjuntos de pruebas, por una sola funcionalidad. El code smell para esto a nivel de clase es la [Cirugía de escopeta](../cirugía-de-escopeta/); el CCP es el mismo diagnóstico a nivel de componente.
 
 El fallo opuesto también existe. Un componente que cambia por muchas razones sin relación (reglas de impuestos, plantillas de correo e integración con el almacén, todo en un paquete «core») causa [Cambio divergente](../cambio-divergente/): cada equipo lo toca, cada liberación agrupa trabajo sin relación y los conflictos de fusión se vuelven rutina.
 
@@ -170,7 +170,7 @@ export function shippingQuoteHandler(rates: RateTable) {
 }
 ```
 
-Agregar el envoltorio para regalo a los envíos ahora es un cambio en un componente. La interfaz `RateTable` deja fuera el driver de la base de datos: un paquete separado `@shop/shipping-postgres` la implementa, porque la tecnología de base de datos cambia por razones distintas y en momentos distintos que las reglas de envío. Esa división también es el CCP, y encaja con el [Principio de abstracciones estables](../principio-de-abstracciones-estables/): el paquete de la capacidad es estable y contiene la abstracción, el adaptador es volátil y concreto.
+Añadir el envoltorio para regalo a los envíos ahora es un cambio en un componente. La interfaz `RateTable` deja fuera el driver de la base de datos: un paquete separado `@shop/shipping-postgres` la implementa, porque la tecnología de base de datos cambia por razones distintas y en momentos distintos que las reglas de envío. Esa división también es el CCP, y encaja con el [Principio de abstracciones estables](../principio-de-abstracciones-estables/): el paquete de la capacidad es estable y contiene la abstracción, el adaptador es volátil y concreto.
 
 ## Cuándo usarlo
 
@@ -192,7 +192,7 @@ Agregar el envoltorio para regalo a los envíos ahora es un cambio en un compone
 1. **Lista los tipos de cambio que esperas.** Usa la hoja de ruta, el backlog y la historia de versiones. «Las reglas de impuestos cambian cada trimestre» y «quizá reemplacemos la integración con la empresa de transporte» son el tipo de afirmaciones que buscas.
 2. **Mide el cambio conjunto.** Explora el control de versiones como en el ejemplo. Los pares de componentes que cambian juntos la mayor parte del tiempo son candidatos a fusionarse; un componente cuyos commits se dividen limpiamente en grupos sin relación es candidato a dividirse.
 3. **Reestructura alrededor de las capacidades y mantén los detalles técnicos en los bordes.** Las reglas de negocio de una capacidad van juntas. Los detalles técnicos volátiles (drivers de base de datos, SDK de proveedores) van en componentes adaptadores separados que dependen de las interfaces de la capacidad.
-4. **Muévete de forma incremental.** Mueve una capacidad a la vez, manteniendo funcionando la estructura vieja, y deja que las pruebas confirmen que nada cambió en el comportamiento.
+4. **Muévete de forma incremental.** Mueve una capacidad a la vez, manteniendo funcionando la estructura antigua, y deja que las pruebas confirmen que nada cambió en el comportamiento.
 5. **Vigila la otra dirección.** Después de fusionar, verifica que los consumidores no se vean ahora obligados a depender de componentes grandes por una parte pequeña (un problema del Principio de reutilización común). Si es así, divide según la necesidad de los consumidores.
 6. **Vuelve a revisar a medida que envejece el sistema.** Las fuerzas cambian: los sistemas jóvenes favorecen el CCP, los sistemas maduros con muchos consumidores se inclinan hacia la reutilización.
 
@@ -220,7 +220,7 @@ La tensión central está entre quien mantiene y quien consume. El CCP optimiza 
 ## Patrones relacionados
 
 - [Principio de responsabilidad única](../principio-de-responsabilidad-única/): la versión a nivel de clase de la misma idea.
-- [Principio de equivalencia entre reutilización y liberación](../principio-de-equivalencia-entre-reutilización-y-liberación/): junto con el CCP, tira hacia unidades de liberación más grandes y coherentes.
+- [Principio de equivalencia entre reutilización y publicación](../principio-de-equivalencia-entre-reutilización-y-publicación/): junto con el CCP, tira hacia unidades de liberación más grandes y coherentes.
 - [Principio de reutilización común](../principio-de-reutilización-común/): el contrapeso que mantiene los componentes lo bastante pequeños para reutilizarse.
 - [Principio abierto-cerrado](../principio-abierto-cerrado/): el origen de la palabra «cierre»; el CCP elige frente a qué cambios está cerrado cada componente.
 - [Cirugía de escopeta](../cirugía-de-escopeta/): el smell a nivel de clase de un cambio que toca muchos lugares.

@@ -42,13 +42,13 @@ Separar la lógica que decide el orden de las pantallas y las acciones del códi
 
 Piensa en un portal de devoluciones de una tienda en línea. Un cliente inicia una devolución, elige los artículos y da un motivo. Si el motivo es «dañado», debe subir fotos antes de continuar. Luego elige un reembolso o un cambio. Un cambio lleva a una pantalla para elegir la talla o el color de reemplazo; un reembolso de un pedido pagado con tarjeta de regalo se salta la pantalla de método de pago; los pedidos por encima de cierto valor necesitan una pantalla de confirmación con las opciones de etiqueta de envío de la devolución. Los clientes pueden volver atrás, y una persona de soporte que usa el mismo flujo por teléfono puede saltarse el paso de las fotos.
 
-En la primera versión, cada manejador de página contiene su propia lógica de «¿a dónde sigue?»: el manejador del motivo revisa si es «dañado» y redirige a las fotos, el manejador de las fotos redirige a la página de resolución, el manejador de la resolución revisa el tipo de pago, y así sucesivamente. Las plantillas contienen enlaces de «Volver» con URLs fijas. Ahora el negocio agrega una regla: los artículos peligrosos (baterías, aerosoles) no pueden enviarse de vuelta y necesitan una confirmación de desecho. Para implementarla tocas cinco manejadores y tres plantillas, y aun así no estás seguro de que cada camino del flujo sea válido, porque el flujo no existe en ninguna parte como un todo. Es una propiedad emergente de las redirecciones.
+En la primera versión, cada manejador de página contiene su propia lógica de «¿a dónde sigue?»: el manejador del motivo revisa si es «dañado» y redirige a las fotos, el manejador de las fotos redirige a la página de resolución, el manejador de la resolución revisa el tipo de pago, y así sucesivamente. Las plantillas contienen enlaces de «Volver» con URLs fijas. Ahora el negocio añade una regla: los artículos peligrosos (baterías, aerosoles) no pueden enviarse de vuelta y necesitan una confirmación de desecho. Para implementarla tocas cinco manejadores y tres plantillas, y aun así no estás seguro de que cada camino del flujo sea válido, porque el flujo no existe en ninguna parte como un todo. Es una propiedad emergente de las redirecciones.
 
 ## Contexto y fuerzas
 
 - **El orden de las pantallas depende del estado.** Las respuestas anteriores, el rol de la persona usuaria y los objetos de dominio involucrados cambian lo que sigue.
 - **La lógica de flujo no es ni HTTP ni lógica de dominio.** No pertenece al análisis de solicitudes, y el modelo de dominio no debería saber de pantallas.
-- **Los flujos cambian a menudo.** Los equipos de producto agregan pasos, los reordenan e introducen ramas; quieres que esos cambios sean locales.
+- **Los flujos cambian a menudo.** Los equipos de producto añaden pasos, los reordenan e introducen ramas; quieres que esos cambios sean locales.
 - **La visibilidad ayuda.** Un flujo que puedes imprimir como tabla o diagrama es uno que puedes revisar con el negocio y probar de forma exhaustiva.
 - **La indirección tiene un coste.** Para una navegación lineal o trivial, una capa de controlador extra es pura sobrecarga.
 - **El mismo flujo puede tener varios front ends.** Un asistente web y una consola de agentes podrían compartir reglas de navegación y generar la salida de forma distinta.
@@ -239,7 +239,7 @@ async function postReturnStep(returnId: string, form: Record<string, unknown>): 
 }
 ```
 
-Agregar la regla de los artículos peligrosos tocó dos listas de transiciones y agregó un estado. El manejador y las plantillas existentes no cambiaron. Mejor aún, puedes escribir una prueba que recorra cada estado y evento de `returnsFlow` y verifique que se puede llegar a `done` desde `selectItems` en cada combinación de guardas, y que ningún estado es un callejón sin salida. Observa también que «volver atrás» desde la pantalla de resolución también es una transición con guarda: a una persona de soporte que se saltó el paso de las fotos no se le manda de vuelta a él.
+Añadir la regla de los artículos peligrosos tocó dos listas de transiciones y añadió un estado. El manejador y las plantillas existentes no cambiaron. Mejor aún, puedes escribir una prueba que recorra cada estado y evento de `returnsFlow` y verifique que se puede llegar a `done` desde `selectItems` en cada combinación de guardas, y que ningún estado es un callejón sin salida. Observa también que «volver atrás» desde la pantalla de resolución también es una transición con guarda: a una persona de soporte que se saltó el paso de las fotos no se le manda de vuelta a él.
 
 ## Cuándo usarlo
 
@@ -272,7 +272,7 @@ La tensión central está entre el flujo explícito y centralizado y la navegaci
 ## Notas de implementación
 
 - **Elige dónde vive el estado del flujo.** El almacenamiento de sesión en el servidor es simple, pero se rompe con varias pestañas; poner el estado en la URL o en un campo de formulario firmado hace que el flujo sobreviva a los reinicios y tolere el botón de volver atrás.
-- **Valida el estado actual en cada solicitud.** Una persona usuaria puede volver a enviar un formulario viejo. Rechaza los eventos que no son válidos desde el estado guardado en lugar de confiar en campos ocultos.
+- **Valida el estado actual en cada solicitud.** Una persona usuaria puede volver a enviar un formulario antiguo. Rechaza los eventos que no son válidos desde el estado guardado en lugar de confiar en campos ocultos.
 - **Prefiere el código tipado sobre XML o YAML.** Las definiciones de flujo tipadas detectan en tiempo de compilación las vistas faltantes y los estados mal escritos.
 - **Genera un diagrama.** Recorrer la definición para emitir un diagrama de Mermaid o Graphviz mantiene honesta la documentación.
 - **Prueba de forma exhaustiva.** Los flujos son grafos pequeños; una prueba puede enumerar cada estado y evento y verificar la alcanzabilidad y la terminación.

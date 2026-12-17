@@ -46,7 +46,7 @@ El esquema operativo no está mal. Está en [tercera forma normal](https://en.wi
 
 ## Contexto y fuerzas
 
-- **Las consultas analíticas recorren y agregan.** Leen millones de filas y las agrupan por un puñado de atributos.
+- **Las consultas analíticas recorren y añaden.** Leen millones de filas y las agrupan por un puñado de atributos.
 - **La gente necesita entender el modelo.** Las personas analistas, las herramientas de inteligencia de negocio (BI) y ahora los asistentes basados en modelos de lenguaje funcionan mejor con unas cuantas tablas obvias que con docenas de tablas normalizadas.
 - **La consistencia entre informes importa.** Los ingresos deben significar lo mismo en cada cuadro de mando.
 - **Los procesos de negocio tienen mediciones y contexto naturales.** Las ventas tienen importes; ocurren en una fecha, en una tienda, de un producto, a un cliente.
@@ -63,7 +63,7 @@ Modela cada proceso de negocio como una tabla de hechos más las dimensiones que
 - **Dimensión de fecha**: una fila de dimensión por día del calendario, con los periodos fiscales, los días festivos, los nombres de los días de la semana y cualquier otra cosa por la que filtre el negocio. Reemplaza la aritmética de fechas en cada consulta.
 - **Dimensiones conformadas**: dimensiones compartidas entre tablas de hechos (las mismas tablas de producto y de fecha para las ventas, el inventario y las devoluciones), para que procesos distintos puedan compararse de forma fiable.
 
-Las consultas siguen una sola forma, la unión en estrella: filtra las dimensiones, únelas al hecho por las claves sustitutas, agrupa por los atributos de dimensión y agrega las medidas del hecho. Muchas bases de datos reconocen esta forma y la optimizan.
+Las consultas siguen una sola forma, la unión en estrella: filtra las dimensiones, únelas al hecho por las claves sustitutas, agrupa por los atributos de dimensión y añade las medidas del hecho. Muchas bases de datos reconocen esta forma y la optimizan.
 
 Las dimensiones cambian con el tiempo; cómo lo registran es el trabajo de las técnicas de [Dimensión de cambio lento](../dimensión-de-cambio-lento/). Si en cambio normalizas las dimensiones en subtablas (producto a subcategoría a categoría), tienes un [Esquema de copo de nieve](../esquema-de-copo-de-nieve/): menos redundancia, más uniones. Un esquema de estrella es [Desnormalización](../desnormalización/) deliberada aplicada solo a las tablas de contexto; las tablas de hechos se mantienen ligeras.
 
@@ -272,7 +272,7 @@ La tensión central está entre la facilidad de uso y la flexibilidad. Un esquem
 
 ## Notas de implementación
 
-- **Elige la granularidad más atómica.** Siempre puedes agregar una tabla de hechos detallada; nunca puedes desglosar una agregada.
+- **Elige la granularidad más atómica.** Siempre puedes añadir una tabla de hechos detallada; nunca puedes desglosar una agregada.
 - **Prefiere las medidas aditivas.** Guarda cantidades e importes que se sumen a través de todas las dimensiones. Guarda los ratios como numerador y denominador, y calcula el ratio en el momento de la consulta.
 - **Incluye siempre un miembro desconocido.** Una clave como -1 con atributos «Unknown» en cada dimensión evita que los hechos desaparezcan en las uniones internas.
 - **Construye una dimensión de fecha de verdad.** Genera una fila por día durante décadas, con calendarios fiscales y días festivos. Es pequeña y se paga sola en cada informe.

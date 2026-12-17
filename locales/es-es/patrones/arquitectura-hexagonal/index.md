@@ -232,7 +232,7 @@ En producción, la raíz de composición construye `new PlaceOrderService(new Sq
 
 ## Cuándo no usarlo
 
-- El servicio es sobre todo datos que entran y salen: una capa delgada de crear, leer, actualizar y borrar (CRUD) sobre una base de datos. Los puertos reflejarían las tablas y no agregarían nada.
+- El servicio es sobre todo datos que entran y salen: una capa delgada de crear, leer, actualizar y borrar (CRUD) sobre una base de datos. Los puertos reflejarían las tablas y no añadirían nada.
 - La aplicación es un script pequeño o un prototipo de vida corta, donde la indirección cuesta más de lo que ahorra.
 - El rendimiento depende de características específicas de la tecnología (carga masiva, cómputo dentro de la base de datos) que un puerto genérico escondería. Todavía puedes usar el patrón, con puertos moldeados alrededor de esas capacidades.
 - El equipo no está preparado para mantener falsos. Un puerto impulsado con un solo adaptador y sin pruebas en su contra es ceremonia.
@@ -267,7 +267,7 @@ La tensión central es el aislamiento frente a lo directo. Cada puerto te compra
 
 ## Patrones relacionados
 
-- [Arquitectura de cebolla](../arquitectura-de-cebolla/): agrega capas concéntricas dentro del hexágono, con el modelo de dominio en el centro.
+- [Arquitectura de cebolla](../arquitectura-de-cebolla/): añade capas concéntricas dentro del hexágono, con el modelo de dominio en el centro.
 - [Arquitectura limpia](../arquitectura-limpia/): una síntesis de la hexagonal, la de cebolla y otras, con anillos con nombre y una regla de dependencias estricta.
 - [Arquitectura en capas](../arquitectura-en-capas/): el estilo de arriba hacia abajo contra el que reacciona la hexagonal.
 - [Adaptador](../adaptador/): el patrón de diseño del que cada adaptador es una instancia.

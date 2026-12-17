@@ -177,7 +177,7 @@ describe("InventoryClient contract", () => {
 });
 ```
 
-Los matchers importan. `integer(12)` dice «cualquier entero, por ejemplo 12», así que el proveedor puede devolver 7 sin fallar la verificación. El cuerpo lista solo `sku` y `available`; el proveedor puede agregar, renombrar o quitar cualquier otro campo sin romper el contrato del checkout.
+Los matchers importan. `integer(12)` dice «cualquier entero, por ejemplo 12», así que el proveedor puede devolver 7 sin fallar la verificación. El cuerpo lista solo `sku` y `available`; el proveedor puede añadir, renombrar o quitar cualquier otro campo sin romper el contrato del checkout.
 
 Del lado del proveedor, el pipeline del equipo de inventario verifica cada contrato relevante contra una instancia que se ejecuta localmente:
 

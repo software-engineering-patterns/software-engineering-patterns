@@ -231,7 +231,7 @@ Unos cuantos detalles sostienen el patrón. El tamaño del lote limita la concur
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El consumidor controla el rendimiento; es imposible que lo desborden | Agrega latencia entre la llegada y el procesamiento, hasta el intervalo de sondeo |
+| El consumidor controla el rendimiento; es imposible que lo desborden | Añade latencia entre la llegada y el procesamiento, hasta el intervalo de sondeo |
 | Agrupación en lotes natural y control de flujo simple | Los sondeos vacíos cuestan solicitudes, CPU y a veces dinero |
 | Fácil de pausar, detener o ejecutar con un calendario | El bucle, el retroceso y la lógica de apagado son tu responsabilidad |
 | Funciona con procesos de vida corta y funciones serverless | Un receive bloqueante ocupa un hilo o una conexión mientras espera |
@@ -246,7 +246,7 @@ La tensión central está entre la capacidad de respuesta y la eficiencia. Sonde
 - **Acusa recibo después de procesar, nunca antes.** Acusar recibo primero convierte cualquier caída en un mensaje perdido. Acusar recibo después significa entrega al menos una vez, así que combina el consumidor con un [Receptor idempotente](../receptor-idempotente/).
 - **Gestiona los mensajes envenenados.** Un mensaje que siempre falla reaparecerá para siempre. Cuenta las entregas y muévelo a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) después de unos cuantos intentos; la mayoría de los brokers pueden hacerlo por ti.
 - **Apágalo de forma ordenada.** Deja de sondear, deja que los mensajes en tránsito terminen o libéralos, y luego termina. Aborta un sondeo largo pendiente en lugar de esperar hasta 20 segundos.
-- **Escala agregando sondeadores.** Varios consumidores por sondeo sobre la misma cola se vuelven [Consumidores en competencia](../consumidores-en-competencia/), y la cola reparte el trabajo entre ellos de forma automática.
+- **Escala añadiendo sondeadores.** Varios consumidores por sondeo sobre la misma cola se vuelven [Consumidores en competencia](../consumidores-en-competencia/), y la cola reparte el trabajo entre ellos de forma automática.
 - **Prueba el bucle con un canal falso.** Inyecta el cliente para que las pruebas puedan devolver lotes guionizados, sondeos vacíos y errores, y verifica los acuses de recibo.
 
 ## Usos conocidos

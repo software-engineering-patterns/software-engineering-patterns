@@ -45,7 +45,7 @@ Los equipos probaron exportar archivos cada noche, y los clientes pedían artíc
 
 Así que el sistema de pedidos lee `stock_levels` directamente y lo decrementa en la misma transacción que inserta el pedido. Ningún pedido puede aceptarse nunca contra un inventario que no existe, porque las garantías [ACID](https://en.wikipedia.org/wiki/ACID) de la base de datos hacen de las dos escrituras una sola. Durante un tiempo, esto es maravilloso.
 
-Luego el equipo del almacén divide `stock_levels.on_hand` en `on_hand` y `reserved` para admitir la compra en línea con recogida en tienda. El sistema de pedidos, que nadie del equipo del almacén sabía que escribía esa columna, empieza a vender de más. El equipo de facturación agrega un índice que hace que el recuento cíclico nocturno del almacén bloquee la tabla durante veinte minutos. Cada cambio de esquema ahora necesita una reunión con tres equipos, y nadie está seguro de qué aplicación escribió la fila mala en `orders`.
+Luego el equipo del almacén divide `stock_levels.on_hand` en `on_hand` y `reserved` para admitir la compra en línea con recogida en tienda. El sistema de pedidos, que nadie del equipo del almacén sabía que escribía esa columna, empieza a vender de más. El equipo de facturación añade un índice que hace que el recuento cíclico nocturno del almacén bloquee la tabla durante veinte minutos. Cada cambio de esquema ahora necesita una reunión con tres equipos, y nadie está seguro de qué aplicación escribió la fila mala en `orders`.
 
 ## Contexto y fuerzas
 
@@ -239,12 +239,12 @@ La tensión central es la consistencia contra la autonomía. Una base de datos c
 ## Notas de implementación
 
 - **Pon por escrito la propiedad.** Mantén un mapa de tabla a dueño, y hazlo cumplir con roles de la base de datos: cada aplicación se conecta con sus propias credenciales y tiene solo los permisos que necesita.
-- **Usa migraciones de expandir y contraer.** Agrega primero la columna o la vista nueva, migra a cada cliente y luego quita la antigua. Nunca renombres en el lugar.
+- **Usa migraciones de expandir y contraer.** Añade primero la columna o la vista nueva, migra a cada cliente y luego quita la antigua. Nunca renombres en el lugar.
 - **Cuida el alcance de las transacciones.** Las transacciones entre aplicaciones son el superpoder del patrón y su mayor riesgo de contención. Mantenlas cortas, y adquiere las filas en un orden consistente para evitar interbloqueos.
 - **Prefiere vistas y rutinas a las tablas en bruto.** Permiten que el dueño refactorice los detalles internos detrás de una forma estable, y documentan el contrato en la base de datos misma.
 - **Separa la carga de informes.** Apunta a los lectores pesados hacia una réplica de lectura o un almacén de datos alimentado por [captura de datos de cambios](https://en.wikipedia.org/wiki/Change_data_capture).
 - **Planifica la salida.** Si los servicios terminarán separándose, publica los cambios como eventos (por ejemplo, con una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/)) para que los consumidores puedan empezar a construir sus propias copias antes de que desaparezcan las tablas compartidas.
-- **Evita los triggers como pegamento de integración.** Un [trigger de base de datos](https://en.wikipedia.org/wiki/Database_trigger) que un equipo agrega para avisarle a otro oculta comportamiento dentro de un recurso compartido donde nadie lo espera.
+- **Evita los triggers como pegamento de integración.** Un [trigger de base de datos](https://en.wikipedia.org/wiki/Database_trigger) que un equipo añade para avisarle a otro oculta comportamiento dentro de un recurso compartido donde nadie lo espera.
 
 ## Usos conocidos
 

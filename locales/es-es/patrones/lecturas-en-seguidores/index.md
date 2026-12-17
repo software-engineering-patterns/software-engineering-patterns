@@ -209,10 +209,10 @@ En el seguidor, `read` compara `minIndex` con su índice aplicado. Si va atrasad
 | Reparte la carga de lectura entre todas las réplicas | Las lecturas pueden devolver datos desactualizados |
 | Menor latencia para los clientes cercanos a un seguidor | Leer tus propias escrituras y las lecturas monotónicas necesitan tokens o adherencia de sesión |
 | Las lecturas pueden continuar durante una elección de líder | Las cotas de desactualización dependen de los latidos o de la precisión de los relojes |
-| Usa réplicas que existen igualmente por durabilidad | Las redirecciones al líder ante el rezago agregan picos de latencia |
+| Usa réplicas que existen igualmente por durabilidad | Las redirecciones al líder ante el rezago añaden picos de latencia |
 | Elección del nivel de consistencia por solicitud | Las personas desarrolladoras de aplicaciones deben entender y elegir correctamente los niveles de consistencia |
 
-La tensión central es la frescura contra el coste. Cada garantía más fuerte que «eventual» requiere que el seguidor sepa algo sobre el progreso del líder, esperando, revisando o confiando en los relojes, y cada una de esas opciones cuesta latencia o agrega suposiciones. Haz que el camino barato sea el predeterminado solo para las lecturas que de verdad toleran la desactualización, y haz que los niveles más fuertes sean fáciles de pedir. Supervisa el rezago de replicación, porque un seguidor rezagado convierte en silencio las lecturas de desactualización acotada en lecturas en el líder y devuelve la carga a donde empezó.
+La tensión central es la frescura contra el coste. Cada garantía más fuerte que «eventual» requiere que el seguidor sepa algo sobre el progreso del líder, esperando, revisando o confiando en los relojes, y cada una de esas opciones cuesta latencia o añade suposiciones. Haz que el camino barato sea el predeterminado solo para las lecturas que de verdad toleran la desactualización, y haz que los niveles más fuertes sean fáciles de pedir. Supervisa el rezago de replicación, porque un seguidor rezagado convierte en silencio las lecturas de desactualización acotada en lecturas en el líder y devuelve la carga a donde empezó.
 
 ## Notas de implementación
 

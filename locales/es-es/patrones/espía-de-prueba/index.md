@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un espía de prueba reemplaza a una dependencia del código que se prueba y registra en silencio cómo se le llamó: qué métodos, con qué argumentos, cuántas veces, en qué orden. Después de que corre el código, la prueba lee ese registro y afirma sobre él con aserciones ordinarias. Los espías son la forma más directa de verificar efectos secundarios que no dejan rastro en un valor de retorno, como un correo enviado, un evento publicado o una métrica emitida.
+Un espía de prueba reemplaza a una dependencia del código que se prueba y registra en silencio cómo se le llamó: qué métodos, con qué argumentos, cuántas veces, en qué orden. Después de que se ejecuta el código, la prueba lee ese registro y afirma sobre él con aserciones ordinarias. Los espías son la forma más directa de verificar efectos secundarios que no dejan rastro en un valor de retorno, como un correo enviado, un evento publicado o una métrica emitida.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Capturar las salidas indirectas del sistema bajo prueba (SUT), es decir, las lla
 
 Un servicio de reembolsos hace tres cosas cuando se aprueba un reembolso: le pide a la pasarela de pago que devuelva el dinero, se lo avisa al cliente por correo y escribe un registro de auditoría. El método solo devuelve el ID del reembolso.
 
-La primera prueba verifica el valor de retorno y pasa. Un mes después, una refactorización mueve la llamada del correo dentro de una rama que solo corre para reembolsos parciales, y los reembolsos totales dejan de notificar a los clientes. Todas las pruebas siguen en verde, porque ninguna prueba puede ver el correo. El requisito «notificar al cliente» nunca se probó en absoluto: Meszaros llama a esto un requisito no probado.
+La primera prueba verifica el valor de retorno y pasa. Un mes después, una refactorización mueve la llamada del correo dentro de una rama que solo se ejecuta para reembolsos parciales, y los reembolsos totales dejan de notificar a los clientes. Todas las pruebas siguen en verde, porque ninguna prueba puede ver el correo. El requisito «notificar al cliente» nunca se probó en absoluto: Meszaros llama a esto un requisito no probado.
 
 Podrías afirmar sobre una bandeja de correo real, pero eso es lento y frágil. Podrías usar un [Objeto simulado](../objeto-simulado/) configurado con expectativas antes del paso de actuar, pero entonces la prueba se lee al revés: las aserciones van primero, y cuando el simulado falla, falla en lo profundo del SUT con un mensaje sobre una «llamada inesperada» en lugar de una diferencia clara. Y algunos detalles no se pueden saber de antemano. El correo contiene el ID del reembolso, que genera el SUT, así que una expectativa fijada de entrada no puede listar los argumentos exactos.
 
@@ -215,7 +215,7 @@ Fíjate en cómo la primera prueba trata el ID de reembolso impredecible: toma e
 
 - Un requisito trata sobre un efecto secundario: un mensaje enviado, un evento publicado, un log o una métrica escritos, una caché invalidada.
 - Quieres que las aserciones aparezcan después del paso de actuar, en el orden que espera quien lee.
-- Los argumentos contienen valores que solo conoces después de que corre el SUT, como IDs generados o marcas de tiempo.
+- Los argumentos contienen valores que solo conoces después de que se ejecuta el SUT, como IDs generados o marcas de tiempo.
 - El SUT captura las excepciones de sus dependencias, así que un simulado que lanza excepciones ante llamadas inesperadas quedaría silenciado.
 - La llamada ocurre en otro hilo, en un callback o dentro de un framework, donde fallar rápido desde dentro del doble no llegaría al ejecutor de pruebas.
 - Necesitas verificar «no se llamó» con la misma claridad que «se llamó»: un registro vacío es fácil de afirmar.
@@ -235,8 +235,8 @@ Fíjate en cómo la primera prueba trata el ID de reembolso impredecible: toma e
 | --- | --- |
 | Hace comprobables los efectos secundarios invisibles | Cada llamada afirmada acopla la prueba a cómo está construido el SUT |
 | Mantiene la verificación en la fase de afirmar, así que las pruebas se leen de arriba abajo | Es fácil verificar de más: afirmar sobre cada llamada hace frágiles las pruebas |
-| Trata los argumentos impredecibles verificándolos a posteriori | Los fallos salen tarde, después de que corrió el SUT, en lugar de en la llamada defectuosa |
-| Funciona cuando el SUT se traga las excepciones o corre código de forma asíncrona | Los espías genéricos registran llamadas con tipos laxos a menos que inviertas en tiparlos |
+| Trata los argumentos impredecibles verificándolos a posteriori | Los fallos salen tarde, después de que se ejecutó el SUT, en lugar de en la llamada defectuosa |
+| Funciona cuando el SUT se traga las excepciones o ejecuta código de forma asíncrona | Los espías genéricos registran llamadas con tipos laxos a menos que inviertas en tiparlos |
 | Los espías escritos a mano dan una interfaz de recuperación legible y propia del dominio | Espiar objetos reales parciales mezcla de forma confusa el comportamiento real y el grabado |
 
 La tensión central es visibilidad frente a acoplamiento. Un espía te deja ver todo lo que el SUT les dice a sus vecinos, y la tentación es verificarlo todo. Verifica solo las llamadas salientes que son parte del contrato de la unidad con el mundo exterior, las que una persona dueña del producto reconocería como requisitos («se notifica al cliente»), y deja sin afirmar las llamadas incidentales. La guía de Freeman y Pryce en *Growing Object-Oriented Software, Guided by Tests*, «permite las consultas; espera los comandos», se aplica igual de bien a los espías: deja que las lecturas ocurran libremente y verifica solo las llamadas que cambian el mundo.

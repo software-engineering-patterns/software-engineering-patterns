@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-Una prueba en cuatro fases corre en cuatro fases distintas: la **preparación** (setup) construye el [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) (todo lo que necesita la prueba), el **ejercicio** (exercise) interactúa con el sistema bajo prueba, la **verificación** (verify) comprueba el resultado y el **desmontaje** (teardown) deja el mundo como estaba. Gerard Meszaros la nombró en *xUnit Test Patterns* como la forma básica de toda prueba de la familia xUnit. Su aporte distintivo, comparada con [Preparar-actuar-afirmar](../preparar-actuar-afirmar/), es que la limpieza es una fase de primera clase y no una ocurrencia tardía.
+Una prueba en cuatro fases se ejecuta en cuatro fases distintas: la **preparación** (setup) construye el [fixture de prueba](https://en.wikipedia.org/wiki/Test_fixture) (todo lo que necesita la prueba), el **ejercicio** (exercise) interactúa con el sistema bajo prueba, la **verificación** (verify) comprueba el resultado y el **desmontaje** (teardown) deja el mundo como estaba. Gerard Meszaros la nombró en *xUnit Test Patterns* como la forma básica de toda prueba de la familia xUnit. Su aporte distintivo, comparada con [Preparar-actuar-afirmar](../preparar-actuar-afirmar/), es que la limpieza es una fase de primera clase y no una ocurrencia tardía.
 
 ## También conocido como
 
@@ -40,15 +40,15 @@ Hacer que cada prueba sea independiente y repetible dándole un ciclo de vida cl
 
 Un servicio de pedidos tiene un trabajo nocturno que escribe los pedidos del día anterior en un archivo CSV para el equipo de finanzas. Sus pruebas escriben archivos reales, porque los bugs interesantes están en la gestión de archivos: escrituras parciales, nombres equivocados, archivos temporales antiguos. Las primeras pruebas se escribieron rápido. Cada una escribe en `./tmp/exports`, vuelve a leer el archivo y afirma.
 
-En un mes, la suite tiene problemas. Una prueba que verifica que «no se escribe ningún archivo para un día sin pedidos» falla en la máquina de un desarrollador y pasa en la de otro, porque un archivo de una ejecución anterior sigue en el directorio. Dos pruebas que escriben `orders-2026-03-01.csv` pasan solas y fallan cuando el ejecutor corre los archivos en paralelo. Una prueba que falla a medias deja un archivo `.tmp`, y la aserción de la siguiente ejecución sobre el contenido del directorio también falla, así que un solo bug real aparece como tres pruebas en rojo. Los agentes de CI se van llenando de basura poco a poco.
+En un mes, la suite tiene problemas. Una prueba que verifica que «no se escribe ningún archivo para un día sin pedidos» falla en la máquina de un desarrollador y pasa en la de otro, porque un archivo de una ejecución anterior sigue en el directorio. Dos pruebas que escriben `orders-2026-03-01.csv` pasan solas y fallan cuando el ejecutor ejecuta los archivos en paralelo. Una prueba que falla a medias deja un archivo `.tmp`, y la aserción de la siguiente ejecución sobre el contenido del directorio también falla, así que un solo bug real aparece como tres pruebas en rojo. Los agentes de CI se van llenando de basura poco a poco.
 
 Las pruebas tenían preparación, una acción y aserciones. Lo que les faltaba era la cuarta fase: nadie era dueño de la limpieza, así que cada prueba filtraba estado a la siguiente. Estas son [Pruebas intermitentes](../prueba-intermitente/), y la causa es estructural.
 
 ## Contexto y fuerzas
 
-- **Las pruebas deben ser independientes.** El resultado de una prueba no debería depender de qué pruebas corrieron antes, o en paralelo con ella.
+- **Las pruebas deben ser independientes.** El resultado de una prueba no debería depender de qué pruebas se ejecutaron antes, o en paralelo con ella.
 - **Algunos fixtures sobreviven a la prueba.** Los archivos, las filas de base de datos, los sockets abiertos, los procesos hijos, los temporizadores y las variables de entorno no los recoge el recolector de basura cuando devuelve la función de prueba.
-- **Los fallos interrumpen el flujo.** Una aserción fallida lanza una excepción, así que el código de limpieza que está después nunca corre a menos que esté protegido.
+- **Los fallos interrumpen el flujo.** Una aserción fallida lanza una excepción, así que el código de limpieza que está después nunca se ejecuta a menos que esté protegido.
 - **La preparación es cara.** Crear una base de datos o arrancar un servidor por prueba es lento, lo que tienta a la gente a compartir fixtures y saltarse la limpieza.
 - **Quien lee quiere el punto de la prueba.** El código de limpieza mezclado en mitad de una prueba esconde el comportamiento que se prueba.
 - **Las pruebas puramente en memoria no necesitan desmontaje.** Forzar la fase donde no hay nada que liberar añade ruido.
@@ -60,7 +60,7 @@ Dale a cada prueba cuatro fases, en este orden:
 1. **Preparación.** Construye el fixture: el sistema bajo prueba (SUT), sus colaboradores (objetos reales o un [Doble de prueba](../doble-de-prueba/)), los datos de entrada y cualquier recurso externo. Registra cómo se va a liberar cada recurso en cuanto se adquiere.
 2. **Ejercicio.** Interactúa con el SUT para disparar el comportamiento que se prueba, normalmente con una llamada.
 3. **Verificación.** Comprueba el resultado: los valores devueltos, el nuevo estado, los efectos secundarios sobre los recursos o las llamadas hechas a los colaboradores.
-4. **Desmontaje.** Libera lo que adquirió la preparación: borra archivos y directorios, revierte transacciones, cierra conexiones, detén servidores, restaura globales y relojes. El desmontaje corre ya sea que la verificación haya pasado o fallado.
+4. **Desmontaje.** Libera lo que adquirió la preparación: borra archivos y directorios, revierte transacciones, cierra conexiones, detén servidores, restaura globales y relojes. El desmontaje se ejecuta ya sea que la verificación haya pasado o fallado.
 
 Meszaros cataloga varias formas de implementar la preparación y el desmontaje. La preparación puede ser *en línea* (en el cuerpo de la prueba), *delegada* (a funciones auxiliares de creación que llama la prueba) o *implícita* (en un hook del framework como `beforeEach`). El desmontaje puede ser *por recolección de basura* (nada que hacer, lo predeterminado para objetos en memoria), *en línea* (un `try`/`finally` en la prueba), *implícito* (un hook `afterEach`) o *automatizado* (un registro que libera cada recurso creado durante la prueba). El patrón no prescribe cuál; prescribe que cada fase exista y esté claramente separada.
 
@@ -69,7 +69,7 @@ Los participantes son:
 - **Método de prueba**: es dueño de las cuatro fases y de su orden.
 - **Fixture**: todo lo que crea la preparación, incluidos los recursos externos.
 - **Sistema bajo prueba**: el objeto o componente cuyo comportamiento se verifica.
-- **Ejecutor de pruebas**: llama a los hooks, captura los fallos y garantiza que corran los hooks de desmontaje.
+- **Ejecutor de pruebas**: llama a los hooks, captura los fallos y garantiza que se ejecuten los hooks de desmontaje.
 
 ## Estructura
 
@@ -213,7 +213,7 @@ Esta tiene un paso en la preparación que llama al SUT (la primera exportación)
 
 - Pruebas que tocan cualquier cosa fuera del heap del proceso: archivos, bases de datos, colas, puertos, variables de entorno, singletons globales, temporizadores falsos.
 - Pruebas de integración contra infraestructura real, donde una fila o un contenedor filtrados afectan a las pruebas posteriores.
-- Suites que corren en paralelo o en orden aleatorio, donde la independencia es un requisito y no un lujo.
+- Suites que se ejecutan en paralelo o en orden aleatorio, donde la independencia es un requisito y no un lujo.
 - Cualquier suite al estilo xUnit, como vocabulario compartido para discutir dónde va el código de preparación y de limpieza.
 - Equipos que pelean contra [Pruebas intermitentes](../prueba-intermitente/) cuya causa de fondo es el estado sobrante.
 
@@ -238,8 +238,8 @@ La tensión central está entre el aislamiento y la velocidad. Un [Fixture nuevo
 
 ## Notas de implementación
 
-- **Registra la limpieza al adquirir.** El lugar más seguro para programar el desmontaje es la línea justo después de crear el recurso, como hace `tempExportDir`. No se puede olvidar, y corre aunque un paso posterior de la preparación lance una excepción.
-- **Desmonta en orden inverso.** Los recursos suelen depender unos de otros (un servidor usa una base de datos). Libéralos en orden último en entrar, primero en salir. Muchos frameworks corren los callbacks `after` en orden inverso al de registro por ti; comprueba el tuyo.
+- **Registra la limpieza al adquirir.** El lugar más seguro para programar el desmontaje es la línea justo después de crear el recurso, como hace `tempExportDir`. No se puede olvidar, y se ejecuta aunque un paso posterior de la preparación lance una excepción.
+- **Desmonta en orden inverso.** Los recursos suelen depender unos de otros (un servidor usa una base de datos). Libéralos en orden último en entrar, primero en salir. Muchos frameworks ejecutan los callbacks `after` en orden inverso al de registro por ti; comprueba el tuyo.
 - **Haz robusto el desmontaje.** Usa `force: true` y opciones parecidas para que la limpieza de un recurso que nunca se creó del todo no lance una excepción y esconda el fallo real.
 - **Restaura el estado global.** Las variables de entorno, el reloj del sistema, los singletons a nivel de módulo y los temporizadores falsos también son recursos externos. Restáuralos en el desmontaje o, mejor, inyéctalos para que no haya nada global que restaurar.
 - **Prefiere transacciones para las bases de datos.** Inicia una transacción en la preparación y reviértela en el desmontaje. Es rápido y no deja nada, con la salvedad de que el código que confirma sus propias transacciones lo anula.
@@ -250,7 +250,7 @@ La tensión central está entre el aislamiento y la velocidad. Un [Fixture nuevo
 
 - Gerard Meszaros nombró la prueba en cuatro fases en *xUnit Test Patterns* (2007) como la estructura canónica de las pruebas xUnit.
 - `@BeforeEach` y `@AfterEach` de JUnit, `[SetUp]` y `[TearDown]` de NUnit, y los métodos `setUp` y `tearDown` de `unittest` de Python les dan a las fases de preparación y desmontaje un lugar dedicado.
-- Los fixtures de pytest con `yield` ponen la preparación antes del `yield` y el desmontaje después, y corren el desmontaje aunque falle la prueba.
+- Los fixtures de pytest con `yield` ponen la preparación antes del `yield` y el desmontaje después, y ejecutan el desmontaje aunque falle la prueba.
 - El ejecutor de pruebas integrado de Node ofrece los hooks `before`, `beforeEach`, `after` y `afterEach` más el `t.after` por prueba; Jest y Vitest ofrecen los mismos nombres de hooks.
 
 ## Patrones relacionados

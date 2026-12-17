@@ -193,7 +193,7 @@ console.log(backPayCents("emp-1042", "2026-02-15", februaryRunAt)); // 50000
 console.log(salaries.get("emp-1042", "2026-01-15")?.monthlyCents);  // 500000, January untouched
 ```
 
-Cada pregunta del planteamiento del problema tiene una respuesta directa. El recibo de febrero puede reproducirse consultando con `knownAt` igual al momento de la ejecución. El pago retroactivo es la diferencia entre dos consultas que varían solo en `knownAt`. Y `history` le muestra a quien audita que el sistema creía una cosa hasta el 20 de marzo y otra después.
+Cada pregunta del planteamiento del problema tiene una respuesta directa. El recibo de febrero puede reproducirse consultando con `knownAt` igual en el momento de la ejecución. El pago retroactivo es la diferencia entre dos consultas que varían solo en `knownAt`. Y `history` le muestra a quien audita que el sistema creía una cosa hasta el 20 de marzo y otra después.
 
 ## Cuándo usarlo
 

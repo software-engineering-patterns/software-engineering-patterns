@@ -43,7 +43,7 @@ Convertir los datos del dominio en presentación transformando cada elemento de 
 
 El equipo de contenido de una tienda escribe las descripciones de los productos en un editor estructurado. Una descripción no es una cadena plana: es un árbol de encabezados, párrafos, listas con viñetas, texto enfatizado, enlaces a otros productos, tablas de tallas y recuadros destacados como «Instrucciones de cuidado» o «Aviso de retiro». Cada página de producto, la app móvil, el boletín por correo y el feed del marketplace deben mostrar estas descripciones.
 
-El primer intento usó una [Vista de plantilla](../vista-de-plantilla/) para la página de producto. Funcionó para un layout fijo, pero la estructura de una descripción no es fija: una tiene tres párrafos, otra un encabezado, una lista anidada dentro de un recuadro y una tabla. La plantilla se llenó de bucles sobre «bloques» y una larga cadena de condicionales `if block.type === ...`, cada rama con su propio bucle anidado para los hijos. Luego el equipo de correo necesitó las mismas descripciones con estilos en línea y sin iconos en los recuadros, y el feed del marketplace necesitó texto plano. Cada salida copió la cadena de condicionales. Un tipo de bloque nuevo, «vídeo incrustado», tuvo que agregarse en cuatro lugares, y en dos se olvidó, lo que eliminó en silencio el vídeo del boletín.
+El primer intento usó una [Vista de plantilla](../vista-de-plantilla/) para la página de producto. Funcionó para un layout fijo, pero la estructura de una descripción no es fija: una tiene tres párrafos, otra un encabezado, una lista anidada dentro de un recuadro y una tabla. La plantilla se llenó de bucles sobre «bloques» y una larga cadena de condicionales `if block.type === ...`, cada rama con su propio bucle anidado para los hijos. Luego el equipo de correo necesitó las mismas descripciones con estilos en línea y sin iconos en los recuadros, y el feed del marketplace necesitó texto plano. Cada salida copió la cadena de condicionales. Un tipo de bloque nuevo, «vídeo incrustado», tuvo que añadirse en cuatro lugares, y en dos se olvidó, lo que eliminó en silencio el vídeo del boletín.
 
 La forma de la salida depende de la forma de la entrada. Una plantilla con forma de página es la herramienta equivocada para eso.
 
@@ -52,7 +52,7 @@ La forma de la salida depende de la forma de la entrada. Una plantilla con forma
 - **La estructura de la entrada varía.** Los documentos, los árboles de contenido y los datos jerárquicos tienen anidamiento arbitrario y un conjunto abierto de tipos de elementos.
 - **Varias salidas comparten una entrada.** HTML para la web, HTML con estilos en línea para el correo, texto plano para los feeds y quizá PDF.
 - **Las reglas son locales.** Cómo generar un elemento de lista rara vez depende de algo más que el elemento de lista y sus hijos.
-- **Los elementos desconocidos ocurren.** El contenido creado por un editor más nuevo puede contener tipos que un renderizador más viejo nunca ha visto.
+- **Los elementos desconocidos ocurren.** El contenido creado por un editor más nuevo puede contener tipos que un renderizador más antiguo nunca ha visto.
 - **Legibilidad de la salida.** Con una plantilla puedes ver la página; con transformaciones ves reglas, y la página final solo surge cuando se ejecutan.
 - **El escape y la seguridad siguen importando.** Los nodos de texto de los editores deben escaparse, y los enlaces deben validarse.
 
@@ -69,7 +69,7 @@ Los participantes son:
 
 La descripción de Fowler en *Patterns of Enterprise Application Architecture* contrasta directamente las dos familias. Una [Vista de plantilla](../vista-de-plantilla/) se organiza alrededor de la salida: escribes la página y atraes datos hacia ella. Una vista de transformación se organiza alrededor de la entrada: visitas cada pieza de datos y empujas hacia fuera lo que debería llegar a ser. Ninguna es mejor en general; encajan en formas distintas de problema.
 
-La vista de transformación es cercana en espíritu a [Visitante](../visitante/) y a [Intérprete](../intérprete/): los tres recorren una estructura y hacen algo por cada tipo de nodo. La diferencia es el propósito. Visitante es una forma general de agregar operaciones a una estructura de objetos; Intérprete evalúa un lenguaje; la vista de transformación convierte específicamente datos en presentación.
+La vista de transformación es cercana en espíritu a [Visitante](../visitante/) y a [Intérprete](../intérprete/): los tres recorren una estructura y hacen algo por cada tipo de nodo. La diferencia es el propósito. Visitante es una forma general de añadir operaciones a una estructura de objetos; Intérprete evalúa un lenguaje; la vista de transformación convierte específicamente datos en presentación.
 
 ## Estructura
 
@@ -201,7 +201,7 @@ const web = createTransformer(webHtmlRules).all(description);
 const feed = createTransformer(plainTextRules).all(description).trim();
 ```
 
-Cuando el equipo de contenido agrega un bloque «videoEmbed», lo agregas a la unión `Block`, y el compilador se niega a compilar hasta que cada conjunto de reglas tenga una regla `videoEmbed`. El bug de la eliminación silenciosa de la primera versión se convierte en un error de compilación. Cada regla son unas cuantas líneas y se puede probar unitariamente con un solo nodo.
+Cuando el equipo de contenido añade un bloque «videoEmbed», lo añades a la unión `Block`, y el compilador se niega a compilar hasta que cada conjunto de reglas tenga una regla `videoEmbed`. El bug de la eliminación silenciosa de la primera versión se convierte en un error de compilación. Cada regla son unas cuantas líneas y se puede probar unitariamente con un solo nodo.
 
 ## Cuándo usarlo
 
@@ -237,7 +237,7 @@ La tensión central es la visibilidad contra la adaptabilidad. Una plantilla te 
 - **Escapa en las reglas hoja.** Los nodos de texto y los valores de atributos son los únicos lugares por donde el texto de las personas usuarias entra a la salida; escapa ahí, una sola vez.
 - **Valida los enlaces.** Las reglas que emiten URLs deberían construirlas, como hace `productUrl`, en lugar de copiar entradas arbitrarias a atributos `href`.
 - **Prefiere el tipado exhaustivo.** Un tipo mapeado sobre una unión discriminada, como en el ejemplo, convierte una regla faltante en un error de compilación.
-- **Planifica pronto las necesidades de varias pasadas.** Si necesitas una tabla de contenido o notas al pie, agrega una primera pasada que las reúna en un objeto de contexto que se pase a las reglas.
+- **Planifica pronto las necesidades de varias pasadas.** Si necesitas una tabla de contenido o notas al pie, añade una primera pasada que las reúna en un objeto de contexto que se pase a las reglas.
 - **Detalles de XSLT.** Con XSLT, `xsl:apply-templates` es la llamada recursiva de «transforma a mis hijos» y `xsl:template match=` declara una regla. Los navegadores exponen una API `XSLTProcessor`, aunque el procesamiento del lado del servidor es más común.
 
 ## Usos conocidos

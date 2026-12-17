@@ -45,7 +45,7 @@ El servicio de restablecimiento de contraseñas de una tienda busca a una person
 
 Intenta hacer pruebas unitarias de eso con los colaboradores reales. Cada prueba necesita una base de datos con datos precargados. Cada ejecución envía correo real, lo que cuesta dinero y molesta a quien sea dueño de la bandeja de prueba. La aserción sobre la expiración es intermitente porque el reloj avanza entre la llamada y la verificación. No puedes probar «el proveedor de correo está caído» sin tumbar el proveedor. Y cuando quieres saber si se envió un correo, no hay a quién preguntarle: el enviador real devuelve `void` y el mensaje ya se fue.
 
-Lo que necesitas es una forma de poner sustitutos donde están esos colaboradores: unos que respondan lo que tú elijas, recuerden lo que se les preguntó y corran en microsegundos.
+Lo que necesitas es una forma de poner sustitutos donde están esos colaboradores: unos que respondan lo que tú elijas, recuerden lo que se les preguntó y se ejecuten en microsegundos.
 
 ## Contexto y fuerzas
 
@@ -271,7 +271,7 @@ La última prueba no tiene aserción y no la necesita: los objetos ficticios lan
 - Necesitas entradas que el colaborador real rara vez produce: errores, timeouts, resultados vacíos, datos inusuales.
 - El comportamiento que se prueba es una interacción con un colaborador, como enviar un mensaje, y no hay otra forma de observarlo.
 - El colaborador real todavía no existe, o pertenece a otro equipo, y quieres desarrollar contra su interfaz.
-- Quieres pruebas unitarias que corran en milisegundos y en cualquier entorno, como la base de una [Pirámide de pruebas](../pirámide-de-pruebas/).
+- Quieres pruebas unitarias que se ejecuten en milisegundos y en cualquier entorno, como la base de una [Pirámide de pruebas](../pirámide-de-pruebas/).
 
 ## Cuándo no usarlo
 
@@ -290,7 +290,7 @@ La última prueba no tiene aserción y no la necesita: los objetos ficticios lan
 | El desarrollo puede avanzar antes de que existan las dependencias | El abuso esconde bugs de integración que solo revelan los colaboradores reales |
 | Empuja el diseño hacia dependencias explícitas e interfaces estrechas | Las pruebas llenas de dobles pueden ser difíciles de leer |
 
-La tensión central está entre el aislamiento y la fidelidad. Cuanto más reemplazas, más rápida y centrada es la prueba, y menos te dice sobre el sistema tal como corre realmente. Usa dobles para lo que de verdad es incómodo (el tiempo, la aleatoriedad, la red, los efectos secundarios), prefiere objetos reales para todo lo demás, y respalda los dobles con un conjunto más pequeño de pruebas de integración o de contrato que verifiquen que los colaboradores reales se comportan como suponen los dobles.
+La tensión central está entre el aislamiento y la fidelidad. Cuanto más reemplazas, más rápida y centrada es la prueba, y menos te dice sobre el sistema tal como se ejecuta realmente. Usa dobles para lo que de verdad es incómodo (el tiempo, la aleatoriedad, la red, los efectos secundarios), prefiere objetos reales para todo lo demás, y respalda los dobles con un conjunto más pequeño de pruebas de integración o de contrato que verifiquen que los colaboradores reales se comportan como suponen los dobles.
 
 ## Notas de implementación
 
@@ -298,7 +298,7 @@ La tensión central está entre el aislamiento y la fidelidad. Cuanto más reemp
 - **Prefiere el estado sobre la interacción cuando puedas.** Un almacén de tokens falso que puedes consultar suele ser mejor prueba que un simulado que espera que se llame `save` con argumentos exactos. Reserva los simulados para las salidas que no tienen estado que inspeccionar.
 - **Haz stubs de las consultas, verifica los comandos.** Siguiendo la [Separación de comandos y consultas](../separación-de-comandos-y-consultas/), haz stubs de los métodos que devuelven datos y no afirmes cuántas veces se llamaron; espía o simula los métodos que causan efectos secundarios.
 - **Haz dobles solo de los tipos que son tuyos.** El consejo de Freeman y Pryce en *Growing Object-Oriented Software, Guided by Tests*: pon tu propia interfaz adaptadora delante de las APIs de terceros y haz un doble de esa.
-- **Mantén honestos los dobles.** Corre la misma suite de pruebas de contrato contra el falso y contra la implementación real, o usa [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) para los servicios remotos.
+- **Mantén honestos los dobles.** Ejecuta la misma suite de pruebas de contrato contra el falso y contra la implementación real, o usa [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) para los servicios remotos.
 - **Escritos a mano o hechos con biblioteca.** Los dobles escritos a mano son explícitos y se verifican por tipos; las bibliotecas (`fn` de Jest y de Vitest, Sinon, Mockito, Moq, NSubstitute) ahorran tecleo cuando los dobles son numerosos. Cualquiera funciona; el vocabulario es el mismo.
 - **Inyecta el tiempo y la aleatoriedad.** Los parámetros de reloj y de generador de IDs, como en el ejemplo, eliminan las fuentes más comunes de intermitencia casi sin coste.
 

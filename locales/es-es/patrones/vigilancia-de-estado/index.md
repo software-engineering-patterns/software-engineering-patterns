@@ -77,7 +77,7 @@ Los participantes son:
 - **Cliente de vigilancia**: lista, vigila, aplica los eventos a una caché local, registra la última revisión y gestiona la reanudación y el volver a listar.
 - **Vista local**: la copia del lado del cliente del estado vigilado que lee la aplicación.
 
-Este es el [patrón Observer](https://en.wikipedia.org/wiki/Observer_pattern) extendido a través de una red, con números de revisión agregados para lidiar con la red.
+Este es el [patrón Observer](https://en.wikipedia.org/wiki/Observer_pattern) extendido a través de una red, con números de revisión añadidos para lidiar con la red.
 
 ## Estructura
 
@@ -296,10 +296,10 @@ La tensión central está entre la memoria del servidor y el coste de recuperaci
 - **Deduplica por revisión.** Después de reanudar, el servidor puede reproducir eventos que el cliente ya aplicó. Ignorar cualquier evento en la última revisión aplicada o por debajo hace idempotente al cliente.
 - **Gestiona la compactación de forma explícita.** etcd devuelve un error de revisión compactada y la API de Kubernetes devuelve HTTP 410 Gone con una razón «expired»; ambos significan «vuelve a listar ahora».
 - **Envía notificaciones de progreso.** Si un cliente vigila un prefijo tranquilo, su última revisión se queda atrás de la del almacén y pronto se compacta. Las notificaciones de progreso de etcd y los bookmarks de Kubernetes avanzan la revisión del cliente sin un cambio real.
-- **Conoce la semántica de vigilancia de tu servidor.** Las vigilancias clásicas de ZooKeeper son de un solo disparo: se disparan una vez y deben volver a registrarse, así que el cliente vuelve a leer para no perderse cambios entre medio. Las versiones más nuevas de ZooKeeper agregan vigilancias persistentes.
+- **Conoce la semántica de vigilancia de tu servidor.** Las vigilancias clásicas de ZooKeeper son de un solo disparo: se disparan una vez y deben volver a registrarse, así que el cliente vuelve a leer para no perderse cambios entre medio. Las versiones más nuevas de ZooKeeper añaden vigilancias persistentes.
 - **Vigila desde los seguidores con cuidado.** Atender las vigilancias desde réplicas seguidoras reparte la carga, pero un seguidor rezagado entrega los eventos tarde. Asegúrate de que los eventos se entreguen solo después de que la réplica los haya aplicado.
 - **Detecta los flujos muertos.** Una conexión TCP medio abierta puede parecer viva. Usa un [Latido](../latido/) o un keepalive en el flujo de vigilancia y reconéctate cuando se detenga.
-- **Reparte las reconexiones.** Después de reiniciar un servidor, miles de observadores se reconectan a la vez. Agrega un retroceso con jitter, como empieza a hacerlo el retraso que se duplica en el ejemplo.
+- **Reparte las reconexiones.** Después de reiniciar un servidor, miles de observadores se reconectan a la vez. Añade un retroceso con jitter, como empieza a hacerlo el retraso que se duplica en el ejemplo.
 
 ## Usos conocidos
 

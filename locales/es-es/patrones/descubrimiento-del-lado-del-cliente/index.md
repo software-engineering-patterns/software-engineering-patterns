@@ -42,12 +42,12 @@ Permitir que un servicio encuentre y llame a instancias sanas de otro servicio s
 
 Un servicio de Envíos llama a un servicio de Tarifas para cotizar paquetes, unas 2000 veces por segundo en el pico. El servicio de Tarifas ejecuta doce instancias repartidas en tres zonas de disponibilidad, y la flota cambia con cada despliegue.
 
-Poner un balanceador de carga entre ellos agrega un salto de red y otro componente que aprovisionar y pagar, y ese balanceador todavía necesita enterarse de qué instancias de Tarifas existen. También toma cada decisión por quien llama: no puede saber que esta instancia particular de Envíos preferiría quedarse en su propia zona para evitar los cargos de transferencia de datos entre zonas, o que debería evitar una instancia que le ha devuelto tres errores seguidos a quien llama. El equipo de Envíos quiere llamar a Tarifas de la forma más directa posible, con una selección inteligente de instancias, y aun así lidiar con instancias que aparecen y desaparecen.
+Poner un balanceador de carga entre ellos añade un salto de red y otro componente que aprovisionar y pagar, y ese balanceador todavía necesita enterarse de qué instancias de Tarifas existen. También toma cada decisión por quien llama: no puede saber que esta instancia particular de Envíos preferiría quedarse en su propia zona para evitar los cargos de transferencia de datos entre zonas, o que debería evitar una instancia que le ha devuelto tres errores seguidos a quien llama. El equipo de Envíos quiere llamar a Tarifas de la forma más directa posible, con una selección inteligente de instancias, y aun así lidiar con instancias que aparecen y desaparecen.
 
 ## Contexto y fuerzas
 
 - **Las instancias se mueven.** Las direcciones cambian con el escalamiento y los despliegues, así que deben buscarse en tiempo de ejecución.
-- **Cada salto cuesta.** Un intermediario agrega latencia, planificación de capacidad y un punto de fallo.
+- **Cada salto cuesta.** Un intermediario añade latencia, planificación de capacidad y un punto de fallo.
 - **Quienes llaman saben cosas que un balanceador central no**: su propia zona, sus tasas de error recientes por instancia, las claves de afinidad de las solicitudes.
 - **Cada cliente necesita la lógica.** El código de descubrimiento en cada servicio significa una biblioteca por lenguaje y actualizaciones coordinadas.
 - **Acoplamiento al registro.** Los clientes que le hablan al registro quedan atados a su API y a su disponibilidad.

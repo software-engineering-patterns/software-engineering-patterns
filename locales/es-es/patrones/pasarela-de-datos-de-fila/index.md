@@ -63,7 +63,7 @@ Fowler separa los buscadores de la pasarela para que puedan sustituirse por vers
 En qué se diferencia de sus vecinos cercanos:
 
 - [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/): un objeto por tabla que devuelve datos simples; la pasarela de datos de fila te da un objeto por fila.
-- [Registro activo](../registro-activo/): también un objeto por fila, pero con lógica de negocio. En el momento en que agregas `canFreeze()` a `MembershipGateway`, se ha convertido en un registro activo.
+- [Registro activo](../registro-activo/): también un objeto por fila, pero con lógica de negocio. En el momento en que añades `canFreeze()` a `MembershipGateway`, se ha convertido en un registro activo.
 - [Mapeador de datos](../mapeador-de-datos/): mueve datos entre objetos de dominio independientes y la base de datos; una pasarela de datos de fila es la forma misma de la base de datos.
 
 ## Estructura
@@ -252,7 +252,7 @@ La tensión central está entre la comodidad de los objetos y la forma de la bas
 - **Considera un mapa de identidad.** Si una solicitud puede cargar la misma fila por dos caminos, un [Mapa de identidad](../mapa-de-identidad/) en el buscador asegura que ambos caminos obtengan la misma instancia de la pasarela.
 - **Actualiza solo lo que cambió, si importa.** Rastrear los campos modificados y actualizar solo esos reduce los conflictos de escritura en tablas anchas.
 - **Genéralas.** Las pasarelas de fila son mecánicas, lo que las vuelve buenas candidatas para generar código a partir del esquema.
-- **Resiste la tentación de agregar lógica.** Si necesitas comportamiento en el registro, decide conscientemente cambiarte a registro activo en lugar de dejar que las reglas se acumulen.
+- **Resiste la tentación de añadir lógica.** Si necesitas comportamiento en el registro, decide conscientemente cambiarte a registro activo en lugar de dejar que las reglas se acumulen.
 
 ## Usos conocidos
 
@@ -263,7 +263,7 @@ La tensión central está entre la comodidad de los objetos y la forma de la bas
 ## Patrones relacionados
 
 - [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/): un objeto por tabla en lugar de uno por fila; mejor para el trabajo basado en conjuntos.
-- [Registro activo](../registro-activo/): una pasarela de datos de fila con lógica de negocio agregada.
+- [Registro activo](../registro-activo/): una pasarela de datos de fila con lógica de negocio añadida.
 - [Mapeador de datos](../mapeador-de-datos/): la elección correcta cuando los objetos de dominio difieren de la forma de la tabla.
 - [Guion de transacción](../guion-de-transacción/): quien llama habitualmente, y que contiene las reglas de negocio.
 - [Mapa de identidad](../mapa-de-identidad/): asegura una instancia de pasarela por fila dentro de una sesión.

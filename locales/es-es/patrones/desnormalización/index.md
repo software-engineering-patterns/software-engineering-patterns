@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La desnormalización agrega redundancia a un esquema a propósito: copiar una columna en otra tabla, guardar un total precalculado o incrustar registros relacionados dentro de un documento. Las lecturas que importan se vuelven más baratas porque ya no unen ni agregan en el momento de la consulta. A cambio, cada escritura debe mantener sincronizadas las copias, y un error o un fallo parcial puede dejarlas en desacuerdo.
+La desnormalización añade redundancia a un esquema a propósito: copiar una columna en otra tabla, guardar un total precalculado o incrustar registros relacionados dentro de un documento. Las lecturas que importan se vuelven más baratas porque ya no unen ni añaden en el momento de la consulta. A cambio, cada escritura debe mantener sincronizadas las copias, y un error o un fallo parcial puede dejarlas en desacuerdo.
 
 ## También conocido como
 

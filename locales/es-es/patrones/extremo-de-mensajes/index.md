@@ -53,7 +53,7 @@ El código del dominio debería tratar de inventario. Los detalles de mensajerí
 - **La corrección vive en los detalles.** Cuándo confirmar, cómo gestionar los mensajes venenosos y cómo propagar los IDs de correlación son cosas fáciles de hacer mal cuando cada manejador las hace a mano.
 - **Facilidad de prueba.** La lógica del dominio debería poder probarse sin un broker. El comportamiento de mensajería debería poder probarse sin el dominio.
 - **Portabilidad.** Los brokers cambian. Cuantos menos archivos importen la biblioteca cliente, más barato es el cambio.
-- **El encapsulamiento tiene un coste.** Una envoltura delgada que solo renombra la API del broker agrega indirección sin valor.
+- **El encapsulamiento tiene un coste.** Una envoltura delgada que solo renombra la API del broker añade indirección sin valor.
 
 ## Solución
 
@@ -62,7 +62,7 @@ Escribe un extremo de mensajes para cada punto donde la aplicación toca un cana
 Un extremo de envío:
 
 1. Acepta un comando o un evento del dominio desde la aplicación.
-2. Lo convierte en un mensaje: elige un formato de cuerpo, agrega encabezados (tipo, versión, ID de correlación, marca de tiempo) y serializa. El paso de conversión a menudo es un [Mapeador de mensajería](../mapeador-de-mensajería/).
+2. Lo convierte en un mensaje: elige un formato de cuerpo, añade encabezados (tipo, versión, ID de correlación, marca de tiempo) y serializa. El paso de conversión a menudo es un [Mapeador de mensajería](../mapeador-de-mensajería/).
 3. Lo publica en el canal e informa del éxito o el fallo en términos del dominio.
 
 Un extremo de recepción:

@@ -1,6 +1,6 @@
 ---
-title: Agregar personas a un proyecto retrasado
-slug: agregar-personas-a-un-proyecto-retrasado
+title: Añadir personas a un proyecto retrasado
+slug: añadir-personas-a-un-proyecto-retrasado
 category: anti-patterns
 kind: anti-pattern
 summary: Responder a un calendario de software que se retrasa añadiendo desarrolladores, lo que por lo general retrasa más el proyecto por los costes de incorporación, de redistribución del trabajo y de comunicación.
@@ -25,7 +25,7 @@ related:
   - programación-en-pareja
   - efecto-del-segundo-sistema
 ---
-# Agregar personas a un proyecto retrasado
+# Añadir personas a un proyecto retrasado
 
 ## Resumen
 

@@ -239,9 +239,9 @@ Fíjate en que la ejecución de prueba es una llamada de función síncrona ordi
 | --- | --- |
 | No hay estructura de datos intermedia, así que hay menos asignaciones que con una mónada libre | Los programas son funciones, así que no pueden inspeccionarse ni optimizarse como datos |
 | El compilador revisa que los intérpretes cubran cada operación | Firmas genéricas pesadas; difíciles para las personas nuevas y para los lenguajes sin tipos de orden superior |
-| Las capacidades se componen agregando parámetros o restricciones de clases de tipos | Las leyes (lo que `reserve` debe garantizar) viven en la documentación y las pruebas, no en los tipos |
+| Las capacidades se componen añadiendo parámetros o restricciones de clases de tipos | Las leyes (lo que `reserve` debe garantizar) viven en la documentación y las pruebas, no en los tipos |
 | Los intérpretes de prueba pueden ser puros y síncronos | Es fácil abstraer de más el código que solo se ejecuta de una forma |
-| Agregar un intérprete nuevo no requiere cambiar los programas | Agregar una operación nueva toca a cada intérprete (el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) en la otra dirección) |
+| Añadir un intérprete nuevo no requiere cambiar los programas | Añadir una operación nueva toca a cada intérprete (el [problema de la expresión](https://en.wikipedia.org/wiki/Expression_problem) en la otra dirección) |
 
 La tensión central está entre la abstracción y la sencillez. Abstraer el tipo de efecto te compra intérpretes que serían imposibles con una `Promise` fija, pero cada quien lee paga esa abstracción en cada firma. En Scala y Haskell, donde la comunidad y las herramientas lo esperan, el precio es bajo. En TypeScript la codificación funciona, como muestra el ejemplo, pero la mayoría de los equipos obtienen casi todo el beneficio de una interfaz inyectada que devuelve promesas más un núcleo puro. Elige tagless final cuando de verdad vayas a ejecutar la lógica bajo más de un tipo de efecto.
 

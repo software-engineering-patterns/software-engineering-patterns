@@ -215,10 +215,10 @@ Vale la pena copiar tres decisiones. Las cargas pequeñas se quedan en línea, a
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Mantiene los mensajes pequeños, rápidos y dentro de los límites del broker | Agrega un segundo sistema que debe estar disponible para que los receptores hagan su trabajo |
+| Mantiene los mensajes pequeños, rápidos y dentro de los límites del broker | Añade un segundo sistema que debe estar disponible para que los receptores hagan su trabajo |
 | Evita pagar los costes de la carga por los suscriptores que la ignoran | Introduce un hueco de consistencia entre escribir y publicar, y blobs huérfanos |
 | Centraliza los datos sensibles en un almacén con control de acceso | Requiere una política de retención que coincida con la vida de los mensajes |
-| Permite que los receptores obtengan las cargas de forma perezosa o nunca | Agrega latencia para los receptores que sí necesitan la carga |
+| Permite que los receptores obtengan las cargas de forma perezosa o nunca | Añade latencia para los receptores que sí necesitan la carga |
 | Funciona con cualquier broker, sin funciones de un proveedor | Complica la reproducción, el archivado y la depuración, porque el mensaje ya no es autocontenido |
 
 La tensión central está entre un flujo de mensajes esbelto y un mensaje autocontenido. Un mensaje con su carga en línea es fácil de razonar: llegó o no llegó. Un comprobante de reclamo reparte un mensaje lógico entre dos sistemas con durabilidad, control de acceso y retención distintos. Ese es el intercambio correcto cuando las cargas son grandes o se reparten ampliamente, y uno malo cuando son pequeñas. Fija un umbral de tamaño, conserva en línea las cargas pequeñas y trata el almacén como parte de tu infraestructura de mensajería, con el mismo cuidado de la disponibilidad y la supervisión.
@@ -244,7 +244,7 @@ La tensión central está entre un flujo de mensajes esbelto y un mensaje autoco
 ## Patrones relacionados
 
 - [Filtro de contenido](../filtro-de-contenido/): quita datos de un mensaje; la mitad de registro del comprobante de reclamo es un filtro de contenido que guarda lo que quita.
-- [Enriquecedor de contenido](../enriquecedor-de-contenido/): agrega datos a un mensaje; la mitad de retiro es un enriquecedor de contenido que busca la carga por clave.
+- [Enriquecedor de contenido](../enriquecedor-de-contenido/): añade datos a un mensaje; la mitad de retiro es un enriquecedor de contenido que busca la carga por clave.
 - [Almacén de mensajes](../almacén-de-mensajes/): guarda copias de los mensajes para auditoría y análisis; el comprobante de reclamo guarda las cargas para que el propio mensaje pueda seguir siendo pequeño.
 - [Envoltura de sobre](../envoltura-de-sobre/): envuelve un mensaje con encabezados de infraestructura; los metadatos del comprobante a menudo viven en el sobre.
 - [Clave de valet](../clave-de-valet/): otorga acceso acotado y por tiempo limitado a un objeto de almacenamiento; una forma natural de permitir que los receptores canjeen las fichas.

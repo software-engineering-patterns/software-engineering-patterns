@@ -16,8 +16,8 @@ tags:
   - monitoring
   - testing
 related:
-  - monitoreo-sintético
-  - monitoreo-de-extremos-de-salud
+  - monitorización-sintética
+  - monitorización-de-extremos-de-salud
   - prueba-de-humo
   - enrutador-basado-en-contenido
   - bus-de-control
@@ -41,11 +41,11 @@ Detectar los componentes que se están ejecutando pero producen resultados incor
 
 ## Problema
 
-Considera una tienda en línea cuyo flujo de pedidos incluye un componente de cálculo de impuestos. Los pedidos llegan a `orders.priced`, el componente de impuestos los consume, llama a un proveedor externo de tasas de impuestos, agrega las líneas de impuestos y publica en `orders.taxed`. La supervisión muestra que el proceso está activo, el CPU es normal, la profundidad de la cola está cerca de cero y el extremo de salud devuelve `200 OK`.
+Considera una tienda en línea cuyo flujo de pedidos incluye un componente de cálculo de impuestos. Los pedidos llegan a `orders.priced`, el componente de impuestos los consume, llama a un proveedor externo de tasas de impuestos, añade las líneas de impuestos y publica en `orders.taxed`. La supervisión muestra que el proceso está activo, el CPU es normal, la profundidad de la cola está cerca de cero y el extremo de salud devuelve `200 OK`.
 
 Entonces finanzas nota que durante las últimas nueve horas, cada pedido enviado a Colorado tuvo un impuesto de cero. El proveedor había cambiado su formato de respuesta para un estado, y el componente trató en silencio el campo desconocido como «sin impuesto». Sin excepción, sin caída, sin rezago. Cada señal operativa decía que el sistema estaba sano.
 
-Las revisiones de vida no pueden detectar este tipo de fallo. Un proceso puede estar vivo, conectado, vaciando su cola y equivocado. Podrías agregar aserciones dentro del componente, pero no sabes de antemano qué aspecto tiene lo incorrecto, y puede que el componente no tenga la información para juzgar su propia salida. Lo que necesitas es un observador externo que le haga al componente una pregunta con respuesta conocida y revise la respuesta.
+Las revisiones de vida no pueden detectar este tipo de fallo. Un proceso puede estar vivo, conectado, vaciando su cola y equivocado. Podrías añadir aserciones dentro del componente, pero no sabes de antemano qué aspecto tiene lo incorrecto, y puede que el componente no tenga la información para juzgar su propia salida. Lo que necesitas es un observador externo que le haga al componente una pregunta con respuesta conocida y revise la respuesta.
 
 ## Contexto y fuerzas
 
@@ -54,20 +54,20 @@ Las revisiones de vida no pueden detectar este tipo de fallo. Un proceso puede e
 - **El tráfico de prueba no debe filtrarse.** Un pedido de prueba que llega al almacén, al sistema de facturación o al servicio de correo para clientes causa daño real.
 - **Marcar necesita cooperación.** Separar los mensajes de prueba de los reales es fácil con un encabezado y difícil si tienes que codificar la marca dentro de campos de negocio.
 - **Los resultados esperados deben ser estables.** Si la respuesta correcta cambia cada semana (tasas de impuestos, precios, tipos de cambio), el verificador necesita saberlo, o dará falsas alarmas.
-- **La frecuencia cuesta dinero.** Más mensajes de prueba detectan los problemas más rápido, pero agregan carga, posiblemente cargos de servicios de terceros, y ruido en los informes de negocio.
+- **La frecuencia cuesta dinero.** Más mensajes de prueba detectan los problemas más rápido, pero añaden carga, posiblemente cargos de servicios de terceros, y ruido en los informes de negocio.
 
 ## Solución
 
 Hohpe y Woolf describen cuatro partes que cooperan:
 
 - **Generador de datos de prueba.** Crea las entradas de prueba. Pueden ser fijas, leerse de un archivo o generarse, siempre que se conozca el resultado esperado de cada una.
-- **Inyector de mensajes de prueba.** Inserta los mensajes de prueba en el flujo regular hacia el componente y los etiqueta, idealmente con un encabezado como `x-test-message: true`, para que puedan reconocerse después. Si no puedes agregar encabezados, puedes usar un valor de negocio reservado (un ID de cliente especial), pero eso sobrecarga un campo de negocio y debería ser el último recurso.
+- **Inyector de mensajes de prueba.** Inserta los mensajes de prueba en el flujo regular hacia el componente y los etiqueta, idealmente con un encabezado como `x-test-message: true`, para que puedan reconocerse después. Si no puedes añadir encabezados, puedes usar un valor de negocio reservado (un ID de cliente especial), pero eso sobrecarga un campo de negocio y debería ser el último recurso.
 - **Separador de mensajes de prueba.** Saca los resultados de prueba del flujo de salida del componente, normalmente con un [Enrutador basado en contenido](../enrutador-basado-en-contenido/), y los envía a un canal de salida de prueba para que nunca lleguen a los consumidores reales. Si el componente admite una [Dirección de retorno](../dirección-de-retorno/), el inyector puede nombrar directamente el canal de salida de prueba y omitir el separador.
 - **Verificador de datos de prueba.** Compara cada resultado con el resultado esperado, señala las discrepancias y las respuestas faltantes, e informa mediante el [Bus de control](../bus-de-control/) o tu sistema de alertas.
 
 El componente bajo prueba no sabe que lo están probando, y ese es el punto: la prueba demuestra el comportamiento de producción, no un modo de prueba.
 
-Esto difiere del [Monitoreo sintético](../monitoreo-sintético/), que simula a una persona usuaria desde fuera del sistema, normalmente mediante extremos HTTP públicos, para revisar que un recorrido de usuario funcione de punta a punta. Un mensaje de prueba apunta a un componente de mensajería desde dentro de la integración, y revisa un cálculo específico. También difiere del [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/), donde un componente informa sobre sí mismo, y de una [Prueba de humo](../prueba-de-humo/), que se ejecuta una vez después de un despliegue en lugar de forma continua.
+Esto difiere del [Monitorización sintética](../monitorización-sintética/), que simula a una persona usuaria desde fuera del sistema, normalmente mediante extremos HTTP públicos, para revisar que un recorrido de usuario funcione de punta a punta. Un mensaje de prueba apunta a un componente de mensajería desde dentro de la integración, y revisa un cálculo específico. También difiere del [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/), donde un componente informa sobre sí mismo, y de una [Prueba de humo](../prueba-de-humo/), que se ejecuta una vez después de un despliegue en lugar de forma continua.
 
 ## Estructura
 
@@ -245,7 +245,7 @@ Con esto implementado, el fallo de Colorado de la sección del problema habría 
 | --- | --- |
 | Detecta fallos silenciosos de corrección que las revisiones de salud no ven | El tráfico de prueba puede filtrarse a los sistemas de negocio si falla la separación |
 | Ejercita el camino real de producción y sus dependencias | Necesita resultados esperados mantenidos que sigan los cambios de las reglas de negocio |
-| Funciona sin cambiar el componente bajo prueba | Agrega carga y posiblemente costes de terceros |
+| Funciona sin cambiar el componente bajo prueba | Añade carga y posiblemente costes de terceros |
 | Da datos de latencia como efecto secundario | Contamina las métricas de negocio a menos que los informes excluyan los datos de prueba |
 | El tiempo de detección lo acota la frecuencia de la sonda, no el tráfico real | Requiere un encabezado o una marca que sobreviva al procesamiento del componente |
 
@@ -267,8 +267,8 @@ La tensión central está entre el realismo y la seguridad. Cuanto más se parez
 
 ## Patrones relacionados
 
-- [Monitoreo sintético](../monitoreo-sintético/): la contraparte de afuera hacia adentro, de recorridos de usuario; los mensajes de prueba sondean componentes de mensajería individuales desde dentro.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): salud autorreportada, buena para la vida pero ciega a las respuestas incorrectas.
+- [Monitorización sintética](../monitorización-sintética/): la contraparte de afuera hacia adentro, de recorridos de usuario; los mensajes de prueba sondean componentes de mensajería individuales desde dentro.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): salud autorreportada, buena para la vida pero ciega a las respuestas incorrectas.
 - [Prueba de humo](../prueba-de-humo/): una revisión única después del despliegue, mientras que los mensajes de prueba se ejecutan de forma continua.
 - [Enrutador basado en contenido](../enrutador-basado-en-contenido/): la implementación habitual del separador de mensajes de prueba.
 - [Bus de control](../bus-de-control/): donde se notifican los resultados del verificador y las alertas.

@@ -225,7 +225,7 @@ El cambio de nombre de la plantilla que antes tocaba catorce puntos de llamada a
 
 ## Cuándo no usarlo
 
-- Los argumentos fijos difieren en casi cada llamada. Especializar no ahorra nada y agrega un nombre.
+- Los argumentos fijos difieren en casi cada llamada. Especializar no ahorra nada y añade un nombre.
 - Una función tiene una [Lista de parámetros larga](../lista-de-parámetros-larga/) porque hace demasiado. Esconder la mitad de los parámetros con aplicación parcial oculta el mal olor; introduce un objeto de parámetros o divide la función.
 - Un servicio tiene muchas operaciones relacionadas que comparten las mismas dependencias. Una clase o un módulo con inyección por constructor las agrupa con más claridad que una docena de funciones enlazadas de forma independiente.
 - Los argumentos fijos son objetos mutables que quienes llaman esperan cambiar después. La función especializada guarda una referencia, así que la mutación posterior se cuela, y reemplazar el objeto no.
@@ -235,7 +235,7 @@ El cambio de nombre de la plantilla que antes tocaba catorce puntos de llamada a
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina los argumentos repetidos y los errores de duplicación que causan | Agrega una capa: el punto de llamada ya no muestra los argumentos fijos |
+| Elimina los argumentos repetidos y los errores de duplicación que causan | Añade una capa: el punto de llamada ya no muestra los argumentos fijos |
 | Los nombres especializados documentan la intención en los puntos de llamada | Las trazas de la pila muestran el envoltorio y los nombres de función `bound` |
 | Los consumidores dependen de tipos de función estrechos y son fáciles de probar | `bind` también fija `this`, lo que sorprende a quienes llaman métodos |
 | Funciona sobre funciones ordinarias; no se necesita currificar ni reescribir | Los auxiliares solo fijan los argumentos iniciales; otras posiciones necesitan flechas escritas a mano |

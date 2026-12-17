@@ -62,7 +62,7 @@ Los participantes son:
 - **Objetos de dominio**: clases simples con estado y comportamiento, sin referencia al mapeador ni a la base de datos. Necesitan una forma de reconstruirse a partir del estado guardado sin volver a ejecutar las reglas de creación, como una fábrica `reconstitute`.
 - **Mapeador de datos**: el traductor. Depende tanto de las clases de dominio como de la base de datos, y ninguna de ellas depende de él.
 - **Base de datos**: tablas, conexión, transacciones.
-- **Patrones de apoyo**, que la mayoría de los mapeadores reales agregan: un [Mapa de identidad](../mapa-de-identidad/) para que cada fila se cargue una sola vez por sesión, una [Unidad de trabajo](../unidad-de-trabajo/) para rastrear qué cambió y escribirlo en una sola transacción, [Carga diferida](../carga-diferida/) para las asociaciones y [Campo de identidad](../campo-de-identidad/) para enlazar cada objeto con su fila.
+- **Patrones de apoyo**, que la mayoría de los mapeadores reales añaden: un [Mapa de identidad](../mapa-de-identidad/) para que cada fila se cargue una sola vez por sesión, una [Unidad de trabajo](../unidad-de-trabajo/) para rastrear qué cambió y escribirlo en una sola transacción, [Carga diferida](../carga-diferida/) para las asociaciones y [Campo de identidad](../campo-de-identidad/) para enlazar cada objeto con su fila.
 
 Vale la pena detallar la diferencia con sus vecinos. Una [Pasarela de datos de tabla](../pasarela-de-datos-de-tabla/) o una [Pasarela de datos de fila](../pasarela-de-datos-de-fila/) también oculta el SQL, pero devuelve registros con la forma de la tabla, y quien llama todavía construye los objetos de dominio a partir de ellos. Un mapeador de datos devuelve objetos de dominio. Un [Repositorio](../repositorio/) está un nivel más arriba: presenta una interfaz parecida a una colección en términos del dominio («todos los pedidos vencidos») y normalmente se implementa con uno o más mapeadores de datos por debajo. El mapeador de datos es una especialización del patrón general [Mapeador](../mapeador/), que conecta dos subsistemas cualesquiera que deben ignorarse mutuamente.
 
@@ -307,7 +307,7 @@ La tensión central está entre la independencia y el coste. El mapeador de dato
 
 - **Mapea agregados, no tablas.** Escribe un mapeador por raíz de agregado y deja que gestione las tablas hijas. Mapear `order_lines` por separado invita a guardados parciales.
 - **Dale al dominio un camino de reconstitución.** Una fábrica estática que acepte el estado guardado, o un [Memento](../memento/), evita ejecutar las reglas de creación (como «los pedidos nuevos empiezan como borradores») sobre datos cargados.
-- **Agrega pronto un mapa de identidad.** Sin uno, cargar dos veces el mismo pedido da dos objetos y, después, escrituras en conflicto.
+- **Añade pronto un mapa de identidad.** Sin uno, cargar dos veces el mismo pedido da dos objetos y, después, escrituras en conflicto.
 - **Prefiere el mapeo generado para modelos grandes.** Los mapeadores escritos a mano son claros para un puñado de clases; más allá de eso, usa [Mapeo de metadatos](../mapeo-de-metadatos/) a través de un ORM o un generador de código.
 - **Sé explícito sobre la carga.** Decide por cada consulta si las asociaciones se cargan de forma anticipada o mediante [Carga diferida](../carga-diferida/), y prueba las pantallas de listas en busca de consultas N+1.
 - **Prueba los mapeadores contra una base de datos real.** Las pruebas de ida y vuelta (guardar, cargar, comparar) detectan confusiones de columnas que las verificaciones de tipos no pueden detectar.

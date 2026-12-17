@@ -75,7 +75,7 @@ export function shipmentLines(parcels: readonly { trackingNumber: string; declar
 }
 ```
 
-Luego la tienda se lanzó en Canadá y agregó los correos de reembolso. La tercera copia necesitaría importes negativos, una moneda distinta del dólar estadounidense y una configuración regional para el formato. Ahora los ejes reales de variación son visibles: la moneda, la configuración regional y el signo. Ninguno apareció en los dos primeros casos. Este es el momento de refactorizar.
+Luego la tienda se lanzó en Canadá y añadió los correos de reembolso. La tercera copia necesitaría importes negativos, una moneda distinta del dólar estadounidense y una configuración regional para el formato. Ahora los ejes reales de variación son visibles: la moneda, la configuración regional y el signo. Ninguno apareció en los dos primeros casos. Este es el momento de refactorizar.
 
 ```typescript
 // money/format-money.ts

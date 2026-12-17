@@ -29,13 +29,13 @@ Aceptador-conector divide el código de red en dos tipos de objetos: los que pre
 
 ## Intención
 
-Desacoplar los roles activo y pasivo del establecimiento de las conexiones y la inicialización de los servicios del procesamiento que hacen los servicios una vez que existe una conexión. Esto te permite cambiar cómo se hacen las conexiones (dirección, transporte, tiempos de espera, política de reintentos, cifrado) sin tocar el código del protocolo, y agregar servicios nuevos sin reescribir el código de conexión.
+Desacoplar los roles activo y pasivo del establecimiento de las conexiones y la inicialización de los servicios del procesamiento que hacen los servicios una vez que existe una conexión. Esto te permite cambiar cómo se hacen las conexiones (dirección, transporte, tiempos de espera, política de reintentos, cifrado) sin tocar el código del protocolo, y añadir servicios nuevos sin reescribir el código de conexión.
 
 ## Problema
 
 Considera un centro regional de inventario de una cadena de ferreterías. Las terminales de punto de venta de cada tienda se conectan *hacia* el centro por [TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol) y transmiten los cambios de existencias a medida que venden artículos. El centro también se conecta *hacia afuera* a dos almacenes de proveedores, cuyos sistemas están detrás de firewalls que solo permiten tráfico saliente desde el centro. Una vez conectados, ambos tipos de enlace hablan exactamente el mismo protocolo orientado a líneas: un mensaje de saludo, y luego actualizaciones de existencias, cada una con acuse de recibo.
 
-La primera implementación creció de forma orgánica. El callback del servidor que acepta las conexiones de las tiendas configura el socket, envía el saludo, analiza las líneas entrantes, actualiza las existencias y registra las desconexiones. El cliente de los proveedores lo escribió después otra persona, que copió el código de análisis al callback de `connect`, lo ajustó y agregó la lógica de reintentos a medias. Ahora hay dos copias del protocolo que ya divergieron: el lado de los proveedores no gestiona bien las líneas divididas, y solo el lado de las tiendas valida los mensajes. Agregar TLS significa editar ambas. Escribir una prueba unitaria para el analizador significa abrir un socket real.
+La primera implementación creció de forma orgánica. El callback del servidor que acepta las conexiones de las tiendas configura el socket, envía el saludo, analiza las líneas entrantes, actualiza las existencias y registra las desconexiones. El cliente de los proveedores lo escribió después otra persona, que copió el código de análisis al callback de `connect`, lo ajustó y añadió la lógica de reintentos a medias. Ahora hay dos copias del protocolo que ya divergieron: el lado de los proveedores no gestiona bien las líneas divididas, y solo el lado de las tiendas valida los mensajes. Añadir TLS significa editar ambas. Escribir una prueba unitaria para el analizador significa abrir un socket real.
 
 La confusión de fondo es que tres asuntos no relacionados viven en las mismas funciones: *quién inicia la conexión*, *cómo se prepara la conexión* (opciones del socket, negociación, cifrado) y *qué se dicen los dos pares* una vez que está lista. Los dos primeros cambian por razones operativas; el tercero cambia por razones de negocio.
 
@@ -46,7 +46,7 @@ La confusión de fondo es que tres asuntos no relacionados viven en las mismas f
 - **Los servicios cambian por razones distintas que la lógica de conexión.** Los tipos de mensajes nuevos llegan cada mes; las reglas de firewall y los transportes cambian cada año.
 - **La topología de despliegue cambia.** Un servicio que ayer aceptaba conexiones puede necesitar marcar hacia afuera mañana cuando un par se mueve detrás de un firewall o un NAT.
 - **Se establecen muchas conexiones a la vez.** Un centro puede necesitar conectarse a cientos de pares en paralelo al arrancar, sin bloquearse en cada negociación.
-- **Las capas extra cuestan algo.** Cada abstracción agrega indirección a código que ya es difícil de depurar.
+- **Las capas extra cuestan algo.** Cada abstracción añade indirección a código que ya es difícil de depurar.
 
 ## Solución
 

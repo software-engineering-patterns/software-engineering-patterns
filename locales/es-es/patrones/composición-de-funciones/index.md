@@ -207,7 +207,7 @@ Si olvidas `map(normalize)` en el pipeline del CSV, `pipe` no pasa la verificaci
 - Los pasos comparten mucho estado intermedio. Si el paso cuatro necesita salidas de los pasos uno, dos y tres, pasar una tupla o un objeto que crece a través de un pipeline es más torpe que una función con variables locales.
 - El flujo se ramifica mucho según los resultados intermedios. Un pipeline es una línea; un árbol de decisiones se escribe mejor como código con sentencias `if`.
 - La composición requeriría muchas funciones adaptadoras solo para que las formas encajen. Cuando los adaptadores superan en número a los pasos, la abstracción está peleando contra ti.
-- El equipo no está familiarizado con el estilo y el pipeline no agrega nada sobre tres declaraciones `const` secuenciales, que también son composición y no necesitan auxiliar.
+- El equipo no está familiarizado con el estilo y el pipeline no añade nada sobre tres declaraciones `const` secuenciales, que también son composición y no necesitan auxiliar.
 - Cadenas sin puntos tan escuetas que nadie puede saber qué fluye entre los pasos. Consulta [Estilo sin puntos](../estilo-sin-puntos/) para saber dónde está esa línea.
 
 ## Ventajas y desventajas
@@ -220,7 +220,7 @@ Si olvidas `map(normalize)` en el pipeline del CSV, `pipe` no pasa la verificaci
 | El compilador revisa cada conexión entre pasos | Los errores y los pasos asíncronos necesitan maquinaria extra (`Result`, pipe asíncrono) |
 | Anima a tener funciones puras de un solo propósito | Las firmas sobrecargadas de `pipe` ponen un tope al número de pasos por llamada |
 
-La tensión central está entre la claridad declarativa y la transparencia operativa. Un pipeline te dice qué pasa y en qué orden, lo que es excelente para entender y cambiar el diseño. Esconde los valores intermedios, lo que es inconveniente cuando estás depurando a las 2 a. m. Conserva ambas cosas: nombra tus pipelines intermedios para que la traza de la pila signifique algo, agrega un paso `tap` (una función que registra su entrada y la devuelve sin cambios) cuando necesites ver por dentro, y vuelve a las sentencias `const` simples cuando un flujo tenga más decisiones que pasos.
+La tensión central está entre la claridad declarativa y la transparencia operativa. Un pipeline te dice qué pasa y en qué orden, lo que es excelente para entender y cambiar el diseño. Esconde los valores intermedios, lo que es inconveniente cuando estás depurando a las 2 a. m. Conserva ambas cosas: nombra tus pipelines intermedios para que la traza de la pila signifique algo, añade un paso `tap` (una función que registra su entrada y la devuelve sin cambios) cuando necesites ver por dentro, y vuelve a las sentencias `const` simples cuando un flujo tenga más decisiones que pasos.
 
 ## Notas de implementación
 

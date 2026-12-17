@@ -3,7 +3,7 @@ title: Objeto rol
 slug: objeto-rol
 category: object-oriented-design
 kind: pattern
-summary: Modela los distintos roles que desempeña un objeto como objetos rol separados adjuntos a un núcleo compartido, para que los roles se puedan agregar y quitar en tiempo de ejecución sin subclases.
+summary: Modela los distintos roles que desempeña un objeto como objetos rol separados adjuntos a un núcleo compartido, para que los roles se puedan añadir y quitar en tiempo de ejecución sin subclases.
 aliases:
   - Roles
   - Role Object
@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-El Objeto rol divide una entidad en un núcleo que guarda lo que siempre es cierto sobre ella (identidad, nombre, dirección) y un conjunto de objetos rol que guardan lo que es cierto solo mientras desempeña un papel particular (cliente, proveedor, empleado). El núcleo gestiona sus roles, los clientes le piden al núcleo el rol que les interesa, y cada rol se puede agregar o quitar mientras la entidad sigue viva. Es la respuesta estándar a «esta cosa a veces es compradora, a veces vendedora y a veces ambas».
+El Objeto rol divide una entidad en un núcleo que guarda lo que siempre es cierto sobre ella (identidad, nombre, dirección) y un conjunto de objetos rol que guardan lo que es cierto solo mientras desempeña un papel particular (cliente, proveedor, empleado). El núcleo gestiona sus roles, los clientes le piden al núcleo el rol que les interesa, y cada rol se puede añadir o quitar mientras la entidad sigue viva. Es la respuesta estándar a «esta cosa a veces es compradora, a veces vendedora y a veces ambas».
 
 ## También conocido como
 
@@ -43,9 +43,9 @@ Considera un marketplace de empresa a empresa. Las compañías se registran, y e
 - Algunas compañías venden. Los vendedores tienen una cuenta bancaria para pagos, una tasa de comisión, una calificación de preparación de pedidos y un saldo pendiente.
 - Algunas compañías hacen ambas cosas, y un comprador puede volverse vendedor el próximo mes o tener las ventas suspendidas después de una disputa.
 
-El primer intento usa herencia: `BuyerCompany extends Company` y `SellerCompany extends Company`. Eso falla en cuanto una compañía es ambas. Una clase `BuyerSellerCompany` arregla ese caso e invita a que un tercer rol (socio logístico) duplique otra vez el número de clases. Peor aún, un objeto no puede cambiar de clase: cuando un comprador empieza a vender, tendrías que crear un objeto nuevo con una identidad nueva y parchear cada referencia al viejo.
+El primer intento usa herencia: `BuyerCompany extends Company` y `SellerCompany extends Company`. Eso falla en cuanto una compañía es ambas. Una clase `BuyerSellerCompany` arregla ese caso e invita a que un tercer rol (socio logístico) duplique otra vez el número de clases. Peor aún, un objeto no puede cambiar de clase: cuando un comprador empieza a vender, tendrías que crear un objeto nuevo con una identidad nueva y parchear cada referencia al antiguo.
 
-El segundo intento pone todo en `Company`. Ahora tiene `creditLimitCents`, `paymentTermsDays`, `payoutAccount`, `commissionRate` y `fulfillmentRating`, cada uno opcional, cada uno sin sentido para algunas compañías. El servicio de pagos verifica `if (company.payoutAccount)` para decidir si algo es un vendedor, y el equipo de riesgos agrega una bandera `isSellingSuspended` que la mitad del código olvida verificar. La clase se está convirtiendo en un [Objeto dios](../objeto-dios/), y el concepto de «vendedor» solo existe como un patrón de campos que aceptan nulos.
+El segundo intento pone todo en `Company`. Ahora tiene `creditLimitCents`, `paymentTermsDays`, `payoutAccount`, `commissionRate` y `fulfillmentRating`, cada uno opcional, cada uno sin sentido para algunas compañías. El servicio de pagos verifica `if (company.payoutAccount)` para decidir si algo es un vendedor, y el equipo de riesgos añade una bandera `isSellingSuspended` que la mitad del código olvida verificar. La clase se está convirtiendo en un [Objeto dios](../objeto-dios/), y el concepto de «vendedor» solo existe como un patrón de campos que aceptan nulos.
 
 ## Contexto y fuerzas
 
@@ -65,10 +65,10 @@ Los participantes son:
 - **Componente**: la interfaz común al núcleo y a sus roles, como `Party` con `id`, `legalName` y `contactEmail`. También declara las operaciones de gestión de roles: `hasRole`, `getRole`, `addRole`, `removeRole`.
 - **Núcleo del componente**: el objeto que guarda la identidad y los datos intrínsecos de la entidad y es dueño de su conjunto de roles.
 - **Rol del componente**: una base abstracta para los roles. Guarda una referencia al núcleo y le reenvía cada operación del Componente, para que un rol pueda ocupar el lugar de la entidad dondequiera que se espere un `Party`.
-- **Roles concretos**: `BuyerRole`, `SellerRole`, etcétera, cada uno agregando el estado y el comportamiento de un rol.
+- **Roles concretos**: `BuyerRole`, `SellerRole`, etcétera, cada uno añadiendo el estado y el comportamiento de un rol.
 - **Cliente**: le pide al núcleo el rol que necesita su contexto, usando el tipo o el nombre del rol como clave.
 
-El reenvío hace que los objetos rol se parezcan al [Decorador](../decorador/): implementan la misma interfaz que el núcleo y delegan en él. La diferencia está en el propósito y la vida útil. Un decorador agrega comportamiento a una operación que el núcleo ya tiene; un rol agrega una cara distinta, con su propio estado, y el núcleo lleva la cuenta de qué caras tiene en cada momento. Comparado con el [Objeto de extensión](../objeto-de-extensión/), el Objeto rol es la especialización para el modelado del dominio: las extensiones suelen ser vistas sin estado calculadas a partir del sujeto, mientras que los roles son conceptos de negocio con datos que deben guardarse, validarse y retirarse.
+El reenvío hace que los objetos rol se parezcan al [Decorador](../decorador/): implementan la misma interfaz que el núcleo y delegan en él. La diferencia está en el propósito y la vida útil. Un decorador añade comportamiento a una operación que el núcleo ya tiene; un rol añade una cara distinta, con su propio estado, y el núcleo lleva la cuenta de qué caras tiene en cada momento. Comparado con el [Objeto de extensión](../objeto-de-extensión/), el Objeto rol es la especialización para el modelado del dominio: las extensiones suelen ser vistas sin estado calculadas a partir del sujeto, mientras que los roles son conceptos de negocio con datos que deben guardarse, validarse y retirarse.
 
 ## Estructura
 
@@ -106,7 +106,7 @@ classDiagram
     PartyRole --> PartyCore : forwards to
 ```
 
-Un cliente que maneja el checkout le pide a la compañía su `BuyerRole` y revisa el límite de crédito. El servicio de pagos le pide a la misma compañía su `SellerRole` y liquida una venta. Ambos roles reenvían las preguntas de identidad (`id`, `legalName`) al `PartyCore` compartido, así que coinciden en quién es la compañía. Agregar el rol de vendedor a un comprador existente es una llamada a `addRole` en el núcleo; nada más cambia y ninguna referencia se rompe.
+Un cliente que maneja el checkout le pide a la compañía su `BuyerRole` y revisa el límite de crédito. El servicio de pagos le pide a la misma compañía su `SellerRole` y liquida una venta. Ambos roles reenvían las preguntas de identidad (`id`, `legalName`) al `PartyCore` compartido, así que coinciden en quién es la compañía. Añadir el rol de vendedor a un comprador existente es una llamada a `addRole` en el núcleo; nada más cambia y ninguna referencia se rompe.
 
 ## Ejemplo
 
@@ -245,7 +245,7 @@ Un servicio de notificaciones que recibe la instancia de `SellerRole` todavía p
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los roles se agregan y quitan en tiempo de ejecución sin cambiar la identidad | Una entidad conceptual ahora son varios objetos, así que la igualdad y la identidad requieren cuidado |
+| Los roles se añaden y quitan en tiempo de ejecución sin cambiar la identidad | Una entidad conceptual ahora son varios objetos, así que la igualdad y la identidad requieren cuidado |
 | Cada rol conserva su propio estado y sus invariantes en un solo lugar | Los clientes deben buscar los roles y manejar su ausencia |
 | Los subsistemas dependen solo de los roles que usan | Los métodos de reenvío de la clase base de los roles deben mantenerse sincronizados con la interfaz |
 | Sin explosión de clases para las combinaciones de roles | La persistencia es más compleja: los roles normalmente necesitan sus propias tablas o documentos |
@@ -261,13 +261,13 @@ La tensión central está entre la unidad conceptual y la separación modular. L
 - **Persiste los roles en sus propios registros.** Un mapeo común usa una tabla para el núcleo y una por tipo de rol, con el id de la parte como clave, lo que refleja la [Herencia de tabla por clase](../herencia-de-tabla-por-clase/) pero permite varias filas de rol por parte.
 - **Maneja de forma explícita la eliminación de roles.** Decide si un rol quitado se borra, se archiva con una fecha de fin o solo se desactiva. Quienes auditan normalmente quieren el historial.
 - **Pon las reglas que cruzan roles en el núcleo o en un servicio de dominio.** «Un vendedor debe tener una cuenta bancaria verificada antes de poder comprar a crédito» abarca roles y no debería vivir dentro de uno de ellos.
-- **Prueba los roles por separado.** Construye un núcleo y un solo rol por prueba. Prueba por separado la gestión de roles del núcleo (agregar duplicados, quitar, buscar).
+- **Prueba los roles por separado.** Construye un núcleo y un solo rol por prueba. Prueba por separado la gestión de roles del núcleo (añadir duplicados, quitar, buscar).
 - **Llega por refactorización.** [Reemplazar subclase con delegado](../reemplazar-subclase-con-delegado/) es un primer paso natural para pasar de una subclase por rol a los objetos rol.
 
 ## Patrones relacionados
 
 - [Objeto de extensión](../objeto-de-extensión/): el mecanismo general para adjuntar interfaces a un objeto; el Objeto rol lo especializa para roles de dominio con estado y ciclo de vida.
-- [Decorador](../decorador/): los roles comparten la interfaz del núcleo y le reenvían, como hacen los decoradores, pero agregan una cara nueva en lugar de alterar operaciones existentes.
+- [Decorador](../decorador/): los roles comparten la interfaz del núcleo y le reenvían, como hacen los decoradores, pero añaden una cara nueva en lugar de alterar operaciones existentes.
 - [Estado](../estado/): un estado activo a la vez entre los que el objeto cambia; los roles se acumulan y coexisten.
 - [Objeto tipo](../objeto-tipo/): adecuado para variaciones que son datos y no comportamiento, como el nivel de cliente de una parte.
 - [Composición sobre herencia](../composición-sobre-herencia/): el Objeto rol reemplaza «un vendedor es un tipo de compañía» por «una compañía tiene un rol de vendedor».

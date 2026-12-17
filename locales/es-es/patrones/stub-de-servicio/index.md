@@ -66,7 +66,7 @@ Lo que quieres es conservar la integración real para producción y para un pequ
 
 Pon el servicio externo detrás de una [Pasarela](../pasarela/) cuyo tipo sea una interfaz, definida en el paquete que la usa (una [Interfaz separada](../interfaz-separada/)). Escribe dos implementaciones: el cliente real que habla con el proveedor y un stub de servicio que responde localmente. Elige entre ellas en un solo lugar, al arrancar, usando configuración o un mecanismo de [Plugin](../plugin/), para que ningún código de negocio se ramifique según cuál recibió.
 
-Mantén el stub tan simple como lo permitan las pruebas. El consejo de Martin Fowler en *Patterns of Enterprise Application Architecture* (PoEAA) es que un stub normalmente debería ser de unas cuantas líneas: una tasa de impuesto fija para todo a menudo es suficiente. Cuando las pruebas necesiten un comportamiento particular (un cliente exento de impuestos, una jurisdicción específica, un error del proveedor), agrega el gancho más pequeño que le permita a una prueba prepararlo, como un método para registrar una exención o para hacer que falle la siguiente llamada.
+Mantén el stub tan simple como lo permitan las pruebas. El consejo de Martin Fowler en *Patterns of Enterprise Application Architecture* (PoEAA) es que un stub normalmente debería ser de unas cuantas líneas: una tasa de impuesto fija para todo a menudo es suficiente. Cuando las pruebas necesiten un comportamiento particular (un cliente exento de impuestos, una jurisdicción específica, un error del proveedor), añade el gancho más pequeño que le permita a una prueba prepararlo, como un método para registrar una exención o para hacer que falle la siguiente llamada.
 
 Los participantes son:
 
@@ -335,11 +335,11 @@ Observa que la prueba de la caída sería casi imposible contra el sandbox del p
 | --- | --- |
 | Las pruebas se ejecutan en milisegundos sin red ni credenciales. | El stub puede alejarse del servicio real y ocultar bugs de integración. |
 | Las respuestas son deterministas y fáciles de verificar. | El comportamiento simplificado (una sola tasa fija) puede dejar pasar bugs del dominio. |
-| Los modos de fallo pueden dispararse bajo demanda. | Cada necesidad nueva de una prueba te tienta a agregar lógica al stub. |
+| Los modos de fallo pueden dispararse bajo demanda. | Cada necesidad nueva de una prueba te tienta a añadir lógica al stub. |
 | Los equipos pueden trabajar en paralelo contra una interfaz acordada. | Requiere una interfaz de pasarela y una raíz de composición, que a algunos códigos les faltan. |
 | Sin coste por llamada, cuotas ni caídas del sandbox. | Da una falsa confianza si nada ejercita nunca el cliente real. |
 
-La tensión central es la simplicidad contra la fidelidad. Un stub se gana su lugar siendo trivial: una tasa fija, una respuesta fija, un interruptor para fallar. Cada pieza de realismo que agregas hace más convincente alguna prueba y más caro mantener correcto el stub. La salida es dejar de pedirle al stub que pruebe la integración. Deja que el stub cubra tu lógica, y cubre la integración por separado con una suite delgada contra el servicio real o con [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) que fijen aquello de lo que dependes.
+La tensión central es la simplicidad contra la fidelidad. Un stub se gana su lugar siendo trivial: una tasa fija, una respuesta fija, un interruptor para fallar. Cada pieza de realismo que añades hace más convincente alguna prueba y más caro mantener correcto el stub. La salida es dejar de pedirle al stub que pruebe la integración. Deja que el stub cubra tu lógica, y cubre la integración por separado con una suite delgada contra el servicio real o con [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) que fijen aquello de lo que dependes.
 
 ## Notas de implementación
 

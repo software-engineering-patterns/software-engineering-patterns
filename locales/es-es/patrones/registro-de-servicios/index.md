@@ -20,7 +20,7 @@ related:
   - descubrimiento-del-lado-del-servidor
   - autorregistro
   - registro-por-terceros
-  - monitoreo-de-extremos-de-salud
+  - monitorización-de-extremos-de-salud
   - latido
   - arrendamiento
   - registro
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un registro de servicios es una base de datos de los servicios de un sistema, las instancias que se están ejecutando en este momento para cada uno y dónde alcanzarlas. Las instancias se agregan cuando arrancan y se quitan cuando se detienen o dejan de responder a las revisiones de salud. Los clientes, las pasarelas y los balanceadores de carga lo consultan para convertir un nombre lógico como `payments` en una lista actual de direcciones.
+Un registro de servicios es una base de datos de los servicios de un sistema, las instancias que se están ejecutando en este momento para cada uno y dónde alcanzarlas. Las instancias se añaden cuando arrancan y se quitan cuando se detienen o dejan de responder a las revisiones de salud. Los clientes, las pasarelas y los balanceadores de carga lo consultan para convertir un nombre lógico como `payments` en una lista actual de direcciones.
 
 ## También conocido como
 
@@ -59,7 +59,7 @@ El servicio de Checkout necesita llamar a Pagos. Un archivo de configuración qu
 Ejecuta un servicio de registro dedicado y replicado. Expone una pequeña API:
 
 - **Registrar**: una instancia (o algo en su nombre) registra el nombre del servicio, el ID de la instancia, la dirección, el puerto y metadatos como la versión, la zona y el protocolo.
-- **Renovar o revisar la salud**: el registro se entera de que una instancia sigue viva, ya sea mediante renovaciones con el patrón [Latido](../latido/) de un [Arrendamiento](../arrendamiento/) con tiempo limitado o sondeando activamente un extremo de salud (consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/)).
+- **Renovar o revisar la salud**: el registro se entera de que una instancia sigue viva, ya sea mediante renovaciones con el patrón [Latido](../latido/) de un [Arrendamiento](../arrendamiento/) con tiempo limitado o sondeando activamente un extremo de salud (consulta [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/)).
 - **Dar de baja**: una instancia se quita en un apagado ordenado, o de forma automática cuando su arrendamiento expira o fallan las revisiones de salud.
 - **Consultar y vigilar**: los consumidores piden las instancias sanas de un servicio, y pueden suscribirse a los cambios en lugar de sondear.
 
@@ -227,7 +227,7 @@ El `index` funciona como el índice de modificación de Consul o la revisión de
 
 ## Cuándo no usarlo
 
-- Tu plataforma ya proporciona uno. Kubernetes mantiene los extremos de cada Service y los expone mediante el DNS del clúster; ejecutar un segundo registro junto a él agrega una fuente de verdad que mantener sincronizada.
+- Tu plataforma ya proporciona uno. Kubernetes mantiene los extremos de cada Service y los expone mediante el DNS del clúster; ejecutar un segundo registro junto a él añade una fuente de verdad que mantener sincronizada.
 - Las direcciones rara vez cambian; unos cuantos hosts fijos detrás de un balanceador de carga o un nombre DNS estático son más simples.
 - Solo necesitas configurar un puñado de dependencias externas; la [Configuración externalizada](../configuración-externalizada/) basta.
 - No puedes operar un clúster replicado y de alta disponibilidad. Un registro frágil es peor que ninguno.
@@ -263,7 +263,7 @@ Netflix Eureka es un registro construido para AWS e integrado en Spring Cloud. H
 - [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/): un enrutador o balanceador de carga consulta el registro en nombre del consumidor.
 - [Autorregistro](../autorregistro/): cada instancia registra y renueva su propio registro.
 - [Registro por terceros](../registro-por-terceros/): un registrador separado mantiene el registro sincronizado con la plataforma de despliegue.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): cómo el registro o el registrador decide que una instancia está sana.
+- [Monitorización de extremos de salud](../monitorización-de-extremos-de-salud/): cómo el registro o el registrador decide que una instancia está sana.
 - [Latido](../latido/) y [Arrendamiento](../arrendamiento/): los mecanismos de vida detrás de los registros que expiran.
 - [Registro](../registro/): el patrón de objetos dentro del proceso con un nombre parecido y un alcance mucho más pequeño.
 - [Localizador de servicios](../localizador-de-servicios/): el análogo dentro del proceso para encontrar dependencias por nombre.

@@ -69,7 +69,7 @@ Los participantes son:
 - **Bloque atómico**: el código que se ejecuta como una transacción y puede volver a ejecutarse muchas veces.
 - **Entorno de ejecución**: realiza la validación, la confirmación, la gestión de conflictos y los despertares para `retry`.
 
-Esto es el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) aplicado a la memoria, con soporte del lenguaje. Lo que agrega STM es la composición: cualquier función que recibe una transacción puede llamarse desde cualquier otra, y el trabajo combinado se confirma como uno solo. Tim Harris, Simon Marlow, Simon Peyton Jones y Maurice Herlihy mostraron en 2005 cómo `retry` y `orElse` hacen componibles incluso las operaciones bloqueantes.
+Esto es el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) aplicado a la memoria, con soporte del lenguaje. Lo que añade STM es la composición: cualquier función que recibe una transacción puede llamarse desde cualquier otra, y el trabajo combinado se confirma como uno solo. Tim Harris, Simon Marlow, Simon Peyton Jones y Maurice Herlihy mostraron en 2005 cómo `retry` y `orElse` hacen componibles incluso las operaciones bloqueantes.
 
 ## Estructura
 
@@ -261,7 +261,7 @@ La tensión central está entre la componibilidad y la previsibilidad. Los canda
 - **Mantén las transacciones cortas y puras.** Haz la E/S antes o después. Si debes leer datos externos adentro, como hace la cotización de comisión, hazlo de forma idempotente y acepta que puede ejecutarse varias veces.
 - **Garantiza instantáneas consistentes.** Una transacción que ve la mitad de las escrituras de otra puede ciclarse para siempre o dividir entre cero antes de que la validación la atrape. Un reloj de versiones global, como en el ejemplo, proporciona esta propiedad, llamada opacidad.
 - **Guarda valores inmutables.** Un `TVar` que guarda un objeto mutable puede cambiarse sin que el entorno de ejecución lo note. Combínalo con la [Copia en escritura](../copia-en-escritura/) o con datos inmutables.
-- **Acota las nuevas ejecuciones y agrega retroceso.** Bajo contención, retrocede entre intentos y muestra un error claro después de demasiados conflictos.
+- **Acota las nuevas ejecuciones y añade retroceso.** Bajo contención, retrocede entre intentos y muestra un error claro después de demasiados conflictos.
 - **Cuidado con lo híbrido.** Mezclar estado protegido por STM con estado protegido por candados o sin protección reintroduce las carreras que eliminaste.
 - **Prueba con conflictos forzados.** Inserta puntos `await` o retrasos aleatorios entre las lecturas y la confirmación para que ocurran nuevas ejecuciones en las pruebas.
 

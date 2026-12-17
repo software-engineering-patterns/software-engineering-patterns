@@ -32,7 +32,7 @@ Parametrizar el mecanismo de sincronización de un componente para que pueda con
 
 ## Problema
 
-Una plataforma de pagos guarda los tipos de cambio en un almacén clave-valor, una clave por moneda. Un pequeño componente `ExchangeRateTable` envuelve ese almacén: `convert` lee dos tipos y calcula un importe, `replaceAll` escribe una instantánea nueva de 160 monedas, una clave a la vez. Como cada llamada al almacén es asíncrona, un `convert` que empieza a la mitad de un `replaceAll` puede leer un tipo nuevo del euro y un tipo antiguo del yen y producir una conversión que nadie cotizó nunca. En el servicio de checkout, que convierte miles de importes por minuto mientras un proceso de actualización corre cada pocos minutos, esa inconsistencia es un error real.
+Una plataforma de pagos guarda los tipos de cambio en un almacén clave-valor, una clave por moneda. Un pequeño componente `ExchangeRateTable` envuelve ese almacén: `convert` lee dos tipos y calcula un importe, `replaceAll` escribe una instantánea nueva de 160 monedas, una clave a la vez. Como cada llamada al almacén es asíncrona, un `convert` que empieza a la mitad de un `replaceAll` puede leer un tipo nuevo del euro y un tipo antiguo del yen y producir una conversión que nadie cotizó nunca. En el servicio de checkout, que convierte miles de importes por minuto mientras un proceso de actualización se ejecuta cada pocos minutos, esa inconsistencia es un error real.
 
 La primera corrección del equipo es un mutex dentro de `ExchangeRateTable`. Eso hace correcto al checkout, pero las conversiones ahora se esperan entre sí aunque las lecturas nunca entran en conflicto con las lecturas, y la latencia p99 del checkout sube. Mientras tanto, el proceso nocturno de conciliación del equipo de finanzas, que usa el mismo componente desde un solo bucle secuencial, paga por un candado que nunca necesita. Alguien propone una copia, `ExchangeRateTableUnsafe`, para el proceso por lotes, y otra persona propone `ExchangeRateTableRW` con un candado de lectura-escritura para el checkout. Ahora hay tres versiones de la aritmética de conversión, y la siguiente corrección de redondeo caerá en una de ellas.
 
@@ -41,11 +41,11 @@ La lógica funcional es la misma en todos los casos. Solo difiere la sincronizac
 ## Contexto y fuerzas
 
 - **Un componente, varios contextos de concurrencia.** El mismo código se ejecuta en un proceso por lotes de un solo hilo, en un servidor concurrente muy ocupado y en las pruebas unitarias.
-- **Los candados tienen un coste.** Los candados innecesarios agregan latencia y contención; el tipo equivocado de candado (exclusivo donde bastaría uno compartido) desperdicia concurrencia.
+- **Los candados tienen un coste.** Los candados innecesarios añaden latencia y contención; el tipo equivocado de candado (exclusivo donde bastaría uno compartido) desperdicia concurrencia.
 - **La lógica duplicada deriva.** Las copias que difieren solo en el bloqueo divergen en cuanto una recibe una corrección de errores que las otras no.
 - **La sincronización es un asunto de corrección.** Elegir «sin candado» debe ser una decisión deliberada de alguien que sabe que el componente no está compartido.
 - **La adquisición del candado debe seguir siendo segura.** Sea cual sea la estrategia, la liberación todavía debe ocurrir en cada camino de salida.
-- **La indirección no es gratis.** Un candado intercambiable agrega una interfaz y un parámetro del constructor, y en algunos lenguajes un pequeño coste en tiempo de ejecución.
+- **La indirección no es gratis.** Un candado intercambiable añade una interfaz y un parámetro del constructor, y en algunos lenguajes un pequeño coste en tiempo de ejecución.
 
 ## Solución
 
@@ -327,7 +327,7 @@ export class RecordingLock implements LockStrategy {
 | Una implementación de la lógica funcional para cada contexto de concurrencia | Alguien debe elegir la estrategia correcta, y una elección equivocada es una carrera silenciosa |
 | Pagas exactamente la sincronización que necesita cada despliegue | Un parámetro y una interfaz extra en cada componente con candado |
 | Los tipos de candado nuevos se conectan sin editar el componente | Todas las estrategias deben respetar el mismo contrato semántico, lo que es fácil de violar |
-| La disciplina de los candados se vuelve fácil de probar mediante estrategias instrumentadas | Indirección en tiempo de ejecución; en JavaScript incluso un candado nulo agrega un `await` por llamada |
+| La disciplina de los candados se vuelve fácil de probar mediante estrategias instrumentadas | Indirección en tiempo de ejecución; en JavaScript incluso un candado nulo añade un `await` por llamada |
 | Anima a tener secciones críticas claras, escritas una vez contra una interfaz | Las estrategias que no son de verdad intercambiables (reentrantes contra no reentrantes) causan interbloqueos |
 
 La tensión central está entre la flexibilidad y la seguridad. Hacer del candado un parámetro significa que un componente encaja en cada contexto, pero también le entrega una decisión de corrección a quien construya el componente. Usa por defecto una estrategia segura (un mutex o un candado de lectura-escritura) y exige una elección explícita y con nombre visible, como `new NullLock()` en la raíz de composición, para optar por salir. Asegúrate de que la documentación del componente diga qué contrato debe cumplir cada estrategia.
@@ -337,7 +337,7 @@ La tensión central está entre la flexibilidad y la seguridad. Hacer del candad
 - **Combínalo con el bloqueo con alcance.** Las estrategias devuelven guardianes, y los componentes siempre los retienen en declaraciones `using`, así que la liberación es correcta sin importar la estrategia.
 - **Combínalo con la interfaz segura para hilos.** Bloquea solo en los métodos públicos y llama desde ahí a los métodos internos sin candado. Si no, una estrategia no reentrante interbloquea al componente consigo mismo. Consulta [Interfaz segura para hilos](../interfaz-segura-para-hilos/).
 - **Configuración en tiempo de compilación contra tiempo de ejecución.** C++ a menudo pasa el candado como un parámetro de plantilla, una forma de [diseño basado en políticas](https://en.wikipedia.org/wiki/Policy-based_design), así que un candado nulo se compila a nada. Los genéricos de TypeScript se borran, así que la estrategia es un objeto elegido en tiempo de ejecución; el coste es pequeño pero no cero.
-- **Mantén mínima la interfaz.** La adquisición de lectura y la de escritura cubren a la mayoría de los componentes. Agrega intentos de adquisición o tiempos de espera solo cuando un componente los necesite, ya que cada estrategia debe entonces implementarlos.
+- **Mantén mínima la interfaz.** La adquisición de lectura y la de escritura cubren a la mayoría de los componentes. Añade intentos de adquisición o tiempos de espera solo cuando un componente los necesite, ya que cada estrategia debe entonces implementarlos.
 - **Nombra el candado nulo de forma ruidosa.** Buscar `NullLock` debería encontrar cada lugar donde alguien decidió que un componente no está compartido.
 - **Evita mezclar estrategias sobre un mismo recurso.** Dos componentes que protegen el mismo almacén subyacente con instancias de candado distintas no protegen nada. Comparte la instancia de la estrategia cuando compartan estado.
 - **Más allá de un proceso.** Los worker threads pueden compartir un candado construido sobre `SharedArrayBuffer` y `Atomics`, que entra como otra estrategia. Los candados entre procesos o máquinas son un problema distinto; consulta [Candado distribuido](../candado-distribuido/).

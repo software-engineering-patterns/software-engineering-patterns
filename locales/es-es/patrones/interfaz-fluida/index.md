@@ -56,7 +56,7 @@ const results = await repo.searchOrders(
 );
 ```
 
-Nadie puede leer esa llamada sin tener abierta la firma del método. ¿Cuál `undefined` es ese? ¿`50_000` es un mínimo o un máximo, en dólares o en céntimos? Agregar «pedidos con reembolso» significa un noveno parámetro y ediciones en cada lugar de llamada. Esto es una [Lista de parámetros larga](../lista-de-parámetros-larga/), y la corrección habitual, un objeto de opciones, ayuda con los nombres pero todavía se lee como un formulario y no como una solicitud, y no hace nada para impedir combinaciones contradictorias como «más recientes primero» y «más grandes primero» ambas activadas.
+Nadie puede leer esa llamada sin tener abierta la firma del método. ¿Cuál `undefined` es ese? ¿`50_000` es un mínimo o un máximo, en dólares o en céntimos? Añadir «pedidos con reembolso» significa un noveno parámetro y ediciones en cada lugar de llamada. Esto es una [Lista de parámetros larga](../lista-de-parámetros-larga/), y la corrección habitual, un objeto de opciones, ayuda con los nombres pero todavía se lee como un formulario y no como una solicitud, y no hace nada para impedir combinaciones contradictorias como «más recientes primero» y «más grandes primero» ambas activadas.
 
 También hay un problema de reutilización. La herramienta de soporte, la exportación de finanzas y el panel de fraude quieren cada uno ligeras variaciones de la misma búsqueda base («pedidos pagados o enviados por más de 500 $ en los últimos 30 días»). Con una lista de parámetros, cada uno copia los argumentos base y ajusta uno.
 

@@ -243,7 +243,7 @@ Tres detalles importan. La espera en la cola es corta (250 milisegundos), muy po
 ## Cuándo usarlo
 
 - El servicio recibe tráfico que no controla: APIs públicas, extremos de cara a la persona usuaria, plataformas internas compartidas.
-- La carga puede tener picos más rápido de lo que el autoescalado puede agregar capacidad.
+- La carga puede tener picos más rápido de lo que el autoescalado puede añadir capacidad.
 - Quienes llaman tienen tiempos de espera, así que el trabajo que se ejecuta tarde se desperdicia.
 - Las solicitudes difieren en importancia y puedes distinguirlas de forma barata en la puerta.
 - Has visto subir la latencia sin límite bajo carga, o un servicio que nunca se recuperó de un pico hasta que se reinició.

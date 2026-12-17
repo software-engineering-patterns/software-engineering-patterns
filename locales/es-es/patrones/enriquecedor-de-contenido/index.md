@@ -3,7 +3,7 @@ title: Enriquecedor de contenido
 slug: enriquecedor-de-contenido
 category: enterprise-integration
 kind: pattern
-summary: Agrega los datos que un receptor necesita pero que el emisor no tiene, buscándolos, calculándolos o tomándolos del entorno mientras el mensaje está en tránsito.
+summary: Añade los datos que un receptor necesita pero que el emisor no tiene, buscándolos, calculándolos o tomándolos del entorno mientras el mensaje está en tránsito.
 aliases:
   - Enriquecedor
   - Enriquecedor de datos
@@ -45,15 +45,15 @@ Un minorista de muebles en línea publica un evento `OrderPlaced` desde su tiend
 
 Nada de eso está en el evento. La tienda podría incluirlo, pero entonces la tienda tendría que cargar perfiles de clientes y dimensiones de productos en cada pago, y ganaría una dependencia de las necesidades de un sistema que no debería conocer. El siguiente consumidor querrá datos distintos otra vez, y el evento crecerá hasta ser una copia de media base de datos. El sistema de paqueterías podría buscar los datos por su cuenta, pero es un producto empaquetado sin forma de llamar al servicio de clientes.
 
-Necesitas a alguien en medio que sepa dónde viven los datos faltantes y los agregue.
+Necesitas a alguien en medio que sepa dónde viven los datos faltantes y los añada.
 
 ## Contexto y fuerzas
 
 - **Los emisores saben de lo que son dueños.** La tienda es dueña del pedido; los perfiles de clientes y las dimensiones de productos pertenecen a otros sistemas.
 - **Los receptores tienen exigencias fijas.** Las aplicaciones empaquetadas y las APIs de socios requieren campos específicos y no van a perseguir referencias.
 - **Los mensajes esbeltos envejecen bien.** Los eventos pequeños con identificadores son más fáciles de evolucionar que los gordos construidos para un consumidor.
-- **Las búsquedas cuestan algo.** Cada enriquecimiento es una llamada remota que agrega latencia y puede fallar.
-- **Los datos cambian.** La dirección al momento del enriquecimiento puede diferir de la dirección al momento del pedido; tienes que decidir cuál es la correcta.
+- **Las búsquedas cuestan algo.** Cada enriquecimiento es una llamada remota que añade latencia y puede fallar.
+- **Los datos cambian.** La dirección en el momento del enriquecimiento puede diferir de la dirección en el momento del pedido; tienes que decidir cuál es la correcta.
 - **Algunos datos faltantes no son una búsqueda.** Los totales pueden calcularse; las marcas de tiempo y los nombres de entorno vienen del entorno de ejecución.
 
 ## Solución
@@ -234,8 +234,8 @@ bus.consume<OrderPlaced>("orders.placed", async (order) => {
 
 ## Cuándo no usarlo
 
-- El receptor puede buscar los datos por sí mismo, y es un servicio que tú controlas. Déjalo; el enriquecedor solo agrega un salto.
-- Los datos deben reflejar el estado al momento del evento (el precio que vio el cliente, la dirección que confirmó). Inclúyelos en el evento, usando la [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/), porque una búsqueda posterior puede devolver datos más nuevos.
+- El receptor puede buscar los datos por sí mismo, y es un servicio que tú controlas. Déjalo; el enriquecedor solo añade un salto.
+- Los datos deben reflejar el estado en el momento del evento (el precio que vio el cliente, la dirección que confirmó). Inclúyelos en el evento, usando la [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/), porque una búsqueda posterior puede devolver datos más nuevos.
 - El enriquecimiento requiere muchas búsquedas lentas para mensajes de alto volumen, y la latencia importa. Considera replicar los datos de referencia cerca del enriquecedor o empujarlos hacia el emisor.
 - El enriquecedor empezaría a decidir resultados de negocio (aprobar, fijar precios). Eso pertenece a un servicio, no a un paso de integración.
 - Te descubres enriqueciendo solo para quitar después la mayor parte en un paso posterior. Arregla mejor el contrato del receptor.
@@ -244,10 +244,10 @@ bus.consume<OrderPlaced>("orders.placed", async (order) => {
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los emisores siguen siendo simples y solo son dueños de sus datos | Agrega latencia y llamadas remotas a cada mensaje |
+| Los emisores siguen siendo simples y solo son dueños de sus datos | Añade latencia y llamadas remotas a cada mensaje |
 | Los receptores obtienen mensajes completos en la forma que necesitan | El enriquecedor depende de cada recurso que consulta, y cualquiera de ellos puede romperlo |
 | Los eventos siguen siendo esbeltos y reutilizables entre consumidores | Los datos buscados pueden ser más nuevos que el evento al que se adjuntan |
-| Un solo lugar sabe dónde viven los datos de referencia | Las cachés agregan problemas de obsolescencia y de memoria |
+| Un solo lugar sabe dónde viven los datos de referencia | Las cachés añaden problemas de obsolescencia y de memoria |
 | El enriquecimiento puede variar por camino de receptor | Los fallos necesitan una gestión cuidadosa: reintentar, apartar o reenviar de forma parcial |
 
 La tensión central está entre los mensajes esbeltos y la exactitud temporal. Enriquecer en el borde mantiene pequeños los eventos y mantiene a cada emisor ignorante de las necesidades posteriores, lo cual es una gran ganancia para la capacidad de evolución. Pero el enriquecedor busca las cosas después de que ocurrió el evento, así que puede adjuntar datos que no eran ciertos cuando ocurrió el evento. Para los datos de referencia que cambian rara vez (dimensiones de productos, códigos de región), ese riesgo es pequeño y enriquecer es la decisión correcta. Para los datos que definen el hecho de negocio (precios, direcciones confirmadas), el emisor debería incluirlos.
@@ -267,8 +267,8 @@ La tensión central está entre los mensajes esbeltos y la exactitud temporal. E
 - Apache Camel ofrece los procesadores `enrich` y `pollEnrich`, que llaman a otro extremo y fusionan el resultado con una estrategia de agregación.
 - Spring Integration ofrece enriquecedores de encabezados y de cargas.
 - Amazon EventBridge Pipes incluye un paso de enriquecimiento opcional que llama a una función Lambda, un flujo de trabajo de Step Functions, un destino de API o API Gateway antes de la entrega.
-- Los pipelines de logs y telemetría (filtros de Logstash como GeoIP, o procesadores de OpenTelemetry Collector) agregan campos de host, región y ubicación a los registros en tránsito.
-- Los servicios de [geocodificación](https://en.wikipedia.org/wiki/Geocoding) son un paso de enriquecimiento común, que agrega coordenadas a los registros de direcciones antes del enrutamiento o la analítica.
+- Los pipelines de logs y telemetría (filtros de Logstash como GeoIP, o procesadores de OpenTelemetry Collector) añaden campos de host, región y ubicación a los registros en tránsito.
+- Los servicios de [geocodificación](https://en.wikipedia.org/wiki/Geocoding) son un paso de enriquecimiento común, que añade coordenadas a los registros de direcciones antes del enrutamiento o la analítica.
 
 ## Patrones relacionados
 
@@ -278,7 +278,7 @@ La tensión central está entre los mensajes esbeltos y la exactitud temporal. E
 - [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/): la alternativa de poner los datos en el evento desde el origen.
 - [Normalizador](../normalizador/): convierte formatos, a menudo antes del enriquecimiento para que el enriquecedor vea una sola forma.
 - [Dispersión-recolección](../dispersión-recolección/): reparte hacia varios recursos y fusiona las respuestas, una técnica que un enriquecedor puede usar internamente.
-- [Envoltura de sobre](../envoltura-de-sobre/): agrega metadatos de infraestructura alrededor de la carga en lugar de datos de negocio dentro de ella.
+- [Envoltura de sobre](../envoltura-de-sobre/): añade metadatos de infraestructura alrededor de la carga en lugar de datos de negocio dentro de ella.
 - [Caché lateral](../caché-lateral/): la forma habitual de mantener rápidas las búsquedas de enriquecimiento.
 
 ## Referencias y lecturas adicionales

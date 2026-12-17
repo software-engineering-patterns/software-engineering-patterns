@@ -53,7 +53,7 @@ Lo que quieres es una forma limpia de decir «suspéndeme hasta que el estado de
 
 - **La precondición depende de otra parte.** Otro hilo, solicitud o evento cambiará el estado en algún momento; quien espera no puede volverla verdadera por sí mismo.
 - **Fallar de inmediato no ayuda.** Se espera que el estado cambie pronto, y quien llama necesita el resultado. (Si no lo necesita, consulta [Desistimiento](../desistimiento/).)
-- **Girar en un bucle desperdicia recursos** y agrega una latencia igual al intervalo de sondeo.
+- **Girar en un bucle desperdicia recursos** y añade una latencia igual al intervalo de sondeo.
 - **Despertar no es una garantía.** Una notificación significa «el estado cambió», no «tu condición ahora es verdadera». Otro que espera pudo haber consumido el cambio primero, y algunas plataformas producen [despertares espurios](https://en.wikipedia.org/wiki/Spurious_wakeup).
 - **Esperar para siempre es un error.** Cada espera necesita un límite: un tiempo de espera, una señal de cancelación o ambos.
 - **Revisar y actuar debe ser atómico.** Si pasa tiempo entre «la guarda es verdadera» y «actúo según ella», la guarda puede volver a ser falsa.
