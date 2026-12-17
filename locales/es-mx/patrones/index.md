@@ -1,12 +1,13 @@
 # Patrones
 
-Este es el catálogo completo: 85 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 90 entradas en 4 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
-- [Principios](#principios) (26)
+- [Principios](#principios) (30)
+- [Arquitectura de software](#arquitectura-de-software) (1)
 
 ## Diseño orientado a objetos
 
@@ -107,3 +108,13 @@ Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando n
 - [Principio de dependencias estables](principio-de-dependencias-estables/) (principio): Haz que cada dependencia entre componentes apunte hacia el componente más estable, para que el código diseñado para cambiar seguido nunca sea algo de lo que dependa código difícil de cambiar.
 - [Principio de abstracciones estables](principio-de-abstracciones-estables/) (principio): Un componente debería ser tan abstracto como estable, para que las partes de las que todo el mundo depende se puedan seguir extendiendo sin editarse.
 - [Principio de equivalencia entre reutilización y liberación](principio-de-equivalencia-entre-reutilización-y-liberación/) (principio): Lo que compartes para reutilizar debe empaquetarse, versionarse y liberarse como una unidad, para que quienes dependen de ello puedan elegir cuándo adoptar los cambios.
+- [Principio de cierre común](principio-de-cierre-común/) (principio): Pon en el mismo componente el código que cambia por las mismas razones y al mismo tiempo, y mantén separado el código que cambia por razones distintas.
+- [Principio de reutilización común](principio-de-reutilización-común/) (principio): No obligues a quienes usan un componente a depender de cosas que no necesitan; las clases que se reutilizan juntas van juntas, y el resto va en otro lado.
+- [Diseño por contrato](diseño-por-contrato/) (principio): Especifica las obligaciones y las garantías de cada rutina como precondiciones, postcondiciones e invariantes, para que quienes llaman y quienes implementan sepan exactamente quién es responsable de qué.
+- [Ley de Gall](ley-de-gall/) (principio): Un sistema complejo que funciona siempre ha crecido a partir de un sistema simple que funcionaba, así que empieza con algo pequeño que corra y hazlo evolucionar.
+
+## Arquitectura de software
+
+Estructuras a gran escala para sistemas completos, como capas, arquitectura hexagonal y tuberías y filtros.
+
+- [Arquitectura en capas](arquitectura-en-capas/): Organiza un sistema en capas horizontales, cada una de las cuales ofrece servicios a la capa de arriba y depende solo de la capa de abajo.
