@@ -1,6 +1,6 @@
 # Patrones
 
-Este es el catálogo completo: 537 entradas en 18 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 617 entradas en 19 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
@@ -13,7 +13,8 @@ Este es el catálogo completo: 537 entradas en 18 categorías. Cada entrada es u
 - [Sistemas distribuidos](#sistemas-distribuidos) (40)
 - [Resiliencia](#resiliencia) (26)
 - [Diseño en la nube](#diseño-en-la-nube) (29)
-- [Microservicios](#microservicios) (3)
+- [Microservicios](#microservicios) (23)
+- [Concurrencia](#concurrencia) (18)
 - [Seguridad](#seguridad) (25)
 - [Pruebas](#pruebas) (33)
 - [Interfaz de usuario](#interfaz-de-usuario) (24)
@@ -21,7 +22,7 @@ Este es el catálogo completo: 537 entradas en 18 categorías. Cada entrada es u
 - [DevOps y entrega](#devops-y-entrega) (34)
 - [Organización](#organización) (33)
 - [IA y aprendizaje automático](#ia-y-aprendizaje-automático) (38)
-- [Antipatrones](#antipatrones) (7)
+- [Antipatrones](#antipatrones) (49)
 
 ## Diseño orientado a objetos
 
@@ -401,6 +402,49 @@ Patrones para dividir, desplegar y operar un sistema como muchos servicios peque
 - [Base de datos por servicio](base-de-datos-por-servicio/): Dale a cada microservicio su propio almacén de datos privado que solo él puede leer y escribir, y comparte los datos solo mediante la API del servicio o sus eventos.
 - [Pasarela de API](pasarela-de-api/): Pon un punto de entrada único frente a tus microservicios que enrute, componga y asegure las solicitudes de los clientes para que los clientes nunca hablen directamente con los servicios internos.
 - [Registro de servicios](registro-de-servicios/): Mantén una base de datos viva de las instancias de los servicios y sus ubicaciones de red, para que los clientes y los enrutadores puedan encontrar instancias sanas en tiempo de ejecución.
+- [Descubrimiento del lado del cliente](descubrimiento-del-lado-del-cliente/): El servicio que llama consulta por sí mismo un registro de servicios y elige a qué instancia llamar, usando su propia lógica de balanceo de carga.
+- [Descubrimiento del lado del servidor](descubrimiento-del-lado-del-servidor/): Los clientes envían solicitudes a un enrutador o balanceador de carga en una dirección bien conocida, y ese enrutador consulta el registro de servicios y reenvía cada solicitud a una instancia sana.
+- [Autorregistro](autorregistro/): Cada instancia de servicio se registra a sí misma en el registro de servicios al arrancar, mantiene vivo su registro con latidos y se da de baja al apagarse.
+- [Registro por terceros](registro-por-terceros/): Un componente registrador separado, no el servicio mismo, anota las instancias de los servicios en el registro de servicios cuando arrancan y las quita cuando se detienen.
+- [Descomposición por capacidad de negocio](descomposición-por-capacidad-de-negocio/): Traza las fronteras de los servicios alrededor de las capacidades de negocio de la organización, para que cada servicio sea dueño de una cosa estable que hace el negocio.
+- [Descomposición por subdominio](descomposición-por-subdominio/): Traza las fronteras de los servicios alrededor de los subdominios y los contextos delimitados que encuentras con el diseño guiado por el dominio, para que cada servicio sea dueño de un modelo de dominio consistente.
+- [Servicio por equipo](servicio-por-equipo/): Dale a cada equipo la propiedad exclusiva de un servicio, o de un pequeño conjunto de servicios, que implementa una capacidad de negocio, para que el equipo pueda cambiarlo y desplegarlo sin coordinarse con otros.
+- [Seguimiento del registro de transacciones](seguimiento-del-registro-de-transacciones/): Publica los mensajes escritos en una tabla de bandeja de salida leyendo el registro de transacciones de la base de datos, para que cada cambio confirmado se retransmita al intermediario de mensajes en el orden de confirmación y sin sondeo.
+- [Publicador por sondeo](publicador-por-sondeo/): Publica los mensajes escritos en una tabla de bandeja de salida consultando periódicamente la tabla en busca de filas sin publicar, enviándolas al intermediario de mensajes y marcándolas como publicadas.
+- [Composición de API](composición-de-api/): Responde una consulta que abarca varios servicios llamando a cada servicio dueño de una parte de los datos y uniendo los resultados en memoria.
+- [Chasis de microservicios](chasis-de-microservicios/): Pon la plomería transversal que necesita cada servicio (configuración, registro, revisiones de salud, métricas, rastreo, apagado) en un framework compartido para que el código del servicio pueda enfocarse en la lógica de negocio.
+- [Plantilla de servicio](plantilla-de-servicio/): Empieza cada servicio nuevo copiando un esqueleto de proyecto mantenido y funcional que ya contiene la configuración de compilación, despliegue y operación que espera tu organización.
+- [Token de acceso](token-de-acceso/): Haz que el borde autentique cada solicitud una sola vez y pase a los servicios posteriores un token firmado que describe a quien llama, para que lo verifiquen y tomen sus propias decisiones de autorización.
+- [Un solo servicio por host](un-solo-servicio-por-host/): Despliega cada instancia de servicio en su propio host, físico o virtual, para que quede completamente aislada del uso de recursos, las dependencias y las fallas de otros servicios.
+- [Servicio por contenedor](servicio-por-contenedor/): Empaca cada servicio como una imagen de contenedor y ejecuta cada instancia del servicio como su propio contenedor, para que las instancias estén aisladas, sean reproducibles y arranquen rápido, mientras muchas comparten un host.
+- [Rama por abstracción](rama-por-abstracción/): Reemplaza un componente grande en pasos pequeños y siempre publicables poniendo una abstracción frente a él, construyendo la nueva implementación detrás de esa abstracción, cambiando a quienes llaman y luego borrando la vieja.
+- [Ejecución en paralelo](ejecución-en-paralelo/): Ejecuta las implementaciones vieja y nueva lado a lado sobre solicitudes reales de producción, sigue sirviendo el resultado viejo y compara los dos para demostrar que la nueva es correcta antes de cambiar.
+- [Lector tolerante](lector-tolerante/): Lee solo las partes de un mensaje o una respuesta que de verdad necesitas, ignora todo lo demás y haz la menor cantidad posible de supuestos sobre su estructura, para que el proveedor pueda evolucionar sin romperte.
+- [Contratos dirigidos por el consumidor](contratos-dirigidos-por-el-consumidor/): Deja que cada consumidor declare, como pruebas ejecutables, exactamente lo que necesita de un proveedor, y haz que el proveedor verifique todas esas expectativas en su propia compilación antes de entregar.
+- [Capa anticorrupción](capa-anticorrupción/): Pon una capa de traducción entre tu modelo y un sistema ajeno o heredado, para que los conceptos, los códigos y las rarezas del otro sistema se detengan en la frontera en lugar de filtrarse a tu diseño.
+
+## Concurrencia
+
+Patrones para trabajar de forma segura y eficiente con hilos, tareas, candados y eventos asíncronos.
+
+- [Objeto activo](objeto-activo/): Dale a un objeto su propio hilo de control y una cola de solicitudes, para que quienes llaman invoquen sus métodos de forma asíncrona y reciban un futuro mientras el objeto los ejecuta uno a la vez.
+- [Objeto monitor](objeto-monitor/): Haz que un objeto sea seguro para quienes llaman de forma concurrente dejando que solo uno a la vez ejecute sus métodos, con variables de condición para quienes deben esperar a que cambie el estado del objeto.
+- [Mitad síncrono, mitad asíncrono](mitad-síncrono-mitad-asíncrono/): Divide un sistema concurrente en una capa asíncrona que maneja los eventos de E/S de forma eficiente y una capa síncrona donde código bloqueante simple hace el trabajo real, unidas por una cola.
+- [Líder/seguidores](líder-seguidores/): Un pool de hilos se turna para ser el único líder que espera el siguiente evento; el líder le pasa el liderazgo a un seguidor antes de procesar el evento él mismo, así que no hay cola ni traspaso entre hilos.
+- [Almacenamiento local de hilo](almacenamiento-local-de-hilo/): Dale a cada hilo (o a cada cadena de llamadas asíncronas) su propia copia de una variable lógicamente global, alcanzada mediante un punto de acceso compartido, para que no necesite candados y nunca se filtre entre solicitudes concurrentes.
+- [Reactor](reactor/): Espera a muchas fuentes de eventos con un solo demultiplexor síncrono, y despacha cada evento listo al manejador registrado para él, todo en un solo hilo.
+- [Proactor](proactor/): Inicia las operaciones de E/S de forma asíncrona, deja que el sistema operativo o el entorno de ejecución las realice, y despacha un manejador de finalización con el resultado cuando cada una termina.
+- [Aceptador-conector](aceptador-conector/): Separa el establecimiento y la inicialización de las conexiones de red del trabajo que se hace sobre ellas, usando un aceptador para las conexiones pasivas, un conector para las activas y los mismos manejadores de servicio para ambas.
+- [Token de finalización asíncrona](token-de-finalización-asíncrona/): Envía un token opaco con cada solicitud asíncrona, haz que el servicio lo devuelva sin cambios con el resultado, y úsalo para encontrar el estado y el manejador exactos que deben procesar esa finalización.
+- [Bloqueo con alcance](bloqueo-con-alcance/): Adquiere un candado cuando el control entra a un alcance y libéralo automáticamente cuando el control sale, como sea que salga, atando el candado a la vida de un objeto guardián.
+- [Bloqueo con estrategia](bloqueo-con-estrategia/): Haz del mecanismo de sincronización de un componente un parámetro intercambiable, para que el mismo código pueda ejecutarse sin candado, con un mutex o con un candado de lectura-escritura según cómo se use.
+- [Interfaz segura para hilos](interfaz-segura-para-hilos/): Adquiere los candados solo en los puntos de entrada públicos de un componente y haz el trabajo real en métodos privados que suponen que el candado ya se tiene, para que las llamadas internas nunca bloqueen dos veces.
+- [Bloqueo con doble verificación](bloqueo-con-doble-verificación/): Revisa una condición sin candado y, solo si parece no cumplirse, toma el candado y revisa de nuevo antes de hacer el trabajo caro de una sola vez.
+- [Candado de lectura-escritura](candado-de-lectura-escritura/): Un candado con dos modos, compartido para quienes leen y exclusivo para quienes escriben, para que muchos lectores avancen juntos mientras un escritor tiene los datos para sí solo.
+- [Desistimiento](desistimiento/): Cuando a un objeto se le pide hacer algo que no puede o no necesita hacer en su estado actual, regresa de inmediato en lugar de esperar o fallar de forma ruidosa.
+- [Suspensión con guarda](suspensión-con-guarda/): Quien llama y necesita que se cumpla una precondición se suspende hasta que otra parte la vuelve verdadera, luego la revisa de nuevo y procede, en lugar de fallar o girar en un ciclo.
+- [Productor-consumidor](productor-consumidor/): Desacopla el código que crea el trabajo del código que lo procesa con un búfer acotado, para que cada lado se ejecute a su propio ritmo y el lado rápido espere cuando el búfer esté lleno o vacío.
+- [Pool de hilos](pool-de-hilos/): Mantén un conjunto fijo de hilos worker de vida larga que toman tareas de una cola compartida, para que el trabajo se ejecute de forma concurrente sin pagar por crear un hilo por tarea ni dejar que el número de hilos crezca sin límite.
 
 ## Seguridad
 
@@ -649,3 +693,45 @@ Respuestas comunes a problemas recurrentes que parecen razonables pero hacen má
 - [Martillo de oro](martillo-de-oro/) (antipatrón): Una herramienta o técnica familiar se aplica a cada problema, encaje o no, porque el equipo la conoce bien y ya tuvo éxito con ella.
 - [Ancla de barco](ancla-de-barco/) (antipatrón): Un componente, una biblioteca o una pieza de hardware que no sirve para nada útil se conserva en el sistema, por lo general por lo que costó adquirirlo o construirlo.
 - [Poltergeist](poltergeist/) (antipatrón): Una clase de vida corta, sin estado ni responsabilidad reales, aparece solo para poner en marcha el comportamiento de otros objetos y luego desaparece, agregando indirección sin agregar significado.
+- [Descomposición funcional](descomposición-funcional/) (antipatrón): Una rutina principal llama a un árbol de "clases" de un solo propósito que en realidad son procedimientos, así que una base de código orientada a objetos conserva la estructura, y los costos, de un programa procedural.
+- [Sistema chimenea](sistema-chimenea/) (antipatrón): Subsistemas construidos e integrados uno a la vez con conexiones improvisadas de punto a punto, de modo que el conjunto es frágil, difícil de extender e imposible de razonar.
+- [Dependencia del proveedor](dependencia-del-proveedor/) (antipatrón): Un sistema depende tan directamente del producto propietario de un proveedor que la hoja de ruta, los precios y los defectos del proveedor se vuelven tu arquitectura, e irse cuesta más que quedarse.
+- [Parálisis por análisis](parálisis-por-análisis/) (antipatrón): Un equipo sigue analizando, modelando y debatiendo en busca de un diseño completo y correcto, y nunca avanza lo suficiente en la construcción como para aprender qué necesita de verdad.
+- [Diseño por comité](diseño-por-comité/) (antipatrón): Un diseño lo moldea un grupo grande sin un dueño único, así que absorbe los deseos de cada integrante, pierde su integridad conceptual y termina complejo, inconsistente y tarde.
+- [Gestión de hongos](gestión-de-hongos/) (antipatrón): A los desarrolladores se les mantiene lejos de las personas usuarias, del contexto del negocio y de las decisiones, y se les alimenta con requisitos de segunda mano, así que construyen exactamente lo que se les transmitió y no lo que se necesitaba.
+- [Marcha de la muerte](marcha-de-la-muerte/) (antipatrón): Un proyecto que todos ven condenado sigue marchando hacia una fecha límite imposible, sostenido por horas extra en lugar de un plan.
+- [Programación de culto al cargo](programación-de-culto-al-cargo/) (antipatrón): Se copian código, herramientas o procesos por su forma externa, sin entender por qué funcionaban en su lugar de origen, así que no hacen nada útil o causan daño.
+- [Programación de copiar y pegar](programación-de-copiar-y-pegar/) (antipatrón): El código se reutiliza duplicándolo en lugar de compartirlo, así que cada copia se debe encontrar y corregir por separado y las copias se van separando en silencio.
+- [Reinventar la rueda](reinventar-la-rueda/) (antipatrón): Un equipo construye su propia versión de algo que ya existe en una forma madura y bien probada, y por lo general termina con una peor que debe mantener para siempre.
+- [No inventado aquí](no-inventado-aquí/) (antipatrón): Un equipo rechaza productos, bibliotecas o ideas externas porque vinieron de fuera, y construye o conserva los suyos, con costo y riesgo adicionales.
+- [Codificación rígida](codificación-rígida/) (antipatrón): Los valores que deberían variar según el entorno, el cliente o el tiempo, como URL, credenciales, límites y reglas de negocio, se escriben directamente en el código fuente, así que cambiarlos requiere un cambio de código y un nuevo despliegue.
+- [Efecto de plataforma interna](efecto-de-plataforma-interna/) (antipatrón): Un sistema se vuelve tan configurable que se convierte en una copia más lenta y más débil de la plataforma sobre la que se construyó.
+- [Modelo de dominio anémico](modelo-de-dominio-anémico/) (antipatrón): Los objetos de dominio guardan datos pero no comportamiento, mientras que clases de servicio separadas cargan todas las reglas de negocio, así que pagas por un modelo de dominio y obtienes código procedimental.
+- [Acoplamiento secuencial](acoplamiento-secuencial/) (antipatrón): Una clase solo funciona si los llamadores invocan sus métodos en un orden particular, y nada en su interfaz les dice cuál es ese orden.
+- [Problema del yoyó](problema-del-yoyó/) (antipatrón): Una jerarquía de herencia es tan profunda y está tan llena de sobrescrituras que entender una sola llamada significa rebotar hacia arriba y hacia abajo entre muchas clases.
+- [Dependencia circular](dependencia-circular/) (antipatrón): Dos o más módulos dependen unos de otros, directamente o a través de una cadena, así que ninguno se puede compilar, probar, reutilizar ni entender por separado.
+- [Monolito distribuido](monolito-distribuido/) (antipatrón): Un sistema dividido en servicios que se despliegan por separado pero que siguen tan acoplados que se deben cambiar, probar y publicar juntos.
+- [Nanoservicios](nanoservicios/) (antipatrón): Los servicios se dividen de forma tan fina que el costo de correr, llamar y coordinar cada uno supera el trabajo útil que hace.
+- [Reescritura total](reescritura-total/) (antipatrón): Tirar un sistema que funciona y reconstruirlo desde cero, con el cambio al sistema nuevo ocurriendo todo de una vez al final.
+- [Rama de funcionalidad de larga vida](rama-de-funcionalidad-de-larga-vida/) (antipatrón): Una rama que se mantiene separada de la línea principal durante semanas o meses, así que la integración se pospone hasta una fusión grande y riesgosa al final.
+- [Gran diseño por adelantado](gran-diseño-por-adelantado/) (antipatrón): Intentar completar y congelar todo el diseño antes de escribir cualquier código, así que las decisiones se toman cuando menos sabes.
+- [Optimización prematura](optimización-prematura/) (antipatrón): Hacer el código más rápido, más compacto o más ingenioso antes de saber si importa, sacrificando claridad a cambio de mejoras de rendimiento que no has medido.
+- [Chapado en oro](chapado-en-oro/) (antipatrón): Agregar funcionalidades, pulido o flexibilidad más allá de lo que se pidió, por iniciativa propia del equipo, pasado el punto en que agrega valor.
+- [Efecto del segundo sistema](efecto-del-segundo-sistema/) (antipatrón): El sucesor de un sistema pequeño y exitoso se carga con cada idea que la primera versión pospuso, y se derrumba bajo su propia ambición.
+- [Discusión del cobertizo para bicicletas](discusión-del-cobertizo-para-bicicletas/) (antipatrón): Un grupo gasta su tiempo y energía en decisiones triviales y fáciles de entender mientras que las difíciles y de consecuencias reciben poco escrutinio.
+- [Agregar personas a un proyecto retrasado](agregar-personas-a-un-proyecto-retrasado/) (antipatrón): Responder a un calendario de software que se retrasa agregando desarrolladores, lo que por lo general retrasa más el proyecto por los costos de incorporación, de redistribución del trabajo y de comunicación.
+- [Desarrollador héroe](desarrollador-héroe/) (antipatrón): Un equipo depende de una persona que lo sabe todo y rescata cada crisis, así que el conocimiento, las decisiones y la entrega se embotellan en ella.
+- [Servidor copo de nieve](servidor-copo-de-nieve/) (antipatrón): Un servidor cuya configuración se ha ajustado a mano con el tiempo hasta que nadie la puede reproducir, así que es frágil, único y da miedo cambiarlo.
+- [Abstracción con fugas](abstracción-con-fugas/) (antipatrón): Una abstracción que dice esconder sus detalles subyacentes pero obliga a los llamadores a entenderlos de todos modos para obtener un comportamiento correcto o aceptable.
+- [Infierno de dependencias](infierno-de-dependencias/) (antipatrón): Las dependencias de terceros de un proyecto exigen versiones unas de otras que no se pueden satisfacer todas a la vez, así que las actualizaciones, las instalaciones y las compilaciones se vuelven lentas, frágiles y aterradoras.
+- [Infierno de callbacks](infierno-de-callbacks/) (antipatrón): Los pasos asíncronos se encadenan anidando callbacks dentro de callbacks, así que el flujo de control, el manejo de errores y la forma del código se desplazan constantemente hacia la derecha y fuera de alcance.
+- [Espera activa](espera-activa/) (antipatrón): El código espera una condición verificándola una y otra vez en un ciclo cerrado, quemando tiempo de procesador y dejando sin recursos al trabajo que espera.
+- [Ocultamiento de errores](ocultamiento-de-errores/) (antipatrón): El código atrapa un error y luego lo descarta, lo enmascara con un valor predeterminado o lo reemplaza con uno más vago, así que las fallas pasan desapercibidas hasta que salen a la superficie en algún lugar lejano.
+- [Excepciones como control de flujo](excepciones-como-control-de-flujo/) (antipatrón): El código lanza y atrapa excepciones para dirigir resultados ordinarios y esperados como "no encontrado", "entrada inválida" o "ciclo terminado", usándolas como un goto caro e invisible.
+- [Tipado con cadenas](tipado-con-cadenas/) (antipatrón): Valores que tienen estructura, reglas o un conjunto fijo de opciones se pasan como cadenas simples, así que el sistema de tipos no puede atrapar los errores y cada consumidor debe volver a analizarlos y validarlos.
+- [Botón mágico](botón-mágico/) (antipatrón): Toda la lógica de negocio de una pantalla corre dentro del manejador de clic de un solo botón, así que la persona usuaria no recibe ayuda hasta que lo presiona y la lógica no se puede reutilizar ni probar sin la interfaz de usuario.
+- [Problema de consultas N+1](problema-de-consultas-n-1/) (antipatrón): El código carga una lista con una consulta y luego corre una consulta más por cada elemento para cargar los datos relacionados, así que una página que debería costar uno o dos viajes de ida y vuelta a la base de datos cuesta cientos.
+- [Base de datos ocupada](base-de-datos-ocupada/) (antipatrón): El procesamiento de la aplicación, como el formato, la construcción de cadenas y las reglas de negocio, se empuja al servidor de la base de datos, que se vuelve el cuello de botella porque es la parte del sistema más difícil de escalar.
+- [Frontend ocupado](frontend-ocupado/) (antipatrón): La capa que acepta las solicitudes de las personas usuarias también hace trabajo de larga duración o que consume muchos recursos, así que los trabajos lentos dejan sin recursos a las solicitudes ordinarias y todo el frontend se tiene que escalar para la tarea más pesada.
+- [E/S conversadora](e-s-conversadora/) (antipatrón): Una operación hace muchas solicitudes de E/S pequeñas (llamadas de red, consultas a la base de datos o escrituras de archivos) donde bastarían unas cuantas más grandes, así que el costo fijo de cada solicitud domina el tiempo total.
+- [Obtención innecesaria](obtención-innecesaria/) (antipatrón): Una operación obtiene más datos de los que necesita, como cada columna, cada fila o todo un grafo de objetos, y luego descarta la mayor parte en el código de la aplicación.
