@@ -1,10 +1,10 @@
 # Patrones
 
-Este es el catálogo completo: 10 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 15 entradas en 1 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
-- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (10)
+- [Diseño orientado a objetos](#diseño-orientado-a-objetos) (15)
 
 ## Diseño orientado a objetos
 
@@ -20,3 +20,8 @@ Los patrones clásicos de diseño creacionales, estructurales y de comportamient
 - [Compuesto](compuesto/): Compone objetos en estructuras de árbol y permite que los clientes traten un solo objeto y un grupo de objetos a través de la misma interfaz.
 - [Decorador](decorador/): Envuelve un objeto en otro objeto con la misma interfaz que agrega comportamiento antes o después de delegar, para que las responsabilidades se apilen en tiempo de ejecución sin subclases.
 - [Fachada](fachada/): Proporciona una interfaz simple y orientada a tareas frente a un subsistema complicado, para que la mayoría de los clientes nunca necesite aprender sus muchas clases.
+- [Peso ligero](peso-ligero/): Comparte un objeto inmutable entre muchos usos, guardando dentro de él el estado que es igual en todas partes y pasando desde afuera el estado que difiere.
+- [Proxy](proxy/): Coloca un objeto sustituto con la misma interfaz frente a un objeto real para controlar el acceso a él, ya sea llamándolo a través de una red, creándolo de forma diferida o verificando primero los permisos.
+- [Cadena de responsabilidad](cadena-de-responsabilidad/): Pasa una solicitud a lo largo de una cadena de objetos manejadores hasta que uno de ellos la resuelve, para que el emisor nunca necesite saber qué manejador va a actuar.
+- [Comando](comando/): Convierte una solicitud en un objeto que lleva todo lo necesario para realizarla, para que puedas encolarla, registrarla, reintentarla o deshacerla como cualquier otro dato.
+- [Intérprete](intérprete/): Representa la gramática de un lenguaje pequeño como una jerarquía de clases y evalúa oraciones de ese lenguaje recorriendo un árbol de esos objetos.
