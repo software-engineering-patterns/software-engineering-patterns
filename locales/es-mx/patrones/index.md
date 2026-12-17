@@ -1,12 +1,12 @@
 # Patrones
 
-Este es el catálogo completo: 65 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
+Este es el catálogo completo: 70 entradas en 3 categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.
 
 ## Categorías
 
 - [Diseño orientado a objetos](#diseño-orientado-a-objetos) (50)
 - [GRASP](#grasp) (9)
-- [Principios](#principios) (6)
+- [Principios](#principios) (11)
 
 ## Diseño orientado a objetos
 
@@ -87,3 +87,8 @@ Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando n
 - [Principio de segregación de interfaces](principio-de-segregación-de-interfaces/) (principio): Dale a cada cliente una interfaz estrecha que contenga solo las operaciones que usa, para que los cambios en operaciones sin relación no puedan propagarse hacia él.
 - [Principio de inversión de dependencias](principio-de-inversión-de-dependencias/) (principio): Haz que la política de alto nivel sea dueña de las abstracciones que necesita, y que los detalles de bajo nivel como las bases de datos y las API dependan de esas abstracciones, y no al revés.
 - [No te repitas](no-te-repitas/) (principio): Dale a cada pieza de conocimiento de un sistema un solo hogar autorizado, y deriva todo lo demás de él, para que un cambio en el conocimiento sea un cambio en un solo lugar.
+- [Mantenlo simple](mantenlo-simple/) (principio): Prefiere el diseño más simple que resuelva por completo el problema de hoy, porque cada pieza móvil extra cuesta comprensión, pruebas y mantenimiento durante el resto de la vida del sistema.
+- [No vas a necesitarlo](no-vas-a-necesitarlo/) (principio): No construyas una capacidad hasta que la pida un requisito real y actual, porque las funcionalidades presuntas cuestan esfuerzo ahora, retrasan el valor real y cargan cada cambio posterior.
+- [Ley de Deméter](ley-de-deméter/) (principio): Un método debería hablar solo con sus colaboradores inmediatos (su propio objeto, sus parámetros, los objetos que crea y sus componentes directos), nunca atravesarlos para llegar a extraños.
+- [Separación de responsabilidades](separación-de-responsabilidades/) (principio): Divide un sistema de modo que cada parte se ocupe de una sola preocupación, lo que te permite razonar sobre ella, cambiarla y probarla sin tener todas las demás en la cabeza.
+- [Ocultamiento de información](ocultamiento-de-información/) (principio): Oculta dentro de un módulo cada decisión de diseño que probablemente cambie, detrás de una interfaz que revele lo menos posible, para que la decisión pueda cambiar sin propagarse por el sistema.
