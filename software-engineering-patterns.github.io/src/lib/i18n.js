@@ -331,8 +331,86 @@ const ar = {
   }
 };
 
+const es = {
+  skipToContent: 'Saltar al contenido principal',
+  brand: 'Patrones de ingeniería de software',
+  brandAria: 'Inicio de Patrones de ingeniería de software',
+  nav: { home: 'Inicio', patterns: 'Patrones', categories: 'Categorías', kinds: 'Tipos', github: 'GitHub', ariaLabel: 'Principal' },
+  home: {
+    eyebrow: '{count} entradas en {categories} categorías',
+    headline: 'Patrones de ingeniería de software',
+    intro: 'Patrones, principios, antipatrones, olores de código y refactorizaciones, explicados uno por página, con ejemplos en TypeScript, orientación sobre cuándo usar cada uno y cuándo no usarlo, y referencias.',
+    browse: 'Ver todos los patrones',
+    categories: 'Categorías',
+    kinds: 'Tipos de entrada',
+    about: 'Acerca de este sitio',
+    translations: 'Traducciones: '
+  },
+  kinds: {
+    pattern: { one: 'Patrón', many: 'Patrones', text: 'Soluciones con nombre para problemas recurrentes en un contexto.' },
+    principle: { one: 'Principio', many: 'Principios', text: 'Pautas generales que aplican a muchos diseños.' },
+    'anti-pattern': { one: 'Antipatrón', many: 'Antipatrones', text: 'Respuestas tentadoras a un problema que salen contraproducentes.' },
+    'code-smell': { one: 'Olor de código', many: 'Olores de código', text: 'Síntomas superficiales que insinúan un problema de diseño más profundo.' },
+    refactoring: { one: 'Refactorización', many: 'Refactorizaciones', text: 'Mejoras pequeñas al código existente que preservan su comportamiento.' }
+  },
+  list: {
+    title: 'Todos los patrones',
+    intro: 'Cada entrada del catálogo, agrupada por categoría. Escribe para filtrar por nombre, alias o resumen.',
+    filterPlaceholder: 'Filtrar entradas…',
+    filterAriaLabel: 'Filtrar entradas',
+    allKinds: 'Todos los tipos',
+    noMatches: 'Ninguna entrada coincide con este filtro.',
+    entries: 'entradas'
+  },
+  kindPage: { count: '{count} entradas.' },
+  search: {
+    ariaLabel: 'Resultados de búsqueda',
+    heading: 'Búsqueda: {query}',
+    failed: 'No se pudo cargar el índice de búsqueda.',
+    searching: 'Buscando…',
+    none: 'No hay resultados para “{query}”.',
+    back: 'Volver a la página de inicio',
+    one: '{count} resultado',
+    many: '{count} resultados'
+  },
+  entry: { category: 'Categoría', kind: 'Tipo', alsoKnownAs: 'También conocido como', editOnGitHub: 'Editar esta página en GitHub' },
+  sidebar: { ariaLabel: 'Categorías', filterPlaceholder: 'Filtrar esta categoría…', filterAriaLabel: 'Filtrar entradas de esta categoría' },
+  pager: { ariaLabel: 'Navegación entre entradas' },
+  breadcrumb: { ariaLabel: 'Ruta de navegación' },
+  pickerBar: {
+    link: 'Enlaces',
+    search: 'Buscar',
+    searchInput: 'Buscar en el sitio',
+    searchSubmit: 'Buscar',
+    theme: 'Tema',
+    locale: 'Idioma',
+    textSize: 'Tamaño del texto',
+    share: 'Compartir',
+    copyLink: 'Copiar enlace',
+    copied: 'Copiado'
+  },
+  pickerLinks: {
+    home: 'Inicio',
+    source: 'Código fuente en GitHub',
+    issues: 'Reportar un problema',
+    llms: 'Índice para agentes de IA (llms.txt)',
+    designPatterns: 'Patrón de diseño (Wikipedia)',
+    architecturalPatterns: 'Patrón de arquitectura (Wikipedia)',
+    antiPatterns: 'Antipatrón (Wikipedia)'
+  },
+  footer: {
+    byline: 'Dirigido por {author}.',
+    authorLabel: 'Joel Parker Henderson',
+    about: 'Una enciclopedia de patrones de ingeniería de software, publicada bajo la organización {org}.',
+    orgLinkLabel: 'software-engineering-patterns',
+    sourceLabel: 'Código fuente',
+    patternsLabel: 'Todos los patrones',
+    llmsLabel: 'llms.txt'
+  }
+};
+
 /** @type {Record<string, object>} */
-const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh, 'hi-in': hi, 'hi-001': hi, 'ar-eg': ar, 'ar-001': ar };
+const OVERRIDES = { 'zh-cn': zh, 'zh-001': zh, 'hi-in': hi, 'hi-001': hi, 'ar-eg': ar, 'ar-001': ar, 'es-mx': es };
 
 /** @param {any} base @param {any} override */
 function deepMerge(base, override) {

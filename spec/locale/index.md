@@ -70,6 +70,9 @@ Conventions for translated pages:
   English technical terms may stay in Latin script in running text.
 - ar-eg: Modern Standard Arabic, written right to left, “،” as the comma,
   «» quotation marks; English technical terms may follow in Latin script.
+- es-mx: Mexican Spanish, addressing the reader as “tú”, “” quotation marks;
+  established English technical terms (Proxy, Singleton, Webhook) stay as
+  they are. Slugs keep accents and ñ.
 
 While a locale is only partly translated, the site links an untranslated
 entry to its en-us page, so every published link works.
@@ -85,3 +88,4 @@ entry to its en-us page, so every published link works.
 | hi-001 | Copy of hi-in, complete |
 | ar-eg | Complete |
 | ar-001 | Copy of ar-eg, complete |
+| es-mx | In progress |

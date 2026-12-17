@@ -1,0 +1,25 @@
+slug	title	description
+object-oriented-design	Diseño orientado a objetos	Los patrones clásicos de diseño creacionales, estructurales y de comportamiento para componer objetos y clases.
+grasp	GRASP	Patrones generales de software para asignar responsabilidades: pautas para decidir qué objeto debe hacer cada trabajo.
+principles	Principios	Principios de diseño como SOLID, DRY y YAGNI que guían las decisiones cuando ningún patrón específico aplica.
+architecture	Arquitectura de software	Estructuras a gran escala para sistemas completos, como capas, arquitectura hexagonal y tuberías y filtros.
+enterprise-application	Arquitectura de aplicaciones empresariales	Patrones para aplicaciones de negocio: lógica de dominio, mapeo de fuentes de datos, sesiones y presentación web.
+enterprise-integration	Integración empresarial	Patrones de mensajería para conectar aplicaciones mediante canales, enrutadores, traductores y extremos.
+distributed-systems	Sistemas distribuidos	Patrones de replicación, consenso, particionamiento y coordinación entre máquinas que fallan de forma independiente.
+resilience	Resiliencia	Patrones que mantienen un sistema funcionando cuando sus dependencias son lentas, están sobrecargadas o fallan.
+cloud	Diseño en la nube	Patrones para construir, escalar y operar aplicaciones sobre infraestructura elástica en la nube.
+microservices	Microservicios	Patrones para dividir, desplegar y operar un sistema como muchos servicios pequeños que se despliegan de forma independiente.
+concurrency	Concurrencia	Patrones para trabajar de forma segura y eficiente con hilos, tareas, candados y eventos asíncronos.
+functional	Programación funcional	Patrones basados en funciones puras, datos inmutables, composición y tipos algebraicos.
+data	Datos	Patrones para almacenar, mover, versionar y consultar datos, desde los esquemas hasta los flujos.
+domain-driven-design	Diseño guiado por el dominio	Patrones estratégicos y tácticos para modelar dominios de negocio complejos en el código.
+security	Seguridad	Patrones de autenticación, autorización, secretos, manejo de entradas y defensa en profundidad.
+testing	Pruebas	Patrones para escribir pruebas rápidas, confiables y legibles que valga la pena mantener.
+user-interface	Interfaz de usuario	Patrones para estructurar aplicaciones interactivas y separar la presentación de la lógica.
+api-design	Diseño de API	Patrones para diseñar, evolucionar y operar interfaces de programación de aplicaciones.
+devops	DevOps y entrega	Patrones para construir, liberar, desplegar y monitorear software de forma continua y segura.
+organizational	Organización	Patrones de equipos, comunicación y formas de trabajo que moldean cómo se construye el software.
+ai-and-ml	IA y aprendizaje automático	Patrones para preparar datos, entrenar y servir modelos, y construir aplicaciones con modelos de lenguaje.
+anti-patterns	Antipatrones	Respuestas comunes a problemas recurrentes que parecen razonables pero hacen más daño que bien.
+code-smells	Olores de código	Síntomas superficiales en el código que suelen apuntar a un problema de diseño más profundo que vale la pena revisar.
+refactorings	Refactorizaciones	Transformaciones pequeñas que preservan el comportamiento y mejoran el diseño del código existente.

@@ -29,7 +29,11 @@ const REQUIRED = {
 const EM_DASH = String.fromCharCode(0x2014);
 // The script each language is written in, and how much of it a translated
 // paragraph needs: Han is counted per character, other scripts per word.
-const SCRIPTS = { zh: { re: /\p{Script=Han}/gu, per: 'char' }, hi: { re: /[\p{Script=Devanagari}]+/gu, per: 'word' }, ar: { re: /[\p{Script=Arabic}]+/gu, per: 'word' } };
+const SCRIPTS = { zh: { re: /\p{Script=Han}/gu, per: 'char' }, hi: { re: /[\p{Script=Devanagari}]+/gu, per: 'word' }, ar: { re: /[\p{Script=Arabic}]+/gu, per: 'word' },
+  // Spanish shares the Latin script with English, so count Spanish function
+  // words instead and compare them with English function words.
+  es: { re: /(?<!\p{L})(?:el|la|los|las|de|del|que|y|en|un|una|por|para|con|es|se|su|sus|al|lo|como|más|cuando|cada|pero|sin|sobre|entre|este|esta|esto|también)(?!\p{L})/giu, per: 'lang' } };
+const EN_WORDS = /(?<!\p{L})(?:the|and|of|to|is|that|this|with|for|it|when|which|are|be|an|by|from|on|its|or|you|your)(?!\p{L})/giu;
 const script = SCRIPTS[locale.split('-')[0]] ?? SCRIPTS.zh;
 const hasCjk = (s) => (s.match(script.re) ?? []).length > 0;
 const countCjk = (s) => (s.match(script.re) ?? []).length;
@@ -89,7 +93,7 @@ for (const row of catalog.filter((r) => !only.length || only.includes(r.slug))) 
     if (/^\s*(#|⟦|<)/.test(para)) continue;
     const plain = para.replace(/`[^`]*`/g, '').replace(/\]\([^)]*\)/g, ']').replace(/<[^>]*>/g, '').replace(/\*[^*]+\*/g, '');
     const words = (plain.match(/[A-Za-z]{2,}/g) ?? []).length;
-    if (words >= 12 && countCjk(plain) < (script.per === 'char' ? words / 2 : words)) fail(t.slug, `untranslated text: "${para.trim().slice(0, 80)}"`);
+    if (words >= 12 && (script.per === 'lang' ? countCjk(plain) < (plain.match(EN_WORDS) ?? []).length : countCjk(plain) < (script.per === 'char' ? words / 2 : words))) fail(t.slug, `untranslated text: "${para.trim().slice(0, 80)}"`);
   }
 }
 console.log(`${locale}: ${checked} entries checked, ${missing} not translated yet, ${errors} problems`);

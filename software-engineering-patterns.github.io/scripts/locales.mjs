@@ -11,7 +11,8 @@ export const LOCALE_LABELS = {
   'hi-in': 'हिन्दी (भारत)',
   'hi-001': 'हिन्दी (विश्व)',
   'ar-eg': 'العربية (مصر)',
-  'ar-001': 'العربية (العالم)'
+  'ar-001': 'العربية (العالم)',
+  'es-mx': 'Español (México)'
 };
 
 /** Each locale's name for its own language, for the "Translations" line. @type {Record<string, string>} */
@@ -22,7 +23,8 @@ export const LOCALE_ENDONYMS = {
   'hi-in': 'हिन्दी',
   'hi-001': 'हिन्दी',
   'ar-eg': 'العربية',
-  'ar-001': 'العربية'
+  'ar-001': 'العربية',
+  'es-mx': 'Español'
 };
 
 /** The HTML lang attribute for each locale. @type {Record<string, string>} */
@@ -33,7 +35,8 @@ export const LOCALE_LANG = {
   'hi-in': 'hi-IN',
   'hi-001': 'hi',
   'ar-eg': 'ar-EG',
-  'ar-001': 'ar'
+  'ar-001': 'ar',
+  'es-mx': 'es-MX'
 };
 
 /** Right-to-left locales, which get <html dir="rtl">. */

@@ -45,6 +45,14 @@ const STRINGS = {
     kind: { 'anti-pattern': 'نمط مضاد', 'code-smell': 'رائحة شيفرة', principle: 'مبدأ', refactoring: 'إعادة هيكلة' },
     wrap: (k) => ` (${k})`,
     sep: ': '
+  },
+  es: {
+    title: 'Patrones',
+    intro: (n, c) => `Este es el catálogo completo: ${n} entradas en ${c} categorías. Cada entrada es un patrón, un principio, un antipatrón, un olor de código o una refactorización, y cada una tiene su propia página con una explicación, un ejemplo en TypeScript, orientación sobre cuándo usarla y cuándo no usarla, y referencias.`,
+    categories: 'Categorías',
+    kind: { 'anti-pattern': 'antipatrón', 'code-smell': 'olor de código', principle: 'principio', refactoring: 'refactorización' },
+    wrap: (k) => ` (${k})`,
+    sep: ': '
   }
 };
 
